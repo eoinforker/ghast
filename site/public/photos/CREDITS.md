@@ -72,3 +72,20 @@ Scholar's rocks were chosen by people for their shape and kept on a desk to thin
 - `garnier.jpg` (and `garnier.webp`, the same picture made smaller for the big button): Louis-Émile Durandelle, *[Charles Garnier in the Drafting Room While Designing the New Paris Opera]*, about 1870. Albumen print. The Met, The Elisha Whittelsey Collection, 1949. https://www.metmuseum.org/art/collection/search/269271
 - `students.jpg` (and `students.webp`, the same print made smaller for the pricing page): Alexandre-Marie Colin, *Girodet and His Students*, about 1817. The Met, The Elisha Whittelsey Collection, 1949. https://www.metmuseum.org/art/collection/search/771396
 - `academy.jpg` (and `academy.webp`, the same print made smaller for the comparison page): Thomas Rowlandson, *Drawing from Life at the Royal Academy, Somerset House*, 1808. The Met, The Elisha Whittelsey Collection, 1959. https://www.metmuseum.org/art/collection/search/812124
+
+## The objects
+
+Also public domain, from The Met's Open Access programme (CC0). Their backgrounds were removed for this site, as the stones' were; the objects are unaltered.
+
+- `dresser-teapot.webp`: Christopher Dresser, *Teapot*, ca. 1879. Silverplate, ebony. The Met, Gift of Lawrence A. and Janet Y. Larose, 2021. https://www.metmuseum.org/art/collection/search/823191
+- `dresser-horn-jug.webp`: Christopher Dresser, *Jug*, ca. 1892–96. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/706069
+- `dresser-bottle.webp`: Christopher Dresser, *Bottle vase*, ca. 1882. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670806
+- `dresser-pitcher.webp`: Christopher Dresser, *Pitcher*, ca. 1880. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670809
+- `dresser-jug.webp`: Christopher Dresser, *Jug*, ca. 1880. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670813
+- `ohr-vase.webp`: George E. Ohr, *Vase*, ca. 1897–1900. Earthenware. The Met, Gift of Robert A. Ellison Jr., 2018. https://www.metmuseum.org/art/collection/search/20357
+
+Dresser drew a teapot in which every part is where it is for a reason. Ohr pinched and folded each pot by hand, so no two are alike. That is why they are here.
+
+## Guest work
+
+The pieces in `guests/` are by Carlos Bocai and Sofiia Matsiutsia, shown on the home page with their permission. They are not public domain. Their titles and links are in `guests/CREDITS.md`.
