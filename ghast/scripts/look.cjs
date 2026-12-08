@@ -18,7 +18,9 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   // The real window is resized, not the page inside it, so the bar keeps clear of the caption buttons as it would on a desk.
   await app.evaluate(({ BrowserWindow }, [w, h]) => { const m = BrowserWindow.getAllWindows().find(x => !/#(island|overlay)/.test(x.webContents.getURL())); m.setContentSize(w, h); }, [W, H]); await win.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [W, H], { timeout: 5000 }).catch(() => { throw new Error(`The window would not go to ${W}x${H}. Under xvfb, give it a screen that size: xvfb-run -a -s "-screen 0 1920x1200x24" node …`); });
   if (night) await win.emulateMedia({ colorScheme: 'dark' });
-  const shot = async n => { await win.waitForTimeout(500); await win.screenshot({ path: path.join(out, n + '.png') }); };
+  // The dock is one short row: a shot where it stands taller than that (a tall, empty panel) is reported with the errors.
+  const dockCheck = async (pg, n) => { const d = await pg.evaluate(() => { const el = document.querySelector('.dock'); if (!el) return null; const r = el.getBoundingClientRect(); return { h: Math.round(r.height), w: Math.round(r.width), shown: getComputedStyle(el).opacity !== '0' && r.top < innerHeight }; }).catch(() => null); if (d && d.shown && d.h > 90) errors.push(`${n}: the dock is ${d.w}x${d.h}, taller than one row`); };
+  const shot = async n => { await win.waitForTimeout(500); await win.screenshot({ path: path.join(out, n + '.png') }); await dockCheck(win, n); };
   const look = async name => { await shot(name); await win.emulateMedia({ colorScheme: night ? 'light' : 'dark' }); await shot(name + (night ? '-light' : '-dark')); await win.emulateMedia({ colorScheme: night ? 'dark' : null }); };
   await win.waitForSelector('.app');
   // The first run, done for real: a name, a capture with the double tap, a why, a mode.

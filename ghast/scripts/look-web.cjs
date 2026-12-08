@@ -19,7 +19,9 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  const shot = async n => { await page.waitForTimeout(450); await page.screenshot({ path: path.join(out, n + '.png') }); };
+  // The dock is one short row: a shot where it stands taller than that (a tall, empty panel) is reported with the errors.
+  const dockCheck = async (pg, n) => { const d = await pg.evaluate(() => { const el = document.querySelector('.dock'); if (!el) return null; const r = el.getBoundingClientRect(); return { h: Math.round(r.height), w: Math.round(r.width), shown: getComputedStyle(el).opacity !== '0' && r.top < innerHeight }; }).catch(() => null); if (d && d.shown && d.h > 90) errors.push(`${n}: the dock is ${d.w}x${d.h}, taller than one row`); };
+  const shot = async n => { await page.waitForTimeout(450); await page.screenshot({ path: path.join(out, n + '.png') }); await dockCheck(page, n); };
   const call = (method, ...args) => page.evaluate(([m, a]) => window.ghast.call(m, ...a), [method, args]);
   const state = () => call('state');
 

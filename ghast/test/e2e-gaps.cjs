@@ -234,7 +234,12 @@ async function launch(data, env = {}) {
     const under = () => win.evaluate(() => { const d = document.querySelector('.dock').getBoundingClientRect(); return [...document.querySelectorAll('.content [data-id], .content .chan-card, .content .btn, .content p, .content h3')].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.height && r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top; }).map(el => `${el.tagName}.${el.className} "${el.textContent.slice(0, 40)}"`).join('; '); });
     // The end of a page: the page itself, and any column in it that scrolls on its own, taken to the bottom.
     const toEnd = async () => { for (let i = 0, was = -1; i < 10; i++) { const h = await win.locator('.content').evaluate(el => { for (const x of [el, ...el.querySelectorAll('*')]) if (x.scrollHeight > x.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(x).overflowY)) x.scrollTo(0, x.scrollHeight); return el.scrollHeight; }); await sleep(300); if (h === was) break; was = h; } }; // a long page draws its runs as they come near, so the end is where it stops growing
-    for (const t of ['Projects', 'Everything', 'Throughlines']) { await tab(t); await sleep(200); await toEnd(); assert.equal(await away(), 0, `${t}: the dock is there at the end`); assert.equal(await under(), '', `${t}: nothing is under the dock at the end of the page`); }
+    for (const t of ['Projects', 'Everything', 'Throughlines']) {
+      await tab(t); await sleep(200); await toEnd(); assert.equal(await away(), 0, `${t}: the dock is there at the end`);
+      // Covers that fetch their latest pictures can still grow the page after it first looks still: go to the end again until it is.
+      await until(`${t}: at the very end`, async () => { await toEnd(); return (await under()) === ''; }, 6000).catch(() => {});
+      assert.equal(await under(), '', `${t}: nothing is under the dock at the end of the page`);
+    }
     await project('Margin');
     for (const t of ['Blocks', 'Timeline', 'Evolution', 'Tell']) { await tab(t); await sleep(300); await toEnd(); assert.equal(await under(), '', `${t}: nothing is under the dock at the end of the page`); }
     step('the dock steps aside, comes back, and every page ends clear of it');

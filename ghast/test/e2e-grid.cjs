@@ -197,6 +197,8 @@ async function until(what, fn, ms = 8000) {
   // The dock may have stepped aside while the page was read; it comes back the moment something is carried, and the hand follows it there.
   { await sleep(400); const dock = await centre(win.locator('.dock .proj')); await win.mouse.move(dock.x, dock.y, { steps: 3 }); }
   await win.waitForSelector('.shelf');
+  // The hand crossed the page on its way to the dock; once it rests on the project they are in, nothing offers to move them.
+  await until('they are already in this project', async () => (await win.locator('.carry-to').count()) === 0, 3000).catch(() => {});
   assert.equal(await win.locator('.carry-to').count(), 0, 'they are already in this project');
   const to = await centre(win.locator('.shelf [data-drop="project:Harbour"]'));
   await win.mouse.move(to.x, to.y, { steps: 5 });
