@@ -18,10 +18,10 @@ class: home
 <section class="app" aria-labelledby="app-h">
   <h2 id="app-h" class="vh">Ghast, open on a project</h2>
   <div class="app-stage">
-    <figure class="app-shot">{{shot:blocks|Umbrella, an example project, open in Ghast: its name, what it is, and its captures as blocks, each with the designer’s reason under it in italic, and a decision in green among them.}}</figure>
-    {{island:problem-slide}}
+    <figure class="app-shot">{{shot:blocks|Glasshouse, the example project, open in Ghast: a designer’s references for six posters, each a real work from an open collection with one line of why under it in italic.}}</figure>
+    {{island:delany-botanical}}
   </div>
-  <a class="film-card" href="/film/capture-light.mp4" data-film-open><img src="/film/card.webp" width="720" height="450" alt="" loading="lazy"><span><b>One capture, start to finish</b> 20 seconds, recorded from the app, no sound</span></a>
+  <a class="film-card" href="/film/capture-light.mp4" data-film-open><img src="/film/card.webp" width="720" height="450" alt="" loading="lazy"><span><b>One capture, start to finish</b> 16 seconds, recorded from the app, no sound</span></a>
 </section>
 
 <section class="mani" aria-label="Why Ghast exists">
@@ -36,7 +36,7 @@ class: home
 <section class="feat f-standards" id="standards" aria-labelledby="standards-h">
   <div class="feat-say">
     <h2 id="standards-h">Stay consistent, on your own and with your team.</h2>
-    <p>Ghast reads your captures and their reasons and writes your standards from them. Every line points back to the capture it came from.</p>
+    <p>Ghast reads your captures and their reasons and writes your standards from them. Every line points back to the work it came from.</p>
   </div>
   {{standards}}
   <div class="feat-end">
@@ -49,36 +49,32 @@ class: home
     <h2 id="capture-h">Write down how you work, while you work.</h2>
     <p>Double-tap <span data-key-name>Command</span>, draw round anything on your screen and type a sentence about why. It works over Figma, a browser, a deck or a chat, and versions from Figma and commits from a repository come in too.</p>
   </div>
-  <div class="row" role="list" aria-label="Captures from Umbrella, an example project">
-    <div role="listitem">{{blk:poster-ask|kind=poster,nowhy}}</div>
-    <div role="listitem">{{blk:type-newsreader|kind=type specimen,nowhy}}</div>
-    <div role="listitem">{{blk:brand-mark|kind=mark,nowhy}}</div>
-    <div role="listitem">{{blk:ref-type|kind=reference,nowhy}}</div>
-    <div role="listitem">{{blk:brand-colour|kind=colour study,nowhy}}</div>
-    <div role="listitem">{{blk:first-run|kind=screen,nowhy}}</div>
-    <div role="listitem">{{blk:poster-yours|kind=poster,nowhy}}</div>
-    <div role="listitem">{{blk:share-draft|kind=Figma frame,nowhy}}</div>
-    <div role="listitem">{{blk:brand-moodboard|kind=moodboard,nowhy}}</div>
+  <div class="wall" role="list" aria-label="References for the Glasshouse posters, each with the designer’s line about why">
+    <div role="listitem">{{blk:lautrec-ambassadeurs}}</div>
+    <div role="listitem">{{blk:dow-sky-1}}</div>
+    <div role="listitem">{{blk:kirchner-brucke}}</div>
+    <div role="listitem">{{blk:harris-wheel}}</div>
+    <div role="listitem">{{blk:hiroshige-shower}}</div>
+    <div role="listitem">{{blk:reed-folly}}</div>
   </div>
   <div class="find" id="find">
     <p class="find-say">Later, find it by why: search reads your reasons, so the line you half remember is enough.</p>
-    <p class="field" aria-label="A search for: no reports to parents"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-type="no reports to parents">no reports to parents</span></p>
-    <div class="find-hit" data-hit>{{blk:privacy-panel}}</div>
+    <p class="field" aria-label="A search for: red mountain"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-type="red mountain">red mountain</span></p>
+    <div class="find-hit" data-hit>{{blk:hokusai-summit}}</div>
   </div>
-  <div class="whys" role="group" aria-label="Reasons from Umbrella, the example project"><p data-roll>{{whys}}</p></div>
 </section>
 
 <section class="feat f-decide" id="decisions" aria-labelledby="decide-h">
-  <h3 class="sub-say" id="decide-h">Every direction keeps what led to it: mark a call as a decision, and it stays beside the captures it came from, the dropped ones too.</h3>
+  <h3 class="sub-say" id="decide-h">Try two directions at once. Choose one, let the other go, and both keep the reasons they were given.</h3>
   <div class="acc" data-swap>
     <div class="acc-list">
-      <button type="button" aria-expanded="true" data-shot="evolution" data-alt="The evolution of the filter in Ghast: its versions side by side, in order."><b>Every version</b><span>The versions of one idea side by side, in the order they were made.</span></button>
-      <button type="button" aria-expanded="false" data-shot="block" data-alt="One block open in Ghast: the hero slide, its why in italic, where it came from and what it connects to."><b>The why on each</b><span>Open any capture and its reason is under it, in the words it was written in.</span></button>
-      <button type="button" aria-expanded="false" data-shot="themes" data-alt="Themes in Ghast: the project’s captures grouped by what they are about."><b>Themes</b><span>A first guess at what the work is about, read from where each capture was filed. Rename it, regroup it.</span></button>
+      <button type="button" aria-expanded="true" data-shot="evolution" data-alt="Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it."><b>Two directions</b><span>Cut paper and Botanical line side by side, each with every reason given on the way.</span></button>
+      <button type="button" aria-expanded="false" data-shot="block" data-alt="One block open in Ghast: Jane Avril by Toulouse-Lautrec, its why in italic, where it came from and what it connects to."><b>The why on each</b><span>Open any capture and its reason is under it, in the words it was written in.</span></button>
+      <button type="button" aria-expanded="false" data-shot="themes" data-alt="Themes in Ghast: the project’s references grouped by where each was filed, posters, shape, colour, lettering and pattern."><b>Themes</b><span>A first guess at what the work is about, read from where each capture was filed. Rename it, regroup it.</span></button>
     </div>
     <div class="acc-pic">
-      <figure class="acc-shot" data-swap-pic>{{shot:evolution|The evolution of the filter in Ghast: its versions side by side, in order.}}</figure>
-      <div class="acc-dec">{{decision:Every idea sits}}</div>
+      <figure class="acc-shot" data-swap-pic>{{shot:evolution|Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it.}}</figure>
+      <div class="acc-dec">{{decision:Cut paper}}</div>
     </div>
   </div>
 </section>
@@ -88,11 +84,7 @@ class: home
     <h2 id="share-h">Publish what you make.</h2>
     <p>A room is a page that looks like the work, with its reasons behind it if you choose. Everything is private until you publish it, and comes back when you say.</p>
   </div>
-  <div class="colls">
-    <figure class="coll">{{collection:room}}<figcaption class="url">{{service_host}}/mira/brand-guidelines</figcaption></figure>
-    <figure class="coll">{{collection:umbrella}}<figcaption>A project</figcaption></figure>
-    <figure class="coll">{{collection:decisions}}<figcaption>Its decision log</figcaption></figure>
-  </div>
+  <figure class="room-shot">{{shot:web-room|A room from the example project, published and read in a browser: Glasshouse references, the works the six posters stand on, each with its why.}}</figure>
   <div class="together" id="together" aria-label="Together">
     <p class="tg-now"><b>Now</b> <span><b>Teams</b> share the projects they choose, one design memory and each other’s reasons. <b>Rooms</b> put a piece of work at one address, until you take it back.</span></p>
     <p class="tg-later"><b>Coming, not built yet</b> <span>Following someone’s standards. Building on work, with credit. Conversation beside the work.</span></p>
@@ -108,7 +100,7 @@ class: home
       <p class="tools" aria-label="Some of the tools an agent can call"><code>get_design_memory</code> <code>check_against_memory</code> <code>get_context</code> <code>how_it_evolved</code> <code>search_captures</code></p>
       <a class="pill" href="/download/">Get Ghast</a>
     </div>
-    <div class="agent">{{still:agent|What Ghast hands an agent for Umbrella, in the app’s night theme: Agent context. Where the design stands, what was decided and why, and what not to try again. 22 of 22 moments here have a reason in your words.}}</div>
+    <div class="agent">{{still:agent|What Ghast hands an agent for Glasshouse, in the app’s night theme: Agent context. Where the design stands, what was decided and why, and what not to try again. 40 of 40 moments here have a reason in your words.}}</div>
   </div>
 </section>
 

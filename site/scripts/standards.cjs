@@ -24,7 +24,7 @@ function makeStandards({ buildMemory, displayTitle }) {
       const n = (e.imageFile || '').replace(/^demo-/, '').replace(/\.jpg$/, '');
       return pictures[n] ? { ...e, colours: pictures[n] } : e;
     });
-    const m = buildMemory({ entries: coloured, scope: 'Umbrella', audience: 'agent', now: Date.parse('2026-12-08T00:00:00Z') });
+    const m = buildMemory({ entries: coloured, scope: 'Glasshouse', audience: 'agent', now: Date.parse('2026-12-08T00:00:00Z') });
     const cite = c => ({ id: c.id, at: c.at, title: c.title, words: c.words });
     return {
       blocks: m.blocks, worded: m.worded,
@@ -33,7 +33,7 @@ function makeStandards({ buildMemory, displayTitle }) {
       rejected: m.rejected.map(r => ({ what: r.what, why: r.why, how: r.how, cite: cite(r.cite) })),
       palette: m.palette.map(s => ({ hex: s.hex, cites: s.cites.map(cite) })),
       type: m.type.map(t => ({ name: t.name, liked: t.liked, cites: t.cites.map(cite) })),
-      titles: Object.fromEntries(coloured.filter(e => e.project === 'Umbrella' && e.imageFile).map(e => [e.imageFile.replace(/^demo-/, '').replace(/\.jpg$/, ''), displayTitle(e)])),
+      titles: Object.fromEntries(coloured.filter(e => e.project === 'Glasshouse' && e.imageFile).map(e => [e.imageFile.replace(/^demo-/, '').replace(/\.jpg$/, ''), displayTitle(e)])),
     };
   };
 }

@@ -1,544 +1,420 @@
 {
  "note": "Written by scripts/standards.cjs from memory.ts, the example project and src/covers.json. Do not edit.",
- "blocks": 44,
- "worded": 39,
+ "blocks": 41,
+ "worded": 40,
  "principles": [
   {
-   "text": "Umbrella stays quiet until the chat needs it.",
-   "basis": "Said in 6 reasons, 2026-03-09 to 2026-03-23",
+   "text": "One flower in red does more than a bed of them.",
+   "basis": "Tagged principle",
+   "about": "",
+   "cites": [
+    {
+     "id": "E8AD087C-AA8F-5CA2-AABF-F12D5F4CD7CC",
+     "at": "2026-03-11",
+     "title": "Folly or Saintliness, Reed",
+     "words": "One flower in red does more than a bed of them."
+    }
+   ]
+  },
+  {
+   "text": "Every colour has a job.",
+   "basis": "Tagged principle",
+   "about": "",
+   "cites": [
+    {
+     "id": "1CB999CF-BB41-5777-8592-9A110E307579",
+     "at": "2026-03-09",
+     "title": "Euclid, Byrne",
+     "words": "Red, yellow, blue and black, used as information. Every colour has a job."
+    }
+   ]
+  },
+  {
+   "text": "Every leaf is one shape, with no line round it.",
+   "basis": "Tagged principle",
+   "about": "",
+   "cites": [
+    {
+     "id": "EAB1F104-B29A-5DE9-8900-878D551A230F",
+     "at": "2026-03-05",
+     "title": "Botanical Study, Delany",
+     "words": "Cut paper on black. Every leaf is one shape, with no line round it."
+    }
+   ]
+  },
+  {
+   "text": "One red scarf carries the whole poster from across the street.",
+   "basis": "Tagged principle",
+   "about": "",
+   "cites": [
+    {
+     "id": "2D90571F-C5BB-5AC7-98AA-1F1185D8D203",
+     "at": "2026-03-03",
+     "title": "Ambassadeurs, Lautrec",
+     "words": "One red scarf carries the whole poster from across the street."
+    }
+   ]
+  },
+  {
+   "text": "A tall poster can hold one stem and a lot of quiet.",
+   "basis": "Said in 2 reasons, 2026-03-19 to 2026-03-25",
    "about": "quiet, calm design",
    "cites": [
     {
-     "id": "CDC9FD5E-BE7E-5A8B-9F5A-DE8F7E9E1569",
-     "at": "2026-03-23",
-     "title": "First run",
-     "words": "Umbrella stays quiet until the chat needs it. One card, then out of the way."
-    },
-    {
-     "id": "5A0BFABD-5F33-50E3-9E2D-86182F3EEA14",
-     "at": "2026-03-21",
-     "title": "Take a break, in the brand",
-     "words": "Calm and easy to dismiss. No pings, no countdown, gone in one click."
-    },
-    {
-     "id": "A70EE2AB-D63A-5A86-8D45-8DC57F904AD2",
-     "at": "2026-03-17",
-     "title": "card variants",
-     "words": "Smaller heading and less rounding won. The white border was too loud next to the chat."
-    },
-    {
-     "id": "4551D0A1-1AC9-5659-9F18-21A12390B0AB",
-     "at": "2026-03-12",
-     "title": "Filter v1",
-     "words": "Exploring the gradient. Visually appealing, but it reads as decoration."
-    },
-    {
-     "id": "37983A4E-9DFF-56B3-A853-A26A5B5C5E8E",
-     "at": "2026-03-10",
-     "title": "Specimen: Newsreader",
-     "words": "Newsreader for anything we say to them. It sounds like a person, a calm one."
-    },
-    {
-     "id": "E29B09AA-2948-5759-ACBC-307D2C3E51BF",
-     "at": "2026-03-09",
-     "title": "popups",
-     "words": "Offering a summary for a counselor is strong. Maybe too strong for the first time."
-    }
-   ]
-  },
-  {
-   "text": "Calm and easy to dismiss.",
-   "basis": "Said in 3 reasons, 2026-03-14 to 2026-03-21",
-   "about": "pressure and dark patterns",
-   "cites": [
-    {
-     "id": "5A0BFABD-5F33-50E3-9E2D-86182F3EEA14",
-     "at": "2026-03-21",
-     "title": "Take a break, in the brand",
-     "words": "Calm and easy to dismiss. No pings, no countdown, gone in one click."
-    },
-    {
-     "id": "F138F527-2951-5C8A-B59D-87C39BCE0FB3",
-     "at": "2026-03-20",
-     "title": "popup5",
-     "words": "Blocking the reply entirely. Only as the very last step, if ever."
-    },
-    {
-     "id": "D010A79C-BFF5-5903-93A6-FDDB9705D32D",
-     "at": "2026-03-14",
-     "title": "Tier 1",
-     "words": "Tier 1 made simpler. A simple intervention you can dismiss like a reminder."
-    }
-   ]
-  },
-  {
-   "text": "No tracking, no reports to parents.",
-   "basis": "Said in 2 reasons, 2026-03-22 to 2026-03-27",
-   "about": "Against watching people",
-   "cites": [
-    {
-     "id": "9D87EE70-90E8-5FBD-B20E-C02EE328FAF2",
-     "at": "2026-03-22",
-     "title": "What Umbrella sees",
-     "words": "No tracking, no reports to parents. The chat stays theirs."
-    },
-    {
-     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
-     "at": "2026-03-27",
-     "title": "Poster: Your chats stay yours",
-     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
-    }
-   ]
-  },
-  {
-   "text": "The chat stays theirs.",
-   "basis": "Said in 2 reasons",
-   "about": "the designer’s own words and choices",
-   "cites": [
-    {
-     "id": "9D87EE70-90E8-5FBD-B20E-C02EE328FAF2",
-     "at": "2026-03-22",
-     "title": "What Umbrella sees",
-     "words": "No tracking, no reports to parents. The chat stays theirs."
-    },
-    {
-     "id": "89700F10-EA44-5135-BFB6-7BF6BEF12B2F",
-     "at": "2026-03-22",
-     "title": "Draft to someone they trust",
-     "words": "We draft the message. They send it in their own words, or they don’t send it."
-    }
-   ]
-  },
-  {
-   "text": "No badges on the icon, no pings.",
-   "basis": "Said in 2 reasons, 2026-03-19 to 2026-03-21",
-   "about": "Against notifications and pings",
-   "cites": [
-    {
-     "id": "62B6BB64-C78E-5E8B-8A03-5DB415DAAAA6",
+     "id": "E023DEED-AEBE-591C-A9DF-8FBFD8B25CA3",
      "at": "2026-03-19",
-     "title": "Toolbar icon states",
-     "words": "No badges on the icon, no pings. It only speaks up inside the chat."
+     "title": "Lily, Dow",
+     "words": "A tall poster can hold one stem and a lot of quiet."
     },
     {
-     "id": "5A0BFABD-5F33-50E3-9E2D-86182F3EEA14",
-     "at": "2026-03-21",
-     "title": "Take a break, in the brand",
-     "words": "Calm and easy to dismiss. No pings, no countdown, gone in one click."
-    }
-   ]
-  },
-  {
-   "text": "Never hide what we changed.",
-   "basis": "Said in 2 reasons, 2026-03-09 to 2026-03-19",
-   "about": "being open about what changed",
-   "cites": [
-    {
-     "id": "668B1C68-0857-57B0-898B-0AC36F0ABC5E",
-     "at": "2026-03-19",
-     "title": "Annotation card, in the brand",
-     "words": "Blush on the phrase, the note in Newsreader. Never hide what we changed."
-    },
-    {
-     "id": "EC1741AE-66D3-59E6-AD57-C648D1A6CDCC",
-     "at": "2026-03-09",
-     "title": "complete filter",
-     "words": "Rewrite the reply and keep the original one click away. Honest, not hidden."
-    }
-   ]
-  },
-  {
-   "text": "Nobody reads a dashboard in the middle of a conversation.",
-   "basis": "Said in 2 reasons, 2026-03-09 to 2026-03-18",
-   "about": "Against dashboards and stats",
-   "cites": [
-    {
-     "id": "C5F5671E-5C6E-52DE-B05F-F866772FCF77",
-     "at": "2026-03-09",
-     "title": "info bar on side + color coded text",
-     "words": "Nobody reads a dashboard in the middle of a conversation."
-    },
-    {
-     "id": "735A18BE-9902-546C-B06D-F3077C9FC82C",
-     "at": "2026-03-18",
-     "title": "Analytics dashboard",
-     "words": "Dashboards feel like surveillance. Any score stays private to the teen."
+     "id": "A79EFCAB-4571-52FB-9502-D2B6ADEF0E25",
+     "at": "2026-03-25",
+     "title": "Lozenge Composition, Mondrian",
+     "words": "Four colours and a lot of white, and none of it is decoration."
     }
    ]
   }
  ],
  "decisions": [
   {
-   "title": "Orange means we stepped in",
-   "why": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.",
+   "title": "Two inks and the paper",
+   "why": "Two inks keep the series cheap and make it look printed. The paper is the third colour.",
    "cite": {
-    "id": "6007CA8C-0977-5151-9668-122C100D1FA7",
+    "id": "ABD3394F-DE73-5265-9E10-D183A2F840EC",
     "at": "2026-03-08",
-    "title": "Orange means we stepped in",
-    "words": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough."
+    "title": "Two inks and the paper",
+    "words": "Two inks keep the series cheap and make it look printed. The paper is the third colour."
    }
   },
   {
-   "title": "Every idea sits between lightweight and heavy-handed",
-   "why": "Info bar, hover to reveal, popups, full block. Start light and only escalate if the conversation keeps going.",
+   "title": "Cut paper",
+   "why": "Shapes with no outline read from across the road. Every poster is cut by hand, then scanned.",
    "cite": {
-    "id": "16DE0E38-FA50-5849-B92B-71562BECF822",
-    "at": "2026-03-09",
-    "title": "Every idea sits between lightweight and heavy-handed",
-    "words": "Info bar, hover to reveal, popups, full block. Start light and only escalate if the conversation keeps going."
+    "id": "5551A67B-AFA5-53E5-AAAF-736B686B8D60",
+    "at": "2026-03-14",
+    "title": "Cut paper",
+    "words": "Shapes with no outline read from across the road. Every poster is cut by hand, then scanned."
    }
   },
   {
-   "title": "Newsreader speaks, DM Sans works",
-   "why": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page.",
+   "title": "Caslon for words, cut letters for titles",
+   "why": "Caslon sets the dates and the small print. The titles are cut like the pictures, so they belong to them.",
    "cite": {
-    "id": "65261EF1-8D17-5FB2-B56C-8FC61AB47718",
-    "at": "2026-03-11",
-    "title": "Newsreader speaks, DM Sans works",
-    "words": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page."
+    "id": "99C98623-9AED-51FD-9E7A-C9FCABCCEE39",
+    "at": "2026-03-17",
+    "title": "Caslon for words, cut letters for titles",
+    "words": "Caslon sets the dates and the small print. The titles are cut like the pictures, so they belong to them."
    }
   },
   {
-   "title": "Final presentation slide deck prep",
-   "why": "Lead with the friend quote, then the spectrum from lightweight to heavy-handed, then the three tiers.",
+   "title": "A colour pair for each month",
+   "why": "June is red on green, July blue on orange, August pale like Dow’s evening. Same blocks, new inks.",
    "cite": {
-    "id": "4D0B72A8-05BD-5511-855F-06D407BDFB76",
-    "at": "2026-03-24",
-    "title": "Final presentation slide deck prep",
-    "words": "Lead with the friend quote, then the spectrum from lightweight to heavy-handed, then the three tiers."
-   }
-  },
-  {
-   "title": "It’s called Umbrella",
-   "why": "Canopy sounded like a bank and Halo like a game. Umbrella is shelter you carry, open only when it rains.",
-   "cite": {
-    "id": "DF4D05FA-CC67-5EA5-9273-30866D9CB060",
-    "at": "2026-03-26",
-    "title": "It’s called Umbrella",
-    "words": "Canopy sounded like a bank and Halo like a game. Umbrella is shelter you carry, open only when it rains."
+    "id": "163EE426-B204-57C6-8800-1AC7EE24D543",
+    "at": "2026-03-20",
+    "title": "A colour pair for each month",
+    "words": "June is red on green, July blue on orange, August pale like Dow’s evening. Same blocks, new inks."
    }
   }
  ],
  "rejected": [
   {
-   "what": "A traffic light: green, amber, red.",
-   "why": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.",
+   "what": "Boldoot, Privat-Livemont",
+   "why": "Too many flowers and the name gets lost in them.",
+   "how": "dropped",
+   "cite": {
+    "id": "FF8F01D5-2F1C-52D0-902F-D91EB05092DE",
+    "at": "2026-03-06",
+    "title": "Boldoot, Privat-Livemont",
+    "words": "Too many flowers and the name gets lost in them."
+   }
+  },
+  {
+   "what": "Full colour, printed digitally.",
+   "why": "Two inks keep the series cheap and make it look printed. The paper is the third colour.",
    "how": "considered",
    "cite": {
-    "id": "6007CA8C-0977-5151-9668-122C100D1FA7",
+    "id": "ABD3394F-DE73-5265-9E10-D183A2F840EC",
     "at": "2026-03-08",
-    "title": "Orange means we stepped in",
-    "words": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough."
+    "title": "Two inks and the paper",
+    "words": "Two inks keep the series cheap and make it look printed. The paper is the third colour."
    }
   },
   {
-   "what": "popups",
-   "why": "Offering a summary for a counselor is strong. Maybe too strong for the first time.",
-   "how": "dropped",
+   "what": "The “Botanical line” direction",
+   "why": "Lovely at arm’s length and gone at twenty metres. A poster gets three seconds from someone on a bus.",
+   "how": "abandoned",
    "cite": {
-    "id": "E29B09AA-2948-5759-ACBC-307D2C3E51BF",
-    "at": "2026-03-09",
-    "title": "popups",
-    "words": "Offering a summary for a counselor is strong. Maybe too strong for the first time."
+    "id": "D383067B-C7CC-58C4-AADC-625580AE97F8",
+    "at": "2026-03-12",
+    "title": "Botanical line",
+    "words": "Lovely at arm’s length and gone at twenty metres. A poster gets three seconds from someone on a bus."
    }
   },
   {
-   "what": "Specimen: Poppins",
-   "why": "Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly.",
+   "what": "Cyanotype blue for the whole series",
+   "why": "Printed all six in cyanotype blue to see them together. Too cold for a summer night.",
    "how": "dropped",
    "cite": {
-    "id": "624A55C5-9026-52E7-8BE7-10C89CEBB536",
-    "at": "2026-03-10",
-    "title": "Specimen: Poppins",
-    "words": "Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly."
+    "id": "9AC1E852-C9E6-5F6C-9583-007F819287B8",
+    "at": "2026-03-13",
+    "title": "Cyanotype blue for the whole series",
+    "words": "Printed all six in cyanotype blue to see them together. Too cold for a summer night."
    }
   },
   {
-   "what": "card variants",
-   "why": "Smaller heading and less rounding won. The white border was too loud next to the chat.",
-   "how": "dropped",
+   "what": "Bodoni for everything.",
+   "why": "Caslon sets the dates and the small print. The titles are cut like the pictures, so they belong to them.",
+   "how": "considered",
    "cite": {
-    "id": "A70EE2AB-D63A-5A86-8D45-8DC57F904AD2",
+    "id": "99C98623-9AED-51FD-9E7A-C9FCABCCEE39",
     "at": "2026-03-17",
-    "title": "card variants",
-    "words": "Smaller heading and less rounding won. The white border was too loud next to the chat."
+    "title": "Caslon for words, cut letters for titles",
+    "words": "Caslon sets the dates and the small print. The titles are cut like the pictures, so they belong to them."
    }
   }
  ],
  "palette": [
   {
-   "hex": "#f2612c",
+   "hex": "#c6c6bb",
    "cites": [
     {
-     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
-     "at": "2026-03-27",
-     "title": "Poster: Your chats stay yours",
-     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
-    },
-    {
-     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
-     "at": "2026-03-27",
-     "title": "Poster: Ask it anything",
-     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
-    },
-    {
-     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
+     "id": "A79EFCAB-4571-52FB-9502-D2B6ADEF0E25",
      "at": "2026-03-25",
-     "title": "Mark: one arc",
-     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
+     "title": "Lozenge Composition, Mondrian",
+     "words": "Four colours and a lot of white, and none of it is decoration."
     },
     {
-     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
+     "id": "E0DA7F75-B8B9-5E67-9D2F-6DA1EF83D59D",
      "at": "2026-03-24",
-     "title": "Hero",
-     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
+     "title": "France-Champagne, Bonnard",
+     "words": "Yellow paper doing the work of light. Ask the printer for a yellow stock."
+    },
+    {
+     "id": "58DB45EA-13A0-5954-857A-FEB89C3C233C",
+     "at": "2026-03-23",
+     "title": "Jane Avril, Lautrec",
+     "words": "Orange, black and one long curve. That’s the shape of the August poster."
+    },
+    {
+     "id": "713F0F48-3D6C-5470-A2B7-D4BF4DCA783B",
+     "at": "2026-03-21",
+     "title": "Dome decoration, Wight",
+     "words": "The roof from inside, as a pattern. This is the July poster."
     }
    ]
   },
   {
-   "hex": "#f7d4c1",
+   "hex": "#e1cb5d",
    "cites": [
     {
-     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
-     "at": "2026-03-27",
-     "title": "Poster: Your chats stay yours",
-     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
-    },
-    {
-     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
-     "at": "2026-03-27",
-     "title": "Poster: Ask it anything",
-     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
-    },
-    {
-     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
+     "id": "A79EFCAB-4571-52FB-9502-D2B6ADEF0E25",
      "at": "2026-03-25",
-     "title": "Mark: one arc",
-     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
+     "title": "Lozenge Composition, Mondrian",
+     "words": "Four colours and a lot of white, and none of it is decoration."
     },
     {
-     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
+     "id": "E0DA7F75-B8B9-5E67-9D2F-6DA1EF83D59D",
      "at": "2026-03-24",
-     "title": "Hero",
-     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
+     "title": "France-Champagne, Bonnard",
+     "words": "Yellow paper doing the work of light. Ask the printer for a yellow stock."
+    },
+    {
+     "id": "917FB10A-5607-5A5F-A260-39B313C3F512",
+     "at": "2026-03-09",
+     "title": "Grammar of Ornament, Jones",
+     "words": "Flat colour, no shading, and every motif still clear when it’s small."
+    },
+    {
+     "id": "C027AE2F-7CFF-5DB1-A8A4-FA5C07A50B8B",
+     "at": "2026-03-09",
+     "title": "Natural System of Colours, Harris",
+     "words": "Take the pairs from opposite sides of the wheel. Red on green for June."
     }
    ]
   },
   {
-   "hex": "#3e293c",
+   "hex": "#b19472",
    "cites": [
     {
-     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
-     "at": "2026-03-27",
-     "title": "Poster: Your chats stay yours",
-     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
-    },
-    {
-     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
-     "at": "2026-03-27",
-     "title": "Poster: Ask it anything",
-     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
-    },
-    {
-     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
-     "at": "2026-03-25",
-     "title": "Mark: one arc",
-     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
-    },
-    {
-     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
+     "id": "E0DA7F75-B8B9-5E67-9D2F-6DA1EF83D59D",
      "at": "2026-03-24",
-     "title": "Hero",
-     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
-    }
-   ]
-  },
-  {
-   "hex": "#fcf4ee",
-   "cites": [
-    {
-     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
-     "at": "2026-03-27",
-     "title": "Poster: Ask it anything",
-     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
+     "title": "France-Champagne, Bonnard",
+     "words": "Yellow paper doing the work of light. Ask the printer for a yellow stock."
     },
     {
-     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
-     "at": "2026-03-25",
-     "title": "Mark: one arc",
-     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
+     "id": "58DB45EA-13A0-5954-857A-FEB89C3C233C",
+     "at": "2026-03-23",
+     "title": "Jane Avril, Lautrec",
+     "words": "Orange, black and one long curve. That’s the shape of the August poster."
     },
     {
-     "id": "65908CC9-514B-5B00-8E2B-DF593EF76566",
-     "at": "2026-03-24",
-     "title": "Agenda",
-     "words": "Story order: background, research, demo, Q&A."
-    },
-    {
-     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
-     "at": "2026-03-24",
-     "title": "Hero",
-     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
-    }
-   ]
-  },
-  {
-   "hex": "#131518",
-   "cites": [
-    {
-     "id": "8BEE5683-4B4A-5518-901F-3FD51C196588",
-     "at": "2026-03-24",
-     "title": "Title",
-     "words": ""
-    },
-    {
-     "id": "F138F527-2951-5C8A-B59D-87C39BCE0FB3",
-     "at": "2026-03-20",
-     "title": "popup5",
-     "words": "Blocking the reply entirely. Only as the very last step, if ever."
-    },
-    {
-     "id": "C5B00361-0A2C-577B-97B4-C1C0821E3355",
-     "at": "2026-03-20",
-     "title": "popup3",
-     "words": "I think the concept for these popups is that they get progressively more heavyhanded. The first time they come up, we just nudge them to pause. The second time, we'll draft a message that we encourage them to share."
-    },
-    {
-     "id": "735A18BE-9902-546C-B06D-F3077C9FC82C",
+     "id": "2018B0E2-5E9D-5DC4-935B-75E0F90A2A18",
      "at": "2026-03-18",
-     "title": "Analytics dashboard",
-     "words": "Dashboards feel like surveillance. Any score stays private to the teen."
+     "title": "The Great Wave, Hokusai",
+     "words": "Everyone knows it, so it can’t be ours. Still the best edge of a shape I know."
+    },
+    {
+     "id": "2C5B99E3-9D5E-5FF7-BC5B-2DA860BFB921",
+     "at": "2026-03-16",
+     "title": "Plan of a park, Burnham",
+     "words": "From above, the glasshouse is a better shape than from the front."
     }
    ]
   },
   {
-   "hex": "#bebebe",
+   "hex": "#e4e6e7",
    "cites": [
     {
-     "id": "65908CC9-514B-5B00-8E2B-DF593EF76566",
-     "at": "2026-03-24",
-     "title": "Agenda",
-     "words": "Story order: background, research, demo, Q&A."
+     "id": "A79EFCAB-4571-52FB-9502-D2B6ADEF0E25",
+     "at": "2026-03-25",
+     "title": "Lozenge Composition, Mondrian",
+     "words": "Four colours and a lot of white, and none of it is decoration."
     },
     {
-     "id": "9D87EE70-90E8-5FBD-B20E-C02EE328FAF2",
-     "at": "2026-03-22",
-     "title": "What Umbrella sees",
-     "words": "No tracking, no reports to parents. The chat stays theirs."
+     "id": "E023DEED-AEBE-591C-A9DF-8FBFD8B25CA3",
+     "at": "2026-03-19",
+     "title": "Lily, Dow",
+     "words": "A tall poster can hold one stem and a lot of quiet."
     },
     {
-     "id": "735A18BE-9902-546C-B06D-F3077C9FC82C",
+     "id": "2018B0E2-5E9D-5DC4-935B-75E0F90A2A18",
      "at": "2026-03-18",
-     "title": "Analytics dashboard",
-     "words": "Dashboards feel like surveillance. Any score stays private to the teen."
+     "title": "The Great Wave, Hokusai",
+     "words": "Everyone knows it, so it can’t be ours. Still the best edge of a shape I know."
     },
     {
-     "id": "A70EE2AB-D63A-5A86-8D45-8DC57F904AD2",
-     "at": "2026-03-17",
-     "title": "card variants",
-     "words": "Smaller heading and less rounding won. The white border was too loud next to the chat."
+     "id": "38524B4D-8017-5945-A733-B0122370232B",
+     "at": "2026-03-16",
+     "title": "Wall stencil, Wight",
+     "words": "A ceiling worked out on paper first. The glasshouse roof could be drawn this way."
+    }
+   ]
+  },
+  {
+   "hex": "#4f4334",
+   "cites": [
+    {
+     "id": "E0DA7F75-B8B9-5E67-9D2F-6DA1EF83D59D",
+     "at": "2026-03-24",
+     "title": "France-Champagne, Bonnard",
+     "words": "Yellow paper doing the work of light. Ask the printer for a yellow stock."
+    },
+    {
+     "id": "58DB45EA-13A0-5954-857A-FEB89C3C233C",
+     "at": "2026-03-23",
+     "title": "Jane Avril, Lautrec",
+     "words": "Orange, black and one long curve. That’s the shape of the August poster."
+    },
+    {
+     "id": "713F0F48-3D6C-5470-A2B7-D4BF4DCA783B",
+     "at": "2026-03-21",
+     "title": "Dome decoration, Wight",
+     "words": "The roof from inside, as a pattern. This is the July poster."
+    },
+    {
+     "id": "2C5B99E3-9D5E-5FF7-BC5B-2DA860BFB921",
+     "at": "2026-03-16",
+     "title": "Plan of a park, Burnham",
+     "words": "From above, the glasshouse is a better shape than from the front."
+    }
+   ]
+  },
+  {
+   "hex": "#a84131",
+   "cites": [
+    {
+     "id": "58DB45EA-13A0-5954-857A-FEB89C3C233C",
+     "at": "2026-03-23",
+     "title": "Jane Avril, Lautrec",
+     "words": "Orange, black and one long curve. That’s the shape of the August poster."
+    },
+    {
+     "id": "38524B4D-8017-5945-A733-B0122370232B",
+     "at": "2026-03-16",
+     "title": "Wall stencil, Wight",
+     "words": "A ceiling worked out on paper first. The glasshouse roof could be drawn this way."
+    },
+    {
+     "id": "194D8644-D7CE-5064-BE9A-EDABC7FFC32E",
+     "at": "2026-03-16",
+     "title": "Poppyheads, Moser",
+     "words": "Poppy heads as a repeat. Could be the border on all six."
+    },
+    {
+     "id": "E8AD087C-AA8F-5CA2-AABF-F12D5F4CD7CC",
+     "at": "2026-03-11",
+     "title": "Folly or Saintliness, Reed",
+     "words": "One flower in red does more than a bed of them."
     }
    ]
   }
  ],
  "type": [
   {
-   "name": "Newsreader",
+   "name": "Caslon",
    "liked": true,
    "cites": [
     {
-     "id": "37983A4E-9DFF-56B3-A853-A26A5B5C5E8E",
+     "id": "678B074E-C304-5C88-B4A8-5FE31D1FA4CD",
      "at": "2026-03-10",
-     "title": "Specimen: Newsreader",
-     "words": "Newsreader for anything we say to them. It sounds like a person, a calm one."
+     "title": "A Specimen, Caslon",
+     "words": "Caslon for the dates and the small print. It sets tight and still reads at night."
     },
     {
-     "id": "65261EF1-8D17-5FB2-B56C-8FC61AB47718",
-     "at": "2026-03-11",
-     "title": "Newsreader speaks, DM Sans works",
-     "words": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page."
-    },
-    {
-     "id": "668B1C68-0857-57B0-898B-0AC36F0ABC5E",
-     "at": "2026-03-19",
-     "title": "Annotation card, in the brand",
-     "words": "Blush on the phrase, the note in Newsreader. Never hide what we changed."
-    },
-    {
-     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
-     "at": "2026-03-27",
-     "title": "Poster: Ask it anything",
-     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
+     "id": "99C98623-9AED-51FD-9E7A-C9FCABCCEE39",
+     "at": "2026-03-17",
+     "title": "Caslon for words, cut letters for titles",
+     "words": "Caslon sets the dates and the small print. The titles are cut like the pictures, so they belong to them."
     }
    ]
   },
   {
-   "name": "DM Sans",
-   "liked": true,
-   "cites": [
-    {
-     "id": "C0168F50-9205-5715-8B0B-AD39245FD2CF",
-     "at": "2026-03-11",
-     "title": "Specimen: DM Sans",
-     "words": "DM Sans for the interface. Round enough to feel kind, plain enough to trust."
-    },
-    {
-     "id": "65261EF1-8D17-5FB2-B56C-8FC61AB47718",
-     "at": "2026-03-11",
-     "title": "Newsreader speaks, DM Sans works",
-     "words": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page."
-    }
-   ]
-  },
-  {
-   "name": "Poppins",
+   "name": "Bodoni",
    "liked": false,
    "cites": [
     {
-     "id": "624A55C5-9026-52E7-8BE7-10C89CEBB536",
+     "id": "50D7AEC4-F12F-5900-B80B-EE39B02E5FBE",
      "at": "2026-03-10",
-     "title": "Specimen: Poppins",
-     "words": "Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly."
+     "title": "Manuale Tipografico, Bodoni",
+     "words": "Not Bodoni: the hairlines vanish at twenty metres."
     }
    ]
   }
  ],
  "titles": {
-  "how-might-we": "HMW",
-  "problem-slide": "Problem",
-  "gemini-reply": "Gemini",
-  "ref-grid": "Type specimen",
-  "ref-type": "BRAIN FOG",
-  "ref-dots": "Halftone type",
-  "brand-moodboard": "Moodboard: shelter",
-  "brand-colour": "Colour",
-  "concept-info-bar": "info bar on side + color coded text",
-  "concept-counselor-popup": "popups",
-  "concept-full-filtration": "full filtration",
-  "concept-see-original": "complete filter",
-  "type-newsreader": "Specimen: Newsreader",
-  "type-poppins": "Specimen: Poppins",
-  "type-dm-sans": "Specimen: DM Sans",
-  "filter-v1": "Filter v1",
-  "filter-v2": "Filter v2",
-  "filter-v3": "Tier 1",
-  "annotation-gdoc": "gdoc style annotation",
-  "card-minimized": "card variants",
-  "annotation-sidebar": "sidebar",
-  "parent-dashboard": "Analytics dashboard",
-  "card-annotation": "Annotation card, in the brand",
-  "toolbar-states": "Toolbar icon states",
-  "popup-take-a-break": "popup3",
-  "popup-blocked": "popup5",
-  "nudge-break": "Take a break, in the brand",
-  "privacy-panel": "What Umbrella sees",
-  "share-draft": "Draft to someone they trust",
-  "first-run": "First run",
-  "deck-title": "Title",
-  "brand-hero": "Hero",
-  "deck-agenda": "Agenda",
-  "brand-mark": "Mark: one arc",
-  "poster-ask": "Poster: Ask it anything",
-  "poster-yours": "Poster: Your chats stay yours"
+  "lautrec-ambassadeurs": "Ambassadeurs, Lautrec",
+  "lautrec-divan": "Divan Japonais, Lautrec",
+  "lautrec-goulue": "La Goulue, Lautrec",
+  "hiroshige-shower": "Sudden Shower, Hiroshige",
+  "hokusai-summit": "Shower Below the Summit, Hokusai",
+  "dow-sky-1": "The Big Sky, Dow",
+  "dow-sky-2": "The Big Sky, again",
+  "dow-sky-3": "The Big Sky, evening",
+  "delany-botanical": "Botanical Study, Delany",
+  "stencil-mallows": "Stencil, mallows",
+  "moser-roses": "Woman’s Head with Roses, Moser",
+  "kirchner-brucke": "Die Brücke, Kirchner",
+  "mucha-zodiaque": "Zodiaque, Mucha",
+  "livemont-boldoot": "Boldoot, Privat-Livemont",
+  "toorop-shipwreck": "The Shipwreck, Toorop",
+  "morris-strawberry": "Strawberry Thief, Morris",
+  "harris-wheel": "Natural System of Colours, Harris",
+  "byrne-euclid": "Euclid, Byrne",
+  "jones-nineveh": "Grammar of Ornament, Jones",
+  "caslon-specimen": "A Specimen, Caslon",
+  "bodoni-manuale": "Manuale Tipografico, Bodoni",
+  "aubin-round": "Round letters, Encyclopédie",
+  "beardsley-yellow": "The Yellow Book, Beardsley",
+  "reed-folly": "Folly or Saintliness, Reed",
+  "moser-poppyheads": "Poppyheads, Moser",
+  "wight-stencil": "Wall stencil, Wight",
+  "burnham-park": "Plan of a park, Burnham",
+  "hokusai-wave": "The Great Wave, Hokusai",
+  "dow-lily": "Lily, Dow",
+  "wight-dome": "Dome decoration, Wight",
+  "lautrec-jane-avril": "Jane Avril, Lautrec",
+  "bonnard-champagne": "France-Champagne, Bonnard",
+  "mondrian-lozenge": "Lozenge Composition, Mondrian"
  }
 }

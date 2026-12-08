@@ -7,9 +7,9 @@
 //
 // What it writes:
 //   pictures   each example picture's colours, most telling first
-//   covers     Umbrella's cover from its latest pictures, as the app draws it (one flat
-//              colour, and the ink words are set in on it); the Brand guidelines room's;
-//              and every theme ("<id>", and "<id>-band" for the same theme on Umbrella)
+//   covers     Glasshouse's cover from its latest pictures, as the app draws it (one flat
+//              colour, and the ink words are set in on it);
+//              and every theme ("<id>", and "<id>-band" for the same theme on Glasshouse)
 const fs = require('node:fs'), path = require('node:path');
 const ghast = path.join(__dirname, '..', '..', 'ghast');
 const need = n => require(require.resolve(n, { paths: [ghast, ...module.paths] }));
@@ -21,7 +21,7 @@ const mod = { exports: {} }; new Function('exports', 'module', code)(mod.exports
 const { extractColours, mergePalettes, coverOf, THEMES } = mod.exports;
 
 const demo = path.join(__dirname, '..', '..', 'Resources', 'Demo');
-const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Umbrella');
+const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Glasshouse');
 const name = e => e.imageFile.slice(5, -4);
 const pictured = entries.filter(e => (e.imageFile || '').startsWith('demo-')).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
@@ -47,17 +47,15 @@ const pictured = entries.filter(e => (e.imageFile || '').startsWith('demo-')).so
   const palette = files => mergePalettes(files.map(f => pictures[f]).filter(Boolean));
   // A project's cover is drawn from its latest four pictures, as useCover does.
   const latest = pictured.slice(0, 4).map(name);
-  const room = ['brand-moodboard', 'brand-colour', 'type-newsreader', 'brand-mark', 'card-annotation', 'poster-ask'];
   const covers = {
-    umbrella: keep(coverOf({ seed: 'Umbrella', colours: palette(latest) })),
-    'umbrella-band': keep(coverOf({ seed: 'Umbrella', colours: palette(latest) })),
-    'brand-guidelines': keep(coverOf({ seed: 'Brand guidelines', colours: palette(room) })),
+    glasshouse: keep(coverOf({ seed: 'Glasshouse', colours: palette(latest) })),
+    'glasshouse-band': keep(coverOf({ seed: 'Glasshouse', colours: palette(latest) })),
   };
   for (const t of THEMES) {
     covers[t.id] = keep(coverOf({ seed: 'Ghast', theme: t.id }));
-    covers[t.id + '-band'] = keep(coverOf({ seed: 'Umbrella', theme: t.id }));
+    covers[t.id + '-band'] = keep(coverOf({ seed: 'Glasshouse', theme: t.id }));
   }
   const out = { note: 'Written by scripts/covers.cjs from cover.ts and the example project\'s pictures. Do not edit.', latest, themes: THEMES.map(t => ({ id: t.id, name: t.name, fill: t.fill })), pictures, covers };
   fs.writeFileSync(path.join(__dirname, '..', 'src', 'covers.json'), JSON.stringify(out, null, 1) + '\n');
-  console.log('latest', latest.join(', '), '\numbrella', covers.umbrella.from, covers.umbrella.css, covers.umbrella.ink);
+  console.log('latest', latest.join(', '), '\nglasshouse', covers.glasshouse.from, covers.glasshouse.css, covers.glasshouse.ink);
 })().catch(e => { console.error(e); process.exit(1); });

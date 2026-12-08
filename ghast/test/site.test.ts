@@ -127,7 +127,7 @@ describe('website', () => {
     expect(fs.existsSync(path.join(site, 'src', 'sprite.svg'))).toBe(false);
   });
 
-  it('draws its covers exactly as the app does: one flat colour from the example project’s own pictures, words in the ink cover.ts chose', async () => {
+  it('draws its covers exactly as the app does, and puts none drawn by code on the home page: the works and the real app stand there instead', async () => {
     const { coverOf, mergePalettes, THEMES } = await import('../src/core/cover');
     const made = JSON.parse(fs.readFileSync(path.join(site, 'src', 'covers.json'), 'utf8'));
     // A project's cover comes from its latest four pictures, as useCover reads them.
@@ -147,11 +147,7 @@ describe('website', () => {
       expect(made.covers[t.id].ink, t.id).toBe(coverOf({ seed: 'Ghast', theme: t.id }).ink);
     }
     const home = read(path.join(pub, 'index.html'));
-    // Glasshouse's cover on the home page is the one the app draws, with its own pictures laid on it.
-    const own = new RegExp(`<span class="cover" style="--cover: ${made.covers.glasshouse.css}; --cover-ink: ${made.covers.glasshouse.ink};">((?:<img [^>]+>){4})</span><span class="coll-name"><b>Glasshouse</b>`);
-    const m = home.match(own);
-    expect(m, 'Glasshouse’s cover').toBeTruthy();
-    expect([...m![1].matchAll(/ex-([\w-]+)\.webp/g)].map(x => x[1])).toEqual(made.latest);
+    expect(home).not.toMatch(/class="cover"|class="coll"|--cover:/);
   });
 
   it('says both halves, and the four jobs in order: keep the why, and it builds your own standards; consistent, documented, published, read by agents', () => {
@@ -170,7 +166,7 @@ describe('website', () => {
     }
   });
 
-  it('shows the example project’s standards exactly as the app works them out, each line citing where it came from', async () => {
+  it('shows the example project’s standards exactly as the app works them out, as a person’s page: sentences, colours in the works, a face, two decisions, a dead end, and no numbers', async () => {
     const { buildMemory } = await import('../src/core/memory');
     const made = JSON.parse(fs.readFileSync(path.join(site, 'src', 'standards.json'), 'utf8'));
     const { pictures } = JSON.parse(fs.readFileSync(path.join(site, 'src', 'covers.json'), 'utf8'));
@@ -187,35 +183,41 @@ describe('website', () => {
     expect(made.palette.map((s: any) => s.hex)).toEqual(m.palette.map(s => s.hex));
     expect(made.type.map((t: any) => t.name)).toEqual(m.type.map(t => t.name));
     // The example is rich enough to show what Ghast is for: principles, decisions, dead ends, a palette and type in use.
-    expect([made.principles.length, made.decisions.length, made.rejected.length, made.palette.length, made.type.length]).toEqual([7, 5, 4, 6, 3]);
-    for (const p of made.principles) expect(p.cites.length, p.text).toBeGreaterThanOrEqual(2);
-    // On the page, drawn as the app's Standards page: five numbered sections, the first four principles in the app's
-    // order, each with how many reasons said it and the capture it was said on; every colour; every face with its
-    // specimen; the first two decisions; and the first two dead ends whose reason is not already there as a decision.
+    expect([made.principles.length, made.decisions.length, made.rejected.length, made.palette.length, made.type.length]).toEqual([5, 4, 5, 6, 2]);
     const home = read(path.join(pub, 'index.html'));
-    const std = home.match(/<figure class="std"[\s\S]*?<\/figure>/)![0];
+    const std = home.match(/<figure class="std"[\s\S]*?<\/div><\/figure>/)![0];
     const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-    expect([...std.matchAll(/<h3><span>(\d\d)<\/span>([^<]+)<\/h3>/g)].map(x => x[1] + ' ' + x[2])).toEqual(['01 Principles', '02 Palette', '03 Type', '04 Decisions', '05 Dead ends']);
-    const said = [...std.matchAll(/<p class="std-say">([^<]+)<\/p><p class="std-from">(?:<img class="std-th" src="\/shots\/ex-([\w-]+)\.webp"[^>]*>)?<span>Said in (\d+) reasons, lately on <b>([^<]+)<\/b><\/span><\/p>/g)];
-    expect(said.map(x => unesc(x[1]))).toEqual(m.principles.slice(0, 4).map(p => p.text));
-    said.forEach((x, i) => {
-      expect(+x[3]).toBe(m.principles[i].cites.length);
-      const c = m.principles[i].cites.find(c => c.title === unesc(x[4]));
-      expect(c, unesc(x[4])).toBeTruthy();
-      // The picture beside a principle is the capture it names.
-      if (x[2]) expect(entries.find((e: any) => e.id === c!.id).imageFile).toBe(`demo-${x[2]}.jpg`);
-    });
+    // Sections named with plain words, never numbered.
+    expect([...std.matchAll(/<h3>([^<]+)<\/h3>/g)].map(x => x[1])).toEqual(['Principles', 'Colour', 'Type', 'Decisions', 'A dead end']);
+    // The first four principles, as plain sentences, each beside the work it was said on; no counts, no "lately on".
+    const said = [...std.matchAll(/<li>(?:<img class="std-th" src="\/shots\/ex-([\w-]+)\.webp"[^>]*>)?<p class="std-say">([^<]+)<\/p><\/li>/g)];
+    expect(said.map(x => unesc(x[2]))).toEqual(m.principles.slice(0, 4).map(p => p.text));
+    said.forEach((x, i) => { expect(x[1], x[2]).toBeTruthy(); expect(m.principles[i].cites.map(c => entries.find((e: any) => e.id === c.id).imageFile)).toContain(`demo-${x[1]}.jpg`); });
+    // A few colours that are in the works, each beside a work it is in, with that work's name; never a hex code as words.
+    const sws = [...std.matchAll(/<span class="sw" style="--sw: (#[0-9a-f]{6});"><\/span><img class="std-from" src="\/shots\/ex-([\w-]+)\.webp"[^>]*><span class="std-in">([^<]+)<\/span>/g)];
+    expect(sws.length).toBe(3);
+    for (const [, hex, pic, title] of sws) {
+      const sw = m.palette.find(s => s.hex === hex)!;
+      expect(sw, hex).toBeTruthy();
+      expect(sw.cites.map(c => entries.find((e: any) => e.id === c.id).imageFile)).toContain(`demo-${pic}.jpg`);
+      expect(sw.cites.map(c => c.title)).toContain(unesc(title));
+    }
+    expect(std.replace(/style="[^"]*"/g, '')).not.toMatch(/#[0-9a-f]{6}/i);
+    // The face the designer chose, as the specimen it was named on.
+    const face = m.type.find(t => t.liked)!;
+    expect(std).toMatch(new RegExp(`<figure class="std-face"><img src="/shots/ex-caslon-specimen\\.webp"[^>]*><figcaption><b>${face.name}</b>`));
+    // Two decisions in the designer's words, and one dead end: the direction let go.
     for (const d of m.decisions.slice(0, 2)) { expect(unesc(std)).toContain(d.why); expect(unesc(std)).toContain(d.title); }
     for (const d of m.decisions.slice(2)) expect(unesc(std)).not.toContain(d.why);
-    const dead = m.rejected.filter(r => !m.decisions.slice(0, 2).some(d => d.why === r.why)).slice(0, 2);
-    expect([...std.matchAll(/<p class="std-dt"><s>([^<]+)<\/s><\/p><i class="why">([^<]+)<\/i>/g)].map(x => [unesc(x[1]), unesc(x[2])])).toEqual(dead.map(r => [r.what.replace(/\.$/, ''), r.why]));
-    expect([...std.matchAll(/style="--sw: (#[0-9a-f]{6});"/g)].map(x => x[1])).toEqual(m.palette.map(s => s.hex));
-    expect([...std.matchAll(/<p class="std-t"><b>([^<]+)<\/b>/g)].map(x => x[1])).toEqual(m.type.map(t => t.name));
+    const dead = m.rejected.find(r => r.how === 'abandoned')!;
+    expect([...std.matchAll(/<p class="std-dt"><s>([^<]+)<\/s><\/p><i class="why">([^<]+)<\/i>/g)].map(x => [unesc(x[1]), unesc(x[2])])).toEqual([[dead.what, dead.why]]);
+    // Nothing counted, nothing generated-sounding.
+    expect(std).not.toMatch(/Said in|Named in|lately on|reasons?<\/span>|\b0\d\b/);
     // A page worth publishing, not a grid of small grey print: the principles are set in the serif at reading size.
     const css = read(path.join(pub, 'assets', 'site.css'));
     const say = css.match(/\.std-say \{[^}]*font: 400 clamp\((\d+)px, [\d.]+vw, (\d+)px\)\/[\d.]+ var\(--argue\)/);
     expect(say, '.std-say in the serif').toBeTruthy();
-    expect(+say![1]).toBeGreaterThanOrEqual(24);
+    expect(+say![1]).toBeGreaterThanOrEqual(20);
     // The Standards page is built: the line under the example names it as the app's, with what it does, and promises nothing more.
     const end = home.match(/<section class="feat f-standards"[\s\S]*?<div class="feat-end">\s*<p>([^<]+)<\/p>/)![1];
     expect(end).toMatch(/^In the app this is the Standards page, for a project or all your work:/);
@@ -282,14 +284,14 @@ describe('website', () => {
     for (const f of mine) expect(read(f), path.relative(site, f)).not.toMatch(/workers\.dev|pages\.dev/);
     // As committed, no service is configured: a placeholder address in the demo, and no Explore link to nowhere.
     const home = read(path.join(pub, 'index.html'));
-    expect(home).toContain('ghast.example/mira/brand-guidelines');
+    // No made-up address on the home page: the room is shown as the real page, read in a browser.
+    expect(home).not.toMatch(/ghast\.example|\/mira\//);
     expect(home).not.toMatch(/>Explore<\/a>/);
     // Built with a service and a release, both are used.
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-site-'));
     execFileSync(process.execPath, [path.join(site, 'build.mjs')], { env: { ...process.env, OUT: out, SERVICE_URL: 'https://rooms.example.org/', RELEASED: '1' }, stdio: 'ignore' });
     const built = read(path.join(out, 'index.html')), get = read(path.join(out, 'download', 'index.html'));
     expect(built).toContain('<a href="https://rooms.example.org/">Explore</a>');
-    expect(built).toContain('rooms.example.org/mira/brand-guidelines');
     expect(built).not.toContain('ghast.example');
     expect(built).toMatch(/<html lang="en" data-released>/);
     expect(built).not.toMatch(/not released/);
@@ -299,7 +301,7 @@ describe('website', () => {
     expect(read(path.join(pub, 'index.html'))).toBe(home);
   });
 
-  it('sets what Ghast says in Bricolage Grotesque and what it argues in Instrument Serif, keeps that serif’s italic for a person’s own words, and ships both faces with their licences', () => {
+  it('sets what Ghast says in Bricolage Grotesque and what it argues in Source Serif 4, a book face, keeps that serif’s italic for a person’s own words, and ships both faces with their licences', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const sel = rule[1].trim(), body = rule[2];
@@ -312,14 +314,18 @@ describe('website', () => {
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/<h[1-3][^>]*>[^<]*<(i|em)\b/);
     // Headlines are the headline face; statements are the serif, upright.
     expect(css).toMatch(/--say: "Bricolage Grotesque"/);
-    expect(css).toMatch(/--argue: "Instrument Serif"/);
+    expect(css).toMatch(/--argue: "Source Serif 4"/);
+    // The condensed display serif is gone, from the styles, the pages and the fonts served.
+    for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/Instrument Serif|instrument-serif/);
+    expect(css).not.toMatch(/Instrument|instrument-serif/);
+    expect(fs.readdirSync(path.join(pub, 'fonts')).filter(f => /instrument/i.test(f))).toEqual([]);
     expect(css).toMatch(/\.hero h1, \.page-hero h1[^{]*\{ font-family: var\(--say\)/);
     expect(css).toMatch(/\.mani \.say \{[^}]*var\(--argue\)/);
     // Each face is served from the site, with its licence beside it, and nothing is left from the faces before.
     const fonts = path.join(pub, 'fonts');
     for (const m of css.matchAll(/url\("\/fonts\/([\w-]+\.woff2)"\)/g)) expect(fs.existsSync(path.join(fonts, m[1])), m[1]).toBe(true);
-    for (const face of ['bricolage-grotesque', 'instrument-serif', 'instrument-serif-italic']) expect(css).toContain(`/fonts/${face}.woff2`);
-    for (const [file, name] of [['BricolageGrotesque-OFL.txt', 'Bricolage Grotesque'], ['InstrumentSerif-OFL.txt', 'Instrument Serif'], ['Geist-OFL.txt', 'Geist']]) {
+    for (const face of ['bricolage-grotesque', 'source-serif-4', 'source-serif-4-italic']) expect(css).toContain(`/fonts/${face}.woff2`);
+    for (const [file, name] of [['BricolageGrotesque-OFL.txt', 'Bricolage Grotesque'], ['SourceSerif4-OFL.txt', 'Source Serif 4'], ['Geist-OFL.txt', 'Geist']]) {
       const ofl = read(path.join(fonts, file));
       expect(ofl, file).toContain('SIL Open Font License, Version 1.1');
       expect(ofl, file).toContain(name);
@@ -329,27 +335,40 @@ describe('website', () => {
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/newsreader[\w-]*\.woff2/i);
     // The colophon and the footer say which faces and why.
     const colophon = read(path.join(pub, 'colophon', 'index.html'));
-    expect(colophon).toMatch(/<h2 id="type">Type<\/h2>[\s\S]*Bricolage Grotesque[\s\S]*says things[\s\S]*Instrument Serif[\s\S]*argues/);
-    for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in Bricolage Grotesque, for what Ghast says, and Instrument Serif, for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
+    expect(colophon).toMatch(/<h2 id="type">Type<\/h2>[\s\S]*Bricolage Grotesque[\s\S]*says things[\s\S]*Source Serif 4[\s\S]*argues/);
+    for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in Bricolage Grotesque, for what Ghast says, and Source Serif 4, for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
   });
 
-  it('draws the example project from the archive Ghast ships with, in the designer’s own words', () => {
+  it('draws the example project from the archive Ghast ships with, in the designer’s own words, and every picture on the page is real', () => {
     const home = read(path.join(pub, 'index.html'));
     const entries = JSON.parse(fs.readFileSync(path.join(site, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).filter((e: { project: string }) => e.project === 'Glasshouse');
     const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-    const whys = [...home.matchAll(/<i class="why">([^<]*)<\/i>/g)].map(m => unesc(m[1]));
-    expect(whys.length).toBeGreaterThan(6);
+    const whys = [...home.matchAll(/<i class="why"[^>]*>([^<]*)<\/i>/g)].map(m => unesc(m[1]));
+    expect(whys.length).toBeGreaterThan(10);
     // Every line in the italic is one a person wrote: a reason, or a decision's own words. Nothing is made up.
     const written = new Set(entries.flatMap((e: { kind: string; rationale: string; body: string }) => [e.rationale, e.kind === 'decision' ? e.body : '']).filter(Boolean));
     for (const w of whys) expect(written.has(w), w).toBe(true);
-    // Each call shown on a block is the one the designer made.
-    const VERDICT: Record<string, string> = { keep: 'Kept', notQuite: 'Not quite', deadEnd: 'Dead end' };
-    for (const m of home.matchAll(/<figure class="blk"><img src="\/shots\/ex-([\w-]+)\.webp"[^>]*>(?:<span class="tag[^"]*">([^<]+)<\/span>)?/g)) {
-      expect(fs.existsSync(path.join(pub, 'shots', `ex-${m[1]}.webp`)), m[1]).toBe(true);
-      const e = entries.find((x: { imageFile?: string }) => x.imageFile === `demo-${m[1]}.jpg`);
-      expect(e, m[1]).toBeTruthy();
-      if (m[2]) expect(m[2]).toBe(VERDICT[e.verdict]);
+    // Every block is a work the example keeps, with its name and its why.
+    const blocks = [...home.matchAll(/<figure class="blk"><img src="\/shots\/ex-([\w-]+)\.webp"[^>]*><figcaption><b>([^<]+)<\/b>(?:<i class="why">([^<]+)<\/i>)?<\/figcaption><\/figure>/g)];
+    expect(blocks.length).toBeGreaterThanOrEqual(7);
+    for (const [, name, label, why] of blocks) {
+      const e = entries.find((x: { imageFile?: string }) => x.imageFile === `demo-${name}.jpg`);
+      expect(e, name).toBeTruthy(); expect(unesc(label)).toBe(e.label); expect(why && unesc(why)).toBe(e.rationale);
     }
+    // Every picture on the home page is real: the app as it is built (shots/), a work the example keeps (shots/ex-),
+    // a credited photograph (photos/), or a still of the film recorded from the app.
+    const credits = read(path.join(pub, 'photos', 'CREDITS.md'));
+    const pics = [...home.matchAll(/<img[^>]*\bsrc="([^"]+)"|<source srcset="([^"]+)"|\bposter="([^"]+)"/g)].map(m => m[1] || m[2] || m[3]);
+    for (const src of pics) {
+      if (src.startsWith('/shots/ex-')) { expect(entries.some((e: any) => e.imageFile === `demo-${src.slice(10, -5)}.jpg`), src).toBe(true); continue; }
+      if (src.startsWith('/photos/')) { expect(credits, src).toContain('`' + src.slice(8) + '`'); continue; }
+      expect(src, 'a picture of the app or the film').toMatch(/^\/(shots\/(blocks|evolution|block|themes|web-room|agent)(-light|-dark)?\.webp|film\/(card|capture-light|capture-dark)\.webp)$/);
+    }
+    // No made-up screens and no generated tells: no numbered labels, no counts of reasons, no hex codes or kinds as captions.
+    const text = home.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
+    expect(text).not.toMatch(/\b0[1-9]\b|Said in \d|Named in \d|lately on|\(colour study\)|\((poster|screen|mark|reference|moodboard|type specimen|Figma frame)\)/);
+    expect(text).not.toMatch(/#[0-9a-f]{6}\b/i);
+    expect(home).not.toMatch(/Umbrella/);
   });
 
   it('keeps every line still for people who ask for less, and the page reads without the script', () => {
@@ -371,7 +390,7 @@ describe('website', () => {
     // Without the script, every moving part is readable content: the island's why and the search's
     // find are in the page, every part and step is written out, and the blank waits for the script.
     const home = read(path.join(pub, 'index.html'));
-    expect(home).toMatch(/<figure class="isle"[^>]*>[\s\S]*?<i class="why" data-typed>This is the number that picked our audience\.<\/i>/);
+    expect(home).toMatch(/<figure class="isle"[^>]*>[\s\S]*?<i class="why" data-typed>Cut paper on black\. Every leaf is one shape, with no line round it\.<\/i>/);
     expect(home).toMatch(/<span data-type="([^"]+)">\1<\/span>/);
     expect(home).toMatch(/<div class="find-hit" data-hit>/);
     expect(home).toMatch(/<li class="blank" hidden data-blank>/);
@@ -414,7 +433,7 @@ describe('website', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
     // The only edges: the faintest one round a picture or a white page that would dissolve without it (darkening on
     // hover), a field's focus ring, and a struck-out dead end. Nothing else draws a line.
-    const edged = /^(\.blk img|\.blk img\.photo|\.cover|\.std|\.std-th|\.sw|\.std-faces img|\.film-card img|\.app-shot img|\.acc-shot img|\.page-hero \.app-pic img, \.log-pic img|:focus-visible|\.acc-list button:focus-visible|\.others a:focus-visible)$/;
+    const edged = /^(\.blk img|\.blk img\.photo|\.room-shot img|\.std|\.std-th|\.sw|\.std-face img|\.film-card img|\.app-shot img|\.acc-shot img|\.page-hero \.app-pic img, \.log-pic img|:focus-visible|\.acc-list button:focus-visible|\.others a:focus-visible)$/;
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const sel = rule[1].trim(), body = rule[2];
       for (const m of body.matchAll(/(?:^|;)\s*(border(?:-top|-bottom|-left|-right)?|outline)\s*:\s*([^;]+)/g)) {
@@ -442,7 +461,7 @@ describe('website', () => {
     for (const sel of ['.pill:active', '.pill.go:active', '.bar-word:active', '.acc-list button:active', '.soft:active', 'a:not([class]):active', '.film-card:active', '.foot-cols a:active', '.others a:active', '.define li button:active', '.log-more summary:active', '.menu-list a:active', '.menu-small > a:active'])
       expect(active, sel).toContain(sel);
     // A capture's or a cover's edge darkens when pointed at; accordion items answer the pointer.
-    expect(css).toMatch(/\.blk:hover img, \.coll:hover \.cover \{ outline-color: var\(--ink-3\); \}/);
+    expect(css).toMatch(/\.blk:hover img \{ outline-color: var\(--ink-3\); \}/);
     expect(css).toMatch(/\.acc-list button\[aria-expanded="false"\]:hover \{ background: var\(--fill\);/);
     // The big soft button: one crossfade of a bright photograph and its veil, in and out alike; its word keeps its colour.
     expect(css).toMatch(/\.motion \.soft-ph, \.motion \.soft::after \{ transition: opacity var\(--t-swap\) var\(--ease-hover\); \}/);
@@ -457,7 +476,7 @@ describe('website', () => {
     const home = read(path.join(pub, 'index.html'));
     expect(home + css + js).not.toMatch(/landing|landed/);
     // The site's keyframes: fades, the ghost drawing and blinking, the one marquee, the stone tied to the scroll, the words filling.
-    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise', 'roll']);
+    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise']);
     // A line waiting to be read sits at 35 to 40% and comes up in a short fade.
     const dim = +css.match(/--dim: (\.\d+);/)![1];
     expect(dim).toBeGreaterThanOrEqual(.35); expect(dim).toBeLessThanOrEqual(.4);
@@ -468,11 +487,10 @@ describe('website', () => {
     expect(css).toMatch(/@view-transition \{ navigation: auto; \}/);
     expect(js).toMatch(/if \(doc\.startViewTransition && !still\) doc\.startViewTransition\(swap\); else swap\(\);/);
     expect(css).toMatch(/\.motion\.swapping::view-transition-old\(root\), \.motion\.swapping::view-transition-new\(root\) \{ animation: none; \}/);
-    // The row of captures is the example's own, many kinds and light, with no empty slot.
-    const row = home.match(/<div class="row"[\s\S]*?<div class="find"/)![0];
-    const kinds = [...row.matchAll(/<span class="kind">\(([^)]+)\)<\/span>/g)].map(m => m[1]);
-    expect(kinds.length).toBeGreaterThanOrEqual(7);
-    expect(new Set(kinds).size).toBeGreaterThanOrEqual(6);
+    // The wall of references is the example's own: real works, each with its line of why, and no kind labels.
+    const wall = home.match(/<div class="wall"[\s\S]*?<div class="find"/)![0];
+    expect([...wall.matchAll(/<figure class="blk">[\s\S]*?<i class="why">[^<]+<\/i><\/figcaption><\/figure>/g)].length).toBeGreaterThanOrEqual(6);
+    expect(wall).not.toMatch(/class="kind"/);
   });
 
   it('shows the real app large on the second screen, with the island typing a why over it', () => {

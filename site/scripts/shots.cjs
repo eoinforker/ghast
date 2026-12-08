@@ -36,7 +36,7 @@ const soft = async (what, fn) => { try { await fn(); } catch (e) { console.error
     const tab = t => win.locator('.tabs button', { hasText: t }).first().click();
     const rest = () => win.mouse.move(W / 2, 30);
 
-    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click(); await rest();
+    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click(); await rest();
     await look('blocks');
     await tab('Evolution'); await rest(); await look('evolution');
     await tab('Themes'); await rest(); await sleep(900); await look('themes');
@@ -46,9 +46,9 @@ const soft = async (what, fn) => { try { await fn(); } catch (e) { console.error
 
     // A room of blocks from the project, each with its line; then what an agent is handed, and the library.
     const st = await win.evaluate(() => window.ghast.call('state'));
-    const ids = ['brand-moodboard', 'brand-colour', 'type-newsreader', 'brand-mark', 'card-annotation', 'poster-ask'].map(n => st.entries.find(e => e.project === 'Umbrella' && (e.imageFile || '').includes(n))).filter(Boolean).map(e => e.id);
+    const ids = ['lautrec-ambassadeurs', 'delany-botanical', 'hokusai-summit', 'kirchner-brucke', 'reed-folly', 'dow-sky-3', 'stencil-mallows', 'beardsley-yellow'].map(n => st.entries.find(e => e.project === 'Glasshouse' && (e.imageFile || '').includes(n))).filter(Boolean).map(e => e.id);
     await win.locator('.dock .lib').click(); await tab('Rooms'); await win.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click();
-    await win.evaluate(ids => window.ghast.call('state').then(s => window.ghast.call('saveThemes', '@rooms', { groups: s.themes['@rooms'].groups.map(r => ({ ...r, ids })), touched: true })), ids);
+    await win.evaluate(ids => window.ghast.call('state').then(s => window.ghast.call('saveThemes', '@rooms', { groups: s.themes['@rooms'].groups.map(r => ({ ...r, ids, title: 'Glasshouse references', note: 'What the six posters stand on, each with why.' })), touched: true })), ids);
     await win.waitForSelector('.room .block'); await rest(); await look('room');
     // What an agent is handed (the room's Agents button opens it).
     await soft('context', async () => { await win.locator('.room .btn', { hasText: 'Agents' }).first().click({ timeout: 5000 }); await sleep(700); await look('context'); await win.keyboard.press('Escape'); });
@@ -70,7 +70,7 @@ const soft = async (what, fn) => { try { await fn(); } catch (e) { console.error
     const b = await chromium.launch();
     for (const scheme of ['light', 'dark']) {
       const p = await b.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 2, colorScheme: scheme });
-      await p.goto(base + '/mira/brand-guidelines'); await sleep(700); await p.screenshot({ path: path.join(out, `web-room-${scheme}.png`) });
+      await p.goto(base + '/mira/glasshouse-references'); await sleep(700); await p.screenshot({ path: path.join(out, `web-room-${scheme}.png`) });
       await p.goto(base + '/mira/nothing-here'); await sleep(400); await p.screenshot({ path: path.join(out, `web-gone-${scheme}.png`) });
       await p.close();
     }

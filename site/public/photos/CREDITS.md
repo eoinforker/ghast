@@ -1,6 +1,69 @@
-# Photographs on this site
+# Pictures on this site and in the example project
 
-All are public-domain pictures from The Metropolitan Museum of Art's Open Access programme, released under CC0. The stones' backgrounds were removed for this site; the objects are unaltered, and the prints are only made smaller.
+Every picture here is a real work from an open collection, kept as it is: only made smaller, and trimmed where the scan had an empty border or a studio backdrop. The same works, as JPEGs, are the example project Glasshouse in `Resources/Demo/images`. Each licence was checked on the work's own page.
+
+- The Art Institute of Chicago marks these works public domain and releases their images under CC0.
+- The Metropolitan Museum of Art marks these works public domain under its Open Access programme (CC0).
+- Wikimedia Commons marks these scans public domain (the templates are named beside each).
+
+## The works
+
+- `mucha-zodiaque.webp`: Alphonse Marie Mucha, *Zodiaque ("La Plume")*, 1896–97. Art Institute of Chicago, Mrs. Victor F. Lawson Collection. CC0 (public domain). https://www.artic.edu/artworks/111986
+- `dow-lily.webp`: Arthur Wesley Dow, *Lily*, 1898. The Metropolitan Museum of Art, The Morse Family Foundation Fund, 2016. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/711541
+- `dow-sky-1.webp`: Arthur Wesley Dow, *The Big Sky, or Marshes*, ca. 1912. The Metropolitan Museum of Art, Purchase, Friends of Drawings and Prints Gifts, 2016. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/711556
+- `dow-sky-2.webp`: Arthur Wesley Dow, *The Big Sky, or Marshes*, ca. 1912. The Metropolitan Museum of Art, Purchase, Friends of Drawings and Prints Gifts, 2016. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/711557
+- `dow-sky-3.webp`: Arthur Wesley Dow, *The Big Sky, or Marshes*, ca. 1912. The Metropolitan Museum of Art, Gift of the Dowd-Gallogly Family and Allan E. Dowd, 2016. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/711551
+- `aubin-bastard.webp`: Aubin, *Bastard Letters of the Alphabet, from Encyclopédie*, 1760. Art Institute of Chicago, Buckingham Book Appropriation. CC0 (public domain). https://www.artic.edu/artworks/148215
+- `aubin-round.webp`: Aubin, *Round Letters of the Alphabet, from Encyclopédie*, 1760. Art Institute of Chicago, Buckingham Book Appropriation. CC0 (public domain). https://www.artic.edu/artworks/148214
+- `beardsley-yellow.webp`: Aubrey Vincent Beardsley, *Poster for The Yellow Book, Volume IV*, January 1895. The Metropolitan Museum of Art, Gift of Martin Birnbaum, 1957. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/637486
+- `mackintosh-armchair.webp`: Charles Rennie Mackintosh, *Armchair*, 1897. Art Institute of Chicago, Gift of Neville and John Bryan. CC0 (public domain). https://www.artic.edu/artworks/156437
+- `dresser-panel.webp`: Christopher Dresser, *Panel*, 1871. Art Institute of Chicago, Vedder and Price Fund. CC0 (public domain). https://www.artic.edu/artworks/184013
+- `dresser-toast-rack.webp`: Christopher Dresser, *Toast Rack*, c. 1880. Art Institute of Chicago, Harry and Maribel G. Blum Endowment. CC0 (public domain). https://www.artic.edu/artworks/151561
+- `burnham-park.webp`: Daniel Hudson Burnham, *Plan of Chicago, Plate 63, Plan of a Proposed Park*, 1909. Art Institute of Chicago, On permanent loan to The Art Institute of Chicago from the City of Chicago. CC0 (public domain). https://www.artic.edu/artworks/196328
+- `manet-raven.webp`: Edouard Manet, *Design for the poster and cover for "The Raven" by Edgar Allan Poe*, 1875. The Metropolitan Museum of Art, Harris Brisbane Dick Fund, 1924. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/336397
+- `map-sampler.webp`: England, *Sampler (Map)*, c. 1800. Art Institute of Chicago, Gift of Mrs. Chauncey B. Borland. CC0 (public domain). https://www.artic.edu/artworks/15132
+- `kirchner-brucke.webp`: Ernst Ludwig Kirchner, *Poster for Die Brücke*, 1907. Art Institute of Chicago, Harold Joachim Purchase Fund. CC0 (public domain). https://www.artic.edu/artworks/29979
+- `reed-folly.webp`: Ethel Reed, *Folly or Saintliness by José Echegaray*, 1895. The Metropolitan Museum of Art, Leonard A. Lauder Collection of American Posters, Gift of Leonard A. Lauder, 1984. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/339587
+- `bodoni-manuale.webp`: Giambattista Bodoni, *Manuale Tipografico, title page and capitals*, 1818. Wikimedia Commons. Public domain (marked on Commons: CC-PD-Mark). https://commons.wikimedia.org/wiki/File:Manuale-Tipografico1.jpg
+- `lautrec-ambassadeurs.webp`: Henri de Toulouse-Lautrec, *Ambassadeurs: Aristide Bruant*, 1892. Art Institute of Chicago, Mr. and Mrs. Carter H. Harrison Collection. CC0 (public domain). https://www.artic.edu/artworks/63620
+- `lautrec-divan.webp`: Henri de Toulouse-Lautrec, *Divan Japonais*, 1893. Art Institute of Chicago, Mr. and Mrs. Carter H. Harrison Collection. CC0 (public domain). https://www.artic.edu/artworks/67166
+- `lautrec-goulue.webp`: Henri de Toulouse-Lautrec, *Moulin Rouge, La Goulue*, 1891. Art Institute of Chicago, Mr. and Mrs. Carter H. Harrison Collection. CC0 (public domain). https://www.artic.edu/artworks/82287
+- `lautrec-jane-avril.webp`: Henri de Toulouse-Lautrec, *Jane Avril*, 1899. Art Institute of Chicago, Mr. and Mrs. Carter H. Harrison Collection. CC0 (public domain). https://www.artic.edu/artworks/67181
+- `lautrec-sketchbook.webp`: Henri de Toulouse-Lautrec, *Sketchbook, 1880*, 1880. Art Institute of Chicago, Robert Alexander Waller Memorial Fund. CC0 (public domain). https://www.artic.edu/artworks/64560
+- `toorop-shipwreck.webp`: Jan Toorop, *Image Design for a Poster, Wagenaar's Cantata 'The Shipwreck'*, 1899. Art Institute of Chicago, Dr. Martin L. and Francey Gecht and Department Purchase Funds. CC0 (public domain). https://www.artic.edu/artworks/183283
+- `stencil-mallows.webp`: Japan, *Stencil with Design of Mallows*, Late 19th century. Art Institute of Chicago, Clarence Buckingham Collection. CC0 (public domain). https://www.artic.edu/artworks/60674
+- `stencil-matsukaze.webp`: Japan, *Stencil with Theme from Matsukaze*, 19th century. The Metropolitan Museum of Art, Gift of Mrs. Horace Havemeyer, 1942. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/69299
+- `hokusai-cranes.webp`: Katsushika Hokusai, *Cranes on snow-covered pine*, c. 1834. Art Institute of Chicago, Clarence Buckingham Collection. CC0 (public domain). https://www.artic.edu/artworks/21720
+- `hokusai-summit.webp`: Katsushika Hokusai, *Shower Below the Summit (Sanka hakuu), from the series "Thirty-Six Views of Mount Fuji (Fugaku sanjurokkei)"*, c. 1830/33. Art Institute of Chicago, Clarence Buckingham Collection. CC0 (public domain). https://www.artic.edu/artworks/87008
+- `hokusai-wave.webp`: Katsushika Hokusai, *Under the Wave off Kanagawa (Kanagawa oki nami ura), also known as The Great Wave, from the series "Thirty-Six Views of Mount Fuji (Fugaku sanjūrokkei)"*, 1830/33. Art Institute of Chicago, Clarence Buckingham Collection. CC0 (public domain). https://www.artic.edu/artworks/24645
+- `moser-poppyheads.webp`: Koloman (Kolo) Moser, *Mohnköpfe (Poppyheads) (Dress or Furnishing Fabric)*, 1900. Art Institute of Chicago, Purchased with funds provided by Mrs. Julian Armstrong, Jr.. CC0 (public domain). https://www.artic.edu/artworks/64884
+- `moser-roses.webp`: Koloman (Kolo) Moser, *Woman's Head with Roses*, 1899. Art Institute of Chicago, Purchased with funds provided by Edwin A. Bergman. CC0 (public domain). https://www.artic.edu/artworks/59846
+- `kilian-alphabet.webp`: Lucas Kilian, *Alphabet*, 1627. Art Institute of Chicago, Gift of Emily Crane Chadbourne. CC0 (public domain). https://www.artic.edu/artworks/31892
+- `delany-botanical.webp`: Mary Delany, *Botanical Study*, ca. 1772–82. The Metropolitan Museum of Art, Harris Brisbane Dick Fund, 1925. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/360446
+- `harris-wheel.webp`: Moses Harris, *The Natural System of Colours, the prismatic colour wheel*, about 1766. Wikimedia Commons. Public domain (marked on Commons: CC-PD-Mark, PD-Art (PD-old default), PD-Art (PD-old-70)). https://commons.wikimedia.org/wiki/File:Moses_Harris%2C_The_Natural_System_of_Colours.jpg
+- `byrne-euclid.webp`: Oliver Byrne, *The First Six Books of the Elements of Euclid, Book I, Proposition XXVIII*, 1847. Wikimedia Commons. Public domain (marked on Commons: CC-PD-Mark, PD-old-70-expired). https://commons.wikimedia.org/wiki/File:Byrne-29.png
+- `jones-sutherland.webp`: Owen Carter Jones, *Sutherland*, 1870/71. Art Institute of Chicago, Royalties from the Minasian Rug Corporation. CC0 (public domain). https://www.artic.edu/artworks/143680
+- `jones-nineveh.webp`: Owen Jones, *Nineveh and Persia No. 1, plate XII from The Grammar of Ornament, 3rd edn.*, 1868. The Metropolitan Museum of Art, Henrietta and Christopher McCall Collection, Purchase, Henrie Jo Barth Bequest, and Museum Acquisitions and Josephine Lois Berger-Nadler Endowment Funds, 2023. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/891631
+- `behrens-chair.webp`: Peter Behrens, *Chair*, 1902. Art Institute of Chicago, Purchased with funds provided by Mr. and Mrs. Manfred Steinfeld. CC0 (public domain). https://www.artic.edu/artworks/121781
+- `wight-dome.webp`: Peter Bonnett Wight, *Williamsburg Savings Bank, Brooklyn, New York, Dome Decoration*, 1873. Art Institute of Chicago, Gift of Peter B. Wight. CC0 (public domain). https://www.artic.edu/artworks/70836
+- `wight-stencil.webp`: Peter Bonnett Wight, *Ottawa Opera House, Ottawa, Illinois, Wall Stencil Design*, c. 1875. Art Institute of Chicago, Gift of Peter Bonnett Wight. CC0 (public domain). https://www.artic.edu/artworks/154879
+- `bonnard-champagne.webp`: Pierre Bonnard, *France-Champagne*, 1889–91. Art Institute of Chicago, Purchased with funds provided by Dr. and Mrs. Martin Gecht. CC0 (public domain). https://www.artic.edu/artworks/116238
+- `mondrian-lozenge.webp`: Piet Mondrian, *Lozenge Composition with Yellow, Black, Blue, Red, and Gray*, 1921. Art Institute of Chicago, Gift of Edgar Kaufmann, Jr.. CC0 (public domain). https://www.artic.edu/artworks/109819
+- `livemont-boldoot.webp`: Privat-Livemont, *J.C. Boldoot Eau de Cologne: Parfumerie Amsterdam*, c. 1899. Art Institute of Chicago, Mrs. Victor F. Lawson Collection. CC0 (public domain). https://www.artic.edu/artworks/16876
+- `hiroshige-mist.webp`: Utagawa Hiroshige, *Mishima: Morning Mist (Mishima, asagiri), from the series "Fifty-three Stations of the Tokaido Road (Tokaido gojusan tsugi no uchi)," also known as the Hoeido Tokaido*, c. 1833/34. Art Institute of Chicago, Gift of H. R. Warner. CC0 (public domain). https://www.artic.edu/artworks/10926
+- `hiroshige-shower.webp`: Utagawa Hiroshige, *Sudden Shower over Shin Ohashi Bridge and Atake (Ohashi Atake no yudachi), from the series "One Hundred Famous Views of Edo (Meisho Edo hyakkei)"*, 1857. Art Institute of Chicago, Mary and Earle Ludgin Collection. CC0 (public domain). https://www.artic.edu/artworks/64447
+- `hiroshige-snow.webp`: Utagawa Hiroshige, *Snow at Benzaiten Shrine in Inokashira Pond (Inokashira no ike Benzaiten no yashiro yuki no kei), from the series "Snow, Moon, and Flowers at Famous Places (Meisho setsugekka)"*, c. 1844/45. Art Institute of Chicago, Clarence Buckingham Collection. CC0 (public domain). https://www.artic.edu/artworks/19040
+- `kandinsky-green.webp`: Vasily Kandinsky, *Painting with Green Center*, 1913. Art Institute of Chicago, Arthur Jerome Eddy Memorial Collection. CC0 (public domain). https://www.artic.edu/artworks/8987
+- `ww-swatches.webp`: Wiener Werkstätte, *Sample Book Containing 125 Swatches*, about 1910. Art Institute of Chicago, Robert Allerton Endowment. CC0 (public domain). https://www.artic.edu/artworks/120460
+- `caslon-specimen.webp`: William Caslon, *A Specimen*, 1734. Wikimedia Commons. Public domain (marked on Commons: CC-PD-Mark). https://commons.wikimedia.org/wiki/File:A_Specimen_by_William_Caslon.jpg
+- `hogarth-beauty.webp`: William Hogarth, *Plate One, from The Analysis of Beauty*, 1753. Art Institute of Chicago, Gift of Kenneth Shopen. CC0 (public domain). https://www.artic.edu/artworks/12227
+- `morris-cray.webp`: William Morris, *Cray*, Design 1884, made 1884–1917. Art Institute of Chicago, Gift of Mrs. Charles F. Batchelder. CC0 (public domain). https://www.artic.edu/artworks/47661
+- `morris-strawberry.webp`: William Morris, *Strawberry Thief*, Design 1883, made 1883–1917. Art Institute of Chicago, Purchased with funds provided by John H. Bryan, Hope McCormick, and Patrick G. and Shirley W. Ryan Foundation; and the Textile Society. CC0 (public domain). https://www.artic.edu/artworks/149052
+- `morris-tulip.webp`: William Morris, *Tulip and Rose*, Design 1876. Art Institute of Chicago, Purchased with funds provided by Louise Lutz and Mildred Davison and the Textile Purchase Fund. CC0 (public domain). https://www.artic.edu/artworks/102142
+
+## The stones and the prints
+
+Also public domain, from The Met's Open Access programme (CC0). The stones' backgrounds were removed for this site; the objects are unaltered, and the prints are only made smaller.
 
 - `malachite.webp`: *Scholar's Rock in the Form of a Fantastic Mountain*, China, 19th–20th century. Malachite. The Met, Gift of Robert D. Mowry and Arthur W. Asbury, in memory of Carol Stephens, 2021. https://www.metmuseum.org/art/collection/search/849481
 - `taihu.webp`: *Scholar's rock*, China, probably 17th century. White Taihu limestone; wood stand. The Met, Rosenblum Family Collection, Gift of Anna Rosenblum Palmer, 2011. https://www.metmuseum.org/art/collection/search/53128

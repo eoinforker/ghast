@@ -1,7 +1,7 @@
 // Ghast, the website. Small and dependency-free. In order: the theme, the
 // menu on a phone, which computer you are on, whether there is a release, the
 // film, the fade, the manifesto's words, the hero's ghost and its file name,
-// the island, the search and its reasons, the parts that swap a picture, and
+// the island, the search, the parts that swap a picture, and
 // the blank in the definition.
 // Everything here is a nicety over a page that reads without it. Movement is
 // switched on with html.motion, and never for people who ask for less.
@@ -198,17 +198,12 @@
     });
   }
 
-  // The search types a real reason and the capture it finds comes up; the reasons roll slowly past.
+  // The search types a half-remembered reason and the capture it finds comes up.
   var hit = $('[data-hit]');
   each('[data-type]', function (el) {
     var words = el.getAttribute('data-type');
     if (still || !('IntersectionObserver' in win)) { if (hit) hit.classList.add('on'); return; }
     seen(el, function () { type(el, words, function () { if (hit) hit.classList.add('on'); }); }, 1);
-  });
-  each('[data-roll]', function (row) {
-    if (still) return;
-    row.innerHTML += '<span aria-hidden="true" style="display:contents">' + row.innerHTML + '</span>';
-    row.classList.add('rolling');
   });
 
   // The ghost notices you: its eyes turn a little toward the pointer, and nothing else of it moves.

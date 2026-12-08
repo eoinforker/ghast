@@ -19,13 +19,12 @@ def save(im, name, width=None, q=82):
     im.save(out / f'{name}.webp', quality=q, method=6); print(name, im.size, (out / f'{name}.webp').stat().st_size)
 
 def examples():
-    # The example project's own pictures, from the archive Ghast ships with. The few the hero
-    # can pick up are kept larger; the rest are small, for the timeline drawn from that project.
-    big = ('brand-hero', 'deck-agenda', 'deck-title', 'problem-slide', 'ref-type', 'how-might-we', 'ref-dots', 'filter-v1', 'concept-info-bar')
+    # The example project's own pictures, from the archive Ghast ships with: real works from open
+    # collections, large enough to stand on their own on the page.
     entries = json.loads((site.parent / 'Resources' / 'Demo' / 'entries.json').read_text())
-    names = sorted({e['imageFile'][5:-4] for e in entries if e.get('project') == 'Umbrella' and (e.get('imageFile') or '').startswith('demo-')})
+    names = sorted({e['imageFile'][5:-4] for e in entries if e.get('project') == 'Glasshouse' and (e.get('imageFile') or '').startswith('demo-')})
     for name in names:
-        save(Image.open(demo / f'{name}.jpg').convert('RGB'), f'ex-{name}', 640 if name in big else 360, 80 if name in big else 76)
+        save(Image.open(demo / f'{name}.jpg').convert('RGB'), f'ex-{name}', 720, 78)
 
 if sys.argv[1:] == ['--examples']:
     examples(); sys.exit()

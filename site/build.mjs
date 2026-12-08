@@ -56,20 +56,18 @@ const still = (name, alt) => { const [w, h] = size(`shots/${name}.webp`); return
 // A photograph from public/photos (credited in public/photos/CREDITS.md and on the colophon).
 const photo = (name, alt) => { const [w, h] = size(`photos/${name}.webp`); return `<img class="photo" src="/photos/${name}.webp" width="${w}" height="${h}" alt="${alt}" fetchpriority="high">`; };
 
-// The example project Ghast ships with (Resources/Demo). Every title and why on the
-// home page is read from it here, so nothing a person is shown as having written is made up.
-const DEMO = JSON.parse(readFileSync(join(here, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).filter((e) => e.project === 'Umbrella');
+// The example project Ghast ships with (Resources/Demo): Glasshouse, a designer's references for six
+// posters, every picture a real work from an open collection (public/photos/CREDITS.md). Every title and
+// why on the home page is read from it here, so nothing a person is shown as having written is made up.
+const PROJECT = 'Glasshouse';
+const DEMO = JSON.parse(readFileSync(join(here, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).filter((e) => e.project === PROJECT);
 const byPic = (name) => { const e = DEMO.find((x) => x.imageFile === `demo-${name}.jpg`); if (!e) throw new Error(`No picture called ${name} in the example project`); return e; };
-const VERDICT = { keep: 'Kept', notQuite: 'Not quite', deadEnd: 'Dead end' };
-const pic = (name, lazy = true) => { const [w, h] = size(`shots/ex-${name}.webp`); return `<img src="/shots/ex-${name}.webp" width="${w}" height="${h}" alt=""${lazy ? ' loading="lazy"' : ''} draggable="false">`; };
-// A block as the app draws it: the picture at its own shape, its name, the designer's why in
-// italic, and (with "verdict") the call that was made on it, as a small label.
-const blk = (name, opt = '') => {
-  const e = byPic(name), o = opt.split(',');
-  const tag = o.includes('verdict') && VERDICT[e.verdict] ? `<span class="tag${e.verdict === 'deadEnd' ? ' dead' : ''}">${VERDICT[e.verdict]}</span>` : '';
-  const kind = o.find((x) => x.startsWith('kind='));
-  const why = o.includes('nowhy') || !e.rationale ? '' : `<i class="why">${esc(e.rationale)}</i>`;
-  return `<figure class="blk">${pic(name)}${tag}<figcaption><b>${esc(e.label || e.windowTitle || 'Capture')}</b>${why}${kind ? `<span class="kind">(${kind.slice(5)})</span>` : ''}</figcaption></figure>`;
+const pic = (name, lazy = true, alt = '') => { const [w, h] = size(`shots/ex-${name}.webp`); return `<img src="/shots/ex-${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ''} draggable="false">`; };
+// A block as the app draws it: the work at its own shape, its name, and the designer's why in italic.
+const blk = (name) => {
+  const e = byPic(name);
+  const why = e.rationale ? `<i class="why">${esc(e.rationale)}</i>` : '';
+  return `<figure class="blk">${pic(name)}<figcaption><b>${esc(e.label || e.windowTitle || 'Capture')}</b>${why}</figcaption></figure>`;
 };
 // A decision, as the app draws one: the garden's green, its title upright, its words the designer's.
 const decision = (start) => {
@@ -78,62 +76,44 @@ const decision = (start) => {
   return `<figure class="dec"><span class="tag">Decision</span><b>${esc(e.title)}.</b><i class="why">${esc(e.body)}</i></figure>`;
 };
 
-// Covers, drawn by the app's own rules (ghast/src/core/cover.ts): scripts/covers.cjs writes
-// them to src/covers.json, so the build needs nothing but Node. Brand v6: a cover is the work
-// itself, up to four pictures edge to edge on one flat colour, with words in the ink it chose.
-const COVERS = JSON.parse(readFileSync(join(src, 'covers.json'), 'utf8'));
-const coverStyle = (key) => {
-  const c = COVERS.covers[key];
-  if (!c) throw new Error(`No cover called ${key} in src/covers.json`);
-  return ` style="--cover: ${c.css}; --cover-ink: ${c.ink};"`;
-};
-const ROOM = ['brand-moodboard', 'brand-colour', 'type-newsreader', 'brand-mark', 'card-annotation', 'poster-ask'];
-const DECIDED = ['concept-see-original', 'filter-v3', 'popup-take-a-break', 'annotation-gdoc'];
-// A collection: its cover, its name and how many things are in it (the count is the archive's own).
-const collection = (key) => {
-  const [cov, title, files, n] = {
-    umbrella: ['umbrella', 'Umbrella', COVERS.latest, DEMO.length],
-    room: ['brand-guidelines', 'Brand guidelines', ROOM, ROOM.length],
-    decisions: ['garden', 'Decisions in Umbrella', DECIDED, DEMO.filter((e) => e.kind === 'decision').length],
-  }[key];
-  return `<span class="cover"${coverStyle(cov)}>${files.slice(0, 4).map((f) => pic(f)).join('')}</span><span class="coll-name"><b>${title}</b> <span>(${n})</span></span>`;
-};
 // The example project's standards, as the app works them out (ghast/src/core/memory.ts):
 // scripts/standards.cjs writes them to src/standards.json, and the site's test checks that file
-// against the app. Drawn here as a fragment of the interface: every line cites the blocks it came from.
+// against the app. Drawn here as a person's page: the principles as plain sentences, each beside the
+// work it was said on; a few colours with the works they are in; the face that was chosen, as its own
+// specimen; two decisions; and one dead end. No numbers, no counts, no codes.
 const STD = JSON.parse(readFileSync(join(src, 'standards.json'), 'utf8'));
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
-// The standards are drawn as the app's Standards page draws them (ghast/src/core/standardslook.ts), as a page worth
-// publishing: numbered sections, the principles in the serif at reading size, each with the capture it was first said
-// on, the colours as large chips, the faces as the specimens that were kept, the calls in the designer's words, and the
-// dead ends in grey. The page shows the first few of each, in the app's own order.
-const SHOWN = { principles: 4, decisions: 2, rejected: 2 };
-// The dead ends shown: the first few in the app's order, leaving out one whose reason is already on the page as a decision's.
-const deadEnds = () => STD.rejected.filter((r) => !STD.decisions.slice(0, SHOWN.decisions).some((d) => d.why === r.why)).slice(0, SHOWN.rejected);
-const TYPE_REFS = { Newsreader: 'type-newsreader', 'DM Sans': 'type-dm-sans', Poppins: 'type-poppins' };
 const picOf = (id) => { const e = DEMO.find((x) => x.id === id); return e && /^demo-[\w-]+\.jpg$/.test(e.imageFile || '') ? e.imageFile.slice(5, -4) : null; };
-// The capture a line is shown with: the latest one it was said on that has a picture, or the latest of all.
-const shownCite = (cs) => cs.find((x) => picOf(x.id)) || cs[0];
-const thumb = (c) => picOf(c.id) ? `<img class="std-th" src="/shots/ex-${picOf(c.id)}.webp" width="56" height="56" alt="" loading="lazy">` : '';
+const thumb = (c) => picOf(c.id) ? `<img class="std-th" src="/shots/ex-${picOf(c.id)}.webp" width="64" height="64" alt="${esc(c.title)}" loading="lazy">` : '';
+const chroma = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(r, g, b) - Math.min(r, g, b); };
+const SHOWN = { principles: 4, colours: 3, decisions: 2 };
+// The colours shown: the most coloured of the palette, in the app's order, each with a work it is in.
+const colours = () => STD.palette.filter((s) => chroma(s.hex) >= 40).concat(STD.palette.filter((s) => chroma(s.hex) < 40)).slice(0, SHOWN.colours)
+  .sort((a, b) => STD.palette.indexOf(a) - STD.palette.indexOf(b));
+// The face shown: the one the designer chose, beside the specimen it was named on.
+const face = () => STD.type.find((t) => t.liked);
+// The dead end shown: a direction let go if there is one, else the first thing dropped.
+const deadEnd = () => STD.rejected.find((r) => r.how === 'abandoned') || STD.rejected[0];
 const standards = () => {
-  const sec = (n, h, body) => `<section class="std-sec"><h3><span>${String(n).padStart(2, '0')}</span>${h}</h3>${body}</section>`;
-  const principles = sec(1, 'Principles', `<ol class="std-ps">${STD.principles.slice(0, SHOWN.principles).map((p) => `<li><p class="std-say">${esc(p.text)}</p><p class="std-from">${thumb(shownCite(p.cites))}<span>Said in ${p.cites.length} reasons, lately on <b>${esc(shownCite(p.cites).title)}</b></span></p></li>`).join('')}</ol>`);
-  const colour = sec(2, 'Palette', `<ul class="std-sws">${STD.palette.map((s) => `<li><span class="sw" style="--sw: ${s.hex};"></span><code>${s.hex}</code><span class="std-in">${esc(s.cites[0].title)}</span></li>`).join('')}</ul>`);
-  const type = sec(3, 'Type', `<ul class="std-faces">${STD.type.map((t) => `<li>${TYPE_REFS[t.name] ? pic(TYPE_REFS[t.name]) : ''}<p class="std-t"><b>${esc(t.name)}</b> <span class="std-in">Named in ${t.cites.length} reason${t.cites.length === 1 ? '' : 's'}</span></p></li>`).join('')}</ul>`);
-  const decisions = sec(4, 'Decisions', `<ol class="std-rows">${STD.decisions.slice(0, SHOWN.decisions).map((d) => `<li><p class="std-dt">${esc(d.title)}</p><i class="why">${esc(d.why)}</i><span class="std-in">Decided ${day(d.cite.at)}</span></li>`).join('')}</ol>`);
-  const dropped = sec(5, 'Dead ends', `<ol class="std-rows dead">${deadEnds().map((r) => `<li><p class="std-dt"><s>${esc(r.what.replace(/\.$/, ''))}</s></p><i class="why">${esc(r.why)}</i><span class="std-in">Dropped ${day(r.cite.at)}</span></li>`).join('')}</ol>`);
-  return `<figure class="std" aria-label="Umbrella’s standards, as Ghast works them out from the example project’s captures and reasons"><figcaption class="std-top"><span class="std-kicker">Standards</span><b class="std-name">Umbrella</b><span class="std-made">From ${STD.blocks} captures, ${STD.worded} with a reason in the designer’s own words.</span></figcaption>${principles}<div class="std-pair">${colour}${type}</div><div class="std-pair">${decisions}${dropped}</div></figure>`;
+  const sec = (cls, h, body) => `<section class="std-sec ${cls}"><h3>${h}</h3>${body}</section>`;
+  const principles = sec('std-p', 'Principles', `<ul class="std-ps">${STD.principles.slice(0, SHOWN.principles).map((p) => `<li>${thumb(p.cites.find((c) => picOf(c.id)) || p.cites[0])}<p class="std-say">${esc(p.text)}</p></li>`).join('')}</ul>`);
+  const colour = sec('std-c', 'Colour', `<ul class="std-sws">${colours().map((s) => { const c = s.cites.find((x) => picOf(x.id)); return `<li><span class="sw" style="--sw: ${s.hex};"></span>${c ? `<img class="std-from" src="/shots/ex-${picOf(c.id)}.webp" width="72" height="72" alt="" loading="lazy"><span class="std-in">${esc(c.title)}</span>` : ''}</li>`; }).join('')}</ul>`);
+  const f = face(), spec = f && f.cites.find((c) => picOf(c.id));
+  const type = f ? sec('std-t', 'Type', `<figure class="std-face">${spec ? `<img src="/shots/ex-${picOf(spec.id)}.webp" width="${size(`shots/ex-${picOf(spec.id)}.webp`)[0]}" height="${size(`shots/ex-${picOf(spec.id)}.webp`)[1]}" alt="${esc(spec.title)}" loading="lazy">` : ''}<figcaption><b>${esc(f.name)}</b><i class="why">${esc((spec || f.cites[0]).words)}</i></figcaption></figure>`) : '';
+  const decisions = sec('std-d', 'Decisions', `<ul class="std-rows">${STD.decisions.slice(0, SHOWN.decisions).map((d) => `<li><p class="std-dt">${esc(d.title)}</p><i class="why">${esc(d.why)}</i></li>`).join('')}</ul>`);
+  const r = deadEnd();
+  const dropped = r ? sec('std-x', 'A dead end', `<ul class="std-rows dead"><li><p class="std-dt"><s>${esc(r.what.replace(/\.$/, ''))}</s></p><i class="why">${esc(r.why)}</i></li></ul>`) : '';
+  return `<figure class="std" aria-label="The standards of Glasshouse, the example project, as Ghast works them out from the designer’s captures and reasons"><figcaption class="std-top"><b class="std-name">Glasshouse</b><span class="std-made">Six posters for a glasshouse’s summer evenings. Written from the designer’s own references and reasons.</span></figcaption>${principles}<div class="std-pair">${colour}${type}</div><div class="std-pair">${decisions}${dropped}</div></figure>`;
 };
-// A file a release carries. Until there is a release it is a name, not a link.
 // The island, as the app draws it the moment something is kept: the picture, where it went, and the
 // designer's why in their own italic (the site's script types it out again, once, when it is seen).
 const island = (name) => {
   const e = byPic(name);
-  return `<figure class="isle" aria-label="The island, as Ghast shows it when something is kept"><div class="isle-top">${pic(name)}<span><b>Kept in Umbrella</b> ${esc(e.label || 'Capture')}</span></div><p class="isle-field"><i class="why" data-typed>${esc(e.rationale)}</i></p></figure>`;
+  return `<figure class="isle" aria-label="The island, as Ghast shows it when something is kept"><div class="isle-top">${pic(name)}<span><b>Kept in ${PROJECT}</b> ${esc(e.label || 'Capture')}</span></div><p class="isle-field"><i class="why" data-typed>${esc(e.rationale)}</i></p></figure>`;
 };
-// A row of the example project's real reasons, the short ones, for the search to run past.
-const whys = () => DEMO.filter((e) => e.rationale && e.rationale.length < 72).map((e) => `<i class="why">${esc(e.rationale)}</i>`).join('');
+// A file a release carries. Until there is a release it is a name, not a link.
+// Every work in public/photos, credited: title, maker, date, collection, licence and its own page (src/works.json, from CREDITS.md).
+const WORKS = JSON.parse(readFileSync(join(src, 'works.json'), 'utf8'));
+const works = () => `<ul class="works">${Object.entries(WORKS).map(([k, w]) => `<li><a href="${esc(w.link)}"><img src="/photos/${k}.webp" width="${w.w}" height="${w.h}" alt="" loading="lazy"><span><b>${esc(w.title)}</b> ${esc(w.maker)}, ${esc(w.date)}. ${esc(w.collection)}. ${esc(w.licence)}.</span></a></li>`).join('')}</ul>`;
 const asset = (label, pattern) => RELEASED
   ? `<a class="pill big" href="https://github.com/${REPO}/releases" data-asset="${pattern}">${label}</a>`
   : `<span class="chip" data-asset="${pattern}">${label}</span>`;
@@ -141,14 +121,12 @@ const asset = (label, pattern) => RELEASED
 const fill = (text, vars) => text
   // The big soft button: a photograph of a drafting room opens inside it where it is pointed at (The Met, public domain).
   .replace(/<a class="soft" href="([^"]+)">([^<]+)<\/a>/g, (_, h, l) => `<a class="soft" href="${h}"><img class="soft-ph" src="/photos/garnier.webp" width="1000" height="746" alt="" loading="lazy" decoding="async"><span>${l}</span></a>`)
-  .replace(/ ?\{\{cover:([\w-]+)\}\}/g, (_, k) => coverStyle(k))
-  .replace(/\{\{collection:(\w+)\}\}/g, (_, k) => collection(k))
   .replace(/\[\[released: ([^\]]*?) \|\| ([^\]]*?)\]\]/g, (_, yes, no) => RELEASED ? yes : no)
-  .replace(/\{\{blk:([\w-]+)(?:\|([^}]*))?\}\}/g, (_, n, o) => blk(n, o || ''))
+  .replace(/\{\{blk:([\w-]+)\}\}/g, (_, n) => blk(n))
   .replace(/\{\{pic:([\w-]+)\}\}/g, (_, n) => pic(n))
   .replace(/\{\{island:([\w-]+)\}\}/g, (_, n) => island(n))
-  .replace(/\{\{whys\}\}/g, () => whys())
   .replace(/\{\{standards\}\}/g, () => standards())
+  .replace(/\{\{works\}\}/g, () => works())
   .replace(/\{\{decision:([^}]+)\}\}/g, (_, t) => decision(t))
   .replace(/\{\{shot:([\w-]+)\|([^}]*)\}\}/g, (_, n, a) => shot(n, a))
   .replace(/\{\{still:([\w-]+)\|([^}]*)\}\}/g, (_, n, a) => still(n, a))

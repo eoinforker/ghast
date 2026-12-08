@@ -1,9 +1,9 @@
 /* Ghast, the website, after Brand v6: made by people (ghast/docs/BRAND.md), set in the
    system chosen in site/lab/home.html. The page follows one reference's structure
    section for section (site/REFERENCE.md), in Ghast's own words, pictures, type and colour.
-   - Two faces with two jobs. Bricolage Grotesque says things: the headlines. Instrument
-     Serif argues them: the statements, upright; its italic is only ever a person's own
-     words (a why). Geist is the interface; Geist Mono only for machine data.
+   - Two faces with two jobs. Bricolage Grotesque says things: the headlines. Source Serif 4,
+     a book face with optical sizes, argues them: the statements, upright; its italic is only
+     ever a person's own words (a why). Geist is the interface; Geist Mono only for machine data.
    - Gesso by day, a bright near-neutral page; Charcoal by night. Ink and greys for words,
      greys for the quiet voice. Malachite green is the one accent, always flat.
    - Hairlines, not boxes. Two radii: --r (10px) and fully round. One shadow, --float,
@@ -16,10 +16,10 @@
 @font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-400.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque-ext.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-italic-ext.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4-italic-ext.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
   color-scheme: light;
@@ -28,7 +28,7 @@
   /* Says things. */
   --say: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
   /* Argues them, upright; its italic is a person's own words. */
-  --argue: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --argue: "Source Serif 4", "Iowan Old Style", Georgia, serif;
   /* Gesso: the page. The primer laid on a canvas before anything else: brighter than
      paper, barely warm, never cream and never pure white. */
   --bg: #fafaf8;
@@ -66,8 +66,8 @@
   /* The site's controls: every hover is a colour or a fill in --t-hover on --ease-hover; a press is one step darker at
      once. The big soft button crossfades its photograph in --t-swap. A line waiting to be read sits at --dim. */
   --t-hover: 150ms; --ease-hover: cubic-bezier(.2, 0, 0, 1); --t-swap: 180ms; --dim: .38;
-  /* The one living detail: the ghost draws itself once and opens its eyes; the reasons roll past. */
-  --t-draw: 1.4s; --hold-draw: .4s; --ease-draw: cubic-bezier(.6, 0, .3, 1); --t-blink: .5s; --hold-blink: 2s; --t-roll: 70s; --type-char: 28ms;
+  /* The one living detail: the ghost draws itself once and opens its eyes. */
+  --t-draw: 1.4s; --hold-draw: .4s; --ease-draw: cubic-bezier(.6, 0, .3, 1); --t-blink: .5s; --hold-blink: 2s; --type-char: 28ms;
 }
 /* Charcoal: the page at night. It follows the system unless the footer's picker says otherwise. */
 @media (prefers-color-scheme: dark) {
@@ -111,8 +111,8 @@ code { font-family: var(--mono); font-size: .88em; }
 .label { color: var(--ink-3); font-size: 14px; }
 /* The two faces. */
 .hero h1, .page-hero h1, .feat-say h2, .f-agents h2, .turn p, .std-name, .soft, .lost h1, .cmp h2, .get h2, .prose h2, .log h2 { font-family: var(--say); font-optical-sizing: auto; }
-.state, .serif { font-family: var(--argue); font-weight: 400; letter-spacing: -.01em; }
-.why { display: block; font: italic 400 18px/1.25 var(--argue); letter-spacing: 0; color: var(--ink-2); }
+.state, .serif { font-family: var(--argue); font-weight: 400; letter-spacing: -.01em; font-optical-sizing: auto; }
+.why { display: block; font: italic 400 16.5px/1.38 var(--argue); letter-spacing: 0; color: var(--ink-2); font-optical-sizing: auto; }
 
 /* The bar: the mark and the name in grey, two small pills. */
 .bar { view-transition-name: site-bar; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; padding: 0 clamp(16px, 2.2vw, 28px); background: var(--bg); }
@@ -164,16 +164,22 @@ html:has(.menu[open]) { overflow: hidden; }
 /* A block, as the app draws one: the picture at its own shape on the page, its name, the why in italic. */
 .blk { margin: 0; text-align: left; }
 .blk img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; background: var(--card); }
-@media (hover: hover) and (pointer: fine) { .blk:hover img, .coll:hover .cover { outline-color: var(--ink-3); } }
+@media (hover: hover) and (pointer: fine) { .blk:hover img { outline-color: var(--ink-3); } }
 .blk .tag { margin-top: 10px; }
 .blk figcaption { margin-top: 10px; display: grid; gap: 3px; }
 .blk figcaption b { font-weight: 500; font-size: 14px; color: var(--ink); }
-.blk .kind { color: var(--ink-3); font: 400 18px/1.2 var(--argue); text-align: center; }
+.blk figcaption > span { color: var(--ink-3); font-size: 14px; line-height: 1.4; }
+.works, .prose .works { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.works a { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 6px; border-radius: var(--r); color: var(--ink-3); font-size: 14px; line-height: 1.4; font-weight: 400; }
+.works img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r); }
+.works b { color: var(--ink); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .works a:hover { background: var(--fill); color: var(--ink-2); } }
+.works a:active { background: var(--fill-2); }
 /* A decision: the garden's green, its title upright, its words the designer's own. */
 .dec { margin: 0; padding: 18px 20px 20px; border-radius: var(--r); background: var(--garden); color: #fff; text-align: left; }
 .dec .tag { background: #095c42; color: #fff; }
-.dec b { display: block; margin: 12px 0 8px; font: 400 26px/1.05 var(--argue); letter-spacing: -.005em; }
-.dec .why { color: #eef8f3; font-size: 19px; }
+.dec b { display: block; margin: 12px 0 8px; font: 400 23px/1.12 var(--argue); letter-spacing: -.01em; }
+.dec .why { color: #eef8f3; font-size: 17px; }
 
 /* One screen each, centred, with a lot of air. */
 .hero, .app, .mani, .call, .turn, .feat, .close, .page-hero { padding-left: 20px; padding-right: 20px; text-align: center; }
@@ -202,7 +208,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* The second screen: the app itself, large, in the light, and the island typing a why over its corner. */
-.app { padding-top: clamp(64px, 10vh, 120px); }
+.app { padding-top: clamp(56px, 8vh, 100px); }
 .app-stage { position: relative; max-width: 1080px; margin: 0 auto; padding-bottom: 40px; }
 .app-shot { margin: 0; }
 .app-shot img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
@@ -210,12 +216,12 @@ html:has(.menu[open]) { overflow: hidden; }
 
 /* The manifesto: one narrow column; the reasons in the serif, and each statement alone on its screen. */
 .mani { max-width: calc(29rem + 40px); margin: 0 auto; padding-top: 10vh; }
-.mani p { margin: 0 0 22px; color: var(--ink-2); font: 400 clamp(24px, 2vw, 28px)/1.24 var(--argue); letter-spacing: -.005em; }
+.mani p { margin: 0 0 22px; color: var(--ink-2); font: 400 clamp(21px, 1.8vw, 25px)/1.38 var(--argue); letter-spacing: -.005em; }
 .mani a { color: var(--ink); }
-.mani .say { padding: 11svh 0; margin: 0 -5rem; color: var(--ink); font: 400 clamp(38px, 4.4vw, 66px)/1.02 var(--argue); letter-spacing: -.02em; text-wrap: balance; }
-.mani .say.big { font-size: clamp(60px, 8.4vw, 128px); line-height: .95; }
+.mani .say { padding: 11svh 0; margin: 0 -5rem; color: var(--ink); font: 400 clamp(34px, 3.9vw, 58px)/1.08 var(--argue); letter-spacing: -.02em; text-wrap: balance; }
+.mani .say.big { font-size: clamp(52px, 7.2vw, 112px); line-height: 1; letter-spacing: -.03em; }
 .mani .say + .say { padding-top: 0; margin-top: -12svh; }
-.home .mani .say { padding: 10svh 0 0; }
+.home .mani .say { padding: 7svh 0 0; }
 .mani-more { margin-top: 36px; text-align: center; }
 .mani-more a { font: 500 18px/1.4 var(--sans); letter-spacing: -.015em; }
 
@@ -232,11 +238,11 @@ html:has(.menu[open]) { overflow: hidden; }
 .call p { margin-top: 18px; color: var(--ink-3); font-size: 15px; }
 .call.last { padding-top: 56px; padding-bottom: 96px; }
 
-.turn { display: grid; place-items: center; padding-top: 72px; }
+.turn { display: grid; place-items: center; padding-top: 56px; }
 .turn p { max-width: 15em; margin: 0 auto; color: var(--ink-3); font-size: clamp(34px, 4vw, 60px); font-weight: 500; line-height: .98; letter-spacing: -.05em; }
 
 /* A feature: a heading in the middle, real blocks around it, and a pill. */
-.feat { position: relative; padding-top: 96px; overflow: hidden; }
+.feat { position: relative; padding-top: 88px; overflow: hidden; }
 .feat-say h2, .f-agents h2 { max-width: 12em; margin: 0 auto; color: var(--ink); font-size: clamp(32px, 3.6vw, 54px); font-weight: 800; line-height: .96; letter-spacing: -.045em; }
 .feat-say p, .feat-end p { max-width: 24em; margin: 18px auto 0; color: var(--ink-3); font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
 .feat-say .pill, .feat-end .pill { margin-top: 22px; }
@@ -252,10 +258,12 @@ html:has(.menu[open]) { overflow: hidden; }
 .isle-top img { width: 64px; height: 40px; object-fit: cover; border-radius: var(--r); }
 .isle-top b { display: block; color: #3ddba4; font-weight: 500; }
 .isle-field { margin-top: 12px; padding: 10px 14px; border-radius: var(--r); background: rgba(237, 237, 234, .08); min-height: 50px; }
-.isle .why { color: #fff; font-size: 23px; }
-.row { display: flex; align-items: flex-end; gap: clamp(28px, 3.4vw, 56px); width: max-content; margin: 48px 0 0 50%; transform: translateX(-50%); }
-.row .blk img { width: auto; height: clamp(120px, 12vw, 180px); }
-.row .blk figcaption b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.isle .why { color: #fff; font-size: 20px; }
+.wall { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 40px clamp(20px, 2.2vw, 32px); max-width: 1400px; margin: 52px auto 0; text-align: left; }
+.wall .blk { width: min-content; }
+.wall .blk img { width: auto; max-width: none; height: clamp(190px, 16vw, 230px); }
+.wall .blk figcaption b { font-size: 13.5px; color: var(--ink-3); font-weight: 500; }
+.wall .why { min-width: 9.5em; color: var(--ink); font-size: 16.5px; line-height: 1.35; }
 
 /* Decisions: the parts, one open at a time, each with the real picture beside it. */
 .acc { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; max-width: 1180px; margin: 56px auto 0; text-align: left; }
@@ -276,50 +284,44 @@ html:has(.menu[open]) { overflow: hidden; }
 .acc-shot img { border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; view-transition-name: swap; }
 .acc-dec { position: absolute; left: -28px; bottom: 0; width: min(300px, 46%); }
 
-/* Find, folded into the capture job: one line, the field typing a real reason beside the capture it finds, and the reasons rolling slowly past. */
-.find { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto auto; align-items: end; gap: 16px 32px; width: min(820px, 100%); margin: 44px auto 0; text-align: left; }
+/* Find, folded into the capture job: one line, the field typing a half-remembered reason beside the capture it finds. */
+.find { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto auto; align-items: end; gap: 16px 32px; width: min(820px, 100%); margin: 36px auto 0; text-align: left; }
 .find-say { grid-column: 1; margin: 0 0 0 24px; color: var(--ink-3); font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
 .find .field { grid-column: 1; align-self: start; }
 .find-hit { grid-column: 2; grid-row: 1 / 3; align-self: center; }
 .field { display: flex; align-items: center; gap: 14px; width: 100%; height: 66px; padding: 0 24px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font-size: clamp(20px, 2vw, 26px); letter-spacing: -.03em; text-align: left; white-space: nowrap; overflow: hidden; }
 .field svg { flex: none; color: var(--ink-3); }
 .motion .field [data-type]::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -.12em; background: var(--go); }
-.whys { margin: 32px -20px 0; overflow: hidden; }
-.whys p { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; }
-.whys .why { color: var(--ink-3); font-size: 21px; white-space: nowrap; }
 
-/* Your standards, drawn as the app's Standards page: a white page with numbered sections and no rules, the
-   principles at reading size in the serif, the colours as large chips, the faces as their specimens, the dead ends in
-   grey. The page is white on Gesso, so it keeps the faintest edge (TASTE.md: a white block on a white page). */
-.std { max-width: 1060px; margin: 40px auto 0; padding: clamp(28px, 4vw, 52px) clamp(20px, 5vw, 72px) clamp(24px, 3vw, 40px); border-radius: var(--r); background: var(--card); outline: 1px solid var(--line); outline-offset: -1px; text-align: left; }
-.std-top { display: grid; gap: 10px; margin-bottom: clamp(8px, 2vw, 20px); }
-.std-kicker { color: var(--go); font: 500 14px/1.2 var(--sans); }
+/* Your standards, as a person's page: the principles as plain sentences beside the work each was said on, a few
+   colours with the works they are in, the face as its own specimen, two decisions and a dead end. Plain section names,
+   no numbers, no counts, no codes. The page is white on Gesso, so it keeps the faintest edge (TASTE.md). */
+.std { max-width: 1060px; margin: 48px auto 0; padding: clamp(28px, 4.4vw, 60px) clamp(20px, 5.4vw, 76px) clamp(24px, 3.4vw, 48px); border-radius: var(--r); background: var(--card); outline: 1px solid var(--line); outline-offset: -1px; text-align: left; }
+.std-top { display: grid; gap: 12px; margin-bottom: clamp(16px, 3vw, 32px); }
 .std-name { font: 800 clamp(44px, 5.4vw, 76px)/.92 var(--say); letter-spacing: -.05em; }
-.std-made { color: var(--ink-3); font-size: 15px; }
-.std-sec { display: grid; gap: 16px; align-content: start; padding: clamp(20px, 2.2vw, 28px) 0; min-width: 0; }
-.std-sec h3 { display: flex; align-items: baseline; gap: 10px; font: 700 clamp(22px, 2vw, 26px)/1 var(--say); letter-spacing: -.035em; }
-.std-sec h3 span { color: var(--ink-3); font: 500 14px/1 var(--say); letter-spacing: 0; }
+.std-made { max-width: 34em; color: var(--ink-3); font-size: 16px; line-height: 1.45; }
+.std-sec { display: grid; gap: 16px; align-content: start; padding: clamp(18px, 2vw, 26px) 0; min-width: 0; }
+.std-sec h3 { color: var(--ink-3); font: 500 15px/1.2 var(--sans); letter-spacing: -.01em; }
 .std-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); }
-.std-ps, .std-rows, .std-sws, .std-faces { margin: 0; padding: 0; list-style: none; }
-.std-ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px clamp(28px, 5vw, 72px); }
-.std-say { color: var(--ink); font: 400 clamp(26px, 2.6vw, 34px)/1.12 var(--argue); letter-spacing: -.01em; text-wrap: pretty; }
-.std-from { display: flex; align-items: center; gap: 12px; margin-top: 10px; color: var(--ink-3); font-size: 14px; line-height: 1.35; }
-.std-from b { color: var(--ink-2); font-weight: 500; }
-.std-th { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
+.std-ps, .std-rows, .std-sws { margin: 0; padding: 0; list-style: none; }
+.std-ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(28px, 5vw, 72px); }
+.std-ps li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: start; }
+.std-say { color: var(--ink); font: 400 clamp(21px, 2vw, 26px)/1.3 var(--argue); letter-spacing: -.012em; text-wrap: pretty; font-optical-sizing: auto; }
+.std-th { width: 64px; height: 64px; object-fit: cover; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
 .std-sws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
-.std-sws li { display: grid; gap: 6px; min-width: 0; }
+.std-sws li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 10px 10px; min-width: 0; }
+.std-sws .sw { grid-column: 1 / -1; }
 .sw { display: block; aspect-ratio: 3 / 2; border-radius: var(--r); background: var(--sw); outline: 1px solid var(--line); outline-offset: -1px; }
-.std-sws code { margin-top: 4px; color: var(--ink); font-size: 14px; }
-.std-in { color: var(--ink-3); font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; }
-.std-sws .std-in { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.std-faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.std-faces li { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.std-faces img { width: 100%; height: auto; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
-.std-t b { display: block; color: var(--ink); font: 700 20px/1.1 var(--say); letter-spacing: -.03em; }
-.std-rows { display: grid; gap: 18px; }
+.std-from { width: 28px; height: 28px; object-fit: cover; border-radius: var(--r); }
+.std-in { color: var(--ink-3); font-size: 13px; line-height: 1.3; }
+.std-face { display: grid; gap: 14px; margin: 0; }
+.std-face img { width: 100%; max-height: 200px; object-fit: cover; object-position: 50% 0; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
+.std-face b { display: block; color: var(--ink); font: 400 30px/1.1 var(--argue); letter-spacing: -.015em; }
+.std-face .why { margin-top: 4px; }
+.std-rows { display: grid; gap: 20px; }
 .std-rows li { display: grid; gap: 6px; }
-.std-dt { color: var(--ink); font: 400 24px/1.15 var(--argue); letter-spacing: -.005em; }
-.std-rows .why { font-size: 19px; }
+.std-dt { color: var(--ink); font: 400 22px/1.2 var(--argue); letter-spacing: -.01em; }
+.std-rows .why { font-size: 16.5px; }
 .std-rows.dead .std-dt, .std-rows.dead .why { color: var(--ink-3); }
 .std-rows.dead s { text-decoration-thickness: 1px; }
 
@@ -335,15 +337,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .f-agents .pill:active { background: #cfe8dc; color: #095c42; }
 .agent img { border-radius: var(--r); }
 
-/* Share: covers. */
-.colls { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px clamp(24px, 3.6vw, 56px); margin: 56px auto 0; max-width: 1100px; }
-.coll { width: min(300px, 100%); margin: 0; }
-.cover { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; aspect-ratio: 4 / 3; padding: 0 0 0 42%; border-radius: var(--r); background: var(--cover); overflow: hidden; outline: 1px solid transparent; outline-offset: -1px; }
-.cover img { width: 100%; height: 100%; object-fit: cover; }
-.coll-name { display: block; margin-top: 12px; font-weight: 500; font-size: 16px; }
-.coll-name span { color: var(--ink-3); font-weight: 400; }
-.coll figcaption { margin-top: 2px; color: var(--ink-3); font-size: 14px; }
-.coll .url { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0; overflow-wrap: anywhere; }
+/* Publish: a room from the example project as it is read on the web, the real page. */
+.room-shot { max-width: 880px; margin: 48px auto 0; }
+.room-shot img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
 
 /* Together, folded into Publish: what is there now, and what is coming in grey, said in a few plain lines. */
 .together { display: grid; gap: 14px; max-width: 40rem; margin: 56px auto 0; text-align: left; }
@@ -357,7 +353,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .quiet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(32px, 6vw, 96px); max-width: 1180px; margin: 110px auto 0; padding: 0 clamp(20px, 4vw, 56px); }
 .q-row > * { max-width: 36rem; }
 .q-row h2 { margin-bottom: 18px; font: 600 17px/1.3 var(--sans); letter-spacing: -.015em; }
-.define ol { margin: 0 0 22px; padding: 0; list-style: none; font: 400 clamp(26px, 2.4vw, 34px)/1.2 var(--argue); }
+.define ol { margin: 0 0 22px; padding: 0; list-style: none; font: 400 clamp(23px, 2.1vw, 30px)/1.25 var(--argue); }
 .define li { display: flex; gap: 16px; align-items: baseline; padding: 4px 0; }
 .define li > span { width: 1.1em; flex: none; color: var(--ink-3); }
 .define li button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font: 400 22px/1 var(--sans); cursor: pointer; }
@@ -390,9 +386,9 @@ html:has(.menu[open]) { overflow: hidden; }
 :root[data-theme="dark"] .by-day { display: none; }
 :root[data-theme="dark"] .by-night { display: block; }
 
-.close { max-width: calc(26em + 40px); margin: 0 auto; padding-top: 96px; }
+.close { max-width: calc(26em + 40px); margin: 0 auto; padding-top: 80px; }
 .close p { margin-bottom: 14px; color: var(--ink-3); font-size: 17px; line-height: 1.4; }
-.close .close-last { margin-top: 30px; color: var(--ink); font: 400 clamp(32px, 3vw, 44px)/1.05 var(--argue); letter-spacing: -.01em; }
+.close .close-last { margin-top: 30px; color: var(--ink); font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--argue); letter-spacing: -.015em; }
 
 /* The footer: a hairline, the mark and the name on the left with one line, four short columns, then the type line and the theme on one row. No panel: the public pages draw the same footer. */
 .foot { max-width: 1180px; margin: 0 auto; padding: 0 clamp(20px, 3vw, 40px) 28px; }
@@ -430,7 +426,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .prose p + p { margin-top: 14px; }
 .prose ul, .prose ol { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; }
 .prose .first { font-size: 21px; line-height: 1.4; color: var(--ink); letter-spacing: -.02em; }
-.prose .say { margin: 72px 0; color: var(--ink); font: 400 clamp(32px, 3.4vw, 46px)/1.04 var(--argue); letter-spacing: -.015em; text-align: center; }
+.prose .say { margin: 72px 0; color: var(--ink); font: 400 clamp(28px, 3vw, 40px)/1.12 var(--argue); letter-spacing: -.015em; text-align: center; }
 .prose .say.big { font-size: clamp(52px, 6.4vw, 96px); line-height: .96; }
 .prose .center { text-align: center; }
 .draft { margin-bottom: 28px; padding: 14px 16px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font-size: 15px; }
@@ -524,7 +520,7 @@ html:has(.menu[open]) { overflow: hidden; }
 /* Everything that answers the pointer answers in colour or fill, in --t-hover, both ways. A press is one step
    darker at once: the :active rules set no transition of their own, so the darker fill lands in the first frame. */
 .motion a, .motion button, .motion summary, .motion .pill, .motion select { transition: color var(--t-hover) var(--ease-hover), background-color var(--t-hover) var(--ease-hover), outline-color var(--t-hover) var(--ease-hover); }
-.motion .blk img, .motion .cover, .motion .film-card img { transition: outline-color var(--t-hover) var(--ease-hover); }
+.motion .blk img, .motion .film-card img { transition: outline-color var(--t-hover) var(--ease-hover); }
 .motion a:active, .motion button:active, .motion summary:active, .motion .pill:active { transition-duration: var(--t-instant); }
 /* A page changes by crossfading in place: the old leaves quickly, the new comes in gently; the bar stays. */
 @view-transition { navigation: auto; }
@@ -558,10 +554,6 @@ html:has(.menu[open]) { overflow: hidden; }
 /* The search's find fades in once the reason is typed. */
 .motion .find-hit:not(.on) { opacity: 0; }
 .motion .find-hit { transition: opacity var(--t-gentle) var(--ease); }
-/* The reasons roll slowly past, and stop while pointed at. */
-.motion .whys p.rolling { flex-wrap: nowrap; justify-content: flex-start; width: max-content; animation: roll var(--t-roll) linear infinite; }
-.motion .whys:focus-within p.rolling { animation-play-state: paused; } @media (hover: hover) and (pointer: fine) { .motion .whys:hover p.rolling { animation-play-state: paused; } }
-@keyframes roll { to { transform: translateX(-50%); } }
 /* Where the browser can tie animation to the scroll: the stone rises into the line, and the
    manifesto's statements fill word by word as they pass the middle of the screen. */
 @supports (animation-timeline: view()) {
@@ -583,8 +575,6 @@ html:has(.menu[open]) { overflow: hidden; }
 }
 @media (max-width: 800px) {
   .std-pair, .std-ps { grid-template-columns: minmax(0, 1fr); }
-  .std-t b { font-size: 16px; }
-  .std-faces { gap: 10px; }
   .together p { grid-template-columns: minmax(0, 1fr); }
   .acc { grid-template-columns: 1fr; }
   .acc-dec { position: static; width: auto; max-width: 340px; margin: -40px 0 0 16px; }
@@ -593,6 +583,14 @@ html:has(.menu[open]) { overflow: hidden; }
 @media (max-width: 700px) {
   .find { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
   .find-say { margin: 0; }
+  .wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 18px; }
+  .wall .blk { width: auto; }
+  .wall .blk img { width: 100%; height: auto; }
+  .wall .why { min-width: 0; font-size: 15.5px; }
+  .std-ps li { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
+  .std-th { width: 48px; height: 48px; }
+  .std-sws li { grid-template-columns: minmax(0, 1fr); }
+  .std-sws .std-from { display: none; }
   .find-hit { grid-column: 1; grid-row: auto; width: min(260px, 78vw); }
   body { font-size: 17px; }
   .bar-pills > .bar-word { display: none; }

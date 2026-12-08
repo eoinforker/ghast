@@ -16,14 +16,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const until = async (what, fn, ms = 15000) => { const end = Date.now() + ms; for (;;) { const v = await Promise.resolve(fn()).catch(() => null); if (v) return v; if (Date.now() > end) throw new Error('Timed out: ' + what); await sleep(100); } };
 
 const W = 1280, H = 800, X2 = '--force-device-scale-factor=2';
-const WHY = 'This is the number that picked our audience.'; // the line the example project carries for this slide
+const WHY = 'One red mountain and the sky. Nothing else has to be there.'; // the line the example project carries for this print
 (async () => {
   const out = path.resolve(process.argv[2] || 'film'), night = process.argv[3] === 'dark';
   fs.mkdirSync(out, { recursive: true });
   const scheme = night ? 'dark' : 'light';
 
-  // The work: one of the example project's own slides, open on the screen.
-  const slide = path.join(ghast, '..', 'Resources', 'Demo', 'images', 'problem-slide.jpg');
+  // The work: one of the example project's own references, a print, open on the screen.
+  const slide = path.join(ghast, '..', 'Resources', 'Demo', 'images', 'hokusai-summit.jpg');
   const work = path.join(out, 'work.html');
   fs.writeFileSync(work, `<!doctype html><meta charset="utf-8"><style>html,body{height:100%;margin:0;background:${night ? '#1d1e23' : '#e9e7e2'};display:grid;place-items:center;overflow:hidden}img{width:64%;display:block}</style><img src="file://${slide}">`);
   const browser = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-work-')), { headless: false, viewport: null, args: ['--app=file://' + work, '--window-position=0,0', `--window-size=${W},${H}`, '--hide-scrollbars', X2] });
@@ -42,11 +42,11 @@ const WHY = 'This is the number that picked our audience.'; // the line the exam
   await win.locator('.onboarding .ob-skip').click();
   await until('onboarding gone', async () => !(await win.locator('.onboarding').count()));
   // Into the example project, with the slide we are about to capture taken out of it so the film adds it.
-  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click();
+  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   const st = await win.evaluate(() => window.ghast.call('state'));
-  const old = st.entries.filter(e => e.project === 'Umbrella' && /problem-slide/.test(e.imageFile || '')).map(e => e.id);
+  const old = st.entries.filter(e => e.project === 'Glasshouse' && /hokusai-summit/.test(e.imageFile || '')).map(e => e.id);
   if (old.length) await win.evaluate(ids => window.ghast.call('remove', ids), old);
-  await win.evaluate(() => window.ghast.call('saveSettings', { currentProject: 'Umbrella' }));
+  await win.evaluate(() => window.ghast.call('saveSettings', { currentProject: 'Glasshouse' }));
   await win.locator('.content').evaluate(el => el.scrollTo(0, 0)); await win.mouse.move(W / 2, 80); await sleep(600);
   const marks = { W, H, box };
   // The window steps aside, as it does when a capture is asked for.
@@ -71,7 +71,7 @@ const WHY = 'This is the number that picked our audience.'; // the line the exam
   await isl.locator('form input').pressSequentially(WHY, { delay: 58 }); await sleep(900);
   await isl.screenshot({ path: path.join(out, 'island.png'), omitBackground: true });
   await isl.keyboard.press('Enter');
-  await until('why saved', async () => (await win.evaluate(() => window.ghast.call('state'))).entries.some(e => e.rationale === 'This is the number that picked our audience.' && !/problem-slide/.test(e.imageFile || '')));
+  await until('why saved', async () => (await win.evaluate(() => window.ghast.call('state'))).entries.some(e => e.rationale === WHY && !/hokusai-summit/.test(e.imageFile || '')));
   await sleep(900);
 
   // And in Ghast, it is a block with its line under it.

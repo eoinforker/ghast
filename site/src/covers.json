@@ -1,10 +1,10 @@
 {
  "note": "Written by scripts/covers.cjs from cover.ts and the example project's pictures. Do not edit.",
  "latest": [
-  "poster-yours",
-  "poster-ask",
-  "brand-mark",
-  "deck-agenda"
+  "mondrian-lozenge",
+  "bonnard-champagne",
+  "lautrec-jane-avril",
+  "wight-dome"
  ],
  "themes": [
   {
@@ -69,235 +69,241 @@
   }
  ],
  "pictures": {
-  "poster-yours": [
-   "#f2612c",
-   "#f7d4c1",
-   "#8e4131",
-   "#3e293c"
+  "mondrian-lozenge": [
+   "#e1cb5d",
+   "#04247c",
+   "#e4e6e7",
+   "#c6c6bb",
+   "#030201"
   ],
-  "poster-ask": [
-   "#f2612c",
-   "#3b293f",
-   "#f6d4c3",
-   "#fcf4ee"
+  "bonnard-champagne": [
+   "#e7b567",
+   "#e2c2a2",
+   "#4f4334",
+   "#b19472",
+   "#7f6645"
   ],
-  "brand-mark": [
-   "#f2612c",
-   "#f7d4c2",
-   "#fdf9f5",
-   "#3b293f"
+  "lautrec-jane-avril": [
+   "#c7ae96",
+   "#a84131",
+   "#bc984e",
+   "#1d1b1a",
+   "#523120"
   ],
-  "deck-agenda": [
-   "#ffffff",
-   "#bebebe"
+  "wight-dome": [
+   "#5f84c5",
+   "#c8bfaa",
+   "#8a604a",
+   "#9ba3be",
+   "#694335"
   ],
-  "brand-hero": [
-   "#fcf8f6",
-   "#f8d5c5",
-   "#f65f19",
-   "#f6976e",
-   "#3a2d3d"
+  "dow-lily": [
+   "#ecd5bc",
+   "#315e70",
+   "#82938b",
+   "#969db1",
+   "#f6f2eb"
   ],
-  "deck-title": [
-   "#273144",
-   "#131518",
-   "#49474f",
-   "#8e9099",
-   "#fcfdfd"
+  "hokusai-wave": [
+   "#d3c4a8",
+   "#203148",
+   "#36536d",
+   "#fbeed4",
+   "#b0a994"
   ],
-  "first-run": [
-   "#f2612c",
-   "#f0e9e1",
-   "#3c293e"
+  "burnham-park": [
+   "#cab48a",
+   "#9c8a62",
+   "#73633e",
+   "#e3cca5",
+   "#53421f"
   ],
-  "share-draft": [
-   "#f4eee7",
-   "#3d2d41"
+  "wight-stencil": [
+   "#1c45c5",
+   "#90b1e5",
+   "#ba523d",
+   "#d0dff0",
+   "#792213"
   ],
-  "privacy-panel": [
-   "#f2ebe3",
-   "#f5d3c1",
-   "#9f9795",
-   "#c4bbb9"
+  "moser-poppyheads": [
+   "#98270f",
+   "#a85132",
+   "#ca6e4e",
+   "#a49794"
   ],
-  "nudge-break": [
-   "#ede6de",
-   "#fcfbfa"
+  "reed-folly": [
+   "#b75c2e",
+   "#2c2926",
+   "#6f442d",
+   "#ccad86",
+   "#8f6b58"
   ],
-  "popup-blocked": [
-   "#121212",
-   "#2a2b2d"
+  "beardsley-yellow": [
+   "#c1a57c",
+   "#978061",
+   "#645139",
+   "#ede8e2",
+   "#7e684b"
   ],
-  "popup-take-a-break": [
-   "#131313",
-   "#2b2c2e",
-   "#535353"
+  "aubin-round": [
+   "#e2decf",
+   "#c5c0ac",
+   "#514c31",
+   "#87826c",
+   "#a7a18a"
   ],
-  "toolbar-states": [
-   "#f0eae5"
+  "bodoni-manuale": [
+   "#ede8d9",
+   "#1c190b",
+   "#c4bfb0",
+   "#444031",
+   "#837e6f"
   ],
-  "card-annotation": [
-   "#ede6de",
-   "#fdfcfb",
-   "#c27d62"
+  "caslon-specimen": [
+   "#e6e0cf",
+   "#c4beac",
+   "#837d6e",
+   "#605a4b",
+   "#a39d8d"
   ],
-  "parent-dashboard": [
-   "#030303",
-   "#595959",
-   "#313131",
-   "#c7c7c7",
-   "#8d8d8d"
+  "jones-nineveh": [
+   "#dcb463",
+   "#e79445",
+   "#7d624a",
+   "#ddd3c0",
+   "#b98953"
   ],
-  "annotation-sidebar": [
-   "#151516",
-   "#484848",
-   "#989595",
-   "#737171"
+  "byrne-euclid": [
+   "#d73f07",
+   "#fcfaef",
+   "#f29b05",
+   "#e38556",
+   "#f1ddbf"
   ],
-  "card-minimized": [
-   "#000000",
-   "#7b7b7b",
-   "#282828",
-   "#c6c6c6",
-   "#f5f5f5"
+  "harris-wheel": [
+   "#f4e6cf",
+   "#c7531f",
+   "#bf1d22",
+   "#dab168",
+   "#d8703b"
   ],
-  "annotation-gdoc": [
-   "#151516",
-   "#4f4f4f",
-   "#999696",
-   "#363636",
-   "#717273"
+  "morris-strawberry": [
+   "#885c48",
+   "#2d3336",
+   "#a28d7b",
+   "#5a5752",
+   "#78756e"
   ],
-  "filter-v3": [
-   "#151516",
-   "#3c3b3b",
-   "#737172",
-   "#a6a4a5",
-   "#555558"
+  "toorop-shipwreck": [
+   "#dfc48c",
+   "#251c13",
+   "#ab9a7c",
+   "#f6e2b6",
+   "#6a5d46"
   ],
-  "filter-v2": [
-   "#151515",
-   "#434343"
+  "livemont-boldoot": [
+   "#e0ceaf",
+   "#c18666",
+   "#a4493a",
+   "#c5af8c",
+   "#8c7548"
   ],
-  "filter-v1": [
-   "#242424",
-   "#49494d",
-   "#d8d8d8",
-   "#757475",
-   "#a6a6a6"
+  "mucha-zodiaque": [
+   "#ccae7d",
+   "#b98e50",
+   "#8f6f3e",
+   "#cc8c29",
+   "#553416"
   ],
-  "type-dm-sans": [
-   "#fdf7f1",
-   "#ed632d",
-   "#3c2c3d",
-   "#d4c7c6",
-   "#645357"
+  "kirchner-brucke": [
+   "#cf9121",
+   "#526702",
+   "#9a7b16",
+   "#f0dfc2"
   ],
-  "type-poppins": [
-   "#ffffff",
-   "#3b2c3e",
-   "#918b93",
-   "#625c63",
-   "#cfcad0"
+  "moser-roses": [
+   "#994f45",
+   "#b4aa93",
+   "#798896",
+   "#e2ccb6",
+   "#a08974"
   ],
-  "type-newsreader": [
-   "#fcf5ed",
-   "#3c2d3c",
-   "#847a7c",
-   "#d2c9cb",
-   "#a99fa1"
+  "stencil-mallows": [
+   "#372d21",
+   "#ccc9b8",
+   "#5d5443",
+   "#89836f",
+   "#ada794"
   ],
-  "concept-see-original": [
-   "#141415",
-   "#606061",
-   "#3f3f40",
-   "#818182"
+  "delany-botanical": [
+   "#857749",
+   "#3c3c3f",
+   "#a4956a",
+   "#e6ddd2",
+   "#c4b795"
   ],
-  "concept-full-filtration": [
-   "#151515",
-   "#6a6a6a",
-   "#3f3f3f",
-   "#878787"
+  "dow-sky-3": [
+   "#ccc9bd",
+   "#5e889e",
+   "#acb79c",
+   "#84aa7f"
   ],
-  "concept-counselor-popup": [
-   "#0d0d0d",
-   "#b0b2b3",
-   "#7e7e7e"
+  "dow-sky-2": [
+   "#86a1aa",
+   "#dacdba",
+   "#977463",
+   "#aa9873",
+   "#b1b7b3"
   ],
-  "concept-info-bar": [
-   "#101010",
-   "#2e2e2f",
-   "#777777",
-   "#4e4e4e"
+  "dow-sky-1": [
+   "#daccbb",
+   "#b0b1ac",
+   "#ede4d8"
   ],
-  "brand-colour": [
-   "#f2612c",
-   "#aac4f5",
-   "#fcf5ed",
-   "#f6d4c1",
-   "#3b293f"
+  "hokusai-summit": [
+   "#6d5146",
+   "#403a33",
+   "#4f6674",
+   "#b8b6a5",
+   "#30465e"
   ],
-  "brand-moodboard": [
-   "#f2612c",
-   "#f6d4c2",
-   "#abc3f3",
-   "#fcf7f1",
-   "#ecab8e"
+  "hiroshige-shower": [
+   "#debfa1",
+   "#b4846d",
+   "#8f9486",
+   "#655f54",
+   "#f8e8d2"
   ],
-  "ref-dots": [
-   "#0d0d0d",
-   "#e6e6e6",
-   "#c1c1c1",
-   "#777777",
-   "#2d2d2d"
+  "lautrec-goulue": [
+   "#cda870",
+   "#ddaa38",
+   "#cc6f56",
+   "#978065",
+   "#7d5d4c"
   ],
-  "ref-type": [
-   "#dff3fa",
-   "#bdd4e6",
-   "#a1b2bf",
-   "#8998a1",
-   "#11141a"
+  "lautrec-divan": [
+   "#c9ad4d",
+   "#d1ca9b",
+   "#d5c378",
+   "#9ea18a",
+   "#151521"
   ],
-  "ref-grid": [
-   "#ececea",
-   "#e1c9c5",
-   "#3e3533",
-   "#bbb1af",
-   "#9f9c98"
-  ],
-  "gemini-reply": [
-   "#141414",
-   "#787878",
-   "#4f4f50"
-  ],
-  "problem-slide": [
-   "#333047",
-   "#16171d",
-   "#4a4f68",
-   "#757380",
-   "#bebfc9"
-  ],
-  "how-might-we": [
-   "#2a3b2e",
-   "#555f40",
-   "#0d1512",
-   "#65705b",
-   "#fafcfb"
+  "lautrec-ambassadeurs": [
+   "#ceac7b",
+   "#da9742",
+   "#d86448",
+   "#2f363b",
+   "#897653"
   ]
  },
  "covers": {
-  "umbrella": {
-   "css": "#eb6433",
+  "glasshouse": {
+   "css": "#e1cb5d",
    "ink": "#16171b",
    "from": "pictures"
   },
-  "umbrella-band": {
-   "css": "#eb6433",
-   "ink": "#16171b",
-   "from": "pictures"
-  },
-  "brand-guidelines": {
-   "css": "#eb6433",
+  "glasshouse-band": {
+   "css": "#e1cb5d",
    "ink": "#16171b",
    "from": "pictures"
   },
