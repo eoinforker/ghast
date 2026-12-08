@@ -189,7 +189,12 @@ describe('service: the process record', () => {
     expect((await s.call('GET', '/.well-known/ghast-key')).status).toBe(404);
     const p = await s.call('GET', '/api/process/mira/p-pricing');
     expect(p.data.marks).toEqual({}); expect(p.data.key).toBeNull();
-    expect((await s.call('GET', '/mira/p-pricing/process')).text).toContain('Not on this service');
+    const page = (await s.call('GET', '/mira/p-pricing/process')).text;
+    expect(page).toContain('Not on this service');
+    // Its description and picture, as a link unfurls, claim no marks either: no "0 verified by Ghast".
+    const metas = [...page.matchAll(/<meta [^>]*content="([^"]*)"/g)].map(m => m[1]).join('\n');
+    expect(metas).toMatch(/How .* was made/);
+    expect(metas).not.toMatch(/verified by Ghast/);
   });
 
   it('a production key from ATTEST_KEY is not called a development one', async () => {
