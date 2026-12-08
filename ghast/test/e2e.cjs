@@ -184,7 +184,7 @@ async function until(what, fn, ms = 8000) {
   // The palette: one field, keyboard only. A project, a view, an action, then what was used comes back as recent.
   const palette = async text => { await win.keyboard.press('Control+k'); await win.waitForSelector('.palette'); if (text) await win.keyboard.type(text); };
   const top = () => win.locator('.pal-row.on').innerText();
-  await palette('umb');
+  await palette('glassho');
   assert.match(await top(), /Glasshouse/);
   await pic(win, 'e2e-palette');
   await win.keyboard.press('Enter');

@@ -69,7 +69,7 @@ function inspect() {
   for (const t of ['Blocks', 'Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell']) { await tab(t); await at('project: ' + t); }
   await tab('Standards'); await win.locator('.std-publish').click(); await at('standards: publish'); await esc();
   await tab('Timeline'); for (const i of [0, 2, 3]) { await win.locator('.zoom-track button').nth(i).click(); await at('timeline at zoom ' + i); }
-  await tab('Evolution'); for (const m of ['Side by side', 'Follow a detail']) { await win.locator('.evo-stage .seg button', { hasText: m }).click(); await at('evolution: ' + m); }
+  await tab('Evolution'); for (const m of ['Side by side', 'Follow a detail']) { const b = win.locator('.evo-stage .seg button', { hasText: m }); if (!(await b.count())) continue; await b.click(); await at('evolution: ' + m); } // an example with no chain of versions shows its directions instead
   await tab('Themes'); await win.locator('.map-tools button', { hasText: 'Groups' }).click(); await at('map: groups'); await esc(); await win.locator('.th-bar .seg button', { hasText: 'Board' }).click(); await at('themes: board'); await win.locator('.th-bar .seg button', { hasText: 'Map' }).click();
   await tab('Tell'); for (const l of ['Stakeholder', 'Launch film']) { await win.locator('.lenses button', { hasText: l }).click(); await at('tell: ' + l); }
   await tab('Blocks');
