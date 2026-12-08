@@ -33,9 +33,10 @@ jobs:
             android/package-lock.json
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
-      - uses: android-actions/setup-android@v3
       - name: The Android SDK
-        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0 platform-tools"
 
       # The app opens the web app from the service, which deploy.yml ships; it is built here so a change to the page
       # that the share sheet stands on fails here too.
