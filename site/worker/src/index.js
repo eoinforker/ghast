@@ -1,5 +1,6 @@
 // Serves the Ghast website from KV: one key per file, keyed by its path.
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', ico: 'image/x-icon', woff2: 'font/woff2', mp4: 'video/mp4', webm: 'video/webm', txt: 'text/plain; charset=utf-8', xml: 'application/xml', md: 'text/plain; charset=utf-8', mjs: 'text/javascript; charset=utf-8' };
+const VERSION = '20261208b';
 const typeOf = k => TYPES[(k.split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
 export default {
   async fetch(req, env) {
@@ -15,7 +16,11 @@ export default {
         // Pages, styles and scripts are checked every time, so a page never meets an older stylesheet;
         // pictures, films and fonts keep a day.
         const fresh = /\.(html|css|js|mjs|json|webmanifest|xml|txt|md)$/.test(k);
-        return new Response(req.method === 'HEAD' ? null : body, { headers: {
+        let out = body;
+        // Pages ask for their styles and scripts by a versioned address, so a copy a browser kept from an
+        // earlier visit can never be paired with a newer page.
+        if (k.endsWith('.html')) out = new TextDecoder().decode(body).replace(/(\/assets\/site\.(?:css|js))(?=["'])/g, `$1?v=${VERSION}`);
+        return new Response(req.method === 'HEAD' ? null : out, { headers: {
           'content-type': typeOf(k),
           'cache-control': fresh ? 'no-cache' : 'public, max-age=86400',
           'x-content-type-options': 'nosniff',
