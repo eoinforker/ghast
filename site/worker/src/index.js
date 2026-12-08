@@ -12,10 +12,12 @@ export default {
       const body = await env.SITE.get(k, 'arrayBuffer');
       if (body) {
         if (k.endsWith('/index.html') && !path.endsWith('/') && k !== path) return Response.redirect(url.origin + path + '/' + url.search, 308);
-        const html = k.endsWith('.html');
+        // Pages, styles and scripts are checked every time, so a page never meets an older stylesheet;
+        // pictures, films and fonts keep a day.
+        const fresh = /\.(html|css|js|mjs|json|webmanifest|xml|txt|md)$/.test(k);
         return new Response(req.method === 'HEAD' ? null : body, { headers: {
           'content-type': typeOf(k),
-          'cache-control': html ? 'public, max-age=300' : 'public, max-age=86400',
+          'cache-control': fresh ? 'no-cache' : 'public, max-age=86400',
           'x-content-type-options': 'nosniff',
           'referrer-policy': 'strict-origin-when-cross-origin',
         } });
