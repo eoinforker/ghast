@@ -24,7 +24,7 @@ const make = async (env = localEnv(schema)) => {
     return { status: r.status, data };
   };
   const join = async (handle: string, name: string) => (await call('POST', '/api/signup', { handle, email: `${handle}@example.com`, password: 'correct horse', name })).data.token as string;
-  const mira = await join('mira', 'Mira Okafor'), jon = await join('jon', 'Jon Bell');
+  const mira = await join('mira', 'Example designer'), jon = await join('jon', 'Jon Bell');
   await call('PUT', `/api/files/${hash}`, PNG, mira);
   const blocks = [{ id: 'b1', title: 'Wordmark', why: 'Lowercase, always.', kind: 'capture', file: hash, madeAt: '2026-03-01T10:00:00Z' }, { id: 'b2', title: 'Rule', kind: 'decision', body: 'Four sizes are enough.' }];
   await call('PUT', '/api/rooms/brand', { title: 'Brand guidelines', blocks }, mira);
@@ -37,14 +37,14 @@ describe('service: the profile', () => {
     const { call, mira } = await make();
     expect((await call('GET', '/api/u/mira')).data).toMatchObject({ place: '', link: '', open: { blocks: 2, whys: 1 }, roomCount: 1 });
     const saved = (await call('PATCH', '/api/me', { place: '  Lagos,\n Nigeria ', link: 'https://mira.example/work' }, mira)).data;
-    expect(saved).toMatchObject({ place: 'Lagos, Nigeria', link: 'https://mira.example/work', name: 'Mira Okafor' });
+    expect(saved).toMatchObject({ place: 'Lagos, Nigeria', link: 'https://mira.example/work', name: 'Example designer' });
     for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'mira.example', 'https://user:pw@mira.example', '']) {
       expect([bad, (await call('PATCH', '/api/me', { link: bad }, mira)).data.link]).toEqual([bad, '']);
     }
     expect((await call('PATCH', '/api/me', { place: 'x'.repeat(500) }, mira)).data.place).toHaveLength(60);
     // Changing one thing leaves the others as they were.
     await call('PATCH', '/api/me', { place: 'Lagos', link: 'https://mira.example/' }, mira);
-    expect((await call('PATCH', '/api/me', { bio: 'Type, mostly.' }, mira)).data).toMatchObject({ bio: 'Type, mostly.', place: 'Lagos', link: 'https://mira.example/', name: 'Mira Okafor' });
+    expect((await call('PATCH', '/api/me', { bio: 'Type, mostly.' }, mira)).data).toMatchObject({ bio: 'Type, mostly.', place: 'Lagos', link: 'https://mira.example/', name: 'Example designer' });
     expect((await call('PATCH', '/api/me', { place: 'Elsewhere' })).status).toBe(401);
   });
 

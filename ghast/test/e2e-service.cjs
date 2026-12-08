@@ -58,7 +58,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     // Making it public asks her to sign in first.
     await win.locator('.room .share-btn').click(); await win.locator('.sh-reach .sh-opt').nth(2).click();
     await win.waitForSelector('.acct'); await win.keyboard.press('Escape');
-    await signUp('Mira Okafor', 'mira'); step('create an account');
+    await signUp('Example designer', 'mira'); step('create an account');
     if (!(await win.locator('.sh-reach').count())) await win.locator('.room .share-btn').click();
     await win.locator('.sh-reach .sh-opt').nth(2).click();
     await win.waitForSelector('.sh-link'); assert.match(await win.locator('.sh-who').innerText(), /^Anyone can find this room\.$/); await win.waitForSelector('.room .pub-pill'); await pic('svc-public'); await win.keyboard.press('Escape');

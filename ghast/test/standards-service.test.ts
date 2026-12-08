@@ -38,7 +38,7 @@ describe('standards as a room page', () => {
 
   it('keeps the document, draws it as the standards page, and links each citation to its block', async () => {
     const { call } = make();
-    const { token } = (await call('POST', '/api/signup', { handle: 'mira', email: 'mira@example.com', password: 'correct horse', name: 'Mira Okafor' })).data;
+    const { token } = (await call('POST', '/api/signup', { handle: 'mira', email: 'mira@example.com', password: 'correct horse', name: 'Example designer' })).data;
     expect((await call('PUT', `/api/files/${hash}`, PNG, token, 'image/png')).status).toBe(200);
     const put = await call('PUT', '/api/rooms/margin-standards', { title: 'Margin standards', note: 'The standards of Margin.', blocks, what: 'standards', standards: doc }, token);
     expect(put.status).toBe(200);
@@ -47,7 +47,7 @@ describe('standards as a room page', () => {
     expect(page.status).toBe(200);
     expect(page.text).toContain('<article class="std">');
     expect(page.text).toContain('<h1>Margin</h1>');
-    expect(page.text).toContain('<p class="std-by">Standards by Mira Okafor</p>');
+    expect(page.text).toContain('<p class="std-by">Standards by Example designer</p>');
     expect(page.text).not.toContain('std-kicker'); // the name once, no label over it
     expect(page.text).toContain('<p class="std-lede said">A Mac app that keeps a designer’s process.</p>');
     expect(page.text).toContain(`<p class="std-pt">${doc.principles[0].text}</p>`);

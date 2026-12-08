@@ -39,9 +39,9 @@ describe('service', () => {
     const call = fresh();
     expect((await call('POST', '/api/signup', { handle: 'api', email: 'a@b.co', password: 'long enough' })).status).toBe(400);
     expect((await call('POST', '/api/signup', { handle: 'mira', email: 'a@b.co', password: 'short' })).status).toBe(400);
-    const made = await call('POST', '/api/signup', { handle: 'Mira', email: 'mira@example.com', password: 'correct horse', name: 'Mira Okafor' });
+    const made = await call('POST', '/api/signup', { handle: 'Mira', email: 'mira@example.com', password: 'correct horse', name: 'Example designer' });
     expect(made.status).toBe(201);
-    expect(made.data).toMatchObject({ handle: 'mira', name: 'Mira Okafor' });
+    expect(made.data).toMatchObject({ handle: 'mira', name: 'Example designer' });
     expect((await call('POST', '/api/signup', { handle: 'MIRA', email: 'other@example.com', password: 'correct horse' })).status).toBe(409);
     expect((await call('POST', '/api/login', { id: 'mira', password: 'wrong horse' })).status).toBe(401);
     const back = await call('POST', '/api/login', { id: 'mira@example.com', password: 'correct horse' });
@@ -122,8 +122,8 @@ describe('service', () => {
     expect((await call('GET', '/api/u/mira/type/nope')).status).toBe(404);
     expect((await call('GET', '/api/u/mira/type/b1/more')).status).toBe(404);
     // A name and a few words about yourself can be changed; the answer is the profile as it now stands.
-    expect((await call('PATCH', '/api/me', { name: 'Mira Okafor', bio: 'Type, mostly.' }, mira)).data).toMatchObject({ handle: 'mira', name: 'Mira Okafor', bio: 'Type, mostly.' });
-    expect((await call('GET', '/api/u/mira')).data).toMatchObject({ name: 'Mira Okafor', bio: 'Type, mostly.' });
+    expect((await call('PATCH', '/api/me', { name: 'Example designer', bio: 'Type, mostly.' }, mira)).data).toMatchObject({ handle: 'mira', name: 'Example designer', bio: 'Type, mostly.' });
+    expect((await call('GET', '/api/u/mira')).data).toMatchObject({ name: 'Example designer', bio: 'Type, mostly.' });
     await call('DELETE', '/api/follow/mira', undefined, jon);
     expect((await call('GET', '/api/me', undefined, mira)).data.followers).toBe(0);
     // Deleting an account takes its rooms with it.
@@ -730,7 +730,7 @@ describe('service: the public pages', () => {
   /** mira with a room of three blocks (a picture, a decision in words, a picture with a link), and jon, who connected the first. */
   const town = async (vars: Partial<Env> = {}, opts: Options = {}) => {
     const s = make(vars, opts), mira = await s.join('mira'), jon = await s.join('jon');
-    await s.call('PATCH', '/api/me', { name: 'Mira Okafor', bio: 'Brand & type.' }, mira);
+    await s.call('PATCH', '/api/me', { name: 'Example designer', bio: 'Brand & type.' }, mira);
     const two = png(2);
     for (const f of [{ bytes: PNG, hash }, two]) await s.call('PUT', `/api/files/${f.hash}`, f.bytes, mira, 'image/png');
     await s.call('PUT', '/api/rooms/brand', { title: 'Brand <guidelines>', note: 'The rules as they stand.', blocks: [
@@ -781,7 +781,7 @@ describe('service: the public pages', () => {
   it('rooms, profiles and blocks describe themselves to link previews, with a real picture and absolute addresses', async () => {
     const { call, two } = await town({ PUBLIC_URL: 'https://rooms.example/' });
     const block = (await call('GET', '/mira/brand/b1')).data;
-    expect(meta(block, 'og:title')).toBe('Wordmark · Brand &lt;guidelines&gt; · Mira Okafor');
+    expect(meta(block, 'og:title')).toBe('Wordmark · Brand &lt;guidelines&gt; · Example designer');
     expect(meta(block, 'og:description')).toBe('Lowercase, &quot;always&quot;.');
     expect(meta(block, 'og:type')).toBe('article');
     expect(meta(block, 'og:url')).toBe('https://rooms.example/mira/brand/b1');
@@ -793,7 +793,7 @@ describe('service: the public pages', () => {
     const room = (await call('GET', '/mira/brand')).data;
     expect(meta(room, 'og:image')).toBe(`https://rooms.example/files/${hash}`);
     expect(meta(room, 'og:description')).toBe('The rules as they stand.');
-    expect(room).toContain('<link rel="alternate" type="application/rss+xml" title="Brand &lt;guidelines&gt; · Mira Okafor" href="https://rooms.example/mira/brand/feed.xml">');
+    expect(room).toContain('<link rel="alternate" type="application/rss+xml" title="Brand &lt;guidelines&gt; · Example designer" href="https://rooms.example/mira/brand/feed.xml">');
     expect(room).toContain('type="application/feed+json"');
     const profile = (await call('GET', '/mira')).data;
     expect(meta(profile, 'og:type')).toBe('profile');
@@ -863,7 +863,7 @@ describe('service: the public pages', () => {
     expect(res.headers.get('content-type')).toBe('application/feed+json; charset=utf-8');
     expect(res.headers.get('access-control-allow-origin')).toBe('*');
     const feed = res.data;
-    expect(feed).toMatchObject({ version: 'https://jsonfeed.org/version/1.1', title: 'Brand <guidelines> · Mira Okafor', description: 'The rules as they stand.', home_page_url: 'https://rooms.example/mira/brand', feed_url: 'https://rooms.example/mira/brand/feed.json', authors: [{ name: 'Mira Okafor', url: 'https://rooms.example/mira' }] });
+    expect(feed).toMatchObject({ version: 'https://jsonfeed.org/version/1.1', title: 'Brand <guidelines> · Example designer', description: 'The rules as they stand.', home_page_url: 'https://rooms.example/mira/brand', feed_url: 'https://rooms.example/mira/brand/feed.json', authors: [{ name: 'Example designer', url: 'https://rooms.example/mira' }] });
     expect(feed.items.map((i: any) => i.title)).toEqual(['No centred text', 'Scale', 'Wordmark']);
     expect(feed.items[2]).toMatchObject({ id: 'https://rooms.example/mira/brand/b1', url: 'https://rooms.example/mira/brand/b1', image: `https://rooms.example/files/${hash}`, summary: 'Lowercase, "always".', date_published: '2026-03-01T10:00:00.000Z', tags: ['Brand <guidelines>'] });
     expect(feed.items[2].content_html).toBe(`<p><img src="https://rooms.example/files/${hash}" alt="Wordmark" width="1200" height="700"></p><p><em>Lowercase, &quot;always&quot;.</em></p>`);
@@ -872,7 +872,7 @@ describe('service: the public pages', () => {
     const rss = await call('GET', '/mira/brand/feed.xml');
     expect(rss.headers.get('content-type')).toBe('application/rss+xml; charset=utf-8');
     expect(rss.data.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"')).toBe(true);
-    expect(rss.data).toContain('<title>Brand &lt;guidelines&gt; · Mira Okafor</title>');
+    expect(rss.data).toContain('<title>Brand &lt;guidelines&gt; · Example designer</title>');
     expect(rss.data).toContain('<atom:link href="https://rooms.example/mira/brand/feed.xml" rel="self" type="application/rss+xml"/>');
     expect(rss.data).toContain('<guid isPermaLink="true">https://rooms.example/mira/brand/b1</guid>');
     expect(rss.data).toContain('<pubDate>Sun, 01 Mar 2026 10:00:00 GMT</pubDate>');
@@ -887,7 +887,7 @@ describe('service: the public pages', () => {
   it('a person has feeds of everything they have made public, and a feed stops with its room', async () => {
     const { call, mira } = await town({ ADMIN_SECRET: 'the-secret' });
     const feed = (await call('GET', '/mira/feed.json')).data;
-    expect(feed).toMatchObject({ title: 'Mira Okafor on Ghast', description: 'Brand & type.', home_page_url: 'https://ghast.test/mira', feed_url: 'https://ghast.test/mira/feed.json' });
+    expect(feed).toMatchObject({ title: 'Example designer on Ghast', description: 'Brand & type.', home_page_url: 'https://ghast.test/mira', feed_url: 'https://ghast.test/mira/feed.json' });
     expect(feed.items.map((i: any) => i.url)).toEqual(['https://ghast.test/mira/notes/n1', 'https://ghast.test/mira/brand/b2', 'https://ghast.test/mira/brand/b%203', 'https://ghast.test/mira/brand/b1']);
     expect((await call('GET', '/mira/feed.xml')).data).toContain('<link>https://ghast.test/mira/notes/n1</link>');
     expect((await call('GET', '/nobody/feed.json')).status).toBe(404);

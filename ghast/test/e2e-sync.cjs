@@ -62,7 +62,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     if (create) {
       await c.win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
       const f = c.win.locator('.acct input');
-      await f.nth(0).fill('Mira Okafor'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
+      await f.nth(0).fill('Example designer'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
       if (c.name === 'a') await c.pic('sync-signin');
     } else { const f = c.win.locator('.acct input'); await f.nth(0).fill('mira'); await f.nth(1).fill('correct horse battery'); }
     await c.win.locator('.acct .btn.primary').click();

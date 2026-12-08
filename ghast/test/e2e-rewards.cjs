@@ -162,7 +162,7 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
     step('a season’s letter is the person’s own whys, and goes out through the export studio');
 
     // MARK: With an account: the profile edited in place, published, and read on the web.
-    const mira = await call('signUp', base, 'mira', 'mira@example.com', 'correct horse battery', 'Mira Okafor'); assert.equal(mira.handle, 'mira');
+    const mira = await call('signUp', base, 'mira', 'mira@example.com', 'correct horse battery', 'Example designer'); assert.equal(mira.handle, 'mira');
     const pub = await call('publishOnline', room.id, 'public'); assert.ok(pub.url, JSON.stringify(pub));
     let web = await (await fetch(base + '/api/u/mira')).json();
     assert.equal(web.facts, undefined, 'nothing of the archive is on the page until its owner says so'); assert.equal(web.keepsakes, undefined);

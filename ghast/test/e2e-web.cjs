@@ -101,7 +101,7 @@ const PASSWORD = 'correct horse battery';
     await until('says it cannot reset here', async () => /can’t send email/.test(await mira.page.locator('.gate-say').innerText()));
     await mira.page.locator('.gate button', { hasText: 'Back to signing in' }).click();
     await mira.pic('web-gate');
-    await mira.signUp('mira', 'Mira Okafor');
+    await mira.signUp('mira', 'Example designer');
     const cookies = await mira.ctx.cookies();
     assert.equal(cookies.length, 1);
     assert.deepEqual({ name: cookies[0].name, httpOnly: cookies[0].httpOnly, secure: cookies[0].secure, sameSite: cookies[0].sameSite, path: cookies[0].path }, { name: '__Host-ghast', httpOnly: true, secure: true, sameSite: 'Strict', path: '/' });

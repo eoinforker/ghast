@@ -62,7 +62,7 @@ const soft = async (what, fn) => { try { await fn(); } catch (e) { console.error
     await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: /Sign in to (sync|share)/ }).click();
     await win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
     const field = name => win.locator('.acct label', { hasText: name }).first().locator('input');
-    await field('Name').fill('Mira Okafor'); await field('Handle').fill('mira'); await field('Email').fill('mira@example.com'); await field('Password').fill('correct horse battery');
+    await field('Name').fill('Example designer'); await field('Handle').fill('mira'); await field('Email').fill('mira@example.com'); await field('Password').fill('correct horse battery');
     await win.locator('.acct .btn.primary').click();
     await until('signed in', async () => !(await win.locator('.sheet').count()));
     await rest(); await look('room-private');

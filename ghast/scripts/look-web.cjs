@@ -27,17 +27,17 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await page.waitForSelector('.gate'); await shot('01-gate');
   await page.locator('.gate .seg button', { hasText: 'Create an account' }).click();
   const field = n => page.locator('.gate .acct input').nth(n);
-  await field(0).fill('Mira Okafor'); await field(1).fill('mira'); await field(2).fill('mira@example.com'); await field(3).fill('correct horse');
+  await field(0).fill('Example designer'); await field(1).fill('mira'); await field(2).fill('mira@example.com'); await field(3).fill('correct horse');
   await shot('01-gate-new');
   await page.locator('.gate .btn.primary').click();
-  await page.waitForSelector('.topbar'); await shot('02-empty');
+  await page.waitForSelector('.app.web'); await shot('02-empty');
 
   // Work to look at: the pictures of the shipped examples, brought in as a person would bring files in.
   const demo = path.join(root, '..', 'Resources', 'Demo'), shipped = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.imageFile && e.project === 'Glasshouse').slice(0, 14);
   await call('createProject', 'Glasshouse');
   await page.waitForSelector('.start');
   const chooser = page.waitForEvent('filechooser');
-  await page.locator('.start .tiles button').first().click();
+  await page.locator('.start :is(.tiles, .lib-tiles) button').first().click();
   await (await chooser).setFiles(shipped.map(e => path.join(demo, 'images', e.imageFile.replace(/^demo-/, ''))).filter(f => fs.existsSync(f)));
   await page.waitForFunction(() => document.querySelectorAll('.channel .block').length >= 6, null, { timeout: 20000 });
   const made = (await state()).entries.filter(e => e.project === 'Glasshouse');
