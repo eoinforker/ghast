@@ -53,8 +53,9 @@ enabled = true
 # Where links in emails point. Change it when the service gets its own domain.
 PUBLIC_URL = "https://ghast.eoinfr7.workers.dev"
 # The website's address. The public pages link to its download, manifesto,
-# privacy and terms pages; until this is set those links are left out.
-# SITE_URL = "https://your-domain"
+# privacy and terms pages, and the sign-in page and Getting started link to its download page; until this is set
+# those links are left out.
+SITE_URL = "https://ghast-site.eoinfr7.workers.dev"
 # The address email comes from, on a domain verified with Resend. Email stays
 # off until this and the RESEND_API_KEY secret are both set.
 # MAIL_FROM = "Ghast <hello@your-domain>"
