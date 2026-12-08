@@ -591,7 +591,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             <button className="pop-row" onClick={() => compose('note')}><Icon d={I.note} size={15} /><span>Write a note</span></button>
             <button className="pop-row" onClick={() => compose('link')}><Icon d={I.link} size={15} /><span>Paste a link</span></button>
             <button className="pop-row" onClick={async () => { setPop(null); if (current) { const n = await call('pickFiles', current); if (n) toast(`${n} brought in`); } }}><Icon d={I.clip} size={15} /><span>Add files</span></button>
-            {web && <><hr /><OnComputer>Capturing and recording the screen happen in Ghast on a computer, and what is kept there appears here.</OnComputer></>}
+            {web && !onPhone && <><hr /><OnComputer>Capturing and recording the screen happen in Ghast on a computer, and what is kept there appears here.</OnComputer></>}
           </Pop>
         )}
         {(pop === 'note' || pop === 'link') && (

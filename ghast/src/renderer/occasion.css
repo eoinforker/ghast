@@ -323,16 +323,18 @@
   .app.web .b-words.k-decision p { font-size: 19px; } .app.web .b-words.b-linkcard p.lc-title { font-size: 16px; }
   .app.web .topbar .tabs { overflow-x: auto; scrollbar-width: none; padding: 3px !important; background: none !important; box-shadow: none !important; }
   .app.web .tools .jump { display: inline-flex; }
-  /* The add button sits in the middle of the bar. */
-  .app.web .fab-wrap { left: 50%; right: auto; translate: -50% 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); justify-items: center; }
-  .app.web .fab { width: 50px; height: 50px; box-shadow: 0 0 0 4px var(--raised); }
-  .app.web .dock { border-radius: 0; box-shadow: 0 -1px 0 var(--line); }
-  /* Two places each side of it, each as wide as the others, so the add button covers none of them. */
-  .app.web .dock .tile, .app.web .dock .round { flex: 1 1 0; padding-left: 4px; padding-right: 4px; }
-  .app.web .dock .proj { margin-right: 34px; } .app.web .dock .team { margin-left: 34px; }
-  /* The add sheet rises from the bar as a bottom sheet the width of the screen, with a grabber; the add button's own
-     box is centred by a translate, so the sheet is placed against the screen from there. */
-  .app.web .fab-wrap .pop.add, .app.web .fab-wrap .pop.compose { position: absolute; left: calc(50% - 50vw + 8px); right: auto; width: calc(100vw - 16px); bottom: calc(100% + 12px); translate: none; --from: 50% 100%; padding-top: 18px; }
+  /* The bar floats: a labelled pill over the work, which runs on underneath it (Pinterest, MOBILE-REFERENCE). The add
+     button is its own circle beside it, on the thumb's side. */
+  .app.web { --bar: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .app.web .dock, body:not(.carrying) .app.web .dock.away:not(:focus-within):not(:hover) {
+    left: 12px; right: 78px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 62px; padding: 6px; border-radius: 999px; box-shadow: var(--sh-3);
+  }
+  .app.web .dock .tile, .app.web .dock .round { flex: 1 1 0; padding-left: 4px; padding-right: 4px; border-radius: 999px; }
+  .app.web .fab-wrap { left: auto; right: 12px; translate: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 15px); justify-items: end; }
+  .app.web .fab { width: 52px; height: 52px; box-shadow: var(--sh-3); }
+  /* The add sheet rises from the bar as a bottom sheet the width of the screen, with a grabber, placed against the
+     screen from the add button's right edge. */
+  .app.web .fab-wrap .pop.add, .app.web .fab-wrap .pop.compose { position: absolute; left: auto; right: -4px; width: calc(100vw - 16px); bottom: calc(100% + 12px); translate: none; --from: 50% 100%; padding-top: 18px; }
   .app.web .fab-wrap .pop.add::before, .app.web .fab-wrap .pop.compose::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; background: var(--edge); }
   .app.web .channel, .app.web .home, .app.web .timeline, .app.web .lookback, .app.web .content > .ask { padding-bottom: calc(var(--bar) + 24px); }
   .app.web .focus-words { padding: 24px 22px 26px; }
