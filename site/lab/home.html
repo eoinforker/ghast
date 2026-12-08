@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghast. Keep why you designed it that way.</title>
+<link rel="stylesheet" href="fonts/Bricolage-Grotesque.css">
+<link rel="stylesheet" href="fonts/Instrument-Serif.css">
+<style>
+/* One system. Two faces: Bricolage Grotesque says things, Instrument Serif argues them (italic only for a person's
+   own words). One accent: malachite green, flat. Greys for quiet. Hairlines, not boxes. Two radii: 10 and 999.
+   One shadow, only for things that float. Motion: short, springy, tied to the reader, off under reduced motion. */
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-400.woff2); font-weight: 400; }
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-600.woff2); font-weight: 600; }
+@font-face { font-family: GMono; src: url(../../ghast/dist/fonts/mono-400.woff2); }
+:root, [data-theme="light"] { --page: #fbfbf9; --ink: #121212; --q: #7d7d7a; --line: #e6e6e2; --card: #fff; --tint: #e9f5ee; --g: #0f8a57; --gi: #fff; }
+[data-theme="dark"] { --page: #0d0d0c; --ink: #ededea; --q: #8d8d89; --line: #252523; --card: #161615; --tint: #122319; --g: #34c58a; --gi: #06140d; }
+@media (prefers-color-scheme: dark) { [data-theme="system"] { --page: #0d0d0c; --ink: #ededea; --q: #8d8d89; --line: #252523; --card: #161615; --tint: #122319; --g: #34c58a; --gi: #06140d; } }
+:root { --say: "Bricolage Grotesque"; --argue: "Instrument Serif"; --spring: cubic-bezier(.3,1.5,.5,1); --shadow: 0 14px 40px rgba(0,0,0,.12); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--page); color: var(--ink); font: 400 16px/1.45 Geist, system-ui; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+.why { font: italic 1.08em/1.25 var(--argue); }
+.say { font-family: var(--say); font-weight: 800; letter-spacing: -.055em; line-height: .9; font-variation-settings: "opsz" 96; }
+.argue { font-family: var(--argue); letter-spacing: -.01em; line-height: 1.04; }
+.q { color: var(--q); }
+.pill { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 14px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.pill.go { background: var(--g); color: var(--gi); }
+.rule { border-top: 1px solid var(--line); }
+.col { margin-left: 16.6vw; max-width: 34rem; }
+
+/* Bar */
+.bar { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px 22px; z-index: 20; }
+.bar b { font: 600 16px Geist; display: flex; gap: 8px; align-items: center; }
+.bar nav { display: flex; gap: 6px; }
+
+/* 1. Hero (Sublime's object under the type; Figma's confidence) */
+.hero { height: 185vh; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; justify-items: center; }
+.stage h1 { position: absolute; top: 15vh; text-align: center; font-size: clamp(52px, 8.6vw, 156px); width: 100%; }
+.stage .stone { position: absolute; top: 34vh; width: min(56vw, 840px); max-height: 50svh; object-fit: contain; }
+.stage .cap { position: absolute; bottom: 7vh; text-align: center; font-size: 16px; line-height: 1.25; }
+@supports (animation-timeline: view()) { .stage .stone { animation: rise linear both; animation-timeline: view(); animation-range: exit -20% exit 60%; } }
+@keyframes rise { to { transform: translateY(-13vh) scale(1.05); } }
+.ghost { position: absolute; width: 64px; cursor: pointer; transition: transform .5s var(--spring); }
+.ghost path { fill: var(--page); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.6s .5s ease forwards; }
+.ghost .eye { fill: var(--ink); transform-box: fill-box; transform-origin: center; animation: blink 5s 2.5s infinite; }
+.ghost:hover { transform: translateY(-10px) rotate(-6deg); }
+@keyframes draw { to { stroke-dashoffset: 0; } } @keyframes blink { 0%,94%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.chip { position: fixed; pointer-events: none; font: 11px GMono; color: var(--q); background: color-mix(in srgb, var(--ink) 7%, var(--page)); border-radius: 6px; padding: 3px 7px; opacity: 0; transition: opacity .2s; z-index: 30; }
+
+/* 2. Definition (Are.na), in the quiet left column */
+.define { padding: 18vh 0; font-size: clamp(20px, 1.7vw, 26px); line-height: 1.35; letter-spacing: -.01em; }
+.define ol { list-style: none; padding: 0; margin: 16px 0 26px; } .define li { display: flex; gap: 14px; margin-bottom: 6px; } .define li > i { font-style: normal; color: var(--q); width: 18px; }
+.define .plus { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 8px; color: var(--q); }
+.define input { all: unset; border-bottom: 1px solid var(--ink); min-width: 16rem; }
+.define b { font-weight: 600; }
+
+/* 3. Manifesto (Sublime), centred, words fill with the scroll */
+.mani { text-align: center; padding: 10vh 6vw 20vh; }
+.mani .st { font-size: clamp(34px, 4.4vw, 68px); max-width: 15ch; margin: 18vh auto; }
+.mani .pa { font: 25px/1.25 var(--argue); color: color-mix(in srgb, var(--ink) 72%, var(--page)); max-width: 26rem; margin: 0 auto 18px; }
+.mani [data-words] span { opacity: .14; }
+@supports (animation-timeline: view()) { .mani [data-words] span { animation: on linear both; animation-timeline: view(); animation-range: entry 25% cover 42%; } }
+@keyframes on { to { opacity: 1; } }
+
+/* 4. Big soft button (Sublime), a photograph opens where you point */
+.soft { display: grid; justify-items: center; gap: 14px; padding: 6vh 0 22vh; }
+.big { position: relative; overflow: hidden; display: grid; place-items: center; width: min(440px, 86vw); height: 120px; border-radius: 28px; background: color-mix(in srgb, var(--ink) 7%, var(--page)); color: var(--q); font-size: 56px; cursor: pointer; transition: transform .35s var(--spring), color .3s; }
+.big .ph { position: absolute; inset: 0; background: url(../public/photos/garnier.jpg) center/cover; clip-path: circle(0 at var(--x,50%) var(--y,50%)); transition: clip-path .55s cubic-bezier(.2,.8,.2,1); }
+.big span { position: relative; } .big:hover { color: #fff; } .big:hover .ph { clip-path: circle(150% at var(--x,50%) var(--y,50%)); } .big:hover span { text-shadow: 0 1px 14px rgba(0,0,0,.45); }
+
+/* 5. The turn (Sublime grey voice) */
+.turn { text-align: center; padding: 22vh 6vw; font-size: clamp(32px, 3.6vw, 56px); color: var(--q); max-width: 20ch; margin: 0 auto; }
+
+/* 6. Capture: the island types a real why; the block lands (Bluesky fragments, real UI) */
+.feat { padding: 14vh 0; }
+.feat h2 { font-size: clamp(36px, 4vw, 64px); margin-bottom: 12px; }
+.isle { width: min(600px, 86vw); background: #111; color: #eee; border-radius: 18px; padding: 15px 17px; box-shadow: var(--shadow); margin-top: 30px; }
+.isle .row { display: flex; gap: 12px; align-items: center; margin-bottom: 11px; font-size: 13px; color: #8fd8b6; } .isle .row img { width: 60px; height: 40px; object-fit: cover; border-radius: 5px; }
+.isle .f { border: 1px solid #333; border-radius: 10px; padding: 10px 13px; font: italic 20px/1.2 var(--argue); min-height: 46px; }
+.isle .f::after { content: ""; display: inline-block; width: 1.5px; height: 1em; background: #8fd8b6; margin-left: 2px; vertical-align: -2px; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.row4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 34px 16.6vw 0 0; }
+.blk { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12.5px; }
+.blk img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; margin-bottom: 8px; } .blk .why { display: block; margin-top: 2px; }
+.blk.new { animation: land .7s var(--spring) both; } @keyframes land { from { transform: translateY(-110px) rotate(-4deg); opacity: 0; } }
+.kind { font: 11px GMono; color: var(--q); }
+
+/* 7. Directions: accordion swaps the picture (Raindrop), view transition */
+.acc { display: grid; grid-template-columns: 330px 1fr; gap: 48px; align-items: start; margin-right: 6vw; }
+.acc button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; }
+.acc button b { font-weight: 600; } .acc button span { display: none; color: var(--q); font-size: 14px; margin-top: 3px; }
+.acc button[aria-expanded="true"] { background: var(--tint); } .acc button[aria-expanded="true"] span { display: block; }
+.acc img { border-radius: 10px; border: 1px solid var(--line); view-transition-name: acc; }
+
+/* 8. Find by why: typed search, marquee of real reasons (Are.na) */
+.search { width: min(620px, 80vw); border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 12px 20px; font-size: 18px; display: flex; gap: 10px; align-items: center; margin-top: 26px; }
+.search .qq::after { content: ""; display: inline-block; width: 1.5px; height: 1.05em; background: var(--g); margin-left: 2px; vertical-align: -3px; animation: caret 1s steps(1) infinite; }
+.hit { margin-top: 16px; width: 300px; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .5s var(--spring); } .hit.on { opacity: 1; transform: none; }
+.hit mark { background: color-mix(in srgb, var(--g) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.marq { overflow: hidden; margin-top: 34px; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.marq div { display: flex; gap: 36px; width: max-content; animation: slide 42s linear infinite; color: var(--q); white-space: nowrap; font-size: 19px; }
+.marq:hover div { animation-play-state: paused; } @keyframes slide { to { transform: translateX(-50%); } }
+
+/* 9. Agents (Bluesky developer panel, our green, flat, Figma-confident) */
+.agents { background: var(--g); color: var(--gi); padding: 12vh 0; }
+.agents h2 { font-size: clamp(40px, 5vw, 84px); max-width: 12ch; }
+.agents p { max-width: 30rem; margin: 18px 0 28px; font-size: 18px; opacity: .92; }
+.term { font: 13px/1.6 GMono; background: rgba(0,0,0,.22); border-radius: 10px; padding: 14px 16px; max-width: 640px; white-space: pre-wrap; }
+.agents .pill { background: var(--gi); color: var(--g); }
+
+/* 10. The quiet half (Are.na): principles, pricing as a list */
+.quiet { padding: 14vh 0; }
+.quiet h3 { font: 600 15px Geist; margin: 0 0 14px; }
+.quiet ol { padding-left: 1.2em; } .quiet li { margin-bottom: 14px; } .quiet li b { display: block; font-weight: 600; }
+.plans { margin-top: 12vh; } .plan { display: grid; grid-template-columns: 1fr auto; padding: 14px 0; border-bottom: 1px solid var(--line); } .plan small { display: block; color: var(--q); }
+
+/* 11. Last call and footer (Sublime panel, Are.na type line and theme) */
+.foot { margin: 0 auto 30px; width: min(980px, 92vw); background: color-mix(in srgb, var(--ink) 5%, var(--page)); border-radius: 26px; padding: 30px 34px; display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 24px; font-size: 14px; }
+.foot a { display: block; color: var(--q); text-decoration: none; margin-bottom: 6px; } .foot a:hover { color: var(--ink); }
+.legal { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--q); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+.legal select { font: inherit; color: var(--ink); background: transparent; border: 0; }
+@media (max-width: 760px) { .col { margin-left: 6vw; margin-right: 6vw; } .row4 { grid-template-columns: repeat(2, 1fr); margin-right: 6vw; } .acc { grid-template-columns: 1fr; } .foot { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .mani [data-words] span { opacity: 1; } .ghost path { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<header class="bar"><b><svg width="18" height="20" viewBox="0 0 80 90"><path d="M40 6c-17 0-30 13-30 30v44l8-6 7 6 8-6 7 6 8-6 7 6 8-6V36C70 19 57 6 40 6z" fill="currentColor"/></svg>Ghast</b><nav><span class="pill">Sign in</span><span class="pill go">Get Ghast</span></nav></header>
+
+<section class="hero"><div class="stage">
+  <h1 class="say">Keep why you<br>designed it that way.</h1>
+  <img class="stone" src="../public/photos/malachite.webp" alt="A malachite scholar's rock on a black wooden stand">
+  <svg class="ghost" viewBox="0 0 80 90" style="left:calc(50% + 24vw);top:37vh" aria-label="The ghost"><path d="M40 6c-17 0-30 13-30 30v44l8-6 7 6 8-6 7 6 8-6 7 6 8-6V36C70 19 57 6 40 6z"/><ellipse class="eye" cx="31" cy="38" rx="4" ry="5"/><ellipse class="eye" cx="49" cy="38" rx="4" ry="5"/></svg>
+  <p class="cap q">Ghast keeps your design work,<br>and the reasons, in one place.</p>
+</div></section>
+<span class="chip" id="chip">why.txt</span>
+
+<section class="define col">Ghast is
+  <ol><li><i>a.</i>Where your design work keeps its reasons</li><li><i>b.</i>A memory your tools can read</li><li id="c"><i>c.</i><button class="plus" id="plus" aria-label="Add your own">+</button></li></ol>
+  Free and open source. Your files stay on your computer; your reasons stay in <b>your words</b>.
+</section>
+
+<section class="mani rule">
+  <p class="st argue" data-words>Designers make thousands of decisions a project.</p>
+  <p class="pa">We used to keep them in sketchbooks.</p><p class="pa">Then in files, named final_v7.</p><p class="pa">Now they vanish into chats, comments and version history nobody reads.</p>
+  <p class="st argue" data-words>For a while, the work explained itself.</p>
+  <p class="pa">We kept the pictures and lost the reasons.</p><p class="pa">We rebuilt ideas because nobody wrote down why they failed.</p><p class="pa">We handed our work to tools that knew what we made, but not why.</p>
+  <p class="st argue" data-words>Keep the why.</p>
+</section>
+<section class="soft"><div class="big say" id="big"><div class="ph"></div><span>Get Ghast</span></div><small class="q">Free for one person, forever. Open source.</small></section>
+
+<p class="turn say">Not a mood board. Not a file server. A memory for how you design.</p>
+
+<section class="feat rule"><div class="col" style="max-width:none">
+  <h2 class="say">Capture, with one line about why.</h2><p class="q" style="max-width:30rem">Two taps. The why stays with the picture, in your words, forever.</p>
+  <div class="isle"><div class="row"><img src="../public/shots/ex-filter-v2.webp" alt=""><span>Kept in Umbrella · Filter, version 2</span></div><div class="f" id="f"></div></div>
+  <div class="row4" id="grid">
+    <div class="blk"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar <span class="kind">(screen)</span><span class="why">Nobody reads a dashboard mid-conversation.</span></div>
+    <div class="blk"><img src="../public/shots/ex-brand-hero.webp" alt="">Hero <span class="kind">(Figma)</span><span class="why">The line stays.</span></div>
+    <div class="blk"><img src="../public/shots/ex-filter-v1.webp" alt="">Filter, v1 <span class="kind">(screen)</span><span class="why">Too loud. It reads as a ban.</span></div>
+  </div>
+</div></section>
+
+<section class="feat rule"><div class="col" style="max-width:none"><div class="acc">
+  <div><h2 class="say" style="font-size:clamp(34px,3.4vw,54px)">Choose, and say why.</h2><p class="q" style="margin:0 0 18px">Keep the direction you chose, and why you dropped the others.</p>
+    <button aria-expanded="true" data-src="../public/shots/evolution-light.webp"><b>Branch</b><span>Open a direction for an idea, and keep capturing on it.</span></button>
+    <button aria-expanded="false" data-src="../public/shots/block-light.webp"><b>Chose</b><span>Merge one with a reason, in your words.</span></button>
+    <button aria-expanded="false" data-src="../public/shots/covers-light.webp"><b>Dead end</b><span>Drop one and say why, so nobody tries it again by accident.</span></button>
+    <button aria-expanded="false" data-src="../public/shots/blocks-light.webp"><b>Decision log</b><span>Every choice in order, with its evidence.</span></button></div>
+  <img id="accimg" src="../public/shots/evolution-light.webp" alt="Ghast comparing two directions">
+</div></div></section>
+
+<section class="feat rule"><div class="col" style="max-width:none">
+  <h2 class="say">Find it by why.</h2><p class="q">Not by file name.</p>
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="qq" id="qq"></span></div>
+  <div class="hit blk" id="hit"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar · Umbrella<span class="why"><mark>Nobody reads a dashboard</mark> in the middle of a conversation.</span></div>
+</div><div class="marq" aria-hidden="true"><div class="why" id="marq"></div></div></section>
+
+<section class="agents"><div class="col" style="max-width:none">
+  <h2 class="say">Give your agents your taste.</h2>
+  <p>Claude, Cursor or any MCP client reads your principles, decisions and dead ends, with a token you can revoke. Every read is written down.</p>
+  <div class="term">$ claude mcp add ghast-memory --transport http https://…/api/memory/mcp
+&gt; check_against_memory "add star ratings to blocks"
+  Conflicts with a dead end: "No scores. The library keeps no score." (Umbrella, Mar 12)</div>
+  <p style="margin-top:26px"><span class="pill">Connect an agent</span></p>
+</div></section>
+
+<section class="quiet col">
+  <h3>Four things we believe</h3>
+  <ol><li><b>Keep the why.</b>A picture without its reason is a guess later.</li><li><b>Keep the dead ends.</b>What you dropped teaches the next person most.</li><li><b>Your work is yours.</b>On your computer first; shared only when you choose.</li><li><b>Tools should read your taste, not replace it.</b>Agents get your words, never the pen.</li></ol>
+  <div class="plans"><h3>Pricing</h3>
+    <div class="plan"><span>Ghast<small>Every individual</small></span><b>Free, forever</b></div>
+    <div class="plan"><span>Teams<small>Shared spaces and team memory</small></span><b>Free while in preview</b></div></div>
+</section>
+
+<section class="soft"><div class="big say" id="big2"><div class="ph"></div><span>Get Ghast</span></div><small class="q">Free for one person, forever.</small></section>
+
+<footer class="foot"><div><b style="font:600 16px Geist">Ghast</b><p class="q" style="margin-top:6px">Keep why you designed it that way.</p></div>
+  <div><a href="#">Mac</a><a href="#">Windows</a><a href="#">Linux</a><a href="#">Web</a></div>
+  <div><a href="#">Pricing</a><a href="#">Manifesto</a><a href="#">Changelog</a><a href="#">Colophon</a></div>
+  <div><a href="#">Compare</a><a href="#">Source</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+  <div class="legal"><span>Ghast is set in Bricolage Grotesque and Instrument Serif.</span><label>Theme: <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+</footer>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, once = (el, fn, t = .6) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { threshold: t }).observe(el);
+for (const p of document.querySelectorAll('[data-words]')) p.innerHTML = p.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+const chip = document.getElementById('chip'), ghost = document.querySelector('.ghost');
+ghost.addEventListener('pointermove', e => { chip.style.left = e.clientX + 14 + 'px'; chip.style.top = e.clientY + 18 + 'px'; chip.style.opacity = 1; }); ghost.addEventListener('pointerleave', () => chip.style.opacity = 0);
+document.getElementById('plus').addEventListener('click', () => { const li = document.getElementById('c'); li.innerHTML = '<i>c.</i><input placeholder="Ghast is…" aria-label="Ghast is">'; li.querySelector('input').focus(); });
+const type = (el, s, ms, done) => { if (reduce) { el.textContent = s; return done && done(); } let i = 0; const t = setInterval(() => { el.textContent = s.slice(0, ++i); if (i >= s.length) { clearInterval(t); done && setTimeout(done, 350); } }, ms); };
+const why = 'Softer, so it never feels like a block.';
+once(document.getElementById('f'), () => type(document.getElementById('f'), why, 45, () => { const b = document.createElement('div'); b.className = 'blk new'; b.innerHTML = `<img src="../public/shots/ex-filter-v2.webp" alt="">Filter, v2 <span class="kind">(screen)</span><span class="why">${why}</span>`; document.getElementById('grid').prepend(b); }));
+once(document.getElementById('qq'), () => type(document.getElementById('qq'), 'nobody reads a dashboard', 70, () => document.getElementById('hit').classList.add('on')), .9);
+const whys = ['The line stays.', 'Softer, so it never feels like a block.', 'Lead with the friend, not the warning.', 'Too loud. It reads as a ban.', 'Under five seconds, or nobody will do it.', 'Context for free.', 'Nobody reads a dashboard mid-conversation.'];
+document.getElementById('marq').innerHTML = [...whys, ...whys].map(w => `<span>${w}</span>`).join('');
+const img = document.getElementById('accimg');
+for (const b of document.querySelectorAll('.acc button')) b.addEventListener('click', () => { const go = () => { document.querySelectorAll('.acc button').forEach(x => x.setAttribute('aria-expanded', 'false')); b.setAttribute('aria-expanded', 'true'); img.src = b.dataset.src; }; document.startViewTransition && !reduce ? document.startViewTransition(go) : go(); });
+for (const big of document.querySelectorAll('.big')) { big.addEventListener('pointermove', e => { const r = big.getBoundingClientRect(); big.style.setProperty('--x', e.clientX - r.left + 'px'); big.style.setProperty('--y', e.clientY - r.top + 'px'); if (!reduce) big.style.transform = `translate(${(e.clientX - r.left - r.width / 2) / 14}px, ${(e.clientY - r.top - r.height / 2) / 10}px)`; }); big.addEventListener('pointerleave', () => big.style.transform = ''); }
+const sel = document.getElementById('theme'); document.documentElement.dataset.theme = sel.value = localStorage.getItem('ghast-theme') || 'system';
+sel.addEventListener('change', () => { document.documentElement.dataset.theme = sel.value; localStorage.setItem('ghast-theme', sel.value); });
+</script>
+</body>
+</html>

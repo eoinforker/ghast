@@ -1,0 +1,92 @@
+name: Ghast
+
+# Tests Ghast, then builds the Mac disk images, the Windows installer and the
+# Linux packages, unsigned. Releases are made by ghast-release.yml.
+# Nothing is published: each build is attached to the run as an artifact
+# (Actions tab -> this run -> Artifacts).
+
+on:
+  push:
+    branches: [main]
+    paths: ["ghast/**", "Resources/Demo/**", ".github/workflows/ghast.yml"]
+  pull_request:
+    paths: ["ghast/**", "Resources/Demo/**", ".github/workflows/ghast.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ghast-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ghast
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: ghast/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: End to end
+        run: xvfb-run -a node test/e2e.cjs
+      - name: End to end, with the service
+        run: xvfb-run -a node test/e2e-service.cjs
+      - name: End to end, what a review found missing
+        run: xvfb-run -a node test/e2e-gaps.cjs
+      - name: End to end, two computers and private sync
+        run: xvfb-run -a node test/e2e-sync.cjs
+      - name: End to end, selection, carrying and a 5,000-entry archive
+        run: xvfb-run -a node test/e2e-grid.cjs
+      - name: End to end, the export studio
+        run: xvfb-run -a node test/e2e-studio.cjs
+      - name: End to end, films, crops, a spoken why and the map's history
+        run: xvfb-run -a node test/e2e-media.cjs
+      - name: End to end, the profile and the gentle rewards
+        run: xvfb-run -a node test/e2e-rewards.cjs
+      # The browser run uses the runner's own Chrome when Playwright has none of its own.
+      - name: End to end, Ghast in a browser
+        run: xvfb-run -a node test/e2e-web.cjs
+      - name: End to end, design memory for agents
+        run: xvfb-run -a node test/e2e-memory.cjs
+      - name: End to end, design version control with reasons
+        run: xvfb-run -a node test/e2e-directions.cjs
+      - name: End to end, the verified process profile
+        run: xvfb-run -a node test/e2e-process.cjs
+      - name: End to end, Ghast for teams, with three accounts
+        run: xvfb-run -a node test/e2e-teams.cjs
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: Ghast-mac, files: "ghast/release/*.dmg" }
+          - { os: windows-latest, name: Ghast-windows, files: "ghast/release/*.exe" }
+          - { os: ubuntu-22.04, name: Ghast-linux, files: "ghast/release/*.AppImage\nghast/release/*.deb" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: ghast/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      # Unsigned, and never stamped as a release: these builds do not look for updates.
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error

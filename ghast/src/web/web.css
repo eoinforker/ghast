@@ -1,0 +1,176 @@
+/* Ghast in a browser. Everything the desktop's styles already say holds
+   here; this file adds only what a browser tab needs: a theme the person
+   can choose (the desktop asks the system), the page before the archive,
+   the one line that stands in for what needs a computer, and the layout
+   below a desk's width, down to a phone. */
+
+/* A theme chosen in Ghast wins over the system's. */
+:root[data-theme="light"] { color-scheme: light; --paper: #fbfbf9; --raised: #f4f4f1; --ink: #121212; --side: #121317; --accent: #0c7a57; --on-accent: #ffffff; --g-deep: #0c7a57; --g-tint: #e6f3ec; --ink3: color-mix(in srgb, var(--ink) 63%, transparent); --danger: #b3261e; --card: #ffffff; --card-2: #f4f4f1; --decision: #0c7a57; --sh-3: 0 0 0 1px var(--line), 0 14px 40px -14px rgba(18, 18, 18, .24); }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #0f0f0e; --raised: #161615; --ink: #ededea; --side: #0c0d10; --accent: #34c58a; --on-accent: #06140d; --g-deep: #4fd39b; --g-tint: #122319; --ink3: color-mix(in srgb, var(--ink) 56%, transparent); --danger: #ff7b72; --card: #181817; --card-2: #141413; --decision: #0b5a40; --sh-3: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 40px -14px rgba(0, 0, 0, .7); }
+:root[data-theme="light"] .map { --canvas: initial; }
+:root[data-theme="dark"] .map { --canvas: #0c0d10; }
+:root[data-theme="dark"] .cc-art.none:not(.room-art) { background: color-mix(in oklab, var(--cover-fill) 42%, #0d0d0c) !important; --cover-ink: #f4f4f1 !important; }
+
+/* A page, not a window: nothing to drag it by, and text that is read can be selected where it is the person's. */
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior: none; }
+a { color: inherit; }
+
+/* What needs a computer: one quiet sentence, and the way to it. */
+.on-computer { margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--fill); color: var(--ink2); font-size: 12.5px; line-height: 1.45; text-wrap: pretty; }
+.on-computer a, .on-computer span { color: var(--ink); white-space: nowrap; }
+.on-computer a { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .on-computer a:hover { text-decoration-color: var(--ink); } }
+.pop .on-computer { margin: 2px 2px 4px; max-width: 250px; }
+.sheet .on-computer, .set-main .on-computer { margin: 10px 0 4px; max-width: 62ch; }
+.start .on-computer { margin: 22px auto 0; max-width: 46ch; text-align: center; background: none; }
+
+/* The page before the archive. */
+.gate { height: 100%; overflow: auto; display: flex; flex-direction: column; user-select: text; }
+.gate-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px; flex: none; }
+.gate-brand { display: inline-flex; align-items: center; gap: 8px; font: 500 16px/1 var(--sans); letter-spacing: -.02em; }
+.gate-top .btn { text-decoration: none; }
+.gate-main { width: 100%; max-width: 396px; margin: auto; padding: 12px 22px 9vh; }
+.gate-ghost { height: 76px; --ghost: var(--ink); --eye: var(--paper); }
+.gate h1 { font: 500 34px/1.06 var(--sans); letter-spacing: -.035em; margin: 6px 0 12px; text-wrap: balance; }
+.gate-say { color: var(--ink2); font-size: 14px; line-height: 1.5; margin: 0 0 20px; text-wrap: pretty; }
+.gate .seg.wide { display: flex; margin: 0 0 16px; } .gate .seg.wide button { flex: 1; text-align: center; padding: 7px 11px; }
+.gate .acct input.wide { width: 100%; background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--r); padding: 10px 12px; font-size: 15px; border: 0; outline: none; }
+.gate .acct input.wide:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.gate .acct .btn { padding: 9px 16px; font-size: 13.5px; }
+.gate-foot { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink3); font-size: 12.5px; line-height: 1.5; text-wrap: pretty; }
+.gate-foot a { color: var(--ink2); text-underline-offset: 3px; }
+
+/* Fingers, not a pointer: nothing flashes under a tap, and a held finger on a block doesn't call up the browser's own menu. */
+.app.web { -webkit-tap-highlight-color: transparent; }
+.app.web .block, .app.web .thumb { -webkit-touch-callout: none; }
+
+/* A tablet held upright: the bar tightens further than the desktop's small window does, and the pills scroll if they must. */
+@media (max-width: 860px) {
+  .app.web .topbar { gap: 8px; padding: 0 14px; }
+  .app.web .topbar .tabs { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; margin: 0 -2px; -webkit-overflow-scrolling: touch; }
+  .app.web .topbar .tabs::-webkit-scrollbar { display: none; }
+  .app.web .topbar .tools { flex: none; }
+  .app.web .topbar .search { flex: 0 1 170px; }
+  .app.web .tools .icon[aria-label="Random"] { display: none; }
+  .app.web .crumb, .app.web .channel, .app.web .home, .app.web .timeline, .app.web .themes, .app.web .lookback, .app.web .content > .ask { padding-left: 24px; padding-right: 24px; }
+  .app.web .themes.as-map .th-bar { padding-left: 24px; padding-right: 24px; }
+  .app.web .evo, .app.web .tell { grid-template-columns: 220px 1fr; } .app.web .evo-list, .app.web .lenses { padding-left: 24px; }
+  .app.web .focus-sheet { grid-template-columns: minmax(0, 1fr) 300px; } .app.web .focus-stage { padding-left: 24px; padding-right: 24px; }
+}
+
+/* A phone. The dock is a bar across the bottom; the add button sits just above it; every page is one column;
+   a menu comes up from the bar as a sheet; and nothing is wider than the screen. */
+@media (max-width: 640px) {
+  .app.web { --bar: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.app.web) input, body:has(.app.web) textarea, body:has(.app.web) select { font-size: 16px; }
+
+  /* The top bar: the pills, which scroll, and the two things worth a thumb. Search is the palette's on a phone. */
+  .app.web .topbar { height: 56px; padding: 0 0 0 12px; gap: 4px; }
+  .app.web .topbar .tabs { padding: 4px 12px 4px 0; mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+  .app.web .tabs button { height: 34px; padding: 0 13px; flex: none; }
+  .app.web .topbar .search { display: none; }
+  .app.web .topbar .tools { padding-right: 8px; }
+  .app.web .topbar .jump { display: inline-flex; width: 36px; height: 36px; padding: 0; justify-content: center; background: none; }
+  .app.web .topbar .jump span, .app.web .topbar .jump kbd { display: none; }
+  .app.web .topbar .jump::before { content: ""; width: 17px; height: 17px; background: currentColor; -webkit-mask: var(--glass) center / contain no-repeat; mask: var(--glass) center / contain no-repeat;
+    --glass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5 14 14'/%3E%3C/svg%3E"); }
+  .app.web kbd { display: none; }
+
+  .app.web .crumb { padding: 6px 16px 12px; gap: 10px; flex-wrap: wrap; } .app.web .crumb h1 { font-size: 22px; gap: 0 7px; } .app.web .crumb .sub { white-space: normal; }
+  .app.web .channel, .app.web .home, .app.web .timeline, .app.web .themes, .app.web .lookback, .app.web .content > .ask { padding-left: 16px; padding-right: 16px; padding-bottom: calc(var(--bar) + 96px); }
+  .app.web .themes.as-map { padding: 0; } .app.web .themes.as-map .th-bar { padding: 0 16px 10px; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+  .app.web .themes .th-bar p { flex: 1 1 100%; order: 3; font-size: 12.5px; }
+  .app.web .lookback > header { flex-wrap: wrap; gap: 8px; } .app.web .question { grid-template-columns: minmax(0, 1fr); gap: 20px; } .app.web .q-pics img { max-height: 40vh; }
+
+  /* A project's page: what is known about it in one column, then its blocks two across. */
+  .app.web .chan-info { grid-template-columns: minmax(0, 1fr); gap: 18px 0; margin-bottom: 26px; } .app.web .chan-info .about { max-width: none; }
+  .app.web .blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; } .app.web .blocks.mood { columns: 2; column-gap: 14px; }
+  .app.web .block .why { font-size: 14px; }
+  .app.web .start { margin-top: 1vh; padding: 0 16px calc(var(--bar) + 90px); } .app.web .start h2 { font-size: 26px; margin-bottom: 14px; }
+  /* An empty project's ways in stay ruled rows on a phone, one to a line. */
+  .app.web .start .tiles, .app.web .start .tiles.three { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; border-radius: 0; }
+  .app.web .start .tiles.doors .door { flex-wrap: wrap; row-gap: 2px; } .app.web .start .tiles.doors .door > span { flex-basis: 100%; padding-left: 28px; }
+  .app.web .chan { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .app.web .chan > :nth-child(n+4) { display: none; }
+  .app.web .home-head h1 { font-size: 28px; } .app.web .home section { margin-top: 36px; }
+  .app.web .room-head h2 { font-size: 25px; } .app.web .room-head .row { flex-wrap: wrap; } .app.web .room-kind p { min-width: 0; flex-basis: 100%; }
+  .app.web .room-kind .seg, .app.web .people-bar .seg, .app.web .th-bar .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .app.web .pf-who { gap: 14px; } .app.web .pf-facts > div { flex-basis: 40%; }
+  .app.web .season-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+
+  /* The timeline: the day above its captures, not beside them. */
+  .app.web .day { grid-template-columns: minmax(0, 1fr); gap: 10px 0; } .app.web .day header { position: static; display: flex; align-items: baseline; gap: 10px; }
+  .app.web .tl-bar { gap: 8px; } .app.web .tl-filters { margin-left: 0; overflow-x: auto; max-width: 100%; scrollbar-width: none; } .app.web .zoom-track { overflow-x: auto; max-width: calc(100vw - 32px); scrollbar-width: none; }
+
+  /* Evolution and Tell: the list across the top, what it chose underneath. */
+  .app.web .evo, .app.web .tell { display: block; }
+  .app.web .evo-list, .app.web .lenses { display: flex; flex-direction: row; gap: 6px; overflow-x: auto; padding: 0 16px 12px; width: auto; height: auto; border: 0; position: static; scrollbar-width: none; }
+  .app.web .evo-list > *, .app.web .lenses > button { flex: none; max-width: 220px; } .app.web .lenses h4, .app.web .lenses .note, .app.web .evo-list h4 { display: none; }
+  .app.web .evo-stage, .app.web .tell-main { padding: 6px 16px calc(var(--bar) + 96px); } .app.web .tell-main header { display: grid; gap: 12px; } .app.web .tell-actions { flex-wrap: wrap; }
+  .app.web .tell-main h2 { font-size: 25px; } .app.web .sk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.web .q-ask h2 { font-size: 21px; }
+
+  /* The dock, as a bar across the bottom. It stays put: on a phone there is nowhere for it to step aside to. */
+  .app.web .dock, body:not(.carrying) .app.web .dock.away:not(:focus-within):not(:hover) {
+    left: 0; right: 0; bottom: 0; height: var(--bar); padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); gap: 4px; border-radius: 0; justify-content: space-between;
+    background: var(--raised); box-shadow: 0 -1px 0 var(--line); transform: none; opacity: 1; pointer-events: auto;
+  }
+  .app.web .dock .tile { flex: 1 1 0; min-width: 0; max-width: none; padding: 6px 4px 5px; border-radius: var(--r); }
+  .app.web .dock .gap { display: none; }
+  .app.web .dock .round { flex: 1 1 0; width: auto; height: 46px; border-radius: var(--r); } .app.web .dock .round:not(.on) { background: none; box-shadow: none; }
+  .app.web .dock .round em { right: calc(50% - 22px); top: 2px; }
+  /* Every place in the bar says its name under its picture, as the library and the project do (Bluesky, Figma). */
+  .app.web .dock .round { display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--ink3); font: 600 10.5px var(--sans); }
+  .app.web .dock .round .lab { display: block; font-size: 10px; letter-spacing: -.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app.web .dock .round.on { color: var(--ink); } @media (hover: hover) and (pointer: fine) { .app.web .dock .round:hover { color: var(--ink); } }
+  /* The place open is a soft fill with its picture still on it, the same for every place in the bar. */
+  .app.web .dock .round.on { background: var(--fill2); box-shadow: none; }
+  /* Five places, as Bluesky has: Look back is a tab of the project (its count is on the tab), so it leaves the bar. */
+  .app.web .dock .round.look-back { display: none; }
+  .app.web .fab-wrap { right: 14px; bottom: calc(var(--bar) + 14px); } .app.web .fab { width: 52px; height: 52px; }
+
+  /* Menus come up from the bar, as wide as the screen allows. */
+  .app.web .pop.switcher, .app.web .pop.me-menu { left: 8px; right: 8px; bottom: calc(var(--bar) + 8px); width: auto; max-height: calc(100dvh - var(--bar) - 80px); overflow-y: auto; --from: 50% 100%; }
+  .app.web .pop.view-menu { left: 8px; right: 8px; top: 54px; width: auto; }
+  .app.web .pop.add { width: min(300px, calc(100vw - 28px)); } .app.web .pop.compose { width: calc(100vw - 28px); }
+  .app.web .pop .on-computer { max-width: none; }
+  .app.web .pop-row, .app.web .side-item { min-height: 42px; }
+  .app.web .toast { bottom: calc(var(--bar) + 14px); max-width: calc(100vw - 96px); }
+  .app.web .selbar, .app.web .askbar { left: 8px; right: 8px; bottom: calc(var(--bar) + 8px); transform: none; translate: none; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+  .app.web .content .map-tools { left: 10px; right: 76px; translate: none; bottom: calc(var(--bar) + 16px); overflow-x: auto; scrollbar-width: none; justify-content: flex-start; } .app.web .map.has-sel .map-tools { bottom: calc(var(--bar) + 70px); }
+  .app.web .map-tools button, .app.web .map-tools > * { flex: none; }
+  .app.web .map-over { max-width: calc(100vw - 24px); }
+  .app.web .dropzone { inset: 10px; }
+
+  /* A block's page, stacked: the thing itself, then its words and facts, then what is related. */
+  .app.web .focus-top, .app.web .settings .focus-top { height: 56px; padding: 0 10px; gap: 8px; }
+  .app.web .focus-sheet { display: block; min-height: 0; }
+  .app.web .focus-stage { position: static; height: auto; min-height: 0; padding: 0 16px 18px; }
+  .app.web .focus-stage:has(.zoomer) { height: 58vh; padding: 0; } .app.web .focus-stage > video { max-height: 58vh; }
+  .app.web .focus-stage .focus-words { min-height: 30vh; padding: 12px 0; }
+  .app.web .focus-side { border-left: 0; border-top: 1px solid var(--line); padding: 16px 16px 26px; }
+  .app.web .focus-side .meta dd { max-width: 62vw; }
+  .app.web .f-actions { flex-wrap: wrap; }
+  .app.web .related { margin: 0; padding: 22px 16px 64px; border-radius: var(--r) var(--r) 0 0; min-height: 0; } .app.web .related > .seg { margin-bottom: 24px; max-width: 100%; overflow-x: auto; }
+  .app.web .rb-sheet { grid-template-columns: minmax(0, 1fr); }
+  .app.web .quick { padding: 18px 12px 14px; } .app.web .quick-keys { display: none; }
+
+  /* The export studio: the preview, then its controls. */
+  .app.web .studio { display: block; height: auto; } .app.web .st-stage { height: 48vh; }
+
+  /* Settings and sheets. */
+  .app.web .set-page, .settings .set-page { display: block; padding: 0 16px; }
+  .settings .set-nav { position: sticky; top: 0; z-index: 2; flex-direction: row; gap: 4px; margin: 0 -16px; padding: 6px 16px 10px; overflow-x: auto; background: var(--paper); scrollbar-width: none; }
+  .settings .set-nav button { flex: none; padding: 7px 12px; }
+  .settings .set-main { padding-top: 10px; } .settings .set-main h1 { margin-bottom: 22px; } .settings .set-kept { display: none; }
+  .settings .set-main .set-row, .sheet .set-row { flex-wrap: wrap; gap: 10px 16px; } .settings .set-main .set-row > div:first-child { flex: 1 1 200px; }
+  .set-row .ctl { flex-wrap: wrap; }
+  .scrim { padding: 0; align-items: end; } .sheet, .sheet.wide, .sheet.ctx-sheet { width: 100%; max-height: 92dvh; border-radius: var(--r) var(--r) 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .sheet input.wide { width: 100%; } .ctx .k, .ctx .why { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .pal-scrim { padding: 8px 8px 0; } .pal-list { max-height: 62dvh; } .pal-foot { display: none; }
+
+  .gate-top { padding: 14px 16px; } .gate-main { padding: 4px 18px 40px; margin-top: 2vh; } .gate h1 { font-size: 29px; }
+  .gate-top .btn { font-size: 12px; }
+}
+@media (max-width: 640px) { .app.web .chan-card { padding: 11px; } .app.web .chan-card b { font-size: 14px; overflow-wrap: break-word; } .settings .set-main .on-computer { margin-bottom: 16px; } }
+/* Between a phone and a desk the map's tools don't fit between the dock and the add button: they sit above them. */
+@media (min-width: 641px) and (max-width: 900px) { .app.web .content .map-tools { left: 50%; bottom: 96px; } .app.web .map.has-sel .map-tools { bottom: 150px; } }

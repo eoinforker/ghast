@@ -1,0 +1,217 @@
+name: Ghast release
+
+# Builds Ghast for Mac, Windows and Linux and DRAFTS a GitHub release.
+# Nothing is public until someone opens the draft and presses Publish.
+#
+# Start it by pushing a tag named v<the version in ghast/package.json>
+# (v0.7.0), or from the Actions tab with Run workflow, which releases the
+# version in package.json on the chosen branch.
+#
+# Signing uses repository secrets and is skipped, loudly, when they are
+# missing: the run's summary page says which builds went out unsigned.
+# ghast/docs/RELEASING.md lists every secret and how to get it.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+    inputs:
+      require_signing:
+        description: Stop instead of drafting a release with unsigned Mac or Windows builds
+        type: boolean
+        default: false
+
+# One release at a time.
+concurrency:
+  group: ghast-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ghast
+    shell: bash
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: ghast/package-lock.json }
+      - name: Version
+        id: version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            node scripts/release.cjs check-tag "$GITHUB_REF_NAME"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "## Ghast $VERSION" >> "$GITHUB_STEP_SUMMARY"
+      - name: The changelog has this version
+        # Through the environment, never pasted into the script: a version is text from a file in the repository.
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: node scripts/release.cjs notes "$VERSION" > /dev/null
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: End to end
+        run: xvfb-run -a node test/e2e.cjs
+      - name: End to end, with the service
+        run: xvfb-run -a node test/e2e-service.cjs
+
+  package:
+    name: Package (${{ matrix.name }})
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, name: mac }
+          - { os: windows-latest, name: windows }
+          - { os: ubuntu-22.04, name: linux }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      # No shared cache here: this is the job that signs, so what it installs comes from the lockfile and nowhere else.
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node build.mjs --minify
+      - name: Package and sign
+        run: node scripts/release.cjs build
+        env:
+          # Marks the build as a real release, so the app inside may look for updates.
+          GHAST_RELEASE: "1"
+          GHAST_REQUIRE_SIGNING: ${{ inputs.require_signing && '1' || '' }}
+          # Each secret reaches only the system that signs with it: the Linux runner gets none, the Mac none of Windows's.
+          # Mac: a Developer ID Application certificate, and one of two ways to notarize.
+          MAC_CERTIFICATE_P12: ${{ runner.os == 'macOS' && secrets.MAC_CERTIFICATE_P12 || '' }}
+          MAC_CERTIFICATE_PASSWORD: ${{ runner.os == 'macOS' && secrets.MAC_CERTIFICATE_PASSWORD || '' }}
+          APPLE_API_KEY_P8: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_P8 || '' }}
+          APPLE_API_KEY_ID: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ runner.os == 'macOS' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_ID: ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
+          # Windows: Azure Trusted Signing, or a certificate file.
+          AZURE_TENANT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_SECRET || '' }}
+          AZURE_SIGNING_ENDPOINT: ${{ runner.os == 'Windows' && secrets.AZURE_SIGNING_ENDPOINT || '' }}
+          AZURE_SIGNING_ACCOUNT: ${{ runner.os == 'Windows' && secrets.AZURE_SIGNING_ACCOUNT || '' }}
+          AZURE_SIGNING_PROFILE: ${{ runner.os == 'Windows' && secrets.AZURE_SIGNING_PROFILE || '' }}
+          AZURE_SIGNING_PUBLISHER: ${{ runner.os == 'Windows' && secrets.AZURE_SIGNING_PUBLISHER || '' }}
+          WIN_CERTIFICATE_PFX: ${{ runner.os == 'Windows' && secrets.WIN_CERTIFICATE_PFX || '' }}
+          WIN_CERTIFICATE_PASSWORD: ${{ runner.os == 'Windows' && secrets.WIN_CERTIFICATE_PASSWORD || '' }}
+      - name: Check the Mac build
+        if: runner.os == 'macOS'
+        run: |
+          for app in release/mac-arm64/Ghast.app release/mac/Ghast.app; do
+            echo "== $app"
+            codesign --verify --deep --verbose=2 "$app"
+            lipo -info "$app/Contents/MacOS/Ghast"
+            /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes:0:CFBundleURLSchemes:0' "$app/Contents/Info.plist"
+          done
+          if [[ "$(node -p "require('./release/signing-darwin.json').notarized")" == "true" ]]; then
+            for app in release/mac-arm64/Ghast.app release/mac/Ghast.app; do
+              xcrun stapler validate "$app"
+              spctl --assess --type execute --verbose=2 "$app"
+            done
+          fi
+      - name: Check the Windows build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem release -Filter "Ghast-*-win-x64.exe" | Select-Object -First 1
+          $sig = Get-AuthenticodeSignature $exe.FullName
+          "$($exe.Name): $($sig.Status) $($sig.SignerCertificate.Subject)"
+          $report = Get-Content release/signing-win32.json | ConvertFrom-Json
+          if ($report.signed -and $sig.Status -ne 'Valid') { throw "The installer should be signed but its signature is $($sig.Status)." }
+      - name: Check the Linux build
+        if: runner.os == 'Linux'
+        run: |
+          dpkg-deb --info release/Ghast-*-linux-amd64.deb
+          dpkg-deb --fsys-tarfile release/Ghast-*-linux-amd64.deb | tar -xO --wildcards '*usr/share/applications/*.desktop' | tee /tmp/ghast.desktop
+          grep -q 'x-scheme-handler/ghast' /tmp/ghast.desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghast-${{ matrix.name }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            ghast/release/*.dmg
+            ghast/release/*.zip
+            ghast/release/*.exe
+            ghast/release/*.AppImage
+            ghast/release/*.deb
+            ghast/release/*.blockmap
+            ghast/release/latest*.yml
+            ghast/release/signing-*.json
+
+  draft:
+    name: Draft the release
+    needs: [check, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with:
+          path: ghast/out
+          pattern: ghast-*
+          merge-multiple: true
+      - name: Checksums and notes
+        run: |
+          ls -la out
+          # Every system must have delivered, and each with the file its updater reads.
+          for f in "Ghast-$VERSION-mac-arm64.dmg" "Ghast-$VERSION-mac-x64.dmg" "Ghast-$VERSION-mac-arm64.zip" "Ghast-$VERSION-mac-x64.zip" \
+                   "Ghast-$VERSION-win-x64.exe" "Ghast-$VERSION-linux-x86_64.AppImage" "Ghast-$VERSION-linux-amd64.deb" \
+                   latest-mac.yml latest.yml latest-linux.yml; do
+            test -s "out/$f" || { echo "::error::Missing $f"; exit 1; }
+          done
+          node scripts/release.cjs notes "$VERSION" out > "$RUNNER_TEMP/notes.md"
+          node scripts/release.cjs checksums out
+          { echo "### Release notes"; echo; cat "$RUNNER_TEMP/notes.md"; echo; echo "### Checksums"; echo; echo '```'; cat out/SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          rm out/signing-*.json
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+      - name: Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Said outright, so gh never has to work the repository out from the checkout.
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.check.outputs.tag }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          PRE=""; if [[ "$VERSION" == *-* ]]; then PRE="--prerelease"; fi
+          STATE="$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
+          if [[ "$STATE" == "false" ]]; then
+            echo "::error::$TAG is already published. Published releases are never changed: raise the version and release that."
+            exit 1
+          elif [[ "$STATE" == "true" ]]; then
+            # A second run for the same version refreshes the draft.
+            gh release upload "$TAG" out/* --clobber
+            gh release edit "$TAG" --draft --title "Ghast $VERSION" --notes-file "$RUNNER_TEMP/notes.md" $PRE
+          else
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Ghast $VERSION" --notes-file "$RUNNER_TEMP/notes.md" $PRE out/*
+          fi
+          echo "Draft ready: $(gh release view "$TAG" --json url --jq .url). It is not public until it is published." >> "$GITHUB_STEP_SUMMARY"

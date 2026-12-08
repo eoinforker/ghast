@@ -1,0 +1,379 @@
+// Ghast in a browser, end to end, against a local copy of the service:
+// sign up; add a note, a link, a picture (chosen, dropped and pasted); write
+// a why; make a room and publish it; lose the connection and get it back;
+// sign out (and see that the browser kept nothing); sign in and find it all
+// there. Then the desktop app signs in to the same account and sees it;
+// someone else follows and keeps from the public page with no script on it;
+// and the same archive is opened on a phone. Needs a display (for the
+// desktop app): xvfb-run -a node test/e2e-web.cjs [shots-dir]
+let pw; try { pw = require('playwright'); } catch { pw = require('playwright-core'); }
+const { _electron: electron } = pw;
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function until(what, fn, ms = 20000) { const end = Date.now() + ms; for (;;) { const v = await fn().catch(() => null); if (v) return v; if (Date.now() > end) throw new Error('Timed out: ' + what); await sleep(150); } }
+const PASSWORD = 'correct horse battery';
+
+(async () => {
+  const shots = process.argv[2]; if (shots) fs.mkdirSync(shots, { recursive: true });
+  const root = path.join(__dirname, '..'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-web-')), port = 8900 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+  assert.ok(fs.existsSync(path.join(root, 'dist', 'web', 'app', 'index.html')), 'Build first: node build.mjs');
+  const server = spawn(process.execPath, ['--no-warnings', path.join(root, 'dist', 'service-dev.js'), String(port), path.join(tmp, 'service')], { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, SITE_URL: 'https://ghast.example' } });
+  await until('service is up', async () => (await fetch(base + '/api/status')).ok);
+  const step = s => console.log('ok  ' + s);
+  const errors = [];
+  const browser = await pw.chromium.launch().catch(() => pw.chromium.launch({ channel: 'chrome' }));
+  let desktop;
+  // Two pictures of the shipped examples stand in for the person's own files.
+  const demo = path.join(root, '..', 'Resources', 'Demo', 'images'), pics = ['brand-hero.jpg', 'card-expanded.jpg', 'card-minimized.jpg'].map(f => path.join(demo, f));
+  for (const f of pics) assert.ok(fs.existsSync(f), `missing ${f}`);
+
+  /** A browser of someone's own: its cookies, its storage, its page. */
+  const visitor = async (name, opts = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(`${name}: ${e.message}`));
+    // A refused request while offline is the point of that step; anything the page's policy blocked is not.
+    page.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(`${name}: ${m.text()}`); if (/Content Security Policy/i.test(m.text())) errors.push(`${name} policy: ${m.text()}`); });
+    page.on('dialog', d => d.accept());
+    const v = {
+      name, ctx, page,
+      call: (...a) => page.evaluate(args => window.ghast.call(...args), a),
+      state: () => page.evaluate(() => window.ghast.call('state')),
+      settled: () => until(`${name} is up to date`, async () => (await v.state()).sync?.state === 'idle'),
+      find: async title => (await v.state()).entries.find(e => e.title === title || e.label === title || e.body === title),
+      pic: async n => { if (shots) { await sleep(400); await page.screenshot({ path: path.join(shots, `${n}.png`) }); } },
+      toast: text => until(`toast: ${text}`, async () => (await page.locator('.toast').innerText().catch(() => '')).includes(text)),
+      signUp: async (handle, full) => {
+        await page.goto(base + '/app/'); await page.waitForSelector('.gate');
+        await page.locator('.gate .seg button', { hasText: 'Create an account' }).click();
+        const f = page.locator('.gate .acct input');
+        await f.nth(0).fill(full); await f.nth(1).fill(handle); await f.nth(2).fill(`${handle}@example.com`); await f.nth(3).fill(PASSWORD);
+        await page.locator('.gate .btn.primary').click();
+        await page.waitForSelector('.app.web .topbar');
+      },
+      signIn: async handle => {
+        await page.waitForSelector('.gate');
+        const f = page.locator('.gate .acct input');
+        await f.nth(0).fill(handle); await f.nth(1).fill(PASSWORD);
+        await page.locator('.gate .btn.primary').click();
+        await page.waitForSelector('.app.web .topbar');
+      },
+    };
+    return v;
+  };
+  const server_db = () => new (require('node:sqlite').DatabaseSync)(path.join(tmp, 'service', 'ghast.sqlite'), { readOnly: true });
+
+  try {
+    // MARK: The page itself
+
+    const head = await fetch(base + '/app/');
+    const policy = head.headers.get('content-security-policy');
+    for (const part of ["default-src 'none'", "script-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "form-action 'none'"]) assert.ok(policy.includes(part), `the app's policy has ${part}`);
+    assert.doesNotMatch(policy, /script-src[^;]*unsafe/);
+    assert.equal(head.headers.get('cache-control'), 'no-cache');
+    const html = await head.text(), js = /src="(app-[A-Z0-9]+\.js)"/.exec(html)[1], css = /href="(app-[A-Z0-9]+\.css)"/.exec(html)[1];
+    assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/, 'no inline script');
+    for (const f of [js, css]) assert.match((await fetch(`${base}/app/${f}`)).headers.get('cache-control'), /immutable/);
+    const manifest = await (await fetch(base + '/app/manifest.webmanifest')).json();
+    assert.equal(manifest.display, 'standalone'); assert.equal(manifest.start_url, '/app/');
+    for (const i of manifest.icons) { const r = await fetch(`${base}/app/${i.src}`); assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/png'); }
+    assert.ok(manifest.icons.some(i => i.sizes === '192x192') && manifest.icons.some(i => i.sizes === '512x512') && manifest.icons.some(i => i.purpose === 'maskable'));
+    step('the app is served with a strict policy, files named for their contents, and a manifest with its icons');
+
+    // MARK: Sign up
+
+    const mira = await visitor('mira');
+    await mira.page.goto(base + '/app/'); await mira.page.waitForSelector('.gate');
+    assert.match(await mira.page.locator('.gate-say').innerText(), /private copy of your archive in this browser/);
+    assert.match(await mira.page.locator('.gate-say').innerText(), /Nothing is public unless it is shared/);
+    assert.equal(await mira.page.locator('.gate-foot a').getAttribute('href'), 'https://ghast.example/download/');
+    // Forgotten password: this service has no way to send email, and the page says so and offers nothing that can't work.
+    await mira.page.locator('.acct-forgot').click();
+    await until('says it cannot reset here', async () => /has no way to send email/.test(await mira.page.locator('.gate-say').innerText()));
+    await mira.page.locator('.gate .btn', { hasText: 'Back to signing in' }).click();
+    await mira.pic('web-gate');
+    await mira.signUp('mira', 'Mira Okafor');
+    const cookies = await mira.ctx.cookies();
+    assert.equal(cookies.length, 1);
+    assert.deepEqual({ name: cookies[0].name, httpOnly: cookies[0].httpOnly, secure: cookies[0].secure, sameSite: cookies[0].sameSite, path: cookies[0].path }, { name: '__Host-ghast', httpOnly: true, secure: true, sameSite: 'Strict', path: '/' });
+    assert.equal(await mira.page.evaluate(() => document.cookie), '', 'the page cannot read the session');
+    assert.equal(await mira.page.evaluate(() => JSON.stringify(localStorage)).then(s => s.includes(cookies[0].value)), false);
+    await mira.settled();
+    assert.equal((await mira.state()).account.handle, 'mira');
+    step('signs up; the session is a cookie the page cannot read (HttpOnly, Secure, SameSite=Strict)');
+
+    // A changing request without the page's proof is refused, even with the cookie: what another site could at most send.
+    const bare = await mira.page.evaluate(async () => (await fetch('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: '{"name":"x"}' })).status);
+    assert.equal(bare, 403);
+    step('a request that changes something without the page’s proof is refused');
+
+    // MARK: What needs a computer is said, not offered
+
+    await mira.page.waitForSelector('.start');
+    assert.match(await mira.page.locator('.start .on-computer').innerText(), /Ghast on a computer/);
+    assert.equal(await mira.page.locator('.start .on-computer a').getAttribute('href'), 'https://ghast.example/download/');
+    assert.equal(await mira.page.locator('.start .tiles button', { hasText: /Git|folder|Figma|Capture/ }).count(), 0);
+    await mira.page.locator('.fab').click(); await mira.page.waitForSelector('.pop.add');
+    assert.equal(await mira.page.locator('.pop.add .pop-row', { hasText: /Capture|Record/ }).count(), 0);
+    assert.match(await mira.page.locator('.pop.add .on-computer').innerText(), /Capturing and recording the screen happen in Ghast on a computer/);
+    await mira.pic('web-add');
+    step('capturing, recording and sources are a sentence and a link to the download, never a button');
+
+    // MARK: Adding: a note, a link, a picture chosen, a picture dropped, a picture and words pasted
+
+    await mira.page.locator('.pop.add .pop-row', { hasText: 'Write a note' }).click();
+    // The why is in the same card: write the note, say why, Keep. No second page.
+    await mira.page.locator('.pop.compose .cp-note').fill('Lowercase wordmark, always.');
+    await mira.page.locator('.pop.compose .cp-why textarea').fill('Capitals shout, and the brand never does.');
+    await mira.page.locator('.pop.compose .btn.primary').click();
+    await mira.toast('Kept in Inbox, with its why');
+    await until('the note is kept with its why', async () => (await mira.state()).entries.some(e => e.body === 'Lowercase wordmark, always.' && e.rationale === 'Capitals shout, and the brand never does.' && e.keptAt));
+    await mira.page.locator('.fab').click(); await mira.page.locator('.pop.add .pop-row', { hasText: 'Paste a link' }).click();
+    assert.equal(await mira.page.locator('.pop.compose .cp-why textarea').inputValue(), '', 'a new card starts with no why');
+    await mira.page.locator('.pop.compose .cp-link').fill('are.na/blocks'); await mira.page.keyboard.press('Enter');
+    await until('the link is kept', async () => (await mira.state()).entries.some(e => e.kind === 'link' && /are\.na\/blocks/.test(e.link)));
+    await mira.page.locator('.fab').click();
+    const chooser = mira.page.waitForEvent('filechooser');
+    await mira.page.locator('.pop.add .pop-row', { hasText: 'Add files' }).click();
+    await (await chooser).setFiles(pics[0]);
+    await mira.toast('1 brought in');
+    // Dropped on the page.
+    const dropped = fs.readFileSync(pics[1]).toString('base64');
+    await mira.page.evaluate(async b64 => {
+      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), dt = new DataTransfer();
+      dt.items.add(new File([bytes], 'card-expanded.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+      const app = document.querySelector('.app');
+      app.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      app.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    }, dropped);
+    await mira.toast('1 brought into Inbox');
+    // Pasted: a picture, then some words, then an address.
+    const paste = (kind, value) => mira.page.evaluate(([k, v]) => {
+      const dt = new DataTransfer();
+      if (k === 'file') dt.items.add(new File([Uint8Array.from(atob(v), c => c.charCodeAt(0))], '', { type: 'image/jpeg' })); else dt.setData('text/plain', v);
+      document.body.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
+    }, [kind, value]);
+    await mira.page.keyboard.press('Escape'); await mira.page.mouse.click(700, 120);
+    await paste('file', fs.readFileSync(pics[2]).toString('base64')); await mira.toast('Pasted into Inbox');
+    await paste('text', 'Four sizes are enough.'); await mira.toast('Note pasted into Inbox');
+    await paste('text', 'https://example.com/reference'); await mira.toast('Link pasted into Inbox');
+    const after = (await mira.state()).entries;
+    assert.equal(after.filter(e => e.imageFile).length, 3, 'three pictures: chosen, dropped, pasted');
+    assert.ok(after.every(e => !e.imageFile || (e.width > 10 && e.height > 10)), 'each picture knows its size');
+    assert.ok(after.some(e => e.kind === 'note' && e.body === 'Four sizes are enough.'));
+    assert.ok(after.some(e => e.kind === 'link' && e.link === 'https://example.com/reference'));
+    assert.equal(after.length, 7);
+    await until('the pictures are drawn', () => mira.page.evaluate(() => { const imgs = [...document.querySelectorAll('.channel .block img')]; return imgs.length === 3 && imgs.every(i => i.complete && i.naturalWidth > 10); }));
+    await mira.settled();
+    await mira.pic('web-channel');
+    step('adds by note, link, upload, drop and paste');
+
+    // MARK: A why, a room, and publishing it
+
+    const hero = after.find(e => e.label === 'brand-hero');
+    await mira.page.locator(`.channel .block[data-id="${hero.id}"]`).click();
+    await mira.page.waitForSelector('.focus .f-why');
+    await mira.page.locator('.focus .f-title').fill('Brand hero');
+    await mira.page.locator('.focus .f-why').fill('The gradient is the only place colour is allowed to be loud.');
+    await mira.page.locator('.focus .f-title').click();
+    await until('the why is kept', async () => (await mira.find('Brand hero'))?.rationale === 'The gradient is the only place colour is allowed to be loud.');
+    await mira.page.locator('.focus .f-actions .f-more').click(); await mira.page.waitForSelector('.focus .f-menu');
+    assert.equal(await mira.page.locator('.focus .f-actions button', { hasText: 'Show file' }).count(), 0, 'nothing offers to show a file a browser cannot show');
+    await mira.pic('web-block'); await mira.page.keyboard.press('Escape'); await until('the menu is closed', async () => !(await mira.page.locator('.focus .f-menu').count()));
+    await mira.page.locator('.focus-top .round').first().click();
+    await until('the block page is closed', async () => !(await mira.page.locator('.focus').count()));
+    await until('the why is under its block, in the serif', () => mira.page.evaluate(() => { const el = [...document.querySelectorAll('.channel .block .why')].find(e => e.textContent.startsWith('The gradient')); return !!el && getComputedStyle(el).fontStyle === 'italic'; }));
+    step('writes a why');
+
+    // The dock steps aside while a page is read downwards; the pointer coming for it brings it back.
+    await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
+    await mira.page.locator('.dock .lib').click();
+    await mira.page.locator('.tabs button', { hasText: 'Rooms' }).click();
+    // A new account has no rooms yet: the page offers a few to start from, and one is taken.
+    await mira.page.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click();
+    await mira.page.waitForSelector('.room > header .p-title');
+    await mira.page.locator('.room > header .p-title').fill('Brand guidelines'); await mira.page.keyboard.press('Enter');
+    const room = await until('the room is named', async () => (await mira.state()).themes['@rooms']?.groups.find(r => r.title === 'Brand guidelines'));
+    const note = (await mira.state()).entries.find(e => e.body === 'Lowercase wordmark, always.');
+    await mira.call('saveThemes', '@rooms', { touched: true, groups: [{ ...room, ids: [hero.id, note.id] }] });
+    await until('the room holds two blocks', async () => (await mira.page.locator('.room > header').innerText()).includes('2 blocks'));
+    await mira.page.locator('.room > header .share-btn').click(); await mira.page.locator('.room > header .btn', { hasText: 'Make public' }).click();
+    const pub = await until('the room is public', async () => (await mira.state()).themes['@rooms'].groups[0].pub);
+    assert.equal(pub.url, `${base}/mira/brand-guidelines`);
+    await mira.pic('web-room');
+    const page1 = await fetch(pub.url), text1 = await page1.text();
+    assert.equal(page1.status, 200);
+    assert.ok(text1.includes('Brand hero') && text1.includes('The gradient is the only place colour is allowed to be loud.') && text1.includes('Lowercase wordmark, always.'));
+    assert.doesNotMatch(text1, /<script/i, 'the public page has no script');
+    assert.ok(text1.includes('<a class="pill ink" href="/app/#room/mira/brand-guidelines">Open in Ghast</a>'));
+    assert.match(page1.headers.get('content-security-policy'), /default-src 'none'/);
+    const shown = /<img src="(\/files\/[a-f0-9]{64})"/.exec(text1)[1];
+    assert.equal((await fetch(base + shown)).headers.get('content-type'), 'image/jpeg');
+    await mira.settled();
+    step('makes a room and publishes it; its page has the picture, the why, a way into the app, and no script');
+
+    // MARK: A dropped connection
+
+    await until('the worker has the page', () => mira.page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration('/app/'))?.active && (await caches.keys()).length > 0));
+    await mira.ctx.setOffline(true);
+    await mira.call('addNote', 'Inbox', { kind: 'note', body: 'Written with no connection.' });
+    await until('says it is offline, quietly', async () => (await mira.state()).sync?.state === 'offline');
+    await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
+    await mira.page.locator('.dock .me').click();
+    assert.match(await mira.page.locator('.pop.me-menu .sync-line', { hasText: 'Private copy' }).innerText(), /Offline, will catch up/);
+    await mira.page.keyboard.press('Escape');
+    // Closed and opened again with no connection: the page, the archive and the pictures added here are all still there.
+    await mira.page.reload(); await mira.page.waitForSelector('.app.web .topbar');
+    const offline = await mira.state();
+    assert.equal(offline.entries.length, 8); assert.ok(offline.entries.some(e => e.body === 'Written with no connection.'));
+    assert.equal((await fetch(`${base}/api/status`)).ok, true);
+    await mira.ctx.setOffline(false);
+    await mira.page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await mira.settled();
+    const held = server_db().prepare("SELECT data FROM sync_records WHERE kind = 'entry'").all().map(r => r.data).join('\n');
+    assert.ok(held.includes('Written with no connection.'), 'what was written offline reached the account');
+    step('keeps working with no connection, opens with none, and catches up');
+
+    // MARK: Sign out, sign in
+
+    await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
+    await mira.page.locator('.dock .me').click();
+    await mira.page.locator('.pop.me-menu .pop-row', { hasText: 'Sign out' }).click();
+    await mira.page.waitForSelector('.gate');
+    assert.deepEqual(await mira.ctx.cookies(), [], 'the cookie is gone');
+    const left = await mira.page.evaluate(async () => ({ dbs: (await indexedDB.databases()).map(d => d.name), caches: await caches.keys(), local: Object.keys(localStorage).filter(k => k.startsWith('ghast.')) }));
+    assert.deepEqual(left.local, []);
+    assert.deepEqual(left.caches, [], 'not even the app’s own files are kept');
+    // The sign-in page opens the database again to ask whose it is; there must be nothing in it.
+    const stored = !left.dbs.includes('ghast') ? 0 : await mira.page.evaluate(() => new Promise(res => { const r = indexedDB.open('ghast'); r.onsuccess = () => { const db = r.result, names = [...db.objectStoreNames]; if (!names.length) { db.close(); return res(0); } const tx = db.transaction(names), counts = names.map(n => tx.objectStore(n).count()); tx.oncomplete = () => { db.close(); res(counts.reduce((a, c) => a + c.result, 0)); }; }; r.onerror = () => res(0); }));
+    assert.equal(stored, 0, 'nothing of the archive is left in this browser');
+    assert.equal((await fetch(`${base}/api/sync/file/${'a'.repeat(64)}`)).status, 401);
+    step('signs out: the cookie, the stored archive and its files are gone from the browser');
+
+    await mira.signIn('mira');
+    await mira.settled();
+    const back = await mira.state();
+    assert.equal(back.entries.length, 8);
+    const heroBack = back.entries.find(e => e.title === 'Brand hero');
+    assert.equal(heroBack.rationale, 'The gradient is the only place colour is allowed to be loud.');
+    assert.ok(back.entries.some(e => e.body === 'Lowercase wordmark, always.') && back.entries.some(e => e.link === 'https://example.com/reference'));
+    const roomBack = back.themes['@rooms'].groups.find(r => r.title === 'Brand guidelines');
+    assert.deepEqual(roomBack.ids, [hero.id, note.id]); assert.equal(roomBack.pub.url, pub.url);
+    await until('the pictures come from the account', () => mira.page.evaluate(() => { const imgs = [...document.querySelectorAll('.channel .block img')]; return imgs.length === 3 && imgs.every(i => i.complete && i.naturalWidth > 10 && new URL(i.src).pathname.startsWith('/api/sync/file/')); }));
+    await mira.pic('web-back');
+    step('signs in again: the note, the pictures, the why, the room and its public page are all there');
+
+    // MARK: The desktop app, signed in to the same account
+
+    desktop = await electron.launch({ executablePath: require('electron'), args: ['.', '--no-sandbox'], cwd: root,
+      env: { ...process.env, GHAST_TEST: '1', GHAST_HOME: path.join(tmp, 'desk'), GHAST_DOCS: path.join(tmp, 'desk-docs'), GHAST_SERVICE: base, GHAST_SYNC_EVERY: '1200', GHAST_VAULT: 'test' } });
+    const win = await until('the desktop window', async () => desktop.windows().find(w => !/#(island|overlay)/.test(w.url())));
+    win.on('pageerror', e => errors.push(`desktop: ${e.message}`));
+    await win.waitForSelector('.app'); await win.locator('.onboarding .ob-skip').click();
+    const signed = await win.evaluate(([url, pass]) => window.ghast.call('signIn', url, 'mira', pass), [base, PASSWORD]);
+    assert.equal(signed.handle, 'mira'); assert.equal(signed.error, undefined);
+    const desk = () => win.evaluate(() => window.ghast.call('state'));
+    await until('the desktop has the archive', async () => { const s = await desk(); return s.sync?.state === 'idle' && s.entries.filter(e => !e.example).length === 8; }, 40000);
+    const d = await desk(), mine = d.entries.filter(e => !e.example);
+    assert.equal(mine.find(e => e.title === 'Brand hero').rationale, 'The gradient is the only place colour is allowed to be loud.');
+    assert.ok(mine.some(e => e.body === 'Written with no connection.'));
+    assert.equal(d.themes['@rooms'].groups.find(r => r.title === 'Brand guidelines').pub.url, pub.url);
+    const file = path.join(tmp, 'desk', 'Archive', 'images', mine.find(e => e.title === 'Brand hero').imageFile);
+    await until('the picture is on the computer', async () => fs.existsSync(file) && fs.statSync(file).size === fs.statSync(pics[0]).size, 30000);
+    // And the other way: a why written on the computer is in the browser.
+    await win.evaluate(id => window.ghast.call('update', id, { rationale: 'Smaller on a phone, never hidden.' }), mine.find(e => e.label === 'card-expanded').id);
+    await mira.page.evaluate(() => window.ghast.call('syncNow'));
+    await until('the browser has what the computer wrote', async () => { await mira.call('syncNow'); return (await mira.state()).entries.some(e => e.rationale === 'Smaller on a phone, never hidden.'); }, 30000);
+    await desktop.close(); desktop = undefined;
+    step('the desktop app, signed in to the same account, has all of it, pictures included; and what it writes reaches the browser');
+
+    // MARK: Someone else, on the public page: follow and keep, with no script
+
+    const noor = await visitor('noor');
+    await noor.signUp('noor', 'Noor Haddad'); await noor.settled();
+    await noor.page.goto(`${base}/mira`);
+    assert.equal(await noor.page.locator('script').count(), 0);
+    assert.equal(await noor.page.locator('header.nav a', { hasText: 'Open in Ghast' }).getAttribute('href'), '/app/#person/mira');
+    await noor.page.locator('form[action="/web/follow"] button', { hasText: 'Follow' }).click();
+    await noor.page.waitForSelector('form[action="/web/follow"] button:text("Following")');
+    assert.equal(server_db().prepare('SELECT COUNT(*) AS n FROM follows').get().n, 1);
+    await noor.pic('web-page-follow');
+    await noor.page.goto(`${base}/mira/brand-guidelines/${hero.id}`);
+    assert.equal(await noor.page.locator('script').count(), 0);
+    await noor.page.locator('form[action="/web/keep"] button').click();
+    await noor.page.waitForSelector('.kept');
+    assert.match(await noor.page.locator('.kept').innerText(), /Kept in your Inbox/);
+    await noor.pic('web-page-keep');
+    // Someone not signed in sees neither form, and the same page otherwise.
+    const anon = await (await fetch(`${base}/mira/brand-guidelines/${hero.id}`)).text();
+    assert.ok(!anon.includes('/web/keep') && anon.includes('Open in Ghast'));
+    // "Open in Ghast" lands on that room, in the app.
+    await noor.page.locator('header.nav a', { hasText: 'Open in Ghast' }).click();
+    await noor.page.waitForSelector('.app.web .topbar');
+    await until('the app opens on the room', async () => /Brand guidelines/.test(await noor.page.locator('.main').innerText()));
+    await noor.settled();
+    const kept = await until('the kept block is in the archive', async () => (await noor.state()).entries.find(e => e.via?.handle === 'mira'));
+    assert.equal(kept.title, 'Brand hero'); assert.equal(kept.project, 'Inbox'); assert.equal(kept.rationale, '', 'the why stays its owner’s');
+    assert.match(kept.body, /@mira: “The gradient is the only place/);
+    await noor.page.mouse.move(120, 860); await noor.page.mouse.move(130, 870);
+    await noor.page.locator('.dock .proj').click(); await noor.page.locator('.side-list .side-item', { hasText: 'Inbox' }).click();
+    await until('its picture is drawn from the keeper’s own private copy', () => noor.page.evaluate(() => { const i = document.querySelector('.channel .block img'); return !!i && i.complete && i.naturalWidth > 10 && i.src.includes('/api/sync/file/'); }));
+    await noor.pic('web-kept');
+    step('from the public page, signed in on the web: Follow and Keep work with no script, and Open in Ghast opens the room');
+
+    // MARK: A phone
+
+    const phone = await visitor('phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    await phone.page.goto(base + '/app/'); await phone.signIn('mira'); await phone.settled();
+    const fits = () => phone.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.app.web *')].every(el => { const r = el.getBoundingClientRect(); return r.width === 0 || el.closest('.tabs, .seg, .lenses, .evo-list, .map, .zoom-track, .tl-filters, .set-nav, .selbar, .map-tools, .deck-chips, .band-pics') || (r.left >= -1 && r.right <= innerWidth + 1); }));
+    assert.ok(await fits(), 'nothing on the project page is wider than the phone');
+    const bar = await phone.page.locator('.dock').boundingBox();
+    assert.ok(bar.x === 0 && Math.round(bar.width) === 390 && Math.round(bar.y + bar.height) === 844, 'the dock is a bar across the bottom');
+    const fab = await phone.page.locator('.fab').boundingBox();
+    assert.ok(Math.abs(fab.x + fab.width / 2 - 195) <= 1 && fab.y + fab.height <= bar.y + bar.height, 'the add button is raised at the centre of the bar');
+    const under = await phone.page.locator('.dock button').evaluateAll((els, f) => els.filter(el => { const r = el.getBoundingClientRect(); return r.right > f.x + 2 && r.left < f.x + f.width - 2 && r.bottom > f.y + 2 && r.top < f.y + f.height - 2; }).length, fab);
+    assert.equal(under, 0, 'and it covers nothing in the bar');
+    await phone.pic('web-phone-channel');
+    await phone.page.locator(`.channel .block[data-id="${hero.id}"]`).tap();
+    await phone.page.waitForSelector('.focus .f-why');
+    // Both read at once: the page may still be settling by a fraction of a pixel between two separate reads.
+    const { stage, side } = await phone.page.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return { y: b.top, height: b.height, width: b.width }; }; return { stage: r('.focus-stage'), side: r('.focus-side') }; });
+    assert.ok(side.y >= stage.y + stage.height - 2 && Math.round(side.width) === 390, `the block page is stacked: the picture, then its words (${JSON.stringify({ stage, side })})`);
+    assert.ok(await fits(), 'nothing on the block page is wider than the phone');
+    await phone.pic('web-phone-block');
+    await phone.page.locator('.focus-top .round').tap();
+    await phone.page.locator('.tabs button', { hasText: 'Themes' }).scrollIntoViewIfNeeded(); await phone.page.locator('.tabs button', { hasText: 'Themes' }).tap();
+    await phone.page.waitForSelector('.map .map-world');
+    await sleep(600);
+    const where = () => phone.page.evaluate(() => getComputedStyle(document.querySelector('.map-world')).transform);
+    const before = await where(), box = await phone.page.locator('.map').boundingBox();
+    const cdp = await phone.ctx.newCDPSession(phone.page);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+    const x0 = box.x + 30, y0 = box.y + 40;
+    await touch('touchStart', x0, y0); for (let i = 1; i <= 8; i++) await touch('touchMove', x0 + i * 12, y0 + i * 9); await touch('touchEnd', 0, 0);
+    await until('the map moved under the finger', async () => (await where()) !== before);
+    const m = t => t.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
+    assert.ok(Math.abs(m(await where())[4] - m(before)[4]) > 60, 'the map pans by touch');
+    // Two fingers drawn apart: the map grows around the point between them.
+    const wide = m(await where())[0], cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const pinch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }] });
+    await pinch('touchStart', 40); for (let i = 1; i <= 8; i++) await pinch('touchMove', 40 + i * 10); await pinch('touchEnd', 0);
+    await until('the map grew under two fingers', async () => m(await where())[0] > wide * 1.5);
+    await phone.pic('web-phone-map');
+    await phone.page.locator('.dock .me').tap(); await phone.page.waitForSelector('.pop.me-menu');
+    const menu = await phone.page.locator('.pop.me-menu').boundingBox();
+    assert.ok(menu.x >= 0 && menu.x + menu.width <= 390 && menu.y + menu.height <= bar.y, 'the menu comes up from the bar, inside the screen');
+    await phone.pic('web-phone-menu');
+    step('on a phone: the dock is a bottom bar, the block page stacks, the map pans and pinches by touch, nothing is wider than the screen');
+
+    assert.deepEqual(errors, [], 'no errors in any page, and nothing the policy had to block');
+    console.log('\nAll of it works in a browser.');
+  } finally {
+    if (desktop) await desktop.close().catch(() => {});
+    await browser.close().catch(() => {});
+    server.kill();
+  }
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,89 @@
+/* The window's own edge, and what the keyboard and tired eyes are owed.
+   Loaded last.
+
+   Every page has one 64px bar across the top and the window is dragged by
+   it. macOS sets its traffic lights into the left of that bar. Windows and
+   Linux draw their caption buttons over the right of it, and say how wide
+   they are through env(titlebar-area-*); the bar keeps clear by exactly
+   that, whatever the system, its scale or its theme. */
+.topbar, .focus-top, .ob-top {
+  --caption: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  padding-right: max(20px, calc(var(--caption) + 14px));
+}
+.app.darwin .topbar, .app.darwin .focus-top, .app.darwin .ob-top { padding-left: 92px; }
+/* Full screen on a Mac has no traffic lights. */
+.app.darwin.fs .topbar, .app.darwin.fs .focus-top { padding-left: 20px; } .app.darwin.fs .ob-top { padding-left: 24px; }
+/* The bar drags the window; what sits in it does not. The breadcrumb's words are not controls, so the bar can be
+   taken hold of through them too. */
+.focus-top .where { -webkit-app-region: drag; } .focus-top .where button { -webkit-app-region: no-drag; }
+/* A drag region shows through anything laid over it unless that says otherwise: without this a sheet's close button,
+   or a click on a scrim to dismiss it, would move the window instead (on a Mac and on Windows; a test cannot see it). */
+.scrim, .pop-scrim, .pop, .quick, .settings .set-page, .dock, .fab-wrap, .selbar, .toast, .askbar, .dropzone, .carry, .ob-left, .ob-stage { -webkit-app-region: no-drag; }
+
+/* Focus. One ring, the ghost's deep green, on whatever the keyboard is on; nothing for the pointer. A ring follows
+   the shape of what it is round. Containers that only hold focus so keys have somewhere to go show nothing. */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
+/* A block reached by Tab is where the keyboard is, and says so the way the arrows do: the green ring on its picture. */
+.block:focus-visible, .thumb:focus-visible { outline: none; }
+.lane:focus-visible, .cluster header:focus-visible { border-radius: var(--r); }
+.pop-row:focus-visible, .side-item:focus-visible, .pal-row:focus-visible { outline-offset: -2px; }
+.tabs button:focus-visible, .jump:focus-visible, .round:focus-visible, .fab:focus-visible, .dock .tile:focus-visible { outline-offset: 3px; }
+.seg button:focus-visible, .zoom-track button:focus-visible { outline-offset: 1px; }
+.selbar button:focus-visible, .askbar button:focus-visible, .toast button:focus-visible { outline-color: var(--g); }
+/* Fields say where the caret is with an ink edge, since they take no ring. */
+.f-title:focus, .p-title:focus, .group header input:focus, .compose textarea:focus, .compose input:focus, .g-note:focus, .sheet input.wide:focus { box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--paper); }
+
+/* Under the pointer and under the finger: every control answers both. */
+.icon { transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); } .chip { transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.pop-row { transition: none; } .pop-row:active { background: var(--edge); }
+.link { transition: color var(--t-quick) var(--ease); } @media (hover: hover) and (pointer: fine) { .link:hover { color: var(--ink); } }
+.seg button { transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); } @media (hover: hover) and (pointer: fine) { .seg button:hover:not(.on) { color: var(--ink); } }
+.chan-card { transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+/* One press, everywhere (MOTION.md 3.2 to 3.4): under the pointer or the finger the fill goes one step darker at once,
+   and lets go in --t-quick. Nothing shrinks, leans or grows. What floats over the page presses to a solid fill, so the
+   work never shows through it. */
+:root { --press: color-mix(in srgb, var(--ink) 14%, transparent); --press-solid: color-mix(in srgb, var(--ink) 12%, var(--paper)); --press-ink: color-mix(in srgb, var(--ink) 78%, var(--paper)); --hover-solid: color-mix(in srgb, var(--ink) 6%, var(--paper)); }
+.btn:active:not(:disabled), .chip:active, .seg button:active, .tabs button:active, .icon:active:not(:disabled), .dock .tile:active, .jump:active, .side-item:active, .source:active, .zoom-track button:active, .f-actions button:active, .pal-kinds button:active, .set-nav button:active, .st-shapes button:active, .f-toggles button:active, .choose-btn:active:not(:disabled), .focus-nav button:active:not(:disabled) { background: var(--press); transition-duration: var(--t-instant); }
+.round:active { background: var(--press-solid); transition-duration: var(--t-instant); }
+.btn.primary:active:not(:disabled), .fab:active, .capture:active, .round.on:active, .chip.on:active { background: var(--press-ink); transition-duration: var(--t-instant); }
+.selbar button:active, .askbar button:active, .toast button:active { background: rgba(255, 255, 255, .22); transition-duration: var(--t-instant); }
+/* A capture under the finger: its edge darkens, as under the pointer, and it dims a little, at once. */
+@media (hover: none) {
+  .block:active .b-pic > :is(img, video, .b-words), .thumb:active .pic, .chan-card.cover-card:active .cc-art { box-shadow: 0 0 0 1px var(--ink3); opacity: .86; transition-duration: var(--t-instant); }
+  .pop-row:active, .side-item:active, .set-nav button:active { background: var(--press); }
+}
+/* Floating round controls answer a hover with a fill, never by growing. */
+@media (hover: hover) and (pointer: fine) { .round:hover:not(.on) { background: var(--hover-solid); } .fab:hover:not(:active) { background: color-mix(in srgb, var(--ink) 88%, var(--paper)); } }
+button:disabled { opacity: .45; } .btn.primary:disabled { opacity: .38; }
+
+/* A menu keeps its words in one column whether or not a row has a picture beside it. */
+.pop.menu .ic { width: 14px; height: 14px; flex: none; display: grid; place-items: center; }
+.pop.menu .pop-row.on .ic:empty::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+
+/* The bars at the foot of the window. In a narrow window the dock and the add button leave no room between them,
+   so a bar goes above the dock instead of across it. */
+@media (max-width: 1180px) {
+  /* Centred in what is left between the dock and the add button, with the words folded into their pictures. */
+  .selbar { left: calc(50% + 110px); padding-left: 12px; } .selbar button:not(.icon) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .selbar button:not(.icon) { padding: 6px 8px; } .selbar .choose-btn span { max-width: 84px; }
+  .content .map-tools { left: calc(50% + 110px); }
+}
+
+/* Still: with reduced motion nothing moves, slides or eases, and nothing waits on an animation to be seen. */
+/* More contrast asked for: the hairlines and the quiet text come up. */
+@media (prefers-contrast: more) {
+  :root { --ink2: color-mix(in srgb, var(--ink) 86%, transparent); --ink3: color-mix(in srgb, var(--ink) 74%, transparent); --line: color-mix(in srgb, var(--ink) 22%, transparent); --edge: color-mix(in srgb, var(--ink) 40%, transparent); }
+}
+/* An answer that only sits near the question: a picture is drawn quieter; a card of words is left as it is, so its words read at AA on its own colour. */
+.ask-cell.near .b-pic:has(.b-words) { opacity: 1; }
+
+/* The bar in a small window. The pills and the search share what the caption buttons leave: the search gives way
+   first, then the pill that opens the palette (its key still does), then the pills tighten. Nothing is ever pushed
+   under the caption buttons or off the edge. */
+.topbar .tabs { flex: none; } .topbar .tools { min-width: 0; flex: 0 1 auto; } .topbar .search { flex: 0 1 280px; min-width: 96px; width: auto; }
+.topbar .tools .icon, .topbar .jump { flex: none; }
+@media (max-width: 1000px) {
+  .topbar { gap: 10px; } .topbar .jump { display: none; } .tabs { gap: 4px; } .tabs button { padding: 0 11px; }
+  .tools { gap: 0; } .topbar .search { margin-right: 2px; padding: 0 11px; }
+  .crumb, .channel, .home, .timeline, .themes, .lookback, .content > .ask { padding-left: 40px; padding-right: 40px; } .themes.as-map .th-bar { padding-left: 40px; padding-right: 40px; }
+}

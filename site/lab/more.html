@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghast lab, part two</title>
+<link rel="stylesheet" href="fonts/Bricolage-Grotesque.css">
+<link rel="stylesheet" href="fonts/Instrument-Serif.css">
+<style>
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-400.woff2); font-weight: 400; }
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-600.woff2); font-weight: 600; }
+@font-face { font-family: GMono; src: url(../../ghast/dist/fonts/mono-400.woff2); }
+:root, [data-theme="light"] { --page: #fcfcfb; --ink: #111; --mute: #8a8a8a; --line: #e7e7e4; --card: #fff; --tint: #eef7f2; --green: #12955f; }
+[data-theme="dark"] { --page: #0e0e0e; --ink: #eee; --mute: #8f8f8f; --line: #262626; --card: #171717; --tint: #13251c; --green: #3ccf91; }
+@media (prefers-color-scheme: dark) { [data-theme="system"] { --page: #0e0e0e; --ink: #eee; --mute: #8f8f8f; --line: #262626; --card: #171717; --tint: #13251c; --green: #3ccf91; } }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 400 15px/1.45 Geist, system-ui; -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+section { border-top: 1px solid var(--line); padding: 80px 0 80px 16.6vw; position: relative; }
+.k { font: 600 14px Geist; margin-bottom: 16px; }
+.note { font: 12px/1.4 GMono, monospace; color: var(--mute); margin-bottom: 28px; max-width: 64ch; }
+
+/* B5: a definition with a blank */
+.def { font-size: 22px; line-height: 1.35; max-width: 34rem; letter-spacing: -.01em; }
+.def ol { list-style: none; padding: 0; margin: 18px 0 0; }
+.def li { display: flex; gap: 14px; margin-bottom: 6px; }
+.def li > i { font-style: normal; color: var(--mute); width: 16px; flex: none; }
+.def .plus { all: unset; cursor: pointer; display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 6px; color: var(--mute); font-size: 16px; }
+.def .plus:hover { border-color: var(--ink); color: var(--ink); }
+.def input { all: unset; border-bottom: 1px solid var(--ink); min-width: 18rem; font: inherit; }
+.def p { margin-top: 26px; } .def b { font-weight: 600; }
+
+/* D4: search that types a reason and finds the capture */
+.search { width: min(640px, 70vw); border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 13px 16px; font-size: 18px; display: flex; gap: 10px; align-items: center; }
+.search svg { flex: none; } .search .q::after { content: ""; display: inline-block; width: 1.5px; height: 1.05em; background: var(--green); margin-left: 2px; vertical-align: -3px; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.hit { margin-top: 16px; width: 300px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .5s cubic-bezier(.3,1.5,.5,1); }
+.hit.on { opacity: 1; transform: none; } .hit img { width: 100%; border-radius: 6px; display: block; margin-bottom: 8px; } .hit i { font: italic 16px/1.25 "Instrument Serif"; display: block; }
+.hit mark { background: color-mix(in srgb, var(--green) 25%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* D8: a marquee of real reasons */
+.marq { overflow: hidden; margin: 26px 0 0 -16.6vw; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.marq div { display: flex; gap: 34px; width: max-content; animation: slide 40s linear infinite; font: 18px "Instrument Serif"; font-style: italic; color: var(--mute); white-space: nowrap; }
+.marq:hover div { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* D7: accordion that swaps the picture */
+.acc { display: grid; grid-template-columns: 340px 1fr; gap: 48px; max-width: 1150px; align-items: start; }
+.acc h3 { font: 600 30px/1 "Bricolage Grotesque"; letter-spacing: -.04em; margin-bottom: 10px; }
+.acc > div > p { color: var(--mute); margin-bottom: 18px; }
+.acc button { all: unset; display: block; width: 100%; cursor: pointer; border-radius: 10px; padding: 10px 12px; margin-bottom: 4px; }
+.acc button b { font-weight: 600; font-size: 15px; } .acc button span { display: none; color: var(--mute); font-size: 13.5px; margin-top: 3px; }
+.acc button[aria-expanded="true"] { background: var(--tint); } .acc button[aria-expanded="true"] span { display: block; }
+.acc img { width: 100%; border-radius: 10px; border: 1px solid var(--line); view-transition-name: acc; }
+
+/* D9: a video lightbox */
+.vcard { position: relative; width: 520px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; }
+.vcard img { width: 100%; display: block; }
+.vcard .play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.2); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.vcard:hover .play { transform: scale(1.1); }
+dialog { border: 0; padding: 0; background: transparent; max-width: none; width: 100vw; height: 100vh; }
+dialog::backdrop { background: color-mix(in srgb, var(--page) 94%, transparent); }
+dialog video { position: absolute; inset: 0; margin: auto; width: min(1100px, 88vw); border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+dialog button { all: unset; position: absolute; top: 22px; left: 26px; cursor: pointer; font-size: 22px; color: var(--ink); }
+
+/* D10: theme picker */
+.foot { background: color-mix(in srgb, var(--ink) 5%, var(--page)); border-top: 1px solid var(--line); padding: 34px 16.6vw; display: flex; gap: 28px; align-items: center; font-size: 13px; color: var(--mute); }
+.foot select { font: inherit; color: var(--ink); background: transparent; border: 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section>
+  <p class="k">A definition with a blank</p>
+  <div class="def">Ghast is
+    <ol><li><i>a.</i>Where your design work keeps its reasons</li><li><i>b.</i>A memory your tools can read</li><li id="c"><i>c.</i><button class="plus" id="plus" aria-label="Add your own">+</button></li></ol>
+    <p>Free and open source. Your files stay on your computer; your reasons stay in <b>your words</b>.</p>
+  </div>
+</section>
+
+<section>
+  <p class="k">Find it by why, not by file name</p>
+  <p class="note">The field types a real reason from the example project; the capture it belongs to appears.</p>
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="q" id="q"></span></div>
+  <div class="hit" id="hit"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar · Umbrella<i><mark>Nobody reads a dashboard</mark> in the middle of a conversation.</i></div>
+  <div class="marq" aria-hidden="true"><div id="marq"></div></div>
+</section>
+
+<section>
+  <div class="acc">
+    <div>
+      <h3>Directions</h3>
+      <p>Try more than one idea. Keep the one you chose, and why you dropped the others.</p>
+      <button aria-expanded="true" data-src="../public/shots/evolution-light.webp"><b>Branch</b><span>Open a direction for an idea, and keep capturing on it.</span></button>
+      <button aria-expanded="false" data-src="../public/shots/block-light.webp"><b>Chose</b><span>Merge one with a reason, in your words.</span></button>
+      <button aria-expanded="false" data-src="../public/shots/covers-light.webp"><b>Dead end</b><span>Drop one, and say why, so nobody tries it again by accident.</span></button>
+      <button aria-expanded="false" data-src="../public/shots/blocks-light.webp"><b>Decision log</b><span>Every choice in order, with its evidence. Copy it, or hand it to an agent.</span></button>
+    </div>
+    <img id="accimg" src="../public/shots/evolution-light.webp" alt="Ghast, comparing two directions">
+  </div>
+</section>
+
+<section>
+  <p class="k">Why it exists</p>
+  <div class="vcard" id="vcard"><img src="../public/film/capture-light.webp" alt="A capture in Ghast"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#111"/></svg></span></div>
+  <dialog id="dlg"><button id="x" aria-label="Close">✕</button><video src="../public/film/capture-light.mp4" controls playsinline muted></video></dialog>
+</section>
+
+<div class="foot"><span>Ghast is set in Bricolage Grotesque and Instrument Serif.</span><label>Theme: <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// B5: the blank opens a one-line field; nothing is kept.
+document.getElementById('plus').addEventListener('click', () => {
+  const li = document.getElementById('c'); li.innerHTML = '<i>c.</i><input placeholder="Ghast is…" aria-label="Ghast is">'; li.querySelector('input').focus(); });
+// D4: type a reason, then show the capture.
+const q = document.getElementById('q'), hit = document.getElementById('hit'), want = 'nobody reads a dashboard';
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+  if (reduce) { q.textContent = want; hit.classList.add('on'); return; }
+  let i = 0; const t = setInterval(() => { q.textContent = want.slice(0, ++i); if (i >= want.length) { clearInterval(t); setTimeout(() => hit.classList.add('on'), 300); } }, 70);
+}, { threshold: .8 }).observe(q);
+// D8: real reasons from the example project, twice for a seamless loop.
+const whys = ['The line stays.', 'Softer, so it never feels like a block.', 'Nobody reads a dashboard mid-conversation.', 'Too loud. It reads as a ban.', 'Lead with the friend, not the warning.', 'Under five seconds, or nobody will do it.', 'Context for free.'];
+document.getElementById('marq').innerHTML = [...whys, ...whys].map(w => `<span>${w}</span>`).join('');
+// D7: one open at a time; the picture swaps with a view transition.
+const img = document.getElementById('accimg');
+for (const b of document.querySelectorAll('.acc button')) b.addEventListener('click', () => {
+  const go = () => { document.querySelectorAll('.acc button').forEach(x => x.setAttribute('aria-expanded', 'false')); b.setAttribute('aria-expanded', 'true'); img.src = b.dataset.src; };
+  document.startViewTransition && !reduce ? document.startViewTransition(go) : go(); });
+// D9: the film opens in a lightbox; Escape or ✕ closes it.
+const dlg = document.getElementById('dlg'), vid = dlg.querySelector('video');
+document.getElementById('vcard').addEventListener('click', () => { dlg.showModal(); vid.play(); });
+document.getElementById('x').addEventListener('click', () => dlg.close());
+dlg.addEventListener('close', () => vid.pause());
+// D10: the theme follows the system unless chosen; the choice is remembered.
+const sel = document.getElementById('theme'), saved = localStorage.getItem('ghast-theme') || 'system';
+document.documentElement.dataset.theme = sel.value = saved;
+sel.addEventListener('change', () => { document.documentElement.dataset.theme = sel.value; localStorage.setItem('ghast-theme', sel.value); });
+</script>
+</body>
+</html>

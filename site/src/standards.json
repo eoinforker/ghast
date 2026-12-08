@@ -1,0 +1,544 @@
+{
+ "note": "Written by scripts/standards.cjs from memory.ts, the example project and src/covers.json. Do not edit.",
+ "blocks": 44,
+ "worded": 39,
+ "principles": [
+  {
+   "text": "Umbrella stays quiet until the chat needs it.",
+   "basis": "Said in 6 reasons, 2026-03-09 to 2026-03-23",
+   "about": "quiet, calm design",
+   "cites": [
+    {
+     "id": "CDC9FD5E-BE7E-5A8B-9F5A-DE8F7E9E1569",
+     "at": "2026-03-23",
+     "title": "First run",
+     "words": "Umbrella stays quiet until the chat needs it. One card, then out of the way."
+    },
+    {
+     "id": "5A0BFABD-5F33-50E3-9E2D-86182F3EEA14",
+     "at": "2026-03-21",
+     "title": "Take a break, in the brand",
+     "words": "Calm and easy to dismiss. No pings, no countdown, gone in one click."
+    },
+    {
+     "id": "A70EE2AB-D63A-5A86-8D45-8DC57F904AD2",
+     "at": "2026-03-17",
+     "title": "card variants",
+     "words": "Smaller heading and less rounding won. The white border was too loud next to the chat."
+    },
+    {
+     "id": "4551D0A1-1AC9-5659-9F18-21A12390B0AB",
+     "at": "2026-03-12",
+     "title": "Filter v1",
+     "words": "Exploring the gradient. Visually appealing, but it reads as decoration."
+    },
+    {
+     "id": "37983A4E-9DFF-56B3-A853-A26A5B5C5E8E",
+     "at": "2026-03-10",
+     "title": "Specimen: Newsreader",
+     "words": "Newsreader for anything we say to them. It sounds like a person, a calm one."
+    },
+    {
+     "id": "E29B09AA-2948-5759-ACBC-307D2C3E51BF",
+     "at": "2026-03-09",
+     "title": "popups",
+     "words": "Offering a summary for a counselor is strong. Maybe too strong for the first time."
+    }
+   ]
+  },
+  {
+   "text": "Calm and easy to dismiss.",
+   "basis": "Said in 3 reasons, 2026-03-14 to 2026-03-21",
+   "about": "pressure and dark patterns",
+   "cites": [
+    {
+     "id": "5A0BFABD-5F33-50E3-9E2D-86182F3EEA14",
+     "at": "2026-03-21",
+     "title": "Take a break, in the brand",
+     "words": "Calm and easy to dismiss. No pings, no countdown, gone in one click."
+    },
+    {
+     "id": "F138F527-2951-5C8A-B59D-87C39BCE0FB3",
+     "at": "2026-03-20",
+     "title": "popup5",
+     "words": "Blocking the reply entirely. Only as the very last step, if ever."
+    },
+    {
+     "id": "D010A79C-BFF5-5903-93A6-FDDB9705D32D",
+     "at": "2026-03-14",
+     "title": "Tier 1",
+     "words": "Tier 1 made simpler. A simple intervention you can dismiss like a reminder."
+    }
+   ]
+  },
+  {
+   "text": "No tracking, no reports to parents.",
+   "basis": "Said in 2 reasons, 2026-03-22 to 2026-03-27",
+   "about": "Against watching people",
+   "cites": [
+    {
+     "id": "9D87EE70-90E8-5FBD-B20E-C02EE328FAF2",
+     "at": "2026-03-22",
+     "title": "What Umbrella sees",
+     "words": "No tracking, no reports to parents. The chat stays theirs."
+    },
+    {
+     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
+     "at": "2026-03-27",
+     "title": "Poster: Your chats stay yours",
+     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
+    }
+   ]
+  },
+  {
+   "text": "The chat stays theirs.",
+   "basis": "Said in 2 reasons",
+   "about": "the designer’s own words and choices",
+   "cites": [
+    {
+     "id": "9D87EE70-90E8-5FBD-B20E-C02EE328FAF2",
+     "at": "2026-03-22",
+     "title": "What Umbrella sees",
+     "words": "No tracking, no reports to parents. The chat stays theirs."
+    },
+    {
+     "id": "89700F10-EA44-5135-BFB6-7BF6BEF12B2F",
+     "at": "2026-03-22",
+     "title": "Draft to someone they trust",
+     "words": "We draft the message. They send it in their own words, or they don’t send it."
+    }
+   ]
+  },
+  {
+   "text": "No badges on the icon, no pings.",
+   "basis": "Said in 2 reasons, 2026-03-19 to 2026-03-21",
+   "about": "Against notifications and pings",
+   "cites": [
+    {
+     "id": "62B6BB64-C78E-5E8B-8A03-5DB415DAAAA6",
+     "at": "2026-03-19",
+     "title": "Toolbar icon states",
+     "words": "No badges on the icon, no pings. It only speaks up inside the chat."
+    },
+    {
+     "id": "5A0BFABD-5F33-50E3-9E2D-86182F3EEA14",
+     "at": "2026-03-21",
+     "title": "Take a break, in the brand",
+     "words": "Calm and easy to dismiss. No pings, no countdown, gone in one click."
+    }
+   ]
+  },
+  {
+   "text": "Never hide what we changed.",
+   "basis": "Said in 2 reasons, 2026-03-09 to 2026-03-19",
+   "about": "being open about what changed",
+   "cites": [
+    {
+     "id": "668B1C68-0857-57B0-898B-0AC36F0ABC5E",
+     "at": "2026-03-19",
+     "title": "Annotation card, in the brand",
+     "words": "Blush on the phrase, the note in Newsreader. Never hide what we changed."
+    },
+    {
+     "id": "EC1741AE-66D3-59E6-AD57-C648D1A6CDCC",
+     "at": "2026-03-09",
+     "title": "complete filter",
+     "words": "Rewrite the reply and keep the original one click away. Honest, not hidden."
+    }
+   ]
+  },
+  {
+   "text": "Nobody reads a dashboard in the middle of a conversation.",
+   "basis": "Said in 2 reasons, 2026-03-09 to 2026-03-18",
+   "about": "Against dashboards and stats",
+   "cites": [
+    {
+     "id": "C5F5671E-5C6E-52DE-B05F-F866772FCF77",
+     "at": "2026-03-09",
+     "title": "info bar on side + color coded text",
+     "words": "Nobody reads a dashboard in the middle of a conversation."
+    },
+    {
+     "id": "735A18BE-9902-546C-B06D-F3077C9FC82C",
+     "at": "2026-03-18",
+     "title": "Analytics dashboard",
+     "words": "Dashboards feel like surveillance. Any score stays private to the teen."
+    }
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "title": "Orange means we stepped in",
+   "why": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.",
+   "cite": {
+    "id": "6007CA8C-0977-5151-9668-122C100D1FA7",
+    "at": "2026-03-08",
+    "title": "Orange means we stepped in",
+    "words": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough."
+   }
+  },
+  {
+   "title": "Every idea sits between lightweight and heavy-handed",
+   "why": "Info bar, hover to reveal, popups, full block. Start light and only escalate if the conversation keeps going.",
+   "cite": {
+    "id": "16DE0E38-FA50-5849-B92B-71562BECF822",
+    "at": "2026-03-09",
+    "title": "Every idea sits between lightweight and heavy-handed",
+    "words": "Info bar, hover to reveal, popups, full block. Start light and only escalate if the conversation keeps going."
+   }
+  },
+  {
+   "title": "Newsreader speaks, DM Sans works",
+   "why": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page.",
+   "cite": {
+    "id": "65261EF1-8D17-5FB2-B56C-8FC61AB47718",
+    "at": "2026-03-11",
+    "title": "Newsreader speaks, DM Sans works",
+    "words": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page."
+   }
+  },
+  {
+   "title": "Final presentation slide deck prep",
+   "why": "Lead with the friend quote, then the spectrum from lightweight to heavy-handed, then the three tiers.",
+   "cite": {
+    "id": "4D0B72A8-05BD-5511-855F-06D407BDFB76",
+    "at": "2026-03-24",
+    "title": "Final presentation slide deck prep",
+    "words": "Lead with the friend quote, then the spectrum from lightweight to heavy-handed, then the three tiers."
+   }
+  },
+  {
+   "title": "It’s called Umbrella",
+   "why": "Canopy sounded like a bank and Halo like a game. Umbrella is shelter you carry, open only when it rains.",
+   "cite": {
+    "id": "DF4D05FA-CC67-5EA5-9273-30866D9CB060",
+    "at": "2026-03-26",
+    "title": "It’s called Umbrella",
+    "words": "Canopy sounded like a bank and Halo like a game. Umbrella is shelter you carry, open only when it rains."
+   }
+  }
+ ],
+ "rejected": [
+  {
+   "what": "A traffic light: green, amber, red.",
+   "why": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.",
+   "how": "considered",
+   "cite": {
+    "id": "6007CA8C-0977-5151-9668-122C100D1FA7",
+    "at": "2026-03-08",
+    "title": "Orange means we stepped in",
+    "words": "Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough."
+   }
+  },
+  {
+   "what": "popups",
+   "why": "Offering a summary for a counselor is strong. Maybe too strong for the first time.",
+   "how": "dropped",
+   "cite": {
+    "id": "E29B09AA-2948-5759-ACBC-307D2C3E51BF",
+    "at": "2026-03-09",
+    "title": "popups",
+    "words": "Offering a summary for a counselor is strong. Maybe too strong for the first time."
+   }
+  },
+  {
+   "what": "Specimen: Poppins",
+   "why": "Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly.",
+   "how": "dropped",
+   "cite": {
+    "id": "624A55C5-9026-52E7-8BE7-10C89CEBB536",
+    "at": "2026-03-10",
+    "title": "Specimen: Poppins",
+    "words": "Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly."
+   }
+  },
+  {
+   "what": "card variants",
+   "why": "Smaller heading and less rounding won. The white border was too loud next to the chat.",
+   "how": "dropped",
+   "cite": {
+    "id": "A70EE2AB-D63A-5A86-8D45-8DC57F904AD2",
+    "at": "2026-03-17",
+    "title": "card variants",
+    "words": "Smaller heading and less rounding won. The white border was too loud next to the chat."
+   }
+  }
+ ],
+ "palette": [
+  {
+   "hex": "#f2612c",
+   "cites": [
+    {
+     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
+     "at": "2026-03-27",
+     "title": "Poster: Your chats stay yours",
+     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
+    },
+    {
+     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
+     "at": "2026-03-27",
+     "title": "Poster: Ask it anything",
+     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
+    },
+    {
+     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
+     "at": "2026-03-25",
+     "title": "Mark: one arc",
+     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
+    },
+    {
+     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
+     "at": "2026-03-24",
+     "title": "Hero",
+     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
+    }
+   ]
+  },
+  {
+   "hex": "#f7d4c1",
+   "cites": [
+    {
+     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
+     "at": "2026-03-27",
+     "title": "Poster: Your chats stay yours",
+     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
+    },
+    {
+     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
+     "at": "2026-03-27",
+     "title": "Poster: Ask it anything",
+     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
+    },
+    {
+     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
+     "at": "2026-03-25",
+     "title": "Mark: one arc",
+     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
+    },
+    {
+     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
+     "at": "2026-03-24",
+     "title": "Hero",
+     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
+    }
+   ]
+  },
+  {
+   "hex": "#3e293c",
+   "cites": [
+    {
+     "id": "CC77CC17-D32C-50AA-A877-51A91B56DDA5",
+     "at": "2026-03-27",
+     "title": "Poster: Your chats stay yours",
+     "words": "The promise, said plainly: nobody else reads your chats. No tracking, ever."
+    },
+    {
+     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
+     "at": "2026-03-27",
+     "title": "Poster: Ask it anything",
+     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
+    },
+    {
+     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
+     "at": "2026-03-25",
+     "title": "Mark: one arc",
+     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
+    },
+    {
+     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
+     "at": "2026-03-24",
+     "title": "Hero",
+     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
+    }
+   ]
+  },
+  {
+   "hex": "#fcf4ee",
+   "cites": [
+    {
+     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
+     "at": "2026-03-27",
+     "title": "Poster: Ask it anything",
+     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
+    },
+    {
+     "id": "C914C25B-4FAD-53B6-BDB5-C0E33CA90467",
+     "at": "2026-03-25",
+     "title": "Mark: one arc",
+     "words": "The mark is one arc, a canopy. Shields say security software, and that’s the wrong job."
+    },
+    {
+     "id": "65908CC9-514B-5B00-8E2B-DF593EF76566",
+     "at": "2026-03-24",
+     "title": "Agenda",
+     "words": "Story order: background, research, demo, Q&A."
+    },
+    {
+     "id": "D9AEDB3D-117F-56B8-835F-04C1E7ADE8CA",
+     "at": "2026-03-24",
+     "title": "Hero",
+     "words": "Placeholder name until we commit. The line stays: a plugin that helps teens use AI responsibly."
+    }
+   ]
+  },
+  {
+   "hex": "#131518",
+   "cites": [
+    {
+     "id": "8BEE5683-4B4A-5518-901F-3FD51C196588",
+     "at": "2026-03-24",
+     "title": "Title",
+     "words": ""
+    },
+    {
+     "id": "F138F527-2951-5C8A-B59D-87C39BCE0FB3",
+     "at": "2026-03-20",
+     "title": "popup5",
+     "words": "Blocking the reply entirely. Only as the very last step, if ever."
+    },
+    {
+     "id": "C5B00361-0A2C-577B-97B4-C1C0821E3355",
+     "at": "2026-03-20",
+     "title": "popup3",
+     "words": "I think the concept for these popups is that they get progressively more heavyhanded. The first time they come up, we just nudge them to pause. The second time, we'll draft a message that we encourage them to share."
+    },
+    {
+     "id": "735A18BE-9902-546C-B06D-F3077C9FC82C",
+     "at": "2026-03-18",
+     "title": "Analytics dashboard",
+     "words": "Dashboards feel like surveillance. Any score stays private to the teen."
+    }
+   ]
+  },
+  {
+   "hex": "#bebebe",
+   "cites": [
+    {
+     "id": "65908CC9-514B-5B00-8E2B-DF593EF76566",
+     "at": "2026-03-24",
+     "title": "Agenda",
+     "words": "Story order: background, research, demo, Q&A."
+    },
+    {
+     "id": "9D87EE70-90E8-5FBD-B20E-C02EE328FAF2",
+     "at": "2026-03-22",
+     "title": "What Umbrella sees",
+     "words": "No tracking, no reports to parents. The chat stays theirs."
+    },
+    {
+     "id": "735A18BE-9902-546C-B06D-F3077C9FC82C",
+     "at": "2026-03-18",
+     "title": "Analytics dashboard",
+     "words": "Dashboards feel like surveillance. Any score stays private to the teen."
+    },
+    {
+     "id": "A70EE2AB-D63A-5A86-8D45-8DC57F904AD2",
+     "at": "2026-03-17",
+     "title": "card variants",
+     "words": "Smaller heading and less rounding won. The white border was too loud next to the chat."
+    }
+   ]
+  }
+ ],
+ "type": [
+  {
+   "name": "Newsreader",
+   "liked": true,
+   "cites": [
+    {
+     "id": "37983A4E-9DFF-56B3-A853-A26A5B5C5E8E",
+     "at": "2026-03-10",
+     "title": "Specimen: Newsreader",
+     "words": "Newsreader for anything we say to them. It sounds like a person, a calm one."
+    },
+    {
+     "id": "65261EF1-8D17-5FB2-B56C-8FC61AB47718",
+     "at": "2026-03-11",
+     "title": "Newsreader speaks, DM Sans works",
+     "words": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page."
+    },
+    {
+     "id": "668B1C68-0857-57B0-898B-0AC36F0ABC5E",
+     "at": "2026-03-19",
+     "title": "Annotation card, in the brand",
+     "words": "Blush on the phrase, the note in Newsreader. Never hide what we changed."
+    },
+    {
+     "id": "7DB0613B-C460-5DF4-8376-8ACA572BCEDC",
+     "at": "2026-03-27",
+     "title": "Poster: Ask it anything",
+     "words": "Poster for the school launch. One line in Newsreader, orange on plum, nothing to be scared of."
+    }
+   ]
+  },
+  {
+   "name": "DM Sans",
+   "liked": true,
+   "cites": [
+    {
+     "id": "C0168F50-9205-5715-8B0B-AD39245FD2CF",
+     "at": "2026-03-11",
+     "title": "Specimen: DM Sans",
+     "words": "DM Sans for the interface. Round enough to feel kind, plain enough to trust."
+    },
+    {
+     "id": "65261EF1-8D17-5FB2-B56C-8FC61AB47718",
+     "at": "2026-03-11",
+     "title": "Newsreader speaks, DM Sans works",
+     "words": "Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page."
+    }
+   ]
+  },
+  {
+   "name": "Poppins",
+   "liked": false,
+   "cites": [
+    {
+     "id": "624A55C5-9026-52E7-8BE7-10C89CEBB536",
+     "at": "2026-03-10",
+     "title": "Specimen: Poppins",
+     "words": "Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly."
+    }
+   ]
+  }
+ ],
+ "titles": {
+  "how-might-we": "HMW",
+  "problem-slide": "Problem",
+  "gemini-reply": "Gemini",
+  "ref-grid": "Type specimen",
+  "ref-type": "BRAIN FOG",
+  "ref-dots": "Halftone type",
+  "brand-moodboard": "Moodboard: shelter",
+  "brand-colour": "Colour",
+  "concept-info-bar": "info bar on side + color coded text",
+  "concept-counselor-popup": "popups",
+  "concept-full-filtration": "full filtration",
+  "concept-see-original": "complete filter",
+  "type-newsreader": "Specimen: Newsreader",
+  "type-poppins": "Specimen: Poppins",
+  "type-dm-sans": "Specimen: DM Sans",
+  "filter-v1": "Filter v1",
+  "filter-v2": "Filter v2",
+  "filter-v3": "Tier 1",
+  "annotation-gdoc": "gdoc style annotation",
+  "card-minimized": "card variants",
+  "annotation-sidebar": "sidebar",
+  "parent-dashboard": "Analytics dashboard",
+  "card-annotation": "Annotation card, in the brand",
+  "toolbar-states": "Toolbar icon states",
+  "popup-take-a-break": "popup3",
+  "popup-blocked": "popup5",
+  "nudge-break": "Take a break, in the brand",
+  "privacy-panel": "What Umbrella sees",
+  "share-draft": "Draft to someone they trust",
+  "first-run": "First run",
+  "deck-title": "Title",
+  "brand-hero": "Hero",
+  "deck-agenda": "Agenda",
+  "brand-mark": "Mark: one arc",
+  "poster-ask": "Poster: Ask it anything",
+  "poster-yours": "Poster: Your chats stay yours"
+ }
+}

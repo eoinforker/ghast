@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghast type and motion lab</title>
+<link rel="stylesheet" href="fonts/Bricolage-Grotesque.css">
+<link rel="stylesheet" href="fonts/Instrument-Serif.css">
+<link rel="stylesheet" href="fonts/Fraunces.css">
+<link rel="stylesheet" href="fonts/Funnel-Display.css">
+<link rel="stylesheet" href="fonts/Gloock.css">
+<link rel="stylesheet" href="fonts/Young-Serif.css">
+<link rel="stylesheet" href="fonts/Schibsted-Grotesk.css">
+<link rel="stylesheet" href="fonts/Familjen-Grotesk.css">
+<style>
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-600.woff2); font-weight: 600; }
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-400.woff2); font-weight: 400; }
+@font-face { font-family: GMono; src: url(../../ghast/dist/fonts/mono-400.woff2); }
+:root { --ink: #111; --mute: #8a8a8a; --line: #e7e7e4; --green: #12955f; --page: #fcfcfb; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 400 15px/1.45 Geist, system-ui; -webkit-font-smoothing: antialiased; }
+section { border-top: 1px solid var(--line); padding: 72px 6vw; position: relative; }
+.note { font: 12px/1.4 GMono, monospace; color: var(--mute); margin-bottom: 28px; max-width: 70ch; }
+h2.k { font: 600 13px Geist; margin-bottom: 6px; }
+
+/* Type specimens */
+.spec { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.spec small { font: 11px/1.4 GMono; color: var(--mute); }
+.spec .h { font-size: clamp(44px, 6.6vw, 104px); line-height: .9; letter-spacing: -.055em; }
+.serifs .h { font-size: clamp(34px, 4vw, 60px); letter-spacing: -.02em; line-height: 1.02; }
+
+/* 1. Hero: the stone rises into the type as you scroll; the ghost lives on it */
+.hero { height: 190vh; padding: 0; }
+.hero .stick { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; overflow: hidden; }
+.hero h1 { position: absolute; top: 15vh; width: 100%; text-align: center; font: 800 clamp(54px, 8.4vw, 150px)/.86 "Bricolage Grotesque"; letter-spacing: -.06em; font-variation-settings: "opsz" 96; }
+.hero .stone { position: absolute; top: 33vh; width: min(58vw, 860px); max-height: 50vh; object-fit: contain; will-change: transform; }
+.hero .cap { position: absolute; bottom: 7vh; text-align: center; color: var(--mute); font-size: 16px; line-height: 1.2; letter-spacing: -.01em; }
+@supports (animation-timeline: scroll()) {
+  .hero .stone { animation: rise linear both; animation-timeline: view(); animation-range: exit -20% exit 60%; }
+  .hero h1 { animation: tighten linear both; animation-timeline: view(); animation-range: exit -20% exit 60%; }
+}
+@keyframes rise { to { transform: translateY(-14vh) scale(1.06); } }
+@keyframes tighten { to { letter-spacing: -.075em; opacity: .9; } }
+.ghost { position: absolute; width: 74px; cursor: pointer; transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+.ghost path { fill: #fff; stroke: #111; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: draw 1.6s .4s ease forwards; }
+.ghost .eye { fill: #111; transform-origin: center; transform-box: fill-box; animation: blink 5s 2.4s infinite; }
+.ghost:hover { transform: translateY(-10px) rotate(-6deg); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.chip { position: fixed; pointer-events: none; font: 11px GMono; color: #666; background: #f0f0ee; border-radius: 6px; padding: 3px 7px; opacity: 0; transition: opacity .2s; z-index: 9; }
+
+/* 2. The why, typed: island types a real reason, then the block drops into the grid */
+.isle { width: min(620px, 92vw); background: #111; color: #eee; border-radius: 18px; padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
+.isle .row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 13px; color: #9fd9bf; }
+.isle .row img { width: 64px; height: 42px; object-fit: cover; border-radius: 5px; }
+.isle .field { border: 1px solid #333; border-radius: 10px; padding: 11px 13px; font: italic 20px/1.2 "Instrument Serif"; min-height: 48px; }
+.isle .field::after { content: ""; display: inline-block; width: 1.5px; height: 1em; background: #9fd9bf; margin-left: 2px; vertical-align: -2px; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; max-width: 1000px; }
+.blk { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12px; }
+.blk img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 8px; }
+.blk i { display: block; font: italic 15px/1.25 "Instrument Serif"; margin-top: 2px; }
+.blk.new { animation: land .7s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes land { from { transform: translateY(-120px) scale(.9) rotate(-4deg); opacity: 0; } }
+
+/* 3. Fan of real blocks */
+.fan { position: relative; height: 330px; width: 520px; margin: 20px auto; }
+.fan .blk { position: absolute; left: 160px; top: 20px; width: 210px; transition: transform .6s cubic-bezier(.3,1.5,.5,1); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.fan .blk:nth-child(1) { transform: rotate(-4deg); } .fan .blk:nth-child(3) { transform: rotate(4deg); }
+.fan:hover .blk:nth-child(1) { transform: translate(-170px, 20px) rotate(-10deg); }
+.fan:hover .blk:nth-child(3) { transform: translate(170px, 20px) rotate(10deg); }
+.fan:hover .blk:nth-child(2) { transform: translateY(-14px); }
+.fan .title { position: absolute; bottom: 0; width: 100%; text-align: center; font: 22px "Instrument Serif"; } .fan .title em { font: 13px GMono; color: var(--mute); font-style: normal; }
+
+/* 4. Manifesto: words arrive with the scroll */
+.mani { text-align: center; padding: 30vh 6vw; }
+.mani p { font: 400 clamp(30px, 4.2vw, 64px)/1.04 "Instrument Serif"; letter-spacing: -.01em; max-width: 15ch; margin: 0 auto 26vh; }
+.mani p span { opacity: .12; transition: opacity .3s; }
+@supports (animation-timeline: view()) { .mani p span { animation: word linear both; animation-timeline: view(); animation-range: entry 30% cover 45%; transition: none; } }
+@keyframes word { to { opacity: 1; } }
+
+/* 5. The big soft button: a photograph opens from where you point */
+.soft { display: grid; place-items: center; padding: 120px 0; }
+.btn { position: relative; overflow: hidden; display: grid; place-items: center; width: 440px; height: 124px; border-radius: 26px; background: #eeeeec; color: #888; font: 500 58px/1 "Bricolage Grotesque"; letter-spacing: -.045em; cursor: pointer; transition: transform .35s cubic-bezier(.3,1.5,.5,1), color .3s; }
+.btn .ph { position: absolute; inset: 0; background: url(../public/photos/garnier.jpg) center/cover; clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .55s cubic-bezier(.2,.8,.2,1); }
+.btn span { position: relative; }
+.btn:hover { color: #fff; } .btn:hover .ph { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+.btn:hover span { text-shadow: 0 1px 14px rgba(0,0,0,.45); }
+.soft small { margin-top: 14px; color: var(--mute); }
+
+/* 6. How it works: steps that swap the real app with a view transition */
+.how { display: grid; grid-template-columns: 1fr 260px; gap: 48px; align-items: start; max-width: 1200px; }
+.how img { width: 100%; border-radius: 10px; border: 1px solid var(--line); view-transition-name: shot; }
+.steps { border-left: 1px solid #ccc; padding-left: 18px; }
+.steps button { all: unset; display: block; cursor: pointer; color: #aaa; font-size: 16px; padding: 6px 0; }
+.steps button[aria-current] { color: var(--ink); }
+.steps small { display: block; color: #555; font-size: 13px; max-width: 220px; }
+
+/* 7. A real number, counted */
+.num { font: 800 clamp(60px, 9vw, 150px)/.9 "Bricolage Grotesque"; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .mani p span { opacity: 1; } .ghost path { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+
+<section>
+  <h2 class="k">Headline faces, on our own line</h2>
+  <p class="note">All free under the SIL Open Font License, so they can ship in an open-source app and site. Geist is what we use now. Bricolage Grotesque is the one in the hero below.</p>
+  <div class="spec"><small>Geist 600 (now)</small><div class="h" style="font-family:Geist;font-weight:600">Keep why you designed it that way.</div></div>
+  <div class="spec"><small>Bricolage Grotesque 800, optical 96</small><div class="h" style="font-family:'Bricolage Grotesque';font-weight:800;font-variation-settings:'opsz' 96">Keep why you designed it that way.</div></div>
+  <div class="spec"><small>Funnel Display 700</small><div class="h" style="font-family:'Funnel Display';font-weight:700">Keep why you designed it that way.</div></div>
+  <div class="spec"><small>Schibsted Grotesk 800</small><div class="h" style="font-family:'Schibsted Grotesk';font-weight:800">Keep why you designed it that way.</div></div>
+  <div class="spec"><small>Familjen Grotesk 700</small><div class="h" style="font-family:'Familjen Grotesk';font-weight:700">Keep why you designed it that way.</div></div>
+  <div class="serifs">
+    <h2 class="k" style="margin-top:56px">Statement faces, for the manifesto</h2>
+    <div class="spec"><small>Instrument Serif</small><div class="h" style="font-family:'Instrument Serif'">For a while, the work explained itself.</div></div>
+    <div class="spec"><small>Fraunces, soft, optical 144</small><div class="h" style="font-family:Fraunces;font-weight:400;font-variation-settings:'opsz' 144,'SOFT' 100">For a while, the work explained itself.</div></div>
+    <div class="spec"><small>Young Serif</small><div class="h" style="font-family:'Young Serif'">For a while, the work explained itself.</div></div>
+    <div class="spec"><small>Gloock</small><div class="h" style="font-family:Gloock">For a while, the work explained itself.</div></div>
+  </div>
+</section>
+
+<section class="hero" aria-label="Hero">
+  <div class="stick">
+    <h1>Keep why you<br>designed it that way.</h1>
+    <img class="stone" src="../public/photos/malachite.webp" alt="A malachite scholar's rock on a black wooden stand">
+    <svg class="ghost" viewBox="0 0 80 90" style="left:calc(50% + 22vw);top:36vh" aria-label="The ghost. Hover it." data-chip="why.txt">
+      <path d="M40 6c-17 0-30 13-30 30v44l8-6 7 6 8-6 7 6 8-6 7 6 8-6V36C70 19 57 6 40 6z"/>
+      <ellipse class="eye" cx="31" cy="38" rx="4" ry="5"/><ellipse class="eye" cx="49" cy="38" rx="4" ry="5"/>
+    </svg>
+    <p class="cap">Ghast keeps your design work,<br>and the reasons, in one place.</p>
+  </div>
+</section>
+<span class="chip" id="chip">why.txt</span>
+
+<section>
+  <h2 class="k">The why, typed</h2>
+  <p class="note">The island types a real reason from the example project, then the capture lands in the grid with its words under it.</p>
+  <div class="isle"><div class="row"><img src="../public/shots/ex-filter-v2.webp" alt=""><span>Kept in Umbrella · Filter, version 2</span></div><div class="field" id="field"></div></div>
+  <div class="grid" id="grid">
+    <div class="blk"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar<i>Nobody reads a dashboard mid-conversation.</i></div>
+    <div class="blk"><img src="../public/shots/ex-brand-hero.webp" alt="">Hero<i>The line stays.</i></div>
+    <div class="blk"><img src="../public/shots/ex-filter-v1.webp" alt="">Filter, version 1<i>Too loud. It reads as a ban.</i></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="k">A direction, fanned</h2>
+  <p class="note">Hover: three versions of one idea spread apart, like prints on a desk.</p>
+  <div class="fan">
+    <div class="blk"><img src="../public/shots/ex-filter-v1.webp" alt="">Version 1</div>
+    <div class="blk"><img src="../public/shots/ex-filter-v2.webp" alt="">Version 2</div>
+    <div class="blk"><img src="../public/shots/ex-filter-v3.webp" alt="">Version 3</div>
+    <p class="title">Filter overlay <em>(3)</em></p>
+  </div>
+</section>
+
+<section class="mani" aria-label="Manifesto">
+  <p data-words>Designers make thousands of decisions a project.</p>
+  <p data-words>For a while, the work explained itself.</p>
+  <p data-words>Keep the why.</p>
+</section>
+
+<section class="soft">
+  <div class="btn" id="btn"><div class="ph"></div><span>Get Ghast</span></div>
+  <small>Free for one person, forever. Open source.</small>
+</section>
+
+<section>
+  <h2 class="k">How it works</h2>
+  <div class="how">
+    <img id="shot" src="../public/shots/blocks-light.webp" alt="Ghast, the blocks of a project">
+    <div class="steps" id="steps">
+      <button aria-current="true" data-src="../public/shots/blocks-light.webp">Capture<small>Draw round anything. One line about why.</small></button>
+      <button data-src="../public/shots/evolution-light.webp">Choose<small>Directions side by side, and why you dropped one.</small></button>
+      <button data-src="../public/shots/block-light.webp">Remember<small>Every block keeps its reason, forever.</small></button>
+      <button data-src="../public/shots/covers-light.webp">Share<small>A room when you choose. Nobody counts it.</small></button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="k">A real number</h2>
+  <p class="note">Only numbers we can stand behind. This one is the example project's captures.</p>
+  <div class="num"><span id="num" data-to="27">0</span> captures, <span data-to="22" id="num2">0</span> with a why.</div>
+</section>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Words for the manifesto.
+for (const p of document.querySelectorAll('[data-words]')) p.innerHTML = p.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+// The chip follows the pointer near the ghost.
+const chip = document.getElementById('chip'), ghost = document.querySelector('.ghost');
+ghost.addEventListener('pointermove', e => { chip.style.left = e.clientX + 14 + 'px'; chip.style.top = e.clientY + 18 + 'px'; chip.style.opacity = 1; });
+ghost.addEventListener('pointerleave', () => chip.style.opacity = 0);
+// The island types a why, then the block lands.
+const why = 'Softer, so it never feels like a block.', field = document.getElementById('field'), grid = document.getElementById('grid');
+let typed = false;
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting || typed) return; typed = true; o.disconnect();
+  if (reduce) { field.textContent = why; return; }
+  let i = 0; const t = setInterval(() => { field.textContent = why.slice(0, ++i); if (i >= why.length) { clearInterval(t); setTimeout(() => {
+    const b = document.createElement('div'); b.className = 'blk new'; b.innerHTML = `<img src="../public/shots/ex-filter-v2.webp" alt="">Filter, version 2<i>${why}</i>`; grid.prepend(b); }, 500); } }, 45);
+}, { threshold: .6 }).observe(field);
+// The soft button: the photograph opens from where the pointer is.
+const btn = document.getElementById('btn');
+btn.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect(); btn.style.setProperty('--x', e.clientX - r.left + 'px'); btn.style.setProperty('--y', e.clientY - r.top + 'px');
+  if (!reduce) btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) / 14}px, ${(e.clientY - r.top - r.height / 2) / 10}px)`; });
+btn.addEventListener('pointerleave', () => btn.style.transform = '');
+// Steps swap the picture with a view transition where the browser has one.
+const shot = document.getElementById('shot');
+for (const b of document.querySelectorAll('#steps button')) b.addEventListener('click', () => {
+  const go = () => { document.querySelectorAll('#steps button').forEach(x => x.removeAttribute('aria-current')); b.setAttribute('aria-current', 'true'); shot.src = b.dataset.src; };
+  document.startViewTransition && !reduce ? document.startViewTransition(go) : go(); });
+// Count the real numbers up once.
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+  for (const n of document.querySelectorAll('[data-to]')) { const to = +n.dataset.to; if (reduce) { n.textContent = to; continue; } let v = 0; const t = setInterval(() => { n.textContent = ++v; if (v >= to) clearInterval(t); }, 900 / to); }
+}, { threshold: .6 }).observe(document.getElementById('num'));
+</script>
+</body>
+</html>

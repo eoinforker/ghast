@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six picks: UI, UX and motion</title>
+<link rel="stylesheet" href="fonts/Bricolage-Grotesque.css">
+<link rel="stylesheet" href="fonts/Instrument-Serif.css">
+<style>
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-400.woff2); font-weight: 400; }
+@font-face { font-family: Geist; src: url(../../ghast/dist/fonts/sans-600.woff2); font-weight: 600; }
+:root { --page: #fafaf8; --ink: #121212; --q: #7d7d7a; --line: #e6e6e2; --card: #fff; --g: #0f8a57; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 14px/1.4 Geist, system-ui; -webkit-font-smoothing: antialiased; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 1px solid #ddd; height: 450px; }
+.pick > div { position: relative; overflow: hidden; padding: 56px 40px 30px; border-right: 1px solid #ddd; }
+.tag { position: absolute; top: 14px; left: 16px; font: 600 13px Geist; }
+.tag b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; margin-right: 8px; font-size: 12px; }
+.tag span { color: var(--q); font-weight: 400; margin-left: 6px; }
+.why { font: italic 15px/1.25 "Instrument Serif"; display: block; margin-top: 2px; }
+img { display: block; }
+
+/* 1. Library tiles */
+.lib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.a1 .t { border-radius: 10px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--line); aspect-ratio: 4/3; }
+.a1 .t img { width: 100%; height: 100%; object-fit: cover; }
+.a1 p, .b1 p { margin-top: 8px; font-weight: 600; } .a1 small, .b1 small { display: block; color: var(--q); font-weight: 400; }
+.b1 .t { aspect-ratio: 1; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; padding: 16px; }
+.b1 .t img { max-width: 100%; max-height: 100%; }
+
+/* 2. Navigation */
+.a2 .shell, .b2 .shell { position: absolute; inset: 56px 40px 30px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+.a2 .dock { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 5px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.a2 .dock span, .b2 .side span { display: grid; place-items: center; gap: 2px; font-size: 10.5px; padding: 6px 10px; border-radius: 10px; color: var(--q); }
+.a2 .dock span.on { background: #eeeeea; color: var(--ink); }
+.a2 .tabs { display: flex; gap: 4px; padding: 10px; } .a2 .tabs i, .b2 .top i { font-style: normal; padding: 5px 10px; border-radius: 999px; font-size: 12px; color: var(--q); } .a2 .tabs i.on, .b2 .top i.on { background: #eeeeea; color: var(--ink); }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 10px; } .grid4 img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; }
+.b2 .shell { display: grid; grid-template-columns: 150px 1fr; }
+.b2 .side { border-right: 1px solid var(--line); padding: 10px 8px; display: grid; align-content: start; gap: 2px; }
+.b2 .side span { display: flex; justify-content: flex-start; gap: 8px; font-size: 12.5px; } .b2 .side span.on { background: #eeeeea; color: var(--ink); }
+.b2 .side small { color: var(--q); font-size: 10.5px; margin: 10px 10px 4px; }
+.b2 .top { display: flex; gap: 4px; padding: 10px; border-bottom: 1px solid var(--line); }
+
+/* 3. Block cards */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+.a3 .c { background: var(--card); border-radius: 10px; padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 10px 24px rgba(0,0,0,.07); }
+.a3 .c img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
+.b3 .c img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border: 1px solid var(--line); margin-bottom: 8px; }
+.b3 .c { font-size: 12.5px; }
+
+/* 4. A block landing after you say why */
+.isle { width: 100%; background: #111; color: #eee; border-radius: 14px; padding: 10px 12px; font: italic 16px "Instrument Serif"; margin-bottom: 18px; }
+.drop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.drop .c { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 12px; }
+.drop .c img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; margin-bottom: 6px; }
+.a4 .new { animation: spring 2.8s infinite; } .b4 .new { animation: fade 2.8s infinite; }
+@keyframes spring { 0%, 12% { transform: translateY(-120px) rotate(-5deg) scale(.92); opacity: 0; } 30% { transform: translateY(8px) rotate(1deg) scale(1.01); opacity: 1; } 38% { transform: translateY(-3px) rotate(0); } 46%, 100% { transform: none; opacity: 1; } }
+@keyframes fade { 0%, 12% { opacity: 0; } 40%, 100% { opacity: 1; } }
+
+/* 5. Hover on a card */
+.a5 .c, .b5 .c { transition: transform .45s cubic-bezier(.3,1.5,.5,1), box-shadow .3s, border-color .2s; }
+.a5 .c.h { transform: translateY(-8px); box-shadow: 0 18px 34px rgba(0,0,0,.14); }
+.b5 .c { border: 1px solid var(--line); } .b5 .c.h { border-color: var(--ink); }
+.a5 .c { background: var(--card); border-radius: 10px; padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.b5 .c { background: var(--card); padding: 10px; }
+.a5 .c img, .b5 .c img { width: 100%; aspect-ratio: 4/3; object-fit: cover; margin-bottom: 6px; border-radius: 6px; }
+
+/* 6. Moving between views */
+.v { position: absolute; inset: 70px 40px 30px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; }
+.v .p { position: absolute; inset: 0; padding: 14px; }
+.v .p h4 { font: 600 22px/1 "Bricolage Grotesque"; letter-spacing: -.03em; margin-bottom: 10px; }
+.a6 .p1 { animation: outL 4s infinite; } .a6 .p2 { animation: inR 4s infinite; }
+.b6 .p1 { animation: outF 4s infinite; } .b6 .p2 { animation: inF 4s infinite; }
+@keyframes outL { 0%, 40% { transform: none; opacity: 1; } 55%, 90% { transform: translateX(-30%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes inR { 0%, 40% { transform: translateX(30%); opacity: 0; } 55%, 90% { transform: none; opacity: 1; } 100% { transform: translateX(30%); opacity: 0; } }
+@keyframes outF { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes inF { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<section class="pick">
+  <div class="a1"><p class="tag"><b>1</b>Library tiles: A<span>the latest captures, as a cover</span></p>
+    <div class="lib">
+      <div><div class="t"><img src="../public/shots/ex-filter-v1.webp" alt=""><img src="../public/shots/ex-brand-hero.webp" alt=""><img src="../public/shots/ex-concept-info-bar.webp" alt=""><img src="../public/shots/ex-filter-v3.webp" alt=""></div><p>Umbrella<small>27 blocks · 22 with a why</small></p></div>
+      <div><div class="t"><img src="../public/shots/ex-filter-v2.webp" alt=""><img src="../public/shots/ex-deck-agenda.webp" alt=""><img src="../public/shots/ex-problem-slide.webp" alt=""><img src="../public/shots/ex-ref-grid.webp" alt=""></div><p>Checkout redesign<small>9 blocks · 7 with a why</small></p></div>
+      <div><div class="t" style="background:#fff;border:1px dashed var(--line);display:grid;place-items:center;grid-template-columns:1fr"><span style="color:var(--q);font-size:12px">Nothing yet. Drop something in.</span></div><p>Inbox<small>Empty</small></p></div>
+    </div></div>
+  <div class="b1"><p class="tag"><b>1</b>Library tiles: B<span>one capture, Are.na-style cell</span></p>
+    <div class="lib">
+      <div><div class="t"><img src="../public/shots/ex-brand-hero.webp" alt=""></div><p>Umbrella<small>27 blocks · 22 with a why</small></p></div>
+      <div><div class="t"><img src="../public/shots/ex-filter-v2.webp" alt=""></div><p>Checkout redesign<small>9 blocks · 7 with a why</small></p></div>
+      <div><div class="t"><span style="color:var(--q);font-size:12px">Nothing yet.</span></div><p>Inbox<small>Empty</small></p></div>
+    </div></div>
+</section>
+
+<section class="pick">
+  <div class="a2"><p class="tag"><b>2</b>Navigation: A<span>floating dock and tabs (now)</span></p>
+    <div class="shell"><div class="tabs"><i class="on">Blocks</i><i>Timeline</i><i>Decisions</i><i>Standards</i></div>
+      <div class="grid4"><img src="../public/shots/ex-filter-v1.webp" alt=""><img src="../public/shots/ex-brand-hero.webp" alt=""><img src="../public/shots/ex-concept-info-bar.webp" alt=""><img src="../public/shots/ex-filter-v3.webp" alt=""><img src="../public/shots/ex-filter-v2.webp" alt=""><img src="../public/shots/ex-deck-agenda.webp" alt=""><img src="../public/shots/ex-problem-slide.webp" alt=""><img src="../public/shots/ex-ref-grid.webp" alt=""></div>
+      <div class="dock"><span class="on">◐<br>Library</span><span>▢<br>Umbrella</span><span>◎<br>People</span><span>✉<br>Inbox</span></div></div></div>
+  <div class="b2"><p class="tag"><b>2</b>Navigation: B<span>a quiet sidebar (Figma, Linear)</span></p>
+    <div class="shell"><div class="side"><span class="on">Library</span><span>Inbox</span><span>People</span><small>Projects</small><span class="on" style="background:none;color:var(--ink);font-weight:600">Umbrella</span><span>Checkout redesign</span><small>Rooms</small><span>Brand references</span></div>
+      <div><div class="top"><i class="on">Blocks</i><i>Timeline</i><i>Decisions</i><i>Standards</i></div><div class="grid4" style="grid-template-columns:repeat(3,1fr)"><img src="../public/shots/ex-filter-v1.webp" alt=""><img src="../public/shots/ex-brand-hero.webp" alt=""><img src="../public/shots/ex-concept-info-bar.webp" alt=""><img src="../public/shots/ex-filter-v3.webp" alt=""><img src="../public/shots/ex-filter-v2.webp" alt=""><img src="../public/shots/ex-deck-agenda.webp" alt=""></div></div></div></div>
+</section>
+
+<section class="pick">
+  <div class="a3"><p class="tag"><b>3</b>Captures: A<span>prints on a mat, soft shadow</span></p>
+    <div class="cards"><div class="c"><img src="../public/shots/ex-filter-v2.webp" alt="">Filter, v2<span class="why">Softer, so it never feels like a block.</span></div><div class="c"><img src="../public/shots/ex-brand-hero.webp" alt="">Hero<span class="why">The line stays.</span></div><div class="c"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar<span class="why">Nobody reads a dashboard mid-conversation.</span></div></div></div>
+  <div class="b3"><p class="tag"><b>3</b>Captures: B<span>flat, a hairline, no shadow (Are.na)</span></p>
+    <div class="cards"><div class="c"><img src="../public/shots/ex-filter-v2.webp" alt="">Filter, v2<span class="why">Softer, so it never feels like a block.</span></div><div class="c"><img src="../public/shots/ex-brand-hero.webp" alt="">Hero<span class="why">The line stays.</span></div><div class="c"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar<span class="why">Nobody reads a dashboard mid-conversation.</span></div></div></div>
+</section>
+
+<section class="pick">
+  <div class="a4"><p class="tag"><b>4</b>A capture arriving: A<span>drops in with a small spring</span></p>
+    <div class="isle">Softer, so it never feels like a block.</div>
+    <div class="drop"><div class="c new"><img src="../public/shots/ex-filter-v2.webp" alt="">Filter, v2</div><div class="c"><img src="../public/shots/ex-brand-hero.webp" alt="">Hero</div><div class="c"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar</div></div></div>
+  <div class="b4"><p class="tag"><b>4</b>A capture arriving: B<span>quietly fades in</span></p>
+    <div class="isle">Softer, so it never feels like a block.</div>
+    <div class="drop"><div class="c new"><img src="../public/shots/ex-filter-v2.webp" alt="">Filter, v2</div><div class="c"><img src="../public/shots/ex-brand-hero.webp" alt="">Hero</div><div class="c"><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar</div></div></div>
+</section>
+
+<section class="pick">
+  <div class="a5"><p class="tag"><b>5</b>Hovering a capture: A<span>it lifts toward you</span></p>
+    <div class="cards"><div class="c" data-h><img src="../public/shots/ex-filter-v2.webp" alt="">Filter, v2</div><div class="c" data-h><img src="../public/shots/ex-brand-hero.webp" alt="">Hero</div><div class="c" data-h><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar</div></div></div>
+  <div class="b5"><p class="tag"><b>5</b>Hovering a capture: B<span>only its edge darkens</span></p>
+    <div class="cards"><div class="c" data-h><img src="../public/shots/ex-filter-v2.webp" alt="">Filter, v2</div><div class="c" data-h><img src="../public/shots/ex-brand-hero.webp" alt="">Hero</div><div class="c" data-h><img src="../public/shots/ex-concept-info-bar.webp" alt="">Info bar</div></div></div>
+</section>
+
+<section class="pick">
+  <div class="a6"><p class="tag"><b>6</b>Changing view: A<span>slides sideways, like turning a page</span></p>
+    <div class="v"><div class="p p1"><h4>Blocks</h4><div class="grid4" style="padding:0"><img src="../public/shots/ex-filter-v1.webp" alt=""><img src="../public/shots/ex-brand-hero.webp" alt=""><img src="../public/shots/ex-concept-info-bar.webp" alt=""><img src="../public/shots/ex-filter-v3.webp" alt=""></div></div><div class="p p2"><h4>Decisions</h4><p class="why" style="font-size:20px">Lead with the friend, not the warning.</p><p class="why" style="font-size:20px;margin-top:8px;color:var(--q)">Dropped: a full filter. Too loud.</p></div></div></div>
+  <div class="b6"><p class="tag"><b>6</b>Changing view: B<span>a quick crossfade in place</span></p>
+    <div class="v"><div class="p p1"><h4>Blocks</h4><div class="grid4" style="padding:0"><img src="../public/shots/ex-filter-v1.webp" alt=""><img src="../public/shots/ex-brand-hero.webp" alt=""><img src="../public/shots/ex-concept-info-bar.webp" alt=""><img src="../public/shots/ex-filter-v3.webp" alt=""></div></div><div class="p p2"><h4>Decisions</h4><p class="why" style="font-size:20px">Lead with the friend, not the warning.</p><p class="why" style="font-size:20px;margin-top:8px;color:var(--q)">Dropped: a full filter. Too loud.</p></div></div></div>
+</section>
+
+<script>
+// For the recording: hover moves across the cards in turn.
+const hs = [...document.querySelectorAll('[data-h]')]; let i = 0;
+setInterval(() => { hs.forEach(h => h.classList.remove('h')); const k = i % 3; document.querySelectorAll('.a5 [data-h]')[k].classList.add('h'); document.querySelectorAll('.b5 [data-h]')[k].classList.add('h'); i++; }, 1100);
+</script>
+</body>
+</html>

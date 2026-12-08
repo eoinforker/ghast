@@ -1,0 +1,45 @@
+title: Colophon. How Ghast is made.
+description: The typefaces, tools and services Ghast is made with, how its pictures were made, and how AI was and was not used to build it.
+path: /colophon/
+---
+<section class="page-hero">
+  <h1>How Ghast is made.</h1>
+  <p class="lede">The type, the pictures, the tools, how AI was and was not used, and the money. Shown the way Ghast shows anything: as blocks.</p>
+</section>
+<div class="made">
+  <figure class="blk">{{shot:blocks|Umbrella, the example project, open in Ghast: its cover in a flat colour from its own pictures, a decision card in green, and blocks with their whys in italic.}}<figcaption><b>The app, photographed by a script</b><span class="kind">Every picture of the app here is the app, as it is built now.</span></figcaption></figure>
+  <figure class="blk">{{photo:malachite|A malachite scholar’s rock on a black wooden stand.}}<figcaption><b>Scholar&rsquo;s rock, malachite</b><span class="kind">The Met, Open Access, public domain.</span></figcaption></figure>
+  <figure class="blk">{{shot:web-room|A public room on the web: Brand guidelines, its cover a flat colour with four of its pictures, by Mira Okafor, six blocks.}}<figcaption><b>A public room, read on the web</b><span class="kind">Taken from the service, run on one computer.</span></figcaption></figure>
+</div>
+<section class="page">
+  <div class="prose">
+    <p class="first">Ghast is free and open source. Everything below can be checked in <a href="https://github.com/{{repo}}">its source</a>.</p>
+
+    <h2 id="type">Type</h2>
+    <p>Two faces with two jobs, and two that stay out of the way. All four are under the SIL Open Font License, and their licences are served beside the files, in <a href="/fonts/BricolageGrotesque-OFL.txt">/fonts</a>.</p>
+    <ul>
+      <li><b>Bricolage Grotesque</b>, by Mathieu Triay. It says things: every headline on this site. A grotesque with a little ink in its corners, so a big tight line reads as made by hand, not by a template.</li>
+      <li><b>Instrument Serif</b>, by Instrument. It argues: the manifesto&rsquo;s statements, set upright. Its italic has one job only, the words a person wrote. When a line is in that italic, someone typed it.</li>
+      <li><b>Geist</b> and <b>Geist Mono</b>, by Vercel. Geist is the interface: buttons, links, small print. Geist Mono is kept for things a machine wrote: a file name, an address, a tool&rsquo;s name.</li>
+    </ul>
+    <p>The app uses the same four: Bricolage Grotesque for what it says large, Instrument Serif for statements and, in italic, your words, Geist for the interface, Geist Mono for machine data.</p>
+
+    <h2>Pictures</h2>
+    <p>Every picture of the app on this site was taken from the app itself, by a script in the source that opens it, drives it and photographs it. The example project in those pictures ships with the app, so you can open the same screens. Nothing here is a mock-up.</p>
+    <p>The two stones are Chinese scholar&rsquo;s rocks, chosen by people for their shape and kept on a desk to think with. The photographs are from <a href="https://www.metmuseum.org/art/collection/search/849481">The Metropolitan Museum of Art</a> (<a href="https://www.metmuseum.org/art/collection/search/53128">and here</a>), public domain under its Open Access programme; only their backgrounds were removed.</p>
+
+    <h2>Tools</h2>
+    <ul>
+      <li>The app: Electron, React and TypeScript, built with esbuild. It runs on Mac, Windows and Linux, and in a browser.</li>
+      <li>The service: one Cloudflare Worker, with D1 for records and KV for files.</li>
+      <li>This site: hand-written HTML and CSS, put together by one short Node script. No framework, no trackers, no cookies.</li>
+      <li>Tests: Vitest, and Playwright driving the real app end to end.</li>
+    </ul>
+
+    <h2>AI in Ghast</h2>
+    <p>Inside the app, AI is off unless you add a key of your own. Your reasons are never written by a model. Design memory, the summary of your principles and decisions that your agents can read, is worked out from your own words, with no model unless you ask for one. <a href="/privacy/">Privacy</a> says exactly what is sent when you do turn AI on.</p>
+
+    <h2>Money</h2>
+    <p>Ghast costs nothing for one person and has no investors. Teams are a free preview. <a href="/pricing/">Pricing</a> says what that means and what has not been built.</p>
+  </div>
+</section>

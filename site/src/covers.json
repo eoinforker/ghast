@@ -1,0 +1,425 @@
+{
+ "note": "Written by scripts/covers.cjs from cover.ts and the example project's pictures. Do not edit.",
+ "latest": [
+  "poster-yours",
+  "poster-ask",
+  "brand-mark",
+  "deck-agenda"
+ ],
+ "themes": [
+  {
+   "id": "garden",
+   "name": "Garden",
+   "fill": "#0c7a57"
+  },
+  {
+   "id": "dusk",
+   "name": "Dusk",
+   "fill": "#5b3a8e"
+  },
+  {
+   "id": "tide",
+   "name": "Tide",
+   "fill": "#1d4ed8"
+  },
+  {
+   "id": "ember",
+   "name": "Ember",
+   "fill": "#c2410c"
+  },
+  {
+   "id": "orchid",
+   "name": "Orchid",
+   "fill": "#e9b8e4"
+  },
+  {
+   "id": "citrus",
+   "name": "Citrus",
+   "fill": "#f2c230"
+  },
+  {
+   "id": "rose",
+   "name": "Rose",
+   "fill": "#b4233f"
+  },
+  {
+   "id": "sky",
+   "name": "Sky",
+   "fill": "#a9c8f0"
+  },
+  {
+   "id": "clay",
+   "name": "Clay",
+   "fill": "#d9825b"
+  },
+  {
+   "id": "lagoon",
+   "name": "Lagoon",
+   "fill": "#0f6b64"
+  },
+  {
+   "id": "sage",
+   "name": "Sage",
+   "fill": "#b9c9a4"
+  },
+  {
+   "id": "night",
+   "name": "Night",
+   "fill": "#1f2230"
+  }
+ ],
+ "pictures": {
+  "poster-yours": [
+   "#f2612c",
+   "#f7d4c1",
+   "#8e4131",
+   "#3e293c"
+  ],
+  "poster-ask": [
+   "#f2612c",
+   "#3b293f",
+   "#f6d4c3",
+   "#fcf4ee"
+  ],
+  "brand-mark": [
+   "#f2612c",
+   "#f7d4c2",
+   "#fdf9f5",
+   "#3b293f"
+  ],
+  "deck-agenda": [
+   "#ffffff",
+   "#bebebe"
+  ],
+  "brand-hero": [
+   "#fcf8f6",
+   "#f8d5c5",
+   "#f65f19",
+   "#f6976e",
+   "#3a2d3d"
+  ],
+  "deck-title": [
+   "#273144",
+   "#131518",
+   "#49474f",
+   "#8e9099",
+   "#fcfdfd"
+  ],
+  "first-run": [
+   "#f2612c",
+   "#f0e9e1",
+   "#3c293e"
+  ],
+  "share-draft": [
+   "#f4eee7",
+   "#3d2d41"
+  ],
+  "privacy-panel": [
+   "#f2ebe3",
+   "#f5d3c1",
+   "#9f9795",
+   "#c4bbb9"
+  ],
+  "nudge-break": [
+   "#ede6de",
+   "#fcfbfa"
+  ],
+  "popup-blocked": [
+   "#121212",
+   "#2a2b2d"
+  ],
+  "popup-take-a-break": [
+   "#131313",
+   "#2b2c2e",
+   "#535353"
+  ],
+  "toolbar-states": [
+   "#f0eae5"
+  ],
+  "card-annotation": [
+   "#ede6de",
+   "#fdfcfb",
+   "#c27d62"
+  ],
+  "parent-dashboard": [
+   "#030303",
+   "#595959",
+   "#313131",
+   "#c7c7c7",
+   "#8d8d8d"
+  ],
+  "annotation-sidebar": [
+   "#151516",
+   "#484848",
+   "#989595",
+   "#737171"
+  ],
+  "card-minimized": [
+   "#000000",
+   "#7b7b7b",
+   "#282828",
+   "#c6c6c6",
+   "#f5f5f5"
+  ],
+  "annotation-gdoc": [
+   "#151516",
+   "#4f4f4f",
+   "#999696",
+   "#363636",
+   "#717273"
+  ],
+  "filter-v3": [
+   "#151516",
+   "#3c3b3b",
+   "#737172",
+   "#a6a4a5",
+   "#555558"
+  ],
+  "filter-v2": [
+   "#151515",
+   "#434343"
+  ],
+  "filter-v1": [
+   "#242424",
+   "#49494d",
+   "#d8d8d8",
+   "#757475",
+   "#a6a6a6"
+  ],
+  "type-dm-sans": [
+   "#fdf7f1",
+   "#ed632d",
+   "#3c2c3d",
+   "#d4c7c6",
+   "#645357"
+  ],
+  "type-poppins": [
+   "#ffffff",
+   "#3b2c3e",
+   "#918b93",
+   "#625c63",
+   "#cfcad0"
+  ],
+  "type-newsreader": [
+   "#fcf5ed",
+   "#3c2d3c",
+   "#847a7c",
+   "#d2c9cb",
+   "#a99fa1"
+  ],
+  "concept-see-original": [
+   "#141415",
+   "#606061",
+   "#3f3f40",
+   "#818182"
+  ],
+  "concept-full-filtration": [
+   "#151515",
+   "#6a6a6a",
+   "#3f3f3f",
+   "#878787"
+  ],
+  "concept-counselor-popup": [
+   "#0d0d0d",
+   "#b0b2b3",
+   "#7e7e7e"
+  ],
+  "concept-info-bar": [
+   "#101010",
+   "#2e2e2f",
+   "#777777",
+   "#4e4e4e"
+  ],
+  "brand-colour": [
+   "#f2612c",
+   "#aac4f5",
+   "#fcf5ed",
+   "#f6d4c1",
+   "#3b293f"
+  ],
+  "brand-moodboard": [
+   "#f2612c",
+   "#f6d4c2",
+   "#abc3f3",
+   "#fcf7f1",
+   "#ecab8e"
+  ],
+  "ref-dots": [
+   "#0d0d0d",
+   "#e6e6e6",
+   "#c1c1c1",
+   "#777777",
+   "#2d2d2d"
+  ],
+  "ref-type": [
+   "#dff3fa",
+   "#bdd4e6",
+   "#a1b2bf",
+   "#8998a1",
+   "#11141a"
+  ],
+  "ref-grid": [
+   "#ececea",
+   "#e1c9c5",
+   "#3e3533",
+   "#bbb1af",
+   "#9f9c98"
+  ],
+  "gemini-reply": [
+   "#141414",
+   "#787878",
+   "#4f4f50"
+  ],
+  "problem-slide": [
+   "#333047",
+   "#16171d",
+   "#4a4f68",
+   "#757380",
+   "#bebfc9"
+  ],
+  "how-might-we": [
+   "#2a3b2e",
+   "#555f40",
+   "#0d1512",
+   "#65705b",
+   "#fafcfb"
+  ]
+ },
+ "covers": {
+  "umbrella": {
+   "css": "#eb6433",
+   "ink": "#16171b",
+   "from": "pictures"
+  },
+  "umbrella-band": {
+   "css": "#eb6433",
+   "ink": "#16171b",
+   "from": "pictures"
+  },
+  "brand-guidelines": {
+   "css": "#eb6433",
+   "ink": "#16171b",
+   "from": "pictures"
+  },
+  "garden": {
+   "css": "#0c7a57",
+   "ink": "#ffffff",
+   "from": "garden"
+  },
+  "garden-band": {
+   "css": "#0c7a57",
+   "ink": "#ffffff",
+   "from": "garden"
+  },
+  "dusk": {
+   "css": "#5b3a8e",
+   "ink": "#ffffff",
+   "from": "dusk"
+  },
+  "dusk-band": {
+   "css": "#5b3a8e",
+   "ink": "#ffffff",
+   "from": "dusk"
+  },
+  "tide": {
+   "css": "#1d4ed8",
+   "ink": "#ffffff",
+   "from": "tide"
+  },
+  "tide-band": {
+   "css": "#1d4ed8",
+   "ink": "#ffffff",
+   "from": "tide"
+  },
+  "ember": {
+   "css": "#c2410c",
+   "ink": "#ffffff",
+   "from": "ember"
+  },
+  "ember-band": {
+   "css": "#c2410c",
+   "ink": "#ffffff",
+   "from": "ember"
+  },
+  "orchid": {
+   "css": "#e9b8e4",
+   "ink": "#16171b",
+   "from": "orchid"
+  },
+  "orchid-band": {
+   "css": "#e9b8e4",
+   "ink": "#16171b",
+   "from": "orchid"
+  },
+  "citrus": {
+   "css": "#f2c230",
+   "ink": "#16171b",
+   "from": "citrus"
+  },
+  "citrus-band": {
+   "css": "#f2c230",
+   "ink": "#16171b",
+   "from": "citrus"
+  },
+  "rose": {
+   "css": "#b4233f",
+   "ink": "#ffffff",
+   "from": "rose"
+  },
+  "rose-band": {
+   "css": "#b4233f",
+   "ink": "#ffffff",
+   "from": "rose"
+  },
+  "sky": {
+   "css": "#a9c8f0",
+   "ink": "#16171b",
+   "from": "sky"
+  },
+  "sky-band": {
+   "css": "#a9c8f0",
+   "ink": "#16171b",
+   "from": "sky"
+  },
+  "clay": {
+   "css": "#d9825b",
+   "ink": "#16171b",
+   "from": "clay"
+  },
+  "clay-band": {
+   "css": "#d9825b",
+   "ink": "#16171b",
+   "from": "clay"
+  },
+  "lagoon": {
+   "css": "#0f6b64",
+   "ink": "#ffffff",
+   "from": "lagoon"
+  },
+  "lagoon-band": {
+   "css": "#0f6b64",
+   "ink": "#ffffff",
+   "from": "lagoon"
+  },
+  "sage": {
+   "css": "#b9c9a4",
+   "ink": "#16171b",
+   "from": "sage"
+  },
+  "sage-band": {
+   "css": "#b9c9a4",
+   "ink": "#16171b",
+   "from": "sage"
+  },
+  "night": {
+   "css": "#1f2230",
+   "ink": "#ffffff",
+   "from": "night"
+  },
+  "night-band": {
+   "css": "#1f2230",
+   "ink": "#ffffff",
+   "from": "night"
+  }
+ }
+}

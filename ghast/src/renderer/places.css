@@ -1,0 +1,92 @@
+/* The themes map, rooms and people: what was added on top of the skin. */
+
+/* A group's note, written where it sits. The layout keeps room for four lines of it above the pictures. */
+.c-note { position: absolute; left: -6px; top: 54px; width: calc(100% + 12px); margin: 0; padding: 2px 6px; border-radius: var(--r); pointer-events: auto; cursor: text; font: italic 15px/20px var(--serif); color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .c-note:hover { background: var(--fill); color: var(--ink); } }
+textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-sizing: content; resize: none; border: 0; outline: none; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); color: var(--ink); overflow: auto; }
+.cluster header .c-add { font: calc(11.5px * var(--t, 1)) var(--sans); color: var(--ink3); opacity: 0; transition: opacity var(--t-quick) var(--ease); margin-left: 4px; } .cluster header .c-add:focus-visible { opacity: 1; } @media (hover: hover) and (pointer: fine) { .cluster header:hover .c-add { opacity: 1; } } @media (hover: hover) and (pointer: fine) { .cluster header .c-add:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
+
+/* An offer under a group: how many might fit, Add, Dismiss. The same size on screen at any zoom. */
+.c-offer { position: absolute; left: -24px; top: calc(100% + 30px); z-index: 4; pointer-events: auto; cursor: default; transform: scale(var(--u, 1)); transform-origin: 0 0; }
+.c-offer-line { display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 4px 0 11px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); white-space: nowrap; transition: box-shadow var(--t-quick) var(--ease); }
+/* At rest it is one quiet line; Add and Dismiss come with the pointer. */
+.cluster:not(.offering) .c-offer-line { background: none; box-shadow: none; padding-left: 8px; } .cluster:not(.offering) .c-offer-line button { display: none; } .cluster:not(.offering) .c-offer-line span { color: var(--ink3); }
+.cluster.offering .c-offer-line { box-shadow: 0 0 0 1px var(--edge); }
+.c-offer-line span { font: 12px var(--sans); color: var(--ink2); margin-right: 6px; font-variant-numeric: tabular-nums } .cluster.offering .c-offer-line span { color: var(--ink); }
+.c-offer-line button { height: 22px; padding: 0 9px; border-radius: 999px; font: 500 12px var(--sans); color: var(--ink); } @media (hover: hover) and (pointer: fine) { .c-offer-line button:hover { background: var(--fill2); } } .c-offer-line button.no { font-weight: 400; color: var(--ink3); } @media (hover: hover) and (pointer: fine) { .c-offer-line button.no:hover { color: var(--ink); } }
+.c-offer-look { position: absolute; left: 0; top: 34px; display: flex; flex-wrap: wrap; gap: 12px 10px; width: max-content; max-width: 326px; padding: 10px; border-radius: var(--r); background: var(--paper); box-shadow: var(--sh-3); animation: grow-in var(--t-quick) var(--ease); }
+.c-offer-look.up { top: auto; bottom: 34px; }
+.c-offer-look button { width: 94px; display: grid; gap: 5px; text-align: left; }
+.c-offer-look img, .c-offer-look i { display: block; width: 94px; height: 64px; object-fit: cover; object-position: top; background: var(--raised); box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--t-quick) var(--ease); }
+.c-offer-look i { font: 9px/1.35 var(--sans); font-style: normal; color: var(--ink2); padding: 6px 7px; overflow: hidden; }
+@media (hover: hover) and (pointer: fine) { .c-offer-look button:hover img, .c-offer-look button:hover i { box-shadow: 0 0 0 1.5px var(--ink); } }
+.c-offer-look span { font-size: 11px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-offer-look p { flex-basis: 100%; margin: 0; font-size: 11px; color: var(--ink3); }
+
+/* Selected on the map: ink, as everywhere. */
+.pin.sel img, .pin.sel .pin-words { outline: calc(2px * var(--u, 1)) solid var(--ink); outline-offset: calc(3px * var(--u, 1)); }
+.map.selecting { cursor: crosshair; }
+.map-count { position: fixed; z-index: 36; pointer-events: none; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 11.5px/22px var(--sans); white-space: nowrap; }
+
+/* The floating bar: two tools, zoom, and the list of groups. */
+.map-tools .tool.on, .map-tools .fit.on { background: var(--fill2); color: var(--ink); font-weight: 500; }
+.map-tools em { font: 11.5px var(--sans); font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums }
+/* While something is selected, the map's bar moves up by the selection bar's height and a gap, so the two never stack. */
+.map-tools { transition: bottom var(--t-gentle) var(--ease); } .map.has-sel .map-tools { bottom: 88px; }
+.map-over { position: absolute; right: 20px; top: 16px; width: 252px; padding: 8px; border-radius: var(--r); background: var(--paper); box-shadow: var(--sh-3); cursor: default; display: grid; gap: 6px; animation: grow-in var(--t-quick) var(--ease); }
+.map-mini { display: block; border-radius: var(--r); background: var(--canvas); cursor: crosshair; touch-action: none; }
+.map-mini .g { fill: var(--paper); stroke: var(--edge); stroke-width: .75; } .map-mini .v { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: var(--ink); stroke-width: 1.25; }
+.map-groups { max-height: min(38vh, 290px); overflow-y: auto; display: grid; gap: 1px; }
+.map-groups button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 1px 10px; padding: 7px 9px; border-radius: var(--r); text-align: left; } @media (hover: hover) and (pointer: fine) { .map-groups button:hover { background: var(--fill2); } }
+.map-groups b { font: 500 13px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .map-groups span { font: 11.5px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums }
+.map-groups em { grid-column: 1 / -1; font: italic 13.5px/1.3 var(--serif); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Rooms: what a room is for, and what an agent is handed. */
+.room-kind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; } .room-kind .f-label { margin: 0; } .room-kind p { flex: 1; min-width: 260px; margin: 0; }
+.sheet.ctx-sheet { width: 780px; } .ctx-kind { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 2px 20px 14px; } .ctx-kind p { flex: 1; min-width: 240px; margin: 0; }
+.ctx { margin: 0 20px; padding: 16px 18px 20px; overflow-y: auto; min-height: 140px; border-radius: var(--r); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); user-select: text; font: 12.5px/1.55 var(--sans); outline: none; }
+.ctx .say { color: var(--ink2); max-width: 78ch; } .ctx .sp { height: 10px; } .ctx .n { margin-top: 12px; font-weight: 500; color: var(--ink); }
+.ctx .k, .ctx .why { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; padding-left: 18px; align-items: baseline; }
+.ctx .k span, .ctx .why span { font: 11.5px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums } .ctx .k i { font: 12px/1.6 var(--sans); font-style: normal; color: var(--ink2); overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.ctx .why em { font: italic 15px/1.35 var(--serif); color: var(--ink); }
+.ctx-sheet footer { display: flex; gap: 18px; align-items: center; padding: 14px 20px 18px; } .ctx-sheet footer span { flex: 1; }
+
+/* People: where you are and whether you're connected, your own page, and a block from someone else's room. */
+.people-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; } .people-bar .people-seg { margin-bottom: 0; }
+.people-state { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink2); } button.people-state { padding: 5px 10px; border-radius: var(--r); } @media (hover: hover) and (pointer: fine) { button.people-state:hover { background: var(--fill); color: var(--ink); } }
+.people-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink3); opacity: .6; flex: none; } .people-state i.on { background: var(--g); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 22%, transparent); } .people-state i.off { background: none; opacity: 1; box-shadow: inset 0 0 0 1.5px var(--ink3); }
+.people-state span { font: 11.5px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums } .people-state .link { margin-left: 4px; font-size: 12.5px; }
+.room-head .g-note.none { color: var(--ink3); }
+.me-edit { display: grid; gap: 14px; max-width: 600px; margin-top: 8px; } .me-edit label { display: grid; gap: 6px; }
+.me-edit label > span { display: flex; justify-content: space-between; font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); } .me-edit em { font-style: normal; }
+.me-edit input, .me-edit textarea { border: 0; outline: none; background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--r); padding: 9px 12px; width: 100%; } .me-edit input:focus, .me-edit textarea:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.me-edit input { font: 500 26px/1.15 var(--serif); letter-spacing: -.03em; } .me-edit textarea { font: italic 18px/1.35 var(--serif); resize: none; field-sizing: content; min-height: 72px; }
+.me-edit .row { flex-wrap: wrap; } .me-edit .row span { flex: 1; min-width: 220px; }
+.fans { display: grid; gap: 8px; margin: -16px 0 44px; } .fans .f-label { margin: 0; } .fans .line-chips { margin: 0; } .fans p { margin: 0; }
+.people .blocks .block { cursor: pointer; } .people .blocks .block:focus-visible { outline-offset: 6px; }
+
+.rblock { display: grid; gap: 14px; }
+.rb-top { display: flex; align-items: baseline; gap: 12px; min-height: 36px; } .rb-top .link { font-size: 13px; } .rb-top .focus-nav { margin-left: auto; align-self: center; }
+.rb-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 350px; align-items: start; }
+.rb-stage { display: grid; place-items: center; min-height: min(56vh, 520px); padding: 8px 40px 40px 0; }
+.rb-stage img { display: block; max-width: 100%; max-height: calc(100vh - 260px); width: auto; height: auto; object-fit: contain; outline: 1px solid var(--line); background: var(--paper); }
+.rb-stage .focus-words { max-height: none; } .rb-stage .focus-words .k { font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); display: block; margin-bottom: 10px; }
+.focus-side.rb-side { padding-top: 0; padding-right: 0; } .rb-side h2 { font: 600 18px/1.3 var(--sans); letter-spacing: -.015em; }
+.rb-why { display: grid; gap: 4px; margin-top: 10px; } .rb-why .f-label { margin: 0; } .rb-why p { font: italic 19px/1.35 var(--serif); color: var(--ink); } .rb-body { font-size: 13.5px; line-height: 1.5; color: var(--ink2); margin-top: 8px; white-space: pre-wrap; }
+.rb-keep { display: grid; gap: 6px; margin-top: 16px; padding: 12px; border: 1px solid var(--line); } .rb-keep .btn { justify-content: center; height: 34px; } .rb-keep .f-label { margin: 8px 0 0; } .rb-keep p { margin: 6px 0 0; }
+.rb-keep .pop-row:disabled { opacity: 1; cursor: default; } .rb-mine { margin-top: 16px; padding: 12px; border: 1px solid var(--line); }
+@media (max-width: 900px) { .rb-sheet { grid-template-columns: 1fr; } .focus-side.rb-side { border-left: 0; padding-left: 0; } .rb-stage { padding-right: 0; } }
+.empty .btn + .btn { margin-left: 8px; }
+
+/* Reporting a room, and the upkeep of an account: quiet, and out of the way until wanted. */
+.room-head .row .room-report { margin-left: auto; }
+.room-head .room-count { margin-top: 8px; }
+.report-why { display: grid; gap: 0; margin: 2px 0 6px; border-top: 1px solid var(--line); }
+.report-why button { display: flex; align-items: center; gap: 10px; padding: 9px 2px; text-align: left; font-size: 13.5px; color: var(--ink2); border-bottom: 1px solid var(--line); }
+.report-why button.on { color: var(--ink); } @media (hover: hover) and (pointer: fine) { .report-why button:hover { color: var(--ink); } }
+.report-why button i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); flex: none; }
+.report-why button.on i { background: var(--ink); box-shadow: none; }
+.acct textarea.wide { width: 100%; padding: 9px 11px; font-size: 14px; border: 0; outline: none; resize: vertical; background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--r); font-family: inherit; }
+.acct textarea.wide:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.acct .row { display: flex; align-items: center; gap: 10px; }
+.acct .acct-forgot { margin-left: auto; font-size: 12.5px; } .acct .acct-forgot:disabled { opacity: .5; }

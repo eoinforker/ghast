@@ -1,0 +1,68 @@
+/* Rewards, gently: a profile's head and plain facts, the shelf of
+   keepsakes, the seasons' letters, and the card for a year ago today.
+   Hairlines and ink; the highlighter only on a keepsake's one touch. */
+
+/* A person's ghost. Its colours are its own; the round edge is a hairline. */
+.avatar { display: block; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.keepsake-art { display: block; color: var(--ink); } .keepsake-art .mk { fill: var(--mark); }
+
+/* The head of a profile: the ghost, then the name, the words, where from. */
+.pf-head { max-width: 980px; margin-bottom: 26px; }
+.pf-who { display: flex; align-items: flex-start; gap: 24px; margin-top: 6px; } .pf-words, .pf-who .me-edit { flex: 1; min-width: 0; display: grid; gap: 6px; margin-top: 0; }
+.pf-words h2 { overflow-wrap: anywhere; } .pf-words .g-note { padding: 0; overflow-wrap: anywhere; max-width: 62ch; user-select: text; }
+.pf-from { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 2px 0 0; font: 12px/1.5 var(--sans); color: var(--ink2); font-variant-numeric: tabular-nums } .pf-from .link { font: inherit; color: var(--ink2); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; overflow-wrap: anywhere; text-align: left; } @media (hover: hover) and (pointer: fine) { .pf-from .link:hover { color: var(--ink); } }
+.pf-local { max-width: 56ch; margin: 2px 0 0; font-size: 13px; }
+.me-edit .me-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .me-edit input.plain { font: 400 14px/1.3 var(--sans); letter-spacing: 0; }
+.me-edit .me-show { display: grid; border-top: 1px solid var(--line); } .me-edit .me-show .st-switch { padding: 9px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; align-items: flex-start; }
+.me-edit .me-show .st-switch > span { display: grid; gap: 2px; font: 500 13px/1.3 var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); } .me-edit .me-show small { font: 400 12px/1.4 var(--sans); color: var(--ink3); }
+.me-edit .me-show .st-switch i { margin-top: 2px; }
+
+/* The plain facts: a ruled row of figures, set like a statement. No one's count of followers is among them. */
+.pf-facts { display: flex; flex-wrap: wrap; margin: 0; max-width: 980px; border-top: 1px solid var(--edge); }
+.pf-facts > div { flex: 1 1 120px; min-width: 0; padding: 11px 18px 13px 0; display: grid; gap: 7px; } .pf-facts dt { font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); }
+.pf-facts dd { margin: 0; font: 500 17px/1.2 var(--sans); letter-spacing: -.015em; font-feature-settings: "tnum"; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-note { margin: 6px 0 0; max-width: 70ch; }
+
+/* The shelf. Only what has happened stands on it; the line under the objects is the shelf itself. */
+.home section.shelf, .shelf { margin-top: 30px; max-width: 980px; } .shelf .f-label { margin: 0; }
+.shelf ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 10px; margin: 10px 0 0; padding: 0 6px; border-bottom: 1px solid var(--edge); }
+.shelf li { width: 128px; display: flex; } .shelf li > * { display: grid; justify-items: center; align-content: start; gap: 3px; width: 100%; padding: 8px 6px 12px; text-align: center; border-radius: var(--r) var(--r) 0 0; }
+@media (hover: hover) and (pointer: fine) { .shelf li > button:hover { background: var(--fill); } } .shelf .keepsake-art { margin-bottom: 6px; }
+.shelf b { font: 500 12.5px/1.25 var(--sans); } .shelf li span { font-size: 12px; line-height: 1.3; color: var(--ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.shelf small { font: 11px/1.4 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums } .shelf > p { margin: 8px 0 0; }
+
+.pf-tabs { display: inline-flex; margin: 34px 0 26px; } .pf-tabs + .empty { margin-top: 6vh; } .pf-tabs + .pf-note { margin-bottom: 18px; }
+.home section.fans, .fans { margin: 0 0 44px; } .pf-via { font: 11.5px/1.4 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums }
+
+/* Said once: someone connected one of your blocks. A line, and their words if they wrote any. */
+.home section.connected, .connected { display: grid; gap: 0; margin: 0 0 30px; max-width: 980px; border-top: 1px solid var(--edge); }
+.connected button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; border-radius: 0; } @media (hover: hover) and (pointer: fine) { .connected button:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+.connected span { font-size: 13.5px; } .connected em { font: italic 16px/1.3 var(--serif); color: var(--ink2); overflow-wrap: anywhere; }
+
+/* A year ago today: one card at the head of the look-back, and a way to put it away. */
+.ago { position: relative; display: flex; gap: 22px; align-items: flex-start; max-width: 980px; margin: 0 0 34px; padding: 16px 44px 16px 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--line); }
+.ago-pics { display: flex; gap: 8px; flex: none; } .ago-pics figure { margin: 0; width: 92px; height: 92px; display: grid; place-items: center; cursor: pointer; } .ago-pics img { max-width: 100%; max-height: 100%; box-shadow: 0 0 0 1px var(--line); }
+.ago-pics .q-words { width: 92px; height: 92px; overflow: hidden; padding: 8px; font-size: 10px; line-height: 1.35; color: var(--ink2); box-shadow: inset 0 0 0 1px var(--edge); }
+.ago-say { display: grid; gap: 5px; min-width: 0; } .ago-say .f-label { margin: 0; } .ago-say b { font: 500 14px/1.3 var(--sans); overflow-wrap: anywhere; }
+.ago-say em { font: italic 17px/1.35 var(--serif); color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .ago-say .link { justify-self: start; color: var(--ink2); font-size: 12.5px; }
+.ago > .icon { position: absolute; top: 12px; right: 0; }
+
+/* Seasons: a letter for each month and year that has ended, made of the person's own whys and pictures. */
+.seasons { max-width: 980px; } .seasons > .quiet { max-width: 62ch; margin: 0 0 22px; }
+.season-list { display: grid; border-top: 1px solid var(--edge); }
+.season-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 14px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; }
+@media (hover: hover) and (pointer: fine) { .season-row:hover b { text-decoration: underline; text-underline-offset: 3px; } } .season-row b { font: 500 19px/1.2 var(--serif); letter-spacing: -.025em; } .season-row .f-label { display: block; margin: 0 0 5px; }
+.season-row p { margin: 0; color: var(--ink2); font-size: 13px; } .season-row.year { background: var(--raised); padding-left: 14px; padding-right: 14px; margin: 0 -14px; width: calc(100% + 28px); }
+.season-pics { display: flex; gap: 6px; } .season-pics img { width: 46px; height: 46px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+.letter { max-width: 720px; padding-bottom: 40px; } .letter > .link { color: var(--ink2); }
+.letter header { display: grid; gap: 8px; margin: 10px 0 34px; } .letter header .f-label { margin: 0; } .letter h2 { font: 500 38px/1.05 var(--serif); letter-spacing: -.04em; }
+.letter .lt-open { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink2); max-width: 56ch; } .letter .row { margin-top: 10px; }
+.lt-why { display: grid; gap: 10px; margin: 0 0 40px; } .lt-why figure { margin: 0; justify-self: start; cursor: pointer; } .lt-why img { display: block; max-width: 100%; max-height: 300px; box-shadow: 0 0 0 1px var(--line); }
+.lt-why blockquote { margin: 0; font: italic 23px/1.34 var(--serif); letter-spacing: -.01em; text-wrap: pretty; overflow-wrap: anywhere; user-select: text; }
+.lt-why cite { font: normal 11.5px/1.5 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums } .lt-why cite button { font: inherit; color: var(--ink2); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .lt-why cite button:hover { color: var(--ink); } }
+.lt-why .turn { color: var(--mark-ink); background: var(--mark); padding: 0 5px; border-radius: 0; margin-right: 6px; }
+.lt-also { margin: 0 0 34px; } .lt-also .f-label { display: block; margin: 0 0 12px; } .lt-also div { display: flex; flex-wrap: wrap; gap: 8px; } .lt-also img { height: 84px; max-width: 150px; object-fit: contain; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.lt-ends { display: grid; grid-template-columns: auto 1fr; gap: 0 18px; margin: 0 0 22px; font-size: 13px; border-top: 1px solid var(--edge); } .lt-ends dt, .lt-ends dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--line); } .lt-ends dt { color: var(--ink2); } .lt-ends dd button { text-align: left; } @media (hover: hover) and (pointer: fine) { .lt-ends dd button:hover { text-decoration: underline; text-underline-offset: 3px; } } .lt-ends small { font: 11.5px var(--sans); color: var(--ink3); margin-left: 8px; font-variant-numeric: tabular-nums }
+.letter footer p { margin: 0; max-width: 60ch; }
+
+@media (max-width: 1000px) { .season-row { grid-template-columns: 150px minmax(0, 1fr); } .season-pics { display: none; } .ago-pics figure:nth-child(n+3) { display: none; } .me-edit .me-two { grid-template-columns: 1fr; } }

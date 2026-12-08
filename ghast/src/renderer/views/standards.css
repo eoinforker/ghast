@@ -1,0 +1,59 @@
+/* The Standards view: the document itself is drawn by the one sheet it shares with the published page and the
+   printable page (src/core/standardslook.ts). Here is only what the person's hand adds in the app: the ways out at
+   the top, the corrections on each principle, never share on each capture, and a principle of their own. */
+
+.standards { min-height: 100%; }
+.standards .std { padding-top: 22px; }
+
+.std-out { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
+.std-out-note { flex: 1 1 280px; min-width: 0; font: 400 13px/1.5 var(--sans); color: var(--ink2); }
+.std .std-out-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.std-out-note .live { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.std-out-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.std-out-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
+.std-pub-wrap { position: relative; }
+.pop.std-pub { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 340px; max-width: calc(100vw - 32px); padding: 14px 8px 8px; gap: 2px; --from: 100% 0; }
+.std-pub h3 { font: 600 14px/1.35 var(--sans); padding: 0 8px; }
+.std-pub p { padding: 2px 8px 8px; line-height: 1.45; }
+.std-pub .pop-row.danger { color: var(--danger); }
+
+/* A button that is a word in a sentence. */
+.std-inline { font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .std-inline:hover { color: var(--g-deep); } }
+.std-open { font: inherit; letter-spacing: inherit; text-align: left; color: inherit; }
+@media (hover: hover) and (pointer: fine) { .std-open:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+
+/* Cited captures open their block. A capture keeps its square corners. */
+button.std-thumb { padding: 0; cursor: pointer; transition: box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { button.std-thumb:hover { box-shadow: 0 0 0 1px var(--ink3); } }
+.std-cite.never { opacity: .6; }
+
+/* Correcting a principle: shown when the pointer or the keyboard is on it, always on a touch screen. */
+.std-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; min-height: 26px; }
+.std-acts { display: flex; gap: 2px; flex-wrap: wrap; margin: 0 0 0 -9px; opacity: 0; transition: opacity var(--t-quick) var(--ease); }
+.std-p:focus-within .std-acts, .std-p.struck .std-acts { opacity: 1; } @media (hover: hover) and (pointer: fine) { .std-p:hover .std-acts { opacity: 1; } }
+@media (hover: none) { .std-acts { opacity: 1; } }
+.std-acts .btn { padding: 4px 9px; font-size: 12px; }
+.std-acts .btn.on { color: var(--g-deep); font-weight: 500; }
+.std-edit { width: 100%; font: italic 400 26px/1.25 var(--serif); color: var(--ink); background: var(--fill); border: 0; border-radius: var(--r); padding: 8px 12px; resize: none; field-sizing: content; }
+.std-edit:focus-visible { outline: 2px solid var(--g-deep); outline-offset: 1px; }
+
+/* Never share, on each capture: quiet until wanted, red once on. */
+.std-never { font: 500 11.5px/1 var(--sans); color: var(--ink3); padding: 4px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); opacity: 0; transition: opacity var(--t-quick) var(--ease); }
+.std-never:focus-visible, .std-never.on { opacity: 1; } @media (hover: hover) and (pointer: fine) { .std-cite:hover .std-never, .std-row:hover .std-never { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { .std-never:hover { background: var(--fill); color: var(--ink); } }
+.std-never.on { color: var(--danger); box-shadow: inset 0 0 0 1px currentColor; }
+.std-row .std-from { align-items: center; }
+
+.std-add { display: flex; gap: 8px; margin-top: 22px; }
+.std-add input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: var(--r); background: var(--fill); border: 0; font: 400 14px var(--sans); }
+.std-struck { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); }
+.std-struck .std-p:first-child { padding-top: 14px; }
+
+@media (max-width: 720px) {
+  .standards .std { padding-top: 14px; }
+  .std-out { margin-bottom: 22px; }
+  .std-out-acts { width: 100%; }
+  .std-pub-wrap { margin-left: auto; }
+  .std-edit { font-size: 22px; }
+}

@@ -1,0 +1,110 @@
+/* Ghast for teams: the dock's switcher, a team's page (Settings' frame with a
+   cover at its head, like Memory), its space as cover cards, and the rows
+   that share a project, room or direction with a team. Ghast's words are
+   upright; a person's whys are the serif italic, and nothing else is. */
+
+/* The dock: one more round button, and its popover over it. On, it is ink, like the other round buttons. */
+.dock .round.team.on { background: var(--ink); color: var(--paper); }
+.pop.teams-pop { position: fixed; left: 20px; bottom: 96px; width: 290px; --from: 60% 100%; }
+.pop.teams-pop .pop-row em { margin-left: auto; }
+.pop.teams-pop .side-new { margin: 2px 0; }
+.pop-note { font-size: 11.5px; line-height: 1.45; color: var(--ink3); padding: 4px 9px 6px; margin: 0; }
+.team-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; flex: none; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font: 600 10px/1 var(--sans); font-style: normal; }
+
+/* A team's page. */
+.team-page .focus-top { gap: 12px; }
+.team-page .focus-top .choose-btn { max-width: 240px; }
+.team-head { padding-bottom: 40px; }
+.team-head .team-plan { position: absolute; left: 0; bottom: 16px; font: 12px/1 var(--sans); color: var(--ink3); text-transform: none; letter-spacing: 0; opacity: .85; }
+.team-page .set-main section > h2 { font: 650 22px/1.2 var(--display); letter-spacing: -.01em; }
+.team-h3 { font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); margin: 26px 0 0; }
+.team-empty { margin-top: 12px; display: grid; gap: 6px; }
+.team-err { color: var(--danger); font-size: 13px; margin: 8px 0 0; }
+
+/* The space: one cover card a share, opening into its blocks, directions and decision log. */
+.space-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-top: 16px; align-items: start; }
+.space-card { display: grid; gap: 10px; min-width: 0; }
+.space-card.open { grid-column: 1 / -1; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 22px; }
+.space-card .chan-card { width: 100%; text-align: left; align-self: start; }
+.space-card.gone .chan-card { opacity: .6; }
+.space-detail { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.space-dirs { display: flex; flex-wrap: wrap; gap: 6px; }
+.dir-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 999px; background: var(--card); box-shadow: var(--sh-1), var(--rim); font-size: 12.5px; }
+.dir-chip i { font: 11px var(--sans); font-style: normal; text-transform: none; letter-spacing: 0; color: var(--ink3); font-variant-numeric: tabular-nums }
+.dir-chip.merged i { color: var(--g-deep); }
+.dir-chip.abandoned b { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--ink2); }
+.dir-chip.abandoned i { color: var(--danger); }
+.space-log { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 10px; }
+.space-log li { display: grid; gap: 3px; }
+.space-log li.merged { box-shadow: -16px 0 0 -14px var(--g-deep); }
+.space-log li b { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.space-blocks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; }
+.space-blocks li { display: grid; gap: 5px; align-content: end; min-width: 0; }
+.space-blocks img { width: 100%; height: 110px; object-fit: contain; object-position: left bottom; border-radius: var(--r); }
+.space-blocks b { font-weight: 500; font-size: 13px; overflow-wrap: anywhere; }
+.space-blocks .said { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.space-word { display: grid; place-items: end start; height: 110px; padding: 10px; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1), var(--rim); font: 11.5px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); font-variant-numeric: tabular-nums }
+.space-word.note { background: #fffdf7; }
+.space-word.decision { background: color-mix(in srgb, var(--g) 16%, var(--card)); color: var(--g-deep); }
+.space-detail > .btn { justify-self: start; }
+
+/* Team memory: the Memory page's cards and rows, with whose words each is. */
+.team-cites li { display: grid; grid-template-columns: 78px minmax(0, 1fr); column-gap: 10px; padding: 3px 0; }
+.team-cites .mem-ct { font-size: 12.5px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-cites .said { grid-column: 2; font-size: 14.5px; }
+
+/* People. */
+.team-people { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--edge); }
+.team-people li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tp-who { display: grid; gap: 1px; flex: 1; min-width: 140px; }
+.tp-who b { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.tp-who em { font: 12px var(--sans); font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums }
+.tp-role { font: 11.5px var(--sans); text-transform: none; letter-spacing: 0; padding: 4px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font-variant-numeric: tabular-nums }
+.tp-role.owner { color: var(--g-deep); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g-deep) 40%, transparent); }
+.tp-sso { font: 11.5px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums }
+.tp-acts { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.team-invite { margin-top: 6px; }
+.ti-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.ti-row input { flex: 1; min-width: 180px; padding: 9px 12px; border-radius: var(--r); background: var(--fill); border: 0; font-size: 14px; }
+.ti-guest { display: grid; gap: 6px; margin-top: 10px; }
+.ti-guest label { display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+.ti-guest em { font: 12px var(--sans); font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums }
+.ti-made { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1), var(--rim); }
+.ti-made .path { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 11.5px/1.5 var(--mono); }
+.ti-made em { font-size: 12px; color: var(--ink3); font-style: normal; width: 100%; }
+.ti-made.token { display: grid; justify-items: start; }
+.ti-made pre { white-space: pre-wrap; margin: 0; }
+
+/* Settings: single sign-on's fields, and the plan said as a chip, never a price. */
+.team-sso { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; align-items: center; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+.team-sso input { padding: 9px 12px; border-radius: var(--r); background: var(--fill); border: 0; font-size: 13.5px; min-width: 0; }
+.ts-req { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.team-plan-chip { font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; padding: 5px 10px; border-radius: 999px; color: var(--g-deep); background: color-mix(in srgb, var(--g) 14%, transparent); white-space: nowrap; }
+
+/* Sharing with a team, on a project's sheet, a room and a direction card. */
+.share-teams { display: grid; gap: 2px; }
+.share-teams.compact { padding: 8px 10px; border-radius: var(--r); background: var(--fill); width: 100%; }
+.share-team { display: flex; align-items: center; gap: 10px; padding: 6px 0; min-width: 0; }
+.share-team > span { flex: 1; min-width: 0; display: grid; }
+.share-team b { font-weight: 500; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-team em { font-size: 12px; color: var(--ink3); font-style: normal; }
+.room .row .share-teams.compact { flex-basis: 100%; }
+
+/* The library: team spaces under the person's own projects, apart, as the examples are. */
+.team-band { grid-column: 1 / -1; display: grid; gap: 6px; margin: 18px 0 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+.team-band > p { color: var(--ink2); font-size: 13.5px; margin: 0; }
+.team-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; margin-top: 8px; }
+.team-card { width: 100%; text-align: left; }
+.team-card em { font: 11.5px var(--sans); font-style: normal; text-transform: none; letter-spacing: 0; color: var(--ink3); font-variant-numeric: tabular-nums }
+
+.sheet input.join-link, .join-link { width: 100%; max-width: none; box-sizing: border-box; padding: 10px 12px; border-radius: var(--r); background: var(--fill); border: 0; font: 12.5px var(--mono); margin-top: 10px; }
+.join-peek { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; padding: 14px; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1), var(--rim); }
+.join-peek .team-dot { width: 28px; height: 28px; font-size: 13px; }
+.join-peek div { display: grid; gap: 4px; } .join-peek span { font-size: 13.5px; color: var(--ink2); line-height: 1.45; }
+.row.end { justify-content: flex-end; margin-top: 16px; display: flex; gap: 8px; }
+
+@media (max-width: 720px) {
+  .space-card.open { grid-template-columns: minmax(0, 1fr); }
+  .tp-acts { margin-left: 0; width: 100%; }
+  .pop.teams-pop { left: 12px; right: 12px; width: auto; }
+}

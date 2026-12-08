@@ -1,0 +1,137 @@
+/* Design version control: directions, the decision log, the diff of reasons, a commit on the island.
+   Brand v5: cards on paper with soft light under them, the garden for decisions, the upright serif for Ghast's
+   headlines, the italic serif only for the person's own reasons, mono for dates and small labels. */
+
+.btn.ghost { background: none; box-shadow: none; color: var(--ink2); padding: 5px 10px; }
+@media (hover: hover) and (pointer: fine) { .btn.ghost:hover { background: var(--fill); color: var(--ink); } }
+.btn.ghost.on { color: var(--g-deep); background: var(--g-tint); }
+.said, q.said { font: italic 400 17px/1.4 var(--serif); color: var(--ink); quotes: none; }
+.said-here { box-sizing: border-box; width: 100%; min-width: 0; border: 0; resize: vertical; outline: none; background: var(--fill2); border-radius: var(--r); padding: 10px 12px; font: italic 400 17px/1.4 var(--serif); color: var(--ink); }
+.said-here::placeholder { font-style: normal; font-family: var(--sans); font-size: 14px; color: var(--ink3); }
+.said-here:focus { box-shadow: inset 0 0 0 1.5px var(--g-deep); }
+.dl-when, .dir-state, .dir-meta { font: 400 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); }
+.dl-when b { font-weight: 500; color: var(--ink2); }
+
+/* The line over a project's blocks. */
+.dir-bar { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 22px; padding: 8px 8px 8px 12px; border-radius: 999px; background: var(--card); box-shadow: var(--sh-1), var(--rim); width: fit-content; max-width: 100%; }
+.dir-bar .dir-branch { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--fill2); color: var(--ink2); flex: none; }
+.dir-bar.on .dir-branch { background: var(--garden); color: #fff; }
+.dir-now { font-size: 13px; color: var(--ink2); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.dir-now b { font: 650 16px/1.2 var(--display); color: var(--ink); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.dir-now em { font: 400 12px var(--sans); font-style: normal; text-transform: none; letter-spacing: 0; color: var(--ink3); }
+.dir-bar .dir-acts { display: flex; gap: 2px; margin-left: auto; }
+.pop.dir-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; width: 320px; max-width: calc(100vw - 40px); padding: 6px; display: grid; gap: 2px; }
+.dir-pop .pop-row em { margin-left: auto; font: 11.5px var(--sans); color: var(--ink3); font-style: normal; font-variant-numeric: tabular-nums }
+.dir-pop .quiet.small { padding: 6px 9px 4px; font-size: 12px; line-height: 1.45; }
+.dir-new { display: flex; gap: 6px; padding: 4px; }
+.dir-new input { flex: 1; min-width: 0; height: 32px; border: 0; outline: none; border-radius: var(--r); background: var(--fill2); padding: 0 10px; font-size: 13.5px; color: var(--ink); }
+.dir-new input:focus { box-shadow: inset 0 0 0 1.5px var(--g-deep); }
+
+/* Keep with one why, from the selection's bar. */
+.commit-wrap { position: relative; display: inline-flex; }
+.pop.commit-pop { position: absolute; bottom: calc(100% + 12px); left: 50%; translate: -50% 0; width: 340px; max-width: calc(100vw - 32px); padding: 12px; display: grid; gap: 8px; z-index: 40; color: var(--ink); }
+.pop.commit-pop { box-sizing: border-box; } .commit-pop > * { min-width: 0; }
+.commit-pop .row > span { flex: 1 1 0; min-width: 0; }
+.commit-pop .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.commit-pop .quiet.small { font-size: 11.5px; line-height: 1.4; color: var(--ink2); }
+.commit-pop .f-label { color: var(--ink3); }
+.selbar .commit-pop .btn { height: auto; padding: 6px 14px; border-radius: var(--r); color: var(--paper); background: var(--ink); flex: none; }
+.selbar .commit-pop .btn:disabled { opacity: .4; }
+
+/* The Decisions page. */
+.decisions { max-width: 1080px; margin: 0 auto; padding: 28px 32px 140px; display: grid; gap: 44px; }
+.dl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.dl-head h2 { font: 650 38px/1.06 var(--display); letter-spacing: -.022em; margin: 6px 0 8px; text-wrap: balance; overflow-wrap: anywhere; }
+.dl-count { color: var(--ink2); font-size: 14px; } .dl-count b { color: var(--ink); font-weight: 600; }
+.dl-out { display: flex; gap: 6px; flex-wrap: wrap; }
+.dl-out .btn { display: inline-flex; align-items: center; gap: 6px; }
+.dl-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.dl-sub h3 { font: 650 24px/1.15 var(--display); letter-spacing: -.015em; }
+
+.dir-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.dir-card { position: relative; display: grid; grid-template-rows: auto 1fr; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1), var(--rim); overflow: hidden; transition: box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .dir-card:hover { box-shadow: var(--sh-2), var(--rim); } }
+.dir-card.current { box-shadow: 0 0 0 2px var(--g-deep), var(--sh-2); }
+.dir-card.picked { box-shadow: 0 0 0 2px var(--ink), var(--sh-2); }
+.dir-prints { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 120px; margin: 0 0 2px; border-radius: var(--r) var(--r) 0 0; background: var(--fill2); overflow: hidden; }
+.dir-card.merged .dir-prints { background: var(--garden); }
+.dir-prints img { width: 100%; height: 100%; min-width: 0; object-fit: cover; object-position: top; display: block; }
+.dir-prints.none { height: 18px; background: none; }
+.dir-card.abandoned .dir-prints img { filter: grayscale(.85); opacity: .75; }
+.dir-body { padding: 14px 16px 14px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.dir-body h4 { font: 650 22px/1.15 var(--display); letter-spacing: -.015em; overflow-wrap: anywhere; }
+.dir-card.abandoned h4 { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: var(--ink3); color: var(--ink2); }
+.dir-card.merged .dir-state { color: var(--g-deep); }
+.dir-body blockquote.said { margin: 2px 0 0; padding-left: 12px; border-left: 2px solid var(--g-deep); font-size: 16px; }
+.dir-card.abandoned blockquote.said { border-left-color: var(--ink3); }
+.dir-body .dir-acts { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px -6px 0; }
+.dir-close { display: grid; gap: 8px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.dir-close .row { display: flex; justify-content: flex-end; gap: 6px; }
+.dir-card.new { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+.dir-card.new .dir-body { padding-top: 18px; }
+.dir-card.new input { height: 40px; border: 0; outline: none; background: var(--fill2); border-radius: var(--r); padding: 0 12px; font: 650 18px var(--display); color: var(--ink); width: 100%; }
+.dir-card.new input::placeholder { color: var(--ink3); }
+.dir-card.new input:focus { box-shadow: inset 0 0 0 1.5px var(--g-deep); }
+.dir-card.new .dir-meta { text-transform: none; letter-spacing: 0; font: 12.5px/1.4 var(--sans); }
+
+.dl-items { list-style: none; margin: 0; padding: 0; position: relative; }
+.dl-items::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 1px; background: var(--line); }
+.dl-item { position: relative; display: grid; grid-template-columns: 16px 1fr; gap: 18px; padding: 0 0 30px; }
+.dl-dot { width: 15px; height: 15px; margin-top: 2px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink3); position: relative; z-index: 1; }
+.dl-item.decision .dl-dot, .dl-item.merged .dl-dot { background: var(--garden); box-shadow: 0 0 0 3px var(--paper); }
+.dl-item.abandoned .dl-dot { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink2), 0 0 0 3px var(--paper); }
+.dl-item.opened .dl-dot { transform: scale(.7); }
+.dl-item h4 { font: 650 21px/1.2 var(--display); letter-spacing: -.012em; margin: 4px 0 6px; overflow-wrap: anywhere; }
+.dl-item h4 button { text-align: left; font: inherit; color: inherit; } @media (hover: hover) and (pointer: fine) { .dl-item h4 button:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+.dl-item.opened h4 { font-size: 16px; color: var(--ink2); }
+.dl-item.merged .dl-when b { color: var(--g-deep); }
+.dl-item blockquote.said { margin: 0; padding-left: 14px; border-left: 2px solid var(--g-deep); font-size: 19px; max-width: 64ch; }
+.dl-item.abandoned blockquote.said { border-left-color: var(--ink3); }
+.dl-alt { margin: 8px 0 0; font-size: 13px; color: var(--ink2); }
+.dl-ev { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.dl-ev figure { margin: 0; width: 150px; cursor: pointer; }
+.dl-ev img, .dl-ev .ph { width: 150px; height: 104px; object-fit: cover; display: block; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); background: var(--fill2); }
+.dl-ev .ph { display: grid; place-items: center; padding: 8px; font-size: 12px; color: var(--ink2); overflow: hidden; }
+.dl-ev figcaption { margin-top: 6px; font-size: 11.5px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-ev figure:focus-visible img { outline: 2px solid var(--g-deep); outline-offset: 2px; }
+
+/* The diff of reasons, under Evolution's comparison and beside two directions. */
+.evo-between { margin-top: 26px; display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.reasons li { display: grid; gap: 3px; padding-left: 14px; border-left: 2px solid var(--line); }
+.reasons li.why, .reasons li.decision, .reasons li.merged { border-left-color: var(--g-deep); }
+.reasons .t { font-size: 13.5px; font-weight: 500; } .reasons .t button { font: inherit; color: inherit; text-align: left; } @media (hover: hover) and (pointer: fine) { .reasons .t button:hover { text-decoration: underline; } }
+.reasons q.said { font-size: 17px; }
+.reasons-none { padding: 4px 0; }
+.evo-stage.ds h2 .vs { font: 400 22px var(--serif); font-style: normal; /* Ghast’s word between two names: upright, never the person’s italic. */ color: var(--ink3); }
+.ds-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
+.ds-side { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 14px; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1), var(--rim); }
+.ds-side .choose { max-width: 100%; justify-self: start; }
+.ds-side figure { margin: 0; } .ds-side figure img { width: 100%; max-height: 420px; object-fit: contain; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); background: var(--fill2); }
+.ds-side.abandoned figure img { filter: grayscale(.6); }
+.ds-shared { margin-top: 22px; display: grid; gap: 10px; }
+
+/* On the block's page: a why kept with it is a commit. */
+.f-kept { display: block; margin: 2px 0 4px; line-height: 1.6; font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--g-deep); }
+.f-kept svg { vertical-align: -2px; margin-right: 6px; }
+.f-kept time { color: var(--ink3); font-weight: 400; white-space: nowrap; }
+.evo-list button + h4 { margin-top: 14px; }
+
+/* On the island: kept with a reason, for a moment. */
+.island .commit { display: flex; align-items: center; gap: 11px; padding: 12px 14px; }
+.island .commit img, .island .commit .ph { width: 62px; height: 44px; object-fit: cover; flex: none; border-radius: var(--r); background: #1c1c1c; display: grid; place-items: center; color: rgba(255,255,255,.5); }
+.island .commit .what { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.island .commit .why { font: italic 400 16px/1.3 var(--serif); color: #fff; quotes: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Kept: the tick draws itself in one quick stroke (MOTION.md 5.7); under reduced motion it is simply there. */
+.island .commit .tick { color: #3ddba4; flex: none; } .island .commit .tick path { stroke-dasharray: 1; animation: tick-draw var(--t-quick) var(--ease) backwards; }
+@keyframes tick-draw { from { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) { .island .commit .tick path { animation: none; } }
+
+@media (max-width: 720px) {
+  .decisions { padding: 18px 16px 140px; gap: 32px; }
+  .dl-head h2 { font-size: 30px; }
+  .ds-sides { grid-template-columns: 1fr; }
+  .dir-cards { grid-template-columns: 1fr; }
+  .dl-ev figure, .dl-ev img, .dl-ev .ph { width: 120px; } .dl-ev img, .dl-ev .ph { height: 84px; }
+  .dir-bar { border-radius: var(--r); width: 100%; }
+}

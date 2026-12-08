@@ -1,0 +1,189 @@
+{
+  "name": "ghast",
+  "productName": "Ghast",
+  "version": "0.7.0",
+  "description": "Keeps a designer's process: what was made, and why.",
+  "main": "dist/main.js",
+  "desktopName": "ghast.desktop",
+  "author": {
+    "name": "Ghast"
+  },
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dist": "node build.mjs && node scripts/release.cjs build",
+    "dist:dir": "node build.mjs && node scripts/release.cjs build --dir",
+    "e2e": "node build.mjs && node test/e2e.cjs",
+    "e2e:service": "node build.mjs && node test/e2e-service.cjs",
+    "e2e:sync": "node build.mjs && node test/e2e-sync.cjs",
+    "e2e:rewards": "node build.mjs && node test/e2e-rewards.cjs",
+    "e2e:web": "node build.mjs && node test/e2e-web.cjs",
+    "e2e:memory": "node build.mjs && node test/e2e-memory.cjs",
+    "e2e:directions": "node build.mjs && node test/e2e-directions.cjs",
+    "e2e:process": "node build.mjs && node test/e2e-process.cjs",
+    "e2e:teams": "node build.mjs && node test/e2e-teams.cjs",
+    "e2e:standards": "node build.mjs && node test/e2e-standards.cjs",
+    "service": "node build.mjs && node --no-warnings dist/service-dev.js",
+    "icons": "node scripts/icons.cjs",
+    "look": "node build.mjs && node scripts/look.cjs shots",
+    "look:web": "node build.mjs && node scripts/look-web.cjs shots-web",
+    "release:plan": "node scripts/release.cjs plan",
+    "release:notes": "node scripts/release.cjs notes"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "electron-updater": "^6.8.11",
+    "uiohook-napi": "^1.5.4"
+  },
+  "devDependencies": {
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/geist-sans": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.65.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  },
+  "build": {
+    "appId": "app.ghast.desktop",
+    "productName": "Ghast",
+    "copyright": "Copyright \u00a9 2026 Ghast",
+    "artifactName": "Ghast-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**",
+      "!dist/**/*.map",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "dist/mcp.js",
+      "node_modules/uiohook-napi/**"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets",
+        "filter": [
+          "*.png"
+        ]
+      },
+      {
+        "from": "../Resources/Demo",
+        "to": "Demo"
+      }
+    ],
+    "icon": "assets/icon.png",
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": true,
+      "extendInfo": {
+        "NSScreenCaptureUsageDescription": "Ghast keeps pictures of your design work as it changes.",
+        "NSAppleEventsUsageDescription": "Ghast reads the window title and page address of what you capture, so it can link back to it.",
+        "NSMicrophoneUsageDescription": "Ghast listens only while you hold a key on its island, to keep a why you say aloud.",
+        "LSUIElement": false
+      },
+      "gatekeeperAssess": false,
+      "entitlements": "assets/entitlements.mac.plist",
+      "entitlementsInherit": "assets/entitlements.mac.plist"
+    },
+    "dmg": {
+      "title": "Ghast",
+      "sign": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Ghast",
+      "createStartMenuShortcut": true,
+      "createDesktopShortcut": true,
+      "menuCategory": false,
+      "uninstallDisplayName": "Ghast",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icons",
+      "maintainer": "The Ghast contributors",
+      "category": "Graphics",
+      "executableName": "ghast",
+      "synopsis": "Keep the work. Remember why.",
+      "desktop": {
+        "entry": {
+          "Name": "Ghast",
+          "GenericName": "Design process",
+          "Keywords": "design;process;capture;screenshot;moodboard;"
+        }
+      },
+      "syncDesktopName": true
+    },
+    "protocols": [
+      {
+        "name": "Ghast",
+        "schemes": [
+          "ghast"
+        ],
+        "role": "Viewer"
+      }
+    ],
+    "deb": {
+      "packageCategory": "graphics",
+      "priority": "optional"
+    },
+    "npmRebuild": false
+  },
+  "license": "MIT"
+}

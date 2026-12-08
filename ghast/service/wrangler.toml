@@ -1,0 +1,74 @@
+# Ghast service on Cloudflare Workers.
+#   npx wrangler deploy
+# Schema changes travel with the code: the Worker applies the numbered files in
+# migrations/ itself the first time it runs after a deploy. See the README.
+name = "ghast"
+main = "src/worker.ts"
+compatibility_date = "2026-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ghast"
+database_id = "a7b6d212-8dfd-45c2-99eb-851b703f6568"
+
+# Pictures. This account does not have R2 switched on yet, so they live in
+# Workers KV. To move to R2 later: create the bucket, replace this block with
+#   [[r2_buckets]]
+#   binding = "FILES"
+#   bucket_name = "ghast-files"
+# and copy the existing pictures across. The code accepts either.
+[[kv_namespaces]]
+binding = "FILES"
+id = "63367268c29d4b5e9594dd3bc1c1d9ce"
+
+# The numbered files in migrations/ are bundled as text, so the Worker can apply them.
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
+
+# The website's fonts, icon and preview card are bundled as bytes and served from
+# this address, because the public pages load nothing from anywhere else.
+[[rules]]
+type = "Data"
+globs = ["**/*.woff2", "**/*.png", "**/*.svg"]
+fallthrough = true
+
+# Ghast for the browser, served at /app. `node build.mjs` (in ghast/) writes it to dist/web; deploy after building.
+# The Worker runs first and reads these files itself, so each one is sent with the app's Content-Security-Policy
+# and caching, and nothing here is served any other way.
+[assets]
+directory = "../dist/web"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+# Keeps the one-line-per-request log (no passwords, tokens or addresses in it) in Workers Logs.
+[observability]
+enabled = true
+
+# Settings. All optional: without them the service runs as it did before.
+[vars]
+# Where links in emails point. Change it when the service gets its own domain.
+PUBLIC_URL = "https://ghast.eoinfr7.workers.dev"
+# The website's address. The public pages link to its download, manifesto,
+# privacy and terms pages; until this is set those links are left out.
+# SITE_URL = "https://your-domain"
+# The address email comes from, on a domain verified with Resend. Email stays
+# off until this and the RESEND_API_KEY secret are both set.
+# MAIL_FROM = "Ghast <hello@your-domain>"
+# "1": nothing can be published from an address that hasn't been confirmed.
+# Only takes effect once email is on.
+# REQUIRE_VERIFIED_EMAIL = "1"
+# Sizes, in bytes and rooms. These are the defaults.
+# MAX_ACCOUNT_BYTES = "2147483648"
+# MAX_ROOM_BYTES = "524288000"
+# MAX_ROOMS = "200"
+# How much one account's private archive may hold. 10 GB unless set; it is
+# there to stop abuse, not to sell space.
+# MAX_ARCHIVE_BYTES = "10737418240"
+
+# Secrets are not written here. Set them with:
+#   npx wrangler secret put ADMIN_SECRET      (opens /api/admin; use a long random value, e.g. openssl rand -hex 32)
+#   npx wrangler secret put RESEND_API_KEY    (from resend.com, with permission to send only)

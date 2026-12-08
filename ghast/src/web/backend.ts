@@ -1,0 +1,839 @@
+// Ghast in a browser: what the main process is to the desktop app, this
+// file is to the web app. The windows (src/renderer) ask for things through
+// `window.ghast.call(...)`; on a computer Electron's main process answers
+// from a folder of files, here this answers from the account, over HTTP.
+//
+// The archive on screen is the account's private copy (the same records
+// the desktop apps sync), kept in this browser's IndexedDB so it opens at
+// once and a dropped connection changes nothing but one quiet line. What
+// is done here is stamped and sent by the same rules as on a computer
+// (src/core/sync.ts); the session is a cookie the page can't read.
+//
+// What needs a computer (capturing the screen, recording, a repository, a
+// followed folder, Figma versions, the island) isn't here. Those calls
+// answer with one plain sentence, and the windows don't offer them.
+
+import { answer, Question } from '../core/questions';
+import { ROOMS_KEY, Room, roomContext, roomEntries } from '../core/rooms';
+import { contextBlock } from '../core/story';
+import { FILES, FileRef, Local, SyncState, Wire, apply, diff, newState, outbox, sent, unnamed, waiting, wireOf } from '../core/sync';
+import type { SyncStatus } from '../core/syncstatus';
+import { statusLine } from '../core/syncstatus';
+import { frameName } from '../core/frame';
+import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProjectName } from '../core/types';
+import * as store from './store';
+import { cleanEdits } from '../core/memory';
+import { callMemoryTool, narrow } from '../core/memorytools';
+import { validHex } from '../core/cover';
+import { commitTogether, decisionLog, directionOp, keepWhy, logHTML, logMarkdown, placeOnDirection } from '../core/directions';
+import { toHex } from './hash';
+import { ProjectProcess, blockProcessOf, projectProcessOf } from '../core/process';
+import { teamPathOK } from '../core/teams';
+import { Standards, scopeOfRoom, shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
+
+declare const __GHAST_VERSION__: string;
+
+type Code = 'unreachable' | 'signed-out' | 'missing' | 'refused';
+const trouble = (message: string, code: Code, more: Record<string, unknown> = {}) => Object.assign(new Error(message), { code, more });
+const fault = (e: unknown) => ({ error: e instanceof Error ? e.message : 'Something went wrong.', ...(typeof (e as any)?.code === 'string' ? { code: (e as any).code as string } : {}) });
+/** What is said, once, in place of anything that needs a computer. */
+export const NEEDS_COMPUTER = 'That needs Ghast on a computer.';
+
+const CHUNK = 8 * 1024 * 1024, FILE_MAX = 200 * 1024 * 1024, PICTURE_MAX = 10 * 1024 * 1024;
+const TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+const HASH = /^[a-f0-9]{64}$/;
+const extOf = (name: string) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? '').toLowerCase();
+const slug = (title: string) => title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'room';
+const text = (v: unknown, n: number) => typeof v === 'string' ? v.slice(0, n) : '';
+const addr = (v: unknown) => typeof v === 'string' && /^[\w-]{1,80}$/.test(v) ? v : '';
+const webLink = (v: unknown) => { if (typeof v !== 'string') return ''; try { return /^https?:$/.test(new URL(v).protocol) ? v : ''; } catch { return ''; } };
+const hashBytes = async (bytes: ArrayBuffer) => toHex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+
+// MARK: What is held
+
+export type Phase = 'boot' | 'gate' | 'app';
+interface Account { handle: string; name: string }
+const fresh = (): Settings => ({ ...DEFAULT_SETTINGS, ai: { provider: 'none' }, onboarded: true, examples: false, sync: true });
+const archive = { entries: [] as Entry[], projects: [] as ProjectMeta[], themes: byName<ThemeBoard>(), settings: fresh() };
+let account: Account | null = null;
+let phase: Phase = 'boot';
+let csrf = '';
+/** The website's address, when the service knows one: where the download page is. */
+let site = '';
+/** Why the sign-in page is showing, when it is not simply the first visit. */
+let gateNote = '';
+let st: SyncState | undefined;
+let status: SyncStatus = { state: 'off' };
+/** The files added in this browser, and an address for each that a picture can be drawn from. */
+const blobs = new Map<string, Blob>(), urls = new Map<string, string>();
+/** Deleted blocks that can still be put back. */
+const bin: Entry[][] = [];
+const listeners = new Map<string, Set<(...a: any[]) => void>>();
+const phaseListeners = new Set<() => void>();
+
+const emit = (channel: string, ...args: unknown[]) => { for (const fn of listeners.get(channel) ?? []) fn(...args); };
+const setPhase = (p: Phase) => { phase = p; for (const fn of phaseListeners) fn(); };
+const rooms = (): Room[] => archive.themes[ROOMS_KEY]?.groups ?? [];
+
+function snapshot() {
+  // The windows get a copy, as they do from the main process: nothing they hold is the truth, and a change is a new object.
+  const copy = structuredClone({ entries: archive.entries, projects: archive.projects, themes: { ...archive.themes }, settings: { ...archive.settings, service: undefined } });
+  return {
+    ...copy, platform: 'web', gesture: '', doubleTap: false, shortcut: '', version: typeof __GHAST_VERSION__ === 'string' ? __GHAST_VERSION__ : '', archivePath: '',
+    screenAccess: false, accessibility: false, fullscreen: false, keeping: 'none' as const,
+    account: account ? { url: location.origin, handle: account.handle, name: account.name } : null, serviceURL: location.origin, sessionEnded: false, sync: status,
+  };
+}
+
+/** Every project that holds something or was made by hand is listed, and the one new things land in exists. */
+function tidy() {
+  const known = new Set(archive.projects.map(p => p.name));
+  for (const e of archive.entries) if (!known.has(e.project)) { known.add(e.project); archive.projects.push({ name: e.project }); }
+  if (!known.has(archive.settings.currentProject)) {
+    const first = archive.projects.find(p => !p.archived);
+    if (first) archive.settings.currentProject = first.name; else archive.projects.push({ name: archive.settings.currentProject });
+  }
+}
+
+// Written down as soon as it changes, one write at a time: a tab closed or reloaded the moment after a change still has it
+// next time. Changes made while a write is under way are written once it is done, together.
+let saving: Promise<unknown> | null = null, dirty = false, held = true;
+const written = () => ({ entries: archive.entries, projects: archive.projects, themes: { ...archive.themes }, settings: archive.settings });
+function keep() {
+  if (!held) return;
+  if (saving) { dirty = true; return; }
+  saving = store.set('archive', written()).finally(() => { saving = null; if (dirty) { dirty = false; keep(); } });
+}
+function look() {
+  const a = archive.settings.appearance;
+  if (a === 'light' || a === 'dark') document.documentElement.dataset.theme = a; else delete document.documentElement.dataset.theme;
+}
+/** Something changed here: remember it, show it, and send it soon. */
+function changed(send = true) { tidy(); keep(); look(); emit('state', snapshot()); if (send) poke(); }
+
+// MARK: Talking to the service
+
+async function req<T = any>(method: string, pathname: string, body?: unknown, raw?: { bytes: Blob | ArrayBuffer; type: string }, again = true): Promise<T> {
+  const safe = method === 'GET' || method === 'HEAD';
+  let res: Response;
+  try {
+    res = await fetch(pathname, {
+      method, credentials: 'same-origin', cache: 'no-store',
+      headers: { ...(!safe && csrf ? { 'x-ghast-csrf': csrf } : {}), ...(raw ? { 'content-type': raw.type } : body !== undefined ? { 'content-type': 'application/json' } : {}) },
+      body: raw ? raw.bytes : body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch { throw trouble('Ghast couldn’t reach the service. Check your connection.', 'unreachable'); }
+  const data: any = await res.json().catch(() => ({}));
+  // The page's proof may be from before the password changed in another tab: ask for the one that goes with the session now, once.
+  if (res.status === 403 && data.csrf && again) { await hello(); return req(method, pathname, body, raw, false); }
+  if (res.status === 401 && account && !pathname.startsWith('/api/web/')) { sessionOver(); throw trouble('You’ve been signed out. Sign in again.', 'signed-out'); }
+  if (res.status === 429) throw trouble(data.error || 'Too many tries. Wait a little and try again.', 'refused', data);
+  if (!res.ok) throw trouble(data.error || `The service answered ${res.status}.`, res.status === 404 || res.status === 410 ? 'missing' : res.status >= 500 && res.status !== 501 ? 'unreachable' : 'refused', data);
+  return data;
+}
+
+/** Asks the service who this browser is signed in as. It also hands over the proof that later changes must carry. */
+async function hello(): Promise<{ signedIn: boolean; handle?: string; name?: string; ended?: boolean }> {
+  const r = await req<any>('GET', '/api/web/session', undefined, undefined, false);
+  site = typeof r.site === 'string' ? r.site : '';
+  csrf = r.signedIn && typeof r.csrf === 'string' ? r.csrf : '';
+  return r;
+}
+
+/** The service ended this browser's session (signed out everywhere, a new password, ninety days). What it kept here goes with it. */
+let ending = false;
+async function sessionOver() {
+  if (ending) return;
+  ending = true;
+  try { sessionStorage.setItem('ghast.ended', '1'); } catch { /* private mode */ }
+  // No session is needed to be told to let go of what the browser cached.
+  await fetch('/api/web/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+  await forget();
+  location.replace('/app/');
+}
+async function forget() {
+  held = false; dirty = false; clearTimeout(timer); clearInterval(every);
+  await saving?.catch(() => {});
+  await store.wipe();
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghast.')) localStorage.removeItem(k); } catch { /* none kept */ }
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* no caches here */ }
+  for (const u of urls.values()) URL.revokeObjectURL(u);
+}
+
+// MARK: Files
+
+const fileOf = (name: string): FileRef | null => st?.files[name] ?? st?.remote[name] ?? null;
+/** Where a picture or film can be drawn from: what this browser holds, or the account's own copy, which only this session can read. */
+export function mediaURL(name: string): string {
+  if (!name) return '';
+  const here = urls.get(name);
+  if (here) return here;
+  const ref = fileOf(name);
+  return ref ? `/api/sync/file/${ref.hash}` : '';
+}
+async function bytesOf(name: string): Promise<Blob | null> {
+  const here = blobs.get(name);
+  if (here) return here;
+  const ref = fileOf(name);
+  if (!ref) return null;
+  try { const r = await fetch(`/api/sync/file/${ref.hash}`, { credentials: 'same-origin' }); return r.ok ? await r.blob() : null; } catch { return null; }
+}
+const newName = (ext: string, at = new Date()) => `${iso(at).replace(/[-:]/g, '').replace('T', '-').replace('Z', '')}-${Math.random().toString(36).slice(2, 7).padEnd(5, '0')}.${ext.replace(/^\./, '') || 'bin'}`;
+async function keepFile(name: string, blob: Blob) {
+  blobs.set(name, blob); urls.set(name, URL.createObjectURL(blob));
+  // If the browser won't keep it (a full disk, private browsing), it is still here until the tab closes, and is sent as soon as it can be.
+  await store.putFile(name, blob).catch(() => {});
+}
+function dropFiles(removed: Entry[], keepToo: Entry[] = []) {
+  const still = new Set([...archive.entries, ...keepToo].flatMap(filesOf));
+  for (const f of removed.flatMap(filesOf)) if (!still.has(f)) letFileGo(f);
+}
+function letFileGo(name: string) { const u = urls.get(name); if (u) URL.revokeObjectURL(u); urls.delete(name); blobs.delete(name); store.dropFile(name); }
+
+/** Files chosen, dropped or pasted, each kept as what it is: a picture, a film, words. */
+const dropped = new Map<string, File>();
+let dropN = 0;
+export function tokenFor(file: File): string { const t = `web-file:${++dropN}`; dropped.set(t, file); return t; }
+async function importFile(file: File, project: string): Promise<Entry | null> {
+  if (!file || file.size > FILE_MAX) return null;
+  const name = file.name || 'Pasted', ext = extOf(name) || EXT[file.type] || '', when = file.lastModified && file.name ? new Date(file.lastModified) : new Date();
+  let e: Entry;
+  if (isImageFile(`x.${ext}`)) {
+    e = newEntry('capture', project, when);
+    e.imageFile = newName(ext, when);
+    await keepFile(e.imageFile, file);
+    try { const bmp = await createImageBitmap(file); e.width = bmp.width; e.height = bmp.height; bmp.close(); } catch { /* a kind this browser can't draw */ }
+  } else if (isVideoFile(`x.${ext}`)) {
+    e = newEntry('recording', project, when); e.mediaFile = newName(ext, when); await keepFile(e.mediaFile, file);
+  } else if (['txt', 'md', 'markdown'].includes(ext) && file.size < 400_000) {
+    e = newEntry('text', project, when); e.body = await file.text();
+  } else { e = newEntry('note', project, when); e.body = name; }
+  if (file.name) e.label = name.replace(/\.[^.]+$/, '');
+  e.origin = 'import';
+  archive.entries.push(placeOnDirection(e, archive.projects));
+  return e;
+}
+async function importAll(files: File[], project: string): Promise<number> {
+  let n = 0;
+  for (const f of files) if (await importFile(f, project)) n++;
+  if (n) changed();
+  return n;
+}
+/** The browser's own file chooser. It must be opened in the same breath as the click that asked for it. */
+function choose(accept = '', many = true): Promise<File[]> {
+  return new Promise(resolve => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.multiple = many; if (accept) input.accept = accept;
+    input.style.display = 'none';
+    const done = (files: File[]) => { input.remove(); resolve(files); };
+    input.addEventListener('change', () => done([...(input.files ?? [])]));
+    input.addEventListener('cancel', () => done([]));
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+function download(blob: Blob, name: string) {
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
+async function asPNG(blob: Blob): Promise<Blob> {
+  if (blob.type === 'image/png') return blob;
+  const bmp = await createImageBitmap(blob), c = document.createElement('canvas');
+  c.width = bmp.width; c.height = bmp.height; c.getContext('2d')!.drawImage(bmp, 0, 0);
+  return new Promise((resolve, reject) => c.toBlob(b => b ? resolve(b) : reject(new Error('That picture couldn’t be copied.')), 'image/png'));
+}
+async function copyText(t: string) {
+  try { await navigator.clipboard.writeText(t); }
+  catch {
+    const el = document.createElement('textarea'); el.value = t; el.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(el); el.select();
+    try { document.execCommand('copy'); } finally { el.remove(); }
+  }
+}
+const copyPicture = async (blob: Blob) => navigator.clipboard.write([new ClipboardItem({ 'image/png': await asPNG(blob) })]);
+const isPNG = (b: ArrayBuffer) => b.byteLength >= 8 && new DataView(b).getUint32(0) === 0x89504e47;
+
+// MARK: Private sync, as src/main/sync.ts does it, with a browser's means
+
+let running = false, again = false, timer: ReturnType<typeof setTimeout> | undefined, every: ReturnType<typeof setInterval> | undefined, reconciled = false, said = '';
+const local = (): Local => archive;
+const saveSync = () => { if (st && held) store.set('sync', st); };
+function say(s: SyncStatus) {
+  status = s;
+  const line = `${s.state}|${statusLine(s)}`;
+  if (line === said) return;
+  said = line; emit('state', snapshot());
+}
+export function poke(delay = 900) { clearTimeout(timer); timer = setTimeout(() => { cycle().catch(() => {}); }, delay); }
+
+/** Hashes the files this browser holds that the archive names and that haven't been hashed. */
+async function hashFiles(s: SyncState) {
+  const names = new Set<string>();
+  for (const e of archive.entries) for (const f of filesOf(e)) names.add(f);
+  for (const p of archive.projects) if (p.cover?.file) names.add(p.cover.file);
+  for (const name of names) {
+    const blob = blobs.get(name);
+    if (!blob) { delete s.files[name]; continue; }
+    if (s.files[name]?.size === blob.size) continue;
+    try { s.files[name] = { hash: await hashBytes(await blob.arrayBuffer()), size: blob.size, mtime: 0 }; } catch { delete s.files[name]; }
+  }
+  for (const name of Object.keys(s.files)) if (!names.has(name)) delete s.files[name];
+}
+
+async function cycle(): Promise<void> {
+  if (running) { again = true; return; }
+  if (!account || !st) return;
+  running = true;
+  try {
+    if (!csrf) { const who = await hello(); if (!who.signedIn) { sessionOver(); return; } }
+    const s = st;
+    // A browser that has never agreed anything with the account reads the account first: what is there wins over the defaults this page started with.
+    const first = s.cursor === '0' && !Object.keys(s.recs).length;
+    if (!first) { await hashFiles(s); if (diff(s, wireOf(local(), fileOf), Date.now())) saveSync(); }
+    if (waiting(s)) say({ state: 'sending', sending: waiting(s) }); else if (first) say({ state: 'receiving' });
+    await pull(s, first);
+    await push(s);
+    if (!reconciled) { await upload(s, named(s), true); reconciled = true; }
+    for (const h of unnamed(s, Object.keys(s.up))) { await req('DELETE', `/api/sync/blobs/${h}`).catch((e: any) => { if (e?.code !== 'missing') throw e; }); delete s.up[h]; }
+    saveSync();
+    const sending = waiting(s);
+    say(sending ? { state: 'sending', sending } : { state: 'idle', at: new Date().toISOString() });
+  } catch (e: any) {
+    saveSync();
+    if (e?.code === 'signed-out') say({ state: 'off' });
+    else if (e?.more?.full) say({ state: 'full', sending: st ? waiting(st) : 0 });
+    else if (e?.code === 'unreachable' || !e?.code) say({ state: 'offline', sending: st ? waiting(st) : 0 });
+    else say({ state: 'paused', note: typeof e?.message === 'string' ? e.message : undefined });
+  } finally {
+    running = false;
+    if (again) { again = false; poke(); }
+  }
+}
+
+async function pull(s: SyncState, first: boolean) {
+  for (let page = 0; page < 10_000; page++) {
+    const r = await req<{ records: Wire[]; cursor: string; more: boolean }>('GET', `/api/sync/pull?since=${encodeURIComponent(s.cursor)}`);
+    const records = Array.isArray(r.records) ? r.records : [];
+    if (records.length) {
+      // Whatever was written here while the service was answering is stamped first, so it is weighed fairly against what arrived.
+      if (!first) diff(s, wireOf(local(), fileOf), Date.now());
+      const done = apply(s, local(), records, fileOf);
+      if (done.changed) { dropFiles(done.dropped, bin.flat()); archive.themes = byName(archive.themes); changed(false); }
+    }
+    if (typeof r.cursor === 'string' && r.cursor) s.cursor = r.cursor;
+    saveSync();
+    if (!r.more) return;
+  }
+}
+
+async function push(s: SyncState) {
+  for (let round = 0; round < 2000; round++) {
+    await hashFiles(s);
+    const wire = wireOf(local(), fileOf);
+    diff(s, wire, Date.now());
+    const batch = outbox(s, wire);
+    if (!batch.length) return;
+    say({ state: 'sending', sending: waiting(s) });
+    // Files first, so a record never names a picture the service doesn't have.
+    const hashes = new Set<string>();
+    for (const r of batch) for (const f of Object.values((r.fields[FILES] ?? {}) as Record<string, FileRef>)) hashes.add(f.hash);
+    await upload(s, [...hashes].filter(h => !s.up[h]));
+    const r = await req<{ refused?: { kind?: string; id?: string }[] }>('POST', '/api/sync/push', { device: s.device, records: batch });
+    sent(s, batch, Array.isArray(r.refused) ? r.refused : []);
+    saveSync();
+  }
+}
+const named = (s: SyncState) => { const all = new Set<string>(); for (const sh of Object.values(s.recs)) if (!sh.g) for (const h of sh.f ?? []) all.add(h); return [...all]; };
+
+/** Sends the files the account lacks, of those this browser holds. */
+async function upload(s: SyncState, hashes: string[], all = false) {
+  const byHash = new Map<string, string>();
+  for (const [name, f] of Object.entries(s.files)) if (blobs.has(name)) byHash.set(f.hash, name);
+  const mine = hashes.filter(h => byHash.has(h) && (all || !s.up[h]));
+  for (let i = 0; i < mine.length; i += 500) {
+    const part = mine.slice(i, i + 500);
+    const { missing } = await req<{ missing: string[] }>('POST', '/api/sync/blobs/missing', { hashes: part });
+    const lacks = new Set(Array.isArray(missing) ? missing : []);
+    for (const h of part) {
+      if (lacks.has(h)) {
+        const blob = blobs.get(byHash.get(h)!)!, size = blob.size;
+        if (size > FILE_MAX || size < 1) continue;
+        const parts = Math.ceil(size / CHUNK);
+        let have = new Set<number>();
+        if (parts > 1) { try { const m = await req<{ have?: number[]; size?: number }>('GET', `/api/sync/blobs/${h}`); if (m.size === size) have = new Set(m.have ?? []); } catch (e: any) { if (e?.code !== 'missing') throw e; } }
+        for (let n = 0; n < parts; n++) if (!have.has(n)) await req('PUT', `/api/sync/blobs/${h}/${n}?size=${size}`, undefined, { bytes: blob.slice(n * CHUNK, Math.min(size, (n + 1) * CHUNK)), type: 'application/octet-stream' });
+      }
+      s.up[h] = 1;
+    }
+  }
+}
+
+// MARK: Sharing, as src/main/online.ts does it
+
+function saveRoom(id: string, patch: Partial<Room>) {
+  archive.themes[ROOMS_KEY] = { groups: rooms().map(r => r.id === id ? { ...r, ...patch } : r), touched: true };
+  changed();
+}
+/** Puts a room or project on its page: the pictures the service lacks first, then the blocks as one document. */
+async function share(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project' | 'standards', process?: ProjectProcess, standards?: Standards) {
+  // A block marked never share is never on a shared page.
+  const entries = all.filter(e => !e.neverShare);
+  await hashFiles(st!);
+  const files = new Map<string, { hash: string; name: string; type: string }>();
+  let skipped = 0;
+  for (const e of entries.slice(0, 500)) {
+    if (!e.imageFile) continue;
+    const ref = fileOf(e.imageFile), type = TYPES[extOf(e.imageFile)];
+    if (!ref || !type || ref.size > PICTURE_MAX) { skipped++; continue; }
+    files.set(e.id, { hash: ref.hash, name: e.imageFile, type });
+  }
+  const hashes = [...new Set([...files.values()].map(f => f.hash))];
+  const { missing } = hashes.length ? await req<{ missing: string[] }>('POST', '/api/files/missing', { hashes }) : { missing: [] as string[] };
+  const refused = new Set<string>();
+  for (const h of missing) {
+    const f = [...files.values()].find(x => x.hash === h)!, bytes = await bytesOf(f.name);
+    if (!bytes) { refused.add(h); continue; }
+    await req('PUT', `/api/files/${h}`, undefined, { bytes, type: f.type }).catch(e => { if (e?.more?.notAPicture) refused.add(h); else throw e; });
+  }
+  for (const [id, f] of files) if (refused.has(f.hash)) { files.delete(id); skipped++; }
+  const blocks = entries.map(e => ({
+    id: e.id, title: displayTitle(e), why: e.via ? '' : e.rationale, kind: KIND_LABEL[e.kind], body: e.kind === 'text' || e.kind === 'note' || e.kind === 'decision' ? e.body : '',
+    link: e.via ? '' : e.link, project: e.via ? '' : e.project, madeAt: e.createdAt, file: files.get(e.id)?.hash ?? '', w: e.width, h: e.height, via: e.via,
+    ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
+    ...(process ? { process: blockProcessOf(e) } : {}),
+  }));
+  const r = await req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>('PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}) });
+  // A service from before standards would show only their blocks, as a room. Better to take it down and say so.
+  if (standards && !r.standards) {
+    await req('DELETE', `/api/rooms/${address}`).catch(() => {});
+    throw trouble('This service can’t show standards yet, so nothing was published.', 'refused');
+  }
+  const url = location.origin + r.path;
+  const pub: Shared = { slug: address, url, at: new Date().toISOString(), ...(how === 'link' ? { how: 'link' as const } : {}), ...(process && r.work ? { work: true } : {}) };
+  return { url, count: r.count, skipped, dropped: Number(r.dropped) || 0, how, pub };
+}
+
+// MARK: What a window can ask for
+
+type Handler = (...args: any[]) => unknown;
+const no = () => ({ error: NEEDS_COMPUTER });
+const guarded = (work: () => unknown): Promise<any> => Promise.resolve().then(work).catch(fault);
+
+const api: Record<string, Handler> = {
+  state: () => snapshot(),
+  captionOver: () => {}, recheck: () => {}, showMain: () => {}, sessionSeen: () => {}, firstCaptureStep: () => {},
+
+  // Entries
+  update: (id: string, patch: Partial<Entry>) => { const e = archive.entries.find(x => x.id === id); if (!e) return null; Object.assign(e, patch); changed(); return structuredClone(e); },
+  updateMany: (ids: string[], patch: Partial<Entry>) => { let n = 0; for (const e of archive.entries) if (ids.includes(e.id)) { Object.assign(e, patch); n++; } if (n) changed(); return n; },
+  place: (places: { id: string; project: string }[]) => { const to = new Map(places.map(p => [p.id, p.project])); let n = 0; for (const e of archive.entries) if (to.has(e.id)) { e.project = to.get(e.id)!; n++; } if (n) changed(); return n; },
+  move: (ids: string[], project: string) => api.updateMany(ids, { project }),
+  // Deleting is not asked about, so it can be taken back: the pictures stay until the delete is too old to undo, or the tab closes.
+  remove: (ids: string[]) => {
+    const gone = archive.entries.filter(e => ids.includes(e.id));
+    if (!gone.length) return 0;
+    archive.entries = archive.entries.filter(e => !ids.includes(e.id));
+    bin.push(gone);
+    while (bin.length > 30) dropFiles(bin.shift()!, bin.flat());
+    changed();
+    return gone.length;
+  },
+  restore: (ids: string[]) => {
+    const want = new Set(ids), have = new Set(archive.entries.map(e => e.id)), back: Entry[] = [];
+    for (let i = bin.length - 1; i >= 0; i--) { back.push(...bin[i].filter(e => want.has(e.id) && !have.has(e.id))); bin[i] = bin[i].filter(e => !want.has(e.id)); if (!bin[i].length) bin.splice(i, 1); }
+    if (!back.length) return 0;
+    archive.entries.push(...back); changed();
+    return back.length;
+  },
+  addNote: (project: string, fields: Partial<Entry>) => {
+    const e = newEntry(fields.kind ?? 'note', project);
+    Object.assign(e, fields, { origin: 'manual' });
+    archive.entries.push(placeOnDirection(e, archive.projects)); changed();
+    return structuredClone(e);
+  },
+  // Design version control: the same rules as on a computer (core/directions.ts).
+  keepWhy: (id: string, why: string) => { const e = archive.entries.find(x => x.id === id); if (!e) return null; Object.assign(e, keepWhy(e, String(why ?? ''), Date.now())); changed(); return structuredClone(e); },
+  commit: (ids: string[], why: string) => {
+    const r = commitTogether(archive.entries, Array.isArray(ids) ? ids.map(String) : [], String(why ?? ''), Date.now());
+    if ('error' in r) return r;
+    const by = new Map(archive.entries.map(e => [e.id, e]));
+    for (const { id, patch } of r.patches) { const e = by.get(id); if (e) { Object.assign(e, patch); if (!patch.commit) delete e.commit; } }
+    changed();
+    return { ok: true, id: r.id, n: r.patches.length };
+  },
+  direction: (project: string, op: unknown) => {
+    const p = archive.projects.find(x => x.name === project);
+    if (!p) return { error: 'That project is gone.' };
+    const r = directionOp(p, archive.entries, op, Date.now());
+    if ('error' in r) return r;
+    Object.assign(p, r.patch);
+    if (!p.direction) delete p.direction;
+    if (r.add) archive.entries.push(r.add);
+    changed();
+    return { ok: true, id: r.id ?? r.add?.id ?? null };
+  },
+  // A browser has no Documents folder: the log is downloaded, as Markdown or one page. Never share is left out.
+  logOut: (project: string, format: 'md' | 'html') => {
+    const p = archive.projects.find(x => x.name === project);
+    if (!p) return { error: 'That project is gone.' };
+    const log = decisionLog(p, archive.entries.filter(e => !e.neverShare));
+    const name = `${project.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim() || 'Project'} decision log.${format === 'html' ? 'html' : 'md'}`;
+    download(new Blob([format === 'html' ? logHTML(log) : logMarkdown(log)], { type: format === 'html' ? 'text/html' : 'text/markdown' }), name);
+    return { file: name, items: log.items.length };
+  },
+  // The same for a scope's standards: Markdown or one printable page, downloaded. Only what may leave: nothing struck, never share left out.
+  standardsOut: (scope: string | null, format: 'md' | 'html') => {
+    const made = shareableStandards({ entries: archive.entries, projects: archive.projects, rooms: rooms(), edits: archive.settings.memory }, typeof scope === 'string' && scope ? scope : null);
+    if ('error' in made) return made;
+    const name = `${(made.doc.scope ?? 'My').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim() || 'My'} standards.${format === 'html' ? 'html' : 'md'}`;
+    download(new Blob([format === 'html' ? standardsHTML(made.doc) : standardsMarkdown(made.doc)], { type: format === 'html' ? 'text/html' : 'text/markdown' }), name);
+    return { file: name, principles: made.doc.principles.length };
+  },
+  answer: (q: Question, said: string) => {
+    const r = answer(q, said);
+    if (r.patch) { const e = archive.entries.find(x => x.id === r.patch!.id); if (e) Object.assign(e, r.patch.patch); }
+    if (r.add) archive.entries.push(r.add);
+    changed();
+  },
+
+  // Projects
+  createProject: (name: string) => {
+    const n = String(name ?? '').trim();
+    if (!validProjectName(n)) return false;
+    if (!archive.projects.some(p => p.name === n)) archive.projects.push({ name: n });
+    archive.settings.currentProject = n; changed();
+    return true;
+  },
+  updateProject: (name: string, patch: Partial<ProjectMeta>) => {
+    let p = archive.projects.find(x => x.name === name);
+    if (!p) { p = { name }; archive.projects.push(p); }
+    const renamed = patch.name && patch.name !== name && validProjectName(patch.name) ? patch.name.trim() : null;
+    // Where a repository or a folder is, is a matter for a computer; a browser has neither.
+    const { repo: _r, folders: _f, localOnly: _l, ...rest } = patch;
+    Object.assign(p, rest, { name });
+    if (renamed && !archive.projects.some(x => x.name === renamed)) {
+      p.name = renamed;
+      for (const e of archive.entries) if (e.project === name) e.project = renamed;
+      if (validProjectName(name) && archive.themes[name]) { archive.themes[renamed] = archive.themes[name]; delete archive.themes[name]; }
+      if (archive.settings.currentProject === name) archive.settings.currentProject = renamed;
+    }
+    changed();
+  },
+  removeProject: (name: string) => {
+    const cover = archive.projects.find(p => p.name === name)?.cover?.file, gone = archive.entries.filter(e => e.project === name);
+    archive.entries = archive.entries.filter(e => e.project !== name);
+    archive.projects = archive.projects.filter(p => p.name !== name);
+    if (validProjectName(name)) delete archive.themes[name];
+    if (cover) letFileGo(cover);
+    dropFiles(gone, bin.flat());
+    changed();
+  },
+  removeExamples: () => 0, restoreExamples: () => 0,
+  saveThemes: (project: string, board: ThemeBoard) => { archive.themes[project] = board; changed(); },
+  saveSettings: (patch: Partial<Settings>) => {
+    if (!patch || typeof patch !== 'object') return;
+    // The session is the cookie's, a browser holds no keys, and here the private copy is the archive: none of those is a setting.
+    const { service: _s, ai: _a, figmaToken: _f, sync: _y, onboarded: _o, agents: _g, ...rest } = patch;
+    // A browser has no agent server: only the memory's edits come here, kept as edits may be.
+    if ('memory' in rest) rest.memory = cleanEdits(rest.memory);
+    Object.assign(archive.settings, rest); changed();
+  },
+
+  // Bringing things in
+  pickFiles: async (project: string) => importAll(await choose(), project),
+  importPaths: (project: string, tokens: string[]) => { const files = tokens.map(t => dropped.get(t)).filter((f): f is File => !!f); for (const t of tokens) dropped.delete(t); return importAll(files, project); },
+
+  // Telling
+  copyContext: async (project: string, ids: string[]) => { const picked = archive.entries.filter(e => ids.includes(e.id) && !e.neverShare); await copyText(contextBlock(project, picked, () => null)); return picked.length; },
+  roomContext: async (roomID: string, copy = false) => {
+    const room = rooms().find(r => r.id === roomID);
+    if (!room) return null;
+    const said = roomContext(room, archive.entries.filter(e => !e.neverShare), () => null);
+    if (copy) await copyText(said);
+    return said;
+  },
+  copy: (t: string) => copyText(String(t ?? '')),
+  copyImage: async (file: string) => { const b = await bytesOf(file); if (b) await copyPicture(b).catch(() => {}); },
+  saveImage: async (file: string, name: string) => {
+    const b = await bytesOf(file);
+    if (!b) return null;
+    const base = `${(String(name ?? '').replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 80) || 'Capture')}.${extOf(file) || 'png'}`;
+    download(b, base);
+    return base;
+  },
+  readMedia: async (file: string) => { const b = isImageFile(file) ? await bytesOf(file) : null; return b ? new Uint8Array(await b.arrayBuffer()) : null; },
+
+  // Framing a picture for sharing
+  frameOut: (png: ArrayBuffer, how: 'save' | 'copy' | 'beside' | 'cover', id: string) => guarded(async () => {
+    const e = archive.entries.find(x => x.id === id);
+    if (!e || !isPNG(png)) throw new Error('That picture couldn’t be made.');
+    const blob = new Blob([png], { type: 'image/png' });
+    if (how === 'copy') { await copyPicture(blob); return {}; }
+    if (how === 'save') { const name = frameName(displayTitle(e)); download(blob, name); return { path: name }; }
+    if (how === 'cover') {
+      const p = archive.projects.find(x => x.name === e.project);
+      if (!p) return {};
+      const old = p.cover?.file, name = `cover-${Math.random().toString(36).slice(2, 9)}.png`;
+      await keepFile(name, blob); p.cover = { file: name, from: e.id };
+      if (old) letFileGo(old);
+      changed();
+      return {};
+    }
+    const name = newName('png'), bmp = await createImageBitmap(blob);
+    await keepFile(name, blob);
+    const made = newEntry('capture', e.project, new Date(Date.parse(e.createdAt) + 1000));
+    Object.assign(made, { title: `${displayTitle(e)}, framed`, rationale: e.rationale, imageFile: name, origin: 'manual', width: bmp.width || undefined, height: bmp.height || undefined });
+    if (!Number.isFinite(Date.parse(made.createdAt))) made.createdAt = iso(new Date());
+    archive.entries.push(made); changed();
+    return { id: made.id };
+  }),
+  pageOut: (png: ArrayBuffer, how: 'save' | 'copy', name: string) => guarded(async () => {
+    if (!isPNG(png)) throw new Error('That picture couldn’t be made.');
+    const blob = new Blob([png], { type: 'image/png' });
+    if (how === 'copy') { await copyPicture(blob); return {}; }
+    const base = frameName(String(name ?? '')).replace(/ framed\.png$/, '.png');
+    download(blob, base);
+    return { path: base };
+  }),
+  pickBackdrop: async () => backdrop((await choose('image/*', false))[0]),
+  importBackdrop: (token: string) => { const f = dropped.get(token); dropped.delete(token); return backdrop(f); },
+  clearCover: (project: string) => { const p = archive.projects.find(x => x.name === project); if (p?.cover) { letFileGo(p.cover.file); delete p.cover; changed(); } },
+
+  // The account
+  signOut: () => signOut(),
+  signOutEverywhere: () => guarded(async () => { await req('POST', '/api/logout/all', {}); await forget(); location.replace('/app/'); }),
+  deleteAccount: () => guarded(async () => { await req('DELETE', '/api/me'); await forget(); location.replace('/app/'); }),
+  serviceStatus: () => guarded(async () => { const r = await req<any>('GET', '/api/status'); return { email: r?.email === true, reportReasons: Array.isArray(r?.reportReasons) ? r.reportReasons.filter((x: unknown) => typeof x === 'string').slice(0, 12) : [] }; }),
+  myAccount: () => guarded(async () => { const r = await req<any>('GET', '/api/me'); return { email: text(r.email, 200), emailVerified: r.emailVerified === true, usage: r.usage, limits: r.limits }; }),
+  sendVerify: () => guarded(async () => ({ emailVerified: (await req<any>('POST', '/api/verify/send', {})).emailVerified === true })),
+  changePassword: (current: string, password: string) => guarded(async () => { const r = await req<any>('POST', '/api/me/password', { current, password }); if (typeof r.csrf === 'string') csrf = r.csrf; return { url: location.origin, ...account }; }),
+  forgotPassword: (_url: string, email: string) => guarded(() => forgot(email)),
+  reportRoom: (handle: string, room: string, reason: string, details: string, block?: string) =>
+    guarded(async () => { await req('POST', '/api/report', { handle: addr(handle), slug: addr(room), reason: text(reason, 40), details: text(details, 2000), ...(block ? { block: text(block, 80) } : {}) }); return { ok: true }; }),
+  syncNow: () => { poke(0); },
+
+  // Other people
+  remote: (pathname: string) => guarded(() => {
+    if (!/^\/api\/(explore|following|followers|connections|me|status|kept\/[\w-]+|process\/[\w-]+\/[\w-]+|u\/[\w-]+(\/[\w-]+(\/[\w.:%-]+)?)?)$/.test(pathname)) throw new Error('Ghast doesn’t read that.');
+    return req('GET', pathname);
+  }),
+  follow: (handle: string, on: boolean) => guarded(() => req(on ? 'PUT' : 'DELETE', `/api/follow/${encodeURIComponent(handle)}`, on ? {} : undefined)),
+  saveProfile: (name: string, bio: string, more: { place?: string; link?: string } = {}) => guarded(async () => {
+    const typed = typeof more?.link === 'string' ? more.link.trim() : '';
+    const link = !typed ? '' : webLink(/^https?:\/\//i.test(typed) ? typed : `https://${typed}`);
+    if (typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
+    const r = await req<{ name: string; bio: string }>('PATCH', '/api/me', { name: String(name ?? ''), bio: String(bio ?? ''), ...(more?.place !== undefined ? { place: text(more.place, 60) } : {}), ...(more?.link !== undefined ? { link } : {}) });
+    if (account && r.name && r.name !== account.name) { account = { ...account, name: r.name }; store.set('account', account); emit('state', snapshot()); }
+    return { name: r.name, bio: r.bio };
+  }),
+  refreshProfile: () => ({ ok: true }),
+  connectionsSeen: (until: string) => guarded(async () => { await req('POST', '/api/connections/seen', { until: text(until, 40) }); return { ok: true }; }),
+  keepRemote: (block: any, from: { handle: string; slug: string; title: string }, roomID?: string) => guarded(async () => {
+    const handle = addr(from?.handle), room = addr(from?.slug);
+    if (!handle || !room || !block || typeof block !== 'object') throw trouble('That block can’t be kept.', 'refused');
+    const id = text(block.id, 80), link = webLink(block.link), file = typeof block.file === 'string' && HASH.test(block.file) ? block.file : '', why = text(block.why, 4000);
+    const e = newEntry(file ? 'capture' : link ? 'link' : 'note', archive.settings.currentProject);
+    e.title = text(block.title, 300); e.origin = 'import'; e.sourceApp = `@${handle}`; e.label = `${text(from.title, 200)} · @${handle}`;
+    e.link = link || `${location.origin}/${handle}/${room}#${encodeURIComponent(id)}`;
+    e.body = text(block.body, 100_000) || (why.trim() ? `@${handle}: “${why.trim()}”` : '');
+    e.via = block.via && addr(block.via.handle) && addr(block.via.slug) ? { handle: block.via.handle, slug: block.via.slug, id: text(block.via.id, 80) } : { handle, slug: room, id };
+    if (file) {
+      const res = await fetch(`/files/${file}`).catch(() => null), ext = res ? EXT[(res.headers.get('content-type') ?? '').split(';')[0].trim()] : '';
+      if (res?.ok && ext) {
+        const bytes = await res.blob();
+        if (bytes.size <= 12 * 1024 * 1024) {
+          e.imageFile = newName(ext); await keepFile(e.imageFile, bytes);
+          if (Number.isFinite(block.w) && Number.isFinite(block.h)) { e.width = block.w; e.height = block.h; }
+        }
+      }
+    }
+    archive.entries.push(e);
+    if (roomID) archive.themes[ROOMS_KEY] = { groups: rooms().map(r => r.id === roomID ? { ...r, ids: [...r.ids, e.id] } : r), touched: true };
+    changed();
+    return { id: e.id };
+  }),
+
+  // Sharing
+  publishOnline: (roomID: string, how?: 'public' | 'link') => guarded(async () => {
+    const room = rooms().find(r => r.id === roomID);
+    if (!room) throw new Error('That room is gone.');
+    const visibility = how === 'link' || how === 'public' ? how : room.pub?.how === 'link' ? 'link' : 'public';
+    // A room that publishes standards is worked out again as it is sent: the page and its blocks are the standards as they now stand.
+    if (room.standards) {
+      const made = shareableStandards({ entries: archive.entries, projects: archive.projects, rooms: rooms(), edits: archive.settings.memory }, scopeOfRoom(room));
+      if ('error' in made) throw trouble(made.error, 'refused');
+      const r = await share(room.title, room.note ?? '', made.entries, room.pub?.slug ?? slug(room.title), visibility, 'standards', undefined, made.doc);
+      saveRoom(roomID, { pub: r.pub, ids: made.entries.map(e => e.id) });
+      return { ...r, kept: 0 };
+    }
+    const list = roomEntries(room, archive.entries);
+    const r = await share(room.title, room.note ?? '', list, room.pub?.slug ?? slug(room.title), visibility, 'room');
+    saveRoom(roomID, { pub: r.pub });
+    return { ...r, kept: 0 };
+  }),
+  unpublish: (roomID: string) => guarded(async () => {
+    const room = rooms().find(r => r.id === roomID);
+    if (room?.pub) await req('DELETE', `/api/rooms/${room.pub.slug}`).catch(e => { if (e?.code !== 'missing') throw e; });
+    saveRoom(roomID, { pub: undefined });
+  }),
+  shareProject: (name: string, how?: 'public' | 'link', work?: boolean) => guarded(async () => {
+    const p = archive.projects.find(x => x.name === name);
+    if (!p) throw new Error('That project is gone.');
+    const entries = archive.entries.filter(e => e.project === name && !e.example).sort(byTime).reverse();
+    const visibility = how === 'link' || how === 'public' ? how : p.pub?.how === 'link' ? 'link' : 'public';
+    // Its process goes on its page only while the person shows it, and only on a public page.
+    const shown = visibility === 'public' && (typeof work === 'boolean' ? work : !!p.pub?.work);
+    const r = await share(name, p.about ?? '', entries, p.pub?.slug ?? `p-${slug(name)}`.slice(0, 60), visibility, 'project', shown ? projectProcessOf(p) : undefined);
+    p.pub = r.pub; changed();
+    return r;
+  }),
+  unshareProject: (name: string) => guarded(async () => {
+    const p = archive.projects.find(x => x.name === name);
+    if (p?.pub) await req('DELETE', `/api/rooms/${p.pub.slug}`).catch(e => { if (e?.code !== 'missing') throw e; });
+    if (p) { delete p.pub; changed(); }
+  }),
+
+  // Opening things: a link opens in a new tab, and nothing in it can reach back to this page.
+  openExternal: (url: string) => { if (/^https?:/.test(url)) window.open(url, '_blank', 'noopener,noreferrer'); },
+  askPlan: () => null, mcpConfig: () => null,
+
+  // Design memory: the colours read from pictures, what an agent reading the whole account would be given, and the account's tokens and reads.
+  setColours: (list: unknown) => {
+    if (!Array.isArray(list)) return 0;
+    let n = 0;
+    for (const x of list.slice(0, 200) as any[]) { const e = typeof x?.id === 'string' ? archive.entries.find(y => y.id === x.id) : null; if (e && Array.isArray(x.colours)) { e.colours = x.colours.filter(validHex).slice(0, 6); n++; } }
+    if (n) changed();
+    return n;
+  },
+  memoryPreview: (project?: string | null) => guarded(() => {
+    const a = callMemoryTool('get_design_memory', { project: project ?? '' }, { ...narrow({ entries: archive.entries.filter(e => !e.example), projects: archive.projects, rooms: rooms() }, null), edits: archive.settings.memory, allowed: null });
+    return { project: a.project, text: a.text, allowed: false };
+  }),
+  // A browser holds no AI key: the second reading by a model is only in the app.
+  memoryReadAgain: () => ({ error: 'Reading again with AI is only in the Ghast app.' }),
+  memoryReads: () => guarded(async () => ({ local: [], remote: (await req<{ reads: unknown[] }>('GET', '/api/memory/log')).reads, error: '' })),
+  memoryTokens: () => guarded(() => req('GET', '/api/memory/tokens')),
+  // Ghast for teams: one door, to the team addresses only (core/teams.ts says which). What the service said beside a refusal comes along, so the page can say what to do.
+  teamCall: (method: string, pathname: string, body?: unknown) => Promise.resolve().then(() => {
+    if (!/^(GET|POST|PUT|PATCH|DELETE)$/.test(String(method)) || !teamPathOK(pathname)) throw new Error('Ghast doesn’t send that.');
+    return req(String(method), pathname, body);
+  }).catch(e => ({ ...Object.fromEntries(Object.entries((e as any)?.more ?? {}).filter(([k, v]) => /^(sso|notSynced|limit|email|saml)$/.test(k) && v === true)), ...fault(e) })),
+  memoryTokenCreate: (name: string, projects: string[] | '*', days: number) => guarded(() => req('POST', '/api/memory/tokens', { name: String(name ?? ''), projects: projects === '*' ? '*' : Array.isArray(projects) ? projects.map(String) : [], days: Number(days) })),
+  memoryTokenRevoke: (id: string) => guarded(() => /^[a-f0-9]{24}$/.test(String(id)) ? req('DELETE', `/api/memory/tokens/${id}`) : { error: 'No such token.' }),
+  memoryTokenPreview: (id: string, project?: string) => guarded(() => /^[a-f0-9]{24}$/.test(String(id)) ? req('GET', `/api/memory/tokens/${id}/preview${project ? `?project=${encodeURIComponent(project)}` : ''}`) : { error: 'No such token.' }),
+};
+
+async function backdrop(file?: File): Promise<string | null> {
+  if (!file || !/^image\//.test(file.type) || file.size > 60e6) return null;
+  const name = `backdrop-${Math.random().toString(36).slice(2, 9)}.${extOf(file.name) || EXT[file.type] || 'png'}`;
+  for (const old of [...blobs.keys()]) if (/^backdrop-[a-z0-9]+\.\w+$/.test(old)) letFileGo(old);
+  await keepFile(name, file);
+  return name;
+}
+
+export function call(method: string, ...args: unknown[]): Promise<any> {
+  const fn = Object.prototype.hasOwnProperty.call(api, method) ? api[method] : undefined;
+  // Anything not answered here is something only a computer can do. It is said in words, never thrown at the window.
+  return Promise.resolve().then(() => fn ? fn(...args) : no());
+}
+export function on(channel: string, fn: (...args: any[]) => void): () => void {
+  let set = listeners.get(channel);
+  if (!set) listeners.set(channel, set = new Set());
+  set.add(fn);
+  return () => { set!.delete(fn); };
+}
+/** A few words for the window to say, where it says such things. */
+export const tell = (words: string) => emit('said', words);
+
+// MARK: Signing in and out, and starting
+
+async function begin(who: Account, cached?: { archive?: any; sync?: SyncState }) {
+  account = who;
+  const a = cached?.archive;
+  archive.entries = Array.isArray(a?.entries) ? a.entries : [];
+  archive.projects = Array.isArray(a?.projects) ? a.projects : [];
+  archive.themes = byName(a?.themes);
+  archive.settings = { ...fresh(), ...(a?.settings ?? {}), ai: { provider: 'none' }, onboarded: true, sync: true };
+  const key = `${location.origin}|${who.handle}`;
+  st = cached?.sync?.v === 1 && cached.sync.account === key ? { ...newState(key), ...cached.sync } : newState(key);
+  reconciled = false;
+  for (const [name, blob] of await store.allFiles()) { blobs.set(name, blob); urls.set(name, URL.createObjectURL(blob)); }
+  tidy(); look();
+  store.set('account', who);
+  status = { state: 'receiving' };
+  setPhase('app');
+  emit('state', snapshot());
+  clearInterval(every);
+  every = setInterval(() => { if (document.visibilityState === 'visible') poke(0); }, 60_000);
+  poke(0);
+}
+
+export async function start() {
+  window.addEventListener('online', () => poke(0));
+  window.addEventListener('offline', () => { if (account) say({ state: 'offline', sending: st ? waiting(st) : 0 }); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && account) poke(300); });
+  window.addEventListener('hashchange', () => emit('route', location.hash.replace(/^#/, '')));
+  // Leaving the page: what was changed in the last instant is written down now, so it is sent next time.
+  window.addEventListener('pagehide', () => { if (!account || ending || !held) return; store.set('archive', written()); saveSync(); });
+  try { if (sessionStorage.getItem('ghast.ended')) { gateNote = 'This browser was signed out. Sign in again to open your archive.'; sessionStorage.removeItem('ghast.ended'); } } catch { /* nothing kept */ }
+
+  const [who, kept, sync] = await Promise.all([store.get<Account>('account'), store.get<any>('archive'), store.get<SyncState>('sync')]);
+  if (who?.handle) {
+    // Open at once from what this browser kept; the service is asked who we are while the page is already up.
+    await begin(who, { archive: kept, sync });
+    hello().then(async r => {
+      if (!r.signedIn) return sessionOver();
+      if (r.handle !== who.handle) { await forget(); location.reload(); }
+    }).catch(() => say({ state: 'offline', sending: st ? waiting(st) : 0 }));
+    return;
+  }
+  try {
+    const r = await hello();
+    if (r.signedIn && r.handle) return void await begin({ handle: r.handle, name: r.name || r.handle });
+  } catch { gateNote = 'Ghast couldn’t reach the service. Check your connection, then try again.'; }
+  setPhase('gate');
+}
+
+/** Where to go once signed in: back to the public page that sent the person here to sign in, if one did. Only ever a path on this address. */
+function onward(): boolean {
+  const then = new URLSearchParams(location.search).get('then');
+  if (!then || !/^\/(?!\/)[\w\-./%~]*(\?[\w=&%-]*)?$/.test(then) || then.startsWith('/api/') || then.startsWith('/app')) return false;
+  location.assign(then);
+  return true;
+}
+async function welcome(r: any) {
+  csrf = typeof r.csrf === 'string' ? r.csrf : '';
+  await store.wipe();
+  if (onward()) return r;
+  await begin({ handle: r.handle, name: r.name || r.handle });
+  return r;
+}
+export const signIn = (id: string, password: string) => guarded(async () => welcome(await req('POST', '/api/web/login', { id, password })));
+export const signUp = (handle: string, email: string, password: string, name: string) => guarded(async () => welcome(await req('POST', '/api/web/signup', { handle, email, password, name })));
+async function forgot(email: string) {
+  const r = await req<{ message?: string }>('POST', '/api/password/forgot', { email });
+  return { message: text(r.message, 200) || 'If there is an account with that address, a link is on its way.' };
+}
+export const forgotPassword = (email: string) => guarded(() => forgot(email));
+export const canMail = () => guarded(async () => ({ email: (await req<any>('GET', '/api/status'))?.email === true }));
+
+async function signOut() {
+  // One last try at sending what was changed here, for as long as a person would wait.
+  if (st && navigator.onLine) await Promise.race([cycle().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+  ending = true;
+  await fetch('/api/web/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', ...(csrf ? { 'x-ghast-csrf': csrf } : {}) }, body: '{}' }).catch(() => {});
+  await forget();
+  location.replace('/app/');
+}
+
+export const web = {
+  get phase() { return phase; }, get note() { return gateNote; }, get site() { return site; },
+  watch(fn: () => void) { phaseListeners.add(fn); return () => { phaseListeners.delete(fn); }; },
+  /** How many changes made here the account doesn't have yet. */
+  get waiting() { return st ? waiting(st) : 0; },
+};
+/** Files a person pasted or dropped outside the window's own drop: kept in the project things land in. */
+export const bringIn = (files: File[]) => account ? importAll(files, archive.settings.currentProject) : Promise.resolve(0);
+export const currentProject = () => archive.settings.currentProject;

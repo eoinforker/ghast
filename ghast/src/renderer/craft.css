@@ -1,0 +1,60 @@
+/* Craft: the small things a reviewer's eye catches. What is an example and what is the person's own; the app's
+   own menus where the system's used to be; a sheet that leaves the way it came; a dock that steps aside. */
+
+/* Examples are marked wherever they are met, in the quiet mono of a label. Never green: green means capturing. */
+.ex-tag { font: 500 12px/1 var(--sans); font-style: normal; text-transform: none; letter-spacing: 0; color: var(--ink2); padding: 4px 6px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--edge); white-space: nowrap; flex: none; }
+.crumb h1 .ex-tag { align-self: center; margin-left: 6px; letter-spacing: .07em; }
+.chan-card .ex-tag { opacity: 1; align-self: flex-start; margin-bottom: 5px; } @media (hover: hover) and (pointer: fine) { .chan-card:hover .ex-tag { color: inherit; box-shadow: inset 0 0 0 1px currentColor; } }
+.chan-card.ex { border-style: dashed; border-color: var(--ink3); } @media (hover: hover) and (pointer: fine) { .chan-card.ex:hover { border-style: solid; border-color: var(--ink); } }
+.side-item .ex-tag { margin-left: 2px; padding: 3px 5px; }
+/* The line that sets the examples apart from the person's own projects, and takes them away in one go. */
+.ex-band { display: flex; align-items: baseline; gap: 16px; padding: 12px 0 2px; margin-top: 18px; border-top: 1px solid var(--edge); }
+.ex-band .f-label { margin: 0; flex: none; } .ex-band p { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink2); } .ex-band .btn { flex: none; align-self: center; }
+
+/* Choose: one of a list, from the app's own popover. The button is a field with a small chevron. */
+.choose { position: relative; display: inline-flex; }
+.choose-btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 9px 7px 11px; border-radius: var(--r); background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); font-size: 13px; white-space: nowrap; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.choose-btn > span { overflow: hidden; text-overflow: ellipsis; } .choose-btn > svg:last-child { color: var(--ink3); flex: none; transition: transform var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .choose-btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--ink3); } } .choose.open .choose-btn { box-shadow: inset 0 0 0 1.5px var(--ink); } .choose.open .choose-btn > svg:last-child { transform: rotate(180deg); }
+.choose-btn:disabled { opacity: .45; cursor: default; }
+.pop.choose-list { position: absolute; right: 0; top: calc(100% + 6px); min-width: max(100%, 150px); max-height: min(50vh, 340px); overflow-y: auto; --from: 80% 0; }
+.choose.up .pop.choose-list { top: auto; bottom: calc(100% + 10px); right: auto; left: 0; --from: 20% 100%; }
+.choose-list .pop-row.on { background: none; font-weight: 500; } @media (hover: hover) and (pointer: fine) { .choose-list .pop-row.on:hover { background: var(--fill2); } }
+.choose-list .pop-row::after { content: ""; width: 6px; height: 6px; border-radius: 50%; margin-left: auto; flex: none; } .choose-list .pop-row.on::after { background: var(--ink); }
+.pop-none { padding: 8px 9px; font-size: 12.5px; color: var(--ink3); }
+/* In the selection's bar the same control wears the bar's dark. */
+.selbar .choose-btn { background: rgba(255,255,255,.12); box-shadow: none; color: #fff; padding: 6px 9px 6px 10px; border-radius: var(--r); font-size: inherit; }
+@media (hover: hover) and (pointer: fine) { .selbar .choose-btn:hover:not(:disabled) { background: rgba(255,255,255,.2); box-shadow: none; } } .selbar .choose.open .choose-btn { box-shadow: none; background: rgba(255,255,255,.24); }
+.selbar .choose-btn > svg:last-child { color: rgba(255,255,255,.6); } .selbar .choose-btn:focus-visible { outline: 2px solid var(--g); outline-offset: 1px; }
+.selbar .pop.choose-list { color: var(--ink); white-space: normal; } @media (hover: hover) and (pointer: fine) { .selbar .choose-list .pop-row:hover { background: var(--fill2); } }
+
+/* A block's menu, one list deep: a row that leads on, and the way back. */
+.pop.menu { overflow-y: auto; } .pop.menu .go { margin-left: auto; color: var(--ink3); display: grid; place-items: center; } .pop.menu kbd + .go { margin-left: 6px; }
+.pop.menu .pop-row.back { color: var(--ink2); font-weight: 500; } .pop.menu.sub { --from: 0 0; }
+
+/* A sheet leaves the way it came: its copy fades and settles for a moment after it is gone. */
+.scrim.leaving { animation: fade-out var(--t-quick) var(--ease-exit) forwards; pointer-events: none; z-index: 49; }
+.scrim.leaving .sheet { animation: fade-out var(--t-quick) var(--ease-exit) forwards; }
+
+/* The dock steps aside while the page is read downwards, and is back the moment it is wanted. */
+.dock { transition: transform var(--t-gentle) var(--ease), opacity var(--t-gentle) var(--ease); }
+/* Never while something is being carried: the dock is where it is carried to. */
+body:not(.carrying) .dock.away:not(:focus-within):not(:hover) { transform: translateY(calc(100% + 30px)); opacity: 0; pointer-events: none; transition-timing-function: var(--ease-exit); }
+
+/* The keyboard on the map: the green ring on the picture it is on, as in the grids. */
+.pin:focus-visible { outline: none; z-index: 3; }
+.pin:focus-visible img, .pin:focus-visible .pin-words { outline: calc(2px * var(--u, 1)) solid var(--g-deep); outline-offset: calc(3px * var(--u, 1)); }
+
+/* Where quiet and remind can't run, that is said where they would be chosen. */
+.set-cant { margin: 14px 0 2px; padding: 14px 16px; border-radius: var(--r); background: var(--raised); } .set-cant b { font-weight: 500; font-size: 13.5px; } .set-main .set-cant p { margin: 4px 0 0; color: var(--ink2); font-size: 12.5px; line-height: 1.5; max-width: 72ch; }
+.modes button.cant, .ob-mode.cant { cursor: default; color: var(--ink3); } @media (hover: hover) and (pointer: fine) { .modes button.cant:hover { color: var(--ink3); } } .modes button.cant i, .ob-mode.cant i { box-shadow: inset 0 0 0 1.5px var(--line); } @media (hover: hover) and (pointer: fine) { .modes button.cant:hover i { box-shadow: inset 0 0 0 1.5px var(--line); } }
+@media (hover: hover) and (pointer: fine) { .ob-mode.cant:hover { background: none; } } .ob-mode.cant b { color: var(--ink3); }
+
+/* Signing in: which service, for the few who run their own, under a quiet word. */
+.acct-more { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.acct-adv { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 12px; color: var(--ink3); padding: 2px 4px 2px 0; border-radius: var(--r); } @media (hover: hover) and (pointer: fine) { .acct-adv:hover { color: var(--ink); } }
+.acct-adv svg { transition: transform var(--t-quick) var(--ease); } .acct-more.open .acct-adv svg { transform: rotate(90deg); }
+#acct-adv { display: grid; gap: 6px; animation: fade-in var(--t-gentle) var(--ease); } #acct-adv p { margin: 0; }
+
+/* The first run's block, like every block: its words start where its picture does. */
+.ob-draft { text-align: left; } .ob-solo.landed .why { justify-self: start; padding: 0 4px; margin-left: -4px; }

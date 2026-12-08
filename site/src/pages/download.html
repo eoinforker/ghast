@@ -1,0 +1,66 @@
+title: Get Ghast
+description: Ghast is a desktop app for Mac, Windows and Linux. [[released: Builds are published on the project's GitHub releases. || No build has been released yet: until one is, it runs from source.]]
+path: /download/
+---
+<section class="page-hero">
+  <h1>Get Ghast.</h1>
+  <p class="lede">One app for Mac, Windows and Linux. [[released: Builds are published on the project&rsquo;s releases page on GitHub. || <span data-unreleased>Builds will be published on the project&rsquo;s releases page on GitHub.</span><span data-when-released hidden>Builds are published on the project&rsquo;s releases page on GitHub.</span>]]</p>
+  <p class="fine" data-release="{{repo}}">v{{version}}[[released:  ||  &middot; not released yet]]</p>
+</section>
+<section class="page">
+  <p class="phone">Ghast is a desktop app. Open this page on your computer, or send yourself the link.</p>
+
+  <div class="notice" data-unreleased[[released:  hidden || ]]>
+    <h2>Where it stands</h2>
+    <p><b>Version {{version}} has not been released.</b> There is nothing to download yet. Until there is, Ghast runs from source, and the files below are what the first release will carry.</p>
+    <span class="notice-btns"><a class="pill go" href="https://github.com/{{repo}}#readme">Run it from source</a><a class="pill" href="https://github.com/{{repo}}/releases">Releases</a></span>
+  </div>
+
+  <div class="gets">
+    <div class="get" data-os="mac">
+      <span class="here">This computer</span><h2>Mac</h2>
+      <p>A disk image. macOS will ask for Screen Recording, to capture, and Accessibility, to notice the double tap.</p>
+      <div class="btns">
+        {{asset:Apple silicon|-mac-arm64\.dmg$}}
+        {{asset:Intel|-mac-x64\.dmg$}}
+      </div>
+    </div>
+    <div class="get" data-os="win">
+      <span class="here">This computer</span><h2>Windows</h2>
+      <p>A one-click installer for 64-bit Windows. It installs for you alone and asks for no permissions.</p>
+      <div class="btns">
+        {{asset:Windows installer|-win-x64\.exe$}}
+      </div>
+    </div>
+    <div class="get" data-os="linux">
+      <span class="here">This computer</span><h2>Linux</h2>
+      <p>For 64-bit Intel and AMD. The AppImage runs as it is and keeps itself current; the .deb installs on Debian and Ubuntu.</p>
+      <div class="btns">
+        {{asset:AppImage|-linux-x86_64\.AppImage$}}
+        {{asset:.deb|-linux-amd64\.deb$}}
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h2>The first time you open it</h2>
+    <p>Early builds may not be signed with a developer certificate. Each release says on its page whether it is. If yours is not, your computer will be cautious about it, once.</p>
+    <ul>
+      <li><strong>On a Mac,</strong> open Ghast, dismiss the warning, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. On macOS 14 and earlier, right-clicking Ghast in Applications and choosing Open does the same.</li>
+      <li><strong>On Windows,</strong> SmartScreen may say it does not recognise the app. Choose More info, then Run anyway.</li>
+      <li><strong>On Linux,</strong> make the AppImage executable (<code>chmod +x</code>) and run it, or install the .deb with your package manager.</li>
+    </ul>
+    <h2>What it asks for</h2>
+    <ul>
+      <li><strong>Mac:</strong> Screen Recording, to capture. Accessibility, to notice the double tap and press copy for you. Automation, to read the address of the page in your browser.</li>
+      <li><strong>Windows:</strong> nothing. Apps running as administrator cannot be read by the double tap unless Ghast is too.</li>
+      <li><strong>Linux:</strong> nothing. The double tap listens through X11, so under Wayland it may not hear every app; the other shortcut, Ctrl+Shift+G, is there for that.</li>
+    </ul>
+    <h2>Where your work goes</h2>
+    <p>For now, into a folder on your computer: <code>~/Library/Application Support/Ghast/Archive</code> on a Mac, <code>%APPDATA%\Ghast\Archive</code> on Windows, <code>~/.config/Ghast/Archive</code> on Linux. Deleting the app leaves the folder alone. If you sign in, a private copy is also kept in your account, so the same archive is on every computer you sign in on. A room you share is kept at its web address until you make it private again.</p>
+    <h2>Staying current</h2>
+    <p>A released copy of Ghast asks GitHub now and then whether a newer version exists. Nothing about you or your work is sent with the question, and Settings has a switch to stop it. A signed copy fetches the new version and waits for you to restart; an unsigned one, or the .deb, only tells you it is out.</p>
+    <h2>Older and newer</h2>
+    <p>Every build is listed on the <a href="https://github.com/{{repo}}/releases">releases page</a>, and what changed in each is in the <a href="/changelog/">changelog</a>.</p>
+  </div>
+</section>

@@ -1,0 +1,39 @@
+/* Settings: a page, not a dialog. Sections listed on the left, set out on
+   the right as ruled rows, one thing to a row: its name and what it means
+   on the left, its control on the right. Nothing to save, nothing to cancel. */
+.settings { position: fixed; inset: 0; z-index: 45; background: var(--paper); display: flex; flex-direction: column; animation: fade-in var(--t-gentle) var(--ease-swap); outline: none; }
+.settings .focus-top { position: static; flex: none; background: none; }
+.set-kept { font: 12.5px var(--sans); color: var(--ink3); white-space: nowrap; }
+.set-page { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 210px minmax(0, 700px); column-gap: 44px; justify-content: center; align-items: start; padding: 0 40px; scroll-padding-top: 16px; }
+.set-nav { position: sticky; top: 0; padding: 26px 0 40px; display: flex; flex-direction: column; gap: 1px; margin-left: -10px; }
+.set-nav button { padding: 7px 10px; border-radius: var(--r); color: var(--ink2); font-size: 13.5px; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .set-nav button:hover { background: var(--fill); color: var(--ink); } } .set-nav button.on { background: var(--fill2); color: var(--ink); font-weight: 500; }
+.set-main { padding: 22px 0 140px; min-width: 0; }
+.set-main h1 { font: 600 26px/1.15 var(--sans); letter-spacing: -.03em; margin-bottom: 34px; }
+.set-main section { padding-bottom: 54px; outline: none; scroll-margin-top: 16px; }
+.set-main h2 { font: 600 15px/1.3 var(--sans); letter-spacing: -.012em; }
+.set-main .set-note { color: var(--ink2); margin: 5px 0 0; max-width: 64ch; line-height: 1.5; }
+.set-rows { margin-top: 14px; border-top: 1px solid var(--edge); }
+.set-main .set-row { border-top: 0; border-bottom: 1px solid var(--line); padding: 14px 0; min-height: 58px; gap: 28px; }
+.set-main .set-row b { font-weight: 500; font-size: 13.5px; } .set-main .set-row p { color: var(--ink2); font-size: 12.5px; line-height: 1.45; margin-top: 3px; max-width: 50ch; }
+.set-main .set-row .path { font: 11px/1.5 var(--mono); user-select: text; overflow-wrap: anywhere; }
+.set-main .ctl { max-width: 50%; gap: 8px; } .set-main .ctl kbd { font-size: 11px; padding: 3px 8px; }
+.settings input.wide { background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); border: 0; border-radius: var(--r); padding: 7px 10px; outline: none; transition: box-shadow var(--t-quick) var(--ease); }
+.settings input.wide { width: 270px; max-width: 100%; } @media (hover: hover) and (pointer: fine) { .settings input.wide:hover { box-shadow: inset 0 0 0 1px var(--ink3); } }
+.settings input.wide:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.set-main .set-foot { margin-top: 0; }
+
+/* The three ways of documenting: rows with a mark on the one in use, as in the first run. */
+.modes { display: grid; }
+.modes button { display: grid; grid-template-columns: 16px 76px 1fr; align-items: baseline; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--ink2); transition: color var(--t-quick) var(--ease); }
+.modes button i { align-self: center; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink3); transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.modes button b { font-weight: 500; font-size: 13.5px; } .modes button span { font-size: 12.5px; line-height: 1.45; max-width: 56ch; }
+.modes button.on { color: var(--ink); } @media (hover: hover) and (pointer: fine) { .modes button:hover { color: var(--ink); } } @media (hover: hover) and (pointer: fine) { .modes button:hover i { box-shadow: inset 0 0 0 1.5px var(--ink); } }
+.modes button.on i { background: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink), inset 0 0 0 4px var(--paper); }
+.toggle { width: 36px; height: 22px; } .toggle i { width: 18px; height: 18px; box-shadow: 0 0 0 .5px rgba(0,0,0,.2); } @media (hover: hover) and (pointer: fine) { .toggle:hover:not(.on) { background: var(--edge); } }
+
+@media (max-width: 1000px) { .set-page { grid-template-columns: 170px minmax(0, 1fr); column-gap: 28px; padding: 0 28px; } .set-kept { display: none; } }
+
+/* Sheets that are still sheets: signing in, a project's sources. */
+.sheet .seg.wide { margin: 2px 0 14px; } .sheet { outline: none; }
+.sheet > header { padding: 16px 16px 10px 20px; }
