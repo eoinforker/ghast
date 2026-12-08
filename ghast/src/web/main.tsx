@@ -26,6 +26,7 @@ import { Empty } from '../renderer/parts';
 import { Ghost } from '../renderer/ghost';
 import { bringIn, call, currentProject, start, tell, web } from './backend';
 import { Gate } from './gate';
+import { Phone } from './phone';
 
 /** If drawing the page ever fails, say so on the page rather than leave it blank. Nothing in the account was touched. */
 class Whole extends Component<{ children: ReactNode }, { fault: Error | null }> {
@@ -66,8 +67,9 @@ function Root() {
     return () => document.removeEventListener('paste', paste);
   }, [phase]);
   if (phase === 'boot') return <div className="boot"><Ghost size={44} mood="sleepy" /></div>;
-  if (phase === 'gate') return <Gate />;
-  return <Whole><App initialRoute={route} /></Whole>;
+  // Phone is the Android app's share sheet and its gestures (phone.tsx); in a browser it draws nothing.
+  if (phase === 'gate') return <><Gate /><Phone phase={phase} /></>;
+  return <><Whole><App initialRoute={route} /></Whole><Phone phase={phase} /></>;
 }
 
 createRoot(document.getElementById('root')!).render(<Root />);

@@ -22,6 +22,7 @@ import { statusLine } from '../core/syncstatus';
 import { frameName } from '../core/frame';
 import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProjectName } from '../core/types';
 import * as store from './store';
+import { onPhone, shell } from './shell';
 import { cleanEdits } from '../core/memory';
 import { callMemoryTool, narrow } from '../core/memorytools';
 import { validHex } from '../core/cover';
@@ -447,6 +448,8 @@ const api: Record<string, Handler> = {
     archive.entries.push(...back); changed();
     return back.length;
   },
+  // In the Android app: the phone's camera or photo picker. What comes back opens the share sheet (phone.tsx).
+  phonePhotos: (camera: unknown) => onPhone ? shell.photos(camera === true) : no(),
   addNote: (project: string, fields: Partial<Entry>) => {
     const e = newEntry(fields.kind ?? 'note', project);
     Object.assign(e, fields, { origin: 'manual' });
@@ -837,3 +840,39 @@ export const web = {
 /** Files a person pasted or dropped outside the window's own drop: kept in the project things land in. */
 export const bringIn = (files: File[]) => account ? importAll(files, archive.settings.currentProject) : Promise.resolve(0);
 export const currentProject = () => archive.settings.currentProject;
+
+// MARK: From the phone (src/web/phone.tsx, in the Android app)
+
+/** What the share sheet keeps: a picture, a link, or words. */
+export type Shared1 = { file: File } | { link: string; label: string } | { body: string };
+/** The projects a shared thing can go into: the open ones, and the one new things land in. */
+export const projectNames = () => archive.projects.filter(p => !p.archived).map(p => p.name);
+/**
+ * Keeps what was shared into one project with one why, as the add menu keeps a note or a file, and writes the archive
+ * down before answering: the phone lets go of its own copy only once this has. Sent by sync like anything else.
+ */
+export async function keepShared(project: string, things: Shared1[], why: string): Promise<string[]> {
+  if (!account || !validProjectName(project)) return [];
+  if (!archive.projects.some(p => p.name === project)) archive.projects.push({ name: project });
+  const said = why.trim() ? keepWhy({ rationale: '' }, why, Date.now()) : {};
+  const ids: string[] = [];
+  for (const t of things) {
+    let e: Entry | null;
+    if ('file' in t) e = await importFile(t.file, project);
+    else {
+      e = newEntry('link' in t ? 'link' : 'note', project);
+      Object.assign(e, 'link' in t ? { link: t.link, label: t.label.slice(0, 300) } : { body: t.body.slice(0, 100_000) }, { origin: 'manual' });
+      archive.entries.push(placeOnDirection(e, archive.projects));
+    }
+    if (!e) continue;
+    Object.assign(e, said);
+    ids.push(e.id);
+  }
+  if (!ids.length) return [];
+  changed();
+  await saving;
+  await store.set('archive', written());
+  return ids;
+}
+/** A few words for the window to say, with Undo taking back the blocks just made. */
+export const tellUndo = (words: string, ids: string[]) => emit('said', words, ids);

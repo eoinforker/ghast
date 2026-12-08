@@ -10,7 +10,7 @@ import { History, placesOf, said } from '../core/undo';
 import { Zoom, reconcileBoard, threadOf, threads as findThreads } from '../core/sense';
 import { LensID } from '../core/story';
 import { DocMode, Entry, byTime, displayTitle, hasWhy, isAutomatic, isVideoFile, own, validProjectName } from '../core/types';
-import { call, ghast, media, onWeb, useAppState } from './api';
+import { call, ghast, media, onPhone, onWeb, useAppState } from './api';
 import { THEMES } from '../core/cover';
 import { coverStyle, useCover } from './cover';
 import { Avatar } from './avatar';
@@ -136,7 +136,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // What the menu bar hands over (a Mac's takes these keys before the page sees them): Settings, and undo, redo and
   // select all, which mean text in a field and blocks anywhere else. Outside a field they are replayed as the key.
   // A few words from behind the window (in a browser: what a paste was kept as), said where everything else is said.
-  useEffect(() => ghast.on('said', (words: string) => { if (typeof words === 'string' && words) toast(words); }), []);
+  // Words from behind the window; with blocks named, Undo takes them back (the phone's share sheet says what it kept so).
+  useEffect(() => ghast.on('said', (words: string, made?: unknown) => {
+    if (typeof words !== 'string' || !words) return;
+    const ids = Array.isArray(made) ? made.filter((x): x is string => typeof x === 'string') : [];
+    toast(words, ids.length ? { label: 'Undo', run: async () => { await call('remove', ids); toast(ids.length === 1 ? 'Taken back' : `${ids.length} taken back`); } } : undefined);
+  }), []);
   useEffect(() => ghast.on('menu', (what: string) => {
     if (!onboardedNow.current) return;
     if (what === 'settings') { setPop(null); setMenu(null); setSettings(true); return; }
@@ -581,6 +586,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
             {!web && <><button className="pop-row" onClick={() => { setPop(null); call('shoot'); }}><Icon d={I.camera} size={15} /><span>Capture an area</span><kbd>{state.gesture}</kbd></button>
             <button className="pop-row" onClick={() => { setPop(null); call('record'); }}><Icon d={I.rec} size={15} /><span>Record an area</span></button>
             <hr /></>}
+            {onPhone && <><button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', true); }}><Icon d={I.camera} size={15} /><span>Take a photo</span></button>
+            <button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', false); }}><Icon d={I.clip} size={15} /><span>Choose photos</span></button></>}
             <button className="pop-row" onClick={() => compose('note')}><Icon d={I.note} size={15} /><span>Write a note</span></button>
             <button className="pop-row" onClick={() => compose('link')}><Icon d={I.link} size={15} /><span>Paste a link</span></button>
             <button className="pop-row" onClick={async () => { setPop(null); if (current) { const n = await call('pickFiles', current); if (n) toast(`${n} brought in`); } }}><Icon d={I.clip} size={15} /><span>Add files</span></button>

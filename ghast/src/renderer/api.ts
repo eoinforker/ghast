@@ -28,13 +28,15 @@ interface Bridge {
   pathOf(file: File): string;
   dragOut(file: string): void;
   /** Only in a browser (src/web): where pictures come from there, and where the website with the download is. */
-  web?: { media(file: string): string; picture(hash: string): string; site(): string; teamPicture?(team: string, hash: string): string };
+  web?: { media(file: string): string; phone?: boolean; picture(hash: string): string; site(): string; teamPicture?(team: string, hash: string): string };
 }
 
 export const ghast: Bridge = (window as any).ghast;
 export const call = ghast.call;
 /** True when this window is a browser tab, with the account behind it and no computer to capture from. */
 export const onWeb = !!ghast?.web;
+/** True inside the Android app (android/), where the add button also offers the camera and the photos. */
+export const onPhone = !!ghast?.web?.phone;
 
 /** One of the archive's own files, by name. */
 export const media = (file?: string | null) => !file ? '' : ghast.web ? ghast.web.media(file) : `ghast-media://m/${encodeURIComponent(file)}`;
