@@ -15,7 +15,7 @@ import { LENSES, contextBlock, filesIn, handoffPlan, renderHTML, renderMarkdown,
 import { Entry, displayTitle, isAutomatic, newEntry } from '../src/core/types';
 
 const demo: Entry[] = JSON.parse(fs.readFileSync(path.join(__dirname, '../../Resources/Demo/entries.json'), 'utf8'));
-const margin = demo.filter(e => e.project === 'Margin');
+const margin = demo.filter(e => e.project === 'Ghast');
 
 describe('detect', () => {
   it('finds single web addresses only', () => {
@@ -114,7 +114,7 @@ describe('archive', () => {
     fs.copyFileSync(path.join(__dirname, '../../Resources/Demo/entries.json'), path.join(dir, 'entries.json'));
     const a = new Archive(dir);
     expect(a.entries.length).toBe(demo.length);
-    expect(a.projects.map(p => p.name).sort()).toEqual(['Glasshouse', 'Margin']);
+    expect(a.projects.map(p => p.name).sort()).toEqual(['Ghast', 'Glasshouse']);
     const e = newEntry('note', 'Glasshouse'); e.body = 'hello';
     a.add(e); a.update(e.id, { rationale: 'because' }); a.flush();
     const b = new Archive(dir);
@@ -170,7 +170,7 @@ describe('sense', () => {
     const first = board.groups[0].ids[0];
     const moved = moveCard(board, first, board.groups[1].id);
     expect(moved.groups[1].ids).toContain(first); expect(moved.groups[0].ids).not.toContain(first);
-    const extra = newEntry('note', 'Margin'); extra.title = 'New'; extra.tab = 'Capture';
+    const extra = newEntry('note', 'Ghast'); extra.title = 'New'; extra.tab = 'Capture';
     const again = reconcileBoard(moved, [...margin, extra]);
     expect(again.groups[1].ids).toContain(first);
     expect(again.groups.find(g => g.title === 'Capture')!.ids).toContain(extra.id);
@@ -182,7 +182,7 @@ describe('sense', () => {
     expect(t.length).toBeGreaterThan(0);
     for (const x of t) expect(x.projects.length).toBeGreaterThan(1);
     console.log(t.slice(0, 10).map(x => `${x.term}(${x.kind}, ${x.entries.length})`).join(' '));
-    const { stats, weekCount } = projectStats(demo, ['Glasshouse', 'Margin']);
+    const { stats, weekCount } = projectStats(demo, ['Glasshouse', 'Ghast']);
     expect(stats[0].weeks.length).toBe(weekCount);
     expect(stats[1].count).toBe(margin.length);
   });
@@ -259,17 +259,17 @@ describe('map and rooms', () => {
 describe('story', () => {
   it('every lens builds a skeleton from the same archive', () => {
     for (const lens of LENSES) {
-      const s = skeleton(lens.id, 'Margin', demo, { now: Date.parse('2026-11-06T00:00:00Z') });
+      const s = skeleton(lens.id, 'Ghast', demo, { now: Date.parse('2026-11-06T00:00:00Z') });
       expect(s.sections.length, lens.id).toBeGreaterThan(0);
       const md = renderMarkdown(s);
-      expect(md).toContain('# Margin');
-      expect(renderHTML(s)).toContain('<h1>Margin</h1>');
+      expect(md).toContain('# Ghast');
+      expect(renderHTML(s)).toContain('<h1>Ghast</h1>');
       expect(filesIn(s).length, lens.id).toBeGreaterThan(0);
       console.log(`${lens.id}: ${s.sections.map(x => `${x.heading}(${x.entries.length}${x.threads ? '+' + x.threads.length + 't' : ''})`).join(', ')} — ${s.explained}/${s.used} explained`);
     }
   });
   it('lenses differ', () => {
-    const ids = (l: any) => skeleton(l, 'Margin', demo).sections.flatMap(s => s.entries.map(e => e.id)).join();
+    const ids = (l: any) => skeleton(l, 'Ghast', demo).sections.flatMap(s => s.entries.map(e => e.id)).join();
     expect(ids('craft')).not.toBe(ids('strategy'));
   });
   it('never puts words in the designer\'s mouth', () => {

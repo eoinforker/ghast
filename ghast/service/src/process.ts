@@ -63,13 +63,13 @@ const CSS = `
 .pp-h2{margin:clamp(52px,7vw,92px) 0 clamp(18px,2.4vw,28px);font:650 clamp(24px,2.6vw,34px)/1.1 var(--display);letter-spacing:-.035em}
 .pp-h2 small{display:block;margin-top:10px;font:400 15px/1.45 var(--sans);letter-spacing:0;color:var(--ink2);max-width:40em}
 .dirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:0 28px}
-.dir{display:grid;align-content:start;gap:10px;padding:18px 0 22px;border-top:1px solid var(--line)}
+.dir{display:grid;align-content:start;gap:10px;padding:18px 0 22px}
 .dir b{font:650 20px/1.15 var(--display);letter-spacing:-.025em;overflow-wrap:anywhere}.dir.abandoned b{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--ink3)}
 .dir i{font-size:19px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}.dir small{font:400 12px/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink3)}
 .dir small b{font-weight:500;color:var(--ink2)}
 .trail{position:relative;display:grid;gap:0;margin:0;padding:0 0 0 clamp(26px,3vw,40px);list-style:none}
 .trail:before{content:"";position:absolute;left:clamp(8px,1vw,13px);top:10px;bottom:10px;width:2px;background:var(--line)}
-.st{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 22px;padding:20px 0;border-bottom:1px solid var(--line)}
+.st{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 22px;padding:20px 0}
 /* Three marks on the line: a hollow ring for a capture, a filled ink dot for a direction, a filled green dot for a decision. */
 .st:before{content:"";position:absolute;left:calc(-1 * clamp(26px,3vw,40px) + clamp(3px,.6vw,7px));top:27px;width:12px;height:12px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink3)}
 .st.opened:before,.st.merged:before,.st.abandoned:before{background:var(--ink)}.st.decision:before{background:var(--g-deep)}
@@ -83,7 +83,7 @@ const CSS = `
 .st.shipped .shot{width:clamp(140px,24vw,340px)}
 .unseen{margin-top:10px;font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
 .carry{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.carry>div{display:grid;align-content:start;gap:10px;padding:18px 0;border-top:1px solid var(--line)}.carry b{font:600 16px/1.2 var(--display)}.carry p{font-size:14px;color:var(--ink2)}
+.carry>div{display:grid;align-content:start;gap:10px;padding:18px 0}.carry b{font:600 16px/1.2 var(--display)}.carry p{font-size:14px;color:var(--ink2)}
 .carry code,.code{display:block;padding:12px;border-radius:var(--r);background:var(--paper);box-shadow:0 0 0 1px var(--line);font:400 12px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .carry img{max-width:100%;height:auto}
 .work .chans{margin-top:0}
@@ -164,7 +164,7 @@ const VCSS = `
 .vbig{display:flex;align-items:center;gap:14px;margin-top:8px;font:700 clamp(30px,4vw,52px)/1 var(--display);letter-spacing:-.045em}.vbig.ok{color:var(--g-deep)}.vbig.bad{color:var(--bad)}
 .vclaim{margin-top:16px;max-width:40em;font-size:clamp(16px,1.5vw,19px);line-height:1.45;color:var(--ink)}
 .vgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:clamp(30px,4vw,52px)}
-.checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}.checks li{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}.checks li{display:flex;gap:10px;align-items:baseline;padding:10px 0;font-size:14.5px}
 .checks b{flex:none;font:500 12px/1 var(--sans);letter-spacing:0;text-transform:none;padding:4px 7px;border-radius:999px}.checks .p b{background:color-mix(in srgb,var(--g-deep) 15%,transparent);color:var(--g-deep)}.checks .f b{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
 .vshot img{max-width:100%;height:auto;box-shadow:0 0 0 1px var(--line)}.vshot i{display:block;margin-top:14px;font-size:20px;line-height:1.35}.vshot p{margin-top:10px;font-size:14px;color:var(--ink2)}.vshot a{text-decoration:underline;text-underline-offset:3px}
 .vh{margin:clamp(40px,5vw,64px) 0 14px;font:650 22px/1.2 var(--display);letter-spacing:-.03em}.steps{display:grid;gap:10px;max-width:46em;padding-left:22px;color:var(--ink2);font-size:15px}.steps code{font:400 13px/1.4 var(--mono);color:var(--ink)}

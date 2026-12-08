@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
 <style>
-/* Layout: one full-height instrument. Controls on top; below, Margin's archive
+/* Layout: one full-height instrument. Controls on top; below, Ghast's archive
    as a canvas: date labels, the rail under study, then the captures. */
 :root {
   --paper: #F2F2EF;
@@ -66,7 +66,7 @@ main canvas { position: absolute; left: 0; top: 0; display: block; }
 
 <header>
   <div class="row">
-    <h1>Timeline scale <span>Margin · study</span></h1>
+    <h1>Timeline scale <span>Ghast · study</span></h1>
     <div class="tabs" role="group" aria-label="Rail options" id="tabs"></div>
   </div>
   <div class="row">
@@ -89,7 +89,7 @@ const THUMBS=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBg
 const OPTIONS = [
   { id: "ruler", name: "Ruler", text: "The baseline. Ticks for hours, days, weeks and months. Zooming in stretches the gaps and finer ticks grow in; zooming out packs them until the coarser unit takes over." },
   { id: "beads", name: "Beads", text: "One bead per capture. Zooming out, beads flow together into one drop per day, week or month, sized by how much happened. Zooming in, the drops split back into moments." },
-  { id: "brackets", name: "Brackets", text: "Margin's own mark. Every session, day, week and month is a bracket. When a period gets too small to open, it closes into a dot, so zooming out folds time into [ · [ ·." },
+  { id: "brackets", name: "Brackets", text: "Ghast's own mark. Every session, day, week and month is a bracket. When a period gets too small to open, it closes into a dot, so zooming out folds time into [ · [ ·." },
   { id: "tide", name: "Tide", text: "The rail is the activity itself. Up close it is a sharp line of single moments; zoomed out it smooths into the shape of busy weeks and quiet ones." },
   { id: "gears", name: "Gears", text: "Four thin tracks, one per unit: hours, days, weeks, months. The unit you are looking at comes forward, the others recede, like shifting gears." },
 ];

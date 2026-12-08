@@ -9,7 +9,7 @@ import { ROOMS_KEY, publishPage, roomContext } from '../core/rooms';
 import { Online, RemoteBlock } from './online';
 import { LensID, agentPrompt, contextBlock, filesIn, handoffPlan, renderHTML, renderMarkdown, skeleton } from '../core/story';
 import { Entry, ProjectMeta, Settings, ThemeBoard, displayTitle, isImageFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
-import { EXAMPLE_PROJECTS } from '../core/examples';
+import { EXAMPLE_PROJECTS, freshenOldExample } from '../core/examples';
 import { frameName } from '../core/frame';
 import { keepsakesDue, keepsakesFrom, weeksEver } from '../core/rewards';
 import { ASK_SYSTEM, askPrompt, linesFor } from '../core/ask';
@@ -433,13 +433,21 @@ const shipped = (): Entry[] => { try { return JSON.parse(fs.readFileSync(path.jo
  */
 function seedExamples() {
   const marker = path.join(archive.root, '.seeded');
-  if (fs.existsSync(marker)) return markExamples();
+  if (fs.existsSync(marker)) { markExamples(); return renameOldExample(); }
   if (archive.entries.length || !archive.settings.examples) return;
   if (!putExamples()) return;
   archive.settings.currentProject = 'Inbox';
   if (!archive.projects.some(p => p.name === 'Inbox')) archive.projects.push({ name: 'Inbox' });
   archive.flush(); archive.saveProjects(); archive.saveSettings();
   fs.writeFileSync(marker, '');
+}
+
+/** The example once called Margin takes Ghast's name and words (src/core/examples.ts). */
+function renameOldExample() {
+  const from = freshenOldExample(archive.projects, archive.entries, shipped());
+  if (!from) return;
+  const to = EXAMPLES.find(x => x.example && x.name === 'Ghast')!;
+  archive.updateProject(from, { name: to.name, about: to.about });
 }
 
 /** Adds the shipped blocks that are not here, under their two projects. False when this build ships none. */

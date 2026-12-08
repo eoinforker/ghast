@@ -304,7 +304,7 @@ export function renderHTML(s: Skeleton, o: RenderOpts = {}): string {
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:72px 28px 120px}
 h1{font:400 56px/1.05 "Fraunces",ui-serif,Georgia,serif;margin:6px 0 12px;letter-spacing:-.02em}
-h2{font:400 28px/1.2 "Fraunces",ui-serif,Georgia,serif;margin:72px 0 8px;padding-top:20px;border-top:1px solid var(--line)}
+h2{font:400 28px/1.2 "Fraunces",ui-serif,Georgia,serif;margin:72px 0 8px;padding-top:20px}
 h3{font-size:15px;margin:28px 0 10px}.meta,.lens{font:12px ui-monospace,Menlo,Consolas,monospace;opacity:.55;font-weight:400}
 .sum{font-size:18px;max-width:60ch;opacity:.75}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px;margin-top:20px}
 figure{margin:0}img,video{width:100%;display:block;border:1px solid var(--line)}figcaption{padding-top:8px;display:grid;gap:3px}

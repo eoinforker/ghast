@@ -84,7 +84,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .chan-card.cover-card.new .cc-art.new-art { display: grid; place-items: center; background: none; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink2); }
 @media (hover: hover) and (pointer: fine) { .chan-card.cover-card.new:hover .cc-art.new-art { box-shadow: inset 0 0 0 1px var(--ink3); color: var(--ink); } }
 .cc-plus { display: grid; place-items: center; }
-.chans .ex-band { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 20px 0 -8px; padding: 16px 0 0; border-top: 1px solid var(--line); }
+.chans .ex-band { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 20px 0 -8px; padding: 16px 0 0; }
 .chans .ex-band .f-label { font: 500 13px var(--sans); color: var(--ink); text-transform: none; letter-spacing: 0; }
 .chans .ex-band p { color: var(--ink2); font-size: 13px; flex: 1; min-width: 200px; }
 
@@ -221,7 +221,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 @media (hover: hover) and (pointer: fine) { .pop-row:hover { background: var(--fill); } }
 .pop-row.on:not(.radio):not(.check) { background: var(--fill2); }
 .pop-row.radio.on::before, .pop-row.check.on::before { background: var(--ink); box-shadow: inset 0 0 0 3.5px var(--card), 0 0 0 1.5px var(--ink); }
-.me-card { background: none; color: var(--ink); border-radius: 0; box-shadow: none; padding: 8px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.me-card { background: none; color: var(--ink); border-radius: 0; box-shadow: none; padding: 8px 10px 12px; margin-bottom: 6px; }
 .me-card b { font: 500 15px var(--sans); }
 .me-card span { color: var(--ink2); }
 .toast { background: #16171b; box-shadow: var(--sh-3); border-radius: var(--r); }
@@ -239,7 +239,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 /* ——— A project's columns ——— */
 
 .chan-info { gap: 0 22px; }
-.chan-info > section { padding: 14px 0 10px; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--edge); min-width: 0; }
+.chan-info > section { padding: 14px 0 10px; border-radius: 0; background: none; box-shadow: none; min-width: 0; }
 .chan-info h4 { font: 500 13px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); border-bottom-color: var(--line); }
 .chan-info dt, .chan-info dd, .chan-info dl.links button { border-bottom-color: var(--line); }
 .chan-info dl > :nth-last-child(-n+2) { border-bottom: 0; } .chan-info dl.links button:last-child { border-bottom: 0; }
@@ -264,7 +264,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .pf-who .avatar { box-shadow: 0 0 0 4px var(--paper); }
 .pf-who .pf-words, .pf-who .me-edit { margin-top: 54px; }
 .pf-words h2 { font: 650 34px/1.08 var(--display); letter-spacing: -.02em; }
-.pf-facts { border-top: 1px solid var(--edge); gap: 0 28px; margin-top: 12px; }
+.pf-facts { gap: 0 28px; margin-top: 12px; }
 .pf-facts > div { padding: 12px 0 0; border-radius: 0; background: none; box-shadow: none; }
 .pf-facts dd { font: 650 22px/1.1 var(--display); letter-spacing: -.01em; }
 
@@ -275,7 +275,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 
 /* Look back. */
 .q-ask { border-radius: var(--r); }
-.cheer .figures { border: 0; gap: 0 28px; border-top: 1px solid var(--edge); } .cheer .figures > div { border: 0; padding: 12px 0 0; border-radius: 0; background: none; box-shadow: none; }
+.cheer .figures { border: 0; gap: 0 28px; } .cheer .figures > div { border: 0; padding: 12px 0 0; border-radius: 0; background: none; box-shadow: none; }
 
 /* The themes map. */
 .map-tools { background: var(--card); box-shadow: var(--sh-3); border-radius: var(--r); }

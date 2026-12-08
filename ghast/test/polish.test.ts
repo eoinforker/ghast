@@ -59,3 +59,54 @@ describe('the colours', () => {
     expect(contrast('#ff7b72', night)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// ghast/docs/TASTE.md: "Separate with space and type, not lines." A rule across the top or bottom of something is
+// allowed only as the edge of a field you type in; sections, rows, page heads and menus are set apart by space.
+describe('no dividing lines', () => {
+  const fs = require('node:fs') as typeof import('node:fs'), path = require('node:path') as typeof import('node:path');
+  const root = path.join(__dirname, '..');
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(path.join(d, f.name)) : [path.join(d, f.name)]);
+  const files = [...walk(path.join(root, 'src')), ...walk(path.join(root, 'service', 'src'))].filter(f => /\.(css|ts|tsx)$/.test(f));
+  const fields = /^(\.ob-line|\.dir-card\.new input|\.pal-field)$/;
+  it('draws no rule above or below a section, a row, a page head or a menu group, in the app, the web app or a published page', () => {
+    const found: string[] = [];
+    for (const f of files) {
+      const s = fs.readFileSync(f, 'utf8');
+      for (const m of s.matchAll(/border-(?:top|bottom)\s*:\s*([^;}"'`]+)/g)) {
+        if (/^(none|0|transparent)\b/.test(m[1].trim())) continue;
+        const open = s.lastIndexOf('{', m.index!), sel = s.slice(s.lastIndexOf('}', open) + 1, open).trim().split('\n').pop()!.trim();
+        if (!fields.test(sel)) found.push(`${path.relative(root, f)} ${sel}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+});
+
+describe('the example once called Margin', () => {
+  it('takes Ghast’s name and words, keeping what the person wrote, unless it is theirs now or Ghast is taken', async () => {
+    const { freshenOldExample } = await import('../src/core/examples');
+    const ships = [{ id: 'a', project: 'Ghast', title: 'Ghast suggests, you decide', rationale: 'ghast suggests', imageFile: 'demo-margin-x.png' }] as any[];
+    const had = () => ({ projects: [{ name: 'Margin', example: true }], entries: [{ id: 'a', project: 'Margin', example: true, title: 'Margin suggests, you decide', rationale: 'my own why', imageFile: 'demo-margin-x.png' }] as any[] });
+    const x = had();
+    expect(freshenOldExample(x.projects, x.entries, ships)).toBe('Margin');
+    expect(x.entries[0]).toMatchObject({ title: 'Ghast suggests, you decide', rationale: 'my own why', imageFile: 'demo-margin-x.png', project: 'Margin' });
+    const mine = had(); mine.entries.push({ id: 'b', project: 'Margin', title: 'Mine' });
+    expect(freshenOldExample(mine.projects, mine.entries, ships)).toBeNull();
+    const taken = had(); taken.projects.push({ name: 'Ghast' } as any);
+    expect(freshenOldExample(taken.projects, taken.entries, ships)).toBeNull();
+    expect(taken.entries[0].title).toBe('Margin suggests, you decide');
+  });
+});
+
+describe('a theme picked in the browser', () => {
+  it('holds in every rule written for a dark system: Dark picked on a light one, and Light picked on a dark one', async () => {
+    const { forcedThemes } = await import('../scripts/themed-css.mjs' as string);
+    const css = forcedThemes(':root { --ink: #000; }\n.n { color: #000; }\n@media (prefers-color-scheme: dark) {\n  :root { --ink: #fff; }\n  .n, .m p { background: #222; }\n}\n.after { color: red; }');
+    expect(css).toContain('@media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) {');
+    expect(css).toContain(':where(:root:not([data-theme="light"])) .n, :where(:root:not([data-theme="light"])) .m p {');
+    expect(css).toContain(':root[data-theme="dark"] {');
+    expect(css).toContain(':where(:root[data-theme="dark"]) .n, :where(:root[data-theme="dark"]) .m p {');
+    expect(css.indexOf(':where(:root[data-theme="dark"]) .n')).toBeLessThan(css.indexOf('.after'));
+    expect(forcedThemes('.x { color: red; }')).toBe('.x { color: red; }');
+  });
+});

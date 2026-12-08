@@ -66,9 +66,11 @@ export function ThemeMap({ project, board, entries, commit, onOpen, onRemove }: 
 
   const fit = (animate = true) => {
     const el = box.current; if (!el) return;
-    const pad = 64, k = Math.min(1, Math.max(0.36, Math.min((el.clientWidth - pad * 2) / layout.width, (el.clientHeight - pad * 2) / layout.height)));
+    // On a phone the map fills the width and starts at the top, under the words above it, never floating mid-screen.
+    const narrow = el.clientWidth < 640, pad = narrow ? 30 : 64;
+    const k = Math.min(1, Math.max(narrow ? 0.2 : 0.36, Math.min((el.clientWidth - pad * 2) / layout.width, (el.clientHeight - pad * 2) / layout.height)));
     setSmooth(animate);
-    setView({ k, x: Math.max(pad, (el.clientWidth - layout.width * k) / 2) - layout.x * k, y: Math.max(pad * 0.7, (el.clientHeight - layout.height * k) / 2) - layout.y * k });
+    setView({ k, x: Math.max(pad, (el.clientWidth - layout.width * k) / 2) - layout.x * k, y: (narrow ? pad + 10 : Math.max(pad * 0.7, (el.clientHeight - layout.height * k) / 2)) - layout.y * k });
   };
   useLayoutEffect(() => { fit(false); }, [board.groups.length === 0]);
   useLayoutEffect(() => {

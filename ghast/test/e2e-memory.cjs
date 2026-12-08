@@ -37,7 +37,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
 
   // The example project, kept as the person's own: its blocks without the example mark, its pictures copied in.
   fs.mkdirSync(path.join(archive, 'images'), { recursive: true });
-  const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Margin').map(e => {
+  const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Ghast').map(e => {
     const x = { ...e }; delete x.example;
     if (x.imageFile?.startsWith('demo-')) { const bare = x.imageFile.slice(5); try { fs.copyFileSync(path.join(demo, 'images', bare), path.join(archive, 'images', bare)); x.imageFile = bare; } catch { delete x.imageFile; } }
     if (x.mediaFile?.startsWith('demo-')) delete x.mediaFile;
@@ -45,8 +45,8 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     return x;
   });
   fs.writeFileSync(path.join(archive, 'entries.json'), JSON.stringify(entries));
-  fs.writeFileSync(path.join(archive, 'projects.json'), JSON.stringify([{ name: 'Margin', about: 'A Mac app that keeps a designer’s process.' }]));
-  fs.writeFileSync(path.join(archive, 'settings.json'), JSON.stringify({ onboarded: true, examples: false, currentProject: 'Margin' }));
+  fs.writeFileSync(path.join(archive, 'projects.json'), JSON.stringify([{ name: 'Ghast', about: 'A Mac app that keeps a designer’s process.' }]));
+  fs.writeFileSync(path.join(archive, 'settings.json'), JSON.stringify({ onboarded: true, examples: false, currentProject: 'Ghast' }));
   fs.writeFileSync(path.join(archive, '.seeded'), '');
 
   const server = spawn(process.execPath, ['--no-warnings', path.join(root, 'dist', 'service-dev.js'), String(port), path.join(tmp, 'service')], { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -70,7 +70,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     // 1. The memory, built from the project.
     await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Design memory' }).click();
     await win.waitForSelector('.memory .mem-head');
-    await win.locator('.memory .focus-top .choose-btn').click(); await win.locator('[role="option"]', { hasText: 'Margin' }).click();
+    await win.locator('.memory .focus-top .choose-btn').click(); await win.locator('[role="option"]', { hasText: 'Ghast' }).click();
     await until('principles', async () => (await win.locator('.mem-p').count()) > 5);
     const principle = t => win.locator('.mem-p', { hasText: t }).first();
     const RULE = 'Any capture should take less time than the thought it records.';
@@ -123,7 +123,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     step('read again with AI only with a key, the suggestion kept apart until accepted');
 
     // 3. An agent on this computer: refused until allowed, then given the memory as corrected.
-    let out = await stdio(root, archive, [{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, toolCall(2, 'get_design_memory', { project: 'Margin' })]);
+    let out = await stdio(root, archive, [{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, toolCall(2, 'get_design_memory', { project: 'Ghast' })]);
     assert.equal(out[1].result.isError, true); assert.match(out[1].result.content[0].text, /hasn’t let agents on this computer/);
     await win.locator('.memory .focus-top .btn.primary').click();
     await win.waitForSelector('.sheet .mem-connect');
@@ -133,7 +133,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     await win.locator('.sheet button', { hasText: 'Test: see what it sees' }).click();
     assert.match(await win.locator('.mem-preview pre').innerText(), /^# Design memory/);
     await pic('connect-local');
-    out = await stdio(root, archive, [{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, toolCall(2, 'get_design_memory', { project: 'Margin' }), toolCall(3, 'check_against_memory', { project: 'Margin', description: 'A loud notification with a spinner' })]);
+    out = await stdio(root, archive, [{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { clientInfo: { name: 'claude-code' } } }, toolCall(2, 'get_design_memory', { project: 'Ghast' }), toolCall(3, 'check_against_memory', { project: 'Ghast', description: 'A loud notification with a spinner' })]);
     const local = out[1].result.content[0].text;
     assert.match(local, /“A capture costs less than the thought it keeps\.”/); assert.match(local, /\(pinned\) “Page stays light until you click the video\.”/);
     assert.doesNotMatch(local, /Slow in, no bounce/); assert.match(local, /Quiet by default, loud only when the person asks for it\. \(suggested by a model, accepted by the designer\)/); assert.ok(!local.includes(secretId.slice(0, 8)), 'a block marked never share is never cited');
@@ -154,7 +154,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     await win.locator('.sheet .seg button', { hasText: 'From anywhere' }).click();
     await win.locator('.mem-form input[aria-label="What the token is for"]').fill('Claude in the cloud');
     await win.locator('.mem-scope label', { hasText: 'Only these' }).click();
-    await win.locator('.mem-projects label', { hasText: 'Margin' }).click();
+    await win.locator('.mem-projects label', { hasText: 'Ghast' }).click();
     await win.locator('.mem-form .btn.primary').click();
     const token = (await win.locator('.mem-token').innerText()).trim();
     assert.match(token, /^gmem_[\w-]{43}$/);
@@ -164,19 +164,19 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
 
     // 5. Read through the HTTP API, once the private copy is up.
     const get = (u, t = token) => fetch(base + u, { headers: { authorization: `Bearer ${t}` } }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
-    const api = await until('the memory through the API', async () => { const r = await get('/api/memory?project=Margin'); return r.status === 200 && r.data.text?.includes('A capture costs less') && r.data.memory.blocks > 100 ? r : null; }, 40000);
+    const api = await until('the memory through the API', async () => { const r = await get('/api/memory?project=Ghast'); return r.status === 200 && r.data.text?.includes('A capture costs less') && r.data.memory.blocks > 100 ? r : null; }, 40000);
     assert.match(api.data.text, /\(pinned\) “Page stays light/);
     assert.doesNotMatch(api.data.text, /Slow in, no bounce/);
     assert.ok(!JSON.stringify(api.data).includes(secretId), 'never share never leaves');
-    assert.equal(api.data.allowed[0], 'Margin');
-    const why = await get('/api/memory/why?project=Margin&what=stars');
+    assert.equal(api.data.allowed[0], 'Ghast');
+    const why = await get('/api/memory/why?project=Ghast&what=stars');
     assert.match(why.data.text, /killed stars/);
     step('read through the HTTP API: corrected, scoped, nothing held back');
 
     // 6. And through MCP over HTTP, as Claude Code or Cursor would.
     const rpc = (body, t = token) => fetch(base + '/api/memory/mcp', { method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
     assert.equal((await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} })).data.result.serverInfo.name, 'ghast-memory');
-    const remote = await rpc(toolCall(2, 'get_rejected', { project: 'Margin', topic: 'timeline' }));
+    const remote = await rpc(toolCall(2, 'get_rejected', { project: 'Ghast', topic: 'timeline' }));
     assert.match(remote.data.result.content[0].text, /Tried, considered and dropped/);
     step('read through MCP over HTTP');
 
@@ -195,13 +195,13 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     await win.locator('.memory .focus-top .btn.primary').click(); await win.locator('.sheet .seg button', { hasText: 'From anywhere' }).click();
     await win.locator('.mem-tokens li', { hasText: 'Claude in the cloud' }).locator('button', { hasText: 'Revoke' }).click();
     await until('revoked', async () => (await win.locator('.mem-tokens li.dead', { hasText: 'Claude in the cloud' }).count()) === 1);
-    const after = await get('/api/memory?project=Margin');
+    const after = await get('/api/memory?project=Ghast');
     assert.equal(after.status, 401); assert.equal(after.data.revoked, true);
     assert.equal((await rpc(toolCall(3, 'get_design_memory', {}))).status, 401);
     await win.locator('.sheet .seg button', { hasText: 'On this computer' }).click();
     await win.locator('.sheet .mem-switch .toggle').click();
     await until('not allowed here', async () => settings().agents?.local === false);
-    out = await stdio(root, archive, [toolCall(1, 'get_design_memory', { project: 'Margin' })]);
+    out = await stdio(root, archive, [toolCall(1, 'get_design_memory', { project: 'Ghast' })]);
     assert.equal(out[0].result.isError, true);
     await win.locator('.sheet header .icon').click();
     step('the token revoked and refused, on the API and MCP; the agent here refused once switched off');

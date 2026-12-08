@@ -52,7 +52,7 @@
 .deck-chips .chip:not(.theme-chip) { color: var(--ink3); } @media (hover: hover) and (pointer: fine) { .deck-chips .chip:not(.theme-chip):hover { color: var(--ink); } }
 .deck-chips .chip.quiet-chip { color: var(--ink3); padding: 0 2px; }
 /* The directions line sits in that row as words too. */
-.deck-chips .dir-bar { margin: 0; padding: 0; height: 30px; gap: 6px; flex-wrap: nowrap; border-radius: 0; background: none; box-shadow: none; }
+.deck-chips .dir-bar { width: auto; margin: 0; padding: 0; height: 30px; gap: 6px; flex-wrap: nowrap; border-radius: 0; background: none; box-shadow: none; }
 .deck-chips .dir-bar .deck-more { width: 30px; height: 30px; }
 .deck-chips .dir-now { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .deck-chips .dir-now em { display: none; }
 .deck-chips .dir-now b { font: 500 13.5px var(--sans); letter-spacing: 0; color: var(--ink); }
@@ -136,12 +136,12 @@
 @media (hover: hover) and (pointer: fine) { .f-actions .pop.f-menu .pop-row:hover { background: var(--fill); } }
 .f-actions .pop.f-menu .pop-row span { flex: 1; } .f-actions .pop.f-menu .pop-row svg { color: var(--ink2); }
 .f-actions .pop.f-menu .pop-row.danger, .f-actions .pop.f-menu .pop-row.danger svg { color: var(--danger); margin: 0; }
-.f-actions .pop.f-menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+.f-actions .pop.f-menu hr { border: 0; margin: 4px 6px; }
 .f-actions .pop-scrim { position: fixed; inset: 0; z-index: 39; }
 
 /* ——— The library: a shelf ——— */
 
-.shelf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 40px; margin: 22px 0 34px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.shelf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 40px; margin: 22px 0 34px; padding-bottom: 18px; }
 .greet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; font: 650 44px/1.04 var(--display); letter-spacing: -.026em; color: var(--ink); }
 .greet span { font: 400 15px/1.3 var(--sans); letter-spacing: 0; color: var(--ink3); }
 .pull { display: grid; gap: 2px; text-align: left; max-width: 340px; padding: 0 0 2px 16px; border-left: 1px solid var(--edge); color: var(--ink); background: none; }
@@ -149,7 +149,7 @@
 .pull-q { font: 650 24px/1.1 var(--display); letter-spacing: -.016em; }
 .pull-m { font-size: 12.5px; color: var(--ink2); }
 @media (hover: hover) and (pointer: fine) { .pull:hover .pull-q { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
-.shelf-h { display: flex; align-items: baseline; gap: 16px; margin: 56px 0 20px; padding-top: 18px; border-top: 1px solid var(--line); font: 650 28px/1 var(--display); letter-spacing: -.018em; color: var(--ink); }
+.shelf-h { display: flex; align-items: baseline; gap: 16px; margin: 56px 0 20px; padding-top: 18px; font: 650 28px/1 var(--display); letter-spacing: -.018em; color: var(--ink); }
 .shelf-h .link { font: 400 13px var(--sans); }
 .home .chans { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 24px; }
 @media (min-width: 1100px) { .home .chans { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -163,8 +163,8 @@
 .start > p { font-size: 14px; color: var(--ink2); margin: 10px 0 14px; }
 .start > p.or { margin: 28px 0 8px; font: 500 13px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
 /* What can be done, as ruled rows: an icon, what it does, and a quiet line where one is needed. */
-.start .tiles.doors { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; background: none; border-top: 1px solid var(--edge); border-radius: 0; }
-.start .tiles.doors .door { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; height: auto; min-height: 48px; padding: 12px 4px; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--line); color: var(--ink); text-align: left; transform: none; }
+.start .tiles.doors { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; background: none; border-radius: 0; }
+.start .tiles.doors .door { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; height: auto; min-height: 48px; padding: 12px 4px; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: left; transform: none; }
 @media (hover: hover) and (pointer: fine) { .start .tiles.doors .door:hover { background: var(--fill); box-shadow: none; } }
 .start .tiles.doors .door svg { width: 16px; height: 16px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink2); flex: none; }
 .start .tiles.doors .door b { font: 500 14.5px var(--sans); color: var(--ink); }
@@ -190,7 +190,7 @@
 /* Like a project's head: the room's name large on the paper, its note in the person's italic under it, and its
    pictures on the right, edge to edge, no mat. The name leads in every state: the words are never clipped by
    the pictures, whatever their size. */
-.room-cover { position: relative; border-radius: 0; overflow: visible; border-bottom: 1px solid var(--line); }
+.room-cover { position: relative; border-radius: 0; overflow: visible; }
 .room-cover .room-art { aspect-ratio: auto; border-radius: 0; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 200px; height: 232px; overflow: visible; background: none !important; --cover-ink: var(--ink) !important; color: var(--ink); }
 .room-cover .room-art:has(.cc-stack) { grid-template-columns: minmax(0, 1fr) min(38%, 420px); column-gap: 32px; }
 .room-cover .room-art .cc-stack { position: relative; inset: auto; grid-column: 2; grid-row: 1; min-height: 0; margin-bottom: 22px; padding: 0; gap: 2px; border-radius: 0; background: none; }

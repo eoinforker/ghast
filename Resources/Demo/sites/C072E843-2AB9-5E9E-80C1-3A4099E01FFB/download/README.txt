@@ -1,1 +1,1 @@
-Put Margin.zip here (zip Margin.app: right-click > Compress).
+Put Ghast.zip here (zip Ghast.app: right-click > Compress).

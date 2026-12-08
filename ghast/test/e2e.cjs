@@ -357,9 +357,9 @@ async function until(what, fn, ms = 8000) {
     await win.locator('.selbar .choose-btn[aria-label="Move to a project"]').focus(); await win.keyboard.press('Enter'); await win.waitForSelector('.selbar .choose-list [role=option]');
     await win.keyboard.press('Escape'); assert.equal(await win.locator('.selbar .choose-list').count(), 0, 'Escape lets the list go'); assert.equal(await selected(), 3, 'and not the selection');
     assert.equal(await win.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Move to a project', 'focus is handed back');
-    await choose('Move to a project', 'Margin');
-    await until('three moved', async () => (await where(ids[0])) === 'Margin' && (await where(ids[2])) === 'Margin');
-    assert.match(await toast(), /3 .*Margin/);
+    await choose('Move to a project', 'Ghast');
+    await until('three moved', async () => (await where(ids[0])) === 'Ghast' && (await where(ids[2])) === 'Ghast');
+    assert.match(await toast(), /3 .*Ghast/);
     await win.keyboard.press('Control+z');
     await until('undo moves them back', async () => (await where(ids[0])) === 'Glasshouse' && (await where(ids[2])) === 'Glasshouse');
     // Connected to a room from the bar, and taken out again.
@@ -512,21 +512,21 @@ async function until(what, fn, ms = 8000) {
     await until('palette closed', async () => !(await win.locator('.palette').count()));
 
     // Renaming the project on screen: the page follows it. A name that is taken is refused, and said.
-    await project('Margin'); await win.waitForSelector('.channel .block'); const had = await win.locator('.channel .block').count();
+    await project('Ghast'); await win.waitForSelector('.channel .block'); const had = await win.locator('.channel .block').count();
     const sheet = async () => { await win.locator('.topbar .icon[aria-label=Project]').click(); await win.waitForSelector('.sheet .p-title'); };
     await sheet();
     await win.locator('.sheet .p-title').fill('Glasshouse'); await win.locator('.sheet .p-about').click();
     await until('a taken name is refused', async () => /already a project called Glasshouse/.test(await toast()));
-    assert.equal(await win.locator('.sheet .p-title').inputValue(), 'Margin');
-    await win.locator('.sheet .p-title').fill('Margin, renamed'); await win.locator('.sheet .p-about').click();
-    await until('renamed', async () => (await state()).projects.some(p => p.name === 'Margin, renamed'));
+    assert.equal(await win.locator('.sheet .p-title').inputValue(), 'Ghast');
+    await win.locator('.sheet .p-title').fill('Ghast, renamed'); await win.locator('.sheet .p-about').click();
+    await until('renamed', async () => (await state()).projects.some(p => p.name === 'Ghast, renamed'));
     assert.equal(await win.locator('.sheet').count(), 1, 'the sheet stays on the project it was opened for');
     await win.locator('.sheet header .icon').click(); await until('sheet closed', async () => !(await win.locator('.sheet').count()));
-    await until('the page follows the name', async () => (await crumb()).includes('Margin, renamed') && (await win.locator('.channel .block').count()) === had);
+    await until('the page follows the name', async () => (await crumb()).includes('Ghast, renamed') && (await win.locator('.channel .block').count()) === had);
     // Deleting the project on screen lands in the library, not on a blank page.
     win.once('dialog', d => d.accept());
     await sheet(); await win.locator('.sheet .btn.danger').click();
-    await until('deleted, and in the library', async () => !(await state()).projects.some(p => p.name === 'Margin, renamed') && (await crumb()).includes('Library') && !(await win.locator('.sheet').count()));
+    await until('deleted, and in the library', async () => !(await state()).projects.some(p => p.name === 'Ghast, renamed') && (await crumb()).includes('Library') && !(await win.locator('.sheet').count()));
     assert.ok(await win.locator('.chan-card', { hasText: 'Glasshouse' }).count(), 'with the other projects in it');
 
     // Words that are no address are not kept as a link; what was typed stays to be put right.

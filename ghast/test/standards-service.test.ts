@@ -14,7 +14,7 @@ import { Entry } from '../src/core/types';
 
 const schema = fs.readFileSync(path.join(__dirname, '..', 'service', 'schema.sql'), 'utf8');
 const demo: Entry[] = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'Resources', 'Demo', 'entries.json'), 'utf8'));
-const mine = demo.filter(e => e.project === 'Margin').map(e => { const x = { ...e }; delete x.example; return x; });
+const mine = demo.filter(e => e.project === 'Ghast').map(e => { const x = { ...e }; delete x.example; return x; });
 const PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
 const hash = createHash('sha256').update(PNG).digest('hex');
 
@@ -31,7 +31,7 @@ const make = () => {
 };
 
 describe('standards as a room page', () => {
-  const doc = buildStandards({ entries: mine, scope: 'Margin', projects: [{ name: 'Margin', about: 'A Mac app that keeps a designer’s process.' }], audience: 'agent', now: Date.parse('2026-12-08T12:00:00Z') });
+  const doc = buildStandards({ entries: mine, scope: 'Ghast', projects: [{ name: 'Ghast', about: 'A Mac app that keeps a designer’s process.' }], audience: 'agent', now: Date.parse('2026-12-08T12:00:00Z') });
   const ids = citedBy(doc), by = new Map(mine.map(e => [e.id, e]));
   const first = doc.principles[0].cites[0].id;
   const blocks = ids.map(id => { const e = by.get(id)!; return { id, title: e.title, why: e.rationale, kind: 'capture', madeAt: e.createdAt, file: id === first ? hash : '' }; });
@@ -40,13 +40,13 @@ describe('standards as a room page', () => {
     const { call } = make();
     const { token } = (await call('POST', '/api/signup', { handle: 'mira', email: 'mira@example.com', password: 'correct horse', name: 'Example designer' })).data;
     expect((await call('PUT', `/api/files/${hash}`, PNG, token, 'image/png')).status).toBe(200);
-    const put = await call('PUT', '/api/rooms/margin-standards', { title: 'Margin standards', note: 'The standards of Margin.', blocks, what: 'standards', standards: doc }, token);
+    const put = await call('PUT', '/api/rooms/margin-standards', { title: 'Ghast standards', note: 'The standards of Ghast.', blocks, what: 'standards', standards: doc }, token);
     expect(put.status).toBe(200);
     expect(put.data).toMatchObject({ standards: true, path: '/mira/margin-standards', count: blocks.length });
     const page = await call('GET', '/mira/margin-standards');
     expect(page.status).toBe(200);
     expect(page.text).toContain('<article class="std">');
-    expect(page.text).toContain('<h1>Margin</h1>');
+    expect(page.text).toContain('<h1>Ghast</h1>');
     expect(page.text).toContain('<p class="std-by">Standards by Example designer</p>');
     expect(page.text).not.toContain('std-kicker'); // the name once, no label over it
     expect(page.text).toContain('<p class="std-lede said">A Mac app that keeps a designer’s process.</p>');
@@ -65,7 +65,7 @@ describe('standards as a room page', () => {
     const { call } = make();
     const { token } = (await call('POST', '/api/signup', { handle: 'mira', email: 'mira@example.com', password: 'correct horse', name: 'Mira' })).data;
     await call('PUT', `/api/files/${hash}`, PNG, token, 'image/png');
-    const put = await call('PUT', '/api/rooms/margin-standards', { title: 'Margin standards', blocks, what: 'standards', standards: doc, visibility: 'link' }, token);
+    const put = await call('PUT', '/api/rooms/margin-standards', { title: 'Ghast standards', blocks, what: 'standards', standards: doc, visibility: 'link' }, token);
     expect(put.data.path).toMatch(/^\/s\/[\w-]+$/);
     const page = await call('GET', put.data.path);
     expect(page.text).toContain('<article class="std">');

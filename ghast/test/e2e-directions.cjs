@@ -250,7 +250,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
       await page.waitForSelector('.app .topbar', { timeout: 20000 });
       await until('pricing on the web', async () => (await page.evaluate(() => window.ghast.call('state'))).projects.some(p => p.name === 'Pricing' && p.directions?.length >= 3), 40000);
       await page.evaluate(() => window.ghast.call('saveSettings', { currentProject: 'Pricing' }));
-      await page.locator('.tabs button', { hasText: 'Decisions' }).scrollIntoViewIfNeeded(); await page.locator('.tabs button', { hasText: 'Decisions' }).tap();
+      await page.locator('.tabs .views-more').tap(); await page.locator('.views-menu .pop-row', { hasText: 'Decisions' }).tap(); // on a phone, the rest of the views are in one menu
       await until('web log', async () => (await page.locator('.dl-item').count()) >= 4, 20000);
       assert.ok(await page.locator('.dl-item.abandoned blockquote.said', { hasText: 'Too much table' }).count(), 'the reason travelled');
       const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);

@@ -65,7 +65,7 @@
 .dir-body blockquote.said { margin: 2px 0 0; padding-left: 12px; border-left: 2px solid var(--g-deep); font-size: 16px; }
 .dir-card.abandoned blockquote.said { border-left-color: var(--ink3); }
 .dir-body .dir-acts { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px -6px 0; }
-.dir-close { display: grid; gap: 8px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.dir-close { display: grid; gap: 8px; margin-top: 6px; padding-top: 10px; }
 .dir-close .row { display: flex; justify-content: flex-end; gap: 6px; }
 .dir-card.new { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
 .dir-card.new .dir-body { padding-top: 18px; }
@@ -96,7 +96,7 @@
 .dl-ev figure:focus-visible img { outline: 2px solid var(--g-deep); outline-offset: 2px; }
 
 /* The diff of reasons, under Evolution's comparison and beside two directions. */
-.evo-between { margin-top: 26px; display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.evo-between { margin-top: 26px; display: grid; gap: 10px; padding-top: 18px; }
 .reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .reasons li { display: grid; gap: 3px; padding-left: 14px; border-left: 2px solid var(--line); }
 .reasons li.why, .reasons li.decision, .reasons li.merged { border-left-color: var(--g-deep); }

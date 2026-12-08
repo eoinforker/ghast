@@ -37,7 +37,7 @@ function stdio(root, archive, messages) {
 
   // The example project, kept as the person's own: its blocks without the example mark, its pictures copied in.
   fs.mkdirSync(path.join(archive, 'images'), { recursive: true });
-  const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Margin').map(e => {
+  const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Ghast').map(e => {
     const x = { ...e }; delete x.example;
     if (x.imageFile?.startsWith('demo-')) { const bare = x.imageFile.slice(5); try { fs.copyFileSync(path.join(demo, 'images', bare), path.join(archive, 'images', bare)); x.imageFile = bare; } catch { delete x.imageFile; } }
     if (x.mediaFile?.startsWith('demo-')) delete x.mediaFile;
@@ -45,8 +45,8 @@ function stdio(root, archive, messages) {
     return x;
   });
   fs.writeFileSync(path.join(archive, 'entries.json'), JSON.stringify(entries));
-  fs.writeFileSync(path.join(archive, 'projects.json'), JSON.stringify([{ name: 'Margin', about: 'A Mac app that keeps a designer’s process: what was made, and why.' }]));
-  fs.writeFileSync(path.join(archive, 'settings.json'), JSON.stringify({ onboarded: true, examples: false, currentProject: 'Margin' }));
+  fs.writeFileSync(path.join(archive, 'projects.json'), JSON.stringify([{ name: 'Ghast', about: 'A Mac app that keeps a designer’s process: what was made, and why.' }]));
+  fs.writeFileSync(path.join(archive, 'settings.json'), JSON.stringify({ onboarded: true, examples: false, currentProject: 'Ghast' }));
   fs.writeFileSync(path.join(archive, '.seeded'), '');
 
   const server = spawn(process.execPath, ['--no-warnings', path.join(root, 'dist', 'service-dev.js'), String(port), path.join(tmp, 'service')], { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -77,7 +77,7 @@ function stdio(root, archive, messages) {
     // 1. The project, opened as its standards.
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
     await win.waitForSelector('.standards .std-head h1');
-    assert.equal(await win.locator('.std-head h1').innerText(), 'Margin');
+    assert.equal(await win.locator('.std-head h1').innerText(), 'Ghast');
     assert.match(await win.locator('.std-lede.said').innerText(), /keeps a designer’s process/);
     await until('principles', async () => (await win.locator('.std-p').count()) > 5);
     const principle = t => win.locator('.std-p', { hasText: t }).first();
@@ -138,11 +138,11 @@ function stdio(root, archive, messages) {
     step('the Memory page and the Standards view are one set of edits');
 
     // 4. Exported: Markdown and a printable page, only what may leave.
-    const md = await win.evaluate(() => window.ghast.call('standardsOut', 'Margin', 'md'));
+    const md = await win.evaluate(() => window.ghast.call('standardsOut', 'Ghast', 'md'));
     const mdText = fs.readFileSync(md.file, 'utf8');
-    assert.match(mdText, /^# Margin: standards/); assert.match(mdText, /“A capture costs less than the thought it keeps\.”/);
+    assert.match(mdText, /^# Ghast: standards/); assert.match(mdText, /“A capture costs less than the thought it keeps\.”/);
     assert.doesNotMatch(mdText, /Slow in, no bounce/); assert.ok(!mdText.includes(secret.id.slice(0, 8)), 'never share never leaves');
-    const page = await win.evaluate(() => window.ghast.call('standardsOut', 'Margin', 'html'));
+    const page = await win.evaluate(() => window.ghast.call('standardsOut', 'Ghast', 'html'));
     const html = fs.readFileSync(page.file, 'utf8');
     assert.match(html, /@media print/); assert.match(html, /<article class="std">/);
     assert.ok(fs.existsSync(path.join(page.folder, 'fonts', 'bricolage-grotesque.woff2')) && fs.readdirSync(path.join(page.folder, 'captures')).length > 5, 'its faces and pictures travel beside it');
@@ -151,10 +151,10 @@ function stdio(root, archive, messages) {
     // 5. An agent on this computer reads the same standards.
     await win.evaluate(() => window.ghast.call('saveSettings', { agents: { local: true } }));
     await until('allowed', async () => settings().agents?.local === true);
-    const out = await stdio(root, archive, [{ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_standards', arguments: { project: 'Margin' } } }]);
+    const out = await stdio(root, archive, [{ jsonrpc: '2.0', id: 1, method: 'tools/list' }, { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_standards', arguments: { project: 'Ghast' } } }]);
     assert.ok(out[0].result.tools.some(t => t.name === 'get_standards'));
     const told = out[1].result.content[0].text;
-    assert.match(told, /^# Margin: standards/); assert.match(told, /“A capture costs less than the thought it keeps\.”/); assert.doesNotMatch(told, /Slow in, no bounce/);
+    assert.match(told, /^# Ghast: standards/); assert.match(told, /“A capture costs less than the thought it keeps\.”/); assert.doesNotMatch(told, /Slow in, no bounce/);
     assert.ok(!told.includes(secret.id.slice(0, 8)));
     step('an agent on this computer reads them with get_standards, as corrected');
 
@@ -163,7 +163,7 @@ function stdio(root, archive, messages) {
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
     await until('library standards', async () => (await win.locator('.standards .std-head h1').innerText()) === 'Every project');
     assert.ok(await win.locator('.std-p').count() > 3);
-    assert.ok(await win.locator('.std-cite small', { hasText: 'in Margin' }).count() > 0, 'across projects, each capture says where it is from');
+    assert.ok(await win.locator('.std-cite small', { hasText: 'in Ghast' }).count() > 0, 'across projects, each capture says where it is from');
     step('the whole library opens as its standards too');
     await pic('standards-library', false);
 
@@ -174,7 +174,7 @@ function stdio(root, archive, messages) {
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
     await win.locator('.acct .btn.primary').click();
     await until('signed in', async () => !(await win.locator('.sheet').count()));
-    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Margin' }).click();
+    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Ghast' }).click();
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
     await win.locator('.std-publish').click();
     await win.waitForSelector('.sheet .sh-reach');
@@ -182,10 +182,10 @@ function stdio(root, archive, messages) {
     await pic('standards-publish', false);
     await win.locator('.sh-reach .sh-opt').nth(2).click();
     const url = await until('published', async () => { const a = win.locator('.std-out-note a'); return (await a.count()) ? a.getAttribute('href') : null; }, 30000);
-    assert.equal(url, `${base}/mira/margin-standards`);
+    assert.equal(url, `${base}/mira/ghast-standards`);
     assert.match(await win.locator('.sh-who').innerText(), /^Anyone can find these standards\.$/); await win.keyboard.press('Escape');
     const state = await win.evaluate(() => window.ghast.call('state'));
-    const room = state.themes['@rooms'].groups.find(r => r.standards === 'Margin');
+    const room = state.themes['@rooms'].groups.find(r => r.standards === 'Ghast');
     assert.ok(room && room.kind === 'guidelines' && room.pub && room.ids.length > 20 && !room.ids.includes(secret.id), 'through a room of its own, holding what it cites, never the block held back');
     step('published as a room page through the account, never share left out');
 
@@ -198,7 +198,7 @@ function stdio(root, archive, messages) {
       const res = await p.goto(url);
       assert.equal(res.status(), 200);
       await p.waitForSelector('article.std');
-      assert.equal(await p.locator('.std-head h1').innerText(), 'Margin');
+      assert.equal(await p.locator('.std-head h1').innerText(), 'Ghast');
       assert.equal(await p.locator('.std-kicker').count(), 0, 'no label over the title');
       assert.equal(await p.locator('.std-by').innerText(), 'Standards by Mira');
       assert.ok(await p.locator('.std-pt', { hasText: 'A capture costs less than the thought it keeps.' }).count(), 'their words, as corrected');
@@ -211,7 +211,7 @@ function stdio(root, archive, messages) {
       assert.equal(await p.locator('.std-row h3').first().evaluate(n => getComputedStyle(n).fontStyle), 'normal');
       await until('pictures load', async () => p.locator('.std-thumb img').first().evaluate(i => i.complete && i.naturalWidth > 0));
       const cite = await p.locator('.std-cite a.std-thumb').first().getAttribute('href');
-      assert.match(cite, /^\/mira\/margin-standards\/[0-9A-F-]+$/);
+      assert.match(cite, /^\/mira\/ghast-standards\/[0-9A-F-]+$/);
       await noSideways(`the public page at ${w}`, p);
       if (shots) { await sleep(400); await p.screenshot({ path: path.join(shots, `published-${name}${scheme === 'dark' ? '-dark' : ''}.png`) }); if (scheme === 'light') await p.screenshot({ path: path.join(shots, `published-${name}-full.png`), fullPage: true }); }
       if (w === 1360 && scheme === 'light') { assert.equal((await p.goto(base + cite)).status(), 200, 'a citation opens its block'); }
@@ -230,7 +230,7 @@ function stdio(root, archive, messages) {
       await p.locator('.gate .acct input').nth(0).fill('mira'); await p.locator('.gate .acct input').nth(1).fill('correct horse battery'); await p.locator('.gate .acct .btn.primary').click();
       await p.waitForSelector('.app .topbar', { timeout: 20000 });
       await until('the archive in the browser', async () => (await p.evaluate(() => window.ghast.call('state'))).entries.length > 100, 30000);
-      await p.keyboard.press('Control+k'); await p.keyboard.type('Margin'); await p.keyboard.press('Enter');
+      await p.keyboard.press('Control+k'); await p.keyboard.type('Ghast'); await p.keyboard.press('Enter');
       await p.locator('.tabs button', { hasText: 'Standards' }).click();
       await until('web standards', async () => (await p.locator('.std-p').count()) > 5, 20000);
       assert.ok(await p.locator('.std-pt', { hasText: 'A capture costs less than the thought it keeps.' }).count(), 'the edits travelled');

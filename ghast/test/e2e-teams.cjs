@@ -25,7 +25,7 @@ const step = s => console.log('ok  ' + s);
 
   // Mira's own project, from the example, with its pictures.
   fs.mkdirSync(path.join(archive, 'images'), { recursive: true });
-  const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Margin').map(e => {
+  const entries = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.project === 'Ghast').map(e => {
     const x = { ...e }; delete x.example;
     if (x.imageFile?.startsWith('demo-')) { const bare = x.imageFile.slice(5); try { fs.copyFileSync(path.join(demo, 'images', bare), path.join(archive, 'images', bare)); x.imageFile = bare; } catch { delete x.imageFile; } }
     if (x.mediaFile?.startsWith('demo-')) delete x.mediaFile;
@@ -33,8 +33,8 @@ const step = s => console.log('ok  ' + s);
     return x;
   });
   fs.writeFileSync(path.join(archive, 'entries.json'), JSON.stringify(entries));
-  fs.writeFileSync(path.join(archive, 'projects.json'), JSON.stringify([{ name: 'Margin', about: 'A Mac app that keeps a designer’s process.' }]));
-  fs.writeFileSync(path.join(archive, 'settings.json'), JSON.stringify({ onboarded: true, examples: false, currentProject: 'Margin' }));
+  fs.writeFileSync(path.join(archive, 'projects.json'), JSON.stringify([{ name: 'Ghast', about: 'A Mac app that keeps a designer’s process.' }]));
+  fs.writeFileSync(path.join(archive, 'settings.json'), JSON.stringify({ onboarded: true, examples: false, currentProject: 'Ghast' }));
   fs.writeFileSync(path.join(archive, '.seeded'), '');
 
   const server = spawn(process.execPath, ['--no-warnings', path.join(root, 'dist', 'service-dev.js'), String(port), path.join(tmp, 'service')], { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -110,11 +110,11 @@ const step = s => console.log('ok  ' + s);
     await pic('teams-share-sheet');
     await win.locator('.sheet .share-team .toggle').click();
     await until('shared', async () => /Shared\. It stays yours/.test(await win.locator('.sheet .share-team').innerText()));
-    assert.match(asked.at(-1), /Share with Studio North\?[\s\S]*Every block of “Margin”[\s\S]*Blocks marked never share stay out[\s\S]*It stays yours/);
+    assert.match(asked.at(-1), /Share with Studio North\?[\s\S]*Every block of “Ghast”[\s\S]*Blocks marked never share stay out[\s\S]*It stays yours/);
     assert.match(await win.locator('.sh-who').innerText(), /^You and Studio North can see this project\.$/, 'the one sentence names the team');
     await win.locator('.sheet header .icon').click(); await win.waitForSelector('.sheet .btn:has-text("Share…")'); // back to the project's sheet
     await win.locator('.sheet header .icon').click(); await until('sheet closed', async () => !(await win.locator('.sheet').count()));
-    step('Margin shared with the team from its sheet, after saying exactly what goes');
+    step('Ghast shared with the team from its sheet, after saying exactly what goes');
 
     // 6. Jun, in a browser, opens the link: what it is for is said, then he joins.
     browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
@@ -132,33 +132,33 @@ const step = s => console.log('ok  ' + s);
     await page.locator('.sheet .btn.primary', { hasText: 'Join' }).click();
     await page.waitForSelector('.team-page .space-card', { timeout: 20000 });
     assert.equal(await page.locator('.space-card').count(), 1);
-    assert.match(await page.locator('.space-card').innerText(), /Margin[\s\S]*@mira/);
+    assert.match(await page.locator('.space-card').innerText(), /Ghast[\s\S]*@mira/);
     assert.ok(!/Diary|Jun’s private note/.test(await page.locator('.team-page').innerText()), 'nothing of Jun’s is in the team');
-    step('Jun joins from the link in a browser, and sees Margin, and none of his own work');
+    step('Jun joins from the link in a browser, and sees Ghast, and none of his own work');
 
     // 7. The team's memory shows it, citing whose words.
     await until('team memory', async () => (await page.locator('#team-memory .mem-p').count()) > 2);
     const mem = await page.locator('#team-memory').innerText();
-    assert.match(mem, /@mira|mira\/Margin/);
+    assert.match(mem, /@mira|mira\/Ghast/);
     await page.locator('.space-card .chan-card').click();
     await page.waitForSelector('.space-detail .space-blocks li');
     assert.ok(await page.locator('.space-blocks img').count(), 'pictures come from Mira’s private copy, for the team');
     await until('a picture drew', async () => page.locator('.space-blocks img').first().evaluate(i => i.complete && i.naturalWidth > 0));
     await pic('teams-space-web', page);
-    step('the team’s memory shows Margin, and its blocks and pictures open in the space');
+    step('the team’s memory shows Ghast, and its blocks and pictures open in the space');
 
-    // 8. Jun shares Atlas (his choice); Ola joins as a guest invited to Margin only.
+    // 8. Jun shares Atlas (his choice); Ola joins as a guest invited to Ghast only.
     // From his browser: the same door the app uses.
     const shareAtlas = await page.evaluate(t => window.ghast.call('teamCall', 'POST', `${t}/shares`, { what: 'project', ref: 'Atlas' }), T);
     assert.ok(shareAtlas.id, JSON.stringify(shareAtlas));
     const space = (await win.evaluate(t => window.ghast.call('teamCall', 'GET', `${t}/space`), T)).shares;
-    const margin = space.find(s => s.title === 'Margin').id;
+    const margin = space.find(s => s.title === 'Ghast').id;
     const guest = await win.evaluate(([t, m]) => window.ghast.call('teamCall', 'POST', `${t}/invites`, { role: 'guest', shares: [m] }), [T, margin]);
     assert.equal((await api('POST', '/api/teams/join', { token: guest.token }, ola)).status, 201);
     const olaSpace = (await api('GET', `${T}/space`, undefined, ola)).data.shares;
-    assert.deepEqual(olaSpace.map(s => s.title), ['Margin']);
+    assert.deepEqual(olaSpace.map(s => s.title), ['Ghast']);
     assert.ok(!JSON.stringify((await api('GET', `${T}/memory`, undefined, ola)).data).includes('Icons alone'), 'the guest’s memory holds only what she was given');
-    step('Jun brings in Atlas; Ola, a guest, sees Margin and nothing else');
+    step('Jun brings in Atlas; Ola, a guest, sees Ghast and nothing else');
 
     // 9. An agent reads the team's memory with a team token Mira makes.
     await win.locator('.dock .team').click(); await win.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
@@ -189,7 +189,7 @@ const step = s => console.log('ok  ' + s);
     await page.locator('.dock .team').click();
     assert.ok(!(await page.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).count()), 'the team is gone from his switcher');
     const left = (await win.evaluate(t => window.ghast.call('teamCall', 'GET', `${t}/space`), T)).shares.map(s => s.title);
-    assert.deepEqual(left, ['Margin']);
+    assert.deepEqual(left, ['Ghast']);
     assert.ok(!/Icons alone/.test((await api('GET', '/api/memory', undefined, token)).data.text), 'his work left the team’s memory');
     step('Jun removed: the space, the memory and the pictures refuse him, and Atlas left with him');
 

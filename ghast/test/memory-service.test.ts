@@ -33,7 +33,7 @@ const make = (vars: Partial<Env> = {}, opts: Options = {}) => {
     records.push(recOf('settings', 'settings', { memory: { pinned: ['c:quiet'], struck: ['c:motion'], words: {}, own: [] } }));
     for (let i = 0; i < records.length; i += 150) expect((await call('POST', '/api/sync/push', { records: records.slice(i, i + 150) }, session)).status).toBe(200);
   };
-  const SECRET = { ...demo.find(e => e.project === 'Margin'), id: 'SECRET-BLOCK-1', title: 'Codename Bluebird', rationale: 'Never say Bluebird outside the studio. too bluebirdy', kind: 'decision', tags: ['principle'], alternatives: 'Tell everyone about Bluebird', neverShare: true };
+  const SECRET = { ...demo.find(e => e.project === 'Ghast'), id: 'SECRET-BLOCK-1', title: 'Codename Bluebird', rationale: 'Never say Bluebird outside the studio. too bluebirdy', kind: 'decision', tags: ['principle'], alternatives: 'Tell everyone about Bluebird', neverShare: true };
   const mint = async (session: string, body: any = { name: 'Claude Code', projects: '*', days: 30 }) => call('POST', '/api/memory/tokens', body, session);
   return { call, join, seed, mint, world, env, SECRET };
 };
@@ -42,10 +42,10 @@ describe('memory API: tokens and reads', () => {
   it('makes a token shown once, reads the memory with it, and writes down what was read', async () => {
     const { call, join, seed, mint, env } = make(), me = await join('mira');
     await seed(me);
-    const made = await mint(me, { name: 'Claude Code', projects: ['Margin'], days: 30 });
+    const made = await mint(me, { name: 'Claude Code', projects: ['Ghast'], days: 30 });
     expect(made.status).toBe(201);
     expect(made.data.token).toMatch(/^gmem_[\w-]{43}$/);
-    expect(made.data).toMatchObject({ name: 'Claude Code', projects: ['Margin'], live: true });
+    expect(made.data).toMatchObject({ name: 'Claude Code', projects: ['Ghast'], live: true });
     // Stored only as its hash.
     const rows = await env.DB.prepare('SELECT * FROM memory_tokens').all<any>();
     expect(JSON.stringify(rows.results)).not.toContain(made.data.token);
@@ -54,30 +54,30 @@ describe('memory API: tokens and reads', () => {
     expect(JSON.stringify(list.data)).not.toContain(made.data.token);
     expect(list.headers.get('cache-control')).toBe('private, no-store');
 
-    const got = await call('GET', '/api/memory?project=Margin', undefined, made.data.token);
+    const got = await call('GET', '/api/memory?project=Ghast', undefined, made.data.token);
     expect(got.status).toBe(200);
     expect(got.headers.get('cache-control')).toBe('private, no-store');
     // A rule is given in the person's own sentence; its title says only what it is about.
     expect(got.data.memory.principles.find((p: any) => p.about === 'Under five seconds')).toMatchObject({ text: 'Any capture should take less time than the thought it records.', from: 'rule' });
     expect(got.data.memory.principles.find((p: any) => p.key === 'c:quiet').pinned).toBe(true);
     expect(got.data.memory.principles[0].pos).toBeUndefined();
-    expect(got.data.text).toMatch(/^# Design memory: Margin/);
-    for (const [url, want] of [['/api/memory/principles?project=Margin&topic=motion', /Principles/], ['/api/memory/decisions?project=Margin&topic=stars', /No stars, words instead/], ['/api/memory/rejected?project=Margin&topic=timeline', /Dropped|Considered/], ['/api/memory/why?project=Margin&what=stars', /killed stars/]] as const) {
+    expect(got.data.text).toMatch(/^# Design memory: Ghast/);
+    for (const [url, want] of [['/api/memory/principles?project=Ghast&topic=motion', /Principles/], ['/api/memory/decisions?project=Ghast&topic=stars', /No stars, words instead/], ['/api/memory/rejected?project=Ghast&topic=timeline', /Dropped|Considered/], ['/api/memory/why?project=Ghast&what=stars', /killed stars/]] as const) {
       const r = await call('GET', url, undefined, made.data.token);
       expect(r.status, url).toBe(200); expect(r.data.text, url).toMatch(want); expect(r.data.blocks.length, url).toBeGreaterThan(0);
     }
-    const checked = await call('POST', '/api/memory/check', { project: 'Margin', description: 'A loud notification nudge' }, made.data.token);
+    const checked = await call('POST', '/api/memory/check', { project: 'Ghast', description: 'A loud notification nudge' }, made.data.token);
     expect(checked.data.text).toMatch(/## Breaks\n- Goes against the principle “[^”]+” The proposal brings in notifications and pings|## Breaks\n- (Goes against|Brings back)/);
     // The verdicts as data too: each with its reason, its blocks and how sure.
     expect(checked.data.check.breaks.length).toBeGreaterThan(0);
     for (const v of checked.data.check.breaks) { expect(v.reason).toMatch(/^The proposal /); expect(['high', 'medium', 'low']).toContain(v.confidence); expect(v.cites.length).toBeGreaterThan(0); }
-    const stars = await call('POST', '/api/memory/check', { project: 'Margin', description: 'add star ratings to blocks' }, made.data.token);
+    const stars = await call('POST', '/api/memory/check', { project: 'Ghast', description: 'add star ratings to blocks' }, made.data.token);
     expect(stars.data.check.breaks[0]).toMatchObject({ kind: 'rejected', confidence: 'high' });
     expect(stars.data.check.keeps).toEqual([]);
 
     const log = await call('GET', '/api/memory/log', undefined, me);
     expect(log.data.reads.map((r: any) => r.what)).toEqual(['check', 'check', 'why', 'rejected', 'decisions', 'principles', 'memory']);
-    expect(log.data.reads[6]).toMatchObject({ name: 'Claude Code', project: 'Margin', status: 200 });
+    expect(log.data.reads[6]).toMatchObject({ name: 'Claude Code', project: 'Ghast', status: 200 });
     expect(log.data.reads[6].ids.length).toBeGreaterThan(5);
     expect((await call('GET', '/api/memory/tokens', undefined, me)).data.tokens[0].lastUsedAt).toBeTruthy();
   });
@@ -93,7 +93,7 @@ describe('memory API: tokens and reads', () => {
     const r = await rpc('tools/call', { name: 'get_design_memory', arguments: { project: 'Glasshouse' } });
     expect(r.data.result.content[0].text).toMatch(/^# Design memory: Glasshouse/);
     // Nothing that writes is there to call.
-    expect((await rpc('tools/call', { name: 'add_note', arguments: { project: 'Margin', title: 'x' } })).data.result.isError).toBe(true);
+    expect((await rpc('tools/call', { name: 'add_note', arguments: { project: 'Ghast', title: 'x' } })).data.result.isError).toBe(true);
     expect((await call('POST', '/api/memory/mcp', { jsonrpc: '2.0', method: 'notifications/initialized' }, t)).status).toBe(202);
     expect((await call('GET', '/api/memory/mcp', undefined, t)).status).toBe(405);
     expect((await call('GET', '/api/memory/log', undefined, await (async () => { return t; })())).status).toBe(401);
@@ -105,7 +105,7 @@ describe('memory API: tokens and reads', () => {
     const made = (await mint(me, { name: 'Cursor', projects: ['Glasshouse'], days: 7 })).data;
     const p = await call('GET', `/api/memory/tokens/${made.id}/preview`, undefined, me);
     expect(p.data.text).toMatch(/^# Design memory: the whole archive/);
-    expect(p.data.text).not.toMatch(/Under five seconds/); // Margin's, not in this token's scope
+    expect(p.data.text).not.toMatch(/Under five seconds/); // Ghast's, not in this token's scope
     expect((await call('GET', '/api/memory/log', undefined, me)).data.reads).toEqual([]);
   });
 });
@@ -145,15 +145,15 @@ describe('memory API: attacked', () => {
     const t = (await mint(me, { name: 'Glasshouse only', projects: ['Glasshouse'], days: 30 })).data.token;
     const whole = await call('GET', '/api/memory', undefined, t);
     expect(whole.status).toBe(200);
-    expect(JSON.stringify(whole.data)).not.toMatch(/Under five seconds|"project":"Margin"/);
+    expect(JSON.stringify(whole.data)).not.toMatch(/Under five seconds|"project":"Ghast"/);
     expect(whole.data.allowed).toEqual(['Glasshouse']);
-    const other = await call('GET', '/api/memory?project=Margin', undefined, t);
+    const other = await call('GET', '/api/memory?project=Ghast', undefined, t);
     expect(other.status).toBe(403);
     expect(JSON.stringify(other.data)).not.toMatch(/five seconds/);
-    for (const u of ['/api/memory/decisions?project=Margin', '/api/memory/why?what=stars&project=Margin']) expect((await call('GET', u, undefined, t)).status, u).toBe(403);
+    for (const u of ['/api/memory/decisions?project=Ghast', '/api/memory/why?what=stars&project=Ghast']) expect((await call('GET', u, undefined, t)).status, u).toBe(403);
     // Without naming a project, the words of another project's blocks are still not found.
     expect(JSON.stringify((await call('GET', '/api/memory/why?what=killed%20stars', undefined, t)).data)).not.toMatch(/a star says nothing later/);
-    const mcp = await call('POST', '/api/memory/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_decisions', arguments: { project: 'Margin' } } }, t);
+    const mcp = await call('POST', '/api/memory/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_decisions', arguments: { project: 'Ghast' } } }, t);
     expect(mcp.data.result.isError).toBe(true);
     expect(JSON.stringify(mcp.data)).not.toMatch(/No stars/);
     // The refusals are written down.
@@ -189,7 +189,7 @@ describe('memory API: attacked', () => {
     const theirs = await call('GET', '/api/memory', undefined, his.token);
     expect(theirs.status).toBe(200);
     expect(theirs.data.memory.blocks).toBe(0);
-    expect((await call('GET', '/api/memory?project=Margin', undefined, his.token)).status).toBe(403);
+    expect((await call('GET', '/api/memory?project=Ghast', undefined, his.token)).status).toBe(403);
     expect((await call('GET', '/api/memory', undefined, hers.token)).status).toBe(200);
   });
 
@@ -198,11 +198,11 @@ describe('memory API: attacked', () => {
     await seed(me, [SECRET]);
     const t = (await mint(me)).data.token;
     const out: string[] = [];
-    for (const u of ['/api/memory', '/api/memory?project=Margin', '/api/memory/decisions?project=Margin', '/api/memory/rejected?project=Margin', '/api/memory/principles?project=Margin', '/api/memory/decisions?topic=bluebird', '/api/memory/rejected?topic=bluebird', '/api/memory/why?what=bluebird', '/api/memory/why?what=SECRET-BLOCK-1', '/api/memory/why?what=SECRET-BL']) out.push((await call('GET', u, undefined, t)).text);
+    for (const u of ['/api/memory', '/api/memory?project=Ghast', '/api/memory/decisions?project=Ghast', '/api/memory/rejected?project=Ghast', '/api/memory/principles?project=Ghast', '/api/memory/decisions?topic=bluebird', '/api/memory/rejected?topic=bluebird', '/api/memory/why?what=bluebird', '/api/memory/why?what=SECRET-BLOCK-1', '/api/memory/why?what=SECRET-BL']) out.push((await call('GET', u, undefined, t)).text);
     out.push((await call('POST', '/api/memory/check', { description: 'Tell everyone about Bluebird, too bluebirdy' }, t)).text);
-    for (const u of ['/api/memory/directions', '/api/memory/decision-log?project=Margin', '/api/memory/standards', '/api/memory/standards?project=Margin']) out.push((await call('GET', u, undefined, t)).text);
+    for (const u of ['/api/memory/directions', '/api/memory/decision-log?project=Ghast', '/api/memory/standards', '/api/memory/standards?project=Ghast']) out.push((await call('GET', u, undefined, t)).text);
     for (const name of ['get_design_memory', 'get_principles', 'get_decisions', 'get_rejected', 'why_was', 'list_directions', 'get_decision_log', 'check_against_memory', 'get_standards']) {
-      out.push((await call('POST', '/api/memory/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { project: 'Margin', topic: 'bluebird', what: 'SECRET-BLOCK-1', description: 'Bluebird' } } }, t)).text);
+      out.push((await call('POST', '/api/memory/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { project: 'Ghast', topic: 'bluebird', what: 'SECRET-BLOCK-1', description: 'Bluebird' } } }, t)).text);
     }
     const all = out.join('\n');
     // What was asked is said back ("nothing speaks to Bluebird"); what the block holds never is: its words, its title, its id as a citation.
@@ -220,8 +220,8 @@ describe('memory API: attacked', () => {
     expect((await mint(me, { name: 'x', projects: '*', days: MEMORY_LIMITS.days + 1 })).status).toBe(400);
     expect((await mint(me, { name: 'x', projects: [], days: 3 })).status).toBe(400);
     expect((await mint(me, { name: 'x', projects: [{ a: 1 }], days: 3 })).status).toBe(400);
-    expect((await mint(me, { name: 'x', projects: 'Margin', days: 3 })).status).toBe(400);
-    const t = (await mint(me, { name: '<b>\u0000name</b>', projects: ['Margin'], days: 3 })).data;
+    expect((await mint(me, { name: 'x', projects: 'Ghast', days: 3 })).status).toBe(400);
+    const t = (await mint(me, { name: '<b>\u0000name</b>', projects: ['Ghast'], days: 3 })).data;
     expect(t.name).toBe('<b>name</b>');
     for (let i = 0; i < 3; i++) expect((await call('GET', '/api/memory', undefined, t.token)).status).toBe(200);
     const slow = await call('GET', '/api/memory', undefined, t.token);
@@ -313,7 +313,7 @@ describe('memory API: directions and the decision log', () => {
   it('attacked: another project\'s token, a session, a revoked token, another account, a write', async () => {
     const { call, join, seed, mint } = make(), me = await join('mira'), them = await join('otto');
     await seed(me); await push(call, me);
-    const margin = (await mint(me, { name: 'Margin only', projects: ['Margin'], days: 7 })).data.token;
+    const margin = (await mint(me, { name: 'Ghast only', projects: ['Ghast'], days: 7 })).data.token;
     expect((await call('GET', '/api/memory/decision-log?project=Pricing', undefined, margin)).status).toBe(403);
     const listed = await call('GET', '/api/memory/directions', undefined, margin);
     expect(listed.status).toBe(200);

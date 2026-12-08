@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { forcedThemes } from './scripts/themed-css.mjs';
 
 const out = 'dist';
 fs.rmSync(out, { recursive: true, force: true });
@@ -25,6 +26,8 @@ const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
 fs.rmSync(web, { recursive: true, force: true }); // names change with every build, so old ones would pile up and be deployed
 const built = await build({ ...common, entryPoints: { app: 'src/web/main.tsx' }, outdir: web, entryNames: '[name]-[hash]', platform: 'browser', sourcemap: false, target: ['chrome120', 'firefox121', 'safari17'], format: 'iife',
   loader: { '.css': 'css' }, external: ['fonts/*'], alias: { 'node:crypto': './src/web/hash.ts' }, metafile: true, minify: true,
+  // A theme picked in the browser holds over the system's, in every rule written for a dark system (scripts/themed-css.mjs).
+  plugins: [{ name: 'themes', setup: b => b.onLoad({ filter: /\.css$/ }, a => ({ contents: forcedThemes(fs.readFileSync(a.path, 'utf8')), loader: 'css' })) }],
   define: { 'process.env.NODE_ENV': '"production"', __GHAST_VERSION__: JSON.stringify(version) } });
 const made = Object.keys(built.metafile.outputs).map(f => path.basename(f));
 const js = made.find(f => /^app-.+\.js$/.test(f)), css = made.find(f => /^app-.+\.css$/.test(f));

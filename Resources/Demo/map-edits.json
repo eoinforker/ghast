@@ -1,5 +1,5 @@
 {
- "Margin": {
+ "Ghast": {
   "headlines": [
    {
     "anchors": [
@@ -327,7 +327,7 @@
     "id": "0209-PATTERN-PLUMBING",
     "parent": "02-THEME-CAPTURE",
     "tier": 0,
-    "title": "Making Figma and Claude talk to Margin"
+    "title": "Making Figma and Claude talk to Ghast"
    },
    {
     "anchors": [

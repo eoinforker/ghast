@@ -34,9 +34,10 @@ export function LibraryStart({ project, fresh, onAdd, onExample }: { project: st
  * A short list for someone new, in the corner: each step ticks itself when it is done, and closing it closes it for
  * good (the choice travels with the account). It says only what can be done here, or where to get the rest.
  */
-export function GettingStarted({ state, onNote, onExample, onProject }: { state: AppState; onNote: () => void; onExample: () => void; onProject: () => void }) {
+export function GettingStarted({ state, onNote, onExample, onProject, inline }: { state: AppState; onNote: () => void; onExample: () => void; onProject: () => void; inline?: boolean }) {
   const phone = () => matchMedia('(max-width: 640px)').matches;
-  const [open, setOpen] = useState(() => !phone());
+  // On a phone it is a small row at the top of the library, never something over the foot of the screen.
+  const [open, setOpen] = useState(() => !inline && !phone());
   // On a phone the list folds back to its pill once a step is taken, so the page it opens is not covered.
   const take = (run: () => void) => () => { if (phone()) setOpen(false); run(); };
   const started = state.settings.started ?? {};
@@ -50,12 +51,14 @@ export function GettingStarted({ state, onNote, onExample, onProject }: { state:
   ];
   const done = steps.filter(s => s.done).length;
   if (started.closed || done === steps.length) return null;
+  const close = <button className="icon" onClick={() => save({ closed: true })} aria-label="Close getting started for good" title="Close"><Icon d={I.close} size={12} /></button>;
+  if (!open && inline) return <div className="started-row"><button className="started-open" onClick={() => setOpen(true)} aria-expanded={false}>Getting started <span>{done} of {steps.length}</span><Icon d={I.right} size={12} /></button>{close}</div>;
   if (!open) return <button className="started-pill" onClick={() => setOpen(true)} aria-expanded={false}>Getting started <span>{done} of {steps.length}</span></button>;
   return (
-    <section className="started" aria-label="Getting started">
+    <section className={`started ${inline ? 'inline' : ''}`} aria-label="Getting started">
       <header>
         <h3><button className="started-fold" onClick={() => setOpen(false)} aria-expanded title="Fold it away">Getting started <span>{done} of {steps.length}</span></button></h3>
-        <button className="icon" onClick={() => save({ closed: true })} aria-label="Close getting started for good" title="Close"><Icon d={I.close} size={12} /></button>
+        {close}
       </header>
       <ul>
         {steps.map(s => {

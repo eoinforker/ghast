@@ -20,14 +20,14 @@ import { Entry, ProjectMeta, newEntry } from '../src/core/types';
 
 const demo: Entry[] = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'Resources', 'Demo', 'entries.json'), 'utf8'));
 // The example project, kept as the person's own (as the e2e does).
-const mine = demo.filter(e => e.project === 'Margin').map(e => { const x = { ...e }; delete x.example; return x; });
+const mine = demo.filter(e => e.project === 'Ghast').map(e => { const x = { ...e }; delete x.example; return x; });
 const NOW = Date.parse('2026-12-08T12:00:00Z');
 let n = 0;
 const block = (fields: Partial<Entry>, project = 'Studio'): Entry => Object.assign(newEntry(fields.kind ?? 'capture', project, new Date(Date.parse('2026-11-01T10:00:00Z') + (n++) * 86_400_000)), fields);
 
 describe('standards: built from the memory, every claim citing its blocks', () => {
-  const s = buildStandards({ entries: mine, scope: 'Margin', audience: 'self', now: NOW });
-  const m = buildMemory({ entries: mine, scope: 'Margin', audience: 'self', now: NOW });
+  const s = buildStandards({ entries: mine, scope: 'Ghast', audience: 'self', now: NOW });
+  const m = buildMemory({ entries: mine, scope: 'Ghast', audience: 'self', now: NOW });
 
   it('has the memory’s principles, in the person’s own sentences, each citing at most four blocks', () => {
     expect(s.principles.map(p => p.text)).toEqual(m.principles.filter(p => !p.suggested).map(p => p.text));
@@ -81,16 +81,16 @@ describe('standards: the person’s edits are the memory’s', () => {
     let e = pin({ pinned: [], struck: [], words: {}, own: [] }, 'c:quiet');
     e = strike(e, key);
     e = reword(e, 'r:226D4B5E-5D9C-4D93-A6B6-3E7E2C9F0E01', 'ignored, no such principle');
-    e = addOwn(e, 'Type does the work before colour does.', '2026-12-01T10:00:00Z', 'Margin', 'own:test1');
-    e = suggest(e, [{ text: 'Quiet by default, loud only when asked.', ids: [mine[3].id, mine[4].id], at: '2026-12-02T10:00:00Z', project: 'Margin' }]);
-    const self = buildStandards({ entries: mine, scope: 'Margin', edits: e, audience: 'self', now: NOW });
+    e = addOwn(e, 'Type does the work before colour does.', '2026-12-01T10:00:00Z', 'Ghast', 'own:test1');
+    e = suggest(e, [{ text: 'Quiet by default, loud only when asked.', ids: [mine[3].id, mine[4].id], at: '2026-12-02T10:00:00Z', project: 'Ghast' }]);
+    const self = buildStandards({ entries: mine, scope: 'Ghast', edits: e, audience: 'self', now: NOW });
     expect(self.principles[0].pinned || self.principles[0].from === 'yours').toBe(true);
     expect(self.principles.find(p => p.key === 'own:test1')?.text).toBe('Type does the work before colour does.');
     expect(self.principles.find(p => p.key === key)?.struck).toBe(true);
     expect(self.principles.at(-1)?.struck).toBe(true);
     // A model's suggestion waits on the Memory page; it is never on the standards until accepted.
     expect(self.principles.some(p => p.from === 'suggested')).toBe(false);
-    const other = buildStandards({ entries: mine, scope: 'Margin', edits: e, audience: 'agent', now: NOW });
+    const other = buildStandards({ entries: mine, scope: 'Ghast', edits: e, audience: 'agent', now: NOW });
     expect(other.principles.some(p => p.key === key)).toBe(false);
     // Its Markdown and its page never carry the struck principle, even when built for the person.
     expect(standardsMarkdown(self)).not.toContain('Slow in, no bounce.');
@@ -98,9 +98,9 @@ describe('standards: the person’s edits are the memory’s', () => {
   });
 
   it('says so when a model’s accepted suggestion is in it', () => {
-    let e = suggest({ pinned: [], struck: [], words: {}, own: [] }, [{ text: 'Quiet by default, loud only when asked.', ids: [mine[3].id, mine[4].id], at: '2026-12-02T10:00:00Z', project: 'Margin' }]);
+    let e = suggest({ pinned: [], struck: [], words: {}, own: [] }, [{ text: 'Quiet by default, loud only when asked.', ids: [mine[3].id, mine[4].id], at: '2026-12-02T10:00:00Z', project: 'Ghast' }]);
     e = { ...e, suggested: e.suggested!.map(x => ({ ...x, accepted: true })) };
-    const s = buildStandards({ entries: mine, scope: 'Margin', edits: e, audience: 'agent', now: NOW });
+    const s = buildStandards({ entries: mine, scope: 'Ghast', edits: e, audience: 'agent', now: NOW });
     expect(s.suggested).toBe(1);
     expect(howMade(s, 'designer')).toMatch(/No model wrote it, except 1 principle a model suggested and the designer accepted\./);
     const p = s.principles.find(x => x.from === 'suggested')!;
@@ -121,7 +121,7 @@ describe('standards: empty and thin say what to do next, in one line', () => {
     expect(nextStep(one)).toMatch(/^Thin so far: 1 reason, and no principle yet\./);
     const few = buildStandards({ entries: [block({ rationale: 'Never a spinner here.', tags: ['principle'] }, 'New'), block({ rationale: 'calm' }, 'New')], scope: 'New', audience: 'self', now: NOW });
     expect(nextStep(few)).toBe('Thin so far: 2 reasons. A few more whys will fill this in.');
-    expect(nextStep(buildStandards({ entries: mine, scope: 'Margin', audience: 'self', now: NOW }))).toBe('');
+    expect(nextStep(buildStandards({ entries: mine, scope: 'Ghast', audience: 'self', now: NOW }))).toBe('');
     // Every empty section says what fills it, on the page and in the Markdown.
     const page = standardsBody(none), md = standardsMarkdown(none);
     for (const x of SECTIONS) { expect(page).toContain(EMPTY[x.id].replace(/“/g, '“')); expect(md).toContain(EMPTY[x.id]); }
@@ -129,13 +129,13 @@ describe('standards: empty and thin say what to do next, in one line', () => {
 });
 
 describe('standards: what leaves the computer', () => {
-  const projects: ProjectMeta[] = [{ name: 'Margin' }, { name: 'Diary', localOnly: true }, { name: 'Glasshouse', example: true }];
+  const projects: ProjectMeta[] = [{ name: 'Ghast' }, { name: 'Diary', localOnly: true }, { name: 'Glasshouse', example: true }];
   const secret = mine.find(e => /no spinners pls/.test(e.rationale))!;
   const entries = [...mine.map(e => e.id === secret.id ? { ...e, neverShare: true } : e), block({ rationale: 'Never a spinner anywhere, ever.', tags: ['principle'] }, 'Diary'),
     ...demo.filter(e => e.project === 'Glasshouse')];
 
   it('never a block marked never share, and only the blocks it cites, in order', () => {
-    const r = shareableStandards({ entries, projects, rooms: [], edits: undefined, now: NOW }, 'Margin');
+    const r = shareableStandards({ entries, projects, rooms: [], edits: undefined, now: NOW }, 'Ghast');
     if ('error' in r) throw new Error(r.error);
     expect(JSON.stringify(r.doc)).not.toContain(secret.id);
     expect(standardsMarkdown(r.doc)).not.toContain('no spinners pls');
@@ -149,40 +149,40 @@ describe('standards: what leaves the computer', () => {
     expect('error' in shareableStandards({ entries, projects, rooms: [], edits: undefined }, 'Nowhere')).toBe(true);
     const all = shareableStandards({ entries, projects, rooms: [], edits: undefined, now: NOW }, null);
     if ('error' in all) throw new Error(all.error);
-    expect(all.entries.every(e => e.project === 'Margin')).toBe(true);
+    expect(all.entries.every(e => e.project === 'Ghast')).toBe(true);
     expect(JSON.stringify(all.doc)).not.toMatch(/Never a spinner anywhere/);
   });
 
   it('is published through a room of its own, made once for each scope', () => {
-    const one = ensureStandardsRoom([], 'Margin');
-    expect(one.room).toMatchObject({ title: 'Margin standards', kind: 'guidelines', standards: 'Margin' });
-    expect(ensureStandardsRoom(one.rooms, 'Margin').room.id).toBe(one.room.id);
+    const one = ensureStandardsRoom([], 'Ghast');
+    expect(one.room).toMatchObject({ title: 'Ghast standards', kind: 'guidelines', standards: 'Ghast' });
+    expect(ensureStandardsRoom(one.rooms, 'Ghast').room.id).toBe(one.room.id);
     const all = ensureStandardsRoom(one.rooms, null);
     expect(all.rooms).toHaveLength(2);
     expect(all.room.title).toBe('My standards');
-    expect(scopeOfRoom(all.room)).toBeNull(); expect(scopeOfRoom(one.room)).toBe('Margin');
+    expect(scopeOfRoom(all.room)).toBeNull(); expect(scopeOfRoom(one.room)).toBe('Ghast');
     expect(standardsRoomOf(all.rooms, null)?.id).toBe(all.room.id);
     expect(ROOMS_KEY).toBe('@rooms');
   });
 
   it('never reads its own room back as rules: what a published page cites does not become a principle of its own', () => {
-    const before = buildStandards({ entries: mine, scope: 'Margin', audience: 'self', now: NOW });
-    const { room } = ensureStandardsRoom([], 'Margin');
-    const after = buildStandards({ entries: mine, scope: 'Margin', rooms: [{ ...room, ids: citedBy(before) }], audience: 'self', now: NOW });
+    const before = buildStandards({ entries: mine, scope: 'Ghast', audience: 'self', now: NOW });
+    const { room } = ensureStandardsRoom([], 'Ghast');
+    const after = buildStandards({ entries: mine, scope: 'Ghast', rooms: [{ ...room, ids: citedBy(before) }], audience: 'self', now: NOW });
     expect(after.principles.map(p => p.text)).toEqual(before.principles.map(p => p.text));
-    expect(after.principles.some(p => /Margin standards/.test(p.basis))).toBe(false);
+    expect(after.principles.some(p => /Ghast standards/.test(p.basis))).toBe(false);
   });
 
   it('is known for what it is in the private copy too, so the memory an agent reads through the account is the same', () => {
-    const { room } = ensureStandardsRoom([], 'Margin');
-    const got = fromRecords([{ kind: 'room', id: room.id, fields: { ...room, ids: citedBy(buildStandards({ entries: mine, scope: 'Margin', audience: 'agent', now: NOW })) } }]);
-    expect(got.rooms[0].standards).toBe('Margin');
-    const viaAccount = buildStandards({ entries: mine, scope: 'Margin', rooms: got.rooms, audience: 'agent', now: NOW });
-    expect(viaAccount.principles.map(p => p.text)).toEqual(buildStandards({ entries: mine, scope: 'Margin', audience: 'agent', now: NOW }).principles.map(p => p.text));
+    const { room } = ensureStandardsRoom([], 'Ghast');
+    const got = fromRecords([{ kind: 'room', id: room.id, fields: { ...room, ids: citedBy(buildStandards({ entries: mine, scope: 'Ghast', audience: 'agent', now: NOW })) } }]);
+    expect(got.rooms[0].standards).toBe('Ghast');
+    const viaAccount = buildStandards({ entries: mine, scope: 'Ghast', rooms: got.rooms, audience: 'agent', now: NOW });
+    expect(viaAccount.principles.map(p => p.text)).toEqual(buildStandards({ entries: mine, scope: 'Ghast', audience: 'agent', now: NOW }).principles.map(p => p.text));
   });
 
   it('is kept by the service only as clean data: nothing struck, no bad colour, no stray field, every word cut to length', () => {
-    const r = shareableStandards({ entries, projects, rooms: [], edits: undefined, now: NOW }, 'Margin');
+    const r = shareableStandards({ entries, projects, rooms: [], edits: undefined, now: NOW }, 'Ghast');
     if ('error' in r) throw new Error(r.error);
     expect(cleanStandards(JSON.parse(JSON.stringify(r.doc)))).toEqual(r.doc);
     expect(cleanStandards(null)).toBeNull(); expect(cleanStandards({ v: 2 })).toBeNull(); expect(cleanStandards([])).toBeNull();
@@ -202,11 +202,11 @@ describe('standards: what leaves the computer', () => {
 });
 
 describe('standards: the same document as Markdown, a printable page and an agent’s tool', () => {
-  const s = buildStandards({ entries: mine, scope: 'Margin', projects: [{ name: 'Margin', about: 'A Mac app that keeps a <designer’s> process.' }], audience: 'agent', now: NOW });
+  const s = buildStandards({ entries: mine, scope: 'Ghast', projects: [{ name: 'Ghast', about: 'A Mac app that keeps a <designer’s> process.' }], audience: 'agent', now: NOW });
 
   it('as Markdown: the five sections, the person’s words in quotes, each line citing its blocks, and how it was made', () => {
     const md = standardsMarkdown(s);
-    expect(md.split('\n')[0]).toBe('# Margin: standards');
+    expect(md.split('\n')[0]).toBe('# Ghast: standards');
     for (const h of ['## Principles', '## Palette', '## Type', '## Decisions', '## Dead ends']) expect(md).toContain(h);
     expect(md).toContain('1. “Page stays light until you click the video.”');
     expect(md).toMatch(/\[[0-9A-F]{8} · 2026-\d\d-\d\d\] /);
@@ -244,14 +244,14 @@ describe('standards: the same document as Markdown, a printable page and an agen
   it('as an agent’s tool: get_standards, after the tools that were there, never what the grant leaves out', () => {
     expect(MEMORY_TOOLS.map(t => t.name).slice(-2)).toEqual(['check_against_memory', 'get_standards']);
     const secret = mine.find(e => /no spinners pls/.test(e.rationale))!;
-    const src = { ...narrow({ entries: mine.map(e => e.id === secret.id ? { ...e, neverShare: true } : e), projects: [{ name: 'Margin' }], rooms: [] }, ['Margin']), edits: strike({ pinned: [], struck: [], words: {}, own: [] }, 'c:motion'), allowed: ['Margin'], now: NOW };
-    const a = callMemoryTool('get_standards', { project: 'margin' }, src);
-    expect(a.project).toBe('Margin');
-    expect(a.text).toMatch(/^# Margin: standards/);
+    const src = { ...narrow({ entries: mine.map(e => e.id === secret.id ? { ...e, neverShare: true } : e), projects: [{ name: 'Ghast' }], rooms: [] }, ['Ghast']), edits: strike({ pinned: [], struck: [], words: {}, own: [] }, 'c:motion'), allowed: ['Ghast'], now: NOW };
+    const a = callMemoryTool('get_standards', { project: 'ghast' }, src);
+    expect(a.project).toBe('Ghast');
+    expect(a.text).toMatch(/^# Ghast: standards/);
     expect(a.text).not.toContain('Slow in, no bounce.');
     expect(a.cited).not.toContain(secret.id);
     expect(a.cited.length).toBeGreaterThan(10);
-    expect(a.text).toContain('This agent may read only: Margin.');
+    expect(a.text).toContain('This agent may read only: Ghast.');
   });
 });
 

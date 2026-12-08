@@ -148,7 +148,7 @@ async function until(what, fn, ms = 10000) {
   await win.keyboard.press('Escape');
 
   // MARK: A picture, cropped beside its original
-  const shot = (await state()).entries.find(e => e.project === 'Margin' && e.imageFile && /\.(png|jpg)$/.test(e.imageFile) && !e.mediaFile && !e.frames?.length && e.title);
+  const shot = (await state()).entries.find(e => e.project === 'Ghast' && e.imageFile && /\.(png|jpg)$/.test(e.imageFile) && !e.mediaFile && !e.frames?.length && e.title);
   await openBlock(shot.title);
   await win.waitForSelector('.zoomer img');
   await win.keyboard.press('c');
@@ -201,7 +201,7 @@ async function until(what, fn, ms = 10000) {
   await win.keyboard.press('Escape');
 
   // MARK: A why said aloud on the island
-  const say = (await state()).entries.find(e => e.project === 'Margin' && e.id !== shot.id && e.title && !e.mediaFile && e.imageFile && !e.rationale && !e.voice) ?? shot;
+  const say = (await state()).entries.find(e => e.project === 'Ghast' && e.id !== shot.id && e.title && !e.mediaFile && e.imageFile && !e.rationale && !e.voice) ?? shot;
   await app.evaluate(({}, id) => { const g = globalThis.__ghast; g.island.card(g.archive.entries.find(e => e.id === id), { ask: true }); }, say.id);
   const isle = await until('island window', () => app.windows().find(w => /#island/.test(w.url())));
   await isle.waitForSelector('.card .said');

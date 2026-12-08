@@ -340,12 +340,12 @@ export function logHTML(log: DecisionLog, o: { media?: (file: string) => string 
 :root{color-scheme:light dark;--ink:#16171b;--paper:#fcfbf9;--line:rgba(22,23,27,.14);--q:rgba(22,23,27,.63);--g:#0c7a57}
 @media(prefers-color-scheme:dark){:root{--ink:#ededed;--paper:#131418;--line:rgba(255,255,255,.14);--q:rgba(237,237,237,.6);--g:#3ddba4}}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:72px 24px 120px}
-h1{font:500 52px/1.05 ui-serif,Georgia,serif;margin:0 0 12px;letter-spacing:-.02em}h2{font:500 26px/1.2 ui-serif,Georgia,serif;margin:56px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+h1{font:500 52px/1.05 ui-serif,Georgia,serif;margin:0 0 12px;letter-spacing:-.02em}h2{font:500 26px/1.2 ui-serif,Georgia,serif;margin:56px 0 12px;padding-top:18px}
 h3{font-size:17px;margin:2px 0 6px}.meta{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--q);margin:0;text-transform:uppercase;letter-spacing:.04em}
 blockquote{font:italic 20px/1.4 ui-serif,Georgia,serif;margin:6px 0 8px;padding-left:14px;border-left:2px solid var(--g)}.none,.alt{color:var(--q);margin:4px 0}
-article{padding:20px 0;border-bottom:1px solid var(--line)}article.abandoned h3{text-decoration:line-through;text-decoration-thickness:1px}
+article{padding:20px 0}article.abandoned h3{text-decoration:line-through;text-decoration-thickness:1px}
 .ev{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}.ev figure{margin:0;width:180px}.ev img{width:100%;border-radius:6px;display:block;box-shadow:0 1px 2px rgba(0,0,0,.12)}.ev figcaption{font-size:12px;color:var(--q);margin-top:4px}
-.dirs{list-style:none;padding:0;margin:0}.dirs li{padding:10px 0;border-bottom:1px solid var(--line)}.sum{color:var(--q);max-width:60ch}
+.dirs{list-style:none;padding:0;margin:0}.dirs li{padding:10px 0}.sum{color:var(--q);max-width:60ch}
 </style><main><header><p class="meta">The decision log</p><h1>${esc(log.project)}</h1><p class="sum">Every decision, direction chosen and dead end, in order, with the reason in the designer’s own words (in italics) and the work it stands on. ${log.reasoned} of ${log.total} have a reason written.</p></header>${dirs}<section><h2>The log</h2>${log.items.length ? log.items.map(item).join('') : '<p class="none">Nothing decided yet.</p>'}</section></main></html>\n`;
 }
 

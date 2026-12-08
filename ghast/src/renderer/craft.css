@@ -8,7 +8,7 @@
 .chan-card.ex { border-style: dashed; border-color: var(--ink3); } @media (hover: hover) and (pointer: fine) { .chan-card.ex:hover { border-style: solid; border-color: var(--ink); } }
 .side-item .ex-tag { margin-left: 2px; padding: 3px 5px; }
 /* The line that sets the examples apart from the person's own projects, and takes them away in one go. */
-.ex-band { display: flex; align-items: baseline; gap: 16px; padding: 12px 0 2px; margin-top: 18px; border-top: 1px solid var(--edge); }
+.ex-band { display: flex; align-items: baseline; gap: 16px; padding: 12px 0 2px; margin-top: 18px; }
 .ex-band .f-label { margin: 0; flex: none; } .ex-band p { flex: 1; min-width: 0; margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink2); } .ex-band .btn { flex: none; align-self: center; }
 
 /* Choose: one of a list, from the app's own popover. The button is a field with a small chevron. */
@@ -51,7 +51,7 @@ body:not(.carrying) .dock.away:not(:focus-within):not(:hover) { transform: trans
 @media (hover: hover) and (pointer: fine) { .ob-mode.cant:hover { background: none; } } .ob-mode.cant b { color: var(--ink3); }
 
 /* Signing in: which service, for the few who run their own, under a quiet word. */
-.acct-more { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.acct-more { margin-top: 8px; padding-top: 10px; display: grid; gap: 10px; }
 .acct-adv { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 12px; color: var(--ink3); padding: 2px 4px 2px 0; border-radius: var(--r); } @media (hover: hover) and (pointer: fine) { .acct-adv:hover { color: var(--ink); } }
 .acct-adv svg { transition: transform var(--t-quick) var(--ease); } .acct-more.open .acct-adv svg { transform: rotate(90deg); }
 #acct-adv { display: grid; gap: 6px; animation: fade-in var(--t-gentle) var(--ease); } #acct-adv p { margin: 0; }

@@ -21,7 +21,7 @@
 
 .pr-trail { list-style: none; margin: 0; padding: 0 0 0 30px; position: relative; }
 .pr-trail::before { content: ""; position: absolute; left: 9px; top: 12px; bottom: 12px; width: 2px; border-radius: 999px; background: var(--line); }
-.pr-step { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.pr-step { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; padding: 16px 0; }
 .pr-step::before { content: ""; position: absolute; left: -26px; top: 21px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2px var(--ink3); }
 .pr-step.is-why::before, .pr-step.is-decision::before { box-shadow: 0 0 0 2px var(--g-deep); }
 .pr-step.is-merged::before { background: var(--g-deep); box-shadow: 0 0 0 2px var(--g-deep); }

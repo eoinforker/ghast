@@ -51,7 +51,7 @@ async function launch(data, env = {}) {
     let s = await state();
     const shipped = s.entries.length;
     assert.ok(shipped > 100 && s.entries.every(e => e.example === true), 'every shipped block is marked as an example');
-    assert.deepEqual(s.projects.filter(p => p.example).map(p => p.name).sort(), ['Glasshouse', 'Margin']);
+    assert.deepEqual(s.projects.filter(p => p.example).map(p => p.name).sort(), ['Ghast', 'Glasshouse']);
     // Two projects of one's own. Their reasons share one real word (contrast) and plenty of filler.
     for (const [p, why] of [['Mine', 'She said the name should be shorter, and asked about contrast.'], ['Mine', 'He asked for the name again and said the contrast was fine.'], ['Other', 'They said it should have a name. Contrast is still too low.'], ['Other', 'Asked what the name said about us.']]) {
       await call('createProject', p); await call('addNote', p, { kind: 'note', title: `A note in ${p}`, body: 'Kept.', rationale: why });
@@ -108,7 +108,7 @@ async function launch(data, env = {}) {
     await win.locator('.pop.menu .pop-row', { hasText: 'Move to…' }).focus(); await win.keyboard.press('ArrowRight');
     await until('a second list', async () => (await win.locator('.pop.menu.sub .pop-row').count()) > 1);
     const places = (await win.locator('.pop.menu.sub .pop-row:not(.back)').allInnerTexts()).map(t => t.trim());
-    assert.ok(places.includes('Mine') && places.includes('Margin') && !places.includes('Glasshouse'), 'every other project: ' + places);
+    assert.ok(places.includes('Mine') && places.includes('Ghast') && !places.includes('Glasshouse'), 'every other project: ' + places);
     await pic('gaps-menu-move');
     await win.keyboard.press('ArrowLeft'); await until('back to the menu', async () => (await win.locator('.pop.menu.sub').count()) === 0 && (await win.locator('.pop.menu').count()) === 1);
     await win.locator('.pop.menu .pop-row', { hasText: 'Move to…' }).click(); await win.locator('.pop.menu.sub .pop-row', { hasText: 'Mine' }).click();
@@ -240,7 +240,7 @@ async function launch(data, env = {}) {
       await until(`${t}: at the very end`, async () => { await toEnd(); return (await under()) === ''; }, 6000).catch(() => {});
       assert.equal(await under(), '', `${t}: nothing is under the dock at the end of the page`);
     }
-    await project('Margin');
+    await project('Ghast');
     for (const t of ['Blocks', 'Timeline', 'Evolution', 'Tell']) { await tab(t); await sleep(300); await toEnd(); assert.equal(await under(), '', `${t}: nothing is under the dock at the end of the page`); }
     step('the dock steps aside, comes back, and every page ends clear of it');
 
@@ -255,13 +255,13 @@ async function launch(data, env = {}) {
     await pic('gaps-removed');
     await win.locator('.toast button', { hasText: 'Undo' }).click();
     s = await until('undo brings them back', async () => { const st = await state(); return st.entries.filter(e => e.example).length === shipped ? st : null; });
-    assert.deepEqual(s.projects.filter(p => p.example).map(p => p.name).sort(), ['Glasshouse', 'Margin']); assert.equal(s.entries.length, shipped + 4);
+    assert.deepEqual(s.projects.filter(p => p.example).map(p => p.name).sort(), ['Ghast', 'Glasshouse']); assert.equal(s.entries.length, shipped + 4);
     // A block of one's own in an example project is not an example: it stays, and so does the project, as the person's.
     await call('addNote', 'Glasshouse', { kind: 'note', title: 'Mine, in their project', body: 'Kept.' });
     await win.locator('.ex-band .btn').click();
     s = await until('gone again', async () => { const st = await state(); return st.entries.some(e => e.example) ? null : st; });
     assert.deepEqual(s.entries.filter(e => e.project === 'Glasshouse').map(e => e.title), ['Mine, in their project']);
-    assert.equal(s.projects.find(p => p.name === 'Glasshouse').example, undefined, 'the project is now the person’s own'); assert.ok(!s.projects.some(p => p.name === 'Margin'));
+    assert.equal(s.projects.find(p => p.name === 'Glasshouse').example, undefined, 'the project is now the person’s own'); assert.ok(!s.projects.some(p => p.name === 'Ghast'));
     assert.equal(s.settings.examples, false);
     await app.close();
     // Removed means removed: the next launch does not bring them back.
@@ -279,7 +279,7 @@ async function launch(data, env = {}) {
     const demo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'Resources', 'Demo', 'entries.json'), 'utf8'));
     const mine = { id: 'MINE-1', kind: 'note', project: 'Glasshouse', createdAt: '2026-11-02T10:00:00Z', title: 'My own note', body: 'Mine.', rationale: '', alternatives: '', link: '', tags: [] };
     fs.writeFileSync(path.join(root, 'entries.json'), JSON.stringify([...demo, mine]));
-    fs.writeFileSync(path.join(root, 'projects.json'), JSON.stringify([{ name: 'Glasshouse', about: 'An example project: six posters for a glasshouse’s summer evenings, researched in real works from open collections.' }, { name: 'Margin' }, { name: 'Inbox' }]));
+    fs.writeFileSync(path.join(root, 'projects.json'), JSON.stringify([{ name: 'Glasshouse', about: 'An example project: six posters for a glasshouse’s summer evenings, researched in real works from open collections.' }, { name: 'Ghast' }, { name: 'Inbox' }]));
     fs.writeFileSync(path.join(root, '.seeded'), '');
     fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ onboarded: true, currentProject: 'Inbox', mode: 'quiet', figmaToken: 'figd_typed_long_ago', ai: { provider: 'gemini', key: 'AIza-typed-long-ago' } }));
     const { app, win, state, pic } = await launch(data, { GHAST_FRONT: 'wayland' });
@@ -287,7 +287,7 @@ async function launch(data, env = {}) {
     const s = await state();
     assert.equal(s.entries.filter(e => e.example).length, demo.length, 'blocks seeded by an older version are marked now');
     assert.equal(s.entries.find(e => e.id === 'MINE-1').example, undefined, 'and the person’s own block is not');
-    assert.equal(s.projects.find(p => p.name === 'Margin').example, true); assert.equal(s.projects.find(p => p.name === 'Glasshouse').example, undefined, 'a project with the person’s work in it is theirs');
+    assert.equal(s.projects.find(p => p.name === 'Ghast').example, true); assert.equal(s.projects.find(p => p.name === 'Glasshouse').example, undefined, 'a project with the person’s work in it is theirs');
     const disk = fs.readFileSync(path.join(root, 'settings.json'), 'utf8');
     assert.doesNotMatch(disk, /figd_typed_long_ago|AIza-typed-long-ago/, 'keys left as typed are sealed the first time they are read'); assert.match(JSON.parse(disk).ai.key, /^enc:/); assert.equal(JSON.parse(disk).ai.provider, 'gemini');
     assert.deepEqual(s.front, { ok: false, why: 'wayland' });

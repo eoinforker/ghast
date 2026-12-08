@@ -344,13 +344,12 @@ const PASSWORD = 'correct horse battery';
     const fits = () => phone.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.app.web *')].every(el => { const r = el.getBoundingClientRect(); return r.width === 0 || el.closest('.tabs, .seg, .lenses, .evo-list, .map, .zoom-track, .tl-filters, .set-nav, .selbar, .map-tools, .deck-chips, .band-pics') || (r.left >= -1 && r.right <= innerWidth + 1); }));
     assert.ok(await fits(), 'nothing on the project page is wider than the phone');
     const bar = await phone.page.locator('.dock').boundingBox();
-    assert.ok(bar.x === 12 && Math.round(bar.y + bar.height) === 834 && bar.width > 260, 'the dock is a labelled pill floating over the bottom of the work');
-    // Four places, each with its name.
-    assert.deepEqual(await phone.page.locator('.dock button').evaluateAll(els => els.map(el => el.querySelector('span')?.textContent.trim())), ['Library', 'Search', 'Inbox', 'You'], 'the bar is four labelled places');
-    const fab = await phone.page.locator('.fab').boundingBox();
-    assert.ok(fab.x >= bar.x + bar.width && fab.x + fab.width <= 390 - 11 && Math.abs((fab.y + fab.height / 2) - (bar.y + bar.height / 2)) <= 1, 'the add button is its own circle beside it');
-    const under = await phone.page.locator('.dock button').evaluateAll((els, f) => els.filter(el => { const r = el.getBoundingClientRect(); return r.right > f.x + 2 && r.left < f.x + f.width - 2 && r.bottom > f.y + 2 && r.top < f.y + f.height - 2; }).length, fab);
-    assert.equal(under, 0, 'and it covers nothing in the bar');
+    assert.ok(Math.abs(bar.x + bar.width / 2 - 195) <= 1 && Math.round(bar.y + bar.height) === 832 && bar.height <= 60 && bar.width < 330, `the dock is one slim pill, centred, floating over the foot of the work (${JSON.stringify(bar)})`);
+    // Four places, each with a small word, and adding as the pill's last round: no separate add button.
+    assert.deepEqual(await phone.page.locator('.dock button').evaluateAll(els => els.map(el => el.querySelector('span')?.textContent.trim())), ['Library', 'Search', 'Inbox', 'You', 'Add'], 'the pill is four labelled places and Add');
+    assert.equal(await phone.page.locator('.fab').count(), 0, 'no add button of its own on a phone');
+    for (const b of await phone.page.locator('.dock button').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return [r.width, r.height]; }))) assert.ok(b[0] >= 44 && b[1] >= 44, 'every place is a 44px target: ' + b);
+    assert.equal(await phone.page.locator('.started-pill, .fab-wrap .started').count(), 0, 'Getting started never sits over the foot of the screen');
     await phone.pic('web-phone-channel');
     await phone.page.locator(`.channel .block[data-id="${hero.id}"]`).tap();
     await phone.page.waitForSelector('.focus .f-why');
@@ -360,14 +359,22 @@ const PASSWORD = 'correct horse battery';
     assert.ok(await fits(), 'nothing on the block page is wider than the phone');
     await phone.pic('web-phone-block');
     await phone.page.locator('.focus-top .round').tap();
-    await phone.page.locator('.tabs button', { hasText: 'Themes' }).scrollIntoViewIfNeeded(); await phone.page.locator('.tabs button', { hasText: 'Themes' }).tap();
+    // A few views in the row, the rest in one Views menu.
+    assert.deepEqual(await phone.page.locator('.topbar .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards'], 'the row keeps two key views');
+    await phone.page.locator('.tabs .views-more').tap(); await phone.page.waitForSelector('.views-menu');
+    assert.deepEqual((await phone.page.locator('.views-menu .pop-row span').allInnerTexts()), ['Blocks', 'Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell'], 'every view is in the menu');
+    await phone.page.locator('.views-menu .pop-row', { hasText: 'Themes' }).tap();
+    assert.deepEqual(await phone.page.locator('.topbar .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Themes'], 'the view open joins the row');
     await phone.page.waitForSelector('.map .map-world');
     await sleep(600);
     const where = () => phone.page.evaluate(() => getComputedStyle(document.querySelector('.map-world')).transform);
     const before = await where(), box = await phone.page.locator('.map').boundingBox();
     const cdp = await phone.ctx.newCDPSession(phone.page);
     const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
-    const x0 = box.x + 30, y0 = box.y + 40;
+    // From empty ground: the groups start at the top of the map on a phone, so a finger goes down below them, above the tools.
+    const [x0, y0] = await phone.page.evaluate(() => { const m = document.querySelector('.map').getBoundingClientRect(), t = document.querySelector('.map-tools').getBoundingClientRect();
+      for (let y = t.top - 24; y > m.top + 20; y -= 16) for (const x of [m.left + 14, m.right - 120]) { const el = document.elementFromPoint(x, y); if (el && (el.classList.contains('map') || el.classList.contains('map-world'))) return [x, y]; }
+      return [m.left + 14, t.top - 140]; });
     await touch('touchStart', x0, y0); for (let i = 1; i <= 8; i++) await touch('touchMove', x0 + i * 12, y0 + i * 9); await touch('touchEnd', 0, 0);
     await until('the map moved under the finger', async () => (await where()) !== before);
     const m = t => t.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
@@ -377,29 +384,32 @@ const PASSWORD = 'correct horse battery';
     const pinch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }] });
     await pinch('touchStart', 40); for (let i = 1; i <= 8; i++) await pinch('touchMove', 40 + i * 10); await pinch('touchEnd', 0);
     await until('the map grew under two fingers', async () => m(await where())[0] > wide * 1.5);
+    // The map's tools sit above the pill, never under or over it.
+    const tools = await phone.page.locator('.map-tools').boundingBox(), pill = await phone.page.locator('.dock').boundingBox();
+    assert.ok(tools.y + tools.height <= pill.y && tools.x >= 0 && tools.x + tools.width <= 390, 'the map tools sit clear above the dock');
     await phone.pic('web-phone-map');
     await phone.page.locator('.dock .me').tap(); await phone.page.waitForSelector('.pop.me-menu');
     const menu = await phone.page.locator('.pop.me-menu').boundingBox();
     assert.ok(menu.x >= 0 && menu.x + menu.width <= 390 && menu.y + menu.height <= bar.y, 'the menu comes up from the bar, inside the screen');
     await phone.pic('web-phone-menu');
     await phone.page.locator('.pop-scrim').tap({ position: { x: 20, y: 120 } }); await until('the menu is gone', async () => (await phone.page.locator('.pop.me-menu').count()) === 0);
-    // A tapped tab keeps no ring; the row of views fades at the edge with more beyond it, never a word cut bare.
+    // A tapped tab keeps no ring; the row of views fits the screen, never a word cut bare.
     await phone.page.locator('.tabs button', { hasText: 'Blocks' }).tap();
     assert.equal(await phone.page.locator('.tabs button', { hasText: 'Blocks' }).evaluate(el => getComputedStyle(el).outlineStyle === 'none' || getComputedStyle(el).outlineWidth === '0px'), true, 'no ring on a tapped tab');
-    const more = await phone.page.locator('.topbar .tabs').evaluate(el => ({ more: el.dataset.more ?? '', over: el.scrollWidth > el.clientWidth + 1, mask: getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage }));
-    assert.ok(!more.over || (more.more.includes('r') && /gradient/.test(more.mask)), `the views fade at the edge with more beyond it (${JSON.stringify(more)})`);
+    assert.ok(await phone.page.evaluate(() => { const t = document.querySelector('.topbar .tools').getBoundingClientRect(); return [...document.querySelectorAll('.topbar .tabs button')].every(b => b.getBoundingClientRect().right <= t.left + 1); }), 'the views end before the tools begin');
     // The project's facts wrap: nothing in them runs past the screen.
     assert.ok(await phone.page.locator('.deck-chips').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'the facts wrap rather than run off the screen');
     // The add sheet: the camera and the photo library first, then files, a link, a note and a voice note.
-    await phone.page.locator('.fab').tap(); await phone.page.waitForSelector('.pop.add');
+    await phone.page.locator('.dock .add').tap(); await phone.page.waitForSelector('.pop.add');
+    for (const h of await phone.page.locator('.pop.add .pop-row').evaluateAll(els => els.map(el => el.offsetHeight))) assert.ok(h >= 48, 'each row of the add sheet is a 48px target: ' + h);
     assert.deepEqual(await phone.page.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note']);
     const camera = phone.page.waitForEvent('filechooser');
     await phone.page.locator('.pop.add .pop-row', { hasText: 'Camera' }).tap();
     const chosen = await camera;
     assert.equal(await chosen.element().evaluate(i => `${i.accept}|${i.getAttribute("capture")}|${i.multiple}`), 'image/*|environment|false', 'Camera opens the camera');
     await chosen.setFiles([]);
-    step('on a phone: four labelled places in the pill and the add button beside it; no ring after a tap; the views fade at their edge; the facts wrap; Camera and Photos');
-    step('on a phone: the dock floats as a labelled pill with the add button beside it, the block page stacks, the map pans and pinches by touch, nothing is wider than the screen');
+    step('on a phone: four labelled places and Add in one slim pill; two views and a Views menu; no ring after a tap; the facts wrap; Camera and Photos');
+    step('on a phone: the block page stacks, the map pans and pinches by touch with its tools above the pill, nothing is wider than the screen');
 
     assert.deepEqual(errors, [], 'no errors in any page, and nothing the policy had to block');
     console.log('\nAll of it works in a browser.');

@@ -54,8 +54,8 @@
 .team-cites .said { grid-column: 2; font-size: 14.5px; }
 
 /* People. */
-.team-people { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--edge); }
-.team-people li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.team-people { list-style: none; margin: 14px 0 0; padding: 0; }
+.team-people li { display: flex; align-items: center; gap: 12px; padding: 11px 0; flex-wrap: wrap; }
 .tp-who { display: grid; gap: 1px; flex: 1; min-width: 140px; }
 .tp-who b { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
 .tp-who em { font: 12px var(--sans); font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums }
@@ -76,7 +76,7 @@
 .ti-made pre { white-space: pre-wrap; margin: 0; }
 
 /* Settings: single sign-on's fields, and the plan said as a chip, never a price. */
-.team-sso { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; align-items: center; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+.team-sso { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; align-items: center; padding: 4px 0 14px; }
 .team-sso input { padding: 9px 12px; border-radius: var(--r); background: var(--fill); border: 0; font-size: 13.5px; min-width: 0; }
 .ts-req { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .team-plan-chip { font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; padding: 5px 10px; border-radius: 999px; color: var(--g-deep); background: color-mix(in srgb, var(--g) 14%, transparent); white-space: nowrap; }
@@ -91,7 +91,7 @@
 .room .row .share-teams.compact { flex-basis: 100%; }
 
 /* The library: team spaces under the person's own projects, apart, as the examples are. */
-.team-band { grid-column: 1 / -1; display: grid; gap: 6px; margin: 18px 0 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+.team-band { grid-column: 1 / -1; display: grid; gap: 6px; margin: 18px 0 6px; padding-top: 18px; }
 .team-band > p { color: var(--ink2); font-size: 13.5px; margin: 0; }
 .team-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; margin-top: 8px; }
 .team-card { width: 100%; text-align: left; }

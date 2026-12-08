@@ -127,7 +127,7 @@ describe('ask: answering from the archive', () => {
     expect(a.hits.length).toBeGreaterThan(0);
     const top = demo.find(e => e.id === a.hits[0].id)!;
     expect(top.title.toLowerCase()).toContain('nudge');
-    expect(ask('research', demo, 'Margin', { now: NOW }).hits.some(h => h.because === 'theme')).toBe(true);
+    expect(ask('research', demo, 'Ghast', { now: NOW }).hits.some(h => h.because === 'theme')).toBe(true);
     expect(ask('x', demo, null, { limit: 5 }).hits.length).toBeLessThanOrEqual(5);
   });
 });

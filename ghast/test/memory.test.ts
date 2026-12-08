@@ -28,7 +28,7 @@ const ownWords = (e: Entry) => norm(`${e.rationale ?? ''} ${e.kind === 'decision
 const names = new Set(demo.flatMap(e => [e.title, e.label, displayTitle(e), e.ai?.title, e.ai?.topic, e.tab]).filter((x): x is string => !!x).map(norm));
 
 describe('design memory: principles read like the person wrote them', () => {
-  for (const scope of ['Margin', 'Glasshouse']) {
+  for (const scope of ['Ghast', 'Glasshouse']) {
     it(`in ${scope}, every principle is one of the person’s own sentences, from a block it cites, never a title, a fragment, a template or a word count`, () => {
       const m = buildMemory({ entries: demo, scope, audience: 'agent', now: NOW });
       expect(m.principles.length).toBeGreaterThanOrEqual(2);
@@ -53,7 +53,7 @@ describe('design memory: principles read like the person wrote them', () => {
     });
   }
 
-  const m = buildMemory({ entries: demo, scope: 'Margin', audience: 'agent', now: NOW });
+  const m = buildMemory({ entries: demo, scope: 'Ghast', audience: 'agent', now: NOW });
   const find = (key: string) => m.principles.find(p => p.key === key)!;
   const ids = (p: { cites: { id: string }[] }) => p.cites.map(c => c.id.slice(0, 8));
 
@@ -77,7 +77,7 @@ describe('design memory: principles read like the person wrote them', () => {
     expect(find('c:motion').text).toBe('Slow in, no bounce.');
     expect(find('c:quiet').cites.map(c => c.id.slice(0, 8))).toEqual(expect.arrayContaining(['1F545521', '293F7CCB', '08CF8354', '73814666']));
     expect(find('c:words').text).toMatch(/^(Kept as words not a screenshot|Text should read as WORDS not a screenshot of words)\.$/);
-    expect(find('c:authorship').text).toBe('Margin doesn\'t write the case study.');
+    expect(find('c:authorship').text).toBe('Ghast doesn\'t write the case study.');
     // Ranked by how much stands behind each: the most said first among those Ghast found.
     const found = m.principles.filter(p => p.from === 'pattern').map(p => p.cites.length);
     expect(found[0]).toBeGreaterThanOrEqual(found[found.length - 1]);
@@ -97,7 +97,7 @@ describe('design memory: principles read like the person wrote them', () => {
   });
 
   it('cites every claim with the block’s id, date, project and the person’s own words', () => {
-    const m = buildMemory({ entries: demo, scope: 'Margin', audience: 'agent', now: NOW });
+    const m = buildMemory({ entries: demo, scope: 'Ghast', audience: 'agent', now: NOW });
     const byId = new Map(demo.map(e => [e.id, e]));
     for (const p of m.principles.filter(p => p.from !== 'yours')) {
       expect(p.cites.length).toBeGreaterThan(0);
@@ -105,7 +105,7 @@ describe('design memory: principles read like the person wrote them', () => {
         const e = byId.get(c.id)!;
         expect(e).toBeTruthy();
         expect(c.at).toBe(e.createdAt.slice(0, 10));
-        expect(c.project).toBe('Margin');
+        expect(c.project).toBe('Ghast');
         // The words quoted are theirs: from their why, or a decision's text.
         if (c.words) expect((e.rationale + ' ' + e.body).replace(/\s+/g, ' ')).toContain(c.words.replace(/…$/, ''));
       }
@@ -114,7 +114,7 @@ describe('design memory: principles read like the person wrote them', () => {
   });
 
   it('finds decisions with what else was considered, and dead ends with their reasons', () => {
-    const m = buildMemory({ entries: demo, scope: 'Margin', audience: 'agent', now: NOW });
+    const m = buildMemory({ entries: demo, scope: 'Ghast', audience: 'agent', now: NOW });
     const stars = m.decisions.find(d => d.title === 'No stars, words instead')!;
     expect(stars.alternatives).toBe('Star the important captures and filter by stars.');
     expect(stars.why).toMatch(/killed stars/);
@@ -394,7 +394,7 @@ describe('design memory: never share', () => {
 });
 
 describe('design memory: checking a proposal', () => {
-  const m = buildMemory({ entries: demo, scope: 'Margin', audience: 'agent', now: NOW });
+  const m = buildMemory({ entries: demo, scope: 'Ghast', audience: 'agent', now: NOW });
   const cited = (v: { cites: { id: string }[] }) => v.cites.map(c => c.id.slice(0, 8));
   const every = (c: ReturnType<typeof checkAgainst>) => [...c.breaks, ...c.keeps];
 
@@ -472,12 +472,12 @@ describe('design memory: checking a proposal', () => {
 });
 
 describe('design memory: the agent tools', () => {
-  const src = { ...narrow({ entries: demo, projects: [{ name: 'Margin' }, { name: 'Glasshouse' }], rooms: [] }, null), edits: {}, now: NOW, allowed: null };
+  const src = { ...narrow({ entries: demo, projects: [{ name: 'Ghast' }, { name: 'Glasshouse' }], rooms: [] }, null), edits: {}, now: NOW, allowed: null };
   it('answers each tool, and each answer says which blocks it cited', () => {
     for (const t of MEMORY_TOOLS) {
-      const args = t.name === 'why_was' ? { what: 'stars', project: 'Margin' } : t.name === 'check_against_memory' ? { description: 'a spinner', project: 'margin' } : { project: 'Margin', topic: 'timeline' };
+      const args = t.name === 'why_was' ? { what: 'stars', project: 'Ghast' } : t.name === 'check_against_memory' ? { description: 'a spinner', project: 'ghast' } : { project: 'Ghast', topic: 'timeline' };
       const a = callMemoryTool(t.name, args, src);
-      expect(a.project).toBe('Margin');
+      expect(a.project).toBe('Ghast');
       expect(a.text.length).toBeGreaterThan(20);
       // The example has no directions, so listing them cites nothing; every other tool stands on blocks.
       if (t.name !== 'list_directions') expect(a.cited.length).toBeGreaterThan(0);
@@ -492,8 +492,8 @@ describe('design memory: the agent tools', () => {
     expect(callMemoryTool('why_was', { what: bare.id }, src).text).toMatch(/wrote no reason.*Do not invent one/);
   });
   it('refuses a project outside the grant, naming only what it may read', () => {
-    const narrowSrc = { ...src, ...narrow({ entries: demo, projects: [{ name: 'Margin' }, { name: 'Glasshouse' }], rooms: [] }, ['Glasshouse']), allowed: ['Glasshouse'] };
-    expect(() => callMemoryTool('get_design_memory', { project: 'Margin' }, narrowSrc)).toThrow(/no project called "Margin".*may read: Glasshouse/);
+    const narrowSrc = { ...src, ...narrow({ entries: demo, projects: [{ name: 'Ghast' }, { name: 'Glasshouse' }], rooms: [] }, ['Glasshouse']), allowed: ['Glasshouse'] };
+    expect(() => callMemoryTool('get_design_memory', { project: 'Ghast' }, narrowSrc)).toThrow(/no project called "Ghast".*may read: Glasshouse/);
     expect(callMemoryTool('get_design_memory', {}, narrowSrc).text).toMatch(/may read only: Glasshouse/);
   });
 });
@@ -519,7 +519,7 @@ describe('design memory: from the private copy', () => {
 describe('design memory: the agent server on this computer', () => {
   const make = (agents?: { local?: boolean }) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-mem-'));
-    const own = demo.filter(e => e.project === 'Margin').map(e => ({ ...e }));
+    const own = demo.filter(e => e.project === 'Ghast').map(e => ({ ...e }));
     const secret = { ...own[0], id: 'SECRET-1', title: 'Codename Bluebird', rationale: 'Never say Bluebird outside the studio.', kind: 'decision' as const, tags: ['principle'], neverShare: true };
     fs.writeFileSync(path.join(root, 'entries.json'), JSON.stringify([...own, secret]));
     fs.writeFileSync(path.join(root, 'settings.json'), JSON.stringify({ agents, memory: { pinned: ['c:quiet'] } }));
@@ -546,7 +546,7 @@ describe('design memory: the agent server on this computer', () => {
 
   it('refuses every other tool too until allowed, reading nothing and filing nothing, and writes each refusal down', () => {
     const { mcp, root } = make();
-    for (const [name, args] of [['list_projects', {}], ['get_context', { project: 'Margin' }], ['search_captures', { query: 'the' }], ['list_rooms', {}], ['add_note', { project: 'Margin', title: 'Filed by an agent' }]] as const) {
+    for (const [name, args] of [['list_projects', {}], ['get_context', { project: 'Ghast' }], ['search_captures', { query: 'the' }], ['list_rooms', {}], ['add_note', { project: 'Ghast', title: 'Filed by an agent' }]] as const) {
       const out = rpc(mcp, 'tools/call', { name, arguments: args }).result;
       expect(out.isError, name).toBe(true);
       expect(out.content[0].text).toMatch(/hasn’t let agents on this computer/);
@@ -560,10 +560,10 @@ describe('design memory: the agent server on this computer', () => {
   it('once allowed, answers with citations, honours pins, never gives a block marked never share by any tool, and records what was read', () => {
     const { mcp, root } = make({ local: true });
     rpc(mcp, 'initialize', { clientInfo: { name: 'claude-code<script>' } });
-    const mem = rpc(mcp, 'tools/call', { name: 'get_design_memory', arguments: { project: 'Margin' } }).result.content[0].text;
+    const mem = rpc(mcp, 'tools/call', { name: 'get_design_memory', arguments: { project: 'Ghast' } }).result.content[0].text;
     expect(mem).toMatch(/\(pinned\) “[^”]+” \(quiet, calm design; said in \d+ reasons/);
     expect(mem).toMatch(/\[[0-9A-F]{8} · 2026-10-\d\d · “/);
-    const all = ['get_design_memory', 'get_principles', 'get_decisions', 'get_rejected', 'list_projects', 'recent_captures', 'get_context'].map(t => JSON.stringify(rpc(mcp, 'tools/call', { name: t, arguments: { project: 'Margin' } }))).join('')
+    const all = ['get_design_memory', 'get_principles', 'get_decisions', 'get_rejected', 'list_projects', 'recent_captures', 'get_context'].map(t => JSON.stringify(rpc(mcp, 'tools/call', { name: t, arguments: { project: 'Ghast' } }))).join('')
       + JSON.stringify(rpc(mcp, 'tools/call', { name: 'search_captures', arguments: { query: 'bluebird' } }))
       + JSON.stringify(rpc(mcp, 'tools/call', { name: 'why_was', arguments: { what: 'bluebird' } }))
       + JSON.stringify(rpc(mcp, 'tools/call', { name: 'why_was', arguments: { what: 'SECRET-1' } }))
@@ -572,7 +572,7 @@ describe('design memory: the agent server on this computer', () => {
     expect(rpc(mcp, 'tools/call', { name: 'get_capture', arguments: { id: 'SECRET-1' } }).result.isError).toBe(true);
     const reads = JSON.parse(fs.readFileSync(path.join(root, READS_FILE), 'utf8'));
     const first = reads.find((r: any) => r.tool === 'get_design_memory');
-    expect(first).toMatchObject({ via: 'local', project: 'Margin', client: 'claude-codescript' });
+    expect(first).toMatchObject({ via: 'local', project: 'Ghast', client: 'claude-codescript' });
     expect(first.ids.length).toBeGreaterThan(5);
     expect(JSON.stringify(reads)).not.toContain('SECRET-1');
     fs.rmSync(root, { recursive: true, force: true });

@@ -75,7 +75,7 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 /* Popovers and menus: one kind everywhere. */
 .pop-scrim { position: fixed; inset: 0; z-index: 29; } .pop-scrim:has(.menu) { z-index: 90; }
 .pop { z-index: 32; min-width: 230px; padding: 6px; border-radius: var(--r); background: var(--paper); box-shadow: var(--sh-3); display: grid; gap: 1px; animation: grow-in var(--t-quick) var(--ease); transform-origin: var(--from, 50% 100%); }
-.pop > .f-label { padding: 8px 9px 4px; margin: 0; } .pop hr { border: 0; border-top: 1px solid var(--line); margin: 5px 0; width: 100%; }
+.pop > .f-label { padding: 8px 9px 4px; margin: 0; } .pop hr { border: 0; margin: 5px 0; width: 100%; }
 .pop-row { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: var(--r); color: var(--ink); font-size: 13px; width: 100%; } @media (hover: hover) and (pointer: fine) { .pop-row:hover { background: var(--fill2); } }
 .pop-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pop-row em { font: 11.5px var(--sans); font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums } .pop-row svg { color: var(--ink3); flex: none; }
 .pop-row.danger, .pop-row.danger svg { color: var(--danger); } .pop-row kbd { margin-left: auto; }
@@ -106,11 +106,11 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 /* A channel: what it is, set out in ruled columns, then its blocks. */
 .channel, .home { padding: 0 64px 160px; height: auto; overflow: visible; }
 .chan-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 34px; margin: 6px 0 30px; }
-.chan-info h4 { font: 400 12.5px var(--sans); color: var(--ink2); padding-bottom: 7px; border-bottom: 1px solid var(--edge); margin: 0 0 8px; }
+.chan-info h4 { font: 400 12.5px var(--sans); color: var(--ink2); padding-bottom: 7px; margin: 0 0 8px; }
 .chan-info .about { font-size: 13px; line-height: 1.45; margin-bottom: 8px; max-width: 46ch; } .chan-info .about[role=button] { cursor: pointer; } .chan-info .about.none { color: var(--ink3); } .chan-info .about .link { color: var(--ink2); }
 .chan-info dl { margin: 0 0 10px; display: grid; grid-template-columns: 1fr auto; font-size: 12.5px; }
-.chan-info dt, .chan-info dd { margin: 0; padding: 4px 0; border-bottom: 1px solid var(--line); } .chan-info dt { color: var(--ink2); } .chan-info dd { text-align: right; font-feature-settings: "tnum"; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chan-info dl.links { display: block; } .chan-info dl.links button { display: flex; justify-content: space-between; width: 100%; border-bottom: 1px solid var(--line); } @media (hover: hover) and (pointer: fine) { .chan-info dl.links button:hover dt { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
+.chan-info dt, .chan-info dd { margin: 0; padding: 4px 0; } .chan-info dt { color: var(--ink2); } .chan-info dd { text-align: right; font-feature-settings: "tnum"; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chan-info dl.links { display: block; } .chan-info dl.links button { display: flex; justify-content: space-between; width: 100%; } @media (hover: hover) and (pointer: fine) { .chan-info dl.links button:hover dt { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
 .chan-info dl.links dt, .chan-info dl.links dd { border: 0; } .chan-info dl.links dt { font-weight: 500; color: var(--ink); } .chan-info dl.links dd { color: var(--ink3); }
 .chan-info .btn { background: var(--fill2); box-shadow: none; font-weight: 600; } @media (hover: hover) and (pointer: fine) { .chan-info .btn:hover { background: var(--edge); } }
 
@@ -135,7 +135,7 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 .blocks.mood { display: block; columns: 280px; column-gap: 28px; } .blocks.mood > div { break-inside: avoid; margin-bottom: 32px; }
 .blocks.mood .b-pic { aspect-ratio: auto; display: block; } .blocks.mood .b-pic img { width: 100%; border-radius: 0; } .blocks.mood .b-words { height: auto; min-height: 120px; border-radius: var(--r); } .blocks.mood .b-words::after { display: none; }
 .blocks.mood figcaption { padding-top: 8px; }
-.rows { display: grid; } .row-block { display: grid; grid-template-columns: 44px minmax(120px, 1.1fr) minmax(0, 2fr) 110px 70px; align-items: center; gap: 16px; padding: 8px 6px; border-top: 1px solid var(--line); border-radius: 0; } @media (hover: hover) and (pointer: fine) { .row-block:hover { background: var(--fill); } }
+.rows { display: grid; } .row-block { display: grid; grid-template-columns: 44px minmax(120px, 1.1fr) minmax(0, 2fr) 110px 70px; align-items: center; gap: 16px; padding: 8px 6px; border-radius: 0; } @media (hover: hover) and (pointer: fine) { .row-block:hover { background: var(--fill); } }
 .row-block .t { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row-block .why { font: italic 15px var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .row-block .m { font: 11.5px var(--sans); color: var(--ink3); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums } .row-block.sel { background: var(--fill2); }
 .row-block .row-dot { justify-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); } .row-block .row-kind { font-style: normal; font-weight: 400; color: var(--ink3); }
 
@@ -179,10 +179,10 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 .focus-side { border-left: 1px solid var(--line); padding: 8px 24px 30px; overflow: visible; gap: 4px; }
 .f-why { margin-top: 2px; font-size: 18px; min-height: 0; background: none; box-shadow: none; padding: 4px 6px; margin-left: -6px; width: calc(100% + 12px); border-radius: var(--r); } @media (hover: hover) and (pointer: fine) { .f-why:hover { background: var(--fill); } } .f-why:focus { background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .f-alt, .q-ask textarea, .p-about { background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--r); outline: none; } .f-alt:focus, .q-ask textarea:focus, .p-about:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.focus-side .meta { grid-template-columns: 1fr auto; gap: 0; margin-top: 14px; font: 12.5px/1.4 var(--sans); } .focus-side .meta dt, .focus-side .meta dd { padding: 5px 0; border-bottom: 1px solid var(--line); } .focus-side .meta dt { color: var(--ink2); } .focus-side .meta dd { text-align: right; max-width: 210px; } .focus-side .meta .saw { text-align: right; }
+.focus-side .meta { grid-template-columns: 1fr auto; gap: 0; margin-top: 14px; font: 12.5px/1.4 var(--sans); } .focus-side .meta dt, .focus-side .meta dd { padding: 5px 0; } .focus-side .meta dt { color: var(--ink2); } .focus-side .meta dd { text-align: right; max-width: 210px; } .focus-side .meta .saw { text-align: right; }
 .f-connect { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding: 12px; border: 1px solid var(--line); } .f-connect .btn { background: var(--fill2); box-shadow: none; font-weight: 600; } @media (hover: hover) and (pointer: fine) { .f-connect .btn:hover { background: var(--edge); } }
-.pop.connect { position: absolute; left: 0; top: calc(100% + 6px); width: 100%; --from: 20% 0; } .pop-toggles { display: flex; gap: 6px; padding: 8px 4px 4px; border-top: 1px solid var(--line); margin-top: 5px; } .pop-toggles button { flex: 1; padding: 7px; border-radius: var(--r); background: var(--fill2); font-size: 12px; font-weight: 500; text-align: center; } .pop-toggles button.on { background: var(--ink); color: var(--paper); } .pop-toggles button.on.mark { background: var(--mark); color: var(--mark-ink); }
-.f-tabs { display: flex; margin-top: 18px; border-bottom: 1px solid var(--line); } .f-tabs button { padding: 8px 2px; font-size: 12.5px; font-weight: 500; border-bottom: 1.5px solid var(--ink); margin-bottom: -1px; display: flex; gap: 7px; align-items: center; } .f-tabs em { font: 11px var(--sans); font-style: normal; background: var(--fill2); border-radius: var(--r); padding: 1px 5px; font-variant-numeric: tabular-nums }
+.pop.connect { position: absolute; left: 0; top: calc(100% + 6px); width: 100%; --from: 20% 0; } .pop-toggles { display: flex; gap: 6px; padding: 8px 4px 4px; margin-top: 5px; } .pop-toggles button { flex: 1; padding: 7px; border-radius: var(--r); background: var(--fill2); font-size: 12px; font-weight: 500; text-align: center; } .pop-toggles button.on { background: var(--ink); color: var(--paper); } .pop-toggles button.on.mark { background: var(--mark); color: var(--mark-ink); }
+.f-tabs { display: flex; margin-top: 18px; } .f-tabs button { padding: 8px 2px; font-size: 12.5px; font-weight: 500; margin-bottom: -1px; display: flex; gap: 7px; align-items: center; } .f-tabs em { font: 11px var(--sans); font-style: normal; background: var(--fill2); border-radius: var(--r); padding: 1px 5px; font-variant-numeric: tabular-nums }
 .f-conns { display: grid; gap: 4px; padding-top: 10px; } .f-conns button { display: flex; align-items: baseline; gap: 8px; padding: 9px 11px; background: var(--raised); font-size: 13.5px; } @media (hover: hover) and (pointer: fine) { .f-conns button:hover { background: var(--fill2); } } .f-conns span { font-weight: 500; } .f-conns em { font: 11.5px var(--sans); font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums } .f-conns i { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ink3); }
 .f-actions { margin-top: 22px; padding-top: 0; }
 .related { margin: 0 20px 20px; padding: 26px 44px 150px; border-radius: var(--r) var(--r) 0 0; background: var(--raised); min-height: 60vh; } .related > .seg { display: flex; width: max-content; margin: 0 auto 40px; } .related > .quiet { text-align: center; }
@@ -207,7 +207,7 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 .agent-box { border-color: var(--edge); border-radius: var(--r); } .agent-box pre { background: var(--raised); border-radius: var(--r); }
 
 /* Figures: a row of plain numbers, ruled like a statement. */
-.figures { display: flex; margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.figures { display: flex; margin: 0; }
 .figures > div { flex: 1; padding: 14px 20px 16px; border-left: 1px solid var(--line); display: grid; gap: 8px; min-width: 0; } .figures > div:first-child { border-left: 0; padding-left: 0; }
 .figures dd { margin: 0; font: 500 30px/1 var(--serif); letter-spacing: -.035em; font-feature-settings: "tnum"; display: flex; align-items: baseline; gap: 8px; }
 .figures small { font: 500 12px var(--sans); letter-spacing: 0; color: var(--ink3); font-variant-numeric: tabular-nums }

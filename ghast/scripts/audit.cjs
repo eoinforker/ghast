@@ -1,6 +1,8 @@
 // Walks the app's surfaces and reports what a person using a keyboard, a screen reader or tired eyes would trip on:
 // controls with no name, things that can be clicked but not reached by Tab, and text below WCAG AA contrast.
 // Run: xvfb-run -a -s "-screen 0 2000x1400x24" node scripts/audit.cjs [dark] [1024x700]      Exits 1 if anything is found.
+// The browser build on a phone, with every kind of card, in each theme the system or the person can pick:
+//   node scripts/audit.cjs web [390x844]        (light, dark, Dark picked on a light system, Light picked on a dark one)
 let pw; try { pw = require('playwright-core'); } catch { pw = require('playwright'); }
 const { _electron: electron } = pw;
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
@@ -46,7 +48,42 @@ function inspect() {
   return out;
 }
 
+// The browser build: a phone, an account with one card of every kind in its Inbox, and each way a theme can come about.
+// A note is a warm page in light and a dark one in dark; either way its words have to read on it.
+async function webAudit() {
+  let wpw; try { wpw = require('playwright'); } catch { wpw = pw; }
+  const { spawn } = require('node:child_process');
+  const size = process.argv.find(a => /^\d+x\d+$/.test(a)) || '390x844', [W, H] = size.split('x').map(Number);
+  const found = {}; let total = 0;
+  for (const [name, system, picked] of [['light', 'light', 'system'], ['dark', 'dark', 'system'], ['Dark picked, light system', 'light', 'dark'], ['Light picked, dark system', 'dark', 'light']]) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-audit-')), port = 8800 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
+    const server = spawn(process.execPath, ['--no-warnings', path.join(__dirname, '..', 'dist', 'service-dev.js'), String(port), tmp], { stdio: 'ignore' });
+    for (let i = 0; i < 40; i++) { try { if ((await fetch(base + '/api/status')).ok) break; } catch { await new Promise(r => setTimeout(r, 150)); } }
+    const browser = await wpw.chromium.launch();
+    const page = await (await browser.newContext({ viewport: { width: W, height: H }, colorScheme: system, hasTouch: true, isMobile: true })).newPage();
+    const call = (m, ...a) => page.evaluate(([m, a]) => window.ghast.call(m, ...a), [m, a]);
+    await page.goto(base + '/app/'); await page.waitForSelector('.gate');
+    await page.locator('.gate .seg button', { hasText: 'Create an account' }).click();
+    for (const [i, v] of ['Audit', 'audit', 'audit@example.com', 'correct horse'].entries()) await page.locator('.gate .acct input').nth(i).fill(v);
+    await page.locator('.gate .btn.primary').click(); await page.waitForSelector('.app.web');
+    await call('saveSettings', { appearance: picked });
+    const inbox = (await call('state')).settings.currentProject || 'Inbox';
+    for (const kind of ['note', 'inspiration', 'decision', 'text', 'link', 'iteration']) await call('addNote', inbox, { kind, title: `A ${kind}`, body: 'Hey there', rationale: kind === 'note' ? 'Keep' : '', ...(kind === 'link' ? { link: 'https://www.are.na/', label: 'are.na' } : {}) });
+    const at = async where => { await page.waitForTimeout(700); const r = await page.evaluate(inspect); const n = r.contrast.length; total += n; if (n) found[`${name}: ${where}`] = [...new Set(r.contrast)]; };
+    await page.locator('.dock .round.inbox').tap(); await page.waitForSelector('.channel .block');
+    for (let y = 0; y < 3; y++) { await at('inbox ' + y); await page.locator('.content').evaluate((el, y) => el.scrollTo(0, (y + 1) * innerHeight * .7), y); }
+    if (await page.locator('.tabs .views-more').count()) { await page.locator('.tabs .views-more').tap(); await page.locator('.views-menu .pop-row', { hasText: 'Themes' }).tap(); }
+    else await page.locator('.tabs button', { hasText: 'Themes' }).tap();
+    await at('map');
+    await page.locator('.dock .lib').tap(); await at('library');
+    await browser.close(); server.kill();
+  }
+  console.log(JSON.stringify({ web: size, total, found }, null, 1));
+  process.exit(total ? 1 : 0);
+}
+
 (async () => {
+  if (process.argv.includes('web')) return webAudit();
   const night = process.argv.includes('dark'), size = process.argv.find(a => /^\d+x\d+$/.test(a)) || '1360x860', [W, H] = size.split('x').map(Number);
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-'));
   const app = await electron.launch({ executablePath: require('electron'), args: ['.', '--no-sandbox'], cwd: path.join(__dirname, '..'), env: { ...process.env, GHAST_TEST: '1', GHAST_HOME: home } });

@@ -30,8 +30,8 @@ textarea.ob-line { font-size: 24px; resize: none; display: block; } .ob-line:foc
 .ob-kept { display: flex; align-items: baseline; gap: 10px; color: var(--ink) !important; }
 .onboarding .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 22%, transparent); flex: none; translate: 0 -1px; }
 
-.ob-opts { display: grid; } .ob-opts label { padding-bottom: 9px; border-bottom: 1px solid var(--line); }
-.ob-opt { display: grid; grid-template-columns: 16px 104px 1fr; align-items: baseline; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); transition: background var(--t-quick) var(--ease); }
+.ob-opts { display: grid; } .ob-opts label { padding-bottom: 9px; }
+.ob-opt { display: grid; grid-template-columns: 16px 104px 1fr; align-items: baseline; gap: 12px; padding: 10px 2px; transition: background var(--t-quick) var(--ease); }
 .ob-opt:focus-visible { background: var(--fill); } @media (hover: hover) and (pointer: fine) { .ob-opt:hover:not(:disabled) { background: var(--fill); } }
 .ob-opt svg { color: var(--ink3); align-self: center; } .ob-opt b { font-weight: 500; } .ob-opt span { font-size: 12.5px; line-height: 1.4; color: var(--ink3); }
 .ob-note { display: grid; gap: 10px; } .ob-note textarea { width: 100%; resize: none; padding: 12px 14px; border: 0; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--edge); background: none; outline: none; font-size: 14.5px; line-height: 1.5; }
@@ -40,15 +40,15 @@ textarea.ob-line { font-size: 24px; resize: none; display: block; } .ob-line:foc
 .ob-perm { display: grid; gap: 8px; padding: 14px 16px; border-radius: var(--r); background: var(--raised); }
 .ob-perm p { font-size: 13px; line-height: 1.5; color: var(--ink2); max-width: none; } .ob-perm b { font-weight: 500; color: var(--ink); } .ob-perm .row { flex-wrap: wrap; margin-top: 2px; }
 
-.ob-modes { display: grid; border-top: 1px solid var(--line); }
-.ob-mode { display: grid; grid-template-columns: 14px 64px 1fr; align-items: baseline; gap: 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); color: var(--ink2); transition: background var(--t-quick) var(--ease); }
+.ob-modes { display: grid; }
+.ob-mode { display: grid; grid-template-columns: 14px 64px 1fr; align-items: baseline; gap: 12px; padding: 11px 2px; color: var(--ink2); transition: background var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .ob-mode:hover { background: var(--fill); } } .ob-mode b { font-weight: 500; color: var(--ink); } .ob-mode span { font-size: 12.5px; line-height: 1.45; }
 .ob-mode i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); align-self: center; transition: box-shadow var(--t-quick) var(--ease); }
 .ob-mode.on i { background: var(--ink); box-shadow: inset 0 0 0 4px var(--paper), 0 0 0 1.5px var(--ink); } .ob-mode:not(.on) b { color: var(--ink2); }
 .ob-check { display: flex; gap: 9px; align-items: center; font-size: 13px; color: var(--ink2); } .ob-check input { accent-color: var(--ink); margin: 0; }
 
-.ob-facts { margin: 0; display: grid; grid-template-columns: 112px 1fr; border-top: 1px solid var(--line); }
-.ob-facts dt, .ob-facts dd { margin: 0; padding: 11px 0; border-bottom: 1px solid var(--line); } .ob-facts dt { padding-top: 14px; } .ob-facts dd { font-size: 13.5px; }
+.ob-facts { margin: 0; display: grid; grid-template-columns: 112px 1fr; }
+.ob-facts dt, .ob-facts dd { margin: 0; padding: 11px 0; } .ob-facts dt { padding-top: 14px; } .ob-facts dd { font-size: 13.5px; }
 
 .onboarding footer { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px 48px 26px 0; }
 .onboarding footer .gap { flex: 1; } .ob-count { font: 12px var(--sans); color: var(--ink3); font-feature-settings: "tnum"; font-variant-numeric: tabular-nums } .ob-count:not(:empty) { margin-right: 10px; }
@@ -76,7 +76,7 @@ textarea.ob-line { font-size: 24px; resize: none; display: block; } .ob-line:foc
 /* The why lands in place: a short rise, no mark over the person's words (BRAND: never a swipe). */
 
 .ob-day { margin: auto 0; padding-bottom: 70px; display: grid; animation: fade-in var(--t-gentle) var(--ease) backwards; } .ob-day label { padding-bottom: 12px; }
-.ob-day-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 14px; padding: 17px 0; border-top: 1px solid var(--line); opacity: .3; transition: opacity var(--t-gentle) var(--ease); }
+.ob-day-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 14px; padding: 17px 0; opacity: .3; transition: opacity var(--t-gentle) var(--ease); }
 .ob-day-row.on { opacity: 1; } .ob-day-row > span { font-size: 13px; font-weight: 500; } .ob-day-row.axis { opacity: 1; padding: 8px 0 0; }
 .ob-track { position: relative; height: 14px; } .ob-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--edge); }
 .ob-track i { position: absolute; top: 50%; translate: -50% -50%; } .ob-day .mine { width: 9px; height: 9px; background: var(--ink); }

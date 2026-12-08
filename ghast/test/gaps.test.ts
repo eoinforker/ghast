@@ -23,7 +23,7 @@ describe('examples are not the person’s work', () => {
   it('counts only what is the person’s own', () => {
     expect(own([...shipped, ...mine])).toEqual(mine);
     expect(own(mine)).toBe(mine); // nothing to leave out, nothing copied
-    const { stats } = projectStats(own([...shipped, ...mine]), ['Glasshouse', 'Margin', 'Checkout']);
+    const { stats } = projectStats(own([...shipped, ...mine]), ['Glasshouse', 'Ghast', 'Checkout']);
     expect(stats.map(s => s.count)).toEqual([0, 0, 1]);
   });
 
@@ -34,8 +34,8 @@ describe('examples are not the person’s work', () => {
   });
 
   it('asks nothing about them in the look-back', () => {
-    expect(questionsFor(demo.filter(e => e.project === 'Margin'), { limit: 50 }).length).toBeGreaterThan(0);
-    expect(questionsFor(own(shipped.filter(e => e.project === 'Margin')), { limit: 50 })).toEqual([]);
+    expect(questionsFor(demo.filter(e => e.project === 'Ghast'), { limit: 50 }).length).toBeGreaterThan(0);
+    expect(questionsFor(own(shipped.filter(e => e.project === 'Ghast')), { limit: 50 })).toEqual([]);
   });
 
   it('the app marks them when it seeds them, removes them in one request, and never counts them', () => {

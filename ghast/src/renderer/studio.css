@@ -16,7 +16,7 @@
 .st-panel header { display: flex; align-items: baseline; justify-content: space-between; padding: 6px 0 14px; }
 .st-panel h2 { margin: 0; font: 600 17px/1.2 var(--sans); letter-spacing: -.02em; }
 .st-link { font-size: 12px; color: var(--ink3); border-radius: var(--r); } @media (hover: hover) and (pointer: fine) { .st-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
-.st-panel section { border-top: 1px solid var(--line); padding: 12px 0 13px; display: grid; gap: 8px; }
+.st-panel section { padding: 12px 0 13px; display: grid; gap: 8px; }
 .st-panel h4 { margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); }
 .st-panel h4 em { font: 400 12px var(--sans); font-style: normal; text-transform: none; letter-spacing: 0; color: var(--ink2); }
 
@@ -58,7 +58,7 @@
 .st-switch.on + .st-why { color: var(--ink); }
 .st-nowhy { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink3); }
 
-.st-panel footer { padding: 13px 24px 20px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.st-panel footer { padding: 13px 24px 20px; display: grid; gap: 10px; }
 .st-size { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .st-size > span { font: 12px var(--sans); font-feature-settings: "tnum"; display: grid; gap: 1px; font-variant-numeric: tabular-nums } .st-size em { font: 11.5px var(--sans); font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums }
 .st-size .seg button { padding: 3px 11px; font: 12px var(--sans); font-variant-numeric: tabular-nums }

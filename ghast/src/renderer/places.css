@@ -81,8 +81,8 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 /* Reporting a room, and the upkeep of an account: quiet, and out of the way until wanted. */
 .room-head .row .room-report { margin-left: auto; }
 .room-head .room-count { margin-top: 8px; }
-.report-why { display: grid; gap: 0; margin: 2px 0 6px; border-top: 1px solid var(--line); }
-.report-why button { display: flex; align-items: center; gap: 10px; padding: 9px 2px; text-align: left; font-size: 13.5px; color: var(--ink2); border-bottom: 1px solid var(--line); }
+.report-why { display: grid; gap: 0; margin: 2px 0 6px; }
+.report-why button { display: flex; align-items: center; gap: 10px; padding: 9px 2px; text-align: left; font-size: 13.5px; color: var(--ink2); }
 .report-why button.on { color: var(--ink); } @media (hover: hover) and (pointer: fine) { .report-why button:hover { color: var(--ink); } }
 .report-why button i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); flex: none; }
 .report-why button.on i { background: var(--ink); box-shadow: none; }

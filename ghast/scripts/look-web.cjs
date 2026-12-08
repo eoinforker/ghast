@@ -53,7 +53,12 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await call('saveThemes', '@rooms', { touched: true, groups: [{ id: 'room-1', title: 'Poster standards', note: 'What every poster in the series keeps.', kind: 'guidelines', ids: ids.slice(0, 6), at: new Date().toISOString() }, { id: 'room-2', title: 'References', ids: ids.slice(6, 10), kind: 'references', at: new Date().toISOString() }] });
   await page.waitForFunction(() => window.ghast.call('state').then(s => s.sync?.state === 'idle'), null, { timeout: 30000 }).catch(() => errors.push('sync never came to rest'));
 
-  const tab = async t => { await page.locator('.tabs button', { hasText: t }).first().click(); };
+  // On a phone only a few views are in the row; the rest are in the Views menu.
+  const tab = async t => {
+    const b = page.locator('.tabs button:not(.views-more)', { hasText: t }).first();
+    if (await b.count()) return b.click();
+    await page.locator('.tabs .views-more').click(); await page.locator('.views-menu .pop-row', { hasText: t }).first().click();
+  };
   if (phone) { await page.locator('.dock .round.inbox').tap(); await shot('03-inbox'); await page.locator('.dock .lib').tap(); await page.locator('.chan-card', { hasText: 'Glasshouse' }).first().tap(); await page.waitForSelector('.channel .block'); }
   else { await page.locator('.dock .proj').click(); await shot('03-switcher'); await page.keyboard.press('Escape'); }
   await shot('04-channel');
@@ -65,7 +70,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await tab('Tell'); await shot('09-tell');
   await tab('Decisions'); await shot('09-decisions');
   await tab('Blocks');
-  await page.locator('.fab').click(); await shot('10-add');
+  await page.locator(phone ? '.dock .add' : '.fab').click(); await shot('10-add');
   // The note and its why in one card.
   await page.locator('.pop.add .pop-row', { hasText: 'Write a note' }).click();
   await page.locator('.pop.compose .cp-note').fill('Lowercase wordmark, always.'); await page.locator('.pop.compose .cp-why textarea').fill('Capitals shout, and the brand never does.');

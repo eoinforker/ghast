@@ -36,11 +36,14 @@ describe('a phone', () => {
     for (const at of ['r', 'l', 'lr']) expect(css).toContain(`[data-more="${at}"] { mask-image: linear-gradient(`);
   });
 
-  it('has a bar of four named places and the add button floating over the page', () => {
+  it('has one slim pill of four named places, with adding as its last quiet round', () => {
     const bar = app.slice(app.indexOf('<nav className="dock bar"'), app.indexOf('</nav>', app.indexOf('<nav className="dock bar"')));
-    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Inbox', 'You']);
-    // The add button is its own circle beside the floating bar, on the thumb's side.
-    expect(css).toMatch(/\.app\.web \.fab-wrap \{ left: auto; right: 12px; translate: none; bottom: calc\(env\(safe-area-inset-bottom, 0px\) \+ 15px\);/);
+    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Inbox', 'You', 'Add']);
+    // No loud add button of its own on a phone (owner, Dec 2026: "too generic UI"); the pill is centred and slim.
+    const calm = read('src/web/calm.css');
+    expect(calm).toMatch(/\.app\.web \.fab \{ display: none; \}/);
+    expect(calm).toMatch(/\.app\.web \.dock\.bar \{\s*left: 50%; right: auto; translate: -50% 0;/);
+    expect(app).toMatch(/\{!phone && <button className=\{`fab /);
   });
 
   it('offers the camera and the photo library first in the add sheet, and a voice note', () => {

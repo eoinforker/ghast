@@ -111,7 +111,7 @@
    "B12FA35D",
    "43871435"
   ],
-  "summary": "The designer animated research slides and logo transitions into case studies. They decided captured Claude builds and websites should play live inside Margin in a laptop frame so every build opens again later.",
+  "summary": "The designer animated research slides and logo transitions into case studies. They decided captured Claude builds and websites should play live inside Ghast in a laptop frame so every build opens again later.",
   "title": "Animated presentations and ran live builds"
  },
  "352ef67e78a06c8": {
@@ -245,12 +245,12 @@
    "EDB65B98",
    "0EA1A37D"
   ],
-  "summary": "The designer tested timeline rails, settling on day dots that merge when zooming out. Instead of writing case studies, Margin was set to pack the archive, decisions, and taste guides so the designer's own agent can build them.",
+  "summary": "The designer tested timeline rails, settling on day dots that merge when zooming out. Instead of writing case studies, Ghast was set to pack the archive, decisions, and taste guides so the designer's own agent can build them.",
   "title": "Built timeline zoom and agent handoff"
  },
  "50d0f849f8388f": {
   "title": "The website goes live",
-  "summary": "A one-page site to download Margin, tried in five versions with Claude Code.",
+  "summary": "A one-page site to download Ghast, tried in five versions with Claude Code.",
   "sources": [
    "F7F98634",
    "C072E843",
@@ -275,7 +275,7 @@
    "091BF345",
    "43871435"
   ],
-  "summary": "Decided to copy Claude projects into Margin so captured builds and websites open as real, live pages in laptop-sized frames, with screenshots one click away. Also tuned the zoom bar controls.",
+  "summary": "Decided to copy Claude projects into Ghast so captured builds and websites open as real, live pages in laptop-sized frames, with screenshots one click away. Also tuned the zoom bar controls.",
   "title": "Made captured builds play live"
  },
  "5641b3c3c6b84d52": {
@@ -304,7 +304,7 @@
    "B12FA35D",
    "091BF345"
   ],
-  "summary": "For an upcoming crit, the Figma plugin was set to run only during exports, and Claude HTML captures are copied into Margin so they reopen later. A zoom bar tuning interface with sliders was also tested.",
+  "summary": "For an upcoming crit, the Figma plugin was set to run only during exports, and Claude HTML captures are copied into Ghast so they reopen later. A zoom bar tuning interface with sliders was also tested.",
   "title": "Prepped capture flows and zoom controls"
  },
  "59b7423abe887f53": {
@@ -362,7 +362,7 @@
    "08635AD3",
    "2F6E709B"
   ],
-  "summary": "A one-page site to download Margin, tried in five versions with Claude Code.",
+  "summary": "A one-page site to download Ghast, tried in five versions with Claude Code.",
   "title": "The website goes live"
  },
  "5f12a82deb1300c5": {
@@ -443,8 +443,8 @@
    "137D6AE7",
    "2F6E709B"
   ],
-  "summary": "After splitting views into timeline and cluster so designer sense-making remains central, the team submitted their SVSD video. They then packaged demo projects and launched the website so people can actually try Margin.",
-  "title": "Submitted Margin and launched release site"
+  "summary": "After splitting views into timeline and cluster so designer sense-making remains central, the team submitted their SVSD video. They then packaged demo projects and launched the website so people can actually try Ghast.",
+  "title": "Submitted Ghast and launched release site"
  },
  "6f9deeb02995565f": {
   "accepted": true,
@@ -598,7 +598,7 @@
    "98349E13",
    "9E1E8BB0"
   ],
-  "summary": "Following professor feedback to keep sense-making human-led, Margin split into timeline and cluster views where AI suggests and designers decide. The day ended with editing and turning in the SVSD submission video.",
+  "summary": "Following professor feedback to keep sense-making human-led, Ghast split into timeline and cluster views where AI suggests and designers decide. The day ended with editing and turning in the SVSD submission video.",
   "title": "Added cluster view and submitted video"
  },
  "7b5739637f1c39f2": {
@@ -611,8 +611,8 @@
    "25FC8A70",
    "51C43005"
   ],
-  "summary": "Following feedback that AI should not do the sensemaking, Margin settled on two views: a zoomable timeline of what happened and a cluster view where Margin suggests groupings but the designer decides.",
-  "title": "Split Margin into timeline and cluster"
+  "summary": "Following feedback that AI should not do the sensemaking, Ghast settled on two views: a zoomable timeline of what happened and a cluster view where Ghast suggests groupings but the designer decides.",
+  "title": "Split Ghast into timeline and cluster"
  },
  "7d4f497cd51eb1f9": {
   "accepted": false,
@@ -639,7 +639,7 @@
    "B12FA35D",
    "43871435"
   ],
-  "summary": "The designer animated research and hand-off slides, then set Claude builds and captured websites to play live inside Margin in a laptop frame, keeping the Figma plugin running only during export.",
+  "summary": "The designer animated research and hand-off slides, then set Claude builds and captured websites to play live inside Ghast in a laptop frame, keeping the Figma plugin running only during export.",
   "title": "Animated slides and framed live builds"
  },
  "82d4c8e0a05d810e": {
@@ -690,7 +690,7 @@
    "8B6BC2C7"
   ],
   "summary": "Five days from the brief to a working app that captures the design process where it happens, keeps it as a timeline and leaves the sense-making to the designer.",
-  "title": "Margin: from the brief to the finals"
+  "title": "Ghast: from the brief to the finals"
  },
  "867174e4b86fea26": {
   "accepted": false,
@@ -773,7 +773,7 @@
    "0D5A70ED",
    "B12FA35D"
   ],
-  "summary": "The designer animated slide transitions using a continuous line, named brackets, and logo reveals framing case studies. Ahead of crit, they set the Figma plugin to run only while exporting and cached Claude HTML projects in Margin.",
+  "summary": "The designer animated slide transitions using a continuous line, named brackets, and logo reveals framing case studies. Ahead of crit, they set the Figma plugin to run only while exporting and cached Claude HTML projects in Ghast.",
   "title": "Animated slide transitions and export tools"
  },
  "97ed7bf379b2c6c1": {
@@ -815,7 +815,7 @@
    "2F6E709B"
   ],
   "summary": "Cut the feature list because \"nobody reads a feature list first,\" prioritizing a one-click zip download, release demo projects, and an embedded video so \"people can actually try it\" before launching live on Vercel.",
-  "title": "Shipped the Margin download site"
+  "title": "Shipped the Ghast download site"
  },
  "aa8b7d668085b330": {
   "accepted": false,
@@ -830,7 +830,7 @@
    "B12FA35D",
    "091BF345"
   ],
-  "summary": "Animated slide motion using a continuous line and logo brackets to frame case studies. For the crit, set the Figma plugin to run only during exports, copied Claude builds into Margin, and adjusted a zoom bar tuner.",
+  "summary": "Animated slide motion using a continuous line and logo brackets to frame case studies. For the crit, set the Figma plugin to run only during exports, copied Claude builds into Ghast, and adjusted a zoom bar tuner.",
   "title": "Choreographed slide motion and crit prep"
  },
  "ae2fda96efc3dbae": {
@@ -855,8 +855,8 @@
    "091BF345",
    "43871435"
   ],
-  "summary": "Decided to copy Claude projects into Margin so builds and captured sites open as live pages in a laptop frame, keeping saved screenshots one click away. Also tuned a zoom bar controls interface.",
-  "title": "Ran live builds in Margin"
+  "summary": "Decided to copy Claude projects into Ghast so builds and captured sites open as live pages in a laptop frame, keeping saved screenshots one click away. Also tuned a zoom bar controls interface.",
+  "title": "Ran live builds in Ghast"
  },
  "b4cb5e7677e25294": {
   "accepted": false,
@@ -869,7 +869,7 @@
    "3FD82AEC",
    "9E1E8BB0"
   ],
-  "summary": "Settled on two views, timeline and cluster, where Margin makes the first grouping and designers organize captures. Following student testing, the team created slides, cut teasers, and submitted the SVSD video.",
+  "summary": "Settled on two views, timeline and cluster, where Ghast makes the first grouping and designers organize captures. Following student testing, the team created slides, cut teasers, and submitted the SVSD video.",
   "title": "Finalized cluster view and submitted video"
  },
  "b716c541dcc15153": {
@@ -965,7 +965,7 @@
    "8B6BC2C7"
   ],
   "summary": "Five days from the brief to a working app that captures the design process where it happens, keeps it as a timeline and leaves the sense-making to the designer.",
-  "title": "Margin: from the brief to the finals"
+  "title": "Ghast: from the brief to the finals"
  },
  "c7596b8303fabab9": {
   "accepted": true,
@@ -1174,7 +1174,7 @@
    "2F6E709B"
   ],
   "summary": "The team established two views, timeline and cluster, keeping the process untouched while allowing messy manual grouping. After submitting to SVSD, they packaged demo projects and launched a one-page site so people can try the release.",
-  "title": "Shipped Margin for SVSD submission"
+  "title": "Shipped Ghast for SVSD submission"
  },
  "e9fd75305f34617c": {
   "accepted": true,
@@ -1255,7 +1255,7 @@
    "B12FA35D",
    "43871435"
   ],
-  "summary": "The Figma plugin only runs while it exports, and Claude builds open live inside Margin.",
+  "summary": "The Figma plugin only runs while it exports, and Claude builds open live inside Ghast.",
   "title": "Getting the demo ready"
  },
  "fc6b8c5df04f1d92": {
@@ -1459,7 +1459,7 @@
  },
  "4c10514204b48a12": {
   "title": "Getting the demo ready",
-  "summary": "The Figma plugin only runs while it exports, and Claude builds open live inside Margin.",
+  "summary": "The Figma plugin only runs while it exports, and Claude builds open live inside Ghast.",
   "sources": [
    "B12FA35D",
    "43871435"
@@ -1682,7 +1682,7 @@
   "hidden": false
  },
  "899fd6d38d069625": {
-  "title": "Margin: from the brief to the finals",
+  "title": "Ghast: from the brief to the finals",
   "summary": "Five days from the brief to a working app that captures the design process where it happens, keeps it as a timeline and leaves the sense-making to the designer.",
   "sources": [
    "1BC1D3A1",
