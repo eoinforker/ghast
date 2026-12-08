@@ -204,6 +204,22 @@ html:has(.menu[open]) { overflow: hidden; }
 .fine { margin-top: 14px; color: var(--ink-3); font-size: 14px; }
 
 
+/* Around the stone, on a wide screen: four of the example designer's references at their own shapes, each with
+   the line they kept it with. Flat and still, never tilted; they come up once, in a fade, where they are. */
+.kept { display: none; }
+@media (min-width: 1180px) and (min-height: 760px) {
+  .stage { position: relative; }
+  .kept { display: block; position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+  .kept li { position: absolute; width: 190px; text-align: left; }
+  .kept .hk { margin: 0; }
+  .kept img { width: auto; max-width: 100%; max-height: 180px; border-radius: var(--r); }
+  .kept .why { margin-top: 8px; color: var(--ink-3); font-size: 14px; line-height: 1.35; }
+  .kept .k1 { left: max(24px, calc(50% - 640px)); top: 40%; width: 150px; }
+  .kept .k2 { left: max(110px, calc(50% - 560px)); top: 77%; width: 190px; }
+  .kept .k3 { right: max(24px, calc(50% - 650px)); top: 44%; width: 210px; }
+  .kept .k4 { right: max(170px, calc(50% - 470px)); top: 70%; width: 120px; }
+}
+
 /* Words for screen readers only. */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -536,6 +552,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .motion .menu[open] .menu-sheet, .motion .menu[open] .menu-veil { animation: fade-in var(--t-gentle) var(--ease) both; }
 .motion .menu.closing .menu-sheet, .motion .menu.closing .menu-veil { animation: fade-out var(--t-quick) var(--ease-exit) both; }
 @keyframes fade-out { to { opacity: 0; } }
+/* The works round the stone come up once, one after another, in place. */
+.motion .kept li { animation: fade-in var(--t-reveal) var(--ease) both; }
+.motion .kept .k1 { animation-delay: 1.2s; } .motion .kept .k3 { animation-delay: 1.45s; } .motion .kept .k2 { animation-delay: 1.7s; } .motion .kept .k4 { animation-delay: 1.95s; }
 /* A line comes up to full as it reaches the middle of the screen. */
 .motion [data-fade] { opacity: var(--dim); transition: opacity var(--t-reveal) var(--ease); }
 .motion [data-fade].in { opacity: 1; }

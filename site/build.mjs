@@ -69,6 +69,8 @@ const blk = (name) => {
   const why = e.rationale ? `<i class="why">${esc(e.rationale)}</i>` : '';
   return `<figure class="blk">${pic(name)}<figcaption><b>${esc(e.label || e.windowTitle || 'Capture')}</b>${why}</figcaption></figure>`;
 };
+// A work kept in the hero: the picture at its own shape and the designer's line under it, nothing else.
+const kept = (name) => { const e = byPic(name); return `<figure class="hk">${pic(name, true, e.label)}<i class="why">${esc(e.rationale)}</i></figure>`; };
 // A decision, as the app draws one: the garden's green, its title upright, its words the designer's.
 const decision = (start) => {
   const e = DEMO.find((x) => x.kind === 'decision' && x.title.startsWith(start));
@@ -123,6 +125,7 @@ const fill = (text, vars) => text
   .replace(/<a class="soft" href="([^"]+)">([^<]+)<\/a>/g, (_, h, l) => `<a class="soft" href="${h}"><img class="soft-ph" src="/photos/garnier.webp" width="1000" height="746" alt="" loading="lazy" decoding="async"><span>${l}</span></a>`)
   .replace(/\[\[released: ([^\]]*?) \|\| ([^\]]*?)\]\]/g, (_, yes, no) => RELEASED ? yes : no)
   .replace(/\{\{blk:([\w-]+)\}\}/g, (_, n) => blk(n))
+  .replace(/\{\{kept:([\w-]+)\}\}/g, (_, n) => kept(n))
   .replace(/\{\{pic:([\w-]+)\}\}/g, (_, n) => pic(n))
   .replace(/\{\{island:([\w-]+)\}\}/g, (_, n) => island(n))
   .replace(/\{\{standards\}\}/g, () => standards())
