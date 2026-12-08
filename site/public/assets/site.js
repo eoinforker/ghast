@@ -33,6 +33,7 @@
       var swap = function () {
         if (sel.value === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', sel.value);
         paint();
+        each('[data-theme-pick]', function (other) { other.value = sel.value; });
       };
       try { if (sel.value === 'system') localStorage.removeItem('ghast-theme'); else localStorage.setItem('ghast-theme', sel.value); } catch (e) {}
       // The day and the night crossfade in place, where the browser can and nobody asked for less.
@@ -40,13 +41,34 @@
     });
   });
 
-  // The menu on a phone: a details element that works without the script; with it, Escape and a click
-  // outside close it, and it closes before the page changes.
+  // The menu on a phone: a details element that works without the script. With it, the sheet fades out as it
+  // fades in, and closes on Escape, on a tap outside it (the veil or the bar) and on a link; while it is open,
+  // Tab stays inside it, and it is closed before the page changes.
   each('[data-menu]', function (menu) {
-    var close = function () { if (menu.open) menu.open = false; };
-    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { close(); $('summary', menu).focus(); } });
-    doc.addEventListener('click', function (e) { if (!menu.contains(e.target)) close(); });
-    win.addEventListener('pagehide', close);
+    var summary = $('summary', menu), sheet = $('.menu-sheet', menu), timer = 0;
+    var shut = function () { clearTimeout(timer); menu.classList.toggle('closing', false); menu.open = false; };
+    var close = function (back) {
+      if (!menu.open || menu.classList.contains('closing')) return;
+      if (back) summary.focus();
+      if (still) return shut();
+      menu.classList.add('closing');
+      timer = setTimeout(shut, 220);
+    };
+    summary.addEventListener('click', function (e) { if (menu.open) { e.preventDefault(); close(); } });
+    sheet.addEventListener('animationend', function () { if (menu.classList.contains('closing')) shut(); });
+    each('a', function (a) { a.addEventListener('click', function () { close(); }); }, sheet);
+    doc.addEventListener('keydown', function (e) {
+      if (!menu.open) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+      if (e.key !== 'Tab') return;
+      var stops = [summary].concat($$('a[href], select', sheet));
+      var first = stops[0], last = stops[stops.length - 1];
+      if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (stops.indexOf(doc.activeElement) < 0) { e.preventDefault(); first.focus(); }
+    });
+    doc.addEventListener('click', function (e) { if (!sheet.contains(e.target) && !summary.contains(e.target)) close(); });
+    win.addEventListener('pagehide', shut);
   });
 
   // Which computer. Phones get told Ghast is a desktop app, not a dead button.

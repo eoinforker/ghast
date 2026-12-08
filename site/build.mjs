@@ -174,7 +174,10 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
     robots: meta.robots ? `<meta name="robots" content="${meta.robots}">` : '',
     og_image: `${SITE}/og.png`, body_class: meta.class || '',
   };
-  const html = fill(fill(layout, { ...vars, content: rest.join('---').trim() }), vars);
+  let html = fill(fill(layout, { ...vars, content: rest.join('---').trim() }), vars);
+  // The bar and the menu mark the page you are on (and the section, for a page inside one).
+  html = html.replace(/<header class="bar">[\s\S]*?<\/header>/, (bar) => bar.replace(/<a (class="bar-word" )?href="(\/[^"]*)">/g, (a, c, h) =>
+    h === path ? `<a ${c || ''}href="${h}" aria-current="page">` : h !== '/' && path.startsWith(h) ? `<a ${c || ''}href="${h}" aria-current="true">` : a));
   const target = meta.out ? join(out, meta.out) : join(out, path, 'index.html');
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, html);

@@ -35,14 +35,18 @@
     <a class="bar-word" href="/pricing/">Pricing</a>
     <details class="menu" data-menu>
       <summary class="bar-word">Menu</summary>
-      <ul class="menu-sheet">
-        <li><a href="/manifesto/">Manifesto</a></li>
-        <li><a href="/pricing/">Pricing</a></li>
-        <li><a href="/compare/">How is it different?</a></li>
-        <li><a href="/changelog/">Changelog</a></li>
-        <li><a href="/colophon/">Colophon</a></li>
-        <li><a href="/download/">Get Ghast</a></li>
-      </ul>
+      <div class="menu-veil" data-menu-veil></div>
+      <div class="menu-sheet">
+        <ul class="menu-list">
+          <li><a href="/manifesto/">Manifesto</a></li>
+          <li><a href="/pricing/">Pricing</a></li>
+          <li><a href="/compare/">How is it different?</a></li>
+          <li><a href="/changelog/" aria-current="page">Changelog</a></li>
+          <li><a href="/colophon/">Colophon</a></li>
+        </ul>
+        <a class="pill go menu-get" href="/download/" data-get>Get Ghast</a>
+        <p class="menu-small"><a href="https://github.com/eoinforker/ghast">Source</a><label class="theme">Theme <select data-theme-pick aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
+      </div>
     </details>
     <a class="pill go" href="/download/" data-get>Get Ghast</a>
   </nav>

@@ -98,12 +98,12 @@ describe('website', () => {
         const v = m[1].trim();
         for (const part of v.split(/\s+/)) expect(part, `${sel}: ${v}`).toMatch(/^(var\(--r\)|999px|50%|0)$/);
       }
-      // One shadow, --float, and only for the one thing that floats over the page: the island.
-      if (/box-shadow:\s*(?!none)/.test(body)) { shadows++; expect(sel, 'a shadow on something that does not float').toBe('.isle'); expect(body).toMatch(/box-shadow:\s*var\(--float\)/); }
-      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection and a typing caret.
-      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after)$/);
+      // One shadow, --float, and only for the two things that float over the page: the island and the phone's menu sheet.
+      if (/box-shadow:\s*(?!none)/.test(body)) { shadows++; expect(sel, 'a shadow on something that does not float').toMatch(/^(\.isle|\.menu-sheet)$/); expect(body).toMatch(/box-shadow:\s*var\(--float\)/); }
+      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret and the dot by the page you are on in the menu.
+      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after)$/);
     }
-    expect(shadows).toBe(1);
+    expect(shadows).toBe(2);
     expect(css).toMatch(/--r: 10px;/);
     // Every cover on every page is one of the flat covers cover.ts drew, with the ink it chose.
     const made = JSON.parse(fs.readFileSync(path.join(site, 'src', 'covers.json'), 'utf8'));
@@ -389,8 +389,9 @@ describe('website', () => {
 
   it('asks for the download three times on the home page, and once at the end of every other page: no pill after every section', () => {
     const home = read(path.join(pub, 'index.html'));
-    // The bar's pill, the agents' band and the one big soft button at the end. Nothing between.
-    const asks = [...home.matchAll(/<a class="(pill[^"]*|soft)" href="\/download\/"/g)].map(m => m[1]);
+    // The bar's pill, the agents' band and the one big soft button at the end. Nothing between. (The phone's menu
+    // carries its own, in place of the bar's, while it is open.)
+    const asks = [...home.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '').matchAll(/<a class="(pill[^"]*|soft)" href="\/download\/"/g)].map(m => m[1]);
     expect(asks).toEqual(['pill go', 'pill', 'soft']);
     expect(home).toMatch(/<section class="f-agents"[\s\S]*<a class="pill" href="\/download\/">Get Ghast<\/a>[\s\S]*<\/section>/);
     for (const f of pages.filter(f => /compare|pricing/.test(f))) {
@@ -404,7 +405,7 @@ describe('website', () => {
 
   it('draws one footer with no panel, and one bar with plain words and one pill', () => {
     const css = read(path.join(pub, 'assets', 'site.css'));
-    for (const f of pages) { const h = read(f); expect(h, path.relative(pub, f)).not.toMatch(/foot-panel|foot-giant/); expect([...(h.match(/<header class="bar">[\s\S]*?<\/header>/)?.[0] ?? '').matchAll(/class="pill/g)], path.relative(pub, f)).toHaveLength(1); }
+    for (const f of pages) { const h = read(f); expect(h, path.relative(pub, f)).not.toMatch(/foot-panel|foot-giant/); expect([...(h.match(/<header class="bar">[\s\S]*?<\/header>/)?.[0] ?? '').replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '').matchAll(/class="pill/g)], path.relative(pub, f)).toHaveLength(1); }
     expect(css).not.toMatch(/\.foot-panel|\.foot-main[^{]*\{[^}]*background/);
   });
 
@@ -438,7 +439,7 @@ describe('website', () => {
     expect(css).toMatch(/\.motion a:active, \.motion button:active, \.motion summary:active, \.motion \.pill:active \{ transition-duration: var\(--t-instant\); \}/);
     // Every kind of control answers a press, one step darker.
     const active = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(r => /:active/.test(r[1])).map(r => r[1].trim());
-    for (const sel of ['.pill:active', '.pill.go:active', '.bar-word:active', '.acc-list button:active', '.soft:active', 'a:not([class]):active', '.film-card:active', '.foot-cols a:active', '.others a:active', '.define li button:active', '.log-more summary:active', '.menu-sheet a:active'])
+    for (const sel of ['.pill:active', '.pill.go:active', '.bar-word:active', '.acc-list button:active', '.soft:active', 'a:not([class]):active', '.film-card:active', '.foot-cols a:active', '.others a:active', '.define li button:active', '.log-more summary:active', '.menu-list a:active', '.menu-small > a:active'])
       expect(active, sel).toContain(sel);
     // A capture's or a cover's edge darkens when pointed at; accordion items answer the pointer.
     expect(css).toMatch(/\.blk:hover img, \.coll:hover \.cover \{ outline-color: var\(--ink-3\); \}/);
@@ -488,10 +489,47 @@ describe('website', () => {
       const bar = read(f).match(/<header class="bar">[\s\S]*?<\/header>/)![0];
       const menu = bar.match(/<details class="menu" data-menu>\s*<summary class="bar-word">Menu<\/summary>[\s\S]*?<\/details>/)![0];
       for (const h of ['/manifesto/', '/pricing/', '/compare/', '/changelog/', '/colophon/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
-      expect(bar).toMatch(/<a class="bar-word" href="\/pricing\/">Pricing<\/a>/);
+      expect(bar).toMatch(/<a class="bar-word" href="\/pricing\/"( aria-current="page")?>Pricing<\/a>/);
     }
     const css = read(path.join(pub, 'assets', 'site.css'));
     expect(css).toMatch(/@media \(max-width: 700px\) \{[^@]*\.bar-pills > \.bar-word \{ display: none; \}\s*\.menu \{ display: block; \}/);
+  });
+
+  // The owner, on a phone: "Interactions and colour coding could be better on this menu."
+  it('opens a calm menu on a phone: the page’s own colour, pages at a reading size, the current one marked, one green button at the foot', () => {
+    for (const [f, here] of [['pricing/index.html', '/pricing/'], ['compare/sublime/index.html', '/compare/'], ['index.html', '']]) {
+      const menu = read(path.join(pub, f)).match(/<details class="menu" data-menu>[\s\S]*?<\/details>/)![0];
+      const list = menu.match(/<ul class="menu-list">[\s\S]*?<\/ul>/)![0];
+      // The pages, and only the pages: Get Ghast is the one green button under them, then Source and the theme, small.
+      expect([...list.matchAll(/href="([^"]+)"/g)].map(m => m[1])).toEqual(['/manifesto/', '/pricing/', '/compare/', '/changelog/', '/colophon/']);
+      expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get>Get Ghast<\/a>\s*<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
+      expect((menu.match(/class="pill go/g) || []).length).toBe(1);
+      // The page you are on is marked, for the eye and for a screen reader; a page inside a section marks the section.
+      const marked = [...list.matchAll(/href="([^"]+)" aria-current="(page|true)"/g)].map(m => m[1]);
+      expect(marked, f).toEqual(here ? [here] : []);
+    }
+    const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
+    // The page's own background, never a black slab; the pages at a reading size, not display type.
+    expect(css).toMatch(/\.menu-sheet \{[^}]*background: var\(--bg\);/);
+    const size = +css.match(/\.menu-list a \{[^}]*font: 600 (\d+)px/)![1];
+    expect(size).toBeGreaterThanOrEqual(18); expect(size).toBeLessThanOrEqual(26);
+    // Rest in the second ink, the current page in the first with a small green dot; a hover fills, a press one step darker.
+    expect(css).toMatch(/\.menu-list a \{[^}]*color: var\(--ink-2\);/);
+    expect(css).toMatch(/\.menu-list a\[aria-current\]::after \{[^}]*background: var\(--go\);/);
+    expect(css).toMatch(/\.menu-list a:hover \{ background: var\(--fill\);/);
+    expect(css).toMatch(/\.menu-list a:active \{ background: var\(--fill-2\);/);
+    // The bar's green button steps aside while the sheet's is showing, and the page under it holds still.
+    expect(css).toMatch(/\.bar-pills:has\(\.menu\[open\]\) > \.pill\.go \{ visibility: hidden; \}/);
+    expect(css).toMatch(/html:has\(\.menu\[open\]\) \{ overflow: hidden; \}/);
+    // It fades in and fades out, quietly, and only with motion on.
+    expect(css).toMatch(/\.motion \.menu\[open\] \.menu-sheet, \.motion \.menu\[open\] \.menu-veil \{ animation: fade-in /);
+    expect(css).toMatch(/\.motion \.menu\.closing \.menu-sheet, \.motion \.menu\.closing \.menu-veil \{ animation: fade-out /);
+    // It closes on Escape (focus back on Menu), a tap outside and a link; Tab stays inside while it is open.
+    const js = read(path.join(pub, 'assets', 'site.js'));
+    expect(js).toMatch(/e\.key === 'Escape'\) \{ e\.preventDefault\(\); close\(true\);/);
+    expect(js).toMatch(/if \(!sheet\.contains\(e\.target\) && !summary\.contains\(e\.target\)\) close\(\);/);
+    expect(js).toMatch(/each\('a', function \(a\) \{ a\.addEventListener\('click', function \(\) \{ close\(\); \}\); \}, sheet\);/);
+    expect(js).toMatch(/var stops = \[summary\]\.concat\(\$\$\('a\[href\], select', sheet\)\);/);
   });
 
   it('names its maker, on every page and on the colophon', () => {

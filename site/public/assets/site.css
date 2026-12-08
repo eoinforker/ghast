@@ -122,15 +122,30 @@ code { font-family: var(--mono); font-size: .88em; }
 .bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; }
 .bar-word[aria-current] { background: var(--fill); color: var(--ink); } @media (hover: hover) and (pointer: fine) { .bar-word:hover { background: var(--fill); color: var(--ink); } }
 .bar-pills .pill { margin-left: 6px; }
-/* The menu: on a phone the words fold into one, Menu, which opens the site's pages over the page. */
+/* The menu: on a phone the words fold into one, Menu, which opens a calm sheet of the site's pages under the bar,
+   on the page's own colour. The pages at a reading size; the one you are on carries a small green dot. Get Ghast
+   is the one green button, at the foot, with Source and the theme small beneath. A thin veil of the page's own
+   colour covers the rest; tapping it closes the sheet. */
 .menu { display: none; }
 .menu summary { list-style: none; cursor: pointer; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu[open] summary { background: var(--fill); color: var(--ink); }
-.menu-sheet { position: fixed; z-index: 19; inset: 60px 0 0; margin: 0; padding: 20px clamp(16px, 5vw, 28px) 40px; list-style: none; background: var(--bg); overflow: auto; }
-.menu-sheet a { display: block; padding: 8px 0; color: var(--ink); font: 800 clamp(34px, 10vw, 44px)/1.05 var(--say); letter-spacing: -.045em; }
-@media (hover: hover) and (pointer: fine) { .menu-sheet a:hover { color: var(--go); } }
-.menu-sheet a:active { color: var(--go-press); }
+.menu-veil { position: fixed; z-index: 18; inset: 60px 0 0; background: var(--veil); }
+.menu-sheet { position: fixed; z-index: 19; top: 60px; left: 0; right: 0; max-height: calc(100dvh - 60px); overflow: auto; overscroll-behavior: contain; padding: 6px 4px 22px; background: var(--bg); border-radius: 0 0 var(--r) var(--r); box-shadow: var(--float); }
+.menu-list { margin: 0; padding: 0; list-style: none; }
+.menu-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0 12px; border-radius: var(--r); color: var(--ink-2); font: 600 22px/1.15 var(--say); letter-spacing: -.03em; }
+.menu-list a[aria-current] { color: var(--ink); }
+.menu-list a[aria-current]::after { content: ""; flex: none; width: 7px; height: 7px; border-radius: 999px; background: var(--go); }
+@media (hover: hover) and (pointer: fine) { .menu-list a:hover { background: var(--fill); color: var(--ink); } }
+.menu-list a:active { background: var(--fill-2); color: var(--ink); }
+.menu-sheet .menu-get { display: flex; justify-content: center; height: 48px; margin: 14px 12px 0; font-size: 16px; }
+.menu-small { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 12px 0; color: var(--ink-3); font-size: 14px; }
+.menu-small > a { color: var(--ink-3); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .menu-small > a:hover { color: var(--ink); } }
+.menu-small > a:active { color: var(--go-press); }
+/* While the sheet is open, the page under it stays put, and the bar's own green button steps aside for the sheet's. */
+html:has(.menu[open]) { overflow: hidden; }
+.bar-pills:has(.menu[open]) > .pill.go { visibility: hidden; }
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 15px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; cursor: pointer; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .pill:hover { background: var(--fill-2); color: var(--ink); } }
 .pill.go { background: var(--go); color: var(--go-ink); }
@@ -521,8 +536,9 @@ code { font-family: var(--mono); font-size: .88em; }
 .motion.swapping::view-transition-old(root), .motion.swapping::view-transition-new(root) { animation: none; }
 .motion::view-transition-old(swap) { animation: fade-out var(--t-quick) var(--ease-exit) both; }
 .motion::view-transition-new(swap) { animation: fade-in var(--t-gentle) var(--ease-swap) both; }
-/* The menu fades in where it is. */
-.motion .menu[open] .menu-sheet { animation: fade-in var(--t-gentle) var(--ease) both; }
+/* The menu fades in where it is, and out again. */
+.motion .menu[open] .menu-sheet, .motion .menu[open] .menu-veil { animation: fade-in var(--t-gentle) var(--ease) both; }
+.motion .menu.closing .menu-sheet, .motion .menu.closing .menu-veil { animation: fade-out var(--t-quick) var(--ease-exit) both; }
 @keyframes fade-out { to { opacity: 0; } }
 /* A line comes up to full as it reaches the middle of the screen. */
 .motion [data-fade] { opacity: var(--dim); transition: opacity var(--t-reveal) var(--ease); }
