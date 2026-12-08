@@ -127,11 +127,36 @@ const asset = (label, pattern) => RELEASED
 // The home page (STANDARD.md): a capture at its own shape with a small grey label in brackets, a cut-out object
 // (a work photographed by its museum, its background removed), and the example's own words, read from entries.json.
 const cap = (name, label, extra = '') => { const e = byPic(name), [w, h] = size(`shots/ex-${name}.webp`); return `<figure class="cap"${extra}><img src="/shots/ex-${name}.webp" width="${w}" height="${h}" alt="${esc(e.label)}" loading="lazy" draggable="false"><figcaption>(${esc(label)})</figcaption></figure>`; };
+const work = (name) => { const e = byPic(name), [w, h] = size(`shots/ex-${name}.webp`); return `<figure class="wk" style="--ar: ${(w / h).toFixed(3)}"><img src="/shots/ex-${name}.webp" width="${w}" height="${h}" alt="${esc(e.label)}" loading="lazy" draggable="false"><figcaption><i class="why">${esc(e.rationale)}</i><span>${esc(e.label)}</span></figcaption></figure>`; };
+// Guest work (public/photos/guests): shown with the designers' permission, each piece linked to its maker. The titles
+// are read from the table in that folder's CREDITS.md; a piece with an .mp4 beside it moves, and its still is its poster.
+const GUESTS = (() => {
+  const md = readFileSync(join(pub, 'photos', 'guests', 'CREDITS.md'), 'utf8'), out = {};
+  let who = null;
+  for (const line of md.split('\n')) {
+    const h = /^## (.+?), .*\((https?:[^)]+)\)/.exec(line); if (h) { who = { name: h[1], site: h[2] }; continue; }
+    const r = /^\| (\S+) \| (.+?) \|$/.exec(line); if (r && who && r[1] !== 'File' && !/^-+$/.test(r[1])) out[r[1]] = { title: r[2].replace(/ \(title to confirm\)$/, ''), ...who };
+  }
+  return out;
+})();
+const guest = (f) => { const g = GUESTS[f]; if (!g) throw new Error(`No guest piece called ${f}`); return g; };
+const gmedia = (f, lazy = true) => {
+  const g = guest(f), [w, h] = size(`photos/guests/${f}.webp`);
+  try { readFileSync(join(pub, 'photos', 'guests', `${f}.mp4`)); return `<video class="gv" width="${w}" height="${h}" muted loop playsinline preload="none" poster="/photos/guests/${f}.webp" aria-label="${esc(g.title)}, by ${esc(g.name)}"><source src="/photos/guests/${f}.mp4" type="video/mp4"></video>`; }
+  catch { return `<img src="/photos/guests/${f}.webp" width="${w}" height="${h}" alt="${esc(g.title)}, by ${esc(g.name)}"${lazy ? ' loading="lazy"' : ''} draggable="false">`; }
+};
+const by = (f) => { const g = guest(f); return `<a class="by" href="${esc(g.site)}">${esc(g.name)}</a>`; };
+const gcap = (f, label, extra = '') => `<figure class="cap"${extra}>${gmedia(f)}<figcaption>(${esc(label)}) ${by(f)}</figcaption></figure>`;
+const gwork = (f, why) => { const [w, h] = size(`photos/guests/${f}.webp`); return `<figure class="wk" style="--ar: ${(w / h).toFixed(3)}">${gmedia(f)}<figcaption><i class="why">${esc(why)}</i><span>${esc(guest(f).title)} ${by(f)}</span></figcaption></figure>`; };
 const cut = (name, alt, eager) => { const [w, h] = size(`photos/${name}.webp`); return `<img class="cut" src="/photos/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} draggable="false">`; };
 
 const fill = (text, vars) => text
   .replace(/\{\{cap:([\w-]+)\|([^}|]*)(?:\|([^}]*))?\}\}/g, (_, n, l, x) => cap(n, l, x ? ` ${x}` : ''))
   .replace(/\{\{cut:([\w-]+)\|([^}|]*)(\|eager)?\}\}/g, (_, n, a, e) => cut(n, a, !!e))
+  .replace(/\{\{work:([\w-]+)\}\}/g, (_, n) => work(n))
+  .replace(/\{\{gcap:([\w-]+)\|([^}]*)\}\}/g, (_, f, l) => gcap(f, l))
+  .replace(/\{\{gwork:([\w-]+)\|([^}]*)\}\}/g, (_, f, w) => gwork(f, w))
+  .replace(/\{\{gimg:([\w-]+)\|([^}]*)\}\}/g, (_, f, c) => gmedia(f, false).replace(/^<img /, `<img class="${c}" `).replace(`class="gv"`, `class="gv ${c}"`))
   .replace(/\{\{why:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).rationale))
   .replace(/\{\{name:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).label))
   // The big soft button: a photograph of a drafting room opens inside it where it is pointed at (The Met, public domain).
