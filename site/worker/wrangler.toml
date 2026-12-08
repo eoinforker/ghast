@@ -1,0 +1,8 @@
+name = "ghast-site"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "SITE"
+id = "60d2c57636814582a62f329399b67645"

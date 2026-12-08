@@ -37,7 +37,7 @@ The website: `node site/build.mjs`, then open `site/public/index.html` through a
 
 ## Deploy
 
-The service and web app deploy to Cloudflare from `ghast/service` (`npx wrangler deploy` after `node build.mjs` in `ghast/`). The website deploys from `site/public`. Pushing to `main` deploys both through GitHub Actions once the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+The service and web app deploy to Cloudflare from `ghast/service` (`npx wrangler deploy` after `node build.mjs` in `ghast/`). The website is served by a small Worker (`site/worker`) from a KV namespace: `node site/worker/upload.mjs`, then `npx wrangler deploy` in `site/worker`. Pushing to `main` deploys both through GitHub Actions once the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
 ## Licence
 

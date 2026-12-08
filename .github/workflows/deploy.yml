@@ -1,8 +1,8 @@
 name: Deploy
 
-# Deploys the service and web app (a Cloudflare Worker) and the website
-# (Cloudflare Pages) on every push to main. Needs two repository secrets:
-# CLOUDFLARE_API_TOKEN (Workers, D1, KV and Pages edit) and CLOUDFLARE_ACCOUNT_ID.
+# Deploys the service and web app (the "ghast" Worker) and the website (the
+# "ghast-site" Worker, which serves site/public from KV) on every push to main. Needs two repository secrets:
+# CLOUDFLARE_API_TOKEN (Workers Scripts, D1 and Workers KV Storage: edit) and CLOUDFLARE_ACCOUNT_ID.
 
 on:
   push:
@@ -37,4 +37,4 @@ jobs:
       - name: Build the website
         run: node site/build.mjs
       - name: Deploy the website
-        run: npx --yes wrangler@4 pages deploy site/public --project-name ghast-site --branch main --commit-dirty=true
+        run: node site/worker/upload.mjs && cd site/worker && npx --yes wrangler@4 deploy
