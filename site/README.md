@@ -202,6 +202,7 @@ Options, from the environment:
 |---|---|
 | `SITE_URL` | Where the site lives: canonical links and the Open Graph picture's address. |
 | `SERVICE_URL` | Where public rooms live (a deployed `ghast/service`). Unset, the footer has no Explore link. No address is written into the source. |
+| `APP_URL` | Where Ghast for the browser is. The bar gets a quiet Sign in beside Get Ghast (and one in the phone menu), and the download page says the browser version exists. Unset, it is `SERVICE_URL`'s `/app/`; with neither, they are left out. The committed pages and the deploy build use the deployed service's `/app/`. |
 | `RELEASED=1` | A release with Ghast's files is published. Unset, every page says there is nothing to download yet. |
 | `REPO` | `owner/name` on GitHub, for the source and releases links. |
 | `OUT` | Write the pages somewhere other than `public/` (the test uses it). |
@@ -244,7 +245,7 @@ Rerun it after `covers.cjs`, or when memory.ts or the example changes.
 It is a folder of static files. With Workers static assets:
 
     cd site
-    SITE_URL=https://your.domain node build.mjs   # canonical + absolute og:image
+    SITE_URL=https://your.domain APP_URL=https://your-service/app/ node build.mjs   # canonical + absolute og:image, Sign in
     npx wrangler deploy                           # reads wrangler.jsonc
 
 `wrangler.jsonc` serves `public/`, answers unknown addresses with

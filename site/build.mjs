@@ -15,12 +15,16 @@ const out = process.env.OUT || pub;
 //                Explore link and the public-room demo shows a placeholder address.
 //   RELEASED=1   a release with Ghast's files is published. Unset, every page says plainly that
 //                there is nothing to download yet (the script still looks, and says so if there is).
+//   APP_URL      where Ghast for the browser is (the service's /app/). Unset, it is SERVICE_URL's /app/, and with
+//                neither the bar has no Sign in and the download page doesn't mention the browser.
 //   OUT          where to write the pages; public/ unless set.
 //   REPO         owner/name on GitHub, for the source and releases links.
 const REPO = process.env.REPO || 'eoinforker/ghast';
 const SERVICE = (process.env.SERVICE_URL || '').replace(/\/$/, '');
 const SERVICE_HOST = SERVICE ? SERVICE.replace(/^https?:\/\//, '') : 'ghast.example';
 const RELEASED = process.env.RELEASED === '1';
+// Where Ghast for the browser is: APP_URL, or the service's /app/. Unset, the pages leave out the ways to it.
+const APP = (process.env.APP_URL || (SERVICE ? `${SERVICE}/app/` : '')).replace(/([^/])$/, '$1/');
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const version = JSON.parse(readFileSync(join(here, '..', 'ghast', 'package.json'), 'utf8')).version;
 
@@ -120,7 +124,16 @@ const asset = (label, pattern) => RELEASED
   ? `<a class="pill big" href="https://github.com/${REPO}/releases" data-asset="${pattern}">${label}</a>`
   : `<span class="chip" data-asset="${pattern}">${label}</span>`;
 
+// The home page (STANDARD.md): a capture at its own shape with a small grey label in brackets, a cut-out object
+// (a work photographed by its museum, its background removed), and the example's own words, read from entries.json.
+const cap = (name, label, extra = '') => { const e = byPic(name), [w, h] = size(`shots/ex-${name}.webp`); return `<figure class="cap"${extra}><img src="/shots/ex-${name}.webp" width="${w}" height="${h}" alt="${esc(e.label)}" loading="lazy" draggable="false"><figcaption>(${esc(label)})</figcaption></figure>`; };
+const cut = (name, alt, eager) => { const [w, h] = size(`photos/${name}.webp`); return `<img class="cut" src="/photos/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} draggable="false">`; };
+
 const fill = (text, vars) => text
+  .replace(/\{\{cap:([\w-]+)\|([^}|]*)(?:\|([^}]*))?\}\}/g, (_, n, l, x) => cap(n, l, x ? ` ${x}` : ''))
+  .replace(/\{\{cut:([\w-]+)\|([^}|]*)(\|eager)?\}\}/g, (_, n, a, e) => cut(n, a, !!e))
+  .replace(/\{\{why:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).rationale))
+  .replace(/\{\{name:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).label))
   // The big soft button: a photograph of a drafting room opens inside it where it is pointed at (The Met, public domain).
   .replace(/<a class="soft" href="([^"]+)">([^<]+)<\/a>/g, (_, h, l) => `<a class="soft" href="${h}"><img class="soft-ph" src="/photos/garnier.webp" width="1000" height="746" alt="" loading="lazy" decoding="async"><span>${l}</span></a>`)
   .replace(/\[\[released: ([^\]]*?) \|\| ([^\]]*?)\]\]/g, (_, yes, no) => RELEASED ? yes : no)
@@ -149,6 +162,10 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
   const path = meta.path || '/';
   const vars = {
     repo: REPO, service_host: SERVICE_HOST, version, year: '2026',
+    signin: APP ? `\n    <a class="bar-word bar-signin" href="${APP}">Sign in</a>` : '',
+    signin_menu: APP ? `\n        <a class="pill menu-get menu-signin" href="${APP}">Sign in</a>` : '',
+    browser: APP ? `\n  <div class="notice in-browser">\n    <h2>In a browser</h2>\n    <p>Your archive is also on the web, with nothing to install: read it, add notes, links and pictures with their why, arrange them and share. Capturing the screen and following files need the app.</p>\n    <span class="notice-btns"><a class="pill" href="${APP}">Open Ghast in your browser</a></span>\n  </div>` : '',
+    phone_browser: APP ? ` Or <a href="${APP}">use it in your browser</a>.` : '',
     explore: SERVICE ? `\n        <li><a href="${SERVICE}/">Explore</a></li>` : '', released: RELEASED ? ' data-released' : '',
     title: esc(meta.title), description: esc(meta.description), path,
     canonical: SITE && meta.robots !== 'noindex' ? `<link rel="canonical" href="${SITE}${path}">\n<meta property="og:url" content="${SITE}${path}">` : '',

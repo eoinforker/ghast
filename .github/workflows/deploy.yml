@@ -36,5 +36,8 @@ jobs:
         run: npx --yes wrangler@4 deploy
       - name: Build the website
         run: node site/build.mjs
+        env:
+          # The bar's Sign in and the download page point at Ghast for the browser, served by the service above.
+          APP_URL: https://ghast.eoinfr7.workers.dev/app/
       - name: Deploy the website
         run: node site/worker/upload.mjs && cd site/worker && npx --yes wrangler@4 deploy

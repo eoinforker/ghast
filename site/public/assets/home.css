@@ -1,0 +1,170 @@
+/* Ghast, the home page, to the standard in site/STANDARD.md.
+   Four things only: white, one huge tight headline per screen, real objects with their own soft shadows, and small
+   grey words under them. No lines, no boxes, no numbers. Colour comes from the works.
+   Motion is opacity and a little scroll-linked drift (home.js), slow and eased out, only under html.motion. */
+body.std {
+  --bg: #ffffff;
+  --h-grey: #8a8a8a;      /* the grey headings: large type, 3.4:1 on white */
+  --s-grey: #737373;      /* the small grey words: 4.7:1 on white */
+  --settle-from: #c9c9c9; /* where a line starts before it settles into ink */
+  --tint-why: #c8efd9;    /* the one green block, behind "why" */
+  --panel: #f3f3f2;
+  --soft-pill: #efefee;
+  --shadow: rgba(20, 21, 20, .22);
+  --t-reveal-std: 1.4s; --ease-out-std: cubic-bezier(.16, 1, .3, 1);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.std { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --soft-pill: #232523; --shadow: rgba(0, 0, 0, .6); }
+}
+:root[data-theme="dark"] body.std { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --soft-pill: #232523; --shadow: rgba(0, 0, 0, .6); }
+
+.std main { overflow-x: clip; }
+.std main section { text-align: center; }
+.std h2 { font-family: var(--say); font-optical-sizing: auto; }
+
+/* The grey heading and its small grey line, as every feature screen has them. */
+.s-head { max-width: 26rem; margin: 0 auto; padding: 0 20px; }
+.std main h2 { color: var(--h-grey); font-size: clamp(26px, 2.15vw, 34px); font-weight: 600; line-height: .98; letter-spacing: -.045em; }
+.s-head p, .s-note { max-width: 17.5em; margin: 16px auto 0; color: var(--s-grey); font: 400 14.5px/1.35 var(--sans); letter-spacing: -.015em; }
+.s-note { margin-top: 28px; }
+
+/* The hero: the line, huge and tight, and a real object standing in front of its last words. */
+.s-hero { position: relative; padding: clamp(36px, 9vh, 104px) 0 0; }
+.s-hero h1 { position: relative; z-index: 1; margin: 0 auto; color: var(--ink); font: 800 clamp(48px, 9.4vw, 176px)/.84 var(--say); letter-spacing: -.062em; font-optical-sizing: auto; white-space: nowrap; }
+.s-hero h1 > span { display: block; }
+.mark-why { position: relative; display: inline-block; }
+.mark-why::before { content: ""; position: absolute; z-index: -1; left: -.04em; right: .02em; top: .14em; bottom: .02em; background: var(--tint-why); }
+.s-obj { position: relative; z-index: 2; width: min(860px, 60vw); margin: calc(-1 * clamp(30px, 5.6vw, 104px)) auto 0; }
+.s-lift { position: relative; }
+.s-lift::after { content: ""; position: absolute; z-index: -1; left: 14%; right: 18%; bottom: -1.5%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
+.cut { width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(20, 21, 20, .1)); }
+.s-perch { position: absolute; z-index: 3; left: 62.5%; top: -7.4%; width: clamp(34px, 4.4vw, 64px); }
+.s-perch .sketch { width: 100%; }
+.s-file { position: absolute; z-index: 3; left: 70%; top: 9%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
+.s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 600 clamp(22px, 1.75vw, 28px)/1 var(--say); letter-spacing: -.045em; }
+
+/* The why: one grey line that settles into ink as it is read. */
+.s-say { display: grid; place-items: center; min-height: 86vh; padding: 0 20px; }
+.s-say p { max-width: 13.5em; color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); font: 700 clamp(36px, 4.6vw, 74px)/.96 var(--say); letter-spacing: -.05em; text-wrap: balance; }
+
+/* Captures at their own shapes, in a row wider than the screen, each with a small grey label. */
+.s-row { padding: 12vh 0 18vh; }
+.s-strip { display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 3.6vw, 60px); width: max-content; margin: clamp(48px, 8vh, 80px) 0 0 50%; translate: -50% 0; }
+.s-strip > div { flex: none; }
+.cap { margin: 0; }
+.cap img { width: auto; max-width: none; border-radius: 2px; }
+.cap figcaption { margin-top: 12px; color: var(--h-grey); font: 400 13.5px/1 var(--argue); letter-spacing: 0; }
+.s-strip .h1 img { height: clamp(140px, 12.6vw, 196px); }
+.s-strip .h2 img { height: clamp(112px, 10vw, 156px); }
+.s-strip .h3 img { height: clamp(150px, 13.8vw, 214px); }
+.s-why { max-width: 30rem; margin: clamp(56px, 9vh, 96px) auto 0; padding: 0 20px; }
+.s-why .why { min-height: 2.8em; color: var(--ink); font-size: clamp(20px, 1.6vw, 24px); line-height: 1.3; }
+.s-why figcaption { margin-top: 10px; color: var(--s-grey); font: 400 13px/1 var(--sans); }
+
+/* Related: one capture, opened, with the ones that sit near it scattered round a big grey line, some over it. */
+.s-rel { padding: 8vh 20px 14vh; }
+.s-field { position: relative; max-width: 1120px; aspect-ratio: 1120 / 700; margin: 0 auto; }
+.s-field h2 { position: absolute; z-index: 1; left: 0; right: 0; top: 44%; translate: 0 -50%; margin: 0 auto; max-width: 9em; }
+.std .s-field h2 { font-size: clamp(40px, 7.2vw, 116px); line-height: .9; letter-spacing: -.06em; font-weight: 700; color: color-mix(in srgb, var(--h-grey) 55%, var(--bg)); }
+.s-c { position: absolute; }
+.s-c img { width: 100%; height: auto; }
+.s-c figcaption { color: var(--go); font-family: var(--sans); font-size: 12.5px; }
+.c0 { z-index: 2; left: 42%; top: 6%; width: 16%; }
+.c0 figcaption { color: var(--ink-2); }
+.c1 { z-index: 2; left: 4%; top: 14%; width: 23%; }
+.c2 { z-index: 0; left: 31%; top: 58%; width: 7.5%; }
+.c3 { z-index: 2; left: 75%; top: 40%; width: 12.5%; }
+.c4 { z-index: 2; left: 12%; top: 62%; width: 14%; }
+.c5 { z-index: 0; left: 64%; top: 2%; width: 10%; }
+
+/* Find: a poster, and a frosted field across it that types a reason. */
+.s-find { padding: 12vh 20px 16vh; }
+.s-poster { position: relative; width: min(300px, 64vw); aspect-ratio: 843 / 1240; margin: clamp(32px, 5vh, 48px) auto 0; }
+.s-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.s-poster img.on { opacity: 1; }
+.s-q { position: absolute; z-index: 2; left: 50%; top: 44%; display: flex; align-items: center; gap: 12px; width: min(560px, calc(100vw - 32px)); height: 58px; padding: 0 22px; translate: -50% 0; border-radius: 999px; background: color-mix(in srgb, var(--bg) 62%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); color: var(--s-grey); font: 400 clamp(16px, 1.4vw, 19px)/1 var(--sans); letter-spacing: -.02em; text-align: left; white-space: nowrap; }
+.s-q svg { flex: none; color: var(--h-grey); }
+.s-q span { overflow: hidden; }
+.motion .s-q.typing span::after { content: ""; display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -.14em; background: var(--go); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Directions as piles of the works in them, fanned a little, each with a name and a small grey word. */
+.s-piles { padding: 10vh 20px 16vh; }
+.s-pile-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(40px, 9vw, 150px); margin: clamp(56px, 9vh, 96px) 0 0; padding: 0; list-style: none; }
+.s-pile-row li { display: grid; justify-items: center; gap: 4px; }
+.pile { position: relative; width: clamp(150px, 14vw, 210px); aspect-ratio: 210 / 250; margin-bottom: 18px; }
+.pile img { position: absolute; left: 12%; top: 6%; width: 76%; height: 84%; object-fit: cover; border-radius: 3px; box-shadow: 0 14px 28px -18px var(--shadow); }
+.pile img:nth-child(1) { rotate: -9deg; translate: -14% 2%; }
+.pile img:nth-child(2) { rotate: 6deg; translate: 13% -1%; }
+.pile img:nth-child(3) { rotate: -1.5deg; }
+.s-pile-row b { color: var(--ink-2); font: 500 15px/1.1 var(--sans); letter-spacing: -.02em; }
+.s-pile-row span { color: var(--h-grey); font: 400 13.5px/1.1 var(--argue); }
+
+/* The stanza: a vase pinched by hand, then a few grey verses, the last in ink. */
+.s-stanza { padding: 8vh 20px 12vh; }
+.s-vase { position: relative; width: min(280px, 56vw); margin: 0 auto; }
+.s-vase::after { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: -2%; height: 8%; border-radius: 50%; background: var(--shadow); filter: blur(14px); opacity: .5; }
+.s-verse { margin-top: clamp(48px, 8vh, 80px); color: var(--s-grey); font: 400 15px/1.36 var(--sans); letter-spacing: -.015em; }
+.s-verse p + p { margin-top: 18px; }
+.s-verse .ink { color: var(--ink); }
+
+/* The last call: a big soft pill; pointed at, a sky by Arthur Wesley Dow fills it from inside. */
+.s-call { padding: 6vh 20px 18vh; }
+.sky { position: relative; display: inline-grid; place-items: center; overflow: hidden; isolation: isolate; padding: .1em .62em .16em; border-radius: .3em; background: var(--soft-pill); color: var(--h-grey); font: 700 clamp(48px, 5.4vw, 84px)/1.05 var(--say); letter-spacing: -.055em; }
+.sky img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .3s var(--ease-out-std); }
+.sky span { transition: color .3s var(--ease-out-std); }
+@media (hover: hover) and (pointer: fine) { .sky:hover img { opacity: 1; } .sky:hover span { color: #3f4a52; } }
+.sky:focus-visible img { opacity: 1; }
+.sky:active { background: var(--fill-2); }
+.s-call p { margin-top: 18px; color: var(--s-grey); font: 400 14.5px/1.3 var(--sans); }
+
+/* The footer as a rounded grey panel, no lines. */
+.std .foot { max-width: 1120px; margin: 0 auto 20px; padding: 6px clamp(24px, 4vw, 56px) 28px; border: 0; border-radius: 28px; background: var(--panel); }
+.std .foot-main { padding-top: 40px; }
+.std .foot hr { display: none; }
+
+/* Motion: things come up slowly, in place; a little drift tied to the scroll. Nothing before you scroll. */
+.motion [data-r] { opacity: 0; transition: opacity var(--t-reveal-std) var(--ease-out-std); }
+.motion [data-r="2"] { transition-delay: .25s; }
+.motion [data-r].in { opacity: 1; }
+.motion [data-r].now { transition: none; }
+.motion [data-drift-x], .motion [data-drift-y] { will-change: translate; }
+.motion .s-poster img { transition: opacity .45s var(--ease-out-std); }
+.motion .mark-why::before { opacity: 0; animation: settle-in 1.4s .7s var(--ease-out-std) forwards; }
+@keyframes settle-in { to { opacity: 1; } }
+.motion .s-why .why { color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); }
+.motion .s-why .why.typing { --p: 0; }
+.motion .s-why .why.typed { transition: color 1.4s var(--ease-out-std); }
+
+/* A phone: the line in three, the captures in two staggered columns, the related works in a taller field. */
+@media (max-width: 700px) {
+  .s-hero { padding-top: 28px; }
+  .s-hero h1 { font-size: 15.4vw; line-height: .86; }
+  .s-hero h1 .l1 { display: contents; }
+  .s-hero h1 .w { display: block; }
+  .s-obj { width: 88vw; margin-top: -9vw; }
+  .s-perch { width: 34px; }
+  .s-file { left: auto; right: 2%; top: auto; bottom: -10%; }
+  .s-sub { margin-top: 34px; }
+  .s-say { min-height: 64vh; }
+  .s-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 16px; width: auto; margin: 44px 18px 0; translate: none; align-items: start; }
+  .s-strip > div:nth-child(even) { margin-top: 56px; }
+  .s-strip .cap img, .s-strip .h1 img, .s-strip .h2 img, .s-strip .h3 img { width: 100%; height: auto; }
+  .motion .s-strip > div { translate: none !important; }
+  .s-field { aspect-ratio: 390 / 620; }
+  .std .s-field h2 { font-size: 15vw; top: 47%; }
+  .c0 { left: 34%; top: 4%; width: 32%; }
+  .c1 { left: 0; top: 22%; width: 40%; }
+  .c2 { left: 6%; top: 66%; width: 15%; }
+  .c3 { left: 70%; top: 36%; width: 27%; }
+  .c4 { left: 32%; top: 66%; width: 28%; }
+  .c5 { left: 76%; top: 4%; width: 22%; }
+  .s-q { height: 52px; padding: 0 18px; font-size: 15px; }
+  .s-pile-row { flex-direction: column; align-items: center; gap: 56px; }
+  .pile { width: 46vw; }
+  .std .foot { margin: 0 10px 10px; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark-why::before { animation: none; opacity: 1; }
+}

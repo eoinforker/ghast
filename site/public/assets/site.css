@@ -68,6 +68,8 @@
   --t-hover: 150ms; --ease-hover: cubic-bezier(.2, 0, 0, 1); --t-swap: 180ms; --dim: .38;
   /* The one living detail: the ghost draws itself once and opens its eyes. */
   --t-draw: 1.4s; --hold-draw: .4s; --ease-draw: cubic-bezier(.6, 0, .3, 1); --t-blink: .5s; --hold-blink: 2s; --type-char: 28ms;
+  /* The four works round the hero's stone come up one after another, after the ghost has drawn itself. */
+  --hold-kept: 1.2s; --step-kept: .25s;
 }
 /* Charcoal: the page at night. It follows the system unless the footer's picker says otherwise. */
 @media (prefers-color-scheme: dark) {
@@ -139,6 +141,8 @@ code { font-family: var(--mono); font-size: .88em; }
 @media (hover: hover) and (pointer: fine) { .menu-list a:hover { background: var(--fill); color: var(--ink); } }
 .menu-list a:active { background: var(--fill-2); color: var(--ink); }
 .menu-sheet .menu-get { display: flex; justify-content: center; height: 48px; margin: 14px 12px 0; font-size: 16px; }
+.menu-sheet .menu-signin { margin-top: 8px; }
+.in-browser { margin-top: 28px; }
 .menu-small { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 12px 0; color: var(--ink-3); font-size: 14px; }
 .menu-small > a { color: var(--ink-3); font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .menu-small > a:hover { color: var(--ink); } }
@@ -554,7 +558,7 @@ html:has(.menu[open]) { overflow: hidden; }
 @keyframes fade-out { to { opacity: 0; } }
 /* The works round the stone come up once, one after another, in place. */
 .motion .kept li { animation: fade-in var(--t-reveal) var(--ease) both; }
-.motion .kept .k1 { animation-delay: 1.2s; } .motion .kept .k3 { animation-delay: 1.45s; } .motion .kept .k2 { animation-delay: 1.7s; } .motion .kept .k4 { animation-delay: 1.95s; }
+.motion .kept .k1 { animation-delay: var(--hold-kept); } .motion .kept .k3 { animation-delay: calc(var(--hold-kept) + var(--step-kept)); } .motion .kept .k2 { animation-delay: calc(var(--hold-kept) + 2 * var(--step-kept)); } .motion .kept .k4 { animation-delay: calc(var(--hold-kept) + 3 * var(--step-kept)); }
 /* A line comes up to full as it reaches the middle of the screen. */
 .motion [data-fade] { opacity: var(--dim); transition: opacity var(--t-reveal) var(--ease); }
 .motion [data-fade].in { opacity: 1; }

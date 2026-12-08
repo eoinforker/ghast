@@ -281,7 +281,12 @@ describe('website', () => {
 
   it('prints no address that is somebody’s own, and takes the service’s from the build', () => {
     const mine = walk(site).filter(f => !f.includes('node_modules') && /\.(html|mjs|cjs|js|css|md|py|jsonc|txt)$/.test(f) && !/OFL\.txt$/.test(f));
-    for (const f of mine) expect(read(f), path.relative(site, f)).not.toMatch(/workers\.dev|pages\.dev/);
+    // The one address the built pages may carry is the browser app's, from APP_URL at build time: never one in the source.
+    for (const f of mine) expect(read(f).replace(f.startsWith(pub) ? /href="https:\/\/[\w.-]+\/app\/"/g : /^\b$/g, ''), path.relative(site, f)).not.toMatch(/workers\.dev|pages\.dev/);
+    // As committed, the bar signs in to the browser app, and the download page says it is there.
+    const signin = /<a class="bar-word bar-signin" href="(https:\/\/[\w.-]+\/app\/)">Sign in<\/a>/;
+    expect(read(path.join(pub, 'index.html'))).toMatch(signin);
+    expect(read(path.join(pub, 'download', 'index.html'))).toMatch(/In a browser[\s\S]*Open Ghast in your browser/);
     // As committed, no service is configured: a placeholder address in the demo, and no Explore link to nowhere.
     const home = read(path.join(pub, 'index.html'));
     // No made-up address on the home page: the room is shown as the real page, read in a browser.
@@ -292,6 +297,8 @@ describe('website', () => {
     execFileSync(process.execPath, [path.join(site, 'build.mjs')], { env: { ...process.env, OUT: out, SERVICE_URL: 'https://rooms.example.org/', RELEASED: '1' }, stdio: 'ignore' });
     const built = read(path.join(out, 'index.html')), get = read(path.join(out, 'download', 'index.html'));
     expect(built).toContain('<a href="https://rooms.example.org/">Explore</a>');
+    expect(built).toContain('<a class="bar-word bar-signin" href="https://rooms.example.org/app/">Sign in</a>');
+    expect(built).toContain('<a class="pill menu-get menu-signin" href="https://rooms.example.org/app/">Sign in</a>');
     expect(built).not.toContain('ghast.example');
     expect(built).toMatch(/<html lang="en" data-released>/);
     expect(built).not.toMatch(/not released/);
@@ -520,7 +527,7 @@ describe('website', () => {
       const list = menu.match(/<ul class="menu-list">[\s\S]*?<\/ul>/)![0];
       // The pages, and only the pages: Get Ghast is the one green button under them, then Source and the theme, small.
       expect([...list.matchAll(/href="([^"]+)"/g)].map(m => m[1])).toEqual(['/manifesto/', '/pricing/', '/compare/', '/changelog/', '/colophon/']);
-      expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get>Get Ghast<\/a>\s*<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
+      expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get>Get Ghast<\/a>\s*(<a class="pill menu-get menu-signin" href="https:\/\/[\w.-]+\/app\/">Sign in<\/a>\s*)?<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
       expect((menu.match(/class="pill go/g) || []).length).toBe(1);
       // The page you are on is marked, for the eye and for a screen reader; a page inside a section marks the section.
       const marked = [...list.matchAll(/href="([^"]+)" aria-current="(page|true)"/g)].map(m => m[1]);
