@@ -22,77 +22,50 @@ must fill highlighted.
 
 ## How it is put together
 
-Brand v6: made by people (see the brand), in the one system chosen in
-`lab/home.html` (December 2026). The home page follows the reference
-structure in `REFERENCE.md` section for section, in Ghast's own words,
-pictures, type and colour:
+Brand v6: made by people (see the brand). The home page is built to
+`STANDARD.md` (December 2026): pure white (`body.s-home`), no lines, one huge
+tight lower-case headline per screen, real objects with soft shadows, small
+grey words under them. Its own styles and script are `assets/home.css` and
+`assets/home.js`; the menu and footer are the shared ones.
 
-1. **The bar**: the mark and the name in grey; two words, Manifesto and
-   Pricing, and a flat green Get Ghast. On a phone the words fold into one,
-   **Menu**, a `<details>` (it works without the script) that opens a calm
-   sheet under the bar on the page's own colour: the pages at a reading
-   size, the one you are on in full ink with a small green dot, a hover that
-   fills and a press one step darker; Get Ghast as the one green button at
-   its foot (the bar's steps aside), Source and the theme small beneath. A
-   thin veil of the page's colour covers the rest. It fades in and out, and
-   closes on Escape, a tap outside, a link or Menu again; while it is open
-   Tab stays inside it and the page under it holds still.
-2. **The hero**: "Keep why you designed it that way." in Bricolage Grotesque
-   800, very tight, with a malachite scholar's rock (`public/photos`, The Met,
-   public domain) under its last line. The ghost, drawn as a line, perches on
-   the full stop with a small `entries.json` chip in Geist Mono (the archive's
-   real file name). While the hero is held on screen the stone rises into the
-   line with the scroll; the ghost draws itself, opens its eyes once and its
-   eyes follow the pointer; the chip follows the pointer. Under the stone, the
-   second line, which carries the outcome: "Your reasons add up to your own
-   standards." (see "The hero's second line" below). Then the decided lede.
-   On a wide screen four of the example designer's references sit round the
-   stone at their own shapes, each with the line it was kept with (Lautrec,
-   Dow, Hokusai, Ethel Reed); they fade up once, in place, and are not there
-   on a phone.
-3. **The app, large** (the second screen): the example project open in Ghast,
-   in the light, with the island over its corner typing a real why. Under it,
-   a small card, "One capture, start to finish", that opens the film in a
-   dialog with the browser's own controls (without the script it is a link to
-   the film).
-4. **One statement and the turn**: "Keep the why." in the serif, filling as it
-   is read, with a link to the manifesto (the whole manifesto lives on
-   `/manifesto/` since December 2026, as Sublime keeps its own off its home
-   page); then one large grey line, "Not a company's brand portal. A
-   designer's own standards."
-5. **The four jobs** (`ghast/docs/POSITIONING.md`), in order, each a heading
-   in the middle with real content from the example project:
-   1. *Stay consistent, on your own and with your team*: **your standards**,
-      from `src/standards.json`, as a person's page: a white page with plain
-      section names and no numbers, counts or codes; the first four
-      principles as plain sentences in the serif, each beside the work it was
-      said on; three colours that are in the works, each with a work it is
-      in; the face that was chosen (Caslon) as its own specimen; two
-      decisions and one dead end, the direction let go. Under it, one line:
-      in the app this is the Standards page.
-   2. *Write down how you work, while you work*: a wall of six of the
-      example's references at their own shapes, each with the designer's
-      one line of why; one short line on finding it by why, beside a field
-      that types a half-remembered reason ("red mountain") and the work it
-      finds; then, in one plain line, directions: three parts, one open at a
-      time, each crossfading its real picture (two directions side by side,
-      a block, themes), the example's decision card over it.
-   3. *Publish what you make*: the example's room as it is read on the web,
-      the real page, and under it **together**, how Ghast is
-      social, in three lines: "Now" (teams, rooms), "Coming, not built yet"
-      in grey (following, building on work with credit, conversation beside
-      the work), and no feed, likes, follower counts or scores.
-   4. *Give your agents your standards*: the one flat green band, the tools'
-      names and what Ghast hands an agent.
-6. **The quiet column**, two columns with space between, no rules: the
-   definition "Ghast is a., b., c., d. +" (the + opens a field that keeps
-   nothing) and pricing as a list.
-7. **The closing note** (with the one line that says Ghast works for anyone
-   who makes things), **the last call** (the big soft button: a bright
-   photograph of Garnier's drafting room crossfades in behind its word), and
-   **the footer**: the maker's name, four short columns, the line that says
-   which faces the site is set in and why, and the theme picker (System,
-   Light, Dark; remembered).
+1. **Hero**: "keep why you designed it that way." in Bricolage Grotesque 800,
+   with a pale green block that settles once behind "why". Christopher
+   Dresser's silver teapot (The Met, cut out) stands in front of the second
+   line; the line-drawn ghost sits on its handle beside a small `why.txt`
+   chip. Four works (two guest pieces, two public-domain prints) sit round
+   the line and drift at their own rates as you scroll. Under it, in grey:
+   "your reasons add up to your own standards."
+2. **The why line**: one big line that settles from grey into ink as it is read.
+3. **Keep anything that stops you**: a row of real captures at their own shapes,
+   guest work mixed with the example's works, each with a small grey label in
+   brackets (and a credit link for guest work), drifting sideways with the
+   scroll and running off both edges. A real why types in under it and settles
+   into ink.
+4. **One thing leads to the next**: an opened capture with related ones
+   scattered round a big grey line, some over it.
+5. **Find it by the reason you remember**: a poster with a frosted field across
+   it that types a reason, then crossfades through white to the next match.
+6. **A wall of references, each with its why**: a gallery that moves on its own
+   in a slow loop (transform only), holds while pointed at or focused, follows a
+   finger or a drag, takes the arrow keys, and has a "pause motion" pill. Guest
+   work by Carlos Bocai and Sofiia Matsiutsia (`photos/guests/`, with their
+   permission) beside the example's works; the lines under guest work are ours.
+7. **Choose one direction. Keep the other.**: directions as fanned piles.
+8. **What it does**: four quiet tiles (keep, standards, publish, agents), each
+   with a Dresser pot; pointed at, a tile floods with its own colour in 200ms;
+   opened, a sheet in that colour with a round close button and a real still
+   of the app.
+9. **The stanza**: George Ohr's pinched vase, then short grey verses, the last
+   in ink. **The last call**: a big soft "get ghast" pill that fills with
+   Arthur Wesley Dow's sky when pointed at. **The footer** is a rounded grey
+   panel on this page.
+
+Motion is opacity (about 1.4s, eased out) and scroll-linked drift; nothing
+moves before you scroll except the ghost drawing itself and the block behind
+"why". Everything is still under reduced motion, where the gallery is a plain
+sideways scroll and moving pieces show their stills. On a phone the menu is a
+malachite colour wash with the pages set large.
+
 
 The other pages open on a smaller line (76px at most) with an object of
 their own (a stone, a print from The Met, or the app), then one quiet

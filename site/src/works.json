@@ -693,5 +693,83 @@
   "kind": "textile",
   "w": 864,
   "h": 1400
+ },
+ "dresser-teapot": {
+  "title": "Teapot",
+  "maker": "Christopher Dresser",
+  "date": "ca. 1879",
+  "medium": "Silverplate, ebony",
+  "credit": "Gift of Lawrence A. and Janet Y. Larose, 2021",
+  "collection": "The Metropolitan Museum of Art",
+  "licence": "CC0 (Open Access, public domain)",
+  "link": "https://www.metmuseum.org/art/collection/search/823191",
+  "kind": "object",
+  "w": 1600,
+  "h": 975
+ },
+ "ohr-vase": {
+  "title": "Vase",
+  "maker": "George E. Ohr",
+  "date": "ca. 1897–1900",
+  "medium": "Earthenware",
+  "credit": "Gift of Robert A. Ellison Jr., 2018",
+  "collection": "The Metropolitan Museum of Art",
+  "licence": "CC0 (Open Access, public domain)",
+  "link": "https://www.metmuseum.org/art/collection/search/20357",
+  "kind": "object",
+  "w": 967,
+  "h": 1000
+ },
+ "dresser-horn-jug": {
+  "title": "Jug",
+  "maker": "Christopher Dresser",
+  "date": "ca. 1892–96",
+  "medium": "Glazed earthenware",
+  "credit": "Gift of Florence and Herbert Irving, 2016",
+  "collection": "The Metropolitan Museum of Art",
+  "licence": "CC0 (Open Access, public domain)",
+  "link": "https://www.metmuseum.org/art/collection/search/706069",
+  "kind": "object",
+  "w": 356,
+  "h": 720
+ },
+ "dresser-bottle": {
+  "title": "Bottle vase",
+  "maker": "Christopher Dresser",
+  "date": "ca. 1882",
+  "medium": "Glazed earthenware",
+  "credit": "Gift of Florence and Herbert Irving, 2016",
+  "collection": "The Metropolitan Museum of Art",
+  "licence": "CC0 (Open Access, public domain)",
+  "link": "https://www.metmuseum.org/art/collection/search/670806",
+  "kind": "object",
+  "w": 357,
+  "h": 720
+ },
+ "dresser-pitcher": {
+  "title": "Pitcher",
+  "maker": "Christopher Dresser",
+  "date": "ca. 1880",
+  "medium": "Glazed earthenware",
+  "credit": "Gift of Florence and Herbert Irving, 2016",
+  "collection": "The Metropolitan Museum of Art",
+  "licence": "CC0 (Open Access, public domain)",
+  "link": "https://www.metmuseum.org/art/collection/search/670809",
+  "kind": "object",
+  "w": 720,
+  "h": 555
+ },
+ "dresser-jug": {
+  "title": "Jug",
+  "maker": "Christopher Dresser",
+  "date": "ca. 1880",
+  "medium": "Glazed earthenware",
+  "credit": "Gift of Florence and Herbert Irving, 2016",
+  "collection": "The Metropolitan Museum of Art",
+  "licence": "CC0 (Open Access, public domain)",
+  "link": "https://www.metmuseum.org/art/collection/search/670813",
+  "kind": "object",
+  "w": 591,
+  "h": 720
  }
 }
