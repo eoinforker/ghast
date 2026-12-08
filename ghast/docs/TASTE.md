@@ -2,6 +2,15 @@
 
 Every agent reads this before touching design. It is the owner's judgement, gathered from what they said and chose (December 2026). Where a line says **(draft)**, the owner hasn't confirmed it yet. The **Picks** section records each either-or choice and the reason given.
 
+## The north star
+"We want to be so friendly to new users, advanced users and everyone that it feels almost insulting not to use this app. The greatest UX possible, incredibly consistent, clean and lovely."
+
+What that means in practice, for every screen and flow:
+- **New people:** they understand what Ghast is for in five seconds and keep their first capture with a why in under thirty, with nothing to read first. Every empty screen shows what to do next in one line, with one button. The example project is there to open, never in the way. No account needed to start. Words are plain; nothing assumes they know a term.
+- **Advanced people:** everything has a keyboard path (the palette reaches every action and place), lists can be filtered and searched by why, many things can be selected and acted on at once, everything can be undone, and their agents read their standards. Speed is a feature: nothing waits on an animation, opening a block stays under a quarter of a second.
+- **Everyone:** the same thing always looks and behaves the same way everywhere (one button style, one menu, one sheet, one toast, one empty state, one way to share, one motion system). Clean: one idea per screen, nothing decorative. Lovely: real work shown well, the right word, a small moment of character. Accessible: AA contrast, keyboard and screen reader, reduced motion, large text.
+- **The test before anything ships:** would a new person get it without help, would an expert find it fast, and is it the same as everything next to it? If any answer is no, it isn't done.
+
 ## The bar
 "If it's not beautiful or elegant or fun, then designers will hate it." Every screen and every interaction has to pass all three before it ships:
 - **Beautiful:** would a designer screenshot it and send it to a friend?
