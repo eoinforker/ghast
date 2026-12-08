@@ -85,7 +85,7 @@ describe('the workflows', () => {
   };
 
   it('Ghast’s workflows never leave a token on disk, never paste text from outside into a script, and never run on a fork’s terms', () => {
-    for (const f of ['ghast-release.yml', 'ghast.yml']) {
+    for (const f of ['ghast-release.yml', 'ghast.yml', 'android.yml']) {
       const yml = read(f);
       const checkouts = yml.match(/uses: actions\/checkout@[^\n]+\n(\s+with: [^\n]+)?/g) ?? [];
       expect(checkouts.length, f).toBeGreaterThan(0);

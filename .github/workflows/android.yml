@@ -1,0 +1,85 @@
+name: Android
+
+# Builds Ghast for Android (android/): a debug APK to install by hand, and a release App Bundle (AAB) for Google Play.
+# The bundle is unsigned until the upload key is given as repository secrets; android/README.md says how. Nothing is
+# published from here: the bundle is uploaded to Play by hand.
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "ghast/src/web/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            ghast/package-lock.json
+            android/package-lock.json
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: android-actions/setup-android@v3
+      - name: The Android SDK
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
+      # The app opens the web app from the service, which deploy.yml ships; it is built here so a change to the page
+      # that the share sheet stands on fails here too.
+      - name: Build the web app
+        working-directory: ghast
+        run: npm ci && npx tsc --noEmit && node build.mjs
+
+      - name: Sync Capacitor
+        working-directory: android
+        run: npm ci && node scripts/sync.mjs
+
+      # Only when the four secrets are set (android/README.md, "Signing for Google Play"). Without them the bundle is unsigned.
+      - name: The upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "GHAST_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "The release bundle will be signed with the upload key." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No upload key in the repository's secrets: the release bundle is unsigned." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build the APK and the bundle
+        working-directory: android/android
+        env:
+          GHAST_VERSION_CODE: ${{ github.run_number }}
+          GHAST_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          GHAST_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          GHAST_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleDebug bundleRelease
+
+      - name: Let go of the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghast-android-debug-apk
+          path: android/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghast-android-release-aab
+          path: android/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
