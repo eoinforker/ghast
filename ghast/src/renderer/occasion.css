@@ -13,7 +13,7 @@
    right. The project's colour is only the frame those prints sit in; it is never a field behind the words. A head is at
    most about 240px tall on a desk, so the first prints are in the first screen. */
 
-.crumb.cover-band:not(.slim):not(.plain) { --pics-w: min(38%, 420px); background: none !important; --cover-ink: var(--ink) !important; color: var(--ink); border-radius: 0; margin: 0 64px 26px; padding: 18px 0 22px; border-bottom: 1px solid var(--line); overflow: visible; }
+.crumb.cover-band:not(.slim):not(.plain) { --pics-w: min(38%, 420px); background: none !important; --cover-ink: var(--ink) !important; color: var(--ink); border-radius: 0; margin: 0 64px 26px; padding: 18px 0 22px; border-bottom: 0; overflow: visible; }
 .crumb.cover-band:not(.compact):not(.slim):not(.plain) { min-height: 214px; align-content: end; gap: 10px; }
 .crumb.cover-band:not(.compact):not(.slim):not(.plain) h1 { position: static; gap: 10px; }
 .crumb.cover-band:not(.slim):not(.plain) .trail { color: var(--ink3); }
@@ -39,8 +39,8 @@
 
 .deck { display: grid; gap: 8px; margin: 0 0 32px; max-width: 760px; }
 .deck-about { font: italic 400 26px/1.22 var(--serif); letter-spacing: -.005em; color: var(--ink); text-wrap: pretty; max-width: 34ch; cursor: pointer; }
-.deck-about.none { font: 400 16px/1.4 var(--sans); letter-spacing: 0; color: var(--ink2); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) { .deck-about:hover { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 5px; text-decoration-thickness: 1px; } }
+.deck-about.none { font: 400 16px/1.4 var(--sans); letter-spacing: 0; color: var(--ink3); transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .deck-about.none:hover { color: var(--ink); } }
 .deck-facts { font: 400 13px/1.4 var(--sans); color: var(--ink3); }
 .deck-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 6px; }
 /* Facts as a row of words, not buttons: a theme is its name and its count, the rest grey words; what can be done is in one menu at the end. */
@@ -115,13 +115,13 @@
 .focus-words.fw-decision { background: var(--decision); color: #fff; min-height: 50%; align-content: end; padding: 48px 52px 52px; box-shadow: none; }
 .focus-words.fw-decision .fw-k { color: #fff; }
 .focus-words.fw-decision p { font: 400 clamp(36px, 3.6vw, 56px)/1.04 var(--argue); letter-spacing: -.01em; color: #fff; text-wrap: balance; }
-.focus-words.fw-note, .focus-words.fw-inspiration { background: #fffdf7 repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, #8a6d1f 13%, transparent) 31px 32px) 0 82px / 100% calc(100% - 82px) no-repeat; min-height: 60%; }
+.focus-words.fw-note, .focus-words.fw-inspiration { background: #fffdf7; min-height: 60%; }
 .focus-words.fw-note p, .focus-words.fw-inspiration p { font: 400 19px/32px var(--sans); }
 .focus-words.fw-note .fw-k { color: #7a5c0e; }
 .focus-words p.quote { font: 400 32px/1.2 var(--argue); letter-spacing: -.005em; }
 .focus-words.fw-link { background: #eef3fb; } .focus-words.fw-link .fw-k { color: #1d4ed8; }
 @media (prefers-color-scheme: dark) {
-  .focus-words.fw-note, .focus-words.fw-inspiration { background-color: #201e18; background-image: repeating-linear-gradient(transparent 0 31px, rgba(255, 236, 180, .07) 31px 32px); }
+  .focus-words.fw-note, .focus-words.fw-inspiration { background-color: #201e18; background-image: none; }
   .focus-words.fw-note .fw-k { color: #e8c766; }
   .focus-words.fw-link { background: #161c27; } .focus-words.fw-link .fw-k { color: #8ab4ff; }
 }
@@ -222,28 +222,6 @@
 .room-pop.more-pop .btn { justify-content: flex-start; }
 .room-acts .pop-scrim { position: fixed; inset: 0; z-index: 39; }
 .chan-card.cover-card.new b, .chan-card.cover-card.new .cc-body b { font: 650 19px/1.2 var(--display); }
-
-/* ——— The web's front door: one flat block of green beside the form ——— */
-
-.gate.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); height: 100%; overflow: auto; background: var(--paper); }
-.gate-cover { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; margin: 12px 0 12px 12px; padding: 0 44px 48px; border-radius: var(--r); min-height: 520px; background: #0c7a57; color: #fff; }
-.gate-cover .gate-top { position: absolute; left: 0; right: 0; top: 0; padding: 20px 24px; }
-.gate-cover .gate-brand { color: #fff; }
-.gate-cover .gate-top .btn { background: #fff; color: #16171b; border: 0; box-shadow: none; }
-.gate-cover h1 { font: 650 clamp(40px, 4.6vw, 64px)/1.02 var(--display); letter-spacing: -.028em; color: #fff; margin: 0; max-width: 12ch; }
-.gate-cover p { font-size: 16px; line-height: 1.45; color: #fff; max-width: 30ch; }
-.gate.split .gate-main { margin: auto; width: 100%; max-width: 440px; padding: 40px 28px; }
-.gate-card { padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.gate-card .gate-say { font-size: 14.5px; color: var(--ink2); }
-.gate-card .btn.primary { background: var(--ink); color: var(--paper); border: 0; box-shadow: none; font-weight: 500; }
-.gate-card .btn.primary:disabled { opacity: .45; }
-.gate-card .gate-foot { margin-top: 22px; }
-@media (max-width: 860px) {
-  .gate.split { display: block; }
-  .gate-cover { margin: 10px 10px 0; min-height: 220px; padding: 0 22px 26px; }
-  .gate-cover h1 { font-size: 38px; }
-  .gate.split .gate-main { padding: 22px 18px 40px; }
-}
 
 /* ——— The themes map: a plain table of framed groups ——— */
 

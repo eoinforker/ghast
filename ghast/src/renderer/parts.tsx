@@ -157,6 +157,18 @@ export const domainOf = (url?: string) => { try { return new URL(url ?? '').host
 export function LinkCard({ entry }: { entry: Entry }) {
   const domain = domainOf(entry.link) || 'link';
   const title = (entry.label && entry.label !== entry.link ? entry.label : '') || entry.title || domain;
+  // A link kept with no title of its own is named by its site, large, and the rest of its address under it, small.
+  const bare = (entry.link ?? '').replace(/^\w+:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
+  if (!/\s/.test(title) && bare && title.replace(/^www\./, '').replace(/\/$/, '') === bare) {
+    const rest = bare.slice(bare.indexOf('/') + 1 || bare.length);
+    return (
+      <div className="b-words k-link b-linkcard">
+        <span className="lc-domain">Link ↗</span>
+        <p className="lc-title">{domain}</p>
+        {rest && <span className="lc-path">/{rest.slice(0, 80)}</span>}
+      </div>
+    );
+  }
   return (
     <div className="b-words k-link b-linkcard">
       <span className="lc-domain">{domain} ↗</span>

@@ -97,7 +97,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 @media (hover: hover) and (pointer: fine) { .crumb.cover-band .trail button:hover { text-decoration-color: var(--cover-ink); } }
 .crumb.cover-band .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 650 44px/1.02 var(--display); letter-spacing: -.024em; color: var(--cover-ink); overflow-wrap: anywhere; }
 .crumb.cover-band .title button { font: inherit; color: inherit; letter-spacing: inherit; }
-.crumb.cover-band .ex-tag { text-transform: none; align-self: center; padding: 0; border: 0; background: none; color: var(--cover-ink); font: 400 13px var(--sans); font-style: normal; letter-spacing: 0; opacity: 1; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--cover-ink) 45%, transparent); text-underline-offset: 3px; }
+.crumb.cover-band .ex-tag { text-transform: none; align-self: center; padding: 0; border: 0; background: none; color: var(--cover-ink); font: 400 13px var(--sans); font-style: normal; letter-spacing: 0; opacity: 1; text-decoration: none; }
 .crumb.cover-band .sub { position: relative; z-index: 2; color: var(--cover-ink); font: 400 13px var(--sans); }
 /* The latest pictures, edge to edge on the right of the cover, cut to the grid. */
 .band-pics { position: absolute; top: 0; right: 0; bottom: 0; width: min(44%, 520px); display: grid; gap: 2px; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; pointer-events: none; }
@@ -120,7 +120,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .crumb.cover-band.compact .band-look, .crumb.cover-band.compact:has(.band-pics) .band-look { top: 50%; translate: 0 -50%; left: auto; right: calc(96px * var(--n, 3) + 16px); }
 .crumb.cover-band.compact:has(.n1) { --n: 1; } .crumb.cover-band.compact:has(.n2) { --n: 2; }
 /* A page that is not a project's has no cover: its title is set on the paper. */
-.crumb.cover-band.plain { color: var(--ink); --cover-ink: var(--ink); padding: 8px 0 14px; margin: 4px 64px 22px; border-radius: 0; border-bottom: 1px solid var(--line); background: none; }
+.crumb.cover-band.plain { color: var(--ink); --cover-ink: var(--ink); padding: 8px 0 14px; margin: 4px 64px 22px; border-radius: 0; border-bottom: 0; background: none; }
 .crumb.cover-band.plain .trail button { text-decoration-color: var(--edge); }
 /* An open room has a cover of its own; the library's steps aside for it. */
 .crumb.cover-band.slim { display: none; }
@@ -145,8 +145,8 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .b-words::after { left: 0; right: 0; bottom: 0; height: 44px; border-radius: 0 0 var(--r) var(--r); background: linear-gradient(color-mix(in srgb, var(--fade) 0%, transparent), var(--fade)); }
 .b-words .k { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink3); }
 .b-words p { font: 400 14.5px/1.5 var(--sans); color: var(--ink); }
-/* A note: a page from a notebook, ruled. */
-.b-words.k-note, .b-words.k-inspiration { --fade: #fffdf7; background: #fffdf7 repeating-linear-gradient(transparent 0 23px, color-mix(in srgb, #8a6d1f 12%, transparent) 23px 24px) 0 44px / 100% calc(100% - 44px) no-repeat; }
+/* A note: a warm page, its words and nothing drawn on it. */
+.b-words.k-note, .b-words.k-inspiration { --fade: #fffdf7; background: #fffdf7; }
 .b-words.k-note p, .b-words.k-inspiration p { line-height: 24px; }
 .b-words.k-note .k { color: #7a5c0e; }
 /* A decision: Ghast's green, flat, because a decision is what the archive is for. */
@@ -161,7 +161,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .b-words.k-iteration { --fade: #16171b; background: #16171b; box-shadow: none; }
 .b-words.k-iteration .k { color: #3ddba4; } .b-words.k-iteration p { color: #e9e8e4; font: 13px/1.55 var(--sans); }
 @media (prefers-color-scheme: dark) {
-  .b-words.k-note, .b-words.k-inspiration { --fade: #201e18; background-color: #201e18; background-image: repeating-linear-gradient(transparent 0 23px, rgba(255, 236, 180, .07) 23px 24px); }
+  .b-words.k-note, .b-words.k-inspiration { --fade: #201e18; background-color: #201e18; background-image: none; }
   .b-words.k-note .k { color: #e8c766; }
   .b-words.k-link { --fade: #161c27; background: #161c27; } .b-words.k-link .k { color: #8ab4ff; }
   .b-words.k-text .k { color: #c4a5ff; }
@@ -172,6 +172,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 /* A link, plain: where it goes, then what it is called. */
 .b-words.b-linkcard { justify-content: flex-start; gap: 10px; }
 .b-words.b-linkcard::after { display: none; }
+.b-words.b-linkcard .lc-path { margin-top: -4px; font: 400 12px/1.4 var(--mono); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lc-domain { font: 400 12px/1.3 var(--sans); color: #1d4ed8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .b-words.b-linkcard p.lc-title { font: 650 19px/1.2 var(--display); letter-spacing: -.01em; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 @media (prefers-color-scheme: dark) { .lc-domain { color: #8ab4ff; } }
