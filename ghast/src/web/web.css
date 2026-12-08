@@ -61,7 +61,8 @@ a { color: inherit; }
 .gate .acct input.wide { width: 100%; height: 44px; padding: 0 14px; border: 0; outline: none; border-radius: var(--r); background: var(--fill); color: var(--ink); font: 400 15px var(--sans);
   box-shadow: inset 0 0 0 1px transparent; transition: box-shadow var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .gate .acct input.wide:hover { background: var(--fill2); } }
-.gate .acct input.wide:focus { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink3); }
+/* Typing in a field darkens its edge a little, a hairline a shade deeper than the rest: never a heavy border. */
+.gate .acct input.wide:focus, .gate .acct input.wide:focus-visible { outline: none; background: var(--paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent); }
 .gate .acct input.wide[aria-invalid] { box-shadow: inset 0 0 0 1px var(--danger); }
 .gate .acct input.wide::placeholder { color: var(--ink3); }
 .gate .acct-error { margin: 14px 0 0; color: var(--danger); font-size: 13.5px; line-height: 1.4; animation: fade-in var(--t-quick) var(--ease); }
@@ -310,3 +311,10 @@ input.ps-why::placeholder { color: var(--ink3); }
 .ps-banner > svg { flex: none; margin-top: 2px; color: var(--ink2); }
 .ps-banner div { flex: 1; display: grid; gap: 2px; font-size: 14px; line-height: 1.35; } .ps-banner b { font-weight: 600; } .ps-banner span { color: var(--ink2); }
 .ps-banner .icon { flex: none; }
+
+/* On a phone the toast and Getting started share the foot of the screen, and never meet: while the pill is there the
+   toast rises clear above it, and an open Getting started card steps out of the way until the toast has gone. */
+@media (max-width: 640px) {
+  .app.web:has(.fab-wrap .started-pill) .toast.toast { bottom: calc(var(--bar) + 66px); }
+  .app.web:has(.toast:not(.leaving)) .fab-wrap .started { opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
+}

@@ -286,7 +286,7 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 .chan-card.new span { font: 500 12.5px var(--sans); opacity: 1; }
 
 /* Accounts and other people's rooms */
-.acct { display: grid; gap: 10px; margin-top: 6px; } .acct label { display: grid; gap: 4px; font-size: 12px; color: var(--ink2); } .acct input.wide { width: 100%; padding: 9px 11px; font-size: 14px; border: 0; outline: none; } .acct input.wide:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.acct { display: grid; gap: 10px; margin-top: 6px; } .acct label { display: grid; gap: 4px; font-size: 12px; color: var(--ink2); } .acct input.wide { width: 100%; padding: 9px 11px; font-size: 14px; border: 0; outline: none; } .acct input.wide:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent); }
 .acct-error { color: var(--danger); font-size: 13px; } .acct .row { margin-top: 6px; }
 .pub-line { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; background: var(--raised); border-radius: var(--r); font-size: 13px; flex-wrap: wrap; } .pub-line b { font-weight: 500; } .pub-line span { flex: 1; min-width: 200px; }
 .pub-line .live { width: 7px; height: 7px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 22%, transparent); flex: none; }

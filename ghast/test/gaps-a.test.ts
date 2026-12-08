@@ -88,3 +88,31 @@ describe('toasts', () => {
     expect(css).toMatch(/\.app \.toast \{ top: auto; bottom: 30px;/);
   });
 });
+
+describe('what was still open after the gaps passes', () => {
+  const web = read('src/web/web.css');
+  it('on a phone, the toast rises clear of the Getting started pill, and an open card steps aside for it', () => {
+    expect(web).toMatch(/\.app\.web:has\(\.fab-wrap \.started-pill\) \.toast\.toast \{ bottom: calc\(var\(--bar\) \+ 66px\); \}/);
+    expect(web).toMatch(/\.app\.web:has\(\.toast:not\(\.leaving\)\) \.fab-wrap \.started \{ opacity: 0; pointer-events: none;/);
+  });
+  it('a field being typed in on the sign-in page darkens its edge only slightly, never a heavy border', () => {
+    const focus = [...web.matchAll(/\.gate \.acct input\.wide:focus[^{]*\{([^}]*)\}/g)].map(m => m[1]);
+    expect(focus.length).toBeGreaterThan(0);
+    for (const f of focus) {
+      expect(f).not.toMatch(/var\(--ink\)\)?;|1\.5px|2px|outline: [^n]/);
+      const mix = f.match(/color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)/);
+      expect(mix && Number(mix[1])).toBeLessThanOrEqual(30);
+    }
+    expect(read('src/renderer/ghast.css')).not.toMatch(/\.acct input\.wide:focus \{ box-shadow: inset 0 0 0 1\.5px var\(--ink\)/);
+  });
+  it('signing out waits for the worker to let go and for its cache to be gone', () => {
+    const backend = read('src/web/backend.ts'), sw = read('src/web/sw.js');
+    expect(sw).toMatch(/if \(e\.data !== 'forget'\) return;/);
+    expect(sw).toMatch(/await caches\.has\(SHELL\)/);
+    expect(backend).toMatch(/if \(r\.active\) await told\(r\.active\);/);
+    expect(backend).toMatch(/for \(let i = 0; i < 5; i\+\+\) \{ const keys = await caches\.keys\(\); if \(!keys\.length\) break;/);
+  });
+  it('the Standards page names its sections in words, with no 01, 02, 03 before them', () => {
+    for (const f of ['src/core/standards.ts', 'src/renderer/views/standards.tsx']) expect(read(f), f).not.toMatch(/padStart\(2, '0'\)|std-num/);
+  });
+});

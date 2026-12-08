@@ -34,7 +34,6 @@ export const STANDARDS_CSS = `
 .std-next::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
 .std-sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:20px 56px;padding:64px 0 24px;scroll-margin-top:64px}
 .std-sec-h{display:grid;gap:8px;align-content:start;align-self:start;position:sticky;top:72px}
-.std-num{font:500 14px/1 var(--display);color:var(--ink3)}
 .std-sec-h h2{font:650 30px/1.04 var(--display);letter-spacing:-.032em}
 .std-sec-h p{font:400 13.5px/1.5 var(--sans);color:var(--ink2);max-width:30ch}
 .std-none{font:400 15px/1.5 var(--sans);color:var(--ink2);max-width:52ch}

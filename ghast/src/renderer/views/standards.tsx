@@ -53,7 +53,7 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
   const none = (id: SectionID) => <p className="std-none">{EMPTY[id]}</p>;
   const Sec = ({ i, children }: { i: number; children: React.ReactNode }) => {
     const x = SECTIONS[i];
-    return <section className="std-sec" id={`std-${x.id}`} aria-labelledby={`std-${x.id}-h`}><div className="std-sec-h"><span className="std-num">{String(i + 1).padStart(2, '0')}</span><h2 id={`std-${x.id}-h`}>{x.name}</h2><p>{x.note}</p></div><div>{children}</div></section>;
+    return <section className="std-sec" id={`std-${x.id}`} aria-labelledby={`std-${x.id}-h`}><div className="std-sec-h"><h2 id={`std-${x.id}-h`}>{x.name}</h2><p>{x.note}</p></div><div>{children}</div></section>;
   };
   const go = (id: string) => document.getElementById(`std-${id}`)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
@@ -66,7 +66,7 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
           {s.about ? <p className="std-lede said">{s.about}</p> : <p className="std-lede">How {scope ? 'this project is' : 'your work is'} designed, from your own captures and reasons.</p>}
           <Strip s={s} />
           <p className="std-made">{howMade(s)}{s.example ? ' An example that came with Ghast.' : ''}</p>
-          <nav className="std-toc" aria-label="Sections">{SECTIONS.map((x, i) => <a key={x.id} href={`#std-${x.id}`} onClick={e => { e.preventDefault(); go(x.id); }}><span>{String(i + 1).padStart(2, '0')}</span>{x.name}</a>)}</nav>
+          <nav className="std-toc" aria-label="Sections">{SECTIONS.map(x => <a key={x.id} href={`#std-${x.id}`} onClick={e => { e.preventDefault(); go(x.id); }}>{x.name}</a>)}</nav>
           {next && <p className="std-next" role="status">{next}</p>}
         </header>
 

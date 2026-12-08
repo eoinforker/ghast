@@ -201,7 +201,7 @@ export function standardsBody(s: Standards, o: PageLinks & { who?: 'you' | 'desi
     return to ? `<a class="std-thumb" href="${esc(to)}" aria-label="${esc(c.title)}">${inner}</a>` : `<span class="std-thumb">${inner}</span>`;
   };
   const cite = (c: Cite) => `<li class="std-cite">${thumb(c)}<span class="std-ct"><small><span class="std-date">${esc(c.at)}</span><b>${esc(c.title)}</b>${s.scope === null && c.project ? `<span>in ${esc(c.project)}</span>` : ''}</small>${c.words ? `<i>${esc(c.words)}</i>` : ''}</span></li>`;
-  const sec = (i: number, inner: string) => { const x = SECTIONS[i]; return `<section class="std-sec" id="std-${x.id}" aria-labelledby="std-${x.id}-h"><div class="std-sec-h"><span class="std-num">${String(i + 1).padStart(2, '0')}</span><h2 id="std-${x.id}-h">${x.name}</h2><p>${esc(x.note)}</p></div><div>${inner}</div></section>`; };
+  const sec = (i: number, inner: string) => { const x = SECTIONS[i]; return `<section class="std-sec" id="std-${x.id}" aria-labelledby="std-${x.id}-h"><div class="std-sec-h"><h2 id="std-${x.id}-h">${x.name}</h2><p>${esc(x.note)}</p></div><div>${inner}</div></section>`; };
   const none = (id: SectionID) => `<p class="std-none">${esc(EMPTY[id])}</p>`;
   const next = nextStep(s);
 
@@ -213,7 +213,7 @@ export function standardsBody(s: Standards, o: PageLinks & { who?: 'you' | 'desi
 
   return `<article class="std">
 <header class="std-head"><h1>${esc(titleOf(s))}</h1>${o.by ? `<p class="std-by">Standards ${esc(o.by)}</p>` : ''}${s.about ? `<p class="std-lede said">${esc(s.about)}</p>` : `<p class="std-lede">How ${s.scope ? 'this project is' : 'the work is'} designed, from the designer’s own captures and reasons.</p>`}${strip(s)}<p class="std-made">${esc(howMade(s, who))}${o.at ? ` Updated ${esc(long(o.at))}.` : ''}${s.example ? ' An example that came with Ghast.' : ''}</p>
-<nav class="std-toc" aria-label="Sections">${SECTIONS.map((x, i) => `<a href="#std-${x.id}"><span>${String(i + 1).padStart(2, '0')}</span>${x.name}</a>`).join('')}</nav>${next ? `<p class="std-next">${esc(next)}</p>` : ''}</header>
+<nav class="std-toc" aria-label="Sections">${SECTIONS.map(x => `<a href="#std-${x.id}">${x.name}</a>`).join('')}</nav>${next ? `<p class="std-next">${esc(next)}</p>` : ''}</header>
 ${sec(0, principles)}
 ${sec(1, palette)}
 ${sec(2, type)}
