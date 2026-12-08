@@ -46,6 +46,10 @@ pictures, type and colour:
    eyes follow the pointer; the chip follows the pointer. Under the stone, the
    second line, which carries the outcome: "Your reasons add up to your own
    standards." (see "The hero's second line" below). Then the decided lede.
+   On a wide screen four of the example designer's references sit round the
+   stone at their own shapes, each with the line it was kept with (Lautrec,
+   Dow, Hokusai, Ethel Reed); they fade up once, in place, and are not there
+   on a phone.
 3. **The app, large** (the second screen): the example project open in Ghast,
    in the light, with the island over its corner typing a real why. Under it,
    a small card, "One capture, start to finish", that opens the film in a
@@ -59,22 +63,22 @@ pictures, type and colour:
 5. **The four jobs** (`ghast/docs/POSITIONING.md`), in order, each a heading
    in the middle with real content from the example project:
    1. *Stay consistent, on your own and with your team*: **your standards**,
-      drawn as the app's Standards page (`ghast/src/core/standardslook.ts`)
-      from `src/standards.json`: a white page with five numbered sections and
-      no rules, the first four principles in the serif at reading size with
-      the capture each was said on, the colours as large chips, the faces as
-      their specimens, two decisions and two dead ends in grey. Under it, one
-      line: in the app this is the Standards page.
-   2. *Write down how you work, while you work*: a row of the example's
-      lightest and most varied captures (poster, type specimen, mark,
-      reference, colour study, screen, moodboard), running off both edges;
-      one short line on finding it by why, beside a field that types a real
-      reason and the capture it finds; the example's short reasons rolling
-      slowly past; then, in one plain line, directions: three parts, one open
-      at a time, each crossfading its real picture, the example's decision
-      card over it.
-   3. *Publish what you make*: three collections on their flat covers, with
-      counts from the archive, and under them **together**, how Ghast is
+      from `src/standards.json`, as a person's page: a white page with plain
+      section names and no numbers, counts or codes; the first four
+      principles as plain sentences in the serif, each beside the work it was
+      said on; three colours that are in the works, each with a work it is
+      in; the face that was chosen (Caslon) as its own specimen; two
+      decisions and one dead end, the direction let go. Under it, one line:
+      in the app this is the Standards page.
+   2. *Write down how you work, while you work*: a wall of six of the
+      example's references at their own shapes, each with the designer's
+      one line of why; one short line on finding it by why, beside a field
+      that types a half-remembered reason ("red mountain") and the work it
+      finds; then, in one plain line, directions: three parts, one open at a
+      time, each crossfading its real picture (two directions side by side,
+      a block, themes), the example's decision card over it.
+   3. *Publish what you make*: the example's room as it is read on the web,
+      the real page, and under it **together**, how Ghast is
       social, in three lines: "Now" (teams, rooms), "Coming, not built yet"
       in grey (following, building on work with credit, conversation beside
       the work), and no feed, likes, follower counts or scores.
@@ -103,14 +107,18 @@ better.
   quiet voice. Malachite green (`#0c7a57`, `#3ddba4` at night), flat, is the
   only accent: the Get Ghast pill, the agents' band, a decision card, a
   caret. No gradient anywhere.
-- **Covers** are drawn by the app's own rules (`ghast/src/core/cover.ts`):
-  one flat colour from the project's latest pictures, with those pictures
-  on it. `scripts/covers.cjs` reads the example's pictures the way the app
-  does and writes `src/covers.json`; the site's test fails if it is not
-  what `cover.ts` draws.
+- **Pictures** are all real: the app as it is built, photographed by the
+  scripts below, and the example project Glasshouse, a designer's research
+  for six posters in which every picture is a real work from an open
+  collection (the Art Institute of Chicago, The Met, Wikimedia Commons),
+  credited one by one in `public/photos/CREDITS.md` and on the colophon. No
+  invented screen, no cover drawn by code, no made-up address on the page.
+  `scripts/covers.cjs` still reads the example's pictures the way the app
+  does and writes `src/covers.json`, whose colours the standards use.
 - **Type.** Two faces with two jobs. **Bricolage Grotesque** (by Mathieu
-  Triay) says things: every headline. **Instrument Serif** (by Instrument)
-  argues: statements, upright; its italic is only ever a person's own words
+  Triay) says things: every headline. **Source Serif 4** (by Frank
+  Grießhammer for Adobe), a book face with optical sizes, argues: statements
+  and principles, upright; its italic is only ever a person's own words
   (a why), never a headline. Geist stays for the interface, Geist Mono only
   for machine data (a file name, an address, a tool's name). All are SIL
   Open Font License, with the licences beside the files in `public/fonts`
@@ -126,17 +134,18 @@ better.
 - **Motion** is quiet (`ghast/docs/TASTE.md` picks, `ghast/docs/MOTION.md`):
   fades and colour, short, never a spring, a drop, a lift or a slide. Every
   hover is a colour, fill or edge in 150ms; every press is one step darker at
-  once; captures and covers darken their edge when pointed at. New things fade
+  once; captures darken their edge when pointed at. New things fade
   in where they are. Lines wait at 38% and come up in 300ms; the stone and the
   manifesto's words follow the scroll; the ghost draws itself and blinks once;
-  the island and the search type once; the reasons roll slowly past; the big
+  the island and the search type once; the works round the stone fade up
+  once; the big
   soft button crossfades a bright photograph in 180ms; pages, the theme and the
   accordion's picture crossfade. All of it only under `html.motion`, which
   `site.js` sets when nobody asked for reduced motion; without the script
   everything is there as plain content.
 - **Words.** Every title, why and call on a block is read from
   `Resources/Demo/entries.json` by `build.mjs` (`{{blk:name}}`,
-  `{{decision:start of title}}`, `{{island:name}}`, `{{whys}}`), so nothing a
+  `{{decision:start of title}}`, `{{island:name}}`, `{{kept:name}}`), so nothing a
   person is shown as having written is made up.
 
 ## What the words may claim
@@ -173,16 +182,16 @@ too wherever a Chromium is installed, and holds the home page under
 against its references (`ghast/docs/GAPS-SITE.md`); the manifesto moved to
 its own page, together folded into publishing and the film went behind a
 small card. Past 9,000, cut, not pad.
-In a page: `{{blk:name|options}}` is a block from the example project
-(`kind=…` adds a label, `verdict` the call that was made, `nowhy` leaves the
-why off), `{{decision:Title start}}` a decision card, `{{collection:umbrella|room|decisions}}`
-a cover with its pictures, name and count, `{{shot:name|alt}}` a still from
+In a page: `{{blk:name}}` is a block from the example project (the work, its
+name and its why), `{{kept:name}}` a work and its why alone (round the hero's
+stone), `{{decision:Title start}}` a decision card, `{{works}}` every credited
+work (on the colophon), `{{shot:name|alt}}` a still from
 `public/shots/` in both themes, `{{still:name|alt}}` one that is the same in
 both, `{{photo:name|alt}}` a photograph from `public/photos/`,
 `{{asset:Label|pattern}}` a file a release carries, `{{mark:size}}` the logo,
 `{{ghost:mood:size}}` the drawn ghost (only on the 404 page), `{{sketch}}` the
 ghost as a line (once, in the home hero), `{{island:name}}` the island with a
-block's real why, `{{whys}}` the example's short reasons, `{{standards}}` the
+block's real why, `{{standards}}` the
 example project's standards from `src/standards.json`, and
 `[[released: this || that]]` chooses words by whether there is a release.
 `{{version}}` is read from `ghast/package.json`.
@@ -192,7 +201,7 @@ Options, from the environment:
 | | |
 |---|---|
 | `SITE_URL` | Where the site lives: canonical links and the Open Graph picture's address. |
-| `SERVICE_URL` | Where public rooms live (a deployed `ghast/service`). Unset, the footer has no Explore link and the public-room demo shows `ghast.example`. No address is written into the source. |
+| `SERVICE_URL` | Where public rooms live (a deployed `ghast/service`). Unset, the footer has no Explore link. No address is written into the source. |
 | `RELEASED=1` | A release with Ghast's files is published. Unset, every page says there is nothing to download yet. |
 | `REPO` | `owner/name` on GitHub, for the source and releases links. |
 | `OUT` | Write the pages somewhere other than `public/` (the test uses it). |
@@ -271,7 +280,7 @@ Read `reports/Arena Sublime and Figma teardown.md` before changing the site. The
 - **Designers first.** The whole site speaks to designers, with design work in every example. No list of professions and no for-whom element; one quiet line near the end (the closing note) says it also works for anyone who makes things: illustration, video, writing, study.
 - **Social the communal way.** Teams, rooms, following someone's standards, building on work with credit, conversation beside the work. Only what is built is shown as built; the rest is marked "Coming, not built yet". Never a feed, likes, follower counts, scores or counts of people.
 - **The colophon** (`/colophon/`) names the type and why, how the pictures are made, the tools, how AI was and was not used, and the money. Link it from the footer. Keep every claim on it true and checkable.
-- **The system is the lab's** (`lab/home.html`, December 2026): Bricolage Grotesque headlines, Instrument Serif statements (italic only for a person's own words), Geist for the interface and Geist Mono only for machine data; one flat malachite accent and greys; hairlines; two radii; one shadow for what floats; quiet motion (fades and colour, never a spring, a lift or a slide, ghast/docs/TASTE.md picks 3 to 6) tied to the reader, off under reduced motion; light and dark.
+- **The system is the lab's** (`lab/home.html`, December 2026): Bricolage Grotesque headlines, Source Serif 4 statements (italic only for a person's own words), Geist for the interface and Geist Mono only for machine data; one flat malachite accent and greys; hairlines; two radii; one shadow for what floats; quiet motion (fades and colour, never a spring, a lift or a slide, ghast/docs/TASTE.md picks 3 to 6) tied to the reader, off under reduced motion; light and dark.
 - **No AI tells.** No mesh or aurora gradients, glow, glass, gradient text, floating tilted objects, confetti, highlighter swipes, eyebrow labels over every section, or rows of three icon cards. Newer tells too: cream "paper" backgrounds, italic serif display headlines, and mono used for a technical feel rather than for machine data.
 - **Specific over clever.** Every line must fail the competitor-swap test (a competitor could not say it). Prefer dated, checkable facts. Admit what is not built.
 - **Still to do from the report:** a "Ghast on Ghast" public room with the redesign's signed decisions; honest compare pages (Are.na, Sublime, Figma's version history) that say where each is better (first versions at `/compare/`, December 2026); an agents quickstart (Claude Code, Cursor, any MCP client); importers listed once built; a students page; open numbers only when they are real.
