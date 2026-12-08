@@ -29,6 +29,9 @@ If a screen is merely correct, it isn't done.
 
 ## Hates
 - **Keyboard-shortcut badges on show,** like a "⌘K" or "Ctrl K" chip inside the search field: it reads as AI-generated. Shortcuts still work; they are listed in the palette, menus and the keyboard sheet, not stamped on the interface.
+- **Numbered section labels** ("01 Principles", "02 Palette", 01/02/03 anywhere): a generated-design tell. Name sections with plain words only.
+- **Fake product screenshots made for the site** (invented UI, made-up example screens, mock dashboards): they read as AI filler. Show the real app or real work, or nothing.
+- **Generated-sounding copy:** the "X, kept." / "Not X. Y." cadence, triads, "lately on", label-and-count lines like "Said in 6 reasons". Write like a person: short, specific, plain.
 - **Lines everywhere.** Underlined links, rules between every row, hairlines boxing sections, divider after divider. "Arena's lack of corny lines everywhere on details is great; I kinda hate the underlined or obvious line separation look."
 - Anything that looks AI-generated: mesh/aurora gradients, glow, glass as a house style, gradient text, tilt-to-pointer, confetti, eyebrow labels over every section, rows of three icon cards, purple-blue palettes, generic slogans. "Any hint of AI gen makes me feel icky."
 - Childish or cutesy; mascots everywhere; scary or eerie imagery.
