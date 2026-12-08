@@ -1,0 +1,67 @@
+apply plugin: 'com.android.application'
+
+def ghastVersion() {
+    def pkg = new File(rootDir, '../../ghast/package.json')
+    if (!pkg.exists()) return '1.0'
+    return new groovy.json.JsonSlurper().parse(pkg).version
+}
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+android {
+    namespace = "so.ghast.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "so.ghast.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        // CI numbers each build (the run number); the name is the web app's version, from ghast/package.json.
+        versionCode((System.getenv("GHAST_VERSION_CODE") ?: "1").toInteger())
+        versionName ghastVersion()
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    // Signing for Google Play is off until the upload key is given (android/README.md, "Signing for Google Play").
+    // With these four set, a release build is signed with it; without them it is built unsigned.
+    signingConfigs {
+        if (System.getenv("GHAST_UPLOAD_KEYSTORE")) {
+            upload {
+                storeFile file(System.getenv("GHAST_UPLOAD_KEYSTORE"))
+                storePassword System.getenv("GHAST_UPLOAD_STORE_PASSWORD")
+                keyAlias System.getenv("GHAST_UPLOAD_KEY_ALIAS")
+                keyPassword System.getenv("GHAST_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv("GHAST_UPLOAD_KEYSTORE")) signingConfig signingConfigs.upload
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'

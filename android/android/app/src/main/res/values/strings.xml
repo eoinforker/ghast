@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ghast</string>
+    <string name="title_activity_main">Ghast</string>
+    <string name="package_name">so.ghast.app</string>
+    <string name="custom_url_scheme">so.ghast.app</string>
+    <string name="share_label">Keep in Ghast</string>
+</resources>

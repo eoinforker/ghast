@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Ghast</title>
+<style>
+  :root { --paper: #fcfbf9; --ink: #16171b; --ink2: #5d5f66; --fill: #efede9; --t-quick: 120ms; --t-gentle: 200ms; --ease: cubic-bezier(.2, .8, .2, 1); }
+  @media (prefers-color-scheme: dark) { :root { --paper: #131418; --ink: #f2f1ee; --ink2: #9b9da4; --fill: #24262c; } }
+  html, body { height: 100%; margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+  main { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 32px; box-sizing: border-box; text-align: center; animation: fade-in var(--t-gentle) var(--ease); }
+  svg { width: 56px; height: 56px; color: var(--ink); }
+  h1 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; margin: 6px 0 0; max-width: 18em; }
+  p { margin: 0; color: var(--ink2); max-width: 22em; }
+  button { margin-top: 10px; font: inherit; font-weight: 500; color: var(--paper); background: var(--ink); border: 0; border-radius: 999px; padding: 12px 22px; transition: opacity var(--t-quick) var(--ease); }
+  button:active { opacity: .85; }
+  @keyframes fade-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { main { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="8 4 104 108" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2ZM46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z"/></svg>
+  <h1>Ghast needs a connection to open the first time.</h1>
+  <p>Anything you shared is kept on this phone until it can be put away.</p>
+  <button id="again" type="button">Try again</button>
+</main>
+<script>
+  // This page is the app's own, shown when the service couldn't be reached and nothing was kept from a visit before.
+  var app = "__APP_URL__";
+  function go() { location.replace(app); }
+  document.getElementById('again').addEventListener('click', go);
+  window.addEventListener('online', go);
+</script>
+</body>
+</html>

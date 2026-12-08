@@ -1,0 +1,22 @@
+{
+  "name": "ghast-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ghast for Android: the web app in a Capacitor shell, with a share target.",
+  "license": "MIT",
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "apk": "node scripts/sync.mjs && cd android && ./gradlew assembleDebug",
+    "aab": "node scripts/sync.mjs && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page colour of the web app (theme-color in src/web/index.html), so the bars and the launch screen match it. -->
+    <color name="page">#FCFBF9</color>
+    <color name="ghost">#121317</color>
+    <!-- The near-black of the icon tile, as in scripts/icons.cjs. -->
+    <color name="icon_tile">#121317</color>
+</resources>
