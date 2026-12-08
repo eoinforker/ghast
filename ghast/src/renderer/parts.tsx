@@ -3,7 +3,7 @@ import { sourceOf } from '../core/story';
 import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
 import { Thread, moveCard, related } from '../core/sense';
-import { Entry, KIND_LABEL, ThemeBoard, displayTitle, isAutomatic, isVideoFile } from '../core/types';
+import { Entry, KIND_LABEL, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
 import { ago, call, fmtDay, fmtTime, media, onWeb } from './api';
 import { OnComputer } from './web';
 import { layered, useLayer } from './dialog';
@@ -42,6 +42,8 @@ export const I = {
   play: 'M5 3.5v9l7.5-4.5Z',
   folder: 'M2 4.5h4l1.5 1.5H14v6.5H2Z',
   camera: 'M2 5h2.5l1-1.5h5l1 1.5H14v7.5H2ZM8 11a2.3 2.3 0 1 0 0-4.6A2.3 2.3 0 0 0 8 11Z',
+  photo: 'M2 3.5h12v9H2Zm0 6.5 3.5-3.5 3 3 2-2 3.5 3.5M10.5 6.3h.01',
+  mic: 'M8 1.8a2 2 0 0 0-2 2v4a2 2 0 0 0 4 0v-4a2 2 0 0 0-2-2ZM4 7.5a4 4 0 0 0 8 0M8 11.5v2.7',
   agent: 'M3 3.5h10v7H8.5L5.5 13v-2.5H3Z',
   frame: 'M4.5 1.5v13m7-13v13M1.5 4.5h13m-13 7h13',
   crop: 'M4 1.5V12h10.5M1.5 4H12v10.5',
@@ -91,8 +93,9 @@ export function Thumb({ entry, height, onClick, selected, caption, why, draggabl
   const ratio = entry.width && entry.height ? entry.width / entry.height : undefined;
   let body: React.ReactNode;
   if (entry.imageFile) {
-    body = <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false}
-      style={{ height, width: ratio ? Math.round(height * Math.min(Math.max(ratio, 0.45), 2.6)) : undefined, objectFit: ratio ? 'cover' : undefined }} />;
+    const soft = shaped(entry);
+    body = <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} {...soft}
+      style={{ ...(soft.style as React.CSSProperties), aspectRatio: undefined, height, width: ratio ? Math.round(height * Math.min(Math.max(ratio, 0.45), 2.6)) : undefined, objectFit: ratio ? 'cover' : undefined }} />;
   } else if (video) {
     body = <video src={media(entry.mediaFile) + '#t=0.1'} preload="metadata" muted style={{ height }} />;
   } else {
@@ -123,6 +126,47 @@ export function Thumb({ entry, height, onClick, selected, caption, why, draggabl
   );
 }
 
+/**
+ * A picture's own shape before its file has arrived, so the grid is laid out once and the picture waits as a mat of
+ * that shape (pictures.ts puts a soft small version on it when there is one). `box` is the shape of the space it sits
+ * in: a picture wider than that fills it across, a narrower one fills it down.
+ */
+export function shaped(entry: Pick<Entry, 'id' | 'width' | 'height' | 'tiny' | 'imageFile'>, box?: number): Record<string, unknown> {
+  const tiny = validTiny(entry.tiny) ? entry.tiny : null;
+  const out: Record<string, unknown> = { 'data-entry': entry.id, 'data-file': entry.imageFile, ...(tiny ? { 'data-tiny': '' } : {}) };
+  const style: Record<string, string> = tiny ? { '--tiny': `url("${tiny}")` } : {};
+  if (entry.width && entry.height) {
+    style.aspectRatio = `${entry.width} / ${entry.height}`;
+    if (box) out.className = entry.width / entry.height >= box ? 'fill-w' : 'fill-h';
+  }
+  return { ...out, style };
+}
+
+/**
+ * What is coming, drawn as grey shapes while it comes (MOTION.md 3.12): mats at the grid's shape with two lines under
+ * each, or rows. Still: no shimmer, no pulse. It appears only if the wait is longer than --wait-skeleton, so a quick
+ * load never flashes it. `label` is what a screen reader hears meanwhile.
+ */
+export function Skeleton({ kind = 'grid', n = 8, label = 'Loading' }: { kind?: 'grid' | 'rows' | 'covers'; n?: number; label?: string }) {
+  return (
+    <div className={`skeleton sk-${kind}`} role={label ? 'status' : undefined} aria-label={label || undefined}>
+      {Array.from({ length: n }, (_, i) => <div key={i} className="sk-item" aria-hidden><i className="sk-pic" style={kind === 'grid' ? { aspectRatio: ['4 / 3', '3 / 4', '1', '16 / 10', '4 / 5', '3 / 2'][i % 6] } : undefined} /><i className="sk-line" /><i className="sk-line short" /></div>)}
+    </div>
+  );
+}
+
+/** The whole window while the archive is first read: the bar, a title, and the grid, all as quiet shapes. */
+export function SkeletonApp() {
+  return (
+    <div className="boot sk-app" role="status" aria-label="Opening your archive">
+      <div className="sk-bar" aria-hidden><i /><i /><i /><i /></div>
+      <div className="sk-head" aria-hidden><i /><i className="short" /></div>
+      <Skeleton n={8} label="" />
+      <div className="sk-dock" aria-hidden><i /><i /><i /><i /></div>
+    </div>
+  );
+}
+
 /** A block in a grid: every capture gets the same square of space, like a channel on Are.na. */
 export function Block({ entry, onClick, selected, why, count, small }: {
   entry: Entry; onClick?: (e: React.MouseEvent) => void; selected?: boolean; why?: boolean; count?: number; small?: boolean;
@@ -133,7 +177,7 @@ export function Block({ entry, onClick, selected, why, count, small }: {
   return (
     <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${entry.imageFile || video ? 'print' : 'card'}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
       <div className="b-pic">
-        {entry.imageFile ? <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} />
+        {entry.imageFile ? <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
           : video ? <video src={media(entry.mediaFile) + '#t=0.1'} preload="metadata" muted />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><span className="k">{entry.kind === 'iteration' ? (entry.diffStat ?? 'Iteration') : KIND_LABEL[entry.kind]}</span><p>{entry.kind === 'text' ? `“${(text ?? '').slice(0, 260)}”` : (text ?? '').slice(0, 260)}</p></div>}
@@ -406,19 +450,20 @@ const ORIGIN: Record<string, string> = {
 
 export interface ToastAction { label: string; run: () => void }
 /** How long a toast stays (MOTION.md 3.11): a line, or a line with something to take back. */
-export const HOLD_TOAST = 4000, HOLD_UNDO = 6000, LEAVE_MS = 120;
+export const HOLD_TOAST = 4000, HOLD_UNDO = 6000, LEAVE_MS = 120, TOAST_OWN_MS = 400;
 /**
  * A line said at the bottom of the window. It fades in, stays its time (longer with something to take back, and not
  * while the pointer or the keyboard is on it), and fades out quickly. One at a time: a new line takes its place.
  */
-export function useToast(): [string | null, (t: string, action?: ToastAction) => void, ToastAction | null, { leaving: boolean; n: number; hold: (on: boolean) => void }] {
+export function useToast(): [string | null, (t: string, action?: ToastAction) => void, ToastAction | null, { leaving: boolean; n: number; hold: (on: boolean) => void; clear: (now?: boolean) => void }] {
   const [said, setSaid] = useState<{ text: string; action: ToastAction | null; leaving: boolean; n: number } | null>(null);
+  const at = useRef(0);
   const timer = useRef<number>(0), gone = useRef<number>(0), left = useRef(0), since = useRef(0), held = useRef(false), count = useRef(0);
   const leave = () => { setSaid(s => s && { ...s, leaving: true }); gone.current = window.setTimeout(() => setSaid(null), LEAVE_MS); };
   const run = (ms: number) => { clearTimeout(timer.current); left.current = ms; since.current = Date.now(); if (!held.current) timer.current = window.setTimeout(leave, ms); };
   const say = (t: string, action?: ToastAction) => {
     clearTimeout(gone.current); held.current = false;
-    setSaid({ text: t, action: action ?? null, leaving: false, n: ++count.current });
+    setSaid({ text: t, action: action ?? null, leaving: false, n: ++count.current }); at.current = Date.now();
     run(action ? HOLD_UNDO : HOLD_TOAST);
   };
   const hold = (on: boolean) => {
@@ -426,7 +471,10 @@ export function useToast(): [string | null, (t: string, action?: ToastAction) =>
     if (on) { clearTimeout(timer.current); left.current = Math.max(0, left.current - (Date.now() - since.current)); }
     else run(Math.max(left.current, 1200));
   };
-  return [said?.text ?? null, say, said?.action ?? null, { leaving: !!said?.leaving, n: said?.n ?? 0, hold }];
+  // A change of screen lets what was said about the last one go (Bluesky): at once, unless it was said by the very
+  // step that changed the screen ("Started Posters" as Posters opens), which belongs to the new one.
+  const clear = (now = false) => { if (!now && Date.now() - at.current < TOAST_OWN_MS) return; clearTimeout(timer.current); clearTimeout(gone.current); held.current = false; setSaid(null); };
+  return [said?.text ?? null, say, said?.action ?? null, { leaving: !!said?.leaving, n: said?.n ?? 0, hold, clear }];
 }
 
 /**

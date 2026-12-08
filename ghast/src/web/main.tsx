@@ -22,8 +22,7 @@ import '../renderer/occasion.css';
 import '../renderer/surfaces.css';
 import { detectURL } from '../core/detect';
 import { App } from '../renderer/app';
-import { Empty } from '../renderer/parts';
-import { Ghost } from '../renderer/ghost';
+import { Empty, SkeletonApp } from '../renderer/parts';
 import { bringIn, call, currentProject, start, tell, web } from './backend';
 import { Gate } from './gate';
 import { Phone } from './phone';
@@ -66,7 +65,7 @@ function Root() {
     document.addEventListener('paste', paste);
     return () => document.removeEventListener('paste', paste);
   }, [phase]);
-  if (phase === 'boot') return <div className="boot"><Ghost size={44} mood="sleepy" /></div>;
+  if (phase === 'boot') return <SkeletonApp />;
   // Phone is the Android app's share sheet and its gestures (phone.tsx); in a browser it draws nothing.
   if (phase === 'gate') return <><Gate /><Phone phase={phase} /></>;
   return <><Whole><App initialRoute={route} /></Whole><Phone phase={phase} /></>;
@@ -75,5 +74,9 @@ function Root() {
 createRoot(document.getElementById('root')!).render(<Root />);
 start();
 
-// The worker keeps the app's own files (never anything of the archive) so the page opens with no connection.
-if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => { navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {}); });
+// The worker keeps the app's own files (never anything of the archive) so the page opens with no connection. Only
+// once someone is signed in: a browser that was only shown the sign-in page, or was signed out, keeps nothing.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const register = () => { if (web.phase === 'app') navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {}); };
+  web.watch(register); window.addEventListener('load', register);
+}

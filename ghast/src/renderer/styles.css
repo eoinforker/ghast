@@ -58,6 +58,8 @@
   /* The few timings that are not a transition: a stagger step, the hello's pause, a why's ink settling, and the one
      breathing dot that shows work the person asked for. */
   --t-step: 60ms; --hold-hello: 400ms; --t-settle: 600ms; --hold-settle: 300ms; --t-breathe: 1.2s;
+  /* Nothing that arrives sooner than this shows a skeleton first. */
+  --wait-skeleton: 300ms;
 }
 @media (prefers-color-scheme: dark) {
   :root { --paper: #0f0f0e; --raised: #161615; --ink: #ededea; --side: #0c0d10; --accent: #34c58a; --on-accent: #06140d; --g-deep: #4fd39b; --g-tint: #122319; --ink3: color-mix(in srgb, var(--ink) 56%, transparent); --danger: #ff7b72; }

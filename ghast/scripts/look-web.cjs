@@ -52,7 +52,8 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await page.waitForFunction(() => window.ghast.call('state').then(s => s.sync?.state === 'idle'), null, { timeout: 30000 }).catch(() => errors.push('sync never came to rest'));
 
   const tab = async t => { await page.locator('.tabs button', { hasText: t }).first().click(); };
-  await page.locator('.dock .proj').click(); await shot('03-switcher'); await page.keyboard.press('Escape');
+  if (phone) { await page.locator('.dock .round.inbox').tap(); await shot('03-inbox'); await page.locator('.dock .lib').tap(); await page.locator('.chan-card', { hasText: 'Umbrella' }).first().tap(); await page.waitForSelector('.channel .block'); }
+  else { await page.locator('.dock .proj').click(); await shot('03-switcher'); await page.keyboard.press('Escape'); }
   await shot('04-channel');
   await page.locator('.channel .block').nth(1).click(); await page.waitForSelector('.focus'); await shot('05-block');
   await page.keyboard.press('Escape');
@@ -70,7 +71,8 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await page.locator('.dock .me').click(); await shot('11-me'); await page.keyboard.press('Escape');
   // Design memory, and a team: made from the dock's switcher, its page opened.
   await page.locator('.dock .me').click(); await page.locator('.me-menu .pop-row', { hasText: 'Design memory' }).click(); await page.waitForSelector('.settings.memory'); await shot('11-memory'); await page.keyboard.press('Escape');
-  await page.locator('.dock .round.team').click(); await shot('11-teams');
+  if (phone) { await page.locator('.dock .me').click(); await page.locator('.me-menu .pop-row', { hasText: 'Teams' }).click(); } else await page.locator('.dock .round.team').click();
+  await shot('11-teams');
   await page.locator('.teams-pop .side-new').fill('Studio'); await page.keyboard.press('Enter'); await page.waitForSelector('.team-page'); await shot('11-team'); await page.keyboard.press('Escape');
   await page.locator('.dock .lib').click(); await shot('12-library');
   await tab('Rooms'); await shot('13-rooms');
@@ -81,7 +83,8 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await page.keyboard.press('Control+,'); await page.waitForSelector('.settings'); await shot('18-settings');
   await page.locator('.set-page').evaluate(el => el.scrollTo(0, el.scrollHeight)); await shot('18-settings-end');
   await page.keyboard.press('Escape');
-  await page.locator('.dock .proj').click(); await page.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
+  if (phone) { await page.locator('.dock .lib').click(); await page.locator('.chan-card', { hasText: 'Glasshouse' }).first().click(); }
+  else { await page.locator('.dock .proj').click(); await page.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click(); }
   await page.locator('.tools .icon[aria-label="Project"]').click().catch(() => {}); await shot('19-project-sheet'); await page.keyboard.press('Escape');
 
   if (errors.length) { console.log('Console errors:\n' + [...new Set(errors)].join('\n')); process.exitCode = 1; }

@@ -66,6 +66,8 @@ export interface Entry {
   pivot?: boolean;
   /** Picture size in pixels, for laying out and for comparing versions. */
   width?: number; height?: number;
+  /** The picture drawn tiny and soft, as a small JPEG data address: what is shown in its place while the picture itself loads. */
+  tiny?: string;
   /** Shipped with Ghast to look around in. Never the person's own work, and never counted as it. */
   example?: boolean;
   /** Cut down from a larger picture: `imageFile` is the cut, `crop.from` the original, kept so the crop can change or come off. */
@@ -328,3 +330,6 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   examples: true,
 };
+
+/** A capture's soft small picture: only a JPEG data address, only small. Anything else is not drawn and not kept. */
+export const validTiny = (s: unknown): s is string => typeof s === 'string' && s.length <= 6000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);

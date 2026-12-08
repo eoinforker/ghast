@@ -197,7 +197,8 @@ const step = s => console.log('ok  ' + s);
       await p.goto(base + '/app/'); await p.waitForSelector('.gate');
       await p.locator('.gate .acct input').nth(0).fill('mira'); await p.locator('.gate .acct input').nth(1).fill('correct horse battery'); await p.locator('.gate .acct .btn.primary').click();
       await p.waitForSelector('.app .topbar', { timeout: 20000 });
-      await p.locator('.dock .team').click(); await p.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
+      // On a phone the teams are under You, in a bar of four places.
+      await p.locator('.dock .me').click(); await p.locator('.me-menu .pop-row', { hasText: 'Teams' }).click(); await p.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
       await p.waitForSelector('.team-page .space-card', { timeout: 20000 });
       const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(wide <= 1, `nothing runs off a phone (${wide}px)`);

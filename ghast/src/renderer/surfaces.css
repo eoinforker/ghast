@@ -186,3 +186,80 @@
 
 /* With a selection, what the keyboard moves to is kept clear of the selection's bar. */
 .app:has(.selbar) .content { scroll-padding-bottom: 96px; }
+
+/* ——— Fingers (GAPS-APP 2.3, MOTION.md 3.23) ——— */
+/* The ring is the keyboard's: after a tap nothing keeps one (fingers.ts marks the root while a finger was last). */
+.by-touch :focus-visible { outline: none; }
+.by-touch .block:focus-visible .b-pic > :is(img, video, .b-words), .by-touch .thumb:focus-visible .pic { box-shadow: 0 0 0 1px var(--line); }
+/* A press shows under the finger at once, on everything that can be tapped, and lets go in --t-quick. */
+@media (hover: none) {
+  .door:active, .chan-card:not(.cover-card):active, .crumb button:active, .deck-chips .chip:active, .deck-about:active, .pal-row:active, .room-card:active { background: var(--press); transition-duration: var(--t-instant); }
+  .dock.bar .round:active, .dock.bar .tile:active { background: var(--press-solid); transition-duration: var(--t-instant); }
+  .door, .chan-card, .crumb button, .deck-chips .chip, .deck-about, .pal-row { transition: background var(--t-quick) var(--ease); }
+}
+/* A row that scrolls sideways fades at the edge with more beyond it, so a word at the edge reads as more to come. */
+[data-more="r"] { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+[data-more="l"] { mask-image: linear-gradient(90deg, transparent, #000 40px); }
+[data-more="lr"] { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+
+/* ——— A phone's bar ——— */
+@media (max-width: 640px) {
+  /* Search is a place in the bar, so the top bar doesn't say it twice. */
+  .app.web .topbar .tools .jump { display: none; }
+  /* The views scroll, whole words with a fade at the edge; the fade is drawn only where there is more. */
+  .app.web .topbar .tabs { mask-image: none; }
+  .app.web .topbar .tabs[data-more="r"] { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  .app.web .topbar .tabs[data-more="l"] { mask-image: linear-gradient(90deg, transparent, #000 40px); }
+  .app.web .topbar .tabs[data-more="lr"] { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+  /* The project's facts wrap as words do: nothing is cut. */
+  .app.web .deck-chips { flex-wrap: wrap; overflow: visible; margin: 4px 0 0; padding: 0; gap: 2px 16px; }
+  .app.web .deck-chips .chip { white-space: normal; height: auto; min-height: 32px; text-align: left; }
+  .app.web .deck-chips .chip em { max-width: none; }
+}
+
+/* ——— Waiting (MOTION.md 3.12) ——— */
+/* A picture not yet here is a grey mat at its own shape; with a small soft version of it when this browser has one. */
+img[data-wait] { background-color: var(--fill); background-size: cover; background-position: center; background-repeat: no-repeat; }
+.block:not(.small) .b-pic img.fill-w, .block.small .b-pic img.fill-w { width: 100%; height: auto; }
+.block:not(.small) .b-pic img.fill-h, .block.small .b-pic img.fill-h { height: 100%; width: auto; }
+.blocks.mood .b-pic img.fill-w, .blocks.mood .b-pic img.fill-h { width: 100%; height: auto; }
+/* What is coming, in its shapes. Still, and only after --wait-skeleton, so a quick load never shows it. */
+.skeleton, .sk-app > [aria-hidden] { animation: fade-in var(--t-gentle) var(--ease) var(--wait-skeleton) both; }
+.skeleton i { display: block; background: var(--fill); }
+.skeleton.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 36px 28px; align-items: end; }
+.skeleton.sk-covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 32px 24px; margin-top: 18px; }
+.skeleton .sk-item { display: grid; gap: 9px; }
+.skeleton.sk-grid .sk-pic { width: 100%; }
+.skeleton.sk-covers .sk-pic { aspect-ratio: 4 / 3; }
+.skeleton.sk-rows .sk-item { grid-template-columns: 44px 1fr; grid-template-rows: auto auto; gap: 6px 12px; align-items: center; } .skeleton.sk-rows .sk-pic { width: 44px; height: 44px; grid-row: span 2; }
+.skeleton .sk-line { height: 11px; width: 72%; } .skeleton .sk-line.short { width: 44%; }
+.sk-app { display: grid; grid-template-rows: auto auto 1fr; place-items: stretch; align-content: start; padding: 14px 64px 0; gap: 0; overflow: hidden; }
+.sk-app .sk-bar { display: flex; gap: 8px; height: 36px; margin-bottom: 64px; } .sk-app .sk-bar i { width: 84px; height: 30px; border-radius: 999px; background: var(--fill); }
+.sk-app .sk-head { display: grid; gap: 14px; margin-bottom: 44px; } .sk-app .sk-head i { width: min(420px, 70%); height: 52px; background: var(--fill); } .sk-app .sk-head i.short { width: min(220px, 40%); height: 14px; }
+.sk-app .sk-dock { position: fixed; left: 20px; bottom: 20px; display: flex; gap: 6px; padding: 7px; border-radius: var(--r); background: var(--raised); } .sk-app .sk-dock i { width: 62px; height: 46px; border-radius: var(--r); background: var(--fill); }
+@media (max-width: 640px) {
+  .sk-app { padding: 12px 16px 0; } .sk-app .sk-bar { margin-bottom: 28px; } .sk-app .sk-bar i { width: 72px; }
+  .sk-app .sk-head i { height: 40px; }
+  .skeleton.sk-grid, .skeleton.sk-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .sk-app .sk-dock { left: 0; right: 0; bottom: 0; border-radius: 0; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); } .sk-app .sk-dock i { width: 22%; height: 50px; }
+}
+img[data-wait][data-tiny] { background-image: var(--tiny); }
+
+/* ——— The first run's panel (GAPS-APP gap 11) ——— */
+/* Always the quiet mat with its hairline, never a field of colour from a picture; the words on it in ink. */
+.ob-stage, .ob-stage.s-hello { background: var(--card-2) !important; --cover-ink: var(--ink); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+.ob-stage .ob-crumb h2 span, .ob-stage .ob-crumb h2 > i:not(.live), .ob-stage .ob-crumb .sub { color: var(--ink3); }
+.ob-stage .ob-slot { border: 1px dashed var(--edge); color: var(--ink3); font: 500 13px/1.4 var(--sans); }
+/* A first capture alone is set large in the middle of the panel, flat on the mat with its hairline, and fades in. */
+.ob-grid.one { grid-template-columns: minmax(0, 1fr); width: min(460px, 78%); margin: auto; padding-bottom: 40px; }
+.ob-grid.one .block .b-pic { aspect-ratio: auto; display: block; } .ob-grid.one .block .b-pic img { width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
+.ob-grid .block .b-pic img { box-shadow: 0 0 0 1px var(--line); }
+
+/* ——— Toasts (GAPS-APP gap 13) ——— */
+/* One with an action can also be closed: a quiet X after the action. */
+.toast.act .toast-x { background: none; padding: 5px; color: rgba(255, 255, 255, .6); } .toast.act .toast-x svg { display: block; }
+@media (hover: hover) and (pointer: fine) { .toast.act .toast-x:hover { background: rgba(255, 255, 255, .14); color: #fff; } }
+/* On a phone the toast sits at the foot over the bar, in the row of the add button and clear of it. */
+@media (max-width: 640px) {
+  .app.web .toast, .app.web:has(.askbar) .toast, .app.web:has(.selbar) .toast { left: 12px; right: 84px; translate: none; bottom: calc(var(--bar) + 20px); max-width: none; width: auto; }
+}

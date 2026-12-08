@@ -6,7 +6,20 @@
 // itself is in IndexedDB, which signing out empties, along with this cache.
 const SHELL = 'ghast-shell-v1';
 
-self.addEventListener('install', () => self.skipWaiting());
+// It is only registered once someone has signed in, after the page has already loaded: so on installing it keeps the
+// page and the files the page names straight away, and the next visit can open with no connection.
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  e.waitUntil((async () => {
+    try {
+      const cache = await caches.open(SHELL), res = await fetch('/app/', { cache: 'no-cache' });
+      if (!res.ok) return;
+      await cache.put('/app/', res.clone());
+      const names = [...(await res.text()).matchAll(/(?:src|href)="([^"#?:]+)"/g)].map(m => new URL(m[1], location.origin + '/app/').pathname).filter(p => p.startsWith('/app/'));
+      await Promise.all(names.map(p => fetch(p).then(r => r.ok ? cache.put(p, r) : undefined).catch(() => {})));
+    } catch { /* kept on the next visit instead */ }
+  })());
+});
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== SHELL) await caches.delete(k);
   await self.clients.claim();

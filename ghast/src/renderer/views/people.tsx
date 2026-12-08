@@ -3,7 +3,7 @@ import { Room } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
 import { AppState, call, picture } from '../api';
 import { layered } from '../dialog';
-import { ContextMenu, Empty, Icon, I, MenuItem } from '../parts';
+import { ContextMenu, Empty, Icon, I, MenuItem, Skeleton } from '../parts';
 import { CoverArt } from '../cover';
 import { ConnectedLines, Profile } from './profile';
 import { ReportSheet } from './sheets';
@@ -150,7 +150,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast }: { 
     code === 'missing' ? <Empty title={where.at === 'person' ? 'Nobody by that name' : where.at === 'block' ? 'That block isn’t public any more' : 'That room isn’t public any more'}><p className="quiet">It may have been made private, renamed or taken down.</p><button className="btn" onClick={() => go(where.at === 'block' ? { at: 'room', handle: where.handle, slug: where.slug } : where.at === 'room' ? { at: 'person', handle: where.handle } : { at: 'explore' })}>{where.at === 'block' ? 'Back to the room' : where.at === 'room' ? `See @${where.handle}` : 'Back to Explore'}</button></Empty>
     : <Empty title={code === 'unreachable' ? `Couldn’t reach ${host(base)}` : 'The service said no'}><p className="quiet">{error}{code === 'unreachable' ? ' Nothing of yours depends on it: your archive is on this computer.' : ''}</p><button className="btn" onClick={() => setTick(tick + 1)}>Try again</button></Empty>
   }</>;
-  if (loading || !data) return <>{bar}<p className="quiet people-wait">Fetching from {host(base)}…</p></>;
+  if (loading || !data) return <>{bar}<Skeleton kind="covers" n={6} label={`Fetching from ${host(base)}`} /></>;
 
   if (where.at === 'explore' || where.at === 'following') {
     const list: RRoom[] = data.rooms ?? [];

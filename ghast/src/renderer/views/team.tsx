@@ -5,7 +5,7 @@ import { agentConfigs } from '../../core/memorytools';
 import { AppState, ago, call, fmtDay, onWeb, teamPicture } from '../api';
 import { CoverArt, CoverItem, coverItems } from '../cover';
 import { useLayer } from '../dialog';
-import { Choose, Icon, I, Mark, Pop } from '../parts';
+import { Choose, Icon, I, Mark, Pop, Skeleton } from '../parts';
 import { Row, Sheet, Toggle } from './sheets';
 import './team.css';
 
@@ -270,7 +270,7 @@ export function TeamPage({ state, id, onClose, onSwitch, toast }: { state: AppSt
           {!info && error && <div className="set-cant" role="note"><b>No such team</b><p>You are not in it, or it was closed. Nothing of yours was in it that isn’t still yours.</p><button className="btn" onClick={gone}>Back to just you</button></div>}
 
           {info && Section({ s: 'space', note: 'What the team’s people chose to bring in, read from their own private copies as they stand now. Each share is its owner’s, and leaves with them.', children:
-            space === null ? <p className="mem-none">{error ? '' : 'Opening…'}</p> : space.length ? <div className="space-cards">{space.map(s => <ShareCard key={s.id} s={s} team={id} open={openShare === s.id} onOpen={() => setOpenShare(openShare === s.id ? null : s.id)} canTake={s.mine || can(role, 'withdraw-any')} onTake={async () => {
+            space === null ? (error ? null : <Skeleton kind="covers" n={4} label="Opening the team’s space" />) : space.length ? <div className="space-cards">{space.map(s => <ShareCard key={s.id} s={s} team={id} open={openShare === s.id} onOpen={() => setOpenShare(openShare === s.id ? null : s.id)} canTake={s.mine || can(role, 'withdraw-any')} onTake={async () => {
               if (!confirm(s.mine ? `Take “${s.title}” out of ${info.team.name}? It stays in your archive.` : `Take @${s.by.handle}’s “${s.title}” out of ${info.team.name}? It stays theirs.`)) return;
               const r = await team('DELETE', `/api/teams/${id}/shares/${s.id}`); if (r?.error) return toast(r.error); toast('Taken out'); changed();
             }} />)}</div>

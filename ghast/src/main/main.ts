@@ -8,7 +8,7 @@ import { Archive } from '../core/store';
 import { ROOMS_KEY, publishPage, roomContext } from '../core/rooms';
 import { Online, RemoteBlock } from './online';
 import { LensID, agentPrompt, contextBlock, filesIn, handoffPlan, renderHTML, renderMarkdown, skeleton } from '../core/story';
-import { Entry, ProjectMeta, Settings, ThemeBoard, displayTitle, isImageFile, iso, newEntry, validProjectName } from '../core/types';
+import { Entry, ProjectMeta, Settings, ThemeBoard, displayTitle, isImageFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
 import { EXAMPLE_PROJECTS } from '../core/examples';
 import { frameName } from '../core/frame';
 import { keepsakesDue, keepsakesFrom, weeksEver } from '../core/rewards';
@@ -698,6 +698,13 @@ function wireIPC() {
       // The colours a window read from pictures: facts about them, kept on the block. Only hex colours, only for blocks that exist.
       if (!Array.isArray(list)) return 0;
       const patches = list.slice(0, 200).flatMap((x: any) => typeof x?.id === 'string' && archive.get(x.id) && Array.isArray(x.colours) ? [{ id: x.id, patch: { colours: x.colours.filter(validHex).slice(0, 6) } as Partial<Entry> }] : []);
+      if (patches.length) archive.updateMany(patches);
+      return patches.length;
+    },
+    // The soft small pictures a window made of captures, to stand in while each picture loads.
+    setTinies: (list: unknown) => {
+      if (!Array.isArray(list)) return 0;
+      const patches = list.slice(0, 200).flatMap((x: any) => typeof x?.id === 'string' && archive.get(x.id)?.imageFile && validTiny(x.tiny) && archive.get(x.id)!.tiny !== x.tiny ? [{ id: x.id, patch: { tiny: x.tiny } as Partial<Entry> }] : []);
       if (patches.length) archive.updateMany(patches);
       return patches.length;
     },

@@ -5,7 +5,6 @@ import { DoubleTap, KEYS, gestureKeys } from '../../core/gesture';
 import { Entry, Settings, hasWhy, validProjectName } from '../../core/types';
 import { AppState, call, ghast, media } from '../api';
 import { Block, Icon, I, Mark } from '../parts';
-import { useCover, workStyle } from '../cover';
 import { MODES } from './sheets';
 
 const DAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
@@ -323,12 +322,11 @@ function Stage({ step, name, live, blocks, target, draft, landed, mode, example 
   step: Step; name: string; live: boolean; blocks: Entry[]; target: Entry | null; draft: string; landed: boolean; mode: Settings['mode']; example: Entry | null;
 }) {
   const shown = cleanName(name);
-  // The panel is the project's cover the whole way through: the quiet mat while it has nothing in it, then the
-  // colours of the first picture once one has landed, as the project's own cover will be. A name gives no colour.
+  // The panel is the quiet mat the whole way through, the work on it flat at its own shape: no field of colour taken
+  // from a picture around one capture. A first capture comes in alone and large, and fades in (pick 4).
   const files = blocks.filter(b => b.imageFile).map(b => b.imageFile!);
-  const cover = useCover(shown || 'Ghast', files);
   return (
-    <aside className={`ob-stage s-${step} ${files.length ? 'has-print' : ''}`} style={workStyle(cover)} data-from={cover.from}>
+    <aside className={`ob-stage s-${step} ${files.length ? 'has-print' : ''}`}>
       <div className="ob-crumb">
         <h2><span>Ghast</span><i>/</i><b>{shown}{step === 'name' ? <u className="ob-caret" /> : live && <i className="live" title="New captures land here" />}</b></h2>
         <span className="sub">{live && step !== 'name' ? standing(blocks) : ''}</span>
@@ -339,7 +337,7 @@ function Stage({ step, name, live, blocks, target, draft, landed, mode, example 
           {!landed && <p className="ob-draft">{draft.trim() ? draft : <mark>yours to write</mark>}</p>}
         </div>
       ) : step === 'rhythm' ? <Day mode={mode} /> : (step === 'first' || step === 'ready') && (
-        <div className="ob-grid">
+        <div className={`ob-grid ${blocks.length === 1 ? 'one' : ''}`}>
           {blocks.slice(0, 6).map(e => <Block key={e.id} entry={e} why />)}
           {!blocks.length && <div className="ob-slot">The first block lands here</div>}
         </div>
