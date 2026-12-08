@@ -33,6 +33,17 @@
   <nav class="bar-pills" aria-label="Site">
     <a class="bar-word" href="/manifesto/">Manifesto</a>
     <a class="bar-word" href="/pricing/">Pricing</a>
+    <details class="menu" data-menu>
+      <summary class="bar-word">Menu</summary>
+      <ul class="menu-sheet">
+        <li><a href="/manifesto/">Manifesto</a></li>
+        <li><a href="/pricing/">Pricing</a></li>
+        <li><a href="/compare/">How is it different?</a></li>
+        <li><a href="/changelog/">Changelog</a></li>
+        <li><a href="/colophon/">Colophon</a></li>
+        <li><a href="/download/">Get Ghast</a></li>
+      </ul>
+    </details>
     <a class="pill go" href="/download/" data-get>Get Ghast</a>
   </nav>
 </header>
@@ -50,12 +61,18 @@
   </div>
 </section>
 
+<section class="app" aria-labelledby="app-h">
+  <h2 id="app-h" class="vh">Ghast, open on a project</h2>
+  <div class="app-stage">
+    <figure class="app-shot"><picture><source srcset="/shots/blocks-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/blocks-light.webp" width="2040" height="1290" loading="lazy" alt="Umbrella, an example project, open in Ghast: its name, what it is, and its captures as blocks, each with the designer’s reason under it in italic, and a decision in green among them."></picture></figure>
+    <figure class="isle" aria-label="The island, as Ghast shows it when something is kept"><div class="isle-top"><img src="/shots/ex-problem-slide.webp" width="640" height="358" alt="" loading="lazy" draggable="false"><span><b>Kept in Umbrella</b> Problem</span></div><p class="isle-field"><i class="why" data-typed>This is the number that picked our audience.</i></p></figure>
+  </div>
+  <a class="film-card" href="/film/capture-light.mp4" data-film-open><img src="/film/card.webp" width="720" height="450" alt="" loading="lazy"><span><b>One capture, start to finish</b> 20 seconds, recorded from the app, no sound</span></a>
+</section>
+
 <section class="mani" aria-label="Why Ghast exists">
-  <p data-fade>A project holds hundreds of small decisions: a colour, a word, a layout that lost. We used to keep them in sketchbooks. Now they are spread across chats, comments and a version history nobody opens twice.</p>
-  <p class="say" data-fade data-words>For a while, the work explained itself.</p>
-  <p data-fade>Then the reasons fell away. We kept the pictures, lost why we made them, and now hand our work to AI tools that can see what we made and cannot know why.</p>
   <p class="say big" data-fade data-words>Keep the why.</p>
-  <p data-fade>Each capture carries one line about why, in your words. Kept for a while, those lines become your standards: what you hold to, what you keep choosing, what you will not try again. <a href="/manifesto/">The whole manifesto</a>.</p>
+  <p class="mani-more"><a href="/manifesto/">Read the manifesto</a></p>
 </section>
 
 <section class="turn">
@@ -65,9 +82,9 @@
 <section class="feat f-standards" id="standards" aria-labelledby="standards-h">
   <div class="feat-say">
     <h2 id="standards-h">Stay consistent, on your own and with your team.</h2>
-    <p>Ghast reads your captures and their reasons and keeps your standards from them: the principles you come back to, the colours in your work, the calls you made and what you dropped. Every line points to the capture it came from.</p>
+    <p>Ghast reads your captures and their reasons and writes your standards from them. Every line points back to the capture it came from.</p>
   </div>
-  <figure class="std" aria-label="Umbrella’s standards, as Ghast works them out from the example project’s captures and reasons"><figcaption class="std-head"><b>Umbrella</b><span>Standards, from 44 captures, 39 with a reason in the designer’s words</span></figcaption><div class="std-grid"><div><section class="std-part"><h3>Principles</h3><ol class="std-list"><li><p class="std-say">Umbrella stays quiet until the chat needs it.</p><span class="cites">Said in 6 reasons: First run · Take a break, in the brand · and 4 more</span></li><li><p class="std-say">Calm and easy to dismiss.</p><span class="cites">Said in 3 reasons: Take a break, in the brand · popup5 · and 1 more</span></li><li><p class="std-say">No tracking, no reports to parents.</p><span class="cites">Said in 2 reasons: What Umbrella sees · Poster: Your chats stay yours</span></li><li><p class="std-say">The chat stays theirs.</p><span class="cites">Said in 2 reasons: What Umbrella sees · Draft to someone they trust</span></li><li><p class="std-say">No badges on the icon, no pings.</p><span class="cites">Said in 2 reasons: Toolbar icon states · Take a break, in the brand</span></li><li><p class="std-say">Never hide what we changed.</p><span class="cites">Said in 2 reasons: Annotation card, in the brand · complete filter</span></li><li><p class="std-say">Nobody reads a dashboard in the middle of a conversation.</p><span class="cites">Said in 2 reasons: info bar on side + color coded text · Analytics dashboard</span></li></ol></section><section class="std-part"><h3>Dropped, and why</h3><ol class="std-list"><li><p class="std-t"><b>A traffic light: green, amber, red.</b> <span class="cites">Dropped 8 Mar 2026</span></p><i class="why">Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.</i></li><li><p class="std-t"><b>popups</b> <span class="cites">Dropped 9 Mar 2026</span></p><i class="why">Offering a summary for a counselor is strong. Maybe too strong for the first time.</i></li><li><p class="std-t"><b>Specimen: Poppins</b> <span class="cites">Dropped 10 Mar 2026</span></p><i class="why">Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly.</i></li><li><p class="std-t"><b>card variants</b> <span class="cites">Dropped 17 Mar 2026</span></p><i class="why">Smaller heading and less rounding won. The white border was too loud next to the chat.</i></li></ol></section></div><div><section class="std-part"><h3>Colour, from the pictures</h3><ul class="swatches"><li><span class="sw" style="--sw: #f2612c;"></span><code>#f2612c</code><span class="cites">In Poster: Your chats stay yours</span></li><li><span class="sw" style="--sw: #f7d4c1;"></span><code>#f7d4c1</code><span class="cites">In Poster: Your chats stay yours</span></li><li><span class="sw" style="--sw: #3e293c;"></span><code>#3e293c</code><span class="cites">In Poster: Your chats stay yours</span></li><li><span class="sw" style="--sw: #fcf4ee;"></span><code>#fcf4ee</code><span class="cites">In Poster: Ask it anything</span></li><li><span class="sw" style="--sw: #131518;"></span><code>#131518</code><span class="cites">In Title</span></li><li><span class="sw" style="--sw: #bebebe;"></span><code>#bebebe</code><span class="cites">In Agenda</span></li></ul></section><section class="std-part"><h3>Type</h3><ul class="std-list"><li><p class="std-t"><b>Newsreader</b> <span class="cites">Specimen: Newsreader, 10 Mar 2026 · and 3 more</span></p></li><li><p class="std-t"><b>DM Sans</b> <span class="cites">Specimen: DM Sans, 11 Mar 2026 · and 1 more</span></p></li><li><p class="std-t"><b>Poppins</b> <span class="cites">Specimen: Poppins, 10 Mar 2026</span></p></li></ul><ul class="type-refs"><li><img src="/shots/ex-type-newsreader.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><span>Specimen: Newsreader</span></li><li><img src="/shots/ex-type-dm-sans.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><span>Specimen: DM Sans</span></li><li><img src="/shots/ex-type-poppins.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><span>Specimen: Poppins</span></li></ul></section><section class="std-part"><h3>Decisions</h3><ol class="std-list"><li><i class="why">Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.</i><span class="cites">Decided 8 Mar 2026, on Orange means we stepped in</span></li><li><i class="why">Info bar, hover to reveal, popups, full block. Start light and only escalate if the conversation keeps going.</i><span class="cites">Decided 9 Mar 2026, on Every idea sits between lightweight and heavy-handed</span></li><li><i class="why">Newsreader for anything Umbrella says to a teen. DM Sans for buttons, labels and settings. Nothing else on the page.</i><span class="cites">Decided 11 Mar 2026, on Newsreader speaks, DM Sans works</span></li><li><i class="why">Lead with the friend quote, then the spectrum from lightweight to heavy-handed, then the three tiers.</i><span class="cites">Decided 24 Mar 2026, on Final presentation slide deck prep</span></li><li><i class="why">Canopy sounded like a bank and Halo like a game. Umbrella is shelter you carry, open only when it rains.</i><span class="cites">Decided 26 Mar 2026, on It’s called Umbrella</span></li></ol></section></div></div></figure>
+  <figure class="std" aria-label="Umbrella’s standards, as Ghast works them out from the example project’s captures and reasons"><figcaption class="std-top"><span class="std-kicker">Standards</span><b class="std-name">Umbrella</b><span class="std-made">From 44 captures, 39 with a reason in the designer’s own words.</span></figcaption><section class="std-sec"><h3><span>01</span>Principles</h3><ol class="std-ps"><li><p class="std-say">Umbrella stays quiet until the chat needs it.</p><p class="std-from"><img class="std-th" src="/shots/ex-first-run.webp" width="56" height="56" alt="" loading="lazy"><span>Said in 6 reasons, lately on <b>First run</b></span></p></li><li><p class="std-say">Calm and easy to dismiss.</p><p class="std-from"><img class="std-th" src="/shots/ex-nudge-break.webp" width="56" height="56" alt="" loading="lazy"><span>Said in 3 reasons, lately on <b>Take a break, in the brand</b></span></p></li><li><p class="std-say">No tracking, no reports to parents.</p><p class="std-from"><img class="std-th" src="/shots/ex-privacy-panel.webp" width="56" height="56" alt="" loading="lazy"><span>Said in 2 reasons, lately on <b>What Umbrella sees</b></span></p></li><li><p class="std-say">The chat stays theirs.</p><p class="std-from"><img class="std-th" src="/shots/ex-privacy-panel.webp" width="56" height="56" alt="" loading="lazy"><span>Said in 2 reasons, lately on <b>What Umbrella sees</b></span></p></li></ol></section><div class="std-pair"><section class="std-sec"><h3><span>02</span>Palette</h3><ul class="std-sws"><li><span class="sw" style="--sw: #f2612c;"></span><code>#f2612c</code><span class="std-in">Poster: Your chats stay yours</span></li><li><span class="sw" style="--sw: #f7d4c1;"></span><code>#f7d4c1</code><span class="std-in">Poster: Your chats stay yours</span></li><li><span class="sw" style="--sw: #3e293c;"></span><code>#3e293c</code><span class="std-in">Poster: Your chats stay yours</span></li><li><span class="sw" style="--sw: #fcf4ee;"></span><code>#fcf4ee</code><span class="std-in">Poster: Ask it anything</span></li><li><span class="sw" style="--sw: #131518;"></span><code>#131518</code><span class="std-in">Title</span></li><li><span class="sw" style="--sw: #bebebe;"></span><code>#bebebe</code><span class="std-in">Agenda</span></li></ul></section><section class="std-sec"><h3><span>03</span>Type</h3><ul class="std-faces"><li><img src="/shots/ex-type-newsreader.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><p class="std-t"><b>Newsreader</b> <span class="std-in">Named in 4 reasons</span></p></li><li><img src="/shots/ex-type-dm-sans.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><p class="std-t"><b>DM Sans</b> <span class="std-in">Named in 2 reasons</span></p></li><li><img src="/shots/ex-type-poppins.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><p class="std-t"><b>Poppins</b> <span class="std-in">Named in 1 reason</span></p></li></ul></section></div><div class="std-pair"><section class="std-sec"><h3><span>04</span>Decisions</h3><ol class="std-rows"><li><p class="std-dt">Orange means we stepped in</p><i class="why">Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.</i><span class="std-in">Decided 8 Mar 2026</span></li><li><p class="std-dt">Every idea sits between lightweight and heavy-handed</p><i class="why">Info bar, hover to reveal, popups, full block. Start light and only escalate if the conversation keeps going.</i><span class="std-in">Decided 9 Mar 2026</span></li></ol></section><section class="std-sec"><h3><span>05</span>Dead ends</h3><ol class="std-rows dead"><li><p class="std-dt"><s>popups</s></p><i class="why">Offering a summary for a counselor is strong. Maybe too strong for the first time.</i><span class="std-in">Dropped 9 Mar 2026</span></li><li><p class="std-dt"><s>Specimen: Poppins</s></p><i class="why">Poppins makes every card look like a fintech onboarding. Wrong voice, too bubbly.</i><span class="std-in">Dropped 10 Mar 2026</span></li></ol></section></div></figure>
   <div class="feat-end">
     <p>In the app this is the Standards page, for a project or all your work: correct a line, publish it as a room, or export it as Markdown.</p>
   </div>
@@ -76,43 +93,37 @@
 <section class="feat f-capture" id="capture" aria-labelledby="capture-h">
   <div class="feat-say">
     <h2 id="capture-h">Write down how you work, while you work.</h2>
-    <p>Double-tap <span data-key-name>Command</span>, draw round anything on your screen and type a sentence about why. It works over whatever you are in: Figma, a browser, a deck, a chat. There is nothing to write up afterwards.</p>
+    <p>Double-tap <span data-key-name>Command</span>, draw round anything on your screen and type a sentence about why. It works over Figma, a browser, a deck or a chat, and versions from Figma and commits from a repository come in too.</p>
   </div>
-  <figure class="isle" aria-label="The island, as Ghast shows it when something is kept"><div class="isle-top"><img src="/shots/ex-problem-slide.webp" width="640" height="358" alt="" loading="lazy" draggable="false"><span><b>Kept in Umbrella</b> Problem</span></div><p class="isle-field"><i class="why" data-typed>This is the number that picked our audience.</i></p></figure>
-  <div class="row" role="list" aria-label="Blocks from Umbrella, an example project">
-    <div role="listitem"><figure class="blk"><img src="/shots/ex-gemini-reply.webp" width="360" height="187" alt="" loading="lazy" draggable="false"><figcaption><b>Gemini</b><span class="kind">(screen)</span></figcaption></figure></div>
+  <div class="row" role="list" aria-label="Captures from Umbrella, an example project">
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-poster-ask.webp" width="360" height="480" alt="" loading="lazy" draggable="false"><figcaption><b>Poster: Ask it anything</b><span class="kind">(poster)</span></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-type-newsreader.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><figcaption><b>Specimen: Newsreader</b><span class="kind">(type specimen)</span></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-brand-mark.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><figcaption><b>Mark: one arc</b><span class="kind">(mark)</span></figcaption></figure></div>
     <div role="listitem"><figure class="blk"><img src="/shots/ex-ref-type.webp" width="640" height="812" alt="" loading="lazy" draggable="false"><figcaption><b>BRAIN FOG</b><span class="kind">(reference)</span></figcaption></figure></div>
-    <div role="listitem"><figure class="blk"><img src="/shots/ex-concept-info-bar.webp" width="640" height="331" alt="" loading="lazy" draggable="false"><figcaption><b>info bar on side + color coded text</b><span class="kind">(Figma frame)</span></figcaption></figure></div>
-    <div role="listitem" class="landing"><figure class="blk"><img src="/shots/ex-problem-slide.webp" width="640" height="358" alt="" loading="lazy" draggable="false"><figcaption><b>Problem</b><span class="kind">(Figma frame)</span></figcaption></figure></div>
-    <div role="listitem"><figure class="blk"><img src="/shots/ex-parent-dashboard.webp" width="360" height="193" alt="" loading="lazy" draggable="false"><figcaption><b>Analytics dashboard</b><span class="kind">(screen)</span></figcaption></figure></div>
-    <div role="listitem"><figure class="blk"><img src="/shots/ex-how-might-we.webp" width="640" height="359" alt="" loading="lazy" draggable="false"><figcaption><b>HMW</b><span class="kind">(Figma frame)</span></figcaption></figure></div>
-    <div role="listitem"><figure class="blk"><img src="/shots/ex-deck-title.webp" width="640" height="358" alt="" loading="lazy" draggable="false"><figcaption><b>Title</b><span class="kind">(slide)</span></figcaption></figure></div>
-  </div>
-  <div class="feat-end">
-    <p>Already working in Figma or a repository? Connect it as a source, and its versions and commits come in as blocks too.</p>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-brand-colour.webp" width="360" height="202" alt="" loading="lazy" draggable="false"><figcaption><b>Colour</b><span class="kind">(colour study)</span></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-first-run.webp" width="360" height="270" alt="" loading="lazy" draggable="false"><figcaption><b>First run</b><span class="kind">(screen)</span></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-poster-yours.webp" width="360" height="480" alt="" loading="lazy" draggable="false"><figcaption><b>Poster: Your chats stay yours</b><span class="kind">(poster)</span></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-share-draft.webp" width="360" height="270" alt="" loading="lazy" draggable="false"><figcaption><b>Draft to someone they trust</b><span class="kind">(Figma frame)</span></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-brand-moodboard.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><figcaption><b>Moodboard: shelter</b><span class="kind">(moodboard)</span></figcaption></figure></div>
   </div>
   <div class="find" id="find">
     <p class="find-say">Later, find it by why: search reads your reasons, so the line you half remember is enough.</p>
-    <p class="field" aria-label="A search for: feels like surveillance"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-type="feels like surveillance">feels like surveillance</span></p>
-    <div class="find-hit" data-hit><figure class="blk"><img src="/shots/ex-parent-dashboard.webp" width="360" height="193" alt="" loading="lazy" draggable="false"><figcaption><b>Analytics dashboard</b><i class="why">Dashboards feel like surveillance. Any score stays private to the teen.</i></figcaption></figure></div>
+    <p class="field" aria-label="A search for: no reports to parents"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-type="no reports to parents">no reports to parents</span></p>
+    <div class="find-hit" data-hit><figure class="blk"><img src="/shots/ex-privacy-panel.webp" width="360" height="270" alt="" loading="lazy" draggable="false"><figcaption><b>What Umbrella sees</b><i class="why">No tracking, no reports to parents. The chat stays theirs.</i></figcaption></figure></div>
   </div>
   <div class="whys" role="group" aria-label="Reasons from Umbrella, the example project"><p data-roll><i class="why">Scoped it to emotional dependence, not homework cheating.</i><i class="why">This is the number that picked our audience.</i><i class="why">Quote for the problem slide.</i><i class="why">This is how a long chat with it feels. Blur as a material?</i><i class="why">Nobody reads a dashboard in the middle of a conversation.</i><i class="why">Exploring the gradient. Visually appealing, but it reads as decoration.</i><i class="why">Removed the border. Made the filter indicator more noticeable.</i><i class="why">They'll just hover everything. It trains the wrong habit.</i><i class="why">An overview score so the pattern adds up over a whole conversation.</i><i class="why">Dashboards feel like surveillance. Any score stays private to the teen.</i><i class="why">No badges on the icon, no pings. It only speaks up inside the chat.</i><i class="why">Blocking the reply entirely. Only as the very last step, if ever.</i><i class="why">Calm and easy to dismiss. No pings, no countdown, gone in one click.</i><i class="why">No tracking, no reports to parents. The chat stays theirs.</i><i class="why">Story order: background, research, demo, Q&amp;A.</i></p></div>
 </section>
 
 <section class="feat f-decide" id="decisions" aria-labelledby="decide-h">
-  <div class="feat-say">
-    <h2 id="decide-h">Every direction, with what led to it.</h2>
-    <p>Mark a call as a decision and it stays beside the captures it came from, the dropped ones too, each with the reason it was dropped.</p>
-  </div>
+  <h3 class="sub-say" id="decide-h">Every direction keeps what led to it: mark a call as a decision, and it stays beside the captures it came from, the dropped ones too.</h3>
   <div class="acc" data-swap>
     <div class="acc-list">
-      <button type="button" aria-expanded="true" data-shot="blocks" data-alt="Umbrella, the example project, open in Ghast: its decision card in green beside its blocks."><b>The decision</b><span>A call, in green, at the front of the project, with the captures it was made from.</span></button>
-      <button type="button" aria-expanded="false" data-shot="evolution" data-alt="The evolution of the filter in Ghast: its versions side by side, in order."><b>Every version</b><span>The versions of one idea side by side, in the order they were made.</span></button>
+      <button type="button" aria-expanded="true" data-shot="evolution" data-alt="The evolution of the filter in Ghast: its versions side by side, in order."><b>Every version</b><span>The versions of one idea side by side, in the order they were made.</span></button>
       <button type="button" aria-expanded="false" data-shot="block" data-alt="One block open in Ghast: the hero slide, its why in italic, where it came from and what it connects to."><b>The why on each</b><span>Open any capture and its reason is under it, in the words it was written in.</span></button>
       <button type="button" aria-expanded="false" data-shot="themes" data-alt="Themes in Ghast: the project’s captures grouped by what they are about."><b>Themes</b><span>A first guess at what the work is about, read from where each capture was filed. Rename it, regroup it.</span></button>
     </div>
     <div class="acc-pic">
-      <figure class="acc-shot" data-swap-pic><picture><source srcset="/shots/blocks-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/blocks-light.webp" width="2040" height="1290" loading="lazy" alt="Umbrella, the example project, open in Ghast: its decision card in green beside its blocks."></picture></figure>
+      <figure class="acc-shot" data-swap-pic><picture><source srcset="/shots/evolution-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/evolution-light.webp" width="2040" height="1290" loading="lazy" alt="The evolution of the filter in Ghast: its versions side by side, in order."></picture></figure>
       <div class="acc-dec"><figure class="dec"><span class="tag">Decision</span><b>Every idea sits between lightweight and heavy-handed.</b><i class="why">Info bar, hover to reveal, popups, full block. Start light and only escalate if the conversation keeps going.</i></figure></div>
     </div>
   </div>
@@ -121,12 +132,17 @@
 <section class="feat f-share" id="share" aria-labelledby="share-h">
   <div class="feat-say">
     <h2 id="share-h">Publish what you make.</h2>
-    <p>A room is a page that looks like the work: designs, a case study, a film of it moving, with the process and its reasons behind it if you choose. Everything is private until you publish it, and comes back when you say.</p>
+    <p>A room is a page that looks like the work, with its reasons behind it if you choose. Everything is private until you publish it, and comes back when you say.</p>
   </div>
   <div class="colls">
     <figure class="coll"><span class="cover" style="--cover: #eb6433; --cover-ink: #16171b;"><img src="/shots/ex-brand-moodboard.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><img src="/shots/ex-brand-colour.webp" width="360" height="202" alt="" loading="lazy" draggable="false"><img src="/shots/ex-type-newsreader.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><img src="/shots/ex-brand-mark.webp" width="360" height="225" alt="" loading="lazy" draggable="false"></span><span class="coll-name"><b>Brand guidelines</b> <span>(6)</span></span><figcaption class="url">ghast.example/mira/brand-guidelines</figcaption></figure>
     <figure class="coll"><span class="cover" style="--cover: #eb6433; --cover-ink: #16171b;"><img src="/shots/ex-poster-yours.webp" width="360" height="480" alt="" loading="lazy" draggable="false"><img src="/shots/ex-poster-ask.webp" width="360" height="480" alt="" loading="lazy" draggable="false"><img src="/shots/ex-brand-mark.webp" width="360" height="225" alt="" loading="lazy" draggable="false"><img src="/shots/ex-deck-agenda.webp" width="640" height="358" alt="" loading="lazy" draggable="false"></span><span class="coll-name"><b>Umbrella</b> <span>(44)</span></span><figcaption>A project</figcaption></figure>
     <figure class="coll"><span class="cover" style="--cover: #0c7a57; --cover-ink: #ffffff;"><img src="/shots/ex-concept-see-original.webp" width="360" height="186" alt="" loading="lazy" draggable="false"><img src="/shots/ex-filter-v3.webp" width="360" height="271" alt="" loading="lazy" draggable="false"><img src="/shots/ex-popup-take-a-break.webp" width="360" height="271" alt="" loading="lazy" draggable="false"><img src="/shots/ex-annotation-gdoc.webp" width="360" height="271" alt="" loading="lazy" draggable="false"></span><span class="coll-name"><b>Decisions in Umbrella</b> <span>(5)</span></span><figcaption>Its decision log</figcaption></figure>
+  </div>
+  <div class="together" id="together" aria-label="Together">
+    <p class="tg-now"><b>Now</b> <span><b>Teams</b> share the projects they choose, one design memory and each other’s reasons. <b>Rooms</b> put a piece of work at one address, until you take it back.</span></p>
+    <p class="tg-later"><b>Coming, not built yet</b> <span>Following someone’s standards. Building on work, with credit. Conversation beside the work.</span></p>
+    <p class="tg-none">Social the way a studio is: no feed, no likes, no follower count and no score.</p>
   </div>
 </section>
 
@@ -139,30 +155,6 @@
       <a class="pill" href="/download/">Get Ghast</a>
     </div>
     <div class="agent"><img src="/shots/agent.webp" width="1800" height="873" loading="lazy" alt="What Ghast hands an agent for Umbrella, in the app’s night theme: Agent context. Where the design stands, what was decided and why, and what not to try again. 22 of 22 moments here have a reason in your words."></div>
-  </div>
-</section>
-
-<section class="feat f-together" id="together" aria-labelledby="together-h">
-  <div class="feat-say">
-    <h2 id="together-h">Learn from how other people work, not from their numbers.</h2>
-    <p>Ghast is social the way a studio is: work on the wall, reasons beside it, people who learn from each other. Nothing on anyone’s page is counted. There is no feed, no likes, no follower count and no score.</p>
-  </div>
-  <div class="together">
-    <div class="tg-col">
-      <h3 id="tg-now">Now</h3>
-      <dl>
-        <div><dt>Teams</dt><dd>A few people share the projects they choose, keep one design memory between them, and see each other’s reasons. In free preview.</dd></div>
-        <div><dt>Rooms</dt><dd>A piece of work, with its reasons, at one web address for anyone to see. Take it back whenever you like.</dd></div>
-      </dl>
-    </div>
-    <div class="tg-col later">
-      <h3 id="tg-later">Coming, not built yet</h3>
-      <dl>
-        <div><dt>Following someone’s standards</dt><dd>Follow a designer’s published standards and process, to learn how they work.</dd></div>
-        <div><dt>Building on work, with credit</dt><dd>Start from someone’s room or standards; where it came from stays on it.</dd></div>
-        <div><dt>Conversation beside the work</dt><dd>Critique attached to the piece it is about, not in a thread somewhere else.</dd></div>
-      </dl>
-    </div>
   </div>
 </section>
 
@@ -187,16 +179,11 @@
   </section>
 </div>
 
-<section class="film-sec" aria-labelledby="film-h">
-  <h2 id="film-h">One capture, start to finish.</h2>
-  <figure class="film" data-film>
-    <div class="film-frame">
-      <video class="by-day" width="1440" height="900" muted loop playsinline controls preload="none" poster="/film/capture-light.webp" aria-label="A film of Ghast, under twenty seconds, no sound. A slide is on screen. Capture mode dims the screen and a box is drawn round the slide. A small dark panel, the island, shows what was kept and asks why. One line is typed: This is the number that picked our audience. In Ghast, the slide is a block in the project, with that line under it in italic."><source src="/film/capture-light.mp4" type="video/mp4"></video>
-      <video class="by-night" width="1440" height="900" muted loop playsinline controls preload="none" poster="/film/capture-dark.webp" aria-label="The same film of Ghast, in the night theme: a slide is captured, the island asks why, one line is typed, and the slide is a block in the project with the line under it."><source src="/film/capture-dark.mp4" type="video/mp4"></video>
-    </div>
-    <figcaption><span>Recorded from the app. No sound.</span><button class="pill" type="button" data-film-btn hidden>Pause</button></figcaption>
-  </figure>
-</section>
+<dialog class="film-dlg" data-film aria-label="One capture, start to finish">
+  <form method="dialog"><button class="pill" type="submit">Close</button></form>
+  <video class="by-day" width="1440" height="900" muted playsinline controls preload="none" poster="/film/capture-light.webp" aria-label="A film of Ghast, 20 seconds, no sound. A slide is on screen. Capture mode dims the screen and a box is drawn round the slide. A small dark panel, the island, shows what was kept and asks why. One line is typed: This is the number that picked our audience. In Ghast, the slide is a block in the project, with that line under it in italic."><source src="/film/capture-light.mp4" type="video/mp4"></video>
+  <video class="by-night" width="1440" height="900" muted playsinline controls preload="none" poster="/film/capture-dark.webp" aria-label="The same film of Ghast, in the night theme: a slide is captured, the island asks why, one line is typed, and the slide is a block in the project with the line under it."><source src="/film/capture-dark.mp4" type="video/mp4"></video>
+</dialog>
 
 <section class="close" aria-label="A last word">
   <p data-fade>Everyone has the same tools now. What you learned doing the work is the part nobody else has, and Ghast keeps it, so the next project starts from what you already know. It is made for design work, and works the same for anyone who makes things: illustration, video, writing, study.</p>
@@ -213,7 +200,7 @@
   <div class="foot-main">
     <div class="foot-brand">
       <a class="brand" href="/" aria-label="Ghast, home"><svg class="mark" width="24" height="24" viewBox="8 4 104 108" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2ZM46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z"/></svg><span>Ghast</span></a>
-      <p class="foot-note">Made by a designer who kept losing the why. How it is made is on the <a href="/colophon/">colophon</a>.</p>
+      <p class="foot-note">Made by Eoin Forker, a designer who kept losing the why. How it is made is on the <a href="/colophon/">colophon</a>.</p>
     </div>
     <nav class="foot-cols" aria-label="Everything on this site">
       <ul>

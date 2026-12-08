@@ -15,12 +15,18 @@ class: home
   </div>
 </section>
 
+<section class="app" aria-labelledby="app-h">
+  <h2 id="app-h" class="vh">Ghast, open on a project</h2>
+  <div class="app-stage">
+    <figure class="app-shot">{{shot:blocks|Umbrella, an example project, open in Ghast: its name, what it is, and its captures as blocks, each with the designer’s reason under it in italic, and a decision in green among them.}}</figure>
+    {{island:problem-slide}}
+  </div>
+  <a class="film-card" href="/film/capture-light.mp4" data-film-open><img src="/film/card.webp" width="720" height="450" alt="" loading="lazy"><span><b>One capture, start to finish</b> 20 seconds, recorded from the app, no sound</span></a>
+</section>
+
 <section class="mani" aria-label="Why Ghast exists">
-  <p data-fade>A project holds hundreds of small decisions: a colour, a word, a layout that lost. We used to keep them in sketchbooks. Now they are spread across chats, comments and a version history nobody opens twice.</p>
-  <p class="say" data-fade data-words>For a while, the work explained itself.</p>
-  <p data-fade>Then the reasons fell away. We kept the pictures, lost why we made them, and now hand our work to AI tools that can see what we made and cannot know why.</p>
   <p class="say big" data-fade data-words>Keep the why.</p>
-  <p data-fade>Each capture carries one line about why, in your words. Kept for a while, those lines become your standards: what you hold to, what you keep choosing, what you will not try again. <a href="/manifesto/">The whole manifesto</a>.</p>
+  <p class="mani-more"><a href="/manifesto/">Read the manifesto</a></p>
 </section>
 
 <section class="turn">
@@ -30,7 +36,7 @@ class: home
 <section class="feat f-standards" id="standards" aria-labelledby="standards-h">
   <div class="feat-say">
     <h2 id="standards-h">Stay consistent, on your own and with your team.</h2>
-    <p>Ghast reads your captures and their reasons and keeps your standards from them: the principles you come back to, the colours in your work, the calls you made and what you dropped. Every line points to the capture it came from.</p>
+    <p>Ghast reads your captures and their reasons and writes your standards from them. Every line points back to the capture it came from.</p>
   </div>
   {{standards}}
   <div class="feat-end">
@@ -41,43 +47,37 @@ class: home
 <section class="feat f-capture" id="capture" aria-labelledby="capture-h">
   <div class="feat-say">
     <h2 id="capture-h">Write down how you work, while you work.</h2>
-    <p>Double-tap <span data-key-name>Command</span>, draw round anything on your screen and type a sentence about why. It works over whatever you are in: Figma, a browser, a deck, a chat. There is nothing to write up afterwards.</p>
+    <p>Double-tap <span data-key-name>Command</span>, draw round anything on your screen and type a sentence about why. It works over Figma, a browser, a deck or a chat, and versions from Figma and commits from a repository come in too.</p>
   </div>
-  {{island:problem-slide}}
-  <div class="row" role="list" aria-label="Blocks from Umbrella, an example project">
-    <div role="listitem">{{blk:gemini-reply|kind=screen,nowhy}}</div>
+  <div class="row" role="list" aria-label="Captures from Umbrella, an example project">
+    <div role="listitem">{{blk:poster-ask|kind=poster,nowhy}}</div>
+    <div role="listitem">{{blk:type-newsreader|kind=type specimen,nowhy}}</div>
+    <div role="listitem">{{blk:brand-mark|kind=mark,nowhy}}</div>
     <div role="listitem">{{blk:ref-type|kind=reference,nowhy}}</div>
-    <div role="listitem">{{blk:concept-info-bar|kind=Figma frame,nowhy}}</div>
-    <div role="listitem" class="landing">{{blk:problem-slide|kind=Figma frame,nowhy}}</div>
-    <div role="listitem">{{blk:parent-dashboard|kind=screen,nowhy}}</div>
-    <div role="listitem">{{blk:how-might-we|kind=Figma frame,nowhy}}</div>
-    <div role="listitem">{{blk:deck-title|kind=slide,nowhy}}</div>
-  </div>
-  <div class="feat-end">
-    <p>Already working in Figma or a repository? Connect it as a source, and its versions and commits come in as blocks too.</p>
+    <div role="listitem">{{blk:brand-colour|kind=colour study,nowhy}}</div>
+    <div role="listitem">{{blk:first-run|kind=screen,nowhy}}</div>
+    <div role="listitem">{{blk:poster-yours|kind=poster,nowhy}}</div>
+    <div role="listitem">{{blk:share-draft|kind=Figma frame,nowhy}}</div>
+    <div role="listitem">{{blk:brand-moodboard|kind=moodboard,nowhy}}</div>
   </div>
   <div class="find" id="find">
     <p class="find-say">Later, find it by why: search reads your reasons, so the line you half remember is enough.</p>
-    <p class="field" aria-label="A search for: feels like surveillance"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-type="feels like surveillance">feels like surveillance</span></p>
-    <div class="find-hit" data-hit>{{blk:parent-dashboard}}</div>
+    <p class="field" aria-label="A search for: no reports to parents"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-type="no reports to parents">no reports to parents</span></p>
+    <div class="find-hit" data-hit>{{blk:privacy-panel}}</div>
   </div>
   <div class="whys" role="group" aria-label="Reasons from Umbrella, the example project"><p data-roll>{{whys}}</p></div>
 </section>
 
 <section class="feat f-decide" id="decisions" aria-labelledby="decide-h">
-  <div class="feat-say">
-    <h2 id="decide-h">Every direction, with what led to it.</h2>
-    <p>Mark a call as a decision and it stays beside the captures it came from, the dropped ones too, each with the reason it was dropped.</p>
-  </div>
+  <h3 class="sub-say" id="decide-h">Every direction keeps what led to it: mark a call as a decision, and it stays beside the captures it came from, the dropped ones too.</h3>
   <div class="acc" data-swap>
     <div class="acc-list">
-      <button type="button" aria-expanded="true" data-shot="blocks" data-alt="Umbrella, the example project, open in Ghast: its decision card in green beside its blocks."><b>The decision</b><span>A call, in green, at the front of the project, with the captures it was made from.</span></button>
-      <button type="button" aria-expanded="false" data-shot="evolution" data-alt="The evolution of the filter in Ghast: its versions side by side, in order."><b>Every version</b><span>The versions of one idea side by side, in the order they were made.</span></button>
+      <button type="button" aria-expanded="true" data-shot="evolution" data-alt="The evolution of the filter in Ghast: its versions side by side, in order."><b>Every version</b><span>The versions of one idea side by side, in the order they were made.</span></button>
       <button type="button" aria-expanded="false" data-shot="block" data-alt="One block open in Ghast: the hero slide, its why in italic, where it came from and what it connects to."><b>The why on each</b><span>Open any capture and its reason is under it, in the words it was written in.</span></button>
       <button type="button" aria-expanded="false" data-shot="themes" data-alt="Themes in Ghast: the project’s captures grouped by what they are about."><b>Themes</b><span>A first guess at what the work is about, read from where each capture was filed. Rename it, regroup it.</span></button>
     </div>
     <div class="acc-pic">
-      <figure class="acc-shot" data-swap-pic>{{shot:blocks|Umbrella, the example project, open in Ghast: its decision card in green beside its blocks.}}</figure>
+      <figure class="acc-shot" data-swap-pic>{{shot:evolution|The evolution of the filter in Ghast: its versions side by side, in order.}}</figure>
       <div class="acc-dec">{{decision:Every idea sits}}</div>
     </div>
   </div>
@@ -86,12 +86,17 @@ class: home
 <section class="feat f-share" id="share" aria-labelledby="share-h">
   <div class="feat-say">
     <h2 id="share-h">Publish what you make.</h2>
-    <p>A room is a page that looks like the work: designs, a case study, a film of it moving, with the process and its reasons behind it if you choose. Everything is private until you publish it, and comes back when you say.</p>
+    <p>A room is a page that looks like the work, with its reasons behind it if you choose. Everything is private until you publish it, and comes back when you say.</p>
   </div>
   <div class="colls">
     <figure class="coll">{{collection:room}}<figcaption class="url">{{service_host}}/mira/brand-guidelines</figcaption></figure>
     <figure class="coll">{{collection:umbrella}}<figcaption>A project</figcaption></figure>
     <figure class="coll">{{collection:decisions}}<figcaption>Its decision log</figcaption></figure>
+  </div>
+  <div class="together" id="together" aria-label="Together">
+    <p class="tg-now"><b>Now</b> <span><b>Teams</b> share the projects they choose, one design memory and each other’s reasons. <b>Rooms</b> put a piece of work at one address, until you take it back.</span></p>
+    <p class="tg-later"><b>Coming, not built yet</b> <span>Following someone’s standards. Building on work, with credit. Conversation beside the work.</span></p>
+    <p class="tg-none">Social the way a studio is: no feed, no likes, no follower count and no score.</p>
   </div>
 </section>
 
@@ -104,30 +109,6 @@ class: home
       <a class="pill" href="/download/">Get Ghast</a>
     </div>
     <div class="agent">{{still:agent|What Ghast hands an agent for Umbrella, in the app’s night theme: Agent context. Where the design stands, what was decided and why, and what not to try again. 22 of 22 moments here have a reason in your words.}}</div>
-  </div>
-</section>
-
-<section class="feat f-together" id="together" aria-labelledby="together-h">
-  <div class="feat-say">
-    <h2 id="together-h">Learn from how other people work, not from their numbers.</h2>
-    <p>Ghast is social the way a studio is: work on the wall, reasons beside it, people who learn from each other. Nothing on anyone’s page is counted. There is no feed, no likes, no follower count and no score.</p>
-  </div>
-  <div class="together">
-    <div class="tg-col">
-      <h3 id="tg-now">Now</h3>
-      <dl>
-        <div><dt>Teams</dt><dd>A few people share the projects they choose, keep one design memory between them, and see each other’s reasons. In free preview.</dd></div>
-        <div><dt>Rooms</dt><dd>A piece of work, with its reasons, at one web address for anyone to see. Take it back whenever you like.</dd></div>
-      </dl>
-    </div>
-    <div class="tg-col later">
-      <h3 id="tg-later">Coming, not built yet</h3>
-      <dl>
-        <div><dt>Following someone’s standards</dt><dd>Follow a designer’s published standards and process, to learn how they work.</dd></div>
-        <div><dt>Building on work, with credit</dt><dd>Start from someone’s room or standards; where it came from stays on it.</dd></div>
-        <div><dt>Conversation beside the work</dt><dd>Critique attached to the piece it is about, not in a thread somewhere else.</dd></div>
-      </dl>
-    </div>
   </div>
 </section>
 
@@ -152,16 +133,11 @@ class: home
   </section>
 </div>
 
-<section class="film-sec" aria-labelledby="film-h">
-  <h2 id="film-h">One capture, start to finish.</h2>
-  <figure class="film" data-film>
-    <div class="film-frame">
-      <video class="by-day" width="1440" height="900" muted loop playsinline controls preload="none" poster="/film/capture-light.webp" aria-label="A film of Ghast, under twenty seconds, no sound. A slide is on screen. Capture mode dims the screen and a box is drawn round the slide. A small dark panel, the island, shows what was kept and asks why. One line is typed: This is the number that picked our audience. In Ghast, the slide is a block in the project, with that line under it in italic."><source src="/film/capture-light.mp4" type="video/mp4"></video>
-      <video class="by-night" width="1440" height="900" muted loop playsinline controls preload="none" poster="/film/capture-dark.webp" aria-label="The same film of Ghast, in the night theme: a slide is captured, the island asks why, one line is typed, and the slide is a block in the project with the line under it."><source src="/film/capture-dark.mp4" type="video/mp4"></video>
-    </div>
-    <figcaption><span>Recorded from the app. No sound.</span><button class="pill" type="button" data-film-btn hidden>Pause</button></figcaption>
-  </figure>
-</section>
+<dialog class="film-dlg" data-film aria-label="One capture, start to finish">
+  <form method="dialog"><button class="pill" type="submit">Close</button></form>
+  <video class="by-day" width="1440" height="900" muted playsinline controls preload="none" poster="/film/capture-light.webp" aria-label="A film of Ghast, 20 seconds, no sound. A slide is on screen. Capture mode dims the screen and a box is drawn round the slide. A small dark panel, the island, shows what was kept and asks why. One line is typed: This is the number that picked our audience. In Ghast, the slide is a block in the project, with that line under it in italic."><source src="/film/capture-light.mp4" type="video/mp4"></video>
+  <video class="by-night" width="1440" height="900" muted playsinline controls preload="none" poster="/film/capture-dark.webp" aria-label="The same film of Ghast, in the night theme: a slide is captured, the island asks why, one line is typed, and the slide is a block in the project with the line under it."><source src="/film/capture-dark.mp4" type="video/mp4"></video>
+</dialog>
 
 <section class="close" aria-label="A last word">
   <p data-fade>Everyone has the same tools now. What you learned doing the work is the part nobody else has, and Ghast keeps it, so the next project starts from what you already know. It is made for design work, and works the same for anyone who makes things: illustration, video, writing, study.</p>

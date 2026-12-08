@@ -1,8 +1,8 @@
-// Ghast, the website. Small and dependency-free. In order: the theme, which
-// computer you are on, whether there is a release, the film, the fade, the
-// manifesto's words, the hero's ghost and its file name, the island, the search
-// and its reasons, the soft button, the parts and steps that swap a picture,
-// and the blank in the definition.
+// Ghast, the website. Small and dependency-free. In order: the theme, the
+// menu on a phone, which computer you are on, whether there is a release, the
+// film, the fade, the manifesto's words, the hero's ghost and its file name,
+// the island, the search and its reasons, the parts that swap a picture, and
+// the blank in the definition.
 // Everything here is a nicety over a page that reads without it. Movement is
 // switched on with html.motion, and never for people who ask for less.
 (function () {
@@ -30,10 +30,23 @@
   each('[data-theme-pick]', function (sel) {
     sel.value = theme();
     sel.addEventListener('change', function () {
-      if (sel.value === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', sel.value);
+      var swap = function () {
+        if (sel.value === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', sel.value);
+        paint();
+      };
       try { if (sel.value === 'system') localStorage.removeItem('ghast-theme'); else localStorage.setItem('ghast-theme', sel.value); } catch (e) {}
-      paint();
+      // The day and the night crossfade in place, where the browser can and nobody asked for less.
+      if (doc.startViewTransition && !still) doc.startViewTransition(swap); else swap();
     });
+  });
+
+  // The menu on a phone: a details element that works without the script; with it, Escape and a click
+  // outside close it, and it closes before the page changes.
+  each('[data-menu]', function (menu) {
+    var close = function () { if (menu.open) menu.open = false; };
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { close(); $('summary', menu).focus(); } });
+    doc.addEventListener('click', function (e) { if (!menu.contains(e.target)) close(); });
+    win.addEventListener('pagehide', close);
   });
 
   // Which computer. Phones get told Ghast is a desktop app, not a dead button.
@@ -87,25 +100,20 @@
     })
     .catch(function () {});
 
-  // The film. Without this script it is a still with the browser's own controls.
-  // With it, it plays while it is on screen and stops when it is not; one button
-  // pauses it. For people who ask for less motion it waits to be asked.
-  each('[data-film]', function (film) {
-    var btn = $('[data-film-btn]', film), want = !still, seen = false;
+  // The film opens from its small card in a dialog, with the browser's own controls and nothing else of ours. It
+  // plays when opened, unless someone asked for less motion (then it waits for Play), and stops when closed.
+  // Without this script the card is a plain link to the film.
+  var film = $('[data-film]');
+  each('[data-film-open]', function (card) {
+    if (!film || !film.showModal) return;
     var vid = function () { var v = film.querySelectorAll('video'); return v[1] && getComputedStyle(v[0]).display === 'none' ? v[1] : v[0]; };
-    var label = function () { btn.textContent = vid().paused ? (still && !vid().currentTime ? 'Play the film' : 'Play') : 'Pause'; };
-    var sync = function () {
-      each('video', function (v) { if (v !== vid() && !v.paused) v.pause(); }, film);
-      var v = vid();
-      if (want && seen) { var p = v.play(); if (p && p.catch) p.catch(function () { want = false; label(); }); } else v.pause();
-    };
-    each('video', function (v) { v.removeAttribute('controls'); v.addEventListener('play', label); v.addEventListener('pause', label); }, film);
-    btn.hidden = false; label();
-    btn.addEventListener('click', function () { want = vid().paused; seen = seen || want; sync(); });
-    if ('IntersectionObserver' in win) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }, { threshold: .35 }).observe(film);
-    else { seen = true; sync(); }
-    if (darkMQ.addEventListener) darkMQ.addEventListener('change', function () { sync(); label(); });
-    each('[data-theme-pick]', function (sel) { sel.addEventListener('change', function () { sync(); label(); }); });
+    card.addEventListener('click', function (e) {
+      e.preventDefault();
+      film.showModal();
+      if (!still) { var p = vid().play(); if (p && p.catch) p.catch(function () {}); }
+    });
+    film.addEventListener('close', function () { each('video', function (v) { v.pause(); }, film); });
+    film.addEventListener('click', function (e) { if (e.target === film) film.close(); });
   });
 
   // The manifesto's statements fill word by word with the scroll, where the browser can tie
@@ -157,14 +165,14 @@
     area.addEventListener('pointerleave', function () { chip.classList.remove('on'); });
   }
 
-  // The island types the why it was given, and the block lands in the row.
-  var isleWhy = $('.isle [data-typed]'), landing = $('.landing');
+  // The island types the why it was given, over the app.
+  var isleWhy = $('.isle [data-typed]');
   if (isleWhy) {
     var said = isleWhy.textContent;
     if (!still && 'IntersectionObserver' in win) isleWhy.textContent = '';
     seen(isleWhy.parentNode, function () {
       isleWhy.classList.add('typing');
-      type(isleWhy, said, function () { isleWhy.classList.remove('typing'); if (landing) landing.classList.add('landed'); });
+      type(isleWhy, said, function () { isleWhy.classList.remove('typing'); });
     });
   }
 
@@ -194,8 +202,8 @@
     doc.addEventListener('pointermove', look, { passive: true });
   }
 
-  // The parts of a feature, and the steps of how it works: choosing one swaps the picture,
-  // with a view transition where the browser has one and nobody asked for less.
+  // The parts of a feature: choosing one swaps the picture, with a view transition where the browser has one
+  // and nobody asked for less. Only the picture crossfades (html.swapping keeps the rest of the page still).
   each('[data-swap]', function (box) {
     var fig = $('[data-swap-pic]', box), btns = $$('button[data-shot], button[data-still]', box);
     var attr = btns[0] && btns[0].hasAttribute('aria-expanded') ? 'aria-expanded' : 'aria-current';
@@ -215,7 +223,11 @@
     };
     btns.forEach(function (b) {
       b.addEventListener('click', function () {
-        if (doc.startViewTransition && !still) doc.startViewTransition(function () { show(b); }); else show(b);
+        if (doc.startViewTransition && !still) {
+          root.classList.add('swapping');
+          var t = doc.startViewTransition(function () { show(b); });
+          t.finished.then(function () { root.classList.remove('swapping'); }, function () { root.classList.remove('swapping'); });
+        } else show(b);
       });
     });
   });

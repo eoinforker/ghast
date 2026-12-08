@@ -104,18 +104,26 @@ const collection = (key) => {
 const STD = JSON.parse(readFileSync(join(src, 'standards.json'), 'utf8'));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const day = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
-const citeList = (cs, most = 2) => cs.slice(0, most).map((c) => `${esc(c.title)}, ${day(c.at)}`).join(' · ') + (cs.length > most ? ` · and ${cs.length - most} more` : '');
-const TYPE_REFS = ['type-newsreader', 'type-dm-sans', 'type-poppins'];
+// The standards are drawn as the app's Standards page draws them (ghast/src/core/standardslook.ts), as a page worth
+// publishing: numbered sections, the principles in the serif at reading size, each with the capture it was first said
+// on, the colours as large chips, the faces as the specimens that were kept, the calls in the designer's words, and the
+// dead ends in grey. The page shows the first few of each, in the app's own order.
+const SHOWN = { principles: 4, decisions: 2, rejected: 2 };
+// The dead ends shown: the first few in the app's order, leaving out one whose reason is already on the page as a decision's.
+const deadEnds = () => STD.rejected.filter((r) => !STD.decisions.slice(0, SHOWN.decisions).some((d) => d.why === r.why)).slice(0, SHOWN.rejected);
+const TYPE_REFS = { Newsreader: 'type-newsreader', 'DM Sans': 'type-dm-sans', Poppins: 'type-poppins' };
+const picOf = (id) => { const e = DEMO.find((x) => x.id === id); return e && /^demo-[\w-]+\.jpg$/.test(e.imageFile || '') ? e.imageFile.slice(5, -4) : null; };
+// The capture a line is shown with: the latest one it was said on that has a picture, or the latest of all.
+const shownCite = (cs) => cs.find((x) => picOf(x.id)) || cs[0];
+const thumb = (c) => picOf(c.id) ? `<img class="std-th" src="/shots/ex-${picOf(c.id)}.webp" width="56" height="56" alt="" loading="lazy">` : '';
 const standards = () => {
-  const part = (h, body) => `<section class="std-part"><h3>${h}</h3>${body}</section>`;
-  const principles = part('Principles', `<ol class="std-list">${STD.principles.map((p) => `<li><p class="std-say">${esc(p.text)}</p><span class="cites">Said in ${p.cites.length} reasons: ${p.cites.slice(0, 2).map((c) => esc(c.title)).join(' · ')}${p.cites.length > 2 ? ` · and ${p.cites.length - 2} more` : ''}</span></li>`).join('')}</ol>`);
-  // A decision leads with the call itself, in the designer's words; the block it was written on is named in grey.
-  const decisions = part('Decisions', `<ol class="std-list">${STD.decisions.map((d) => `<li><i class="why">${esc(d.why)}</i><span class="cites">Decided ${day(d.cite.at)}, on ${esc(d.title)}</span></li>`).join('')}</ol>`);
-  // A colour names the first picture it is in, nothing more: the swatch is the point.
-  const colour = part('Colour, from the pictures', `<ul class="swatches">${STD.palette.map((s) => `<li><span class="sw" style="--sw: ${s.hex};"></span><code>${s.hex}</code><span class="cites">In ${esc(s.cites[0].title)}</span></li>`).join('')}</ul>`);
-  const type = part('Type', `${STD.type.length ? `<ul class="std-list">${STD.type.map((t) => `<li><p class="std-t"><b>${esc(t.name)}</b> <span class="cites">${citeList(t.cites, 1)}</span></p></li>`).join('')}</ul>` : '<p class="std-note">No typeface named in a reason yet. Kept as references:</p>'}<ul class="type-refs">${TYPE_REFS.map((n) => `<li>${pic(n)}<span>${esc(STD.titles[n])}</span></li>`).join('')}</ul>`);
-  const dropped = part('Dropped, and why', `<ol class="std-list">${STD.rejected.map((r) => `<li><p class="std-t"><b>${esc(r.what)}</b> <span class="cites">Dropped ${day(r.cite.at)}</span></p><i class="why">${esc(r.why)}</i></li>`).join('')}</ol>`);
-  return `<figure class="std" aria-label="Umbrella’s standards, as Ghast works them out from the example project’s captures and reasons"><figcaption class="std-head"><b>Umbrella</b><span>Standards, from ${STD.blocks} captures, ${STD.worded} with a reason in the designer’s words</span></figcaption><div class="std-grid"><div>${principles}${dropped}</div><div>${colour}${type}${decisions}</div></div></figure>`;
+  const sec = (n, h, body) => `<section class="std-sec"><h3><span>${String(n).padStart(2, '0')}</span>${h}</h3>${body}</section>`;
+  const principles = sec(1, 'Principles', `<ol class="std-ps">${STD.principles.slice(0, SHOWN.principles).map((p) => `<li><p class="std-say">${esc(p.text)}</p><p class="std-from">${thumb(shownCite(p.cites))}<span>Said in ${p.cites.length} reasons, lately on <b>${esc(shownCite(p.cites).title)}</b></span></p></li>`).join('')}</ol>`);
+  const colour = sec(2, 'Palette', `<ul class="std-sws">${STD.palette.map((s) => `<li><span class="sw" style="--sw: ${s.hex};"></span><code>${s.hex}</code><span class="std-in">${esc(s.cites[0].title)}</span></li>`).join('')}</ul>`);
+  const type = sec(3, 'Type', `<ul class="std-faces">${STD.type.map((t) => `<li>${TYPE_REFS[t.name] ? pic(TYPE_REFS[t.name]) : ''}<p class="std-t"><b>${esc(t.name)}</b> <span class="std-in">Named in ${t.cites.length} reason${t.cites.length === 1 ? '' : 's'}</span></p></li>`).join('')}</ul>`);
+  const decisions = sec(4, 'Decisions', `<ol class="std-rows">${STD.decisions.slice(0, SHOWN.decisions).map((d) => `<li><p class="std-dt">${esc(d.title)}</p><i class="why">${esc(d.why)}</i><span class="std-in">Decided ${day(d.cite.at)}</span></li>`).join('')}</ol>`);
+  const dropped = sec(5, 'Dead ends', `<ol class="std-rows dead">${deadEnds().map((r) => `<li><p class="std-dt"><s>${esc(r.what.replace(/\.$/, ''))}</s></p><i class="why">${esc(r.why)}</i><span class="std-in">Dropped ${day(r.cite.at)}</span></li>`).join('')}</ol>`);
+  return `<figure class="std" aria-label="Umbrella’s standards, as Ghast works them out from the example project’s captures and reasons"><figcaption class="std-top"><span class="std-kicker">Standards</span><b class="std-name">Umbrella</b><span class="std-made">From ${STD.blocks} captures, ${STD.worded} with a reason in the designer’s own words.</span></figcaption>${principles}<div class="std-pair">${colour}${type}</div><div class="std-pair">${decisions}${dropped}</div></figure>`;
 };
 // A file a release carries. Until there is a release it is a name, not a link.
 // The island, as the app draws it the moment something is kept: the picture, where it went, and the
