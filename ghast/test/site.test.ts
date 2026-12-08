@@ -67,7 +67,7 @@ describe('website', () => {
     expect(download).not.toMatch(/data-unreleased hidden/);
     expect(download).not.toMatch(/<a [^>]*data-asset/);
     // The home page's call goes to the download page, which says it in words; the home page never says Download itself.
-    expect(home).toMatch(/<a class="sky" href="\/download\/">[\s\S]*?<span>get ghast<\/span><\/a>/);
+    expect(home).toMatch(/<a class="soft" href="\/download\/">[\s\S]*?<span>get ghast<\/span><\/a>/);
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/>\s*Download( for| Ghast)?\b[^<]*<\/a>/);
     // Only the script says "Download", and only from inside what it does once a release is known.
     const js = read(path.join(pub, 'assets', 'site.js'));
@@ -101,8 +101,8 @@ describe('website', () => {
       }
       // One shadow, --float, and only for the two things that float over the page: the island and the phone's menu sheet.
       if (/box-shadow:(?!\s*none)/.test(body)) { shadows++; expect(sel, 'a shadow on something that does not float').toMatch(/^(\.isle|\.menu-sheet)$/); expect(body).toMatch(/box-shadow:\s*var\(--float\)/); }
-      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret, the dot by the page you are on in the menu, and the phone menu's one wash (its bar, its sheet and its veil).
-      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after|\.bar:has\(\.menu\[open\]\)|\.menu-veil|\.menu-sheet)$/);
+      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret, the dot by the page you are on in the menu, the phone menu's one wash (its bar, its sheet and its veil), and the big Get Ghast button at rest.
+      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after|\.bar:has\(\.menu\[open\]\)|\.menu-veil|\.menu-sheet|\.soft)$/);
     }
     expect(shadows).toBe(2);
     expect(css).toMatch(/--r: 10px;/);
@@ -374,8 +374,8 @@ describe('website', () => {
   it('asks for the download twice on the home page, and once at the end of every other page: no pill after every section', () => {
     const home = read(path.join(pub, 'index.html'));
     // The bar's pill and the one soft call at the end. Nothing between. (The phone's menu carries its own while it is open.)
-    const asks = [...home.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '').matchAll(/<a class="(pill[^"]*|soft|sky)" href="\/download\/"/g)].map(m => m[1]);
-    expect(asks).toEqual(['pill go', 'sky']);
+    const asks = [...home.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '').matchAll(/<a class="(pill[^"]*|soft)" href="\/download\/"/g)].map(m => m[1]);
+    expect(asks).toEqual(['pill go', 'soft']);
     for (const f of pages.filter(f => /compare|pricing/.test(f))) {
       const body = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '');
       expect([...body.matchAll(/<a class="pill[^"]*" href="\/download\/"/g)], path.relative(pub, f)).toHaveLength(0);
@@ -415,7 +415,7 @@ describe('website', () => {
   });
 
   // ghast/docs/TASTE.md, the picks: motion is quiet. One vocabulary for every control.
-  it('answers every control in one quiet way: hover a colour or fill in 150ms, a press one step darker at once, edges that darken, a soft button that crossfades', () => {
+  it('answers every control in one quiet way: hover a colour or fill in 150ms, a press one step darker at once, edges that darken, a big button that fills with a print', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).toMatch(/--t-hover: 150ms; --ease-hover: cubic-bezier\(\.2, 0, 0, 1\); --t-swap: 180ms;/);
     // Controls change colour, fill or an edge, in --t-hover, and a press lands in the first frame.
@@ -428,10 +428,16 @@ describe('website', () => {
     // A capture's or a cover's edge darkens when pointed at; accordion items answer the pointer.
     expect(css).toMatch(/\.blk:hover img \{ outline-color: var\(--ink-3\); \}/);
     expect(css).toMatch(/\.acc-list button\[aria-expanded="false"\]:hover \{ background: var\(--fill\);/);
-    // The big soft button: one crossfade of a bright photograph and its veil, in and out alike; its word keeps its colour.
-    expect(css).toMatch(/\.motion \.soft-ph, \.motion \.soft::after \{ transition: opacity var\(--t-swap\) var\(--ease-hover\); \}/);
+    // The big Get Ghast button rests in solid malachite; pointed at or pressed, a print fills it with its veil over
+    // --t-fill (360ms), in and out alike, and its word changes colour with it. A press lands at once.
+    expect(css).toMatch(/--t-fill: 360ms;/);
+    expect(css).toMatch(/\.soft \{[^}]*background: var\(--go\); color: var\(--go-ink\);/);
+    expect(css).toMatch(/\.motion \.soft::after \{ transition: opacity var\(--t-fill\) var\(--ease\); \}/);
+    expect(css).toMatch(/\.motion \.soft-ph \{ transition: opacity var\(--t-fill\) var\(--ease\);/);
+    expect(css).toMatch(/\.motion \.soft span \{ transition: color var\(--t-fill\) var\(--ease\)/);
+    expect(css).toMatch(/\.soft:hover \{ --soft-word: var\(--soft-lit\);/);
+    expect(css).toMatch(/\.motion \.soft:active \.soft-ph, \.motion \.soft:active::after, \.motion \.soft:active span \{ transition-duration: var\(--t-instant\); \}/);
     expect(css).not.toMatch(/brightness\(|clip-path/);
-    for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\.soft(:hover|:focus-visible)/.test(rule[1])) expect(rule[2], rule[1]).not.toMatch(/(^|;)\s*color:/);
     // Nothing that is not a control has a hover of its own beyond an edge or a fill: no transform anywhere outside a keyframe.
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (!/^\s*(from|to|\d+%)/.test(rule[1]) && /:hover|:active/.test(rule[1])) expect(rule[2], rule[1]).not.toMatch(/transform|translate|scale/);
   });
@@ -440,8 +446,8 @@ describe('website', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, ''), js = read(path.join(pub, 'assets', 'site.js'));
     const home = read(path.join(pub, 'index.html'));
     expect(home + css + js).not.toMatch(/landing|landed/);
-    // The site's keyframes: fades, the ghost drawing and blinking, the one marquee, the stone tied to the scroll, the words filling.
-    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise']);
+    // The site's keyframes: fades, the ghost drawing and blinking, the stone tied to the scroll, the words filling, and the print drifting slowly inside the big button while it is pointed at.
+    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise', 'soft-drift']);
     // The home page's own: a caret, a sheet fading in, a line settling into ink. Nothing that drops or springs.
     expect([...read(path.join(pub, 'assets', 'home.css')).matchAll(/@keyframes ([\w-]+)\s*\{([^}]*\}?)/g)].map(m => m[1]).sort()).toEqual(['caret', 'settle-in', 'sheet-in']);
     expect(read(path.join(pub, 'assets', 'home.css'))).not.toMatch(/cubic-bezier\([^)]*,\s*-|cubic-bezier\([^)]*,\s*1\.[1-9]|spring|bounce/);
