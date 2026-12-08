@@ -155,14 +155,42 @@ async function sessionOver() {
   await forget();
   location.replace('/app/');
 }
+/** A worker that is installing, once it has installed or failed, or after two seconds. */
+function settled(w: ServiceWorker) {
+  return new Promise<void>(done => {
+    const now = () => w.state === 'installed' || w.state === 'activated' || w.state === 'redundant';
+    if (now()) return done();
+    w.addEventListener('statechange', () => { if (now()) done(); });
+    setTimeout(done, 2000);
+  });
+}
+/** Tells the worker to let go of what it keeps, and waits for it to say so, or for two seconds. */
+function told(w: ServiceWorker) {
+  return new Promise<void>(done => {
+    const heard = (e: MessageEvent) => { if (e.data === 'forgotten') { navigator.serviceWorker.removeEventListener('message', heard); done(); } };
+    navigator.serviceWorker.addEventListener('message', heard);
+    w.postMessage('forget');
+    setTimeout(() => { navigator.serviceWorker.removeEventListener('message', heard); done(); }, 2000);
+  });
+}
 async function forget() {
   held = false; dirty = false; clearTimeout(timer); clearInterval(every);
   await saving?.catch(() => {});
   await store.wipe();
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghast.')) localStorage.removeItem(k); } catch { /* none kept */ }
   // The worker goes first, so nothing it would keep on the way out comes back: it is registered again on signing in.
-  try { for (const r of await navigator.serviceWorker?.getRegistrations() ?? []) await r.unregister(); } catch { /* no worker here */ }
-  try { for (const k of await caches.keys()) await caches.delete(k); } catch { /* no caches here */ }
+  // A worker still installing finishes first (or it would keep the page after the cache was emptied); the one in
+  // charge is told to let go, and is waited for until it says its cache is gone.
+  try {
+    await Promise.all((await navigator.serviceWorker?.getRegistrations() ?? []).map(async r => {
+      const coming = r.installing ?? r.waiting;
+      if (coming) await settled(coming);
+      if (r.active) await told(r.active);
+      await r.unregister();
+    }));
+  } catch { /* no worker here */ }
+  // Then the caches, until none is left: a request on its way can still be answered as this runs.
+  try { for (let i = 0; i < 5; i++) { const keys = await caches.keys(); if (!keys.length) break; await Promise.all(keys.map(k => caches.delete(k))); } } catch { /* no caches here */ }
   for (const u of urls.values()) URL.revokeObjectURL(u);
 }
 

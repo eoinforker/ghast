@@ -25,21 +25,35 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
+// Signing out tells the worker to let go: from then on it keeps nothing, even for the page that is reloading on the
+// way out, and it says so once its cache is gone, which the page waits for.
+let letGo = false;
+self.addEventListener('message', e => {
+  if (e.data !== 'forget') return;
+  letGo = true;
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) await caches.delete(k);
+    e.source?.postMessage('forgotten');
+  })());
+});
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith('/app/')) return;
   const page = e.request.mode === 'navigate' || url.pathname === '/app/';
   const key = page ? '/app/' : url.pathname;
   e.respondWith((async () => {
-    const cache = await caches.open(SHELL);
+    // Only installing makes the cache; a fetch adds to it only while it is there, so a cache deleted on signing out
+    // is never made again by a request still on its way.
+    const cache = !letGo && await caches.has(SHELL) ? await caches.open(SHELL) : null;
     // A file named for its contents never changes: what is kept is as good as what would arrive.
-    if (!page && /-[A-Z0-9]{8}\.(js|css)$/.test(url.pathname)) { const had = await cache.match(key); if (had) return had; }
+    if (cache && !page && /-[A-Z0-9]{8}\.(js|css)$/.test(url.pathname)) { const had = await cache.match(key); if (had) return had; }
     try {
       const res = await fetch(page ? '/app/' : e.request, { cache: 'no-cache' });
-      if (res.ok && res.type === 'basic') cache.put(key, res.clone());
+      if (cache && !letGo && res.ok && res.type === 'basic') await cache.put(key, res.clone()).catch(() => {});
       return res;
     } catch (err) {
-      const had = await cache.match(key);
+      const had = cache && await cache.match(key);
       if (had) return had;
       throw err;
     }
