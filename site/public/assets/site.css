@@ -65,7 +65,7 @@
   --ease: cubic-bezier(.2, .8, .2, 1); --ease-swap: cubic-bezier(.4, 0, .2, 1); --ease-exit: cubic-bezier(.4, 0, 1, 1);
   /* The site's controls: every hover is a colour or a fill in --t-hover on --ease-hover; a press is one step darker at
      once. The big button fades its print in over --t-fill. A line waiting to be read sits at --dim. */
-  --t-hover: 150ms; --ease-hover: cubic-bezier(.2, 0, 0, 1); --t-swap: 180ms; --t-fill: 360ms; --dim: .38;
+  --t-hover: 150ms; --ease-hover: cubic-bezier(.2, 0, 0, 1); --t-swap: 180ms; --t-fill: 360ms; --t-drift: 8s; --dim: .38;
   /* The one living detail: the ghost draws itself once and opens its eyes. */
   --t-draw: 1.4s; --hold-draw: .4s; --ease-draw: cubic-bezier(.6, 0, .3, 1); --t-blink: .5s; --hold-blink: 2s; --type-char: 28ms;
   /* The four works round the hero's stone come up one after another, after the ghost has drawn itself. */
@@ -575,7 +575,7 @@ html:has(.menu[open]) { overflow: hidden; }
 /* The big button: the print fades in on the site's ease, and drifts a few per cent over eight seconds only while it is
    held (paused otherwise, so it picks up where it stopped). A press shows it at once. */
 .motion .soft::after { transition: opacity var(--t-fill) var(--ease); }
-.motion .soft-ph { transition: opacity var(--t-fill) var(--ease); animation: soft-drift 8s var(--ease-swap) infinite alternate paused; }
+.motion .soft-ph { transition: opacity var(--t-fill) var(--ease); animation: soft-drift var(--t-drift) var(--ease-swap) infinite alternate paused; }
 .motion .soft span { transition: color var(--t-fill) var(--ease), text-shadow var(--t-fill) var(--ease); }
 .motion .soft:focus-visible .soft-ph, .motion .soft:active .soft-ph { animation-play-state: running; }
 @media (hover: hover) and (pointer: fine) { .motion .soft:hover .soft-ph { animation-play-state: running; } }
