@@ -9,15 +9,14 @@ body.s-home {
   --settle-from: #c9c9c9; /* where a line starts before it settles into ink */
   --tint-why: #c8efd9;    /* the one green block, behind "why" */
   --panel: #f3f3f2;
-  --soft-pill: #efefee;
   --shadow: rgba(20, 21, 20, .22);
   --t-reveal-std: 1.4s; --ease-out-std: cubic-bezier(.16, 1, .3, 1);
   background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --soft-pill: #232523; --shadow: rgba(0, 0, 0, .6); }
+  :root:not([data-theme="light"]) body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
 }
-:root[data-theme="dark"] body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --soft-pill: #232523; --shadow: rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
 
 .s-home main { overflow-x: clip; }
 .s-home main section { text-align: center; }
@@ -39,9 +38,11 @@ body.s-home {
 .s-lift { position: relative; }
 .s-lift::after { content: ""; position: absolute; z-index: -1; left: 14%; right: 18%; bottom: -1.5%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
 .cut { width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(20, 21, 20, .1)); }
-.s-perch { position: absolute; z-index: 3; left: 62.5%; top: -7.4%; width: clamp(34px, 4.4vw, 64px); }
+/* The ghost perches on the ebony grip, low enough that it never covers a letter: its feet on the grip's top edge,
+   which at 89.5% across the teapot stands near 40% of its height; the feet sink a little into it, so it sits. --gw is its width, and about its height. */
+.s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(91% - var(--gw) / 2); top: calc(40.5% - var(--gw)); width: var(--gw); }
 .s-perch .sketch { width: 100%; }
-.s-file { position: absolute; z-index: 3; left: 70%; top: 9%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
+.s-file { position: absolute; z-index: 3; left: 62%; top: 38%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
 .s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 600 clamp(22px, 1.75vw, 28px)/1 var(--say); letter-spacing: -.045em; }
 
 /* Around the line, a few works from the open collections, each drifting at its own rate as you scroll, some over the type. */
@@ -51,6 +52,7 @@ body.s-home {
 .s-collage .k2 { left: 84%; top: 4%; width: clamp(70px, 7vw, 120px); }
 .s-collage .k3 { left: 15%; top: 1%; width: clamp(70px, 6.6vw, 112px); }
 .s-collage .k4 { z-index: 2; left: 82%; top: 54%; width: clamp(80px, 8.4vw, 146px); }
+.s-collage .k5 { left: 19%; top: 74%; width: clamp(56px, 5.6vw, 96px); }
 .s-hero h1, .s-obj, .s-sub { position: relative; }
 .s-sub { z-index: 1; }
 
@@ -131,9 +133,10 @@ body.s-home {
 .s-pile-row b { color: var(--ink-2); font: 500 15px/1.1 var(--sans); letter-spacing: -.02em; }
 .s-pile-row span { color: var(--h-grey); font: 400 13.5px/1.1 var(--argue); }
 
-/* What it does: four quiet tiles; pointed at, each floods with its own colour. Opened, a sheet in that colour. */
+/* What it does: four quiet tiles; pointed at, each floods with its own colour. Opened, a sheet in that colour.
+   The heading and the tiles come up together, as one piece, so the heading never stands alone over a gap. */
 .s-does { padding: 8vh 20px 16vh; }
-.s-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1120px; margin: clamp(40px, 7vh, 72px) auto 0; padding: 0; list-style: none; }
+.s-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1120px; margin: clamp(24px, 3.6vh, 40px) auto 0; padding: 0; list-style: none; }
 .tile { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; width: 100%; aspect-ratio: 4 / 5; padding: 22px 22px 24px; border: 0; border-radius: 18px; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; transition: background-color .2s var(--ease-out-std), color .2s var(--ease-out-std); }
 .tile .cut { align-self: center; width: auto; max-width: 70%; height: 44%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(20, 21, 20, .16)); }
 .tile b { font: 700 clamp(26px, 2.3vw, 36px)/.95 var(--say); letter-spacing: -.05em; }
@@ -173,14 +176,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 .s-verse p + p { margin-top: 18px; }
 .s-verse .ink { color: var(--ink); }
 
-/* The last call: a big soft pill; pointed at, a sky by Arthur Wesley Dow fills it from inside. */
+/* The last call: the big button (site.css), set larger here in the headline's face. Ready at rest in malachite; pointed
+   at, pressed or focused, Hiroshige's whirlpool fills it from inside and turns very slowly behind the word. */
 .s-call { padding: 6vh 20px 18vh; }
-.sky { position: relative; display: inline-grid; place-items: center; overflow: hidden; isolation: isolate; padding: .1em .62em .16em; border-radius: .3em; background: var(--soft-pill); color: var(--h-grey); font: 700 clamp(48px, 5.4vw, 84px)/1.05 var(--say); letter-spacing: -.055em; }
-.sky img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .3s var(--ease-out-std); }
-.sky span { transition: color .3s var(--ease-out-std); }
-@media (hover: hover) and (pointer: fine) { .sky:hover img { opacity: 1; } .sky:hover span { color: #3f4a52; } }
-.sky:focus-visible img { opacity: 1; }
-.sky:active { background: var(--fill-2); }
+.s-call .soft { padding: .1em .62em .16em; border-radius: .3em; font: 700 clamp(48px, 5.4vw, 84px)/1.05 var(--say); letter-spacing: -.055em; }
 .s-call p { margin-top: 18px; color: var(--s-grey); font: 400 14.5px/1.3 var(--sans); }
 
 /* The footer as a rounded grey panel, no lines. */
@@ -199,6 +198,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 @keyframes settle-in { to { opacity: 1; } }
 .motion .s-why .why { color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); }
 .motion .s-why .why.typing { --p: 0; }
+.s-why .why-rest { color: transparent; }
 .motion .s-why .why.typed { transition: color 1.4s var(--ease-out-std); }
 
 /* A phone: the line in three, the captures in two staggered columns, the related works in a taller field. */
@@ -206,7 +206,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-hero { padding-top: 28px; }
   .s-collage .k1 { display: none; }
   .s-collage .k2 { left: 84%; top: 1%; width: 56px; }
-  .s-collage .k3, .s-collage .k4 { display: none; }
+  .s-collage .k3, .s-collage .k4, .s-collage .k5 { display: none; }
   .s-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
   .tile { aspect-ratio: 4 / 5.4; padding: 16px; gap: 16px; border-radius: 16px; }
   .tile span { font-size: 13px; }
@@ -216,7 +216,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-hero h1 .l1 { display: contents; }
   .s-hero h1 .w { display: block; }
   .s-obj { width: 84vw; margin-top: -7vw; }
-  .s-perch { width: 34px; }
+  .s-perch { --gw: 34px; }
   .s-file { left: auto; right: 2%; top: auto; bottom: -10%; }
   .s-sub { margin-top: 34px; }
   .s-say { min-height: 64vh; }

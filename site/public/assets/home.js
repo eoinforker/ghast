@@ -69,20 +69,28 @@
   };
   var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
 
-  // The why under the captures: typed once, in grey, then it settles into ink.
+  // The why under the captures: typed once, in grey, then it settles into ink. The whole line is laid out from the
+  // start (the part still to come is there but clear), so it never reflows or clips, and the typing is worked out
+  // from the clock: a throttled or backgrounded tab, or a reader who scrolls on, still ends with the whole line.
   $$('[data-type-why]').forEach(function (el) {
-    var text = el.textContent, done = false;
-    el.style.minHeight = el.offsetHeight + 'px';
-    el.textContent = ''; el.classList.add('typing');
+    var text = el.textContent, done = false, t0 = 0, per = 48, timer = 0;
+    var shown = doc.createElement('span'), rest = doc.createElement('span');
+    rest.className = 'why-rest'; el.textContent = ''; el.appendChild(shown); el.appendChild(rest);
+    var put = function (n) { shown.textContent = text.slice(0, n); rest.textContent = text.slice(n); };
+    put(0); el.classList.add('typing');
+    var finish = function () {
+      if (done === 2) return; done = 2; clearTimeout(timer); put(text.length);
+      setTimeout(function () { el.classList.add('typed'); el.classList.remove('typing'); }, 250);
+    };
+    var step = function () {
+      var n = Math.min(text.length, Math.floor((performance.now() - t0) / per) + 1);
+      put(n); if (n < text.length) timer = setTimeout(step, per * (0.7 + Math.random() * 0.6)); else finish();
+    };
     seen(el, 0.6, function (on) {
-      if (!on || done) return; done = true;
-      var i = 0;
-      (function step() {
-        el.textContent = text.slice(0, ++i);
-        if (i < text.length) setTimeout(step, 34 + Math.random() * 30);
-        else setTimeout(function () { el.classList.add('typed'); el.classList.remove('typing'); }, 250);
-      })();
+      if (on && !done) { done = 1; t0 = performance.now(); step(); }
+      else if (!on && done === 1) finish();
     });
+    doc.addEventListener('visibilitychange', function () { if (doc.hidden && done === 1) finish(); });
   });
 
   // The gallery: a slow loop that runs on its own (transform only), held while pointed at, focused, dragged or
