@@ -27,65 +27,67 @@ Brand v6: made by people (see the brand), in the one system chosen in
 structure in `REFERENCE.md` section for section, in Ghast's own words,
 pictures, type and colour:
 
-1. **The bar**: the mark and the name in grey; two small pills, Manifesto and
-   a flat green Get Ghast.
+1. **The bar**: the mark and the name in grey; two words, Manifesto and
+   Pricing, and a flat green Get Ghast. On a phone the words fold into one,
+   **Menu**, a `<details>` that opens every page over the page (it works
+   without the script).
 2. **The hero**: "Keep why you designed it that way." in Bricolage Grotesque
    800, very tight, with a malachite scholar's rock (`public/photos`, The Met,
    public domain) under its last line. The ghost, drawn as a line, perches on
    the full stop with a small `entries.json` chip in Geist Mono (the archive's
    real file name). While the hero is held on screen the stone rises into the
-   line with the scroll; the ghost draws itself, opens its eyes once and lifts
-   when pointed at; the chip follows the pointer. Under the stone, the
+   line with the scroll; the ghost draws itself, opens its eyes once and its
+   eyes follow the pointer; the chip follows the pointer. Under the stone, the
    second line, which carries the outcome: "Your reasons add up to your own
    standards." (see "The hero's second line" below). Then the decided lede.
-3. **The dream**: "Every design starts as a reason." in Instrument Serif,
-   over a second stone, then **the manifesto** in one narrow column, all in
-   the serif: the reasons at about 26px, and each statement alone on a
-   screen of its own, its words filling in as it passes the middle.
-4. **The big soft button**: a photograph of Garnier's drafting room (The Met,
-   public domain) opens inside it from where it is pointed at. Then **the
-   turn**: one large grey line, "Not a company's brand portal. A designer's
-   own standards."
+3. **The app, large** (the second screen): the example project open in Ghast,
+   in the light, with the island over its corner typing a real why. Under it,
+   a small card, "One capture, start to finish", that opens the film in a
+   dialog with the browser's own controls (without the script it is a link to
+   the film).
+4. **One statement and the turn**: "Keep the why." in the serif, filling as it
+   is read, with a link to the manifesto (the whole manifesto lives on
+   `/manifesto/` since December 2026, as Sublime keeps its own off its home
+   page); then one large grey line, "Not a company's brand portal. A
+   designer's own standards."
 5. **The four jobs** (`ghast/docs/POSITIONING.md`), in order, each a heading
    in the middle with real content from the example project:
    1. *Stay consistent, on your own and with your team*: **your standards**,
-      an interface fragment built in HTML/CSS from `src/standards.json`
-      (principles with the reasons they were said in, decisions, the colours
-      in the pictures, type, and what was dropped, each with its date and the
-      captures it came from). Under it, one line: in the app this is the
-      Standards page, for a project or all your work, corrected a line at a
-      time, published as a room or exported as Markdown.
-   2. *Write down how you work, while you work*: capture (the island types a
-      real why, then the block lands in the row running off both edges; then
+      drawn as the app's Standards page (`ghast/src/core/standardslook.ts`)
+      from `src/standards.json`: a white page with five numbered sections and
+      no rules, the first four principles in the serif at reading size with
+      the capture each was said on, the colours as large chips, the faces as
+      their specimens, two decisions and two dead ends in grey. Under it, one
+      line: in the app this is the Standards page.
+   2. *Write down how you work, while you work*: a row of the example's
+      lightest and most varied captures (poster, type specimen, mark,
+      reference, colour study, screen, moodboard), running off both edges;
       one short line on finding it by why, beside a field that types a real
-      reason and the capture it finds, and the example's short reasons
-      rolling slowly past), and directions (four parts, one open at a time,
-      each swapping a real picture with a view transition, the example's
-      decision card over it). Find by why was its own section until December
-      2026; it was folded in to give the page back its room.
+      reason and the capture it finds; the example's short reasons rolling
+      slowly past; then, in one plain line, directions: three parts, one open
+      at a time, each crossfading its real picture, the example's decision
+      card over it.
    3. *Publish what you make*: three collections on their flat covers, with
-      counts from the archive.
+      counts from the archive, and under them **together**, how Ghast is
+      social, in three lines: "Now" (teams, rooms), "Coming, not built yet"
+      in grey (following, building on work with credit, conversation beside
+      the work), and no feed, likes, follower counts or scores.
    4. *Give your agents your standards*: the one flat green band, the tools'
       names and what Ghast hands an agent.
-   Then **together**: how Ghast is social, the communal way. "Now" lists
-   only what is built (teams, rooms); "Coming, not built yet" lists following
-   someone's standards, building on work with credit, and conversation beside
-   the work, set in grey. No feed, likes, follower counts or scores, and no
-   counts of people anywhere.
-6. **The quiet column**, a sixth of the way in, hairlines between: the
+6. **The quiet column**, two columns with space between, no rules: the
    definition "Ghast is a., b., c., d. +" (the + opens a field that keeps
-   nothing) and pricing as a list. (The "How it works" stepper and the
-   "Four things we believe" row were cut in December 2026: the four jobs and
-   the manifesto page say the same, and the page needed the room.)
-7. **The film**: one capture recorded from the app, start to finish.
-8. **The closing note** (with the one line that says Ghast works for anyone
-   who makes things), **the last call**, and **the footer**: one line,
-   then a grey panel with the name, two pills, four short columns, the line
-   that says which faces the site is set in and why, and the theme picker
-   (System, Light, Dark; remembered).
+   nothing) and pricing as a list.
+7. **The closing note** (with the one line that says Ghast works for anyone
+   who makes things), **the last call** (the big soft button: a bright
+   photograph of Garnier's drafting room crossfades in behind its word), and
+   **the footer**: the maker's name, four short columns, the line that says
+   which faces the site is set in and why, and the theme picker (System,
+   Light, Dark; remembered).
 
-The other pages open on the same big line, sometimes with a stone, then one
-quiet column. Compare pages set the two tools side by side, question by
+The other pages open on a smaller line (76px at most) with an object of
+their own (a stone, a print from The Met, or the app), then one quiet
+column. The changelog leads each release with a picture and keeps the full
+list behind a disclosure. Compare pages set the two tools side by side, question by
 question, end each with a pill, and end by saying where the other tool is
 better.
 
@@ -115,14 +117,17 @@ better.
   mid grey at AA on it. `--fill` stays for the small pills, chips and tags. Two radii: `--r` (10px) for
   anything with a corner, fully round for a pill. One shadow, `--float`,
   only for the island, which floats.
-- **Motion** is short, springy and tied to the reader: the line fade, the
-  stone and the manifesto's words with the scroll (CSS scroll-driven
-  animation, where the browser has it), the ghost, the chip, the island and
-  the search typing once, the block landing, the button's photograph, the
-  slow row of reasons, the view transitions. All of it only under
-  `html.motion`, which `site.js` sets when nobody asked for reduced motion;
-  without the script everything is there as plain content (the why already
-  typed, every part and step written out, the reasons as a still cloud).
+- **Motion** is quiet (`ghast/docs/TASTE.md` picks, `ghast/docs/MOTION.md`):
+  fades and colour, short, never a spring, a drop, a lift or a slide. Every
+  hover is a colour, fill or edge in 150ms; every press is one step darker at
+  once; captures and covers darken their edge when pointed at. New things fade
+  in where they are. Lines wait at 38% and come up in 300ms; the stone and the
+  manifesto's words follow the scroll; the ghost draws itself and blinks once;
+  the island and the search type once; the reasons roll slowly past; the big
+  soft button crossfades a bright photograph in 180ms; pages, the theme and the
+  accordion's picture crossfade. All of it only under `html.motion`, which
+  `site.js` sets when nobody asked for reduced motion; without the script
+  everything is there as plain content.
 - **Words.** Every title, why and call on a block is read from
   `Resources/Demo/entries.json` by `build.mjs` (`{{blk:name}}`,
   `{{decision:start of title}}`, `{{island:name}}`, `{{whys}}`), so nothing a
@@ -158,12 +163,10 @@ The built pages are committed, so `public/` can be deployed as it is.
 and fails if the page scrolls sideways or anything crosses the edge without
 something clipping it. The site's test (`ghast/test/site.test.ts`) runs it
 too wherever a Chromium is installed, and holds the home page under
-16,000px at 1440 (about 15,860 now: each manifesto statement has a screen of
-its own, the hero is held while the stone rises, and the four jobs, your
-standards and the communal section follow). It was raised to 17,000 for a
-while in December 2026, then put back by folding find by why into the
-capture job and leaving the beliefs to the manifesto page. Past 16,000,
-cut, not pad.
+9,000px at 1440 (about 8,860 now). It was 12,853 when the site was measured
+against its references (`ghast/docs/GAPS-SITE.md`); the manifesto moved to
+its own page, together folded into publishing and the film went behind a
+small card. Past 9,000, cut, not pad.
 In a page: `{{blk:name|options}}` is a block from the example project
 (`kind=…` adds a label, `verdict` the call that was made, `nowhy` leaves the
 why off), `{{decision:Title start}}` a decision card, `{{collection:umbrella|room|decisions}}`
@@ -262,7 +265,7 @@ Read `reports/Arena Sublime and Figma teardown.md` before changing the site. The
 - **Designers first.** The whole site speaks to designers, with design work in every example. No list of professions and no for-whom element; one quiet line near the end (the closing note) says it also works for anyone who makes things: illustration, video, writing, study.
 - **Social the communal way.** Teams, rooms, following someone's standards, building on work with credit, conversation beside the work. Only what is built is shown as built; the rest is marked "Coming, not built yet". Never a feed, likes, follower counts, scores or counts of people.
 - **The colophon** (`/colophon/`) names the type and why, how the pictures are made, the tools, how AI was and was not used, and the money. Link it from the footer. Keep every claim on it true and checkable.
-- **The system is the lab's** (`lab/home.html`, December 2026): Bricolage Grotesque headlines, Instrument Serif statements (italic only for a person's own words), Geist for the interface and Geist Mono only for machine data; one flat malachite accent and greys; hairlines; two radii; one shadow for what floats; short springy motion tied to the reader, off under reduced motion; light and dark.
+- **The system is the lab's** (`lab/home.html`, December 2026): Bricolage Grotesque headlines, Instrument Serif statements (italic only for a person's own words), Geist for the interface and Geist Mono only for machine data; one flat malachite accent and greys; hairlines; two radii; one shadow for what floats; quiet motion (fades and colour, never a spring, a lift or a slide, ghast/docs/TASTE.md picks 3 to 6) tied to the reader, off under reduced motion; light and dark.
 - **No AI tells.** No mesh or aurora gradients, glow, glass, gradient text, floating tilted objects, confetti, highlighter swipes, eyebrow labels over every section, or rows of three icon cards. Newer tells too: cream "paper" backgrounds, italic serif display headlines, and mono used for a technical feel rather than for machine data.
 - **Specific over clever.** Every line must fail the competitor-swap test (a competitor could not say it). Prefer dated, checkable facts. Admit what is not built.
 - **Still to do from the report:** a "Ghast on Ghast" public room with the redesign's signed decisions; honest compare pages (Are.na, Sublime, Figma's version history) that say where each is better (first versions at `/compare/`, December 2026); an agents quickstart (Claude Code, Cursor, any MCP client); importers listed once built; a students page; open numbers only when they are real.

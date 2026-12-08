@@ -85,7 +85,7 @@ These four keyframes replace all fifteen in the app today (`rise`, `pop`, `up`, 
 - **Focus-visible:** ring, `--t-instant`.
 - **Disabled:** `opacity: .4`, `cursor: default`, no hover. Becoming enabled (a field filled in) fades to 1 in `--t-quick --ease`, so the person sees it wake.
 - **Busy:** the label swaps to its -ing word ("Saving…", "Signing in…") with a `--t-quick` crossfade; the button's width is frozen at its idle width (`min-width` set from `offsetWidth` before the swap) so nothing reflows; `pointer-events: none; aria-busy="true"`. If still busy after `--wait-busy` (600ms) a 6px dot appears left of the label and breathes (3.12). On success the label swaps to the past tense ("Saved") for `--hold-saved`, then back. On failure it swaps back at once and the error appears (3.5).
-- **Site soft button (`.soft`):** the photograph fades in under the word: `opacity` in `--t-gentle --ease`, text colour in `--t-quick`; out `--t-quick --ease-exit`. No circle opening from the pointer, no lean toward it (decided after the picks: a shape that follows the pointer is the lean in another form). Measured: Sublime's "try sublime" fades its picture in over 150ms (5 frames at 30fps, 85% of the change in the first two) and out in 100ms.
+- **Site soft button (`.soft`):** a bright photograph and a thin veil of the page's colour crossfade in under the word, `opacity` in `--t-swap` (180ms) `--ease-hover`, the same both ways; the word keeps its colour throughout, so it never sinks into the picture. Press: the veil one step darker at once. No circle opening from the pointer, no lean toward it (decided after the picks: a shape that follows the pointer is the lean in another form). Measured: Sublime's "try sublime" fades its picture in over 150ms (5 frames at 30fps, 85% of the change in the first two) and out in 100ms.
 - RM: colour and opacity only, as above; the soft button shows the photograph as a plain `--t-quick` fade with no circle.
 
 ### 3.3 Icon button and floating controls (`.icon`, `.round`, `.fab`, `.dock .tile`, `.jump`)
@@ -171,13 +171,16 @@ Exactly a menu (3.8): `grow-in var(--t-quick) var(--ease)` from the trigger, out
 - Measured: Bluesky's phone bottom tabs swap content in a single frame (no animation at all); Are.na's theme and view swaps are single frames too. A 200ms crossfade is the gentlest step up from instant that still reads as one place.
 - RM: instant (View Transition durations are 0).
 
+### 3.13a Controls on the site
+The site's own two tokens, in `site.css` `:root` beside the shared ones: `--t-hover: 150ms` and `--ease-hover: cubic-bezier(.2, 0, 0, 1)`. Every hover on the site is a colour, a fill or an edge in `--t-hover --ease-hover`, both ways (measured: Sublime 150ms, Linear about 150ms, Figma 180ms). Every press is one step darker (`--fill` to `--fill-2` to `--fill-3`, `--go` to `--go-hover` to `--go-press`) in `--t-instant`. A capture's or a cover's edge darkens on hover; an accordion item that is not open fills on hover. Choosing an accordion item crossfades only its picture (`html.swapping` stills the root); the theme picker crossfades the page.
+
 ### 3.14 Page change on the site
 - `@view-transition { navigation: auto; }` in `site.css`. The header bar has `view-transition-name: site-bar` and `animation: none`; the rest crossfades with the same two rules as 3.13 (old out `--t-quick`, new in `--t-gentle`). Browsers without cross-document View Transitions just navigate.
 - In-page anchors jump; `scroll-behavior: smooth` only when the target is within one screen.
 - RM: plain navigation.
 
 ### 3.15 Scroll reveal on the site
-- **`[data-fade]`:** starts at `opacity: .14` (present, readable, quiet) and comes to 1 in `--t-reveal --ease` once, when its top passes 85% of the viewport height (IntersectionObserver `rootMargin: 0px 0px -15% 0px`). It never fades back. No rise. Today: `.7s ease`. Measured: Sublime's own fades on sublime.app are `opacity .7s cubic-bezier(.4, 0, .2, 1)`.
+- **`[data-fade]`:** starts at `--dim` (`.38`: present and readable, only quieter; `.14` read as a ghost in the site audit, `docs/GAPS-SITE.md` gap 8) and comes to 1 in `--t-reveal` (300ms) `--ease` once, when its top passes 85% of the viewport height (IntersectionObserver `rootMargin: 0px 0px -15% 0px`). It never fades back. No rise. The manifesto's words fill from the same `--dim`. Measured: Sublime's own fades on sublime.app are `opacity .7s cubic-bezier(.4, 0, .2, 1)`.
 - **Manifesto words:** scroll-linked fill, `animation-timeline: view(); animation-range: entry 30% cover 48%; linear`. Keep.
 - **Hero stone:** scroll-linked rise of 9svh with a 1.06 scale on the sticky stage, linear. Keep: it is the one object that answers the scroll, and it never leaves its stage.
 - **Marquee of reasons:** `roll 70s linear infinite`, paused on hover and on focus within. Keep: the one slow loop.
