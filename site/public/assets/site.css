@@ -174,7 +174,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .blk figcaption b { font-weight: 500; font-size: 14px; color: var(--ink); }
 .blk figcaption > span { color: var(--ink-3); font-size: 14px; line-height: 1.4; }
 .works, .prose .works { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.works a { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 6px; border-radius: var(--r); color: var(--ink-3); font-size: 14px; line-height: 1.4; font-weight: 400; }
+.works :is(a, .own) { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 6px; border-radius: var(--r); color: var(--ink-3); font-size: 14px; line-height: 1.4; font-weight: 400; }
 .works img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r); }
 .works b { color: var(--ink); font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .works a:hover { background: var(--fill); color: var(--ink-2); } }
@@ -451,6 +451,11 @@ html:has(.menu[open]) { overflow: hidden; }
 .prose .say { margin: 72px 0; color: var(--ink); font: 400 clamp(28px, 3vw, 40px)/1.12 var(--argue); letter-spacing: -.015em; text-align: center; }
 .prose .say.big { font-size: clamp(52px, 6.4vw, 96px); line-height: .96; }
 .prose .center { text-align: center; }
+/* A photograph in the column, at its own shape, with one short grey line under it. */
+.prose .pic { margin: 56px 0; }
+.prose .pic img { width: 100%; height: auto; border-radius: var(--r); }
+.prose .pic.tall { width: min(340px, 100%); margin-left: auto; margin-right: auto; }
+.prose .pic figcaption { max-width: 30em; margin-top: 12px; color: var(--ink-3); font-size: 14px; line-height: 1.4; }
 .draft { margin-bottom: 28px; padding: 14px 16px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font-size: 15px; }
 .draft .label { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #ffe270; color: #3d3000; font-weight: 500; font-size: 13px; }
 .gap { padding: 0 3px; background: #fff3c2; color: #3d3000; }

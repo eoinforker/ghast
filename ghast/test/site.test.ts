@@ -318,7 +318,8 @@ describe('website', () => {
     let ours = 0;
     for (const w of works) {
       const why = unesc(w.match(/<i class="why">([^<]+)<\/i>/)![1]);
-      if (/\/photos\/guests\//.test(w)) { ours++; continue; }
+      // A guest's piece, or one of the owner's photographs (photos/forker-*): the line under it is ours.
+      if (/\/photos\/(guests\/|forker-)/.test(w)) { ours++; continue; }
       expect(written.has(why), why).toBe(true);
     }
     if (ours) expect(home).toMatch(/the lines under their work are ours/);

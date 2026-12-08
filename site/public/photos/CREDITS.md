@@ -98,8 +98,12 @@ Dresser drew a teapot in which every part is where it is for a reason. Ohr pinch
 
 Supplied by Eoin Forker for this site. They are not public domain: don't reuse them outside the Ghast site.
 
-- `forker-lens.webp`: a hand holding a camera lens over a bed of magenta pinks. Supplied by Eoin Forker. In the home page's row of captures.
-- `forker-palm.webp`: a palm seen through blurred leaves in the foreground. Supplied by Eoin Forker. Among the works round the home page's headline.
+- `forker-lens.webp`: a hand holding a camera lens over a bed of magenta pinks. Supplied by Eoin Forker. In the home page's row of captures, and on the colophon.
+- `forker-palm.webp`: a palm seen through blurred leaves in the foreground. Supplied by Eoin Forker. In the home page's moving gallery.
+- `forker-summit.webp`: walkers on a rocky summit above pink and gold mist at sunrise, trimmed top and bottom. Supplied by Eoin Forker. Behind the home page's line about writing the reason down, faded into the page.
+- `forker-bird.webp`: a long-tailed bird in flight, cut out of its teal sky for this site. Supplied by Eoin Forker. Beside the home page's line about choosing one direction.
+- `forker-lake.webp`: lilac snow over a half-frozen lake, gold mist rising at one side. Supplied by Eoin Forker. In the home page's moving gallery, and on the manifesto.
+- `forker-poppy.webp`: a field of orange poppies under a pale pink sky, kept at its own small size (512 by 366). Supplied by Eoin Forker. Among the things kept round the home page's headline.
 
 ## Guest work
 

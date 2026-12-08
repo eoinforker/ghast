@@ -119,7 +119,12 @@ const island = (name) => {
 // A file a release carries. Until there is a release it is a name, not a link.
 // Every work in public/photos, credited: title, maker, date, collection, licence and its own page (src/works.json, from CREDITS.md).
 const WORKS = JSON.parse(readFileSync(join(src, 'works.json'), 'utf8'));
-const works = () => `<ul class="works">${Object.entries(WORKS).map(([k, w]) => `<li><a href="${esc(w.link)}"><img src="/photos/${k}.webp" width="${w.w}" height="${w.h}" alt="" loading="lazy"><span><b>${esc(w.title)}</b> ${esc(w.maker)}, ${esc(w.date)}. ${esc(w.collection)}. ${esc(w.licence)}.</span></a></li>`).join('')}</ul>`;
+// The owner's own photographs have no collection page: they are named, and credited as supplied.
+const works = () => `<ul class="works">${Object.entries(WORKS).map(([k, w]) => {
+  const im = `<img src="/photos/${k}.webp" width="${w.w}" height="${w.h}" alt="" loading="lazy">`;
+  if (w.supplied) return `<li><span class="own">${im}<span><b>${esc(w.title)}</b> ${esc(w.supplied)}. ${esc(w.licence)}.</span></span></li>`;
+  return `<li><a href="${esc(w.link)}">${im}<span><b>${esc(w.title)}</b> ${esc(w.maker)}, ${esc(w.date)}. ${esc(w.collection)}. ${esc(w.licence)}.</span></a></li>`;
+}).join('')}</ul>`;
 const asset = (label, pattern) => RELEASED
   ? `<a class="pill big" href="https://github.com/${REPO}/releases" data-asset="${pattern}">${label}</a>`
   : `<span class="chip" data-asset="${pattern}">${label}</span>`;
@@ -148,6 +153,10 @@ const gmedia = (f, lazy = true) => {
 const by = (f) => { const g = guest(f); return `<a class="by" href="${esc(g.site)}">${esc(g.name)}</a>`; };
 const gcap = (f, label, extra = '') => `<figure class="cap"${extra}>${gmedia(f)}<figcaption>(${esc(label)}) ${by(f)}</figcaption></figure>`;
 const gwork = (f, why) => { const [w, h] = size(`photos/guests/${f}.webp`); return `<figure class="wk" style="--ar: ${(w / h).toFixed(3)}">${gmedia(f)}<figcaption><i class="why">${esc(why)}</i><span>${esc(guest(f).title)} ${by(f)}</span></figcaption></figure>`; };
+// The owner's photographs (photos/forker-*), in the gallery with a line of why that is ours, credited as supplied.
+const owork = (name, why) => { const w = WORKS[`forker-${name}`]; if (!w) throw new Error(`No photograph called forker-${name}`); return `<figure class="wk" style="--ar: ${(w.w / w.h).toFixed(3)}"><img src="/photos/forker-${name}.webp" width="${w.w}" height="${w.h}" alt="${esc(w.alt)}" loading="lazy" draggable="false"><figcaption><i class="why">${esc(why)}</i><span>${esc(w.title)}. ${esc(w.supplied)}.</span></figcaption></figure>`; };
+// One of them round the hero's line, kept like the example's works: the picture and a line of why.
+const okept = (name, why) => { const w = WORKS[`forker-${name}`]; if (!w) throw new Error(`No photograph called forker-${name}`); return `<figure class="hk"><img src="/photos/forker-${name}.webp" width="${w.w}" height="${w.h}" alt="${esc(w.alt)}" draggable="false"><i class="why">${esc(why)}</i></figure>`; };
 const cut = (name, alt, eager) => { const [w, h] = size(`photos/${name}.webp`); return `<img class="cut" src="/photos/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} draggable="false">`; };
 
 const fill = (text, vars) => text
@@ -155,6 +164,8 @@ const fill = (text, vars) => text
   .replace(/\{\{cut:([\w-]+)\|([^}|]*)(\|eager)?\}\}/g, (_, n, a, e) => cut(n, a, !!e))
   .replace(/\{\{work:([\w-]+)\}\}/g, (_, n) => work(n))
   .replace(/\{\{gcap:([\w-]+)\|([^}]*)\}\}/g, (_, f, l) => gcap(f, l))
+  .replace(/\{\{okept:([\w-]+)\|([^}]*)\}\}/g, (_, n, w) => okept(n, w))
+  .replace(/\{\{owork:([\w-]+)\|([^}]*)\}\}/g, (_, n, w) => owork(n, w))
   .replace(/\{\{gwork:([\w-]+)\|([^}]*)\}\}/g, (_, f, w) => gwork(f, w))
   .replace(/\{\{gimg:([\w-]+)\|([^}]*)\}\}/g, (_, f, c) => gmedia(f, false).replace(/^<img /, `<img class="${c}" `).replace(`class="gv"`, `class="gv ${c}"`))
   .replace(/\{\{why:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).rationale))

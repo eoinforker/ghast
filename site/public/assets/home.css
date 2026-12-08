@@ -16,6 +16,8 @@ body.s-home {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .s-bleed { opacity: .42; } }
+:root[data-theme="dark"] .s-bleed { opacity: .42; }
 :root[data-theme="dark"] body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
 
 .s-home main { overflow-x: clip; }
@@ -45,19 +47,27 @@ body.s-home {
 .s-file { position: absolute; z-index: 3; left: 62%; top: 38%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
 .s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 600 clamp(22px, 1.75vw, 28px)/1 var(--say); letter-spacing: -.045em; }
 
-/* Around the line, a few works from the open collections, each drifting at its own rate as you scroll, some over the type. */
-.s-collage { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.s-collage img { position: absolute; height: auto; box-shadow: 0 18px 36px -22px var(--shadow); }
-.s-collage .k1 { z-index: 2; left: 5%; top: 44%; width: clamp(90px, 9.4vw, 160px); }
-.s-collage .k2 { left: 84%; top: 4%; width: clamp(70px, 7vw, 120px); }
-.s-collage .k3 { left: 15%; top: 1%; width: clamp(70px, 6.6vw, 112px); }
-.s-collage .k4 { z-index: 2; left: 82%; top: 54%; width: clamp(80px, 8.4vw, 146px); }
-.s-collage .k5 { left: 19%; top: 74%; width: clamp(56px, 5.6vw, 96px); }
+/* Round the line, a few things kept with their line of why, as the app keeps them: the example's works, and one of the
+   owner's photographs. Small, flat and still; on a computer they sit round the teapot and drift a little with the scroll,
+   on a phone they stand in a row under the line. */
+.s-kept { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.s-kept li { position: absolute; text-align: left; }
+.hk { margin: 0; }
+.hk img { display: block; width: auto; max-width: 100%; max-height: 170px; border-radius: 2px; box-shadow: 0 18px 36px -24px var(--shadow); }
+.hk .why { display: block; margin-top: 9px; color: var(--s-grey); font-size: 13px; line-height: 1.32; }
+.s-kept .k1 { left: max(28px, calc(50% - 680px)); top: 36%; width: 150px; }
+.s-kept .k2 { left: max(150px, calc(50% - 520px)); top: 68%; width: 160px; }
+.s-kept .k3 { right: max(28px, calc(50% - 690px)); top: 33%; width: 180px; }
+.s-kept .k4 { right: max(170px, calc(50% - 500px)); top: 66%; width: 128px; }
+.s-kept .k3 img { max-height: 130px; }
 .s-hero h1, .s-obj, .s-sub { position: relative; }
 .s-sub { z-index: 1; }
 
 /* The why: one grey line that settles into ink as it is read. */
 .s-say { display: grid; place-items: center; min-height: 86vh; padding: 0 20px; }
+/* Behind it, walkers on a summit above the mist (supplied by Eoin Forker), faded into the page at top and bottom. */
+.s-say { position: relative; isolation: isolate; }
+.s-bleed { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 60%, transparent 94%); mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 60%, transparent 94%); }
 .s-say p { max-width: 13.5em; color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); font: 700 clamp(36px, 4.6vw, 74px)/.96 var(--say); letter-spacing: -.05em; text-wrap: balance; }
 
 /* Captures at their own shapes, in a row wider than the screen, each with a small grey label. */
@@ -93,6 +103,10 @@ body.s-home {
 .motion .s-loop { overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .motion .s-loop.drag { cursor: grabbing; }
 .motion .s-track { will-change: transform; }
+
+/* A bird cut out of its sky (supplied by Eoin Forker), flying off from the line about choosing, drifting a little with the scroll. */
+.s-piles .s-head { position: relative; }
+.s-bird { position: absolute; z-index: 1; right: -26%; top: -58%; width: clamp(96px, 8.6vw, 148px); height: auto; pointer-events: none; }
 
 /* Related: one capture, opened, with the ones that sit near it scattered round a big grey line, some over it. */
 .s-rel { padding: 4vh 20px 10vh; }
@@ -204,9 +218,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* A phone: the line in three, the captures in two staggered columns, the related works in a taller field. */
 @media (max-width: 700px) {
   .s-hero { padding-top: 28px; }
-  .s-collage .k1 { display: none; }
-  .s-collage .k2 { left: 84%; top: 1%; width: 56px; }
-  .s-collage .k3, .s-collage .k4, .s-collage .k5 { display: none; }
   .s-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
   .tile { aspect-ratio: 4 / 5.4; padding: 16px; gap: 16px; border-radius: 16px; }
   .tile span { font-size: 13px; }
@@ -218,8 +229,15 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-obj { width: 84vw; margin-top: -7vw; }
   .s-perch { --gw: 34px; }
   .s-file { left: auto; right: 2%; top: auto; bottom: -10%; }
-  .s-sub { margin-top: 34px; }
-  .s-say { min-height: 64vh; }
+  .s-sub { margin-top: 26px; font-size: 22px; }
+  .s-kept { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; max-width: 30rem; margin: 30px auto 0; padding: 0 16px; }
+  .s-kept li[class] { position: static; width: auto; translate: none !important; }
+  .s-kept .k2 { display: none; }
+  .hk img, .s-kept .k3 img { max-height: 116px; }
+  .hk .why { font-size: 11.5px; line-height: 1.3; margin-top: 7px; }
+  .s-say { min-height: 52vh; }
+  .s-bleed { object-position: 78% 74%; }
+  .s-bird { right: 8px; top: -64px; width: 80px; }
   .s-strip { gap: 22px; margin-top: 40px; }
   .s-strip .h1 :is(img, video) { height: 132px; } .s-strip .h2 :is(img, video) { height: 104px; } .s-strip .h3 :is(img, video) { height: 146px; }
   .s-loop { --h: 210px; }

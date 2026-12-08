@@ -32,10 +32,15 @@ grey words under them. Its own styles and script are `assets/home.css` and
    with a pale green block that settles once behind "why". Christopher
    Dresser's silver teapot (The Met, cut out) stands in front of the second
    line; the line-drawn ghost sits on its handle beside a small `why.txt`
-   chip. Four works (two guest pieces, two public-domain prints) sit round
-   the line and drift at their own rates as you scroll. Under it, in grey:
-   "your reasons add up to your own standards."
-2. **The why line**: one big line that settles from grey into ink as it is read.
+   chip. Under it, in grey: "your reasons add up to your own standards."
+   Four things kept with their line of why (three of the example's works
+   and the owner's field of poppies, at no more than its own size) sit
+   round the teapot on a computer and drift a little as you scroll; on a
+   phone three of them stand in a row under the line, so the first screen
+   says what Ghast keeps.
+2. **The why line**: one big line that settles from grey into ink as it is
+   read, over the owner's walkers on a summit above the mist, faded into
+   the white at top and bottom.
 3. **Keep anything that stops you**: a row of real captures at their own shapes,
    guest work mixed with the example's works, each with a small grey label in
    brackets (and a credit link for guest work), drifting sideways with the
@@ -49,8 +54,11 @@ grey words under them. Its own styles and script are `assets/home.css` and
    in a slow loop (transform only), holds while pointed at or focused, follows a
    finger or a drag, takes the arrow keys, and has a "pause motion" pill. Guest
    work by Carlos Bocai and Sofiia Matsiutsia (`photos/guests/`, with their
-   permission) beside the example's works; the lines under guest work are ours.
-7. **Choose one direction. Keep the other.**: directions as fanned piles.
+   permission) beside the example's works, and the owner's frozen lake and palm; the
+   lines under guest work and the photographs are ours.
+7. **Choose one direction. Keep the other.**: directions as fanned piles,
+   with the owner's long-tailed bird, cut out of its sky, flying off from
+   the line and drifting a little with the scroll.
 8. **What it does**: four quiet tiles (keep, standards, publish, agents), each
    with a Dresser pot; pointed at, a tile floods with its own colour in 200ms;
    opened, a sheet in that colour with a round close button and a real still
