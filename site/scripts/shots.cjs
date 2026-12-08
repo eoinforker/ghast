@@ -66,7 +66,7 @@ const soft = async (what, fn) => { try { await fn(); } catch (e) { console.error
     await win.locator('.acct .btn.primary').click();
     await until('signed in', async () => !(await win.locator('.sheet').count()));
     await rest(); await look('room-private');
-    await win.locator('.room .share-btn').click(); await win.locator('.share-pop .btn', { hasText: 'Make public' }).click(); await win.waitForSelector('.pub-line'); await win.keyboard.press('Escape'); await rest(); await look('room-public');
+    await win.locator('.room .share-btn').click(); await win.locator('.sh-reach .sh-opt').nth(2).click(); await win.waitForSelector('.sh-link'); await win.keyboard.press('Escape'); await rest(); await look('room-public');
     const b = await chromium.launch();
     for (const scheme of ['light', 'dark']) {
       const p = await b.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 2, colorScheme: scheme });
