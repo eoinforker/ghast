@@ -76,9 +76,9 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await win.locator('.tools .icon[aria-label="Project"]').click(); await win.waitForSelector('.sheet'); await look('16-project'); await win.keyboard.press('Escape');
   // The palette and Ask, by keyboard alone.
   await win.keyboard.press('Control+k'); await win.waitForSelector('.palette'); await shot('09-palette');
-  await win.keyboard.type('pop'); await shot('09-palette-typed'); await win.keyboard.press('Escape');
-  await win.keyboard.type('zzqx'); await shot('09-palette-none'); await win.keyboard.press('Escape');
-  await win.keyboard.type('how do the popups get louder?'); await shot('09-palette-ask'); await win.keyboard.press('Enter');
+  await win.keyboard.type('pop'); await shot('09-palette-typed'); await win.keyboard.press('Shift+Enter'); await win.waitForSelector('.find'); await look('09-search'); await win.keyboard.press('Escape');
+  await win.keyboard.press('Control+k'); await win.keyboard.type('zzqx'); await shot('09-palette-none'); await win.keyboard.press('Escape');
+  await win.keyboard.press('Control+k'); await win.keyboard.type('how do the popups get louder?'); await shot('09-palette-ask'); await win.keyboard.press('Enter');
   await win.waitForSelector('.ask'); await win.waitForTimeout(900); await shot('09-ask');
   await win.keyboard.press('Control+k'); await win.keyboard.type('? zeppelins'); await win.keyboard.press('Enter'); await shot('09-ask-nothing'); await win.keyboard.press('Escape');
   await win.locator('.channel .block:has(img)').nth(2).click(); await shot('07-block');
@@ -90,7 +90,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await win.locator('.focus').evaluate(el => el.scrollTo(0, 700)); await shot('07-related'); await win.keyboard.press('Escape');
   await tab('Timeline'); await shot('06-timeline');
   await win.locator('.zoom-track button').nth(2).click(); await shot('06-chapters');
-  for (const t of ['Evolution', 'Decisions', 'Themes', 'Look back', 'Tell']) { await tab(t); await shot('08-' + t.toLowerCase().replace(' ', '')); }
+  for (const t of ['Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell']) { await tab(t); await shot('08-' + t.toLowerCase().replace(' ', '')); }
   // The themes map: what a group offers, a box drawn round captures, a note written on the map, every group by name.
   await tab('Themes'); await win.locator('.pin').nth(1).hover(); await win.waitForTimeout(500); await shot('11-map-hover'); await win.mouse.move(700, 130);
   await win.locator('.c-offer-line').first().hover(); await win.waitForSelector('.c-offer-look'); await look('11-map-offer'); await win.mouse.move(700, 130);
@@ -103,7 +103,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
     await win.locator('.dock .lib').click(); await tab('Rooms'); await win.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click();
     await win.evaluate(ids => window.ghast.call('state').then(s => window.ghast.call('saveThemes', '@rooms', { groups: s.themes['@rooms'].groups.map(r => ({ ...r, ids })), touched: true })), ids);
     await win.waitForSelector('.room .block'); await look('12-room');
-    await win.locator('.room .room-acts .btn', { hasText: 'Agents' }).click(); await look('12-room-agents'); await win.locator('.room .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n'); await look('12-room-context'); await win.keyboard.press('Escape');
+    await win.locator('.room .share-btn').click(); await look('12-room-share'); await win.locator('.sh-agents .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n'); await look('12-room-context'); await win.keyboard.press('Escape');
     await win.locator('.room .room-trail .link', { hasText: 'Rooms' }).click(); await shot('12-rooms');
     await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click(); }
   // The look-back asks only about work that is the person's own. For the picture of being caught up, the example project is taken as theirs.
@@ -114,7 +114,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await win.emulateMedia({ colorScheme: 'dark' }); await shot('15-dark'); await win.locator('.channel .block:has(img)').nth(2).click(); await shot('15-dark-block');
   await win.keyboard.press('Escape'); await win.keyboard.press('Control+k'); await win.keyboard.type('type'); await shot('15-dark-palette');
-  await win.keyboard.press('Escape'); await win.keyboard.type('? decisions'); await win.keyboard.press('Enter'); await win.waitForSelector('.ask'); await shot('15-dark-ask');
+  await win.keyboard.press('Escape'); await win.keyboard.press('Control+k'); await win.keyboard.type('? decisions'); await win.keyboard.press('Enter'); await win.waitForSelector('.ask'); await shot('15-dark-ask');
   console.log(JSON.stringify({ errors, windows: app.windows().map(w => w.url()) }, null, 1));
   await app.close();
 })().catch(e => { console.error(e); process.exit(1); });

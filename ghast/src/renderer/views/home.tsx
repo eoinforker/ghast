@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { projectStats, throughlines } from '../../core/sense';
-import { Entry, ProjectMeta, RoomKind, byTime, displayTitle, isAutomatic, own } from '../../core/types';
+import { Entry, ProjectMeta, RoomKind, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
 import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { AppState, call, fmtDay, media, onWeb } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
@@ -9,7 +9,8 @@ import { CoverArt, coverItems } from '../cover';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
 import { Seasons } from './seasons';
-import { ShareToTeam, TeamSpaces } from './team';
+import { TeamSpaces } from './team';
+import { ShareSheet, whoCanSee } from './share';
 
 export type LibView = 'projects' | 'rooms' | 'people' | 'blocks' | 'lines' | 'standards' | 'seasons';
 
@@ -89,6 +90,11 @@ export function Home({ state, where, go, onAccount, frame, view, setView, rooms,
     </div>
   );
   const yours = stats.filter(s => !examples.has(s.name)), shipped = stats.filter(s => examples.has(s.name));
+  // Where to start: what was kept lately with no why yet (Things' Today). The newest first, at most six, none automatic.
+  const waiting = useMemo(() => {
+    const since = Date.now() - 14 * 864e5;
+    return entries.filter(e => !e.example && !isAutomatic(e) && !hasWhy(e) && e.kind !== 'decision' && (Date.parse(e.createdAt) || 0) > since).sort(byTime).reverse();
+  }, [entries]);
 
   return (
     <div className="home">
@@ -102,6 +108,10 @@ export function Home({ state, where, go, onAccount, frame, view, setView, rooms,
         </button>}
       </header>}
 
+      {view === 'projects' && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
+        <div className="waiting-say"><b>Waiting for a why</b><span>{waiting.length === 1 ? 'One thing' : `${waiting.length} things`} kept in the last two weeks without one. A line each is enough.</span></div>
+        <div className="table">{waiting.slice(0, 6).map(e => <Thumb key={e.id} entry={e} height={84} caption onClick={ev => onOpen(e.id, ev)} />)}{waiting.length > 6 && <span className="more">and {waiting.length - 6} more</span>}</div>
+      </section>}
       {view === 'projects' && (
         <section className="chans">
           {yours.map(s => chan(s))}
@@ -178,8 +188,9 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
 }) {
   const [busy, setBusy] = useState(false);
   const [showing, setShowing] = useState(false);
-  const [roomPop, setRoomPop] = useState<'share' | 'agents' | 'more' | null>(null);
-  useEffect(() => { setRoomPop(null); }, [open]);
+  const [roomPop, setRoomPop] = useState<'more' | null>(null);
+  const [sharing, setSharing] = useState(false);
+  useEffect(() => { setRoomPop(null); setSharing(false); }, [open]);
   // A menu goes with Escape or a press anywhere outside the row it came from; nothing is laid over the page to catch that press.
   useEffect(() => { if (!roomPop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setRoomPop(null); }, p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.room-acts')) setRoomPop(null); }; window.addEventListener('keydown', k); window.addEventListener('pointerdown', p, true); return () => { window.removeEventListener('keydown', k); window.removeEventListener('pointerdown', p, true); }; }, [roomPop]);
   // The sheet belongs to the room it was opened on; a room closed or gone from under it takes the sheet with it.
@@ -202,6 +213,12 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
       const word = how === 'link' ? 'Shared by link' : 'Public';
       // What didn't go is said: a picture too large or not a picture, and anything past the most blocks a shared room holds.
       toast(r?.error ?? (r.kept ? `${word}, without ${r.kept} block${r.kept === 1 ? '' : 's'} of a project kept on this computer only.` : r.dropped ? `${word}, with its first ${r.count} blocks. A shared room holds no more; ${r.dropped} were left out.` : r.skipped ? `${word}. ${r.skipped} picture${r.skipped === 1 ? '' : 's'} couldn’t be sent.` : was === how ? (how === 'link' ? 'Shared page updated' : 'Public room updated') : how === 'link' ? 'Shared by link. The link is copied' : 'This room is public'));
+    };
+    const unpublish = async () => {
+      if (!room.pub || !account) return;
+      if (!confirm(`Make “${room.title}” private?\n\nThe ${linked ? 'shared' : 'public'} page stops working. The room stays here, as it is.`)) return;
+      setBusy(true); const r = await call('unpublish', room.id); setBusy(false);
+      toast(r?.error ?? 'Only you can see this room now');
     };
     // Closing a public room takes its page down with it: otherwise the page would stay up with nothing here left to take it down from.
     const close = async () => {
@@ -230,37 +247,10 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
             {room.pub && <span className="pub-pill"><i className="live" />{linked ? 'By link' : 'Public'} · {room.pub.url.replace(/^https?:\/\//, '')}</span>}
           </div>
           <div className="row room-acts">
-            <button className={`btn primary share-btn ${roomPop === 'share' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'share'} onClick={() => setRoomPop(roomPop === 'share' ? null : 'share')}><Icon d={I.out} size={14} />Share</button>
-            <button className={`btn glass ${roomPop === 'agents' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'agents'} onClick={() => setRoomPop(roomPop === 'agents' ? null : 'agents')}><Icon d={I.agent} size={14} />Agents<em>{ROOM_KINDS.find(k => k.id === kind)!.name}</em></button>
-            {state && <ShareToTeam compact state={state} what="room" refName={room.id} title={room.title} toast={toast} />}
+            {/* One Share: who can see it, its page, its teams and what agents are handed, in one sheet. The rest is one menu. */}
+            <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setSharing(true); }}><Icon d={I.out} size={14} />Share</button>
             <button className={`btn glass icon-btn ${roomPop === 'more' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'more'} aria-label="More for this room" title="More" onClick={() => setRoomPop(roomPop === 'more' ? null : 'more')}><Icon d={I.more} size={14} /></button>
-            <p className="quiet small room-count">{list.length} block{list.length === 1 ? '' : 's'} · agents can read this room by name</p>
-            {roomPop === 'share' && <div className="pop room-pop share-pop" role="dialog" aria-label="Share this room">
-              {/* Who can see it, said first and in one sentence; what that means in a grey line under it. */}
-              <h3 className="share-who"><Icon d={room.pub ? (linked ? I.link : I.out) : I.never} size={15} />{room.pub ? (linked ? 'Anyone with the link can open it' : 'Anyone can find it') : 'Only you can see this room'}</h3>
-              <p className="quiet small share-means">{room.pub ? (linked ? 'It is in no list and no search. Nobody can change it.' : 'It is listed under Explore and on your page. Nobody can change it.') : 'Shared, it becomes one page that can be read and not changed: by a link, or in public.'}</p>
-              {room.pub && <div className="pub-line"><i className="live" /><span>{linked ? 'Anyone with the link, and nobody else:' : 'Public at'} <b>{room.pub.url.replace(/^https?:\/\//, '')}</b></span>
-                <button className="link" onClick={() => { call('copy', room.pub!.url); toast('Link copied'); }}>Copy link</button>
-                <button className="link" onClick={() => call('openExternal', room.pub!.url)}>Open</button>
-                <button className="link" disabled={busy} onClick={() => publish(linked ? 'public' : 'link')}>{linked ? 'Make public' : 'Link only'}</button>
-                <button className="link" onClick={async () => { if (confirm(`Take this room down? The ${linked ? 'shared' : 'public'} page stops working; the room stays here.`)) { const r = await call('unpublish', room.id); toast(r?.error ?? 'Room is private again'); } }}>Make private</button></div>}
-              <div className="row">
-                <button className="btn primary" disabled={!list.length || busy} onClick={() => publish()}>{busy ? 'Sending…' : room.pub ? (linked ? 'Update shared page' : 'Update public room') : 'Make public'}</button>
-                {!room.pub && <button className="btn" disabled={!list.length || busy} onClick={() => publish('link')}>Share by link</button>}
-              </div>
-              <p className="quiet small">{room.pub ? 'What changes here is sent when you update.' : 'Only this room is sent, with its titles and your whys. Nothing else.'}</p>
-            </div>}
-            {roomPop === 'agents' && <div className="pop room-pop agents-pop" role="dialog" aria-label="What agents are handed">
-              <div className="room-kind">
-                <label className="f-label">Handed to agents as</label>
-                <div className="seg" role="radiogroup" aria-label="What this room is for">{ROOM_KINDS.map(k => <button key={k.id} role="radio" aria-checked={kind === k.id} className={kind === k.id ? 'on' : ''} onClick={() => kind !== k.id && patch({ kind: k.id })}>{k.name}</button>)}</div>
-                <p className="quiet small">{ROOM_KINDS.find(k => k.id === kind)!.says}</p>
-              </div>
-              <div className="row">
-                <button className="btn primary" disabled={!list.length} onClick={async () => { await call('roomContext', room.id, true); toast(`${list.length} copied as ${kindWord(kind)}`); }}><Icon d={I.agent} size={14} />Copy as context</button>
-                <button className="btn" disabled={!list.length} onClick={() => { setRoomPop(null); setShowing(true); }}>See what’s sent</button>
-              </div>
-            </div>}
+            <p className="quiet small room-count">{whoCanSee('room', room.pub ? (linked ? 'link' : 'public') : 'private')} {list.length} block{list.length === 1 ? '' : 's'}.</p>
             {roomPop === 'more' && <div className="pop room-pop more-pop" role="dialog" aria-label="More for this room">
               {!onWeb && <button className="btn quiet" disabled={!list.length} onClick={async () => { const r = await call('publish', room.title, room.note ?? '', room.ids); if (r) toast('Saved as a page in your documents'); }}>Save as a page</button>}
               <button className="btn quiet danger" disabled={busy} onClick={close}>Close room</button>
@@ -269,6 +259,17 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
         </header>
         {list.length ? <BlockList list={list} view={opts} onOpen={onOpen} onMenu={onMenu} />
           : <Empty title="An empty room"><p className="quiet">Drag blocks onto the project button in the dock and let go on this room, or open a block, choose Connect, and tick it. A block can sit in as many rooms as you like.</p></Empty>}
+        {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy}
+          blocked={list.length || room.pub ? undefined : 'An empty room has no page to give. Put something in it first.'}
+          setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast}
+          agents={<div className="sh-agents">
+            <div className="seg" role="radiogroup" aria-label="Handed to agents as">{ROOM_KINDS.map(k => <button key={k.id} role="radio" aria-checked={kind === k.id} className={kind === k.id ? 'on' : ''} onClick={() => kind !== k.id && patch({ kind: k.id })}>{k.name}</button>)}</div>
+            <p className="sh-note">Any agent you connect can read this room by name, handed over as {kindWord(kind)}. {ROOM_KINDS.find(k => k.id === kind)!.says}</p>
+            <div className="row">
+              <button className="btn" disabled={!list.length} onClick={async () => { await call('roomContext', room.id, true); toast(`${list.length} copied as ${kindWord(kind)}`); }}><Icon d={I.agent} size={14} />Copy as context</button>
+              <button className="btn quiet" disabled={!list.length} onClick={() => { setSharing(false); setShowing(true); }}>See what’s sent</button>
+            </div>
+          </div>} />}
         {showing && <RoomContext room={room} kind={kind} count={list.length} setKind={k => patch({ kind: k })} onClose={() => setShowing(false)} toast={toast} />}
       </section>
     );

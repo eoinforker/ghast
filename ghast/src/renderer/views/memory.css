@@ -131,3 +131,15 @@
   .mem-cite { grid-template-columns: minmax(0, 1fr); } .mem-cite .said { grid-column: 1; }
   .mem-scope { padding-left: 0; }
 }
+
+/* A new person's page: three principles from the example, labelled as the example, until their own has three. */
+.mem-glimpse { display: grid; gap: 14px; margin: -8px 0 44px; }
+.mem-glimpse-say { margin: 0; max-width: 62ch; font: 400 14px/1.5 var(--sans); color: var(--ink2); }
+.mem-glimpse-say b { font-weight: 500; color: var(--ink); }
+.mem-glimpse ol { display: grid; gap: 12px; margin: 4px 0; padding: 0; list-style: none; }
+.mem-glimpse li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: baseline; }
+.mem-glimpse li span { font: 500 14px/1 var(--display); color: var(--ink3); }
+.mem-glimpse li p { margin: 0; font: 400 clamp(20px, 2.2vw, 26px)/1.25 var(--argue); color: var(--ink2); text-wrap: pretty; }
+.mem-glimpse li p.said { font: italic 400 clamp(20px, 2.2vw, 26px)/1.25 var(--serif); }
+.mem-inline { font: inherit; font-weight: 500; color: var(--ink); transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .mem-inline:hover { color: var(--g-deep); } }

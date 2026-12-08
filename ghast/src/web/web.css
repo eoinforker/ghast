@@ -248,7 +248,7 @@ a { color: inherit; }
   .app.web .focus-top, .app.web .settings .focus-top { height: 56px; padding: 0 10px; gap: 8px; }
   .app.web .focus-sheet { display: block; min-height: 0; }
   .app.web .focus-stage { position: static; height: auto; min-height: 0; padding: 0 16px 18px; }
-  .app.web .focus-stage:has(.zoomer) { height: 58vh; padding: 0; } .app.web .focus-stage > video { max-height: 58vh; }
+  .app.web .focus-stage:has(.zoomer) { height: 62vh; padding: 0; } .app.web .focus-stage .zoomer { padding: 4px 16px 16px; } .app.web .focus-stage > video { max-height: 58vh; }
   .app.web .focus-stage .focus-words { min-height: 30vh; padding: 12px 0; }
   .app.web .focus-side { border-left: 0; border-top: 1px solid var(--line); padding: 16px 16px 26px; }
   .app.web .focus-side .meta dd { max-width: 62vw; }

@@ -104,12 +104,15 @@ const step = s => console.log('ok  ' + s);
     // 5. Sharing a project from its sheet: asked first, in words.
     await win.locator('.team-page .focus-top .round').click();
     await win.locator('.topbar .icon[aria-label="Project"]').click();
+    await win.locator('.sheet .btn', { hasText: 'Share…' }).click();
     await win.waitForSelector('.sheet .share-teams');
     await win.locator('.sheet .share-teams').scrollIntoViewIfNeeded();
     await pic('teams-share-sheet');
     await win.locator('.sheet .share-team .toggle').click();
     await until('shared', async () => /Shared\. It stays yours/.test(await win.locator('.sheet .share-team').innerText()));
     assert.match(asked.at(-1), /Share with Studio North\?[\s\S]*Every block of “Margin”[\s\S]*Blocks marked never share stay out[\s\S]*It stays yours/);
+    assert.match(await win.locator('.sh-who').innerText(), /^You and Studio North can see this project\.$/, 'the one sentence names the team');
+    await win.locator('.sheet header .icon').click(); await win.waitForSelector('.sheet .btn:has-text("Share…")'); // back to the project's sheet
     await win.locator('.sheet header .icon').click(); await until('sheet closed', async () => !(await win.locator('.sheet').count()));
     step('Margin shared with the team from its sheet, after saying exactly what goes');
 

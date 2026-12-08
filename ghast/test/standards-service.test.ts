@@ -47,7 +47,8 @@ describe('standards as a room page', () => {
     expect(page.status).toBe(200);
     expect(page.text).toContain('<article class="std">');
     expect(page.text).toContain('<h1>Margin</h1>');
-    expect(page.text).toContain('<span>by Mira Okafor</span>');
+    expect(page.text).toContain('<p class="std-by">Standards by Mira Okafor</p>');
+    expect(page.text).not.toContain('std-kicker'); // the name once, no label over it
     expect(page.text).toContain('<p class="std-lede said">A Mac app that keeps a designer’s process.</p>');
     expect(page.text).toContain(`<p class="std-pt">${doc.principles[0].text}</p>`);
     expect(page.text).toContain(`<a class="std-thumb" href="/mira/margin-standards/${encodeURIComponent(first)}"`);

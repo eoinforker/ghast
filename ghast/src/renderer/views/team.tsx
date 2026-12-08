@@ -163,7 +163,13 @@ export function TeamSpaces({ state, onOpen }: { state: AppState; onOpen: (id: st
  * Sharing one project, room or direction with a team: a row per team that can take it, each a switch. Turning it on
  * says first, in words, what the team will see and that it stays the person's; off takes it out at once.
  */
-export function ShareToTeam({ state, what, refName, direction, title, toast, compact }: { state: AppState; what: 'project' | 'room' | 'direction'; refName: string; direction?: string; title: string; toast: (t: string) => void; compact?: boolean }) {
+export function ShareToTeam({ state, what, refName, direction, title, toast, compact, bare, onShared }: {
+  state: AppState; what: 'project' | 'room' | 'direction'; refName: string; direction?: string; title: string; toast: (t: string) => void; compact?: boolean;
+  /** Inside the sharing sheet: the rows alone, its own heading says the rest. */
+  bare?: boolean;
+  /** Told the names of the teams that have it, whenever that changes, so the sheet's one sentence can say them. */
+  onShared?: (names: string[]) => void;
+}) {
   const teams = useTeams(state)?.filter(t => can(t.role, 'share')) ?? [];
   const [mine, setMine] = useState<Record<string, string | null>>({}), [open, setOpen] = useState(!compact), [busy, setBusy] = useState('');
   const key = `${what}|${refName}|${direction ?? ''}`;
@@ -174,6 +180,8 @@ export function ShareToTeam({ state, what, refName, direction, title, toast, com
       .then(pairs => { if (live) setMine(Object.fromEntries(pairs)); });
     return () => { live = false; };
   }, [teams.map(t => t.id).join(), key, open]);
+  const names = teams.filter(t => mine[t.id]).map(t => t.name).join('\n');
+  useEffect(() => { onShared?.(names ? names.split('\n') : []); }, [names]);
   if (!state.account || !teams.length) return null;
   const off = state.settings.sync !== true ? 'Turn on the private copy in Settings first: a team reads what you share from it.' : '';
   const flip = async (t: TeamRow, on: boolean) => {
@@ -194,7 +202,7 @@ export function ShareToTeam({ state, what, refName, direction, title, toast, com
   if (compact && !open) return <button className="btn ghost" onClick={() => setOpen(true)}>Share with a team…</button>;
   return (
     <div className={`share-teams ${compact ? 'compact' : ''}`} role="group" aria-label={`Share ${title} with a team`}>
-      {!compact && <Row label="Share with a team" hint={`The team sees ${what === 'room' ? 'this room’s blocks' : 'this project, its whys, directions and decision log'}, read from your private copy. It stays yours: take it out whenever you like.`} />}
+      {!compact && !bare && <Row label="Share with a team" hint={`The team sees ${what === 'room' ? 'this room’s blocks' : 'this project, its whys, directions and decision log'}, read from your private copy. It stays yours: take it out whenever you like.`} />}
       {off && <p className="set-note">{off}</p>}
       {teams.map(t => (
         <div key={t.id} className="share-team">

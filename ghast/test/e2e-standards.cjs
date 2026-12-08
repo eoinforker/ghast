@@ -128,7 +128,10 @@ function stdio(root, archive, messages) {
     await win.locator('#std-decisions').scrollIntoViewIfNeeded(); await pic('standards-decisions', false);
 
     // 3. The same on the Memory page: one set of edits.
-    await win.locator('.std-out-note .std-inline', { hasText: 'Memory page' }).click();
+    assert.equal(await win.locator('.std-head h1').count(), 1, 'the name once'); assert.equal(await win.locator('.content .cover-band').count(), 0, 'no band over the document to say it again');
+    assert.deepEqual(await win.locator('.std-out-acts .std-act').allInnerTexts(), ['Copy', 'Markdown', 'Page'], 'the ways out are quiet words');
+    assert.equal(await win.locator('.std-out-acts .btn').count(), 1, 'Publish is the one button');
+    await win.locator('.std-foot .std-inline', { hasText: 'Memory page' }).click();
     await win.waitForSelector('.memory .mem-head');
     assert.ok(await win.locator('.mem-p .said.big', { hasText: 'A capture costs less than the thought it keeps.' }).count(), 'the Memory page shows the same words');
     await win.locator('.memory .focus-top .round').click();
@@ -173,12 +176,14 @@ function stdio(root, archive, messages) {
     await until('signed in', async () => !(await win.locator('.sheet').count()));
     await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Margin' }).click();
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
-    await win.locator('.std-out .btn.primary').click();
-    await win.waitForSelector('.pop.std-pub');
+    await win.locator('.std-publish').click();
+    await win.waitForSelector('.sheet .sh-reach');
+    assert.match(await win.locator('.sh-who').innerText(), /^Only you can see these standards\.$/);
     await pic('standards-publish', false);
-    await win.locator('.std-pub .pop-row', { hasText: 'Publish, public' }).click();
+    await win.locator('.sh-reach .sh-opt').nth(2).click();
     const url = await until('published', async () => { const a = win.locator('.std-out-note a'); return (await a.count()) ? a.getAttribute('href') : null; }, 30000);
     assert.equal(url, `${base}/mira/margin-standards`);
+    assert.match(await win.locator('.sh-who').innerText(), /^Anyone can find these standards\.$/); await win.keyboard.press('Escape');
     const state = await win.evaluate(() => window.ghast.call('state'));
     const room = state.themes['@rooms'].groups.find(r => r.standards === 'Margin');
     assert.ok(room && room.kind === 'guidelines' && room.pub && room.ids.length > 20 && !room.ids.includes(secret.id), 'through a room of its own, holding what it cites, never the block held back');
@@ -194,7 +199,8 @@ function stdio(root, archive, messages) {
       assert.equal(res.status(), 200);
       await p.waitForSelector('article.std');
       assert.equal(await p.locator('.std-head h1').innerText(), 'Margin');
-      assert.match(await p.locator('.std-kicker').innerText(), /Standards\s*by Mira/);
+      assert.equal(await p.locator('.std-kicker').count(), 0, 'no label over the title');
+      assert.equal(await p.locator('.std-by').innerText(), 'Standards by Mira');
       assert.ok(await p.locator('.std-pt', { hasText: 'A capture costs less than the thought it keeps.' }).count(), 'their words, as corrected');
       assert.equal(await p.locator('.std-pt', { hasText: 'Type does the work before colour does.' }).count(), 1, 'their own principle');
       assert.equal(await p.locator('text=Slow in, no bounce.').count(), 0, 'nothing struck out');
@@ -228,7 +234,7 @@ function stdio(root, archive, messages) {
       await p.locator('.tabs button', { hasText: 'Standards' }).click();
       await until('web standards', async () => (await p.locator('.std-p').count()) > 5, 20000);
       assert.ok(await p.locator('.std-pt', { hasText: 'A capture costs less than the thought it keeps.' }).count(), 'the edits travelled');
-      assert.match(await p.locator('.std-out-note').innerText(), /Published at/);
+      assert.match(await p.locator('.std-out-note').innerText(), /^Anyone can find these standards\./);
       await noSideways('the phone', p);
       if (shots) { await sleep(600); await p.screenshot({ path: path.join(shots, `standards-390${scheme === 'dark' ? '-dark' : ''}.png`) }); await p.locator('#std-principles').scrollIntoViewIfNeeded(); await sleep(300); await p.screenshot({ path: path.join(shots, `standards-390-principles${scheme === 'dark' ? '-dark' : ''}.png`) }); }
       assert.deepEqual(webErrors, []);
@@ -237,8 +243,8 @@ function stdio(root, archive, messages) {
     step('the view on a phone, in a browser, light and dark, with the edits that travelled');
 
     // 10. Made private again: the page is down.
-    await win.locator('.std-out .btn.primary').click(); await win.locator('.std-pub .pop-row', { hasText: 'Make private' }).click();
-    await until('private', async () => (await win.locator('.std-out-note a').count()) === 0);
+    await win.locator('.std-publish').click(); await win.locator('.sh-reach .sh-opt').nth(0).click();
+    await until('private', async () => (await win.locator('.std-out-note a').count()) === 0); await win.keyboard.press('Escape');
     assert.equal((await fetch(url)).status, 410);
     step('made private, and the page is gone');
 

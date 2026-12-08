@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { sourceOf } from '../core/story';
 import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
-import { Thread, moveCard, related } from '../core/sense';
+import { Thread, moveCard, relatedOrNear } from '../core/sense';
 import { Entry, KIND_LABEL, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
 import { ago, call, fmtDay, fmtTime, media, onWeb } from './api';
 import { OnComputer } from './web';
@@ -23,6 +23,9 @@ export const Icon = ({ d, size = 16 }: { d: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
 export const I = {
+  lock: 'M4.5 7.5h7v6h-7Zm1.5 0V5.5a2 2 0 0 1 4 0v2',
+  globe: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM2 8h12M8 2c1.8 1.9 2.5 3.9 2.5 6S9.8 12.1 8 14M8 2C6.2 3.9 5.5 5.9 5.5 8s.7 4.1 2.5 6',
+  people: 'M6 7.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6ZM1.8 13c.4-2.3 2.1-3.6 4.2-3.6s3.8 1.3 4.2 3.6M10.5 3.2a2.2 2.2 0 0 1 0 4.2M12 9.6c1.2.5 2 1.6 2.2 3.4',
   search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10Zm3.6-1.4L14 14',
   back: 'M13 8H3m4-4L3 8l4 4', more: 'M3.5 8h.01M8 8h.01M12.5 8h.01',
   inbox: 'M2 9l2-5.5h8L14 9v3.5H2V9Zm0 0h3.5a2.5 2.5 0 0 0 5 0H14',
@@ -264,7 +267,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   const src = sourceOf(entry);
   // A why kept with it makes it a commit: said under the why, with when and on which direction.
   const kept = keptLine(entry, all, meta);
-  const near = useMemo(() => related(all, entry.id, 12), [all, entry.id]);
+  const near = useMemo(() => relatedOrNear(all, entry.id, 12), [all, entry.id]);
   const group = board.groups.find(g => g.ids.includes(entry.id));
   const mine = roomsWith(rooms, entry.id);
   const inProject = useMemo(() => all.reduce((n, e) => n + (e.project === entry.project ? 1 : 0), 0), [all, entry.project]);
@@ -437,7 +440,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
       <section className="related" aria-label="Related">
         <h3 className="f-head">Related</h3>
         {near.length ? <div className="blocks">{near.map(e => <Block key={e.id} entry={e} why onClick={() => onGo(e.id)} />)}</div>
-          : <p className="quiet">Nothing sits near this one yet. Related captures share a theme, a name or your own words.</p>}
+          : <p className="quiet">Nothing else is kept in {entry.project} yet. What you keep next will sit here.</p>}
       </section>
     </div>
   );

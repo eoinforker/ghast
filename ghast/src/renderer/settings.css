@@ -37,3 +37,24 @@
 /* Sheets that are still sheets: signing in, a project's sources. */
 .sheet .seg.wide { margin: 2px 0 14px; } .sheet { outline: none; }
 .sheet > header { padding: 16px 16px 10px 20px; }
+/* How much Ghast does on its own: three choices side by side, chosen the way a reach is chosen in the sharing sheet
+   (a pale fill and the accent dot), not three ruled rows with ink radios. */
+.set-main .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 18px; }
+.set-main .modes button { grid-template-columns: minmax(0, 1fr) 16px; grid-template-rows: auto 1fr; grid-template-areas: "b i" "s s"; align-items: center; align-content: start; gap: 6px 10px; padding: 14px 14px 16px; border: 0; border-radius: var(--r); text-align: left; box-shadow: inset 0 0 0 1px var(--line); transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+.set-main .modes button b { grid-area: b; font-size: 14px; }
+.set-main .modes button i { grid-area: i; align-self: center; width: 16px; height: 16px; box-shadow: inset 0 0 0 1.5px var(--edge); background: none; }
+.set-main .modes button span { grid-area: s; align-self: start; }
+@media (hover: hover) and (pointer: fine) { .set-main .modes button:hover { box-shadow: inset 0 0 0 1px var(--ink3); } .set-main .modes button:hover i { box-shadow: inset 0 0 0 1.5px var(--ink3); } }
+.set-main .modes button:active { background: var(--fill2); }
+.set-main .modes button.on { background: var(--fill); box-shadow: none; }
+.set-main .modes button.on i { background: none; box-shadow: inset 0 0 0 5px var(--accent); }
+@media (max-width: 760px) { .set-main .modes { grid-template-columns: minmax(0, 1fr); } }
+/* On a phone: an index of rows with a chevron, each opening its own page; the page shows only its section. */
+.settings.phone-index .set-main { display: none; }
+.settings.phone-index .set-nav { position: static; display: grid; gap: 0; margin: 0; padding: 8px 0 120px; overflow: visible; mask-image: none; -webkit-mask-image: none; background: none; }
+.settings.phone-index .set-nav button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 4px; border-radius: 0; background: none; font: 400 16px/1.2 var(--sans); color: var(--ink); }
+.settings.phone-index .set-nav button svg { color: var(--ink3); }
+.settings.phone-index .set-nav button:active { background: var(--fill); }
+.settings.phone-sub .set-nav { display: none; }
+.settings.phone-sub .set-main > h1, .settings.phone-sub .set-main > section:not(.shown) { display: none; }
+.settings.phone-sub .set-main > section.shown { padding-top: 6px; }

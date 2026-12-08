@@ -78,7 +78,8 @@ export function fuzzy(q: string, text: string): { score: number; at: number[] } 
   if (score < n * 3.4) return null;
   const at: number[] = [];
   for (let i = n - 1, j = end; i >= 0; j = from[i][j], i--) at.unshift(j);
-  return { score, at };
+  // Letters in order rank under the word as typed, anywhere: "pop" finds popup, and lollipop, before presentation.
+  return { score: Math.min(score, n * 8), at };
 }
 
 const range = (from: number, n: number) => Array.from({ length: n }, (_, i) => from + i);

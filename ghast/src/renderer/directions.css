@@ -135,3 +135,12 @@
   .dl-ev figure, .dl-ev img, .dl-ev .ph { width: 120px; } .dl-ev img, .dl-ev .ph { height: 84px; }
   .dir-bar { border-radius: var(--r); width: 100%; }
 }
+/* No directions yet: the log leads, and opening one is a single quiet line under it. */
+.dl-dirs.none { margin-top: 64px; }
+.dl-dirs.none .dl-sub { display: grid; gap: 4px; justify-content: start; }
+.dl-dirs.none .dir-cards { display: block; }
+.dl-dirs.none .dir-card.new { box-shadow: none; background: none; padding: 0; max-width: 520px; }
+.dl-dirs.none .dir-card.new .dir-body { display: flex; align-items: center; gap: 8px; padding: 0; }
+.dl-dirs.none .dir-card.new .dir-state, .dl-dirs.none .dir-card.new .dir-meta { display: none; }
+.dl-dirs.none .dir-card.new input { flex: 1; min-width: 0; font: 400 15px var(--sans); }
+.dl-dirs.none .dir-card.new .dir-acts { margin: 0; }

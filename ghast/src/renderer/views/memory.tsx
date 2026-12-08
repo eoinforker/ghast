@@ -78,6 +78,10 @@ export function MemoryPage({ state, scope: start, onClose, onOpen, toast }: { st
       {children}
     </section>
   );
+  // A new person's memory is seven empty sections; until theirs has three principles, the example's shows what it becomes.
+  const example = state.projects.find(p => p.example && state.entries.some(e => e.project === p.name))?.name ?? null;
+  const own = m.principles.filter(p => !p.struck).length;
+  const glimpse = useMemo(() => scope === null && own < 3 && example ? buildMemory({ entries: state.entries, projects: state.projects, rooms, edits, scope: example, audience: 'self' }).principles.filter(p => !p.struck).slice(0, 3) : [], [scope, own, example, state.entries, state.projects, rooms, edits]);
   const cites = (list: Cite[], most = 3) => <Cites list={list.slice(0, most)} onOpen={onOpen} onNever={never} />;
   const marked = inScope.filter(e => e.neverShare);
 
@@ -100,6 +104,11 @@ export function MemoryPage({ state, scope: start, onClose, onOpen, toast }: { st
               : scope ? <>Nothing kept in {scope} yet.</> : <>Nothing of your own yet. The examples are never counted as yours: choose one above to see what Ghast would learn from it.</>}</p>
             {m.example && <span className="ex-tag">Example</span>}
           </header>
+          {glimpse.length > 0 && <aside className="mem-glimpse" aria-label={`What Ghast learned from ${example}, an example`}>
+            <p className="mem-glimpse-say">{own ? `Yours has ${own} so far.` : 'Nothing of yours to read yet.'} This is what three look like, from <b>{example}</b>, the example that came with Ghast:</p>
+            <ol>{glimpse.map((p, i) => <li key={p.key}><span>{i + 1}</span><p className={p.said ? 'said' : ''}>{p.text}</p></li>)}</ol>
+            <p className="mem-glimpse-say">Yours fill in the same way, from the whys you keep. <button className="mem-inline" onClick={() => setScope(example)}>Read all of {example}’s</button></p>
+          </aside>}
 
           {Section({ id: 'principles', note: 'Ghast’s reading of your reasons, with the blocks each stands on. Pin what is right, strike out what is not, or say it in your own words. Agents are given pinned ones first, and never one you struck out.', children: <>
             <ol className="mem-principles">

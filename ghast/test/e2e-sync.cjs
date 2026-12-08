@@ -197,7 +197,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       assert.equal(await sw.getAttribute('aria-checked'), 'false', 'off unless asked for');
       await sw.click(); await until('switched on', async () => (await sw.getAttribute('aria-checked')) === 'true');
       assert.match(await a.win.locator('.sheet').innerText(), /Nothing of this project is sent/);
-      assert.equal(await a.win.locator('.sheet [aria-label^="Who can see this project"]').count(), 0, 'and it can’t be shared while it is');
+      assert.equal(await a.win.locator('.sheet .btn', { hasText: 'Share…' }).count(), 0, 'and it can’t be shared while it is');
       await a.pic('sync-local-only'); await a.win.keyboard.press('Escape'); }
     const picS = path.join(tmp, 'secret.png'); fs.writeFileSync(picS, Buffer.concat([PNG, Buffer.from('the unannounced rebrand, drawn')]));
     await a.call('importPaths', 'Client under NDA', [picS]);
@@ -236,9 +236,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     // Sharing: a room by link. The link opens as a read-only page; nothing about it is public.
     await a.win.locator('.dock .lib').click(); await a.win.locator('.tabs button', { hasText: 'Rooms' }).first().click();
     await a.win.locator('.chan-card.room-card', { hasText: 'Brand guidelines' }).click();
-    await a.win.locator('.room .share-btn').click(); await a.win.locator('.room .btn', { hasText: 'Share by link' }).click();
-    await a.win.waitForSelector('.pub-line');
-    assert.match(await a.win.locator('.pub-line').innerText(), /Anyone with the link, and nobody else/);
+    await a.win.locator('.room .share-btn').click(); await a.win.locator('.sh-reach .sh-opt').nth(1).click();
+    await a.win.waitForSelector('.sh-link');
+    assert.match(await a.win.locator('.sh-who').innerText(), /^Anyone with the link can open this room\.$/);
     await a.pic('sync-share-link');
     const link = (await a.state()).themes['@rooms'].groups[0].pub;
     assert.equal(link.how, 'link'); assert.match(link.url, /\/s\/[\w-]{43}$/);
@@ -253,18 +253,19 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await until('B knows the room is shared', async () => (await b2.state()).themes['@rooms'].groups[0].pub?.how === 'link');
     if (shots) { const br = await require('playwright').chromium.launch().catch(() => null); if (br) { const p = await br.newPage({ viewport: { width: 1360, height: 860 }, colorScheme: dark ? 'dark' : 'light' }); await p.goto(link.url); await sleep(600); await p.screenshot({ path: path.join(shots, 'sync-web-link.png') }); await br.close(); } }
     // Public, and then private again.
-    await a.win.locator('.pub-line .link', { hasText: 'Make public' }).click();
+    await a.win.locator('.sh-reach .sh-opt').nth(2).click();
     await until('public', async () => (await fetch(`${base}/mira/${link.slug}`)).status === 200);
     assert.equal((await fetch(link.url)).status, 404, 'the old link stops working');
-    await a.win.locator('.pub-line .link', { hasText: 'Make private' }).click();
+    await a.win.locator('.sh-reach .sh-opt').nth(0).click();
     await until('private', async () => (await fetch(`${base}/mira/${link.slug}`)).status === 410);
+    assert.match(await a.win.locator('.sh-who').innerText(), /^Only you can see this room\.$/); await a.win.keyboard.press('Escape');
     step('a room is private, shared by an unguessable link, or public; the link opens a read-only page');
 
     // A project, shared by link from its sheet.
     await a.call('saveSettings', { currentProject: 'Brand' });
     { const menu = await a.menu(); await menu.locator('.pop-row', { hasText: 'Sources for Brand' }).click(); await a.win.waitForSelector('.sheet');
-      await a.win.locator('.sheet [aria-label^="Who can see this project"]').click();
-      await a.win.locator('[role="option"], .pop-row', { hasText: 'Anyone with the link' }).last().click();
+      await a.win.locator('.sheet .btn', { hasText: 'Share…' }).click();
+      await a.win.locator('.sh-reach .sh-opt').nth(1).click();
       const pub = await until('the project is shared', async () => (await a.state()).projects.find(p => p.name === 'Brand').pub);
       assert.equal(pub.how, 'link');
       const t = await (await fetch(pub.url)).text();
@@ -272,7 +273,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       await a.pic('sync-share-project');
       assert.deepEqual(await a.call('unshareProject', 'Brand'), undefined);
       assert.equal((await fetch(pub.url)).status, 404);
-      await a.win.keyboard.press('Escape'); }
+      await a.win.keyboard.press('Escape'); await a.win.waitForSelector('.sheet .btn:has-text("Share…")'); await a.win.keyboard.press('Escape'); }
     step('a project is shared the same way, as one read-only page');
 
     // Settings says where things stand, and the private copy can be turned off.

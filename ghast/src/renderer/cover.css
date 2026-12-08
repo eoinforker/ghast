@@ -93,8 +93,8 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .crumb.cover-band h1 { display: grid; gap: 6px; color: var(--cover-ink); font: inherit; min-width: 0; position: relative; z-index: 2; }
 .crumb.cover-band .trail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font: 400 13px/1.2 var(--sans); letter-spacing: 0; }
 .crumb.cover-band .trail button, .crumb.cover-band .trail i, .crumb.cover-band .trail span { color: var(--cover-ink); font: inherit; font-style: normal; }
-.crumb.cover-band .trail button { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--cover-ink) 45%, transparent); text-underline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) { .crumb.cover-band .trail button:hover { text-decoration-color: var(--cover-ink); } }
+/* No underlined links: the way back is set apart by its colour, and darkens under the pointer. */
+.crumb.cover-band .trail button { text-decoration: none; transition: color var(--t-quick) var(--ease); }
 .crumb.cover-band .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 650 44px/1.02 var(--display); letter-spacing: -.024em; color: var(--cover-ink); overflow-wrap: anywhere; }
 .crumb.cover-band .title button { font: inherit; color: inherit; letter-spacing: inherit; }
 .crumb.cover-band .ex-tag { text-transform: none; align-self: center; padding: 0; border: 0; background: none; color: var(--cover-ink); font: 400 13px var(--sans); font-style: normal; letter-spacing: 0; opacity: 1; text-decoration: none; }
@@ -121,7 +121,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .crumb.cover-band.compact:has(.n1) { --n: 1; } .crumb.cover-band.compact:has(.n2) { --n: 2; }
 /* A page that is not a project's has no cover: its title is set on the paper. */
 .crumb.cover-band.plain { color: var(--ink); --cover-ink: var(--ink); padding: 8px 0 14px; margin: 4px 64px 22px; border-radius: 0; border-bottom: 0; background: none; }
-.crumb.cover-band.plain .trail button { text-decoration-color: var(--edge); }
+.crumb.cover-band.plain .trail button { color: var(--ink2); } @media (hover: hover) and (pointer: fine) { .crumb.cover-band.plain .trail button:hover { color: var(--ink); } }
 /* An open room has a cover of its own; the library's steps aside for it. */
 .crumb.cover-band.slim { display: none; }
 

@@ -187,8 +187,10 @@ export function Decisions({ meta, entries, frame, onOpen, onCompare, toast, stat
         </div>
       </header>
 
-      <section className="dl-dirs" aria-label="Directions">
-        <div className="dl-sub"><h3>Directions</h3>
+      {/* The log is the page: with no directions yet, it comes first and the way to open one is a quiet line under it. */}
+      {dirs.length ? <>
+      <section className={`dl-dirs${dirs.length ? '' : ' none'}`} aria-label="Directions">
+        <div className="dl-sub"><h3>{dirs.length ? 'Directions' : 'Try another way'}</h3>{!dirs.length && <span className="quiet small">A direction keeps a second idea apart until it is chosen or let go, with a reason.</span>}
           {dirs.length >= 2 && <span className="quiet small">{pick.length === 2 ? <button className="btn" onClick={() => onCompare(pick[0], pick[1])}>Compare these two</button> : 'Pick two to compare them side by side.'}</span>}
         </div>
         <div className="dir-cards">
@@ -243,6 +245,64 @@ export function Decisions({ meta, entries, frame, onOpen, onCompare, toast, stat
           </ol>
         )}
       </section>
+      </> : <>
+      <section className="dl-log" aria-label="The log">
+        <div className="dl-sub"><h3>The log</h3><span className="quiet small">In order, as it happened. Words in italics are yours.</span></div>
+        {!log.items.length ? <Empty title="No decisions yet"><p className="quiet">Mark a block a decision, or open a direction and choose it or let it go, with a reason. Each one lands here.</p></Empty> : (
+          <ol className="dl-items">
+            {log.items.map((i, n) => <Item key={`${i.kind}${i.id ?? ''}${n}`} i={i} onOpen={onOpen} />)}
+          </ol>
+        )}
+      </section>
+      <section className={`dl-dirs${dirs.length ? '' : ' none'}`} aria-label="Directions">
+        <div className="dl-sub"><h3>{dirs.length ? 'Directions' : 'Try another way'}</h3>{!dirs.length && <span className="quiet small">A direction keeps a second idea apart until it is chosen or let go, with a reason.</span>}
+          {dirs.length >= 2 && <span className="quiet small">{pick.length === 2 ? <button className="btn" onClick={() => onCompare(pick[0], pick[1])}>Compare these two</button> : 'Pick two to compare them side by side.'}</span>}
+        </div>
+        <div className="dir-cards">
+          {dirs.map(d => {
+            const files = onLine(entries, meta.name, d.id).filter(e => e.imageFile && !e.closes).map(e => e.imageFile!);
+            const isCur = cur?.id === d.id, picked = pick.includes(d.id);
+            return (
+              <article key={d.id} className={`dir-card ${d.state} ${isCur ? 'current' : ''} ${picked ? 'picked' : ''}`} aria-label={`${d.name}, ${STATE[d.state].toLowerCase()}`}>
+                <Prints files={files} />
+                <div className="dir-body">
+                  <span className="dir-state">{isCur ? 'Current' : STATE[d.state]}{d.from === 'git' ? ' · git' : d.from === 'figma' ? ' · Figma' : ''}</span>
+                  <h4>{d.name}</h4>
+                  <span className="dir-meta">{d.blocks} block{d.blocks === 1 ? '' : 's'} · since {fmtDay(d.at)}{d.closedAt ? ` · ${d.state === 'merged' ? 'chosen' : 'let go'} ${fmtDay(d.closedAt)}` : ''}</span>
+                  {d.reason && <blockquote className="said">{d.reason}</blockquote>}
+                  {d.state !== 'open' && !d.reason && <p className="quiet small">No reason written.</p>}
+                  <div className="dir-acts">
+                    {d.state === 'open' && !isCur && <button className="btn ghost" onClick={() => act(meta.name, { act: 'switch', id: d.id }, toast)}>Work on this</button>}
+                    {d.state === 'open' && <button className="btn ghost" onClick={() => { setClosing({ id: d.id, how: 'merge' }); setReason(''); }}>Choose this…</button>}
+                    {d.state === 'open' && <button className="btn ghost" onClick={() => { setClosing({ id: d.id, how: 'abandon' }); setReason(''); }}>Let it go…</button>}
+                    {dirs.length >= 2 && <button className={`btn ghost pick ${picked ? 'on' : ''}`} aria-pressed={picked} onClick={() => togglePick(d.id)}>{picked ? 'Picked' : 'Compare'}</button>}
+                  </div>
+                  {state && !meta.localOnly && !meta.example && <ShareToTeam compact state={state} what="direction" refName={meta.name} direction={d.id} title={`${meta.name}: ${d.name}`} toast={toast} />}
+                  {closing?.id === d.id && (
+                    <form className="dir-close" onSubmit={e => { e.preventDefault(); close(); }}>
+                      <label className="f-label" htmlFor={`why-${d.id}`}>{closing.how === 'merge' ? 'We chose this one, because…' : 'A dead end, because…'}</label>
+                      <textarea id={`why-${d.id}`} ref={reasonBox} className="said-here" rows={3} value={reason} maxLength={4000}
+                        placeholder={closing.how === 'merge' ? 'Why this direction? In your words.' : 'What did it rule out? In your words.'} onChange={e => setReason(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setClosing(null); } if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); close(); } }} />
+                      <div className="row"><button type="button" className="btn ghost" onClick={() => setClosing(null)}>Not yet</button><button className={`btn ${closing.how === 'merge' ? 'primary' : 'danger'}`} disabled={!reason.trim()}>{closing.how === 'merge' ? 'Choose it' : 'Let it go'}</button></div>
+                    </form>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+          <form className="dir-card new" onSubmit={e => { e.preventDefault(); if (name.trim()) open(); }}>
+            <div className="dir-body">
+              <span className="dir-state">A new direction</span>
+              <input value={name} maxLength={60} aria-label="Name a new direction" placeholder="e.g. dark onboarding" onChange={e => setName(e.target.value)} />
+              <span className="dir-meta">What is kept goes on it, until it is chosen or let go.</span>
+              <div className="dir-acts"><button className="btn" disabled={!name.trim()}>Open it</button></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      </>}
     </div>
   );
 }

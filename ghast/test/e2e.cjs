@@ -201,8 +201,7 @@ async function until(what, fn, ms = 8000) {
   assert.match(await top(), /Dark theme/);
   await win.keyboard.type('zzqx');
   assert.match(await win.locator('.pal-none').innerText(), /Nothing is called/);
-  await win.keyboard.press('Escape'); assert.equal(await win.locator('.pal-field input').inputValue(), '', 'Escape clears first');
-  await win.keyboard.press('Escape'); await until('then closes', async () => !(await win.locator('.palette').count()));
+  await win.keyboard.press('Escape'); await until('Escape closes, words and all, as in Linear', async () => !(await win.locator('.palette').count()));
   await palette('Keepers'); await win.locator('.pal-row.r-new', { hasText: 'New room' }).click();
   await until('a room made by name', async () => ((await state()).themes['@rooms']?.groups ?? []).some(r => r.title === 'Keepers'));
   step('palette');
@@ -315,16 +314,17 @@ async function until(what, fn, ms = 8000) {
   // Rooms: what a room is for changes how an agent is handed it, and the window shows those words.
   await win.locator('.dock .lib').click(); await win.locator('.tabs button', { hasText: 'Rooms' }).click();
   await win.locator('.chan-card.room-card', { hasText: 'Keepers' }).click();
-  await win.locator('.room .room-acts .btn', { hasText: 'Agents' }).click();
-  assert.equal(await win.locator('.room-kind .seg button.on').innerText(), 'Collection');
+  await win.locator('.room .share-btn').click();
+  assert.match(await win.locator('.sh-who').innerText(), /^Only you can see this room\.$/, 'who can see it, in one sentence');
+  assert.equal(await win.locator('.sh-agents .seg button.on').innerText(), 'Collection');
   const rooms = async () => (await state()).themes['@rooms'].groups;
   const keepers = (await rooms()).find(r => r.title === 'Keepers');
   const three = (await state()).entries.filter(e => e.project === 'Test' && e.imageFile).slice(0, 3).map(e => e.id);
   await call('saveThemes', '@rooms', { groups: (await rooms()).map(r => r.id === keepers.id ? { ...r, ids: three } : r), touched: true });
   await until('blocks in the room', async () => (await win.locator('.room .block').count()) === 3);
-  await win.locator('.room-kind .seg button', { hasText: 'Guidelines' }).click();
+  await win.locator('.sh-agents .seg button', { hasText: 'Guidelines' }).click();
   await until('the kind is kept', async () => (await rooms()).find(r => r.id === keepers.id).kind === 'guidelines');
-  await win.locator('.room .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n');
+  await win.locator('.sh-agents .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n');
   assert.match(await win.locator('.ctx').innerText(), /^Guidelines: "Keepers" \(from Ghast, 3 blocks\)\./);
   assert.equal(await win.locator('.ctx .n').count(), 3);
   await pic(win, 'e2e-room-context');
@@ -508,7 +508,7 @@ async function until(what, fn, ms = 8000) {
     await until('said plainly', async () => /can’t be called/.test(await toast()));
     assert.ok(!(await state()).projects.some(p => p.name === 'constructor')); await win.keyboard.press('Escape');
     await palette('@rooms'); assert.equal(await win.locator('.pal-row.r-new', { hasText: 'New project' }).count(), 0, 'not offered as a project');
-    assert.equal(await win.locator('.pal-row.r-new', { hasText: 'New room' }).count(), 1); await win.keyboard.press('Escape'); await win.keyboard.press('Escape');
+    assert.equal(await win.locator('.pal-row.r-new', { hasText: 'New room' }).count(), 1); await win.keyboard.press('Escape');
     await until('palette closed', async () => !(await win.locator('.palette').count()));
 
     // Renaming the project on screen: the page follows it. A name that is taken is refused, and said.

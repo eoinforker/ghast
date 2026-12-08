@@ -1,0 +1,42 @@
+/* Search as a page (find.tsx): the words large at the top, still a field; plain filter columns at the side, a word
+   with its count, the chosen one in ink; the captures flat in the grid. Space and type, no rules, nothing that moves. */
+
+.content > .find { padding: 6px 64px 170px; }
+.find-head { display: grid; gap: 10px; padding: 8px 0 34px; max-width: 980px; }
+.find-q { display: flex; align-items: center; gap: 16px; color: var(--ink3); }
+.find-q svg { flex: none; }
+.find-q input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; outline: none; font: 650 clamp(40px, 5.4vw, 72px)/1.02 var(--display); letter-spacing: -.04em; color: var(--ink); }
+.find-q input::placeholder { color: var(--ink3); }
+.find-q:focus-within svg { color: var(--ink); }
+.find-count { margin: 0; padding-left: 38px; font: 400 14px/1.5 var(--sans); color: var(--ink2); }
+.find-count b { font-weight: 500; color: var(--ink); }
+
+.find-body { display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 48px; align-items: start; }
+.find-filters { position: sticky; top: 12px; display: grid; gap: 26px; }
+.find-filters > div { display: grid; gap: 1px; }
+.find-filters h4 { margin: 0 0 6px; font: 500 12.5px/1.3 var(--sans); color: var(--ink3); }
+.find-opt { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 5px 8px; margin-left: -8px; border-radius: var(--r); text-align: left; font: 400 13.5px/1.35 var(--sans); color: var(--ink2); transition: color var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
+.find-opt span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.find-opt em { font-style: normal; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .find-opt:hover:not(:disabled) { color: var(--ink); background: var(--fill); } }
+.find-opt:active:not(:disabled) { background: var(--fill2); }
+.find-opt.on { color: var(--ink); font-weight: 500; background: var(--fill); }
+.find-opt:disabled { opacity: .4; cursor: default; }
+
+.find-grid { min-width: 0; }
+.find-why { display: block; margin-top: 7px; font: 400 12px/1.4 var(--sans); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.find-why:empty { display: none; }
+.find-empty p { margin: 0; font: 400 15px/1.5 var(--sans); color: var(--ink2); max-width: 46ch; }
+
+@media (max-width: 860px) {
+  .content > .find { padding: 4px 18px calc(var(--bar, 0px) + 120px); }
+  .find-head { padding-bottom: 18px; gap: 6px; }
+  .find-q { gap: 10px; } .find-q svg { width: 18px; height: 18px; }
+  .find-count { padding-left: 28px; }
+  .find-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  /* The filters become one row of words that scrolls sideways and fades at its edge. */
+  .find-filters { position: static; display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 0 18px; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .find-filters > div { display: flex; gap: 2px; flex: none; align-items: center; }
+  .find-filters h4 { display: none; }
+  .find-opt { width: auto; margin: 0; white-space: nowrap; }
+}

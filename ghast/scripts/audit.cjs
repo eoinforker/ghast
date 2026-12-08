@@ -67,7 +67,7 @@ function inspect() {
   for (const t of ['Projects', 'Rooms', 'People', 'Everything', 'Throughlines', 'Standards']) { await tab(t); await at('library: ' + t); }
   await win.locator('.dock .proj').click(); await at('switcher'); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   for (const t of ['Blocks', 'Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell']) { await tab(t); await at('project: ' + t); }
-  await tab('Standards'); await win.locator('.std-out .btn.primary').click(); await at('standards: publish'); await esc();
+  await tab('Standards'); await win.locator('.std-publish').click(); await at('standards: publish'); await esc();
   await tab('Timeline'); for (const i of [0, 2, 3]) { await win.locator('.zoom-track button').nth(i).click(); await at('timeline at zoom ' + i); }
   await tab('Evolution'); for (const m of ['Side by side', 'Follow a detail']) { await win.locator('.evo-stage .seg button', { hasText: m }).click(); await at('evolution: ' + m); }
   await tab('Themes'); await win.locator('.map-tools button', { hasText: 'Groups' }).click(); await at('map: groups'); await esc(); await win.locator('.th-bar .seg button', { hasText: 'Board' }).click(); await at('themes: board'); await win.locator('.th-bar .seg button', { hasText: 'Map' }).click();
@@ -100,7 +100,7 @@ function inspect() {
   await win.locator('.dock .lib').click(); await tab('Rooms'); await at('no rooms'); await win.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click(); await at('an empty room');
   { const st = await win.evaluate(() => window.ghast.call('state')), ids = st.entries.filter(e => e.project === 'Glasshouse' && e.rationale.trim()).slice(0, 5).map(e => e.id);
     await win.evaluate(ids => window.ghast.call('state').then(s => window.ghast.call('saveThemes', '@rooms', { groups: s.themes['@rooms'].groups.map(r => ({ ...r, ids })), touched: true })), ids);
-    await win.waitForSelector('.room .block'); await at('a room'); await win.locator('.room .room-acts .btn', { hasText: 'Agents' }).click(); await win.locator('.room .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n'); await at('what an agent receives'); await esc(); }
+    await win.waitForSelector('.room .block'); await at('a room'); await win.locator('.room .share-btn').click(); await at('sharing a room'); await win.locator('.sh-agents .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n'); await at('what an agent receives'); await esc(); }
   await tab('People'); await at('people, with no service'); await tab('Everything'); await win.locator('.search input').fill('zzqxv'); await at('nothing matches');
   console.log(JSON.stringify({ scheme: night ? 'dark' : 'light', size, total, found }, null, 1));
   await app.close();

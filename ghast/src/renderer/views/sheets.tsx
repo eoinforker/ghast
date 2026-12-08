@@ -9,7 +9,8 @@ import { frontSays } from '../../core/front';
 import { statusLine } from '../../core/syncstatus';
 import { Choose, Icon, I, Mark, Seg } from '../parts';
 import { AgentAccess } from './memory';
-import { ShareToTeam, TeamsRows } from './team';
+import { TeamsRows } from './team';
+import { How, ShareSheet, whoCanSee } from './share';
 
 export function Sheet({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null);
@@ -72,6 +73,11 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const [figma, setFigma] = useState(s.figmaToken ?? '');
   const [apps, setApps] = useState(s.workApps.join(', '));
   const [at, setAt] = useState<SectionID>(SECTIONS[0][0]);
+  // On a phone the settings are rows that each open a page of their own (Figma's settings on Android), not the desk's
+  // long page squeezed under a rail of tabs that scrolls sideways.
+  const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 600px)').matches);
+  const [sub, setSub] = useState<SectionID | null>(null);
+  useEffect(() => { const m = matchMedia('(max-width: 600px)'), f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const page = useRef<HTMLDivElement>(null), main = useRef<HTMLDivElement>(null);
   useLayer(page, onClose, { blurFirst: true });
   const mac = state.platform === 'darwin', win = state.platform === 'win32';
@@ -97,7 +103,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
     sec?.focus({ preventScroll: true });
   };
   const Section = ({ id, note, children }: { id: SectionID; note?: React.ReactNode; children: React.ReactNode }) => (
-    <section id={`set-${id}`} tabIndex={-1} aria-labelledby={`set-${id}-h`}>
+    <section id={`set-${id}`} tabIndex={-1} aria-labelledby={`set-${id}-h`} className={narrow && sub === id ? 'shown' : undefined}>
       <h2 id={`set-${id}-h`}>{SECTIONS.find(x => x[0] === id)![1]}</h2>
       {note && <p className="set-note">{note}</p>}
       <div className="set-rows">{children}</div>
@@ -105,15 +111,15 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   );
 
   return (
-    <div className="settings" ref={page} tabIndex={-1} role="dialog" aria-modal aria-label="Settings">
+    <div className={`settings${narrow ? (sub ? ' phone-sub' : ' phone-index') : ''}`} ref={page} tabIndex={-1} role="dialog" aria-modal aria-label="Settings">
       <div className="focus-top">
-        <button className="round" onClick={onClose} aria-label="Back" title="Back"><Icon d={I.back} /></button>
-        <span className="where"><button onClick={onClose}>Ghast</button> / Settings</span>
+        <button className="round" onClick={() => narrow && sub ? (setSub(null), main.current?.scrollTo(0, 0)) : onClose()} aria-label="Back" title="Back"><Icon d={I.back} /></button>
+        <span className="where"><button onClick={onClose}>Ghast</button> / {narrow && sub ? <><button onClick={() => setSub(null)}>Settings</button> / {SECTIONS.find(x => x[0] === sub)![1]}</> : 'Settings'}</span>
         <span className="set-kept">Kept as you change them</span>
       </div>
       <div className="set-page" ref={main} onScroll={onScroll}>
         <nav className="set-nav" aria-label="Settings sections">
-          {SECTIONS.map(([id, name]) => <button key={id} className={at === id ? 'on' : ''} aria-current={at === id ? 'true' : undefined} onClick={() => go(id)}>{name}</button>)}
+          {SECTIONS.map(([id, name]) => <button key={id} className={at === id && !narrow ? 'on' : ''} aria-current={at === id && !narrow ? 'true' : undefined} onClick={() => { if (narrow) { setSub(id); main.current?.scrollTo(0, 0); } else go(id); }}>{name}{narrow && <Icon d={I.right} size={14} />}</button>)}
         </nav>
         <div className="set-main">
           <h1>Settings</h1>
@@ -193,8 +199,9 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   );
 }
 
-export function ProjectSheet({ project, state, onClose, toast, count, onRename, onDeleted }: { project: ProjectMeta; state: AppState; onClose: () => void; toast: (t: string) => void; count: number; onRename: (to: string) => void; onDeleted: () => void }) {
+export function ProjectSheet({ project, state, onClose, toast, count, onRename, onDeleted, onAccount, sharing: startSharing }: { project: ProjectMeta; state: AppState; onClose: () => void; toast: (t: string) => void; count: number; onRename: (to: string) => void; onDeleted: () => void; onAccount?: () => void; sharing?: boolean }) {
   const [name, setName] = useState(project.name);
+  const [sharing, setSharing] = useState(!!startSharing);
   const [about, setAbout] = useState(project.about ?? '');
   const [figma, setFigma] = useState(project.figmaFile ?? '');
   const [busy, setBusy] = useState('');
@@ -228,6 +235,20 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
     toast(r?.error ?? (on ? 'Its process is on your page, under Work' : 'Its process is off your page'));
   };
   const report = (r: any, what: string) => { setBusy(''); if (!r) return; toast(r.error ? r.error : r.added ? `${r.added} ${what} brought in` : 'Nothing new'); };
+
+  const how: How = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private';
+  // Sharing is the one sheet a room and the standards use too: it takes this sheet's place, and Done comes back here.
+  if (sharing) return (
+    <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share' || busy === 'work'} setHow={share}
+      blocked={project.localOnly ? 'Kept on this computer only: nothing of it is sent, so it has no page.' : count ? undefined : 'An empty project has no page to give. Keep something in it first.'}
+      team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in first: a shared page lives on the service.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
+      extra={project.pub && project.pub.how !== 'link' ? <Row label="Show the process" hint={project.pub.work ? 'Its directions and your reasons are on its page, each picture and why with a mark anyone can check.' : 'Off. On, its directions, decisions and dead ends go on its page with your reasons.'}>
+        {project.pub.work && <button className="btn quiet" onClick={() => call('openExternal', `${project.pub!.url}/process`)}>Open</button>}
+        <Toggle label="Show the process" on={!!project.pub.work} set={v => { if (!busy) showWork(v); }} />
+      </Row> : undefined}
+      agents={<div className="sh-agents"><p className="sh-note">{project.localOnly ? 'An agent on this computer reads it through your design memory. Nothing is sent.' : 'Any agent you connect reads this project by name through your design memory: its whys, directions and decisions. Captures marked never share stay out.'}</p>
+        <div className="row"><button className="btn" onClick={async () => { const n = await call<number>('copyContext', project.name, state.entries.filter(e => e.project === project.name).map(e => e.id)); toast(`${n ?? 0} copied for your agent`); }}><Icon d={I.agent} size={13} />Copy for an agent</button></div></div>} />
+  );
 
   return (
     <Sheet title="Project" onClose={onClose} wide>
@@ -268,17 +289,8 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
         }} />
       </Row>
       </>}
-      {!project.localOnly && <Row label="Share" hint={project.pub ? <>{project.pub.how === 'link' ? 'Anyone with the link can read it. It is in no list.' : 'Public: anyone can find and read it.'}<br /><span className="path">{project.pub.url.replace(/^https?:\/\//, '')}</span></> : 'Private. Shared, the whole project becomes one page that can be read and not changed: by link, or publicly.'}>
-        {project.pub && <button className="btn quiet" onClick={() => { call('copy', project.pub!.url); toast('Link copied'); }}>Copy link</button>}
-        {project.pub && <button className="btn quiet" disabled={!!busy} onClick={() => share(project.pub!.how === 'link' ? 'link' : 'public')}>Update</button>}
-        <Choose up label="Who can see this project" value={project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private'} options={[['private', 'Private'], ['link', 'Anyone with the link'], ['public', 'Public']] as const} set={share} />
-      </Row>}
-      {!project.localOnly && <ShareToTeam state={state} what="project" refName={project.name} title={project.name} toast={toast} />}
-      {!project.localOnly && project.pub && project.pub.how !== 'link' && <Row label="Show the process" hint={project.pub.work
-          ? <>On. Its directions and your reasons are on its page, and it is under Work on your page, each picture and why with a mark anyone can check.<br /><span className="path">{`${project.pub.url}/process`.replace(/^https?:\/\//, '')}</span></>
-          : 'Off. The page shows its blocks and nothing of how it was made. On, its directions, decisions and dead ends go on it with your reasons, and it is listed under Work on your page.'}>
-        {project.pub.work && <button className="btn quiet" onClick={() => call('openExternal', `${project.pub!.url}/process`)}>Open</button>}
-        <Toggle label="Show the process" on={!!project.pub.work} set={v => { if (!busy) showWork(v); }} />
+      {!project.localOnly && <Row label="Share" hint={whoCanSee('project', how)}>
+        <button className="btn" onClick={() => setSharing(true)}><Icon d={I.out} size={13} />Share…</button>
       </Row>}
 
       <h3>Danger</h3>

@@ -177,7 +177,7 @@ describe('Brand v6: made by people', () => {
       '.ov-size', '.cropper-bar .mono',                               // a pixel readout
       '.mem-log td:first-child',                                      // times in a log
       '.film-times', '.f-film-cut .mono', '.voice-row .mono', '.island .time', '.island .say .time', // a clock while recording or trimming
-      '.mem-host', '.b-words.k-link p', '.b-words.b-linkcard .lc-path', '.thumb .words.k-link p', '.sheet input.join-link, .join-link', // an address
+      '.mem-host', '.b-words.k-link p', '.b-words.b-linkcard .lc-path', '.thumb .words.k-link p', '.sheet input.join-link, .join-link', '.sh-url', // an address
       '.fault-said',                                                  // an error, as the machine said it
     ]);
     const found: string[] = [];

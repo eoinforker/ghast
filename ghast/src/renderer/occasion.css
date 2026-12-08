@@ -355,3 +355,9 @@
 .ob-example figcaption { display: grid; gap: 10px; }
 .ob-example q { font: italic 24px/1.3 var(--serif); color: var(--ink); quotes: none; text-wrap: pretty; }
 .ob-example span { font: 400 12.5px var(--sans); color: var(--ink3); }
+/* The library's "today": what was kept lately with no why yet, small, at its shapes, one line to say so. */
+.home .waiting { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 14px 32px; align-items: start; margin: 0 0 48px; max-width: none; }
+.waiting-say { display: grid; gap: 4px; font: 400 13.5px/1.45 var(--sans); color: var(--ink2); }
+.waiting-say b { font: 650 19px/1.2 var(--display); letter-spacing: -.01em; color: var(--ink); }
+.waiting .table { align-items: flex-end; }
+@media (max-width: 760px) { .home .waiting { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; } .waiting .table { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }

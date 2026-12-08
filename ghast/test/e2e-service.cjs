@@ -56,12 +56,12 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     for (const n of [3, 5, 8]) { await win.locator('.home .block').nth(n).click(); await win.locator('.f-connect .btn').first().click(); await win.locator('.pop.connect .pop-row.check', { hasText: 'Brand guidelines' }).click(); await win.keyboard.press('Escape'); await win.keyboard.press('Escape'); }
     await tab('Rooms'); await win.locator('.chan-card.room-card').click();
     // Making it public asks her to sign in first.
-    await win.locator('.room .share-btn').click(); await win.locator('.room .btn', { hasText: 'Make public' }).click();
+    await win.locator('.room .share-btn').click(); await win.locator('.sh-reach .sh-opt').nth(2).click();
     await win.waitForSelector('.acct'); await win.keyboard.press('Escape');
     await signUp('Mira Okafor', 'mira'); step('create an account');
-    if (!(await win.locator('.room .share-pop').count())) await win.locator('.room .share-btn').click();
-    await win.locator('.room .btn', { hasText: 'Make public' }).click();
-    await win.waitForSelector('.pub-line'); await win.waitForSelector('.room .pub-pill'); await pic('svc-public');
+    if (!(await win.locator('.sh-reach').count())) await win.locator('.room .share-btn').click();
+    await win.locator('.sh-reach .sh-opt').nth(2).click();
+    await win.waitForSelector('.sh-link'); assert.match(await win.locator('.sh-who').innerText(), /^Anyone can find this room\.$/); await win.waitForSelector('.room .pub-pill'); await pic('svc-public'); await win.keyboard.press('Escape');
     const room = await (await fetch(base + '/api/u/mira/brand-guidelines')).json();
     assert.equal(room.count, 3); assert.equal(room.title, 'Brand guidelines');
     const withPic = room.blocks.filter(b => b.file); assert.ok(withPic.length >= 1);
@@ -114,8 +114,8 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     // Jon makes the room he kept things in public, so Mira's block shows where it was connected.
     await tab('Rooms'); await win.locator('.chan-card.room-card').click();
     // (On this one computer it is the room Mira published, so the button offers to update it; it goes up under his name.)
-    await win.locator('.room .share-btn').click(); await win.locator('.room .btn', { hasText: 'Update public room' }).click();
-    await until('jon’s room is public', async () => (await fetch(base + '/api/u/jon/brand-guidelines')).ok);
+    await win.locator('.room .share-btn').click(); await win.locator('.sh-link .sh-update').click();
+    await until('jon’s room is public', async () => (await fetch(base + '/api/u/jon/brand-guidelines')).ok); await win.keyboard.press('Escape');
     const view = await (await fetch(`${base}/api/u/mira/brand-guidelines/${encodeURIComponent(room.blocks[0].id)}`)).json();
     assert.equal(view.rooms.length, 1); assert.equal(view.rooms[0].handle, 'jon');
 

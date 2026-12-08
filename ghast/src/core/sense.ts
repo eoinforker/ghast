@@ -417,3 +417,21 @@ export function related(entries: Entry[], id: string, limit = 8): Entry[] {
   }
   return scored.sort((a, b) => b.score - a.score || (a.e.createdAt < b.e.createdAt ? 1 : -1)).slice(0, limit).map(x => x.e);
 }
+
+/**
+ * What the block page shows under Related: what `related` finds first, and, while there is room, the rest of the same
+ * project in a plain order of nearness: the same theme, then the same direction, then the nearest in time. So Related
+ * is never empty while the project holds anything else; the closest matches still come first. Automatic captures last.
+ */
+export function relatedOrNear(entries: Entry[], id: string, limit = 12): Entry[] {
+  const me = entries.find(e => e.id === id);
+  if (!me) return [];
+  const out = related(entries, id, limit);
+  if (out.length >= limit) return out;
+  const seen = new Set([id, ...out.map(e => e.id)]);
+  const at = Date.parse(me.createdAt) || 0, theme = themeOf(me).toLowerCase();
+  const rest = entries.filter(e => !seen.has(e.id) && e.project === me.project);
+  const rank = (e: Entry) => (isAutomatic(e) ? 8 : 0) + (theme && themeOf(e).toLowerCase() === theme ? 0 : me.direction && e.direction === me.direction ? 1 : 2);
+  rest.sort((a, b) => rank(a) - rank(b) || Math.abs((Date.parse(a.createdAt) || 0) - at) - Math.abs((Date.parse(b.createdAt) || 0) - at));
+  return [...out, ...rest.slice(0, limit - out.length)];
+}

@@ -17,29 +17,29 @@ export const STANDARDS_CSS = `
 .std a{color:inherit;text-decoration:none}
 .std h1,.std h2,.std h3,.std p,.std ol,.std ul,.std figure,.std blockquote{margin:0;padding:0}
 .std ol,.std ul{list-style:none}
-.std-head{display:grid;gap:16px;padding-bottom:40px;border-bottom:1px solid var(--edge)}
-.std-kicker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:500 13.5px/1.3 var(--sans);color:var(--g-deep)}
-.std-kicker span{color:var(--ink3);font-weight:400}
-.std-head h1{font:700 clamp(46px,7vw,92px)/.96 var(--display);letter-spacing:-.045em;overflow-wrap:anywhere;text-wrap:balance}
+.std-head{display:grid;gap:18px;padding-bottom:28px}
+.std-head h1{font:700 clamp(52px,8.4vw,120px)/.92 var(--display);letter-spacing:-.05em;overflow-wrap:anywhere;text-wrap:balance}
+.std-by{font:400 14px/1.4 var(--sans);color:var(--ink2)}
+.std-strip{display:flex;height:clamp(28px,3.4vw,44px);margin:6px 0 2px;border-radius:var(--r);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.std-strip span{flex-basis:0;min-width:18px}
 .std-lede{max-width:34ch;font:400 clamp(21px,2.3vw,28px)/1.28 var(--argue);letter-spacing:-.005em;color:var(--ink2);text-wrap:pretty}
 .std-lede.said{font:italic 400 clamp(21px,2.3vw,28px)/1.28 var(--serif);color:var(--ink)}
 .std-made{font:400 13.5px/1.5 var(--sans);color:var(--ink3);max-width:72ch}
 .std-made b{font-weight:500;color:var(--ink2)}
-.std-toc{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:6px}
+.std-toc{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:2px}
 .std-toc a{display:inline-flex;gap:7px;align-items:baseline;font:500 14px/1.6 var(--sans);color:var(--ink2)}
 @media(hover:hover) and (pointer:fine){.std-toc a:hover{color:var(--ink)}}
 .std-toc a span{font:500 13px/1 var(--display);color:var(--ink3)}
 .std-next{display:flex;gap:10px;align-items:baseline;padding:14px 0 0;font:400 14.5px/1.5 var(--sans);color:var(--ink2)}
 .std-next::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
-.std-sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:20px 56px;padding:48px 0;border-bottom:1px solid var(--line);scroll-margin-top:16px}
-.std-sec-h{display:grid;gap:8px;align-content:start}
+.std-sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:20px 56px;padding:64px 0 24px;scroll-margin-top:64px}
+.std-sec-h{display:grid;gap:8px;align-content:start;align-self:start;position:sticky;top:72px}
 .std-num{font:500 14px/1 var(--display);color:var(--ink3)}
 .std-sec-h h2{font:650 30px/1.04 var(--display);letter-spacing:-.032em}
 .std-sec-h p{font:400 13.5px/1.5 var(--sans);color:var(--ink2);max-width:30ch}
 .std-none{font:400 15px/1.5 var(--sans);color:var(--ink2);max-width:52ch}
 .std-ps{display:grid}
-.std-p{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 14px;padding:26px 0;border-top:1px solid var(--line)}
-.std-p:first-child{border-top:0;padding-top:2px}
+.std-p{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 14px;padding:0 0 52px}
 .std-pn{font:500 15px/2 var(--display);color:var(--ink3)}
 .std-p.pinned .std-pn{color:var(--g-deep)}
 .std-pb{display:grid;gap:8px;min-width:0}
@@ -65,15 +65,13 @@ export const STANDARDS_CSS = `
 .std-sw .std-thumb{width:34px;height:34px}
 .std-sw small{font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
 .std-faces{display:grid}
-.std-face{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:12px 32px;padding:26px 0;border-top:1px solid var(--line)}
-.std-face:first-child{border-top:0;padding-top:2px}
+.std-face{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:12px 32px;padding:0 0 44px}
 .std-face-n{display:grid;gap:6px;align-content:start}
 .std-face-n b{font:600 clamp(30px,3.4vw,46px)/1 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
 .std-face-n span{font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
 .std-face.not .std-face-n b{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1px}
 .std-rows{display:grid}
-.std-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 22px;padding:22px 0;border-top:1px solid var(--line)}
-.std-row:first-child{border-top:0;padding-top:2px}
+.std-row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 22px;padding:0 0 36px}
 .std-rb{display:grid;gap:6px;min-width:0}
 .std-row h3{font:400 22px/1.25 var(--argue);letter-spacing:-.004em;overflow-wrap:anywhere}
 .std-row.dead h3{color:var(--ink2);text-decoration:line-through;text-decoration-thickness:1px}
@@ -84,14 +82,15 @@ export const STANDARDS_CSS = `
 .std-kind{font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
 .std-row .std-from{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .std-row .std-thumb{width:44px;height:44px}
-.std-foot{display:grid;gap:8px;padding-top:32px;max-width:70ch;font:400 13.5px/1.55 var(--sans);color:var(--ink3)}
+.std-foot{display:grid;gap:8px;padding-top:56px;max-width:70ch;font:400 13.5px/1.55 var(--sans);color:var(--ink3)}
 .std-foot b{font-weight:500;color:var(--ink)}
 @media (max-width:720px){
 .std{padding:28px 18px 140px}
-.std-head{gap:12px;padding-bottom:28px}
-.std-sec{grid-template-columns:minmax(0,1fr);gap:16px;padding:34px 0}
+.std-head{gap:14px;padding-bottom:12px}
+.std-sec{grid-template-columns:minmax(0,1fr);gap:16px;padding:44px 0 8px}
+.std-sec-h{position:static}
 .std-sec-h h2{font-size:26px}
-.std-p{grid-template-columns:24px minmax(0,1fr);gap:4px 10px;padding:22px 0}
+.std-p{grid-template-columns:24px minmax(0,1fr);gap:4px 10px;padding:0 0 36px}
 .std-cite{grid-template-columns:48px minmax(0,1fr);gap:12px}
 .std-cite .std-thumb{width:48px;height:48px}
 .std-face{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -101,6 +100,7 @@ export const STANDARDS_CSS = `
 @media print{
 .std{max-width:none;padding:0}
 .std-sec{break-inside:avoid-page;padding:28px 0}
+.std-sec-h{position:static}
 .std-p,.std-row,.std-face,.std-sw{break-inside:avoid}
 .std-toc{display:none}
 }

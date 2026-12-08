@@ -8,7 +8,8 @@ import {
 import { STANDARDS_CSS } from '../../core/standardslook';
 import { Entry, isImageFile, iso } from '../../core/types';
 import { AppState, call, media, onWeb } from '../api';
-import { Icon, I, Pop } from '../parts';
+import { Icon, I } from '../parts';
+import { ShareSheet, whoCanSee } from './share';
 import { useColours } from './memory';
 import './standards.css';
 
@@ -61,10 +62,10 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
       <article className="std" aria-label={`Standards: ${titleOf(s)}`}>
         <Out s={s} scope={scope} state={state} rooms={rooms} onAccount={onAccount} onMemory={onMemory} toast={toast} />
         <header className="std-head">
-          <p className="std-kicker">Standards{s.example && <span>An example that came with Ghast</span>}</p>
           <h1>{titleOf(s)}</h1>
           {s.about ? <p className="std-lede said">{s.about}</p> : <p className="std-lede">How {scope ? 'this project is' : 'your work is'} designed, from your own captures and reasons.</p>}
-          <p className="std-made">{howMade(s)}</p>
+          <Strip s={s} />
+          <p className="std-made">{howMade(s)}{s.example ? ' An example that came with Ghast.' : ''}</p>
           <nav className="std-toc" aria-label="Sections">{SECTIONS.map((x, i) => <a key={x.id} href={`#std-${x.id}`} onClick={e => { e.preventDefault(); go(x.id); }}><span>{String(i + 1).padStart(2, '0')}</span>{x.name}</a>)}</nav>
           {next && <p className="std-next" role="status">{next}</p>}
         </header>
@@ -187,32 +188,32 @@ function Out({ s, scope, state, rooms, onAccount, onMemory, toast }: { s: Doc; s
     toast(was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'Published. Anyone can find it');
   };
   const unpublish = async () => {
-    if (!room) return;
+    if (!room || !pub) return;
+    if (!confirm(`Make the standards of ${titleOf(s)} private?\n\nThe ${linked ? 'shared' : 'public'} page stops working.`)) return;
     setBusy(true); const r = await call<{ error?: string }>('unpublish', room.id); setBusy(false);
     toast(r?.error ?? 'Private again. The page is down');
   };
+  const how: 'private' | 'link' | 'public' = pub ? (linked ? 'link' : 'public') : 'private';
   return (
     <div className="std-out" role="toolbar" aria-label="Your standards">
-      <p className="std-out-note">{pub ? <><i className="live" aria-hidden />{linked ? 'Shared by link' : 'Published'} at <a href={pub.url} target="_blank" rel="noopener noreferrer">{pub.url.replace(/^https?:\/\//, '')}</a></> : <>What you see is what a page of it would show. Correct it here or on the <button className="std-inline" onClick={onMemory}>Memory page</button>.</>}</p>
+      <p className="std-out-note"><i className={pub ? 'live' : 'still'} aria-hidden />{whoCanSee('standards', how)}{pub && <> <a href={pub.url} target="_blank" rel="noopener noreferrer">{pub.url.replace(/^https?:\/\//, '')}</a></>}</p>
       <div className="std-out-acts">
-        <button className="btn" onClick={copy}><Icon d={I.copy} size={13} />Copy</button>
-        <button className="btn" onClick={() => exportAs('md')}>{onWeb ? 'Download Markdown' : 'Save Markdown'}</button>
-        <button className="btn" onClick={() => exportAs('html')}>{onWeb ? 'Download as a page' : 'Open as a page'}</button>
-        <span className="std-pub-wrap">
-          <button className="btn primary" aria-haspopup="dialog" aria-expanded={open} disabled={busy} onClick={() => setOpen(!open)}><Icon d={I.out} size={13} />{busy ? 'Publishing…' : pub ? 'Published' : 'Publish'}</button>
-          {open && (
-            <Pop className="std-pub" label="Publish these standards" onClose={() => setOpen(false)}>
-              <h3>{pub ? (linked ? 'Anyone with the link can open it' : 'Anyone can find it') : 'Only you can see these standards'}</h3>
-              <p className="quiet small">{pub ? 'One page, read-only, as you see it here. It is worked out again each time you update it.' : 'Published, they become one page as you see it here, through a room of their own: public, or by a link nobody could guess. Struck principles and captures marked never share stay off it.'}</p>
-              {!state.account && <p className="quiet small">Sign in first: a page is kept by your account.</p>}
-              <button className="pop-row" onClick={() => { setOpen(false); publish('public'); }}><Icon d={I.out} size={14} /><span>{pub && !linked ? 'Update the public page' : 'Publish, public'}</span></button>
-              <button className="pop-row" onClick={() => { setOpen(false); publish('link'); }}><Icon d={I.link} size={14} /><span>{linked ? 'Update the shared page' : 'Share by link only'}</span></button>
-              {pub && <button className="pop-row" onClick={() => { call('copy', pub.url); toast('Link copied'); setOpen(false); }}><Icon d={I.copy} size={14} /><span>Copy the link</span></button>}
-              {pub && <button className="pop-row danger" onClick={() => { setOpen(false); unpublish(); }}><Icon d={I.never} size={14} /><span>Make private, take the page down</span></button>}
-            </Pop>
-          )}
-        </span>
+        <button className="std-act" onClick={copy} title="Copy as Markdown">Copy</button>
+        <button className="std-act" onClick={() => exportAs('md')} title={onWeb ? 'Download as Markdown' : 'Save as Markdown'}>Markdown</button>
+        <button className="std-act" onClick={() => exportAs('html')} title={onWeb ? 'Download as a printable page' : 'Open as a printable page'}>Page</button>
+        <button className="btn accent std-publish" aria-haspopup="dialog" disabled={busy} onClick={() => setOpen(true)}>{busy ? 'Publishing…' : pub ? 'Published' : 'Publish'}</button>
       </div>
+      {open && <ShareSheet state={state} what="standards" title={titleOf(s)} how={how} url={pub?.url} busy={busy} setHow={h => h === 'private' ? unpublish() : publish(h)}
+        team={room ? { what: 'room', refName: room.id } : undefined} onAccount={onAccount} onClose={() => setOpen(false)} toast={toast}
+        extra={<p className="sh-note">One page, read-only, as you see it here. Struck principles and captures marked never share stay off it; it is worked out again each time it is updated.</p>}
+        agents={<div className="sh-agents"><p className="sh-note">Any agent you connect reads these standards as they stand, with get_standards. What you struck out and what is never shared stays out.</p>
+          <div className="row"><button className="btn" onClick={copy}><Icon d={I.copy} size={13} />Copy for an agent</button><button className="btn quiet" onClick={() => { setOpen(false); onMemory(); }}>Connect an agent</button></div></div>} />}
     </div>
   );
+}
+
+/** The palette at a glance under the title: the colours the work keeps choosing, flat, each as wide as it is used. */
+function Strip({ s }: { s: Doc }) {
+  if (s.palette.length < 2) return null;
+  return <div className="std-strip" aria-hidden>{s.palette.slice(0, 8).map(x => <span key={x.hex} style={{ background: x.hex, flexGrow: Math.max(1, x.cites.length) }} />)}</div>;
 }

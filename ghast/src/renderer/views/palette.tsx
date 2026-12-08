@@ -13,7 +13,8 @@ export interface Asked { q: string; scope: string | null }
 type Row =
   | { key: string; type: 'cmd'; hit: Hit<Cmd> }
   | { key: string; type: 'ask'; q: string; scope: string | null; old?: boolean }
-  | { key: string; type: 'new'; what: 'project' | 'room'; name: string };
+  | { key: string; type: 'new'; what: 'project' | 'room'; name: string }
+  | { key: string; type: 'find'; q: string };
 
 const RECENT = 'ghast.palette.recent', ASKED = 'ghast.palette.asked';
 const read = <T,>(key: string, fallback: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') ?? fallback; } catch { return fallback; } };
@@ -35,11 +36,13 @@ const TRY = ['Turning points', 'Decisions this month', 'What has no why yet', 'N
  * view, run an action, or ask the archive a question. Arrows move, Enter
  * chooses, Tab asks, Escape leaves. The mouse works but is never needed.
  */
-export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onAsk, onNew, onClose }: {
+export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onAsk, onNew, onFind, onClose }: {
   cmds: Cmd[]; scope: string | null; names: string[]; rooms: string[];
   /** Who plans an Ask when a key is set, e.g. "Claude". Null: everything stays on the computer. */
   model: string | null; mac: boolean; start?: string;
   onAsk: (q: string, scope: string | null) => void; onNew: (what: 'project' | 'room', name: string) => void; onClose: () => void;
+  /** Every capture that holds the words, as a page of results with filters. */
+  onFind?: (q: string) => void;
 }) {
   const [query, setQuery] = useState(start);
   useScrim(.3);
@@ -75,7 +78,16 @@ export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onA
     }
     const first = looksLikeQuestion(q) || !found.length;
     if (first) out.push({ label: 'Ask', rows: askRows() });
-    out.push(...found);
+    // Every capture that holds it, as a page with filters: first when the best of what was found is a capture, so Enter
+    // on words opens the results; after a project, a room or a block called exactly that, so Enter still goes there.
+    const all: { label: string; rows: Row[] } | null = onFind && found.some(s => s.label === 'Blocks') ? { label: 'Search', rows: [{ key: 'find', type: 'find', q }] } : null;
+    // A block named exactly what was typed is where Enter goes: the results page follows it.
+    const top = found[0]?.rows[0], named = top?.type === 'cmd' && top.hit.item.title.trim().toLowerCase() === q.toLowerCase();
+    const lead = all && found[0]?.label === 'Blocks' && !named;
+    if (lead) out.push(all!);
+    out.push(...found.slice(0, 1));
+    if (all && !lead) out.push(all);
+    out.push(...found.slice(1));
     // A short plain name that nothing is called yet can become a project or a room.
     const name = q.replace(/\s+/g, ' ');
     if (name.length <= 40 && !looksLikeQuestion(q)) {
@@ -86,7 +98,7 @@ export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onA
     }
     if (!first) out.push({ label: 'Ask', rows: askRows() });
     return out;
-  }, [cmds, q, asking, scope, recent, asked, names, rooms]);
+  }, [cmds, q, asking, scope, recent, asked, names, rooms, !!onFind]);
 
   const kinds = q && !asking ? sections.filter(s => s.rows.some(r => r.type === 'cmd')).map(s => s.label) : [];
   const shown = only && kinds.includes(only) ? sections.filter(s => s.label === only) : sections;
@@ -100,6 +112,7 @@ export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onA
     if (!row) return;
     if (row.type === 'cmd') { write(RECENT, remember(recent, row.hit.item.id)); onClose(); row.hit.item.run(); }
     else if (row.type === 'ask') { onClose(); onAsk(row.q, row.scope); }
+    else if (row.type === 'find') { onClose(); onFind?.(row.q); }
     else { onClose(); onNew(row.what, row.name); }
   };
   const key = (e: React.KeyboardEvent) => {
@@ -108,13 +121,14 @@ export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onA
     else if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); setAt(Math.max(0, Math.min(rows.length - 1, at + (e.key === 'PageDown' ? 6 : -6)))); }
     else if (e.key === 'Home' && !query) { e.preventDefault(); setAt(0); }
     else if (e.key === 'End' && !query) { e.preventDefault(); setAt(Math.max(0, rows.length - 1)); }
-    else if (e.key === 'Enter') { e.preventDefault(); if ((e.metaKey || e.ctrlKey) && q) { onClose(); onAsk(q, scope); } else choose(rows[at]); }
+    else if (e.key === 'Enter') { e.preventDefault(); if ((e.metaKey || e.ctrlKey) && q) { onClose(); onAsk(q, scope); } else if (e.shiftKey && q && !asking && onFind) { onClose(); onFind(q); } else choose(rows[at]); }
     else if (e.key === 'Tab') {
       // Tab never leaves the field: with words it asks them, without it turns the field into a question.
       e.preventDefault();
       if (q) { onClose(); onAsk(q, scope); } else setQuery(asking ? '' : '? ');
     }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (query) setQuery(''); else onClose(); }
+    // Escape closes, words and all (Linear's hands); clearing the words is the field's own work.
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
     else if (e.key === 'Backspace' && asking && !q) { e.preventDefault(); setQuery(''); }
   };
 
@@ -128,7 +142,6 @@ export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onA
           {asking ? <Mark size={18} /> : <Icon d={I.search} size={17} />}
           <input ref={input} value={query} spellCheck={false} placeholder={narrow ? 'Search or ask' : 'Go to a project, do something, or ask a question'} role="combobox" aria-expanded aria-controls="pal-list" aria-activedescendant={rows[at] ? 'pal-' + at : undefined}
             onChange={e => setQuery(e.target.value)} onKeyDown={key} />
-          <kbd>esc</kbd>
         </label>
         {kinds.length > 1 && <div className="pal-kinds" role="group" aria-label="Show only">
           <button className={only && kinds.includes(only) ? '' : 'on'} aria-pressed={!only || !kinds.includes(only)} onMouseDown={e => e.preventDefault()} onClick={() => setOnly(null)}>All</button>
@@ -151,6 +164,11 @@ export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onA
                           <em>{row.old ? '' : model ? `${model} reads titles and whys` : 'On this computer'}</em>
                           {!row.old && row.scope === scope && <kbd>tab</kbd>}
                         </>
+                      : row.type === 'find' ? <>
+                          <span className="pal-ic"><Icon d={I.search} size={15} /></span>
+                          <span className="pal-t"><span className="lead">Every capture that holds</span><b>{row.q}</b></span>
+                          <em>in titles and whys</em>
+                        </>
                       : <>
                           <span className="pal-ic"><Icon d={I.plus} size={15} /></span>
                           <span className="pal-t"><span className="lead">New {row.what}</span><b>{row.name}</b></span>
@@ -162,7 +180,7 @@ export function Palette({ cmds, scope, names, rooms, model, mac, start = '', onA
           ))}
         </div>
         <footer className="pal-foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> choose</span><span><kbd>tab</kbd> ask</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> choose</span><span><kbd>tab</kbd> ask</span>{onFind && <span><kbd>⇧↵</kbd> all results</span>}<span><kbd>esc</kbd> close</span>
           <i />
           <span><kbd>{mac ? '⌘K' : 'Ctrl K'}</kbd> anywhere</span>
         </footer>

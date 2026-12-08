@@ -82,8 +82,9 @@ const step = s => console.log('ok  ' + s);
     await win.locator('.topbar button[aria-label="Project"]').click();
     await win.waitForSelector('.sheet');
     assert.equal(await win.locator('.sheet .toggle[aria-label="Show the process"]').count(), 0, 'nothing to show while private');
-    await win.locator('.sheet [aria-label^="Who can see this project"]').click();
-    await win.locator('[role="option"], .pop-row', { hasText: 'Public' }).last().click();
+    await win.locator('.sheet .btn', { hasText: 'Share…' }).click();
+    assert.match(await win.locator('.sh-who').innerText(), /^Only you can see this project\.$/, 'who can see it, in one sentence');
+    await win.locator('.sh-reach .sh-opt').nth(2).click();
     const pub = await until('public', async () => (await state()).projects.find(p => p.name === 'Pricing').pub);
     assert.ok(!pub.work, 'shown publicly, its process is still not shown');
     assert.equal((await fetch(base + '/mira/p-pricing/process')).status, 404);
@@ -92,7 +93,8 @@ const step = s => console.log('ok  ' + s);
     await until('shown', async () => (await state()).projects.find(p => p.name === 'Pricing').pub?.work === true);
     await win.locator('.sheet .toggle[aria-label="Show the process"][aria-checked="true"]').waitFor();
     await pic('process-sheet');
-    await win.keyboard.press('Escape');
+    await win.keyboard.press('Escape'); await win.waitForSelector('.sheet .btn:has-text("Share…")'); await win.keyboard.press('Escape');
+    await until('sheet closed', async () => !(await win.locator('.sheet').count()));
     step('a public project’s process is off until the person turns it on, asked first, from its sheet');
 
     // 3. Under Work on the person's page, opened in People with its marks.

@@ -5,20 +5,24 @@
 .standards { min-height: 100%; }
 .standards .std { padding-top: 22px; }
 
-.std-out { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
-.std-out-note { flex: 1 1 280px; min-width: 0; font: 400 13px/1.5 var(--sans); color: var(--ink2); }
-.std .std-out-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
-.std-out-note .live { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
-.std-out-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.std-out-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
-.std-pub-wrap { position: relative; }
-.pop.std-pub { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 340px; max-width: calc(100vw - 32px); padding: 14px 8px 8px; gap: 2px; --from: 100% 0; }
-.std-pub h3 { font: 600 14px/1.35 var(--sans); padding: 0 8px; }
-.std-pub p { padding: 2px 8px 8px; line-height: 1.45; }
-.std-pub .pop-row.danger { color: var(--danger); }
+.std-out { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; padding: 12px 0; margin-bottom: 26px; background: var(--paper); }
+.std-out-note { flex: 1 1 280px; min-width: 0; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font: 400 13px/1.5 var(--sans); color: var(--ink2); }
+.std .std-out-note a { color: var(--ink3); overflow-wrap: anywhere; transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .std .std-out-note a:hover { color: var(--ink); } }
+.std-out-note i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.std-out-note i.live { background: var(--accent); } .std-out-note i.still { box-shadow: inset 0 0 0 1.5px var(--ink3); }
+.std-out-acts { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+/* The ways out are words; Publish is the one thing that is a button. */
+.std-act { padding: 7px 10px; border-radius: var(--r); font: 500 13px/1 var(--sans); color: var(--ink2); transition: color var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .std-act:hover { color: var(--ink); background: var(--fill); } }
+.std-act:active { background: var(--fill2); }
+.btn.accent { background: var(--accent); color: var(--on-accent); font-weight: 500; padding: 8px 16px; margin-left: 8px; font-size: 13px; transition: background-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .btn.accent:hover { background: color-mix(in srgb, var(--accent) 86%, var(--ink)); } }
+.btn.accent:active { background: color-mix(in srgb, var(--accent) 78%, var(--ink)); }
+.btn.accent:disabled { opacity: .6; }
 
 /* A button that is a word in a sentence. */
-.std-inline { font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.std-inline { font: inherit; font-weight: 500; color: var(--ink); text-decoration: none; transition: color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .std-inline:hover { color: var(--g-deep); } }
 .std-open { font: inherit; letter-spacing: inherit; text-align: left; color: inherit; }
 @media (hover: hover) and (pointer: fine) { .std-open:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
@@ -47,13 +51,13 @@ button.std-thumb { padding: 0; cursor: pointer; transition: box-shadow var(--t-q
 
 .std-add { display: flex; gap: 8px; margin-top: 22px; }
 .std-add input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: var(--r); background: var(--fill); border: 0; font: 400 14px var(--sans); }
-.std-struck { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); }
+.std-struck { margin-top: 40px; }
 .std-struck .std-p:first-child { padding-top: 14px; }
 
 @media (max-width: 720px) {
-  .standards .std { padding-top: 14px; }
-  .std-out { margin-bottom: 22px; }
-  .std-out-acts { width: 100%; }
-  .std-pub-wrap { margin-left: auto; }
+  .standards .std { padding-top: 6px; }
+  .std-out { margin-bottom: 14px; }
+  .std-out-acts { width: 100%; margin-left: -10px; }
+  .std-publish { margin-left: auto; }
   .std-edit { font-size: 22px; }
 }

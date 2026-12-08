@@ -212,7 +212,7 @@ export function standardsBody(s: Standards, o: PageLinks & { who?: 'you' | 'desi
   const dead = s.deadEnds.length ? `<ol class="std-rows">${s.deadEnds.map(d => `<li class="std-row dead"><span class="std-date">${esc(d.cite.at)}</span><div class="std-rb"><span class="std-kind">${DEAD[d.how]}</span><h3>${esc(d.what)}</h3>${d.why ? `<p class="std-why">${esc(d.why)}</p>` : ''}${o.pic?.(d.cite.id) ? `<span class="std-from">${thumb(d.cite)}</span>` : ''}</div></li>`).join('')}</ol>` : none('dead-ends');
 
   return `<article class="std">
-<header class="std-head"><p class="std-kicker">Standards${o.by ? `<span>${esc(o.by)}</span>` : ''}${s.example ? '<span>An example that came with Ghast</span>' : ''}</p><h1>${esc(titleOf(s))}</h1>${s.about ? `<p class="std-lede said">${esc(s.about)}</p>` : `<p class="std-lede">How ${s.scope ? 'this project is' : 'the work is'} designed, from the designer’s own captures and reasons.</p>`}<p class="std-made">${esc(howMade(s, who))}${o.at ? ` Updated ${esc(long(o.at))}.` : ''}</p>
+<header class="std-head"><h1>${esc(titleOf(s))}</h1>${o.by ? `<p class="std-by">Standards ${esc(o.by)}</p>` : ''}${s.about ? `<p class="std-lede said">${esc(s.about)}</p>` : `<p class="std-lede">How ${s.scope ? 'this project is' : 'the work is'} designed, from the designer’s own captures and reasons.</p>`}${strip(s)}<p class="std-made">${esc(howMade(s, who))}${o.at ? ` Updated ${esc(long(o.at))}.` : ''}${s.example ? ' An example that came with Ghast.' : ''}</p>
 <nav class="std-toc" aria-label="Sections">${SECTIONS.map((x, i) => `<a href="#std-${x.id}"><span>${String(i + 1).padStart(2, '0')}</span>${x.name}</a>`).join('')}</nav>${next ? `<p class="std-next">${esc(next)}</p>` : ''}</header>
 ${sec(0, principles)}
 ${sec(1, palette)}
@@ -222,6 +222,9 @@ ${sec(4, dead)}
 <footer class="std-foot"><p><b>How this was made.</b> ${esc(howMade(s, who))} Ghast read the captures and their reasons on ${esc(long(s.built))}; every principle is one of the designer’s own sentences, and every line cites the captures it stands on.</p><p>Words in italics are the designer’s own.</p></footer>
 </article>`;
 }
+
+/** The palette at a glance under the title: flat, each colour as wide as it is used. Nothing for fewer than two. */
+const strip = (s: Standards) => s.palette.length < 2 ? '' : `<div class="std-strip" aria-hidden="true">${s.palette.slice(0, 8).map(x => `<span style="background:${esc(x.hex)};flex-grow:${Math.max(1, x.cites.length)}"></span>`).join('')}</div>`;
 
 /** The standards as one printable page to open, print or send: the same look as in the app, light or dark as the reader's system is. */
 export function standardsHTML(s: Standards, o: PageLinks & { fonts?: string } = {}): string {

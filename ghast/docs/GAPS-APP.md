@@ -192,3 +192,17 @@ What they share: **colour and opacity, short, mostly instant**; skeletons shaped
 13. **One sharing sheet** (gap 16): who can see it, in one sentence. M, P1.
 14. **Block page picture fills its side, Related never empty** (gaps 17, 18). S, P1.
 15. **A search results page** (gap 20), with word-start matching first. M, P1.
+
+---
+
+## 7. What the second pass built (December 2026)
+
+- **Standards view** (gap 15): the name once (no band over the document, no label over the title), a flat palette strip under the title, Copy, Markdown and Page as quiet words, Publish the one button, in the accent. Sections set apart by space, their names kept in view as the page scrolls. The published page is the same document, with "Standards by …" under the title.
+- **One sharing sheet** (gap 16): a project, a room and the standards open the same sheet (`views/share.tsx`). It says who can see the thing in one sentence (`core/share.ts`, "You and Studio North can see this project."), then who can open its page with its link, the teams that have it, and what agents are handed. Share, Agents and Share-with-a-team are gone from the room.
+- **Block page** (gaps 17, 18): the picture fills its column from the top at its real shape; Related falls back to the same project by theme, direction and time (`relatedOrNear`), so it is never empty while there is more.
+- **Search** (gap 20): a page of results (`views/find.tsx`, `core/find.ts`) with filters for kind, project, a why and date; a word's start ranks first, then the reasons, then inside a word, then letters in order. Enter in the search field opens it; the palette offers it first when the best match is a capture, and on Shift Enter.
+- **Palette Escape** (gap 27): closes at once; the `esc` chip is gone from the field.
+- **Memory for a new person** (gap 14): until their own has three principles, three from the example are shown, labelled.
+- **Phone settings** (gap 25): rows with a chevron, each a page of its own.
+- **Library "today"** (gap 32): "Waiting for a why", what was kept in the last two weeks without one.
+- Raised from merely correct: Decisions leads with the log when there are no directions; Settings chooses how much Ghast does as the sharing sheet chooses a reach; Everything says what it holds; the band and the web gate underline no link.
