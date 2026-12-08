@@ -29,6 +29,7 @@ If a screen is merely correct, it isn't done.
 
 ## Hates
 - **Keyboard-shortcut badges on show,** like a "⌘K" or "Ctrl K" chip inside the search field: it reads as AI-generated. Shortcuts still work; they are listed in the palette, menus and the keyboard sheet, not stamped on the interface.
+- **Instrument Serif and similar tall, condensed display serifs** for statements: the owner calls it a "god awful gen AI typeface". Use a serif that reads like a well-made book or publication.
 - **Numbered section labels** ("01 Principles", "02 Palette", 01/02/03 anywhere): a generated-design tell. Name sections with plain words only.
 - **Fake product screenshots made for the site** (invented UI, made-up example screens, mock dashboards): they read as AI filler. Show the real app or real work, or nothing.
 - **Generated-sounding copy:** the "X, kept." / "Not X. Y." cadence, triads, "lately on", label-and-count lines like "Said in 6 reasons". Write like a person: short, specific, plain.
