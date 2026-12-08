@@ -78,3 +78,20 @@ What it does, and Ghast's version:
 - **Settings is one long page** of small grey section labels and plain controls: name fields, profile description, avatar, notification emails as a three-way choice, other emails as checkboxes, default landing page, theme, and accessibility options including **Reduce motion**, **Display a privacy indicator on channels**, and **Hide the notification counter**; then email, password, sessions (log out everywhere), perks, plan and delete account with a plain note about how long it takes. An index at the top jumps to each part. **Ghast:** Settings on a phone as one page with an index; include Reduce motion (following the system by default), a privacy indicator on public rooms, and "hide counts" on by default; sessions with "sign out everywhere"; delete with a plain note.
 
 What not to take: the unlabelled bar, the Premium banner, the dense label-value facts block taking a whole screen before the work, and the faint rules under every section label (the owner dislikes visible lines; use space instead).
+
+## Pinterest on a phone (the owner's recording, 8 Dec 2026)
+One recording of the Pinterest Android app: home feed, a pin, a board, search with filters, account and profile. Personal details left out. Frames: scratchpad `ref-pinterest/key`.
+
+What it does well, and Ghast's version:
+- **A floating three-item bottom bar** (Home, Search, Saved) as one rounded pill over the content, labelled, no add button in it. Calm, and the content runs underneath. **Ghast:** our labelled bar can float the same way, a rounded pill over the work, with the add button as its own floating circle.
+- **Masonry of pictures at their own shapes**, rounded corners, a small caption and a "…" under each, nothing else: no cards, no borders. **Ghast:** the moodboard view on phones; the grid stays even.
+- **A pin opens as the picture full-bleed,** then one row of actions (like, comments, share, …) and one big filled Save, the maker's name, then "More to explore" as the same masonry. **Ghast:** a block opens as the picture full width, then its why in the person's words, one row (Share, …) and one primary action ("Frame for sharing" or "Copy for agent"), then "Related" as the same grid. No like or comment counts.
+- **Back is a round button floating on the picture;** "Remixed from…" credits the source in a pill on the picture. **Ghast:** a round back button on the picture; "Built on <room> by <person>" as a quiet pill when a block came from someone else's room (the communal credit we promised).
+- **A board page:** big title, count, one line of description, the maker, then the masonry. **Ghast:** a project or room on a phone, the same order.
+- **Search refines with chips of related words,** each with a tiny picture ("Easy", "Heart", "Simple"), then "What inspires you?" with picture-led suggestions; a filter button opens a bottom sheet with radio choices (All, Videos, Boards, Profiles) and Reset / Apply. **Ghast:** search chips from the person's own themes and kinds (with a tiny capture each), a filter sheet (kind, project, has a why, date) with Reset / Apply. No trending, no "inspires you" from other people.
+- **Skeletons in the shape of the masonry** while loading. **Ghast:** the same.
+- **Empty states are one line and one button** ("Inspire with a Pin", Create; "You haven't saved any ideas yet", Find ideas). **Ghast:** one line and one button on every empty view.
+- **Profile:** avatar, name, a short bio prompt, Edit profile, tabs (Created, Saved); a share sheet shows the profile as a card with a big avatar, then share targets (Copy link first). **Ghast:** profile tabs Work / Rooms / Process; sharing a room or standards page shows it as a card first, then Copy link and the phone's share targets.
+- **Account settings is a plain list** of rows with chevrons under "Your account". **Ghast:** the same plain list on phones, with the index from the Are.na notes.
+
+What not to take: follower counts, like and comment counts, "Refine your recommendations", the red Save, the algorithmic home feed, and anything that turns saving into a social score.
