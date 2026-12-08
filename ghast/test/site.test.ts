@@ -189,17 +189,33 @@ describe('website', () => {
     // The example is rich enough to show what Ghast is for: principles, decisions, dead ends, a palette and type in use.
     expect([made.principles.length, made.decisions.length, made.rejected.length, made.palette.length, made.type.length]).toEqual([7, 5, 4, 6, 3]);
     for (const p of made.principles) expect(p.cites.length, p.text).toBeGreaterThanOrEqual(2);
-    // On the page: every principle with the blocks it was said in, every decision and every dead end, every colour.
+    // On the page, drawn as the app's Standards page: five numbered sections, the first four principles in the app's
+    // order, each with how many reasons said it and the capture it was said on; every colour; every face with its
+    // specimen; the first two decisions; and the first two dead ends whose reason is not already there as a decision.
     const home = read(path.join(pub, 'index.html'));
     const std = home.match(/<figure class="std"[\s\S]*?<\/figure>/)![0];
     const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-    const said = [...std.matchAll(/<p class="std-say">([^<]+)<\/p><span class="cites">Said in (\d+) reasons: ([^<]+)<\/span>/g)];
-    expect(said.map(x => unesc(x[1]))).toEqual(m.principles.map(p => p.text));
-    said.forEach((x, i) => { expect(+x[2]).toBe(m.principles[i].cites.length); for (const c of m.principles[i].cites.slice(0, 2)) expect(unesc(x[3])).toContain(c.title); });
-    for (const d of m.decisions) expect(unesc(std)).toContain(d.why);
-    for (const r of m.rejected) expect(unesc(std)).toContain(r.why);
+    expect([...std.matchAll(/<h3><span>(\d\d)<\/span>([^<]+)<\/h3>/g)].map(x => x[1] + ' ' + x[2])).toEqual(['01 Principles', '02 Palette', '03 Type', '04 Decisions', '05 Dead ends']);
+    const said = [...std.matchAll(/<p class="std-say">([^<]+)<\/p><p class="std-from">(?:<img class="std-th" src="\/shots\/ex-([\w-]+)\.webp"[^>]*>)?<span>Said in (\d+) reasons, lately on <b>([^<]+)<\/b><\/span><\/p>/g)];
+    expect(said.map(x => unesc(x[1]))).toEqual(m.principles.slice(0, 4).map(p => p.text));
+    said.forEach((x, i) => {
+      expect(+x[3]).toBe(m.principles[i].cites.length);
+      const c = m.principles[i].cites.find(c => c.title === unesc(x[4]));
+      expect(c, unesc(x[4])).toBeTruthy();
+      // The picture beside a principle is the capture it names.
+      if (x[2]) expect(entries.find((e: any) => e.id === c!.id).imageFile).toBe(`demo-${x[2]}.jpg`);
+    });
+    for (const d of m.decisions.slice(0, 2)) { expect(unesc(std)).toContain(d.why); expect(unesc(std)).toContain(d.title); }
+    for (const d of m.decisions.slice(2)) expect(unesc(std)).not.toContain(d.why);
+    const dead = m.rejected.filter(r => !m.decisions.slice(0, 2).some(d => d.why === r.why)).slice(0, 2);
+    expect([...std.matchAll(/<p class="std-dt"><s>([^<]+)<\/s><\/p><i class="why">([^<]+)<\/i>/g)].map(x => [unesc(x[1]), unesc(x[2])])).toEqual(dead.map(r => [r.what.replace(/\.$/, ''), r.why]));
     expect([...std.matchAll(/style="--sw: (#[0-9a-f]{6});"/g)].map(x => x[1])).toEqual(m.palette.map(s => s.hex));
-    expect([...std.matchAll(/<p class="std-t"><b>([^<]+)<\/b> <span class="cites">Specimen/g)].map(x => x[1])).toEqual(m.type.map(t => t.name));
+    expect([...std.matchAll(/<p class="std-t"><b>([^<]+)<\/b>/g)].map(x => x[1])).toEqual(m.type.map(t => t.name));
+    // A page worth publishing, not a grid of small grey print: the principles are set in the serif at reading size.
+    const css = read(path.join(pub, 'assets', 'site.css'));
+    const say = css.match(/\.std-say \{[^}]*font: 400 clamp\((\d+)px, [\d.]+vw, (\d+)px\)\/[\d.]+ var\(--argue\)/);
+    expect(say, '.std-say in the serif').toBeTruthy();
+    expect(+say![1]).toBeGreaterThanOrEqual(24);
     // The Standards page is built: the line under the example names it as the app's, with what it does, and promises nothing more.
     const end = home.match(/<section class="feat f-standards"[\s\S]*?<div class="feat-end">\s*<p>([^<]+)<\/p>/)![1];
     expect(end).toMatch(/^In the app this is the Standards page, for a project or all your work:/);
@@ -207,13 +223,14 @@ describe('website', () => {
     expect(end).not.toMatch(/next thing|coming|soon|being built/i);
   });
 
-  it('is social the communal way: what is built is shown as built, what is coming is marked coming, and nobody is counted', () => {
+  it('is social the communal way, folded into Publish: what is built is shown as built, what is coming is marked coming, and nobody is counted', () => {
     const home = read(path.join(pub, 'index.html'));
-    const sec = home.match(/<section class="feat f-together"[\s\S]*?<\/section>/)![0];
-    const now = sec.match(/<div class="tg-col"[\s\S]*?<\/dl>/)![0], later = sec.match(/<div class="tg-col later"[\s\S]*?<\/dl>/)![0];
-    expect(now).toMatch(/<h3 id="tg-now">Now<\/h3>/);
-    expect([...now.matchAll(/<dt>([^<]+)<\/dt>/g)].map(x => x[1])).toEqual(['Teams', 'Rooms']);
-    expect(later).toMatch(/<h3 id="tg-later">Coming, not built yet<\/h3>/);
+    const sec = home.match(/<section class="feat f-share"[\s\S]*?<\/section>/)![0];
+    expect(home).not.toMatch(/f-together/);
+    const now = sec.match(/<p class="tg-now">[\s\S]*?<\/p>/)![0], later = sec.match(/<p class="tg-later">[\s\S]*?<\/p>/)![0];
+    expect(now).toMatch(/^<p class="tg-now"><b>Now<\/b>/);
+    expect([...now.matchAll(/<span>[\s\S]*?<\/span>/g)].flatMap(x => [...x[0].matchAll(/<b>([^<]+)<\/b>/g)].map(y => y[1]))).toEqual(['Teams', 'Rooms']);
+    expect(later).toMatch(/^<p class="tg-later"><b>Coming, not built yet<\/b>/);
     // Following and building on work are never shown as if they were there.
     expect(now).not.toMatch(/follow|credit|comment|critique|conversation/i);
     expect(later).toMatch(/Following/); expect(later).toMatch(/credit/);
@@ -234,15 +251,23 @@ describe('website', () => {
     const shots = [...home.matchAll(/"(\/shots\/[^"]+)"/g)].map(m => m[1]);
     expect(shots.length).toBeGreaterThan(15);
     for (const f of pages) for (const m of read(f).matchAll(/src="\/shots\/([\w-]+)-light\.webp"/g)) expect(read(f), m[1]).toContain(`srcset="/shots/${m[1]}-dark.webp"`);
-    const films = [...home.matchAll(/<video[^>]*>/g)].map(m => m[0]);
+    // The film is behind a small card: a plain link to it without the script, a dialog with the browser's own controls with it.
+    expect(home).toMatch(/<a class="film-card" href="\/film\/capture-light\.mp4" data-film-open>/);
+    const dlg = home.match(/<dialog class="film-dlg" data-film[^>]*>[\s\S]*?<\/dialog>/)![0];
+    expect(home).not.toMatch(/data-film-btn/);
+    const films = [...dlg.matchAll(/<video[^>]*>/g)].map(m => m[0]);
     expect(films).toHaveLength(2);
+    expect([...home.matchAll(/<video[^>]*>/g)]).toHaveLength(2);
     for (const v of films) {
       // Without the script it is a still with the browser's controls; it never starts by itself, so nothing moves for someone who asked for less.
       expect(v).toMatch(/poster="\/film\/capture-(light|dark)\.webp"/);
       expect(v).toMatch(/\bmuted\b/); expect(v).toMatch(/\bcontrols\b/); expect(v).toMatch(/preload="none"/); expect(v).toMatch(/aria-label="/);
       expect(v).not.toMatch(/autoplay/);
     }
-    expect(read(path.join(pub, 'assets', 'site.js'))).toMatch(/want = !still/);
+    // It plays when it is opened, unless someone asked for less motion, and stops when it is closed.
+    const js = read(path.join(pub, 'assets', 'site.js'));
+    expect(js).toMatch(/film\.showModal\(\);\s*if \(!still\)/);
+    expect(js).toMatch(/film\.addEventListener\('close', function \(\) \{ each\('video', function \(v\) \{ v\.pause\(\);/);
     for (const scheme of ['light', 'dark']) expect(fs.statSync(path.join(pub, 'film', `capture-${scheme}.mp4`)).size).toBeLessThan(1_200_000);
     // The photographs are credited, on the colophon and beside the files.
     const credits = read(path.join(pub, 'photos', 'CREDITS.md')), colophon = read(path.join(pub, 'colophon', 'index.html'));
@@ -351,7 +376,7 @@ describe('website', () => {
     expect(home).toMatch(/<div class="find-hit" data-hit>/);
     expect(home).toMatch(/<li class="blank" hidden data-blank>/);
     for (const m of home.matchAll(/<button type="button" (?:aria-expanded|aria-current|data-)[^>]*><b>[^<]+<\/b><span>([^<]*)<\/span><\/button>/g)) expect(m[1].length).toBeGreaterThan(20);
-    expect([...home.matchAll(/data-shot="([\w-]+)"/g)].length).toBeGreaterThanOrEqual(4);
+    expect([...home.matchAll(/data-shot="([\w-]+)"/g)].length).toBeGreaterThanOrEqual(3);
     for (const m of home.matchAll(/data-shot="([\w-]+)"/g)) for (const t of ['light', 'dark']) expect(fs.existsSync(path.join(pub, 'shots', `${m[1]}-${t}.webp`)), m[1]).toBe(true);
     // Rules that hide part of a feature until the script shows it only apply when the script is there.
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/display:\s*none/.test(rule[2]) && /\.acc-list|\.step-list|\.theme\b/.test(rule[1])) expect(rule[1].trim()).toMatch(/^\.(js|theme)\b/);
@@ -383,14 +408,118 @@ describe('website', () => {
     expect(css).not.toMatch(/\.foot-panel|\.foot-main[^{]*\{[^}]*background/);
   });
 
+  // ghast/docs/TASTE.md: "Separate with space and type, not lines" and "No underlined links".
+  it('separates with space and type, not lines: no underlined link, no rule between rows, sections or footer columns, no box round a group', () => {
+    const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
+    // The only edges: the faintest one round a picture or a white page that would dissolve without it (darkening on
+    // hover), a field's focus ring, and a struck-out dead end. Nothing else draws a line.
+    const edged = /^(\.blk img|\.blk img\.photo|\.cover|\.std|\.std-th|\.sw|\.std-faces img|\.film-card img|\.app-shot img|\.acc-shot img|\.page-hero \.app-pic img, \.log-pic img|:focus-visible|\.acc-list button:focus-visible|\.others a:focus-visible)$/;
+    for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const sel = rule[1].trim(), body = rule[2];
+      for (const m of body.matchAll(/(?:^|;)\s*(border(?:-top|-bottom|-left|-right)?|outline)\s*:\s*([^;]+)/g)) {
+        if (/^(0|none)\b/.test(m[2].trim())) continue;
+        expect(sel, `${m[1]}: ${m[2]}`).toMatch(edged);
+        // An edge round a picture is a hairline, never a frame.
+        if (m[1] === 'outline' && !/focus/.test(sel)) expect(m[2].trim(), sel).toMatch(/^1px solid (var\(--line\)|transparent)$/);
+      }
+      // No underline, at rest or pointed at; a dead end is struck through, which is the point of it.
+      if (/text-decoration(-line)?:\s*[^;]*underline/.test(body)) throw new Error(`${sel} underlines`);
+    }
+    expect(css).toMatch(/(^|\n)a \{ color: inherit; text-decoration: none; \}/);
+    for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/<hr\b/);
+  });
+
+  // ghast/docs/TASTE.md, the picks: motion is quiet. One vocabulary for every control.
+  it('answers every control in one quiet way: hover a colour or fill in 150ms, a press one step darker at once, edges that darken, a soft button that crossfades', () => {
+    const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).toMatch(/--t-hover: 150ms; --ease-hover: cubic-bezier\(\.2, 0, 0, 1\); --t-swap: 180ms;/);
+    // Controls change colour, fill or an edge, in --t-hover, and a press lands in the first frame.
+    expect(css).toMatch(/\.motion a, \.motion button, \.motion summary, \.motion \.pill, \.motion select \{ transition: color var\(--t-hover\) var\(--ease-hover\), background-color var\(--t-hover\) var\(--ease-hover\), outline-color var\(--t-hover\) var\(--ease-hover\); \}/);
+    expect(css).toMatch(/\.motion a:active, \.motion button:active, \.motion summary:active, \.motion \.pill:active \{ transition-duration: var\(--t-instant\); \}/);
+    // Every kind of control answers a press, one step darker.
+    const active = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(r => /:active/.test(r[1])).map(r => r[1].trim());
+    for (const sel of ['.pill:active', '.pill.go:active', '.bar-word:active', '.acc-list button:active', '.soft:active', 'a:not([class]):active', '.film-card:active', '.foot-cols a:active', '.others a:active', '.define li button:active', '.log-more summary:active', '.menu-sheet a:active'])
+      expect(active, sel).toContain(sel);
+    // A capture's or a cover's edge darkens when pointed at; accordion items answer the pointer.
+    expect(css).toMatch(/\.blk:hover img, \.coll:hover \.cover \{ outline-color: var\(--ink-3\); \}/);
+    expect(css).toMatch(/\.acc-list button\[aria-expanded="false"\]:hover \{ background: var\(--fill\);/);
+    // The big soft button: one crossfade of a bright photograph and its veil, in and out alike; its word keeps its colour.
+    expect(css).toMatch(/\.motion \.soft-ph, \.motion \.soft::after \{ transition: opacity var\(--t-swap\) var\(--ease-hover\); \}/);
+    expect(css).not.toMatch(/brightness\(|clip-path/);
+    for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\.soft(:hover|:focus-visible)/.test(rule[1])) expect(rule[2], rule[1]).not.toMatch(/(^|;)\s*color:/);
+    // Nothing that is not a control has a hover of its own beyond an edge or a fill: no transform anywhere outside a keyframe.
+    for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (!/^\s*(from|to|\d+%)/.test(rule[1]) && /:hover|:active/.test(rule[1])) expect(rule[2], rule[1]).not.toMatch(/transform|translate|scale/);
+  });
+
+  it('lets nothing drop, spring or leave a hole: new things fade in place, lines wait at a readable grey, and pages crossfade', () => {
+    const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, ''), js = read(path.join(pub, 'assets', 'site.js'));
+    const home = read(path.join(pub, 'index.html'));
+    expect(home + css + js).not.toMatch(/landing|landed/);
+    // The site's keyframes: fades, the ghost drawing and blinking, the one marquee, the stone tied to the scroll, the words filling.
+    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise', 'roll']);
+    // A line waiting to be read sits at 35 to 40% and comes up in a short fade.
+    const dim = +css.match(/--dim: (\.\d+);/)![1];
+    expect(dim).toBeGreaterThanOrEqual(.35); expect(dim).toBeLessThanOrEqual(.4);
+    expect(css).toMatch(/\.motion \[data-fade\] \{ opacity: var\(--dim\);/);
+    expect(css).toMatch(/\.motion \.mani \[data-words\] span \{ opacity: var\(--dim\);/);
+    expect(css).toMatch(/--t-reveal: 300ms;/);
+    // A page, and the theme, change by a crossfade in place; choosing a part crossfades only its picture.
+    expect(css).toMatch(/@view-transition \{ navigation: auto; \}/);
+    expect(js).toMatch(/if \(doc\.startViewTransition && !still\) doc\.startViewTransition\(swap\); else swap\(\);/);
+    expect(css).toMatch(/\.motion\.swapping::view-transition-old\(root\), \.motion\.swapping::view-transition-new\(root\) \{ animation: none; \}/);
+    // The row of captures is the example's own, many kinds and light, with no empty slot.
+    const row = home.match(/<div class="row"[\s\S]*?<div class="find"/)![0];
+    const kinds = [...row.matchAll(/<span class="kind">\(([^)]+)\)<\/span>/g)].map(m => m[1]);
+    expect(kinds.length).toBeGreaterThanOrEqual(7);
+    expect(new Set(kinds).size).toBeGreaterThanOrEqual(6);
+  });
+
+  it('shows the real app large on the second screen, with the island typing a why over it', () => {
+    const home = read(path.join(pub, 'index.html'));
+    const sections = [...home.matchAll(/<section class="([\w -]+)"/g)].map(m => m[1]);
+    expect(sections.slice(0, 2)).toEqual(['hero', 'app']);
+    const app = home.match(/<section class="app"[\s\S]*?<\/section>/)![0];
+    expect(app).toMatch(/<figure class="app-shot"><picture><source srcset="\/shots\/blocks-dark\.webp"/);
+    expect(app).toMatch(/<figure class="isle"[\s\S]*data-typed/);
+  });
+
+  it('keeps every page in reach on a phone, and the bar calm on a computer', () => {
+    for (const f of pages) {
+      const bar = read(f).match(/<header class="bar">[\s\S]*?<\/header>/)![0];
+      const menu = bar.match(/<details class="menu" data-menu>\s*<summary class="bar-word">Menu<\/summary>[\s\S]*?<\/details>/)![0];
+      for (const h of ['/manifesto/', '/pricing/', '/compare/', '/changelog/', '/colophon/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
+      expect(bar).toMatch(/<a class="bar-word" href="\/pricing\/">Pricing<\/a>/);
+    }
+    const css = read(path.join(pub, 'assets', 'site.css'));
+    expect(css).toMatch(/@media \(max-width: 700px\) \{[^@]*\.bar-pills > \.bar-word \{ display: none; \}\s*\.menu \{ display: block; \}/);
+  });
+
+  it('names its maker, on every page and on the colophon', () => {
+    for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-note">Made by Eoin Forker, /);
+    expect(read(path.join(pub, 'colophon', 'index.html'))).toMatch(/Ghast is made by Eoin Forker/);
+  });
+
+  it('gives every inner page its own object and a headline smaller than the home page’s', () => {
+    for (const [f, pic] of [['pricing/index.html', '/photos/students.webp'], ['compare/index.html', '/photos/academy.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/shots/web-room-light.webp'], ['compare/sublime/index.html', '/shots/block-light.webp'], ['compare/figma/index.html', '/shots/evolution-light.webp'], ['manifesto/index.html', '/photos/taihu.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
+      expect(read(path.join(pub, f)).match(/<section class="page-hero">[\s\S]*?<\/section>|<article>[\s\S]*?<\/article>/g)!.join(''), f).toContain(pic);
+    const css = read(path.join(pub, 'assets', 'site.css'));
+    expect(css).toMatch(/\.page-hero h1 \{ font-size: clamp\(40px, 5\.4vw, 76px\);/);
+    // Each release leads with a picture and three lines; the rest is behind a disclosure.
+    for (const a of read(path.join(pub, 'changelog', 'index.html')).match(/<article>[\s\S]*?<\/article>/g)!) {
+      expect(a).toMatch(/<figure class="log-pic"><picture>/);
+      expect(a).toMatch(/<details class="log-more">/);
+    }
+  });
+
   // The same check as site/scripts/overflow.cjs, where a Chromium is to hand (it is skipped where none is).
   const { browser, check } = require(path.join(site, 'scripts', 'overflow.cjs'));
-  // The home page says each idea once: three statements in the manifesto (the rest is on /manifesto/), one
-  // headline, no pill after every section, then the four jobs, how people share, the film and one last call.
-  // That is about 10,700px at 1440, down from 15,860 in December 2026. 11,000 is the ceiling: past it, cut, not pad.
-  it.skipIf(!browser())('never scrolls sideways, at any width from 320 to 1440, and the home page stays under 11,000px at 1440', async () => {
+  // The home page says each idea once: one statement from the manifesto (the rest is on /manifesto/), the app shown
+  // large, the four jobs with together folded into publishing, the film behind a small card, one last call. That is
+  // about 8,860px at 1440, down from 12,853 when the site was measured against its references (docs/GAPS-SITE.md) and
+  // 10,934 before this cut. 9,000 is the ceiling: past it, cut, not pad.
+  it.skipIf(!browser())('never scrolls sideways, at any width from 320 to 1440, and the home page stays under 9,000px at 1440', async () => {
     const { problems, heights } = await check({ schemes: ['light'] });
     expect(problems).toEqual([]);
-    expect(heights[1440]).toBeLessThan(11000);
+    expect(heights[1440]).toBeLessThan(9000);
   }, 300_000);
 });
