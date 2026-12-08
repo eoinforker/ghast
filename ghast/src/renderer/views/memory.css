@@ -32,7 +32,7 @@
 .mem-p-acts .btn { padding: 4px 9px; font-size: 12px; }
 .mem-p-acts .btn.on { color: var(--g-deep); font-weight: 500; }
 .mem-basis { font: 11.5px/1.5 var(--sans); color: var(--ink3); text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums }
-.mem-link { font: inherit; color: var(--ink2); text-decoration: underline; text-underline-offset: 2px; text-transform: none; letter-spacing: 0; }
+.mem-link { font: inherit; font-weight: 500; color: var(--ink); text-transform: none; letter-spacing: 0; } @media (hover: hover) and (pointer: fine) { .mem-link:hover { text-decoration: underline; text-underline-offset: 2px; } }
 @media (hover: hover) and (pointer: fine) { .mem-link:hover { color: var(--ink); } }
 
 /* Where a claim comes from: date, the block's title, the person's words. */

@@ -152,4 +152,13 @@ describe('the merely correct screens, raised', () => {
     expect(web).toMatch(/\.gate-quiet \{[^}]*text-decoration: none/);
     expect(web).not.toMatch(/\.gate[^{]*\{[^}]*text-decoration: underline/);
   });
+
+  it('underlines no link at rest: a link, the way to a memory, the prompt for what a project is, the way to the computer', () => {
+    // An underline may come on hover; at rest a link is set apart by colour or weight (TASTE: no underlined links).
+    const rest = (file: string, sel: string) => { const m = read(file).match(new RegExp('(^|[\\s}])' + sel.replace(/[.]/g, '\\.') + ' \\{([^}]*)\\}')); expect(m, sel).toBeTruthy(); return m![2]; };
+    expect(rest('src/renderer/styles.css', '.link')).not.toMatch(/underline/);
+    expect(rest('src/renderer/views/memory.css', '.mem-link')).not.toMatch(/underline/);
+    expect(rest('src/renderer/occasion.css', '.deck-about.none')).not.toMatch(/underline/);
+    expect(rest('src/web/web.css', '.on-computer a')).not.toMatch(/text-decoration: underline/);
+  });
 });

@@ -19,7 +19,7 @@ a { color: inherit; }
 /* What needs a computer: one quiet sentence, and the way to it. */
 .on-computer { margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--fill); color: var(--ink2); font-size: 12.5px; line-height: 1.45; text-wrap: pretty; }
 .on-computer a, .on-computer span { color: var(--ink); white-space: nowrap; }
-.on-computer a { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; } @media (hover: hover) and (pointer: fine) { .on-computer a:hover { text-decoration-color: var(--ink); } }
+.on-computer a { font-weight: 500; text-decoration: none; } @media (hover: hover) and (pointer: fine) { .on-computer a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .pop .on-computer { margin: 2px 2px 4px; max-width: 250px; }
 .sheet .on-computer, .set-main .on-computer { margin: 10px 0 4px; max-width: 62ch; }
 .start .on-computer { margin: 22px auto 0; max-width: 46ch; text-align: center; background: none; }

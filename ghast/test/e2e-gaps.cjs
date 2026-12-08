@@ -244,6 +244,7 @@ async function launch(data, env = {}) {
     await win.locator('.ex-band .btn', { hasText: 'Remove the examples' }).click();
     s = await until('the examples are gone', async () => { const st = await state(); return st.entries.some(e => e.example) ? null : st; });
     assert.equal(s.entries.length, 4, 'the person’s own blocks are all still here'); assert.deepEqual(s.projects.map(p => p.name).sort(), ['Inbox', 'Mine', 'Other']);
+    await until('the library has drawn without them', async () => (await win.locator('.ex-band, .ex-tag').count()) === 0, 5000).catch(() => {}); // the archive goes first, the page a frame after
     assert.equal(await win.locator('.ex-band, .ex-tag').count(), 0); assert.match(await toast(), /examples are removed/);
     assert.ok(!(await rooms()).some(r => r.ids.length && false), 'rooms are left as they are');
     await pic('gaps-removed');

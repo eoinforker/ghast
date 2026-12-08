@@ -15,10 +15,35 @@ The owner's bar: **"If it's not beautiful or elegant or fun, then designers will
 
 ## 1. Beautiful, elegant, fun: every screen and flow, scored
 
-One to five each. **B** beautiful, **E** elegant, **F** fun. One line why.
+One to five each. **B** beautiful, **E** elegant, **F** fun. **Was** is the first audit; **Now** is the final check (December 2026, after the second gaps pass), scored from fresh screenshots at 2x in light and dark, desk and phone 390, the side-by-sides and a walk-through recording. One line why, about what is true now.
 
-| Screen or flow | Ghast B/E/F | Why | Best reference | Ref B/E/F | Why |
+| Screen or flow | Was B/E/F | Now B/E/F | Why, now | Best reference | Ref B/E/F |
 |---|---|---|---|---|---|
+| First run (desktop) | 2/4/3 | 4/4/3 | The example's real capture with its why, set large; no orange field, no drop. The Begin button wears its focus ring before anyone has pressed a key. | Bluesky iOS onboarding | 4/4/3 |
+| Web gate (sign in) | 3/4/1 | 4/4/2 | Big tight headline over a real capture with its why, then the form; the wireframe boxes are gone. | Figma welcome (Android) | 4/4/3 |
+| Library | 2/3/1 | 3/4/2 | Pick 1 is built: covers of the latest four at their shapes, a quiet dashed Inbox, "Waiting for a why" first. Still a rule under the title and above Examples, and a words card is a crop of a sentence. | Figma file browser | 4/4/2 |
+| Project (Blocks) | 3/3/2 | 4/4/2 | Flat, hairline, real shapes, whys in italic under the work (pick 3); link cards now words on the paper card. The cover band still competes with the name at the top right. | Are.na channel | 4/5/2 |
+| Block page | 4/4/2 | 4/5/2 | The picture fills its column from the top; Related is never empty while the project has more. Facts are still ruled rows. | Are.na block | 4/5/2 |
+| Timeline | 4/4/3 | 4/5/3 | Prints no longer lift: the edge darkens, as everywhere. | Things Today | 4/5/3 |
+| Decisions | 3/4/1 | 3/4/2 | Leads with the log when there are no directions. | Linear project updates | 3/4/1 |
+| Standards | 3/3/1 | 4/4/2 | The name once, a palette strip, Copy, Markdown and Page as quiet words, Publish the one accent button; sections set apart by space. | Linear document, Notion page | 4/4/2 |
+| Memory (new person) | 2/4/1 | 3/4/2 | Three of the example's principles, labelled, until the person has their own. Still mostly empty sections below them. | Notion welcome | 3/4/3 |
+| Palette and search | 3/5/2 | 4/5/2 | A page of results with plain filter columns, word starts first, the reason a thing was found under it; Escape closes. | Linear command menu, Are.na search | 3/5/1 |
+| Context menu | 3/4/1 | 3/4/1 | Ten rows in four groups, keys on three. Move to still has no filter. | Linear item menu | 3/5/1 |
+| Room (desktop) | 3/3/2 | 3/4/2 | One Share and one menu; who can see it said in a sentence. The Share button is ink, not the accent. | Are.na channel, Cosmos collection | 4/4/2 |
+| Sharing | 2/3/1 | 4/5/1 | One sheet for a project, a room or the standards, led by one sentence: who can see it. | Figma share settings | 3/5/1 |
+| Settings | 3/5/1 | 3/5/1 | Modes chosen like a reach in the sharing sheet, accent marks. Long single page on a desk. | Linear settings | 3/5/1 |
+| Everything | 3/3/2 | 3/4/2 | No mats; says what it holds. The dock still sits over the second row until you scroll. | Sublime library | 4/4/3 |
+| Capture and why (desktop island) | 4/5/4 | 4/5/4 | Unchanged, and still the best thing in the app. | Are.na capture, Things quick entry | 3/4/2 |
+| Capture and why (web) | 2/3/1 | 3/4/2 | The composer asks why in the same card, optional, Enter keeps both. | Things quick entry | 4/5/3 |
+| Phone: library and project | 2/2/1 | 3/4/2 | Four labelled tabs and a floating add; tabs fade at the edge; touch fills, no sticky hover. The project's tab row still runs off the edge, and its facts and map row read thin. | Bluesky Android | 4/4/3 |
+| Phone: room | 3/3/2 | 3/4/2 | Name, note, one Share, the work; toasts at the foot. | Bluesky profile | 4/4/3 |
+| Phone: settings | 2/3/1 | 3/4/1 | Rows with a chevron, each a page. | Figma Android settings | 3/5/1 |
+| Dark mode | 3/4/2 | 4/4/2 | Covers are the work on black paper; link cards on the card colour; toasts at the foot. | Are.na dark | 4/5/2 |
+
+**Still merely correct:** the context menu, Settings, Decisions, Memory for a new person and Everything. The ones that are now more than correct: the island, the first run, the block page, the timeline, search, the Standards view, the sharing sheet and the project grid.
+
+---|---|---|---|---|---|
 | First run (desktop) | 2/4/3 | Done by doing is the right idea and the type is lovely; half the window is a flat orange field around one capture. | Bluesky iOS onboarding | 4/4/3 | One question, the real product behind it. |
 | Web gate (sign in) | 3/4/1 | Big tight headline and a clean form; under it, a small wireframe of three empty boxes stands in for the product. | Figma welcome (Android) | 4/4/3 | One illustration of the brand's own shapes, one line, two buttons. |
 | Library | 2/3/1 | Real covers for full projects, but a flat blue slab for Inbox and a black slab for a dark capture; owner's pick A not met. | Figma file browser | 4/4/2 | Every file a true thumbnail in a frame. |
@@ -175,23 +200,36 @@ What they share: **colour and opacity, short, mostly instant**; skeletons shaped
 
 ---
 
-## 6. The top fifteen fixes, in order
+## 6. The top fifteen fixes, in order, and where they stand
 
-1. **One motion system** (gaps 3, 4, 28): two durations (120ms, 200ms), one curve, opacity and colour only on content; delete `--spring`; rewrite `BRAND.md`'s Motion to match `TASTE.md`. S, P0.
-2. **No mats** (gap 1): captures flat on paper with a hairline, at their shapes. M, P0.
-3. **Library tiles as covers** (gap 2): latest four captures; dashed empty tile with one line. M, P0.
-4. **No lifts, no zoom** (gap 6): timeline prints, start tiles, swatches, room cover. S, P0.
-5. **A capture fades in** (gap 5). S, P0.
-6. **A why in the web composer** (gap 12). S, P0.
-7. **Phone touch and clipping** (gaps 7, 9): `:active` fills, hover only where there is hover, no leftover rings, fades on scrolling rows. S, P0.
-8. **Phone bottom bar of four plus a floating add** (gap 8), with Camera and Photos in the add sheet (gap 26). M, P1.
-9. **Skeletons and blur-up** (gap 10). M, P1.
-10. **First run's picture** (gap 11): the real example project, no orange field, no drop. M, P1.
-11. **Toasts at the foot, gone on navigation** (gap 13). S, P1.
-12. **Standards view, calmer** (gap 15): one title, no eyebrow, one Share menu, accent Publish. S, P1.
-13. **One sharing sheet** (gap 16): who can see it, in one sentence. M, P1.
-14. **Block page picture fills its side, Related never empty** (gaps 17, 18). S, P1.
-15. **A search results page** (gap 20), with word-start matching first. M, P1.
+Status at the final check (December 2026). **Fixed** means built, seen in the screenshots and held by a test.
+
+1. **One motion system** (gaps 3, 4, 28). **Fixed.** Two durations for content (`--t-quick` 120ms for hover and press, `--t-gentle` 200ms for anything arriving), one curve, `--spring` deleted, content only fades; `BRAND.md`'s Motion matches `TASTE.md`. The longer tokens left are for the island's recording dot and a why settling in, both off with reduced motion.
+2. **No mats** (gap 1). **Fixed.** Captures flat on paper with a hairline, at their shapes.
+3. **Library tiles as covers** (gap 2). **Fixed.** Latest four captures; a dashed empty tile with one line. A words card is cut at a word and fades at its foot.
+4. **No lifts, no zoom** (gap 6). **Fixed.** Prints, start tiles, swatches and the room cover answer with their edge only.
+5. **A capture fades in** (gap 5). **Fixed.**
+6. **A why in the web composer** (gap 12). **Fixed.**
+7. **Phone touch and clipping** (gaps 7, 9). **Fixed.** `:active` fills, hover only where there is hover, `:focus-visible` rings only, fades on scrolling rows.
+8. **Phone bottom bar of four plus a floating add** (gap 8), with Camera and Photos (gap 26). **Fixed.**
+9. **Skeletons and blur-up** (gap 10). **Partly.** Still skeletons in the content's shape after 300ms; no blurred picture first.
+10. **First run's picture** (gap 11). **Fixed.** The example's real capture and its why; fades, no drop.
+11. **Toasts at the foot, gone on navigation** (gap 13). **Fixed**, with an X when a toast has an action.
+12. **Standards view, calmer** (gap 15). **Fixed.**
+13. **One sharing sheet** (gap 16). **Fixed.**
+14. **Block page picture fills its side, Related never empty** (gaps 17, 18). **Fixed.**
+15. **A search results page** (gap 20). **Fixed.**
+
+What is open now, in order:
+
+1. **Move to and Connect to room have no filter** (gap 19). S, P2.
+2. **Blur-up pictures** (the rest of gap 10). M, P2.
+3. **Lines left on the library**: the rule under the title and above Examples; the block page's facts as ruled rows. Separate with space (TASTE). S, P1.
+4. **The project's cover band** still pulls the eye from the name at desk size (gap 22). S, P1.
+5. **The room's Share button is ink**; the Standards view's Publish is the accent. One primary colour. S, P2.
+6. **The first run's Begin shows its focus ring at rest.** `:focus-visible` only. S, P2.
+7. **The shipped examples name a model and the old product in their own words** ("A Claude build…", "inside Margin"), and the library shows them first. Reword the example captures. S, P1.
+8. **One living detail** (gap 31) and **coach marks** (gap 30) are not built. S, P2.
 
 ---
 
@@ -206,3 +244,11 @@ What they share: **colour and opacity, short, mostly instant**; skeletons shaped
 - **Phone settings** (gap 25): rows with a chevron, each a page of its own.
 - **Library "today"** (gap 32): "Waiting for a why", what was kept in the last two weeks without one.
 - Raised from merely correct: Decisions leads with the log when there are no directions; Settings chooses how much Ghast does as the sharing sheet chooses a reach; Everything says what it holds; the band and the web gate underline no link.
+
+---
+
+## 8. The final check (December 2026)
+
+- **Checks run** on the final tree, all green: `tsc` clean; every unit test; `node build.mjs`; every `test/e2e*.cjs` under xvfb; `scripts/audit.cjs` light and dark with nothing found; the site's build, its test and the overflow walk at every width.
+- **Fixed in the check:** the sync and gaps tests read the page a moment before it had caught up with the archive (a room's page goes before the room forgets its address; the examples go before the library redraws), so each now waits for the page and then asserts the same thing; the sync test read the sharing sheet's sentence before the room had forgotten its address (the page goes first), so it now waits for the sentence; a words card on a cover was cut mid-word ("laptop-siz") and now ends at a word and fades; link cards were a pale blue box with the address twice, now words on the card with the address once; four links were underlined at rest (a link, the way to an example's memory, the prompt for what a project is, the way to the computer), now only on hover, and a test holds it.
+- **Side-by-sides and a 30-second walk** (library, a project, hovering and opening a block, search, Standards, sharing) are kept outside the repository, as the cookbook's references are.

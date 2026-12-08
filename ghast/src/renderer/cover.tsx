@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Cover, coverOf, extractColours, mergePalettes, themeOf } from '../core/cover';
+import { Cover, coverOf, extractColours, mergePalettes, themeOf, firstWords } from '../core/cover';
 import { call, media } from './api';
 
 // A cover's colours come from its own pictures. Reading a picture's colours means
@@ -77,8 +77,9 @@ export interface CoverItem { file?: string; text?: string; kind?: string }
 
 /** The latest captures to put on a shelf cover, newest first: pictures at their shape, words as a small card. */
 export function coverItems(list: { imageFile?: string; kind?: string; title?: string; body?: string; label?: string; link?: string }[], most = 4): CoverItem[] {
-  return list.slice(0, most).map(e => e.imageFile ? { file: e.imageFile } : { text: (e.body || e.title || e.label || e.link || '').slice(0, 90), kind: e.kind });
+  return list.slice(0, most).map(e => e.imageFile ? { file: e.imageFile } : { text: firstWords(e.body || e.title || e.label || e.link || ''), kind: e.kind });
 }
+
 
 /**
  * A cover as it is drawn: the work itself. On a shelf (pick 1) it is the latest four captures at their real shapes,

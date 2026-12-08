@@ -258,6 +258,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     assert.equal((await fetch(link.url)).status, 404, 'the old link stops working');
     await a.win.locator('.sh-reach .sh-opt').nth(0).click();
     await until('private', async () => (await fetch(`${base}/mira/${link.slug}`)).status === 410);
+    // The page goes before the room forgets its address, so the sheet says so a moment after the service does.
+    await until('the sheet says only you', async () => /^Only you can see this room\.$/.test(await a.win.locator('.sh-who').innerText()));
     assert.match(await a.win.locator('.sh-who').innerText(), /^Only you can see this room\.$/); await a.win.keyboard.press('Escape');
     step('a room is private, shared by an unguessable link, or public; the link opens a read-only page');
 

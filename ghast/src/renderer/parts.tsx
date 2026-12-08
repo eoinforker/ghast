@@ -218,7 +218,8 @@ export function LinkCard({ entry }: { entry: Entry }) {
   }
   return (
     <div className="b-words k-link b-linkcard">
-      <span className="lc-domain">{domain} ↗</span>
+      {/* The address once: when there is no title but the address, the small line only says what it is. */}
+      <span className="lc-domain">{title === domain ? 'Website' : domain} ↗</span>
       <p className="lc-title">{title.slice(0, 120)}</p>
     </div>
   );

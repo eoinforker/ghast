@@ -182,3 +182,11 @@ export function coverOf({ seed, colours, theme }: CoverInput): Cover {
   const { fill, ink } = readable(chosen?.fill ?? fromPics ?? t!.fill);
   return { from: chosen?.id ?? (fromPics ? 'pictures' : t!.id), fill, ink, css: fill };
 }
+
+/** The first words of a capture, cut at a word with an ellipsis, never in the middle of one. */
+export function firstWords(text: string, most = 90): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= most) return t;
+  const cut = t.slice(0, most + 1), at = cut.lastIndexOf(' ');
+  return (at > most * .6 ? cut.slice(0, at) : t.slice(0, most)).replace(/[\s,.;:–—-]+$/, '') + '…';
+}

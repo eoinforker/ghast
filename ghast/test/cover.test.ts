@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { frameStyle } from '../src/core/frame';
-import { COVER_AA, INK, THEMES, WHITE, contrastOf, coverOf, extractColours, fillFrom, mergePalettes, parseHex, readable, themeFor, toHsl, vividness } from '../src/core/cover';
+import { COVER_AA, INK, THEMES, WHITE, contrastOf, coverOf, firstWords, extractColours, fillFrom, mergePalettes, parseHex, readable, themeFor, toHsl, vividness } from '../src/core/cover';
 
 /** A picture as a canvas would hand it over: RGBA, one pixel after another. */
 function picture(parts: [string, number][], alpha = 255): Uint8ClampedArray {
@@ -110,5 +110,18 @@ describe('a cover behind a framed picture', () => {
     expect(frameStyle({ backdrop: 'cover:own' }).backdrop).toBe('cover:own');
     expect(frameStyle({ backdrop: 'cover:nonsense' }).backdrop).toBe('paper');
     expect(frameStyle({ backdrop: 'cover:' }).backdrop).toBe('paper');
+  });
+});
+
+describe('a words card on a cover', () => {
+  it('is cut at a word with an ellipsis, never in the middle of one', () => {
+    const long = 'A built prototype or a captured website opens as the real page inside Ghast, in a laptop-sized frame you can scroll';
+    const t = firstWords(long);
+    expect(t.endsWith('…')).toBe(true);
+    expect(t.length).toBeLessThanOrEqual(91);
+    expect(long.startsWith(t.slice(0, -1))).toBe(true);
+    expect(long[t.length - 1]).toBe(' ');
+    expect(firstWords('Short and whole.')).toBe('Short and whole.');
+    expect(firstWords('  spaced\n\nout  ')).toBe('spaced out');
   });
 });
