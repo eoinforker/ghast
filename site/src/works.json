@@ -693,31 +693,5 @@
   "kind": "textile",
   "w": 864,
   "h": 1400
- },
- "dresser-teapot": {
-  "title": "Teapot",
-  "maker": "Christopher Dresser",
-  "date": "ca. 1879",
-  "medium": "Silverplate, ebony",
-  "credit": "Gift of Lawrence A. and Janet Y. Larose, 2021",
-  "collection": "The Metropolitan Museum of Art",
-  "licence": "CC0 (Open Access, public domain)",
-  "link": "https://www.metmuseum.org/art/collection/search/823191",
-  "kind": "object",
-  "w": 1600,
-  "h": 975
- },
- "ohr-vase": {
-  "title": "Vase",
-  "maker": "George E. Ohr",
-  "date": "ca. 1897–1900",
-  "medium": "Earthenware",
-  "credit": "Gift of Robert A. Ellison Jr., 2018",
-  "collection": "The Metropolitan Museum of Art",
-  "licence": "CC0 (Open Access, public domain)",
-  "link": "https://www.metmuseum.org/art/collection/search/20357",
-  "kind": "object",
-  "w": 967,
-  "h": 1000
  }
 }

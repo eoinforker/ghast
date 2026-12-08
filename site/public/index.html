@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('ghast-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
 </head>
-<body class="std">
+<body class="home">
 <a class="skip" href="#main">Skip to the page</a>
 <header class="bar">
   <a class="brand" href="/" aria-label="Ghast, home"><svg class="mark" width="24" height="24" viewBox="8 4 104 108" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2ZM46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z"/></svg><span>Ghast</span></a>
@@ -45,102 +45,159 @@
           <li><a href="/colophon/">Colophon</a></li>
         </ul>
         <a class="pill go menu-get" href="/download/" data-get>Get Ghast</a>
+        <a class="pill menu-get menu-signin" href="https://ghast.eoinfr7.workers.dev/app/">Sign in</a>
         <p class="menu-small"><a href="https://github.com/eoinforker/ghast">Source</a><label class="theme">Theme <select data-theme-pick aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
       </div>
     </details>
+    <a class="bar-word bar-signin" href="https://ghast.eoinfr7.workers.dev/app/">Sign in</a>
     <a class="pill go" href="/download/" data-get>Get Ghast</a>
   </nav>
 </header>
 
 <main id="main">
-<link rel="stylesheet" href="/assets/home.css">
-
-<section class="s-hero" aria-labelledby="hero-h">
-  <h1 id="hero-h"><span class="l1"><span class="w">keep <span class="mark-why">why</span></span> <span class="w">you designed</span></span> <span class="l2">it that way.</span></h1>
-  <div class="s-obj">
-    <div class="s-lift" data-drift-y="-40"><img class="cut" src="/photos/dresser-teapot.webp" width="1600" height="975" alt="A silver teapot with an ebony handle, designed by Christopher Dresser in 1879: a half dome on three short legs, every part where it is for a reason." fetchpriority="high" draggable="false"></div>
-    <span class="s-perch" aria-hidden="true"><svg class="sketch" width="64" height="64" viewBox="8 4 104 108" aria-hidden="true"><path class="sk-body" pathLength="1" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2Z"/><ellipse class="sk-eye" cx="46" cy="54" rx="6" ry="8"/><ellipse class="sk-eye" cx="74" cy="54" rx="6" ry="8"/></svg></span>
-    <span class="s-file" aria-hidden="true">why.txt</span>
-  </div>
-  <p class="s-sub" data-r="2">your reasons add up<br>to your own standards.</p>
-</section>
-
-<section class="s-say" aria-label="Why Ghast exists">
-  <p data-settle>every choice had a reason. write it down while you still know&nbsp;it.</p>
-</section>
-
-<section class="s-row" aria-labelledby="row-h">
-  <div class="s-head">
-    <h2 id="row-h" data-r>keep anything<br>that stops you</h2>
-    <p data-r="2">draw round it on your screen and say why in one line. it works over figma, a browser, a deck or a chat.</p>
-  </div>
-  <div class="s-strip" role="list" aria-label="References kept for Glasshouse, the example project">
-    <div role="listitem" class="h1" data-drift-x="-40"><figure class="cap"><img src="/shots/ex-kirchner-brucke.webp" width="720" height="1000" alt="Die Brücke, Kirchner" loading="lazy" draggable="false"><figcaption>(woodcut)</figcaption></figure></div>
-    <div role="listitem" class="h2" data-drift-x="-24"><figure class="cap"><img src="/shots/ex-caslon-specimen.webp" width="720" height="946" alt="A Specimen, Caslon" loading="lazy" draggable="false"><figcaption>(specimen)</figcaption></figure></div>
-    <div role="listitem" class="h3" data-drift-x="-52"><figure class="cap"><img src="/shots/ex-harris-wheel.webp" width="640" height="831" alt="Natural System of Colours, Harris" loading="lazy" draggable="false"><figcaption>(colour wheel)</figcaption></figure></div>
-    <div role="listitem" class="h1" data-drift-x="-30"><figure class="cap"><img src="/shots/ex-lautrec-ambassadeurs.webp" width="720" height="1052" alt="Ambassadeurs, Lautrec" loading="lazy" draggable="false"><figcaption>(lithograph)</figcaption></figure></div>
-    <div role="listitem" class="h2" data-drift-x="-46"><figure class="cap"><img src="/shots/ex-delany-botanical.webp" width="720" height="809" alt="Botanical Study, Delany" loading="lazy" draggable="false"><figcaption>(cut paper)</figcaption></figure></div>
-    <div role="listitem" class="h3" data-drift-x="-20"><figure class="cap"><img src="/shots/ex-byrne-euclid.webp" width="720" height="980" alt="Euclid, Byrne" loading="lazy" draggable="false"><figcaption>(geometry)</figcaption></figure></div>
-    <div role="listitem" class="h2" data-drift-x="-38"><figure class="cap"><img src="/shots/ex-stencil-mallows.webp" width="720" height="529" alt="Stencil, mallows" loading="lazy" draggable="false"><figcaption>(stencil)</figcaption></figure></div>
-    <div role="listitem" class="h1" data-drift-x="-28"><figure class="cap"><img src="/shots/ex-mondrian-lozenge.webp" width="720" height="729" alt="Lozenge Composition, Mondrian" loading="lazy" draggable="false"><figcaption>(painting)</figcaption></figure></div>
-  </div>
-  <figure class="s-why">
-    <i class="why" data-type-why>One red scarf carries the whole poster from across the street.</i>
-    <figcaption>kept with Ambassadeurs, Lautrec</figcaption>
-  </figure>
-</section>
-
-<section class="s-rel" aria-labelledby="rel-h">
-  <div class="s-field">
-    <h2 id="rel-h" data-r>one thing leads to the next</h2>
-    <div class="s-c c0" data-r><figure class="cap"><img src="/shots/ex-reed-folly.webp" width="720" height="962" alt="Folly or Saintliness, Reed" loading="lazy" draggable="false"><figcaption>(opened)</figcaption></figure></div>
-    <div class="s-c c1" data-r="2" data-drift-y="-30"><figure class="cap"><img src="/shots/ex-hokusai-summit.webp" width="720" height="491" alt="Shower Below the Summit, Hokusai" loading="lazy" draggable="false"><figcaption>(related)</figcaption></figure></div>
-    <div class="s-c c2" data-r="2" data-drift-y="24"><figure class="cap"><img src="/shots/ex-dow-lily.webp" width="557" height="1400" alt="Lily, Dow" loading="lazy" draggable="false"><figcaption>(related)</figcaption></figure></div>
-    <div class="s-c c3" data-r="2" data-drift-y="-44"><figure class="cap"><img src="/shots/ex-lautrec-jane-avril.webp" width="720" height="1062" alt="Jane Avril, Lautrec" loading="lazy" draggable="false"><figcaption>(related)</figcaption></figure></div>
-    <div class="s-c c4" data-r="2" data-drift-y="34"><figure class="cap"><img src="/shots/ex-moser-roses.webp" width="720" height="719" alt="Woman’s Head with Roses, Moser" loading="lazy" draggable="false"><figcaption>(related)</figcaption></figure></div>
-    <div class="s-c c5" data-r="2" data-drift-y="-18"><figure class="cap"><img src="/shots/ex-jones-nineveh.webp" width="720" height="1104" alt="Grammar of Ornament, Jones" loading="lazy" draggable="false"><figcaption>(related)</figcaption></figure></div>
-  </div>
-  <p class="s-note" data-r="2">open a capture and the ones that share<br>a theme, a name or your own words sit round it.</p>
-</section>
-
-<section class="s-find" aria-labelledby="find-h">
-  <h2 id="find-h" data-r>find it by the reason<br>you remember</h2>
-  <div class="s-poster" data-search>
-    <img class="on" src="/shots/ex-lautrec-ambassadeurs.webp" width="843" height="1232" alt="Ambassadeurs, Lautrec" loading="lazy" data-for="the red that carries from across the street">
-    <img src="/shots/ex-lautrec-jane-avril.webp" width="843" height="1244" alt="Jane Avril, Lautrec" loading="lazy" data-for="one long curve for august">
-    <p class="s-q" role="img" aria-label="A search for: the red that carries from across the street"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-q>the red that carries from across the street</span></p>
-  </div>
-  <p class="s-note" data-r="2">search reads the reasons you gave,<br>so the line you half remember is enough.</p>
-</section>
-
-<section class="s-piles" aria-labelledby="piles-h">
-  <div class="s-head">
-    <h2 id="piles-h" data-r>choose one direction.<br>keep the other.</h2>
-    <p data-r="2">both keep the reasons they were given, and the one you let go stops you walking back into it.</p>
-  </div>
-  <ul class="s-pile-row">
-    <li data-r data-drift-y="-20"><div class="pile"><img src="/shots/ex-kirchner-brucke.webp" width="842" height="1169" alt="" loading="lazy"><img src="/shots/ex-stencil-mallows.webp" width="1400" height="1029" alt="" loading="lazy"><img src="/shots/ex-delany-botanical.webp" width="1246" height="1400" alt="Botanical Study, Delany" loading="lazy"></div><b>cut paper</b><span>(chosen)</span></li>
-    <li data-r="2" data-drift-y="14"><div class="pile"><img src="/shots/ex-lautrec-goulue.webp" width="843" height="1379" alt="" loading="lazy"><img src="/shots/ex-hokusai-summit.webp" width="1400" height="954" alt="" loading="lazy"><img src="/shots/ex-reed-folly.webp" width="1048" height="1400" alt="Folly or Saintliness, Reed" loading="lazy"></div><b>glasshouse</b><span>(six posters)</span></li>
-    <li data-r="2" data-drift-y="-8"><div class="pile"><img src="/shots/ex-livemont-boldoot.webp" width="774" height="1400" alt="" loading="lazy"><img src="/shots/ex-mucha-zodiaque.webp" width="1044" height="1400" alt="" loading="lazy"><img src="/shots/ex-toorop-shipwreck.webp" width="843" height="720" alt="The Shipwreck, Toorop" loading="lazy"></div><b>botanical line</b><span>(let go)</span></li>
-  </ul>
-</section>
-
-<section class="s-stanza" aria-label="A last word">
-  <div class="s-vase" data-drift-y="-28"><img class="cut" src="/photos/ohr-vase.webp" width="967" height="1000" alt="A vase by George Ohr, about 1900: earthenware pinched and folded by hand, glazed pink, plum and blue." loading="lazy" draggable="false"></div>
-  <div class="s-verse" data-r>
-    <p>everyone has the same tools now.<br>the same fonts, the same grids,<br>the same models.</p>
-    <p>what you learned doing the work<br>is the part nobody else has.</p>
-    <p>ghast keeps it, one reason at a time,<br>for you, your team and your agents,<br>private until you publish it.</p>
-    <p>made for design work.<br>it works the same for anyone<br>who makes things.</p>
-    <p class="ink">so the next project starts<br>from what you already know.</p>
+<section class="hero" aria-labelledby="hero-h">
+  <div class="stage" data-chip-area>
+    <h1 id="hero-h">Keep why you designed it that way.<span class="perch"><svg class="sketch" width="64" height="64" viewBox="8 4 104 108" aria-hidden="true"><path class="sk-body" pathLength="1" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2Z"/><ellipse class="sk-eye" cx="46" cy="54" rx="6" ry="8"/><ellipse class="sk-eye" cx="74" cy="54" rx="6" ry="8"/></svg><span class="chip-at"><span class="chip file" aria-hidden="true" data-chip>entries.json</span></span></span></h1>
+    <div class="object">
+      <img class="photo" src="/photos/malachite.webp" width="1354" height="922" alt="A malachite scholar’s rock on a black wooden stand: a green stone someone chose to keep on a desk." fetchpriority="high">
+    </div>
+    <p class="two">Your reasons add up to your own standards.</p>
+    <p class="lede">Capture your work as it happens, with one line about why. Later, you, your team and your AI tools can see what you chose, what you dropped, and the reasons.</p>
+    <p class="fine">Mac, Windows, Linux &middot; v0.7.0<span data-unreleased> &middot; not released yet, runs from source</span></p>
+    <ul class="kept" aria-label="Kept by the designer in Glasshouse, the example project, each with why">
+      <li class="k1"><figure class="hk"><img src="/shots/ex-lautrec-ambassadeurs.webp" width="720" height="1052" alt="Ambassadeurs, Lautrec" loading="lazy" draggable="false"><i class="why">One red scarf carries the whole poster from across the street.</i></figure></li>
+      <li class="k2"><figure class="hk"><img src="/shots/ex-dow-sky-3.webp" width="720" height="466" alt="The Big Sky, evening" loading="lazy" draggable="false"><i class="why">The pale one is the evening. That’s August.</i></figure></li>
+      <li class="k3"><figure class="hk"><img src="/shots/ex-hokusai-summit.webp" width="720" height="491" alt="Shower Below the Summit, Hokusai" loading="lazy" draggable="false"><i class="why">One red mountain and the sky. Nothing else has to be there.</i></figure></li>
+      <li class="k4"><figure class="hk"><img src="/shots/ex-reed-folly.webp" width="720" height="962" alt="Folly or Saintliness, Reed" loading="lazy" draggable="false"><i class="why">One flower in red does more than a bed of them.</i></figure></li>
+    </ul>
   </div>
 </section>
 
-<section class="s-call" aria-label="Get Ghast">
-  <a class="sky" href="/download/"><img src="/photos/dow-sky-1.webp" width="1400" height="899" alt="" loading="lazy" decoding="async"><span>get ghast</span></a>
-  <p>free for one person, forever.</p>
+<section class="app" aria-labelledby="app-h">
+  <h2 id="app-h" class="vh">Ghast, open on a project</h2>
+  <div class="app-stage">
+    <figure class="app-shot"><picture><source srcset="/shots/blocks-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/blocks-light.webp" width="2040" height="1290" loading="lazy" alt="Glasshouse, the example project, open in Ghast: a designer’s references for six posters, each a real work from an open collection with one line of why under it in italic."></picture></figure>
+    <figure class="isle" aria-label="The island, as Ghast shows it when something is kept"><div class="isle-top"><img src="/shots/ex-delany-botanical.webp" width="720" height="809" alt="" loading="lazy" draggable="false"><span><b>Kept in Glasshouse</b> Botanical Study, Delany</span></div><p class="isle-field"><i class="why" data-typed>Cut paper on black. Every leaf is one shape, with no line round it.</i></p></figure>
+  </div>
+  <a class="film-card" href="/film/capture-light.mp4" data-film-open><img src="/film/card.webp" width="720" height="450" alt="" loading="lazy"><span><b>One capture, start to finish</b> 16 seconds, recorded from the app, no sound</span></a>
 </section>
-<script src="/assets/home.js" defer></script>
+
+<section class="mani" aria-label="Why Ghast exists">
+  <p class="say big" data-fade data-words>Keep the why.</p>
+  <p class="mani-more"><a href="/manifesto/">Read the manifesto</a></p>
+</section>
+
+<section class="turn">
+  <p data-fade>Not a company’s brand portal. A designer’s own standards.</p>
+</section>
+
+<section class="feat f-standards" id="standards" aria-labelledby="standards-h">
+  <div class="feat-say">
+    <h2 id="standards-h">Stay consistent, on your own and with your team.</h2>
+    <p>Ghast reads your captures and their reasons and writes your standards from them. Every line points back to the work it came from.</p>
+  </div>
+  <figure class="std" aria-label="The standards of Glasshouse, the example project, as Ghast works them out from the designer’s captures and reasons"><figcaption class="std-top"><b class="std-name">Glasshouse</b><span class="std-made">Six posters for a glasshouse’s summer evenings. Written from the designer’s own references and reasons.</span></figcaption><section class="std-sec std-p"><h3>Principles</h3><ul class="std-ps"><li><img class="std-th" src="/shots/ex-reed-folly.webp" width="64" height="64" alt="Folly or Saintliness, Reed" loading="lazy"><p class="std-say">One flower in red does more than a bed of them.</p></li><li><img class="std-th" src="/shots/ex-byrne-euclid.webp" width="64" height="64" alt="Euclid, Byrne" loading="lazy"><p class="std-say">Every colour has a job.</p></li><li><img class="std-th" src="/shots/ex-delany-botanical.webp" width="64" height="64" alt="Botanical Study, Delany" loading="lazy"><p class="std-say">Every leaf is one shape, with no line round it.</p></li><li><img class="std-th" src="/shots/ex-lautrec-ambassadeurs.webp" width="64" height="64" alt="Ambassadeurs, Lautrec" loading="lazy"><p class="std-say">One red scarf carries the whole poster from across the street.</p></li></ul></section><div class="std-pair"><section class="std-sec std-c"><h3>Colour</h3><ul class="std-sws"><li><span class="sw" style="--sw: #e1cb5d;"></span><img class="std-from" src="/shots/ex-mondrian-lozenge.webp" width="72" height="72" alt="" loading="lazy"><span class="std-in">Lozenge Composition, Mondrian</span></li><li><span class="sw" style="--sw: #b19472;"></span><img class="std-from" src="/shots/ex-bonnard-champagne.webp" width="72" height="72" alt="" loading="lazy"><span class="std-in">France-Champagne, Bonnard</span></li><li><span class="sw" style="--sw: #a84131;"></span><img class="std-from" src="/shots/ex-lautrec-jane-avril.webp" width="72" height="72" alt="" loading="lazy"><span class="std-in">Jane Avril, Lautrec</span></li></ul></section><section class="std-sec std-t"><h3>Type</h3><figure class="std-face"><img src="/shots/ex-caslon-specimen.webp" width="720" height="946" alt="A Specimen, Caslon" loading="lazy"><figcaption><b>Caslon</b><i class="why">Caslon for the dates and the small print. It sets tight and still reads at night.</i></figcaption></figure></section></div><div class="std-pair"><section class="std-sec std-d"><h3>Decisions</h3><ul class="std-rows"><li><p class="std-dt">Two inks and the paper</p><i class="why">Two inks keep the series cheap and make it look printed. The paper is the third colour.</i></li><li><p class="std-dt">Cut paper</p><i class="why">Shapes with no outline read from across the road. Every poster is cut by hand, then scanned.</i></li></ul></section><section class="std-sec std-x"><h3>A dead end</h3><ul class="std-rows dead"><li><p class="std-dt"><s>The “Botanical line” direction</s></p><i class="why">Lovely at arm’s length and gone at twenty metres. A poster gets three seconds from someone on a bus.</i></li></ul></section></div></figure>
+  <div class="feat-end">
+    <p>In the app this is the Standards page, for a project or all your work: correct a line, publish it as a room, or export it as Markdown.</p>
+  </div>
+</section>
+
+<section class="feat f-capture" id="capture" aria-labelledby="capture-h">
+  <div class="feat-say">
+    <h2 id="capture-h">Write down how you work, while you work.</h2>
+    <p>Double-tap <span data-key-name>Command</span>, draw round anything on your screen and type a sentence about why. It works over Figma, a browser, a deck or a chat, and versions from Figma and commits from a repository come in too.</p>
+  </div>
+  <div class="wall" role="list" aria-label="References for the Glasshouse posters, each with the designer’s line about why">
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-lautrec-ambassadeurs.webp" width="720" height="1052" alt="" loading="lazy" draggable="false"><figcaption><b>Ambassadeurs, Lautrec</b><i class="why">One red scarf carries the whole poster from across the street.</i></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-dow-sky-1.webp" width="720" height="462" alt="" loading="lazy" draggable="false"><figcaption><b>The Big Sky, Dow</b><i class="why">The same block printed again in other inks. Colour can carry the whole series.</i></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-kirchner-brucke.webp" width="720" height="1000" alt="" loading="lazy" draggable="false"><figcaption><b>Die Brücke, Kirchner</b><i class="why">Letters cut with the same knife as the picture, so they belong to it.</i></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-harris-wheel.webp" width="640" height="831" alt="" loading="lazy" draggable="false"><figcaption><b>Natural System of Colours, Harris</b><i class="why">Take the pairs from opposite sides of the wheel. Red on green for June.</i></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-hiroshige-shower.webp" width="720" height="1053" alt="" loading="lazy" draggable="false"><figcaption><b>Sudden Shower, Hiroshige</b><i class="why">Rain as straight lines over flat colour. Weather with no fuss.</i></figcaption></figure></div>
+    <div role="listitem"><figure class="blk"><img src="/shots/ex-reed-folly.webp" width="720" height="962" alt="" loading="lazy" draggable="false"><figcaption><b>Folly or Saintliness, Reed</b><i class="why">One flower in red does more than a bed of them.</i></figcaption></figure></div>
+  </div>
+  <div class="find" id="find">
+    <p class="find-say">Later, find it by why: search reads your reasons, so the line you half remember is enough.</p>
+    <p class="field" aria-label="A search for: red mountain"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-type="red mountain">red mountain</span></p>
+    <div class="find-hit" data-hit><figure class="blk"><img src="/shots/ex-hokusai-summit.webp" width="720" height="491" alt="" loading="lazy" draggable="false"><figcaption><b>Shower Below the Summit, Hokusai</b><i class="why">One red mountain and the sky. Nothing else has to be there.</i></figcaption></figure></div>
+  </div>
+</section>
+
+<section class="feat f-decide" id="decisions" aria-labelledby="decide-h">
+  <h3 class="sub-say" id="decide-h">Try two directions at once. Choose one, let the other go, and both keep the reasons they were given.</h3>
+  <div class="acc" data-swap>
+    <div class="acc-list">
+      <button type="button" aria-expanded="true" data-shot="evolution" data-alt="Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it."><b>Two directions</b><span>Cut paper and Botanical line side by side, each with every reason given on the way.</span></button>
+      <button type="button" aria-expanded="false" data-shot="block" data-alt="One block open in Ghast: Jane Avril by Toulouse-Lautrec, its why in italic, where it came from and what it connects to."><b>The why on each</b><span>Open any capture and its reason is under it, in the words it was written in.</span></button>
+      <button type="button" aria-expanded="false" data-shot="themes" data-alt="Themes in Ghast: the project’s references grouped by where each was filed, posters, shape, colour, lettering and pattern."><b>Themes</b><span>A first guess at what the work is about, read from where each capture was filed. Rename it, regroup it.</span></button>
+    </div>
+    <div class="acc-pic">
+      <figure class="acc-shot" data-swap-pic><picture><source srcset="/shots/evolution-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/evolution-light.webp" width="2040" height="1290" loading="lazy" alt="Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it."></picture></figure>
+      <div class="acc-dec"><figure class="dec"><span class="tag">Decision</span><b>Cut paper.</b><i class="why">Shapes with no outline read from across the road. Every poster is cut by hand, then scanned.</i></figure></div>
+    </div>
+  </div>
+</section>
+
+<section class="feat f-share" id="share" aria-labelledby="share-h">
+  <div class="feat-say">
+    <h2 id="share-h">Publish what you make.</h2>
+    <p>A room is a page that looks like the work, with its reasons behind it if you choose. Everything is private until you publish it, and comes back when you say.</p>
+  </div>
+  <figure class="room-shot"><picture><source srcset="/shots/web-room-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/web-room-light.webp" width="2040" height="1360" loading="lazy" alt="A room from the example project, published and read in a browser: Glasshouse references, the works the six posters stand on, each with its why."></picture></figure>
+  <div class="together" id="together" aria-label="Together">
+    <p class="tg-now"><b>Now</b> <span><b>Teams</b> share the projects they choose, one design memory and each other’s reasons. <b>Rooms</b> put a piece of work at one address, until you take it back.</span></p>
+    <p class="tg-later"><b>Coming, not built yet</b> <span>Following someone’s standards. Building on work, with credit. Conversation beside the work.</span></p>
+    <p class="tg-none">Social the way a studio is: no feed, no likes, no follower count and no score.</p>
+  </div>
+</section>
+
+<section class="f-agents" id="agents" aria-labelledby="agents-h">
+  <div class="band">
+    <div class="feat-say">
+      <h2 id="agents-h">Give your agents your standards.</h2>
+      <p>Claude Code, Cursor or any MCP client can read a project’s principles, decisions and reasons before it builds, and check a plan against them. It answers only while you switch it on, with a token you can revoke and a record of every read.</p>
+      <p class="tools" aria-label="Some of the tools an agent can call"><code>get_design_memory</code> <code>check_against_memory</code> <code>get_context</code> <code>how_it_evolved</code> <code>search_captures</code></p>
+      <a class="pill" href="/download/">Get Ghast</a>
+    </div>
+    <div class="agent"><img src="/shots/agent.webp" width="1800" height="873" loading="lazy" alt="What Ghast hands an agent for Glasshouse, in the app’s night theme: Agent context. Where the design stands, what was decided and why, and what not to try again. 40 of 40 moments here have a reason in your words."></div>
+  </div>
+</section>
+
+<div class="quiet">
+  <section class="q-row define" aria-labelledby="define-h">
+    <h2 id="define-h">Ghast is</h2>
+    <ol>
+      <li><span>a.</span>Where your design work keeps its reasons</li>
+      <li><span>b.</span>Your own standards, written by that work</li>
+      <li><span>c.</span>A memory your tools can read</li>
+      <li class="blank" hidden data-blank><span>d.</span><button type="button" aria-label="Add your own: Ghast is…">+</button></li>
+    </ol>
+    <p>Free and open source. Yours: private until you choose, and yours to take with you.</p>
+  </section>
+  <section class="q-row" aria-labelledby="price-h">
+    <h2 id="price-h">Pricing</h2>
+    <ul class="prices">
+      <li><span><b>Ghast</b> Every individual</span><b>Free, forever</b></li>
+      <li><span><b>Teams</b> In preview: no price set, nothing charged</span><b>Free while in preview</b></li>
+    </ul>
+    <p><a href="/pricing/">What each includes</a></p>
+  </section>
+</div>
+
+<dialog class="film-dlg" data-film aria-label="One capture, start to finish">
+  <form method="dialog"><button class="pill" type="submit">Close</button></form>
+  <video class="by-day" width="1440" height="900" muted playsinline controls preload="none" poster="/film/capture-light.webp" aria-label="A film of Ghast, 20 seconds, no sound. A slide is on screen. Capture mode dims the screen and a box is drawn round the slide. A small dark panel, the island, shows what was kept and asks why. One line is typed: This is the number that picked our audience. In Ghast, the slide is a block in the project, with that line under it in italic."><source src="/film/capture-light.mp4" type="video/mp4"></video>
+  <video class="by-night" width="1440" height="900" muted playsinline controls preload="none" poster="/film/capture-dark.webp" aria-label="The same film of Ghast, in the night theme: a slide is captured, the island asks why, one line is typed, and the slide is a block in the project with the line under it."><source src="/film/capture-dark.mp4" type="video/mp4"></video>
+</dialog>
+
+<section class="close" aria-label="A last word">
+  <p data-fade>Everyone has the same tools now. What you learned doing the work is the part nobody else has, and Ghast keeps it, so the next project starts from what you already know. It is made for design work, and works the same for anyone who makes things: illustration, video, writing, study.</p>
+  <p class="close-last" data-fade>Start from a reason.</p>
+</section>
+
+<section class="call last" aria-label="Get Ghast, once more">
+  <a class="soft" href="/download/"><img class="soft-ph" src="/photos/garnier.webp" width="1000" height="746" alt="" loading="lazy" decoding="async"><span>Get Ghast</span></a>
+  <p>Free for one person, forever.</p>
+</section>
 </main>
 
 <footer class="foot">
