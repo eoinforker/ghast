@@ -128,26 +128,6 @@
 .team-page .ti-made, .team-page .join-peek { box-shadow: 0 0 0 1px var(--line); background: none; }
 .team-page .dir-chip { box-shadow: inset 0 0 0 1px var(--line); background: none; }
 
-/* The web's sign-in: no slab of colour. The place's name large on the paper, one line, and the shape of what is kept on
-   a quiet mat, as in the first run; the form beside it, past a hairline. */
-.gate-cover { margin: 0; padding: 0 56px 64px; border-radius: 0; min-height: 0; background: none; color: var(--ink); border-right: 1px solid var(--line); justify-content: flex-end; }
-.gate-cover .gate-brand { color: var(--ink); font: 650 18px/1 var(--display); letter-spacing: -.03em; }
-.gate-cover .gate-top .btn { background: var(--fill2); color: var(--ink); }
-.gate-cover h1 { color: var(--ink); font: 700 clamp(44px, 5vw, 72px)/.98 var(--display); letter-spacing: -.045em; max-width: 11ch; }
-.gate-cover p { color: var(--ink2); font-size: 17px; }
-.gate-example { display: grid; gap: 14px; max-width: 520px; margin: 28px 0 0; }
-.gate-example img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px var(--line); }
-.gate-example figcaption { display: grid; gap: 6px; }
-.gate-example q { font: italic 21px/1.3 var(--serif); color: var(--ink); quotes: none; }
-.gate-example span { font: 400 12.5px var(--sans); color: var(--ink3); }
-.gate-card .btn.primary:disabled { opacity: 1; background: var(--fill2); color: var(--ink3); }
-@media (max-width: 860px) {
-  .gate-cover { padding: 0 18px 22px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .gate-cover .gate-top { position: static; padding: 14px 0 26px; }
-  .gate-cover h1 { font-size: 40px; }
-  .gate-example { display: none; }
-}
-
 /* The keys: one sheet, two columns of rows, the keys in grey words at the right. */
 .keys-scrim { display: grid; place-items: center; padding: 24px; }
 .keys { width: min(760px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 26px 30px 30px; border-radius: var(--r); background: var(--paper); box-shadow: var(--sh-3); outline: none; animation: grow-in var(--t-quick) var(--ease); }

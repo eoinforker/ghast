@@ -1,83 +1,116 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mark } from '../renderer/ghost';
 import { Seg } from '../renderer/parts';
 import { canMail, forgotPassword, signIn, signUp, web } from './backend';
 
-/** The why written on that slide in the example project (Resources/Demo), word for word; test/web.test.ts holds it to the file. */
-export const EXAMPLE_WHY = 'The same block printed again in other inks. Colour can carry the whole series.';
+/** The why written on that block in the example project (Resources/Demo), word for word; test/web.test.ts holds it to the file. */
+export const EXAMPLE_WHY = 'One red scarf carries the whole poster from across the street.';
+
+type Field = 'name' | 'handle' | 'email' | 'password';
 
 /**
- * The page before the archive: signing in, making an account, asking for a new password. One thing on screen, said
- * once, before anything is sent: what signing in does here, and that nothing is public unless it is shared.
+ * The page before the archive: signing in, making an account, asking for a new password. A small composition in the
+ * middle of the page: one real block from the example (the work and its line of why) beside a short form. The button
+ * is always ready; pressed too early, it says what is missing and puts the cursor there.
  */
 export function Gate() {
   const [mode, setMode] = useState<'in' | 'new'>('in');
   const [forgot, setForgot] = useState<null | 'ask' | 'off' | 'sent'>(null);
   const [said, setSaid] = useState('');
   const [handle, setHandle] = useState(''); const [email, setEmail] = useState(''); const [name, setName] = useState(''); const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false); const [error, setError] = useState('');
-  useEffect(() => { document.title = 'Ghast'; }, []);
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [wrong, setWrong] = useState<Field | null>(null);
+  const refs = { name: useRef<HTMLInputElement>(null), handle: useRef<HTMLInputElement>(null), email: useRef<HTMLInputElement>(null), password: useRef<HTMLInputElement>(null) };
+  useEffect(() => { document.title = mode === 'new' && !forgot ? 'Create an account · Ghast' : 'Sign in · Ghast'; }, [mode, forgot]);
+  const fail = (message: string, field: Field | null = null) => { setError(message); setWrong(field); if (field) refs[field].current?.focus(); };
+  const switchTo = (m: 'in' | 'new') => { setMode(m); setError(''); setWrong(null); };
+
+  /** What is still missing, in the order the fields are on the page. */
+  const missing = (): [string, Field] | null => {
+    if (mode === 'new') {
+      if (!handle.trim()) return ['Choose a handle: letters, numbers and dashes.', 'handle'];
+      if (!email.trim()) return ['Add an email, so the account can be found again.', 'email'];
+    } else if (!handle.trim()) return ['Type your handle or email.', 'handle'];
+    if (password.length < 8) return [mode === 'new' ? 'The password needs at least 8 characters.' : 'Type your password.', 'password'];
+    return null;
+  };
   const go = async () => {
-    setBusy(true); setError('');
+    const gap = missing();
+    if (gap) return fail(...gap);
+    setBusy(true); setError(''); setWrong(null);
     const r = mode === 'new' ? await signUp(handle.trim(), email.trim(), password, name.trim()) : await signIn((handle || email).trim(), password);
-    if (r?.error) { setBusy(false); setError(r.error); }
+    if (r?.error) { setBusy(false); fail(r.error); }
   };
   const startForgot = async () => {
     setBusy(true); setError('');
     const r = await canMail();
     setBusy(false);
-    if (r?.error) return setError(r.error);
+    if (r?.error) return fail(r.error);
     if (handle.includes('@') && !email) setEmail(handle.trim());
     setForgot(r.email ? 'ask' : 'off');
   };
   const send = async () => {
+    if (!email.trim()) return fail('Type the email on the account.', 'email');
     setBusy(true); setError('');
     const r = await forgotPassword(email.trim());
     setBusy(false);
-    if (r?.error) return setError(r.error);
+    if (r?.error) return fail(r.error);
     setSaid(r.message); setForgot('sent');
   };
-  const ready = password.length >= 8 && (mode === 'new' ? handle.trim() && email.trim() : handle.trim());
-  const back = <button type="button" className="btn quiet" onClick={() => { setForgot(null); setError(''); }}>Back to signing in</button>;
+  const back = <button type="button" className="gate-quiet gate-back" onClick={() => { setForgot(null); setError(''); setWrong(null); }}>Back to signing in</button>;
+  const err = error ? <p id="gate-error" className="acct-error" role="alert">{error}</p> : null;
+  /** A field with its label above it; the one the error is about says so to a screen reader. */
+  const input = (f: Field, label: string, value: string, set: (v: string) => void, more: React.InputHTMLAttributes<HTMLInputElement> = {}, aside?: React.ReactNode) => (
+    <div className="gate-field">
+      <div className="gate-label"><label htmlFor={`gate-${f}`}>{label}</label>{aside}</div>
+      <input id={`gate-${f}`} ref={refs[f]} className="wide" value={value} onChange={e => { set(e.target.value); if (wrong === f) { setWrong(null); setError(''); } }}
+        aria-invalid={wrong === f || undefined} aria-describedby={wrong === f ? 'gate-error' : undefined} spellCheck={false} {...more} />
+    </div>
+  );
   const host = location.host;
+  const title = forgot ? 'A new password' : mode === 'new' ? 'Make your account' : 'Welcome back';
+  const line = forgot === 'off' ? `${host} can’t send email, so a password can’t be reset here. Whoever runs it can help.`
+    : forgot === 'sent' ? `${said} The link opens a page to choose a new password, once, for a short while.`
+    : forgot === 'ask' ? 'We’ll email you a link to choose a new one.'
+    : web.note || (mode === 'new' ? 'Keep your work and why you made it. Private unless you share it.' : 'Your archive, private, in this browser.');
   return (
-    <div className="gate split">
-      {/* The name of the place large on the paper, one line, and the thing Ghast keeps: one real block from the example, its picture and its why. */}
-      <aside className="gate-cover">
-        <header className="gate-top"><span className="gate-brand"><Mark size={20} />Ghast</span>{web.site && <a className="btn" href={`${web.site}/download/`}>Get Ghast for a computer</a>}</header>
-        <h1>{forgot ? 'A new password' : 'Your archive, in a browser'}</h1>
-        <p>{forgot ? 'For the account you keep your work in.' : 'Every project and room you keep, and the reasons you wrote down.'}</p>
-        {!forgot && <figure className="gate-example"><img src="example.jpg" width={1400} height={899} alt="The Big Sky, a colour woodcut by Arthur Wesley Dow, about 1912: pale clouds over a marsh, kept in Glasshouse, the example project" /><figcaption><q>{EXAMPLE_WHY}</q><span>Glasshouse, an example that comes with Ghast</span></figcaption></figure>}
-      </aside>
-      <main className="gate-main">
-        <div className="gate-card">
-        {forgot ? <>
-          {forgot === 'off' && <><p className="gate-say">{host} has no way to send email, so a password can’t be reset here. Whoever runs it can help.</p><div className="acct"><div className="row">{back}</div></div></>}
-          {forgot === 'sent' && <><p className="gate-say">{said} It opens a page where you choose a new password; then sign in here with it. The link works once, for a short while.</p><div className="acct"><div className="row">{back}</div></div></>}
-          {forgot === 'ask' && <>
-            <p className="gate-say">Ghast will email a link to choose a new password. Every computer and browser signed in to the account is signed out when it is used.</p>
-            <form className="acct" onSubmit={e => { e.preventDefault(); if (email.trim() && !busy) send(); }}>
-              <label>The email on the account<input className="wide" autoFocus type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
-              {error && <p className="acct-error" role="alert">{error}</p>}
-              <div className="row"><button className="btn primary" disabled={!email.trim() || busy}>{busy ? 'One moment…' : 'Send the link'}</button>{back}</div>
+    <div className="gate">
+      <header className="gate-top">
+        <span className="gate-brand"><Mark size={18} />Ghast</span>
+        {web.site && <a className="gate-quiet" href={`${web.site}/download/`}>Get Ghast for your computer</a>}
+      </header>
+      <div className="gate-stage">
+        {/* One real block from the example: the work at its own shape, and the line the designer wrote under it. */}
+        <figure className="gate-work">
+          <img src="example.jpg" width={843} height={1232} alt="Ambassadeurs: Aristide Bruant, a poster by Henri de Toulouse-Lautrec, 1892: a man in a black hat and coat with a red scarf thrown round his neck" />
+          <figcaption><q>{EXAMPLE_WHY}</q><span>Toulouse-Lautrec, 1892, from Glasshouse, the example.</span></figcaption>
+        </figure>
+        <main className="gate-form" key={forgot ? 'forgot' : 'in'}>
+          <Mark size={30} />
+          <h1>{title}</h1>
+          <p className="gate-say">{line}</p>
+          {forgot ? <>
+            {forgot === 'ask' ? <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) send(); }}>
+              {input('email', 'The email on the account', email, setEmail, { type: 'email', autoComplete: 'email', autoFocus: true })}
+              {err}
+              <button className="btn primary gate-go" disabled={busy}>{busy ? 'One moment…' : 'Send the link'}</button>
+              {back}
+            </form> : <div className="acct">{back}</div>}
+          </> : <>
+            <Seg label="Sign in or create an account" value={mode} options={[['in', 'Sign in'], ['new', 'Create an account']] as const} set={switchTo} />
+            <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) go(); }}>
+              <div className="gate-fields" key={mode}>
+                {mode === 'new' && input('name', 'Name', name, setName, { autoComplete: 'name', placeholder: 'How you want to appear', spellCheck: true })}
+                {input('handle', mode === 'new' ? 'Handle' : 'Handle or email', handle, setHandle, { name: 'username', autoFocus: true, autoComplete: 'username', autoCapitalize: 'off', placeholder: mode === 'new' ? 'letters, numbers, dashes' : '' })}
+                {mode === 'new' && input('email', 'Email', email, setEmail, { type: 'email', autoComplete: 'email' })}
+                {input('password', 'Password', password, setPassword, { type: 'password', autoComplete: mode === 'new' ? 'new-password' : 'current-password', placeholder: mode === 'new' ? 'At least 8 characters' : '' },
+                  mode === 'in' && <button type="button" className="gate-quiet acct-forgot" disabled={busy} onClick={startForgot}>Forgot it?</button>)}
+              </div>
+              {err}
+              <button className="btn primary gate-go" disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
             </form>
           </>}
-        </> : <>
-          <p className="gate-say">{web.note || 'This opens the private copy of your archive in this browser, for your account alone. Nothing is public unless it is shared.'}</p>
-          <Seg wide label="Sign in or create an account" value={mode} options={[['in', 'Sign in'], ['new', 'Create an account']] as const} set={m => { setMode(m); setError(''); }} />
-          <form className="acct" onSubmit={e => { e.preventDefault(); if (ready && !busy) go(); }}>
-            {mode === 'new' && <label>Name<input className="wide" autoComplete="name" value={name} placeholder="How you want to appear" onChange={e => setName(e.target.value)} /></label>}
-            <label>{mode === 'new' ? 'Handle' : 'Handle or email'}<input className="wide" name="username" autoFocus autoComplete="username" value={handle} placeholder={mode === 'new' ? 'letters, numbers, dashes' : ''} onChange={e => setHandle(e.target.value)} spellCheck={false} autoCapitalize="off" /></label>
-            {mode === 'new' && <label>Email<input className="wide" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>}
-            <label>Password<input className="wide" type="password" autoComplete={mode === 'new' ? 'new-password' : 'current-password'} value={password} placeholder={mode === 'new' ? 'At least 8 characters' : ''} onChange={e => setPassword(e.target.value)} /></label>
-            {error && <p className="acct-error" role="alert">{error}</p>}
-            <div className="row"><button className="btn primary" disabled={!ready || busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
-              {mode === 'in' && <button type="button" className="link acct-forgot" disabled={busy} onClick={startForgot}>Forgot your password?</button>}</div>
-          </form>
-          <p className="gate-foot">Capturing the screen, recording, and following a repository, a folder or a Figma file happen in Ghast on a computer. {web.site ? <a href={`${web.site}/download/`}>Get it for Mac, Windows or Linux.</a> : 'Here the archive can be read, added to by hand, arranged and shared.'}</p>
-        </>}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
