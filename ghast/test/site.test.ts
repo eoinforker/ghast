@@ -66,7 +66,8 @@ describe('website', () => {
     expect(download).toMatch(/data-unreleased>[\s\S]*has not been released/);
     expect(download).not.toMatch(/data-unreleased hidden/);
     expect(download).not.toMatch(/<a [^>]*data-asset/);
-    expect(home).toMatch(/not released yet/);
+    // The home page's call goes to the download page, which says it in words; the home page never says Download itself.
+    expect(home).toMatch(/<a class="sky" href="\/download\/">[\s\S]*?<span>get ghast<\/span><\/a>/);
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/>\s*Download( for| Ghast)?\b[^<]*<\/a>/);
     // Only the script says "Download", and only from inside what it does once a release is known.
     const js = read(path.join(pub, 'assets', 'site.js'));
@@ -99,9 +100,9 @@ describe('website', () => {
         for (const part of v.split(/\s+/)) expect(part, `${sel}: ${v}`).toMatch(/^(var\(--r\)|999px|50%|0)$/);
       }
       // One shadow, --float, and only for the two things that float over the page: the island and the phone's menu sheet.
-      if (/box-shadow:\s*(?!none)/.test(body)) { shadows++; expect(sel, 'a shadow on something that does not float').toMatch(/^(\.isle|\.menu-sheet)$/); expect(body).toMatch(/box-shadow:\s*var\(--float\)/); }
-      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret and the dot by the page you are on in the menu.
-      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after)$/);
+      if (/box-shadow:(?!\s*none)/.test(body)) { shadows++; expect(sel, 'a shadow on something that does not float').toMatch(/^(\.isle|\.menu-sheet)$/); expect(body).toMatch(/box-shadow:\s*var\(--float\)/); }
+      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret, the dot by the page you are on in the menu, and the phone menu's one wash (its bar, its sheet and its veil).
+      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after|\.bar:has\(\.menu\[open\]\)|\.menu-veil|\.menu-sheet)$/);
     }
     expect(shadows).toBe(2);
     expect(css).toMatch(/--r: 10px;/);
@@ -117,7 +118,7 @@ describe('website', () => {
     const sketches = pages.flatMap(f => [...read(f).matchAll(/<svg class="sketch"[^>]*>/g)].map(m => [path.relative(pub, f), m[0]]));
     expect(sketches.map(([f]) => f)).toEqual(['index.html']);
     expect(sketches[0][1]).toMatch(/aria-hidden="true"/);
-    expect(read(path.join(pub, 'index.html'))).toMatch(/<h1 id="hero-h">Keep why you designed it that way\.<span class="perch"><svg class="sketch"/);
+    expect(read(path.join(pub, 'index.html'))).toMatch(/<h1 id="hero-h">[\s\S]*?<\/h1>\s*<div class="s-obj">[\s\S]*?<span class="s-perch" aria-hidden="true"><svg class="sketch"/);
     for (const f of pages) {
       const html = read(f), name = path.relative(pub, f);
       expect(html, name).not.toMatch(/<use |<symbol /);
@@ -150,15 +151,23 @@ describe('website', () => {
     expect(home).not.toMatch(/class="cover"|class="coll"|--cover:/);
   });
 
-  it('says both halves, and the four jobs in order: keep the why, and it builds your own standards; consistent, documented, published, read by agents', () => {
+  it('says both halves, in lower case: keep why you designed it that way, and your reasons add up to your own standards; then the four jobs, each a tile with its sheet', () => {
     const home = read(path.join(pub, 'index.html'));
-    // The hero line stays, and the line under it carries the outcome.
-    expect(home).toMatch(/<h1 id="hero-h">Keep why you designed it that way\.[\s\S]*?<\/h1>\s*<div class="object">[\s\S]*?<\/div>\s*<p class="two">Your reasons add up to your own standards\.<\/p>\s*<p class="lede">/);
-    // The features are the four jobs, in this order.
-    const at = (id: string) => home.indexOf(`id="${id}-h"`);
-    const order = ['standards', 'capture', 'share', 'agents'].map(at);
-    for (const i of order) expect(i).toBeGreaterThan(0);
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    const words = (h: string) => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    // The hero is one lower-case line, and the line under the object carries the outcome.
+    const h1 = home.match(/<h1 id="hero-h">([\s\S]*?)<\/h1>/)![1];
+    expect(words(h1)).toBe('keep why you designed it that way.');
+    expect(words(home.match(/<p class="s-sub"[^>]*>([\s\S]*?)<\/p>/)![1])).toBe('your reasons add up to your own standards.');
+    // What it does: four tiles, in this order, each a button that opens its own sheet, which is on the page without the script.
+    const tiles = [...home.matchAll(/<button type="button" class="tile (t-[a-z]+)" data-sheet="(sh-[a-z]+)"><b>([^<]+)<\/b>[\s\S]*?<span>([^<]+)<\/span><\/button>/g)];
+    expect(tiles.map(t => t[3])).toEqual(['keep the why', 'your standards', 'publish', 'your agents']);
+    for (const [, kind, sheet, , line] of tiles) {
+      expect(line.length, sheet).toBeGreaterThan(20);
+      const dlg = home.match(new RegExp(`<dialog class="sheet ${kind}" id="${sheet}" aria-labelledby="${sheet}-h">[\\s\\S]*?<\\/dialog>`));
+      expect(dlg, sheet).toBeTruthy();
+      expect(dlg![0], sheet).toMatch(/<form method="dialog"><button class="round" aria-label="Close">/);
+      expect(dlg![0], sheet).toMatch(/<figure>[\s\S]*?<img [^>]*alt="[^"]{20,}"/);
+    }
     // Every page's description says both halves.
     for (const f of ['index.html', 'manifesto/index.html']) {
       const d = read(path.join(pub, f)).match(/<meta name="description" content="([^"]+)">/)![1];
@@ -166,11 +175,10 @@ describe('website', () => {
     }
   });
 
-  it('shows the example project’s standards exactly as the app works them out, as a person’s page: sentences, colours in the works, a face, two decisions, a dead end, and no numbers', async () => {
+  it('works the example project’s standards out exactly as the app does, and says on the home page what the Standards page does without promising more', async () => {
     const { buildMemory } = await import('../src/core/memory');
     const made = JSON.parse(fs.readFileSync(path.join(site, 'src', 'standards.json'), 'utf8'));
     const { pictures } = JSON.parse(fs.readFileSync(path.join(site, 'src', 'covers.json'), 'utf8'));
-    // As the app does: a picture's colours are kept on its block (here, the ones covers.cjs read the app's way).
     const entries = JSON.parse(fs.readFileSync(path.join(site, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).map((e: any) => {
       const n = (e.imageFile || '').replace(/^demo-/, '').replace(/\.jpg$/, '');
       return pictures[n] ? { ...e, colours: pictures[n] } : e;
@@ -182,100 +190,52 @@ describe('website', () => {
     expect(made.rejected.map((r: any) => [r.what, r.why])).toEqual(m.rejected.map(r => [r.what, r.why]));
     expect(made.palette.map((s: any) => s.hex)).toEqual(m.palette.map(s => s.hex));
     expect(made.type.map((t: any) => t.name)).toEqual(m.type.map(t => t.name));
-    // The example is rich enough to show what Ghast is for: principles, decisions, dead ends, a palette and type in use.
-    expect([made.principles.length, made.decisions.length, made.rejected.length, made.palette.length, made.type.length]).toEqual([5, 4, 5, 6, 2]);
+    // The home page's standards sheet says what the built Standards page does, and nothing that is not built.
     const home = read(path.join(pub, 'index.html'));
-    const std = home.match(/<figure class="std"[\s\S]*?<\/div><\/figure>/)![0];
-    const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-    // Sections named with plain words, never numbered.
-    expect([...std.matchAll(/<h3>([^<]+)<\/h3>/g)].map(x => x[1])).toEqual(['Principles', 'Colour', 'Type', 'Decisions', 'A dead end']);
-    // The first four principles, as plain sentences, each beside the work it was said on; no counts, no "lately on".
-    const said = [...std.matchAll(/<li>(?:<img class="std-th" src="\/shots\/ex-([\w-]+)\.webp"[^>]*>)?<p class="std-say">([^<]+)<\/p><\/li>/g)];
-    expect(said.map(x => unesc(x[2]))).toEqual(m.principles.slice(0, 4).map(p => p.text));
-    said.forEach((x, i) => { expect(x[1], x[2]).toBeTruthy(); expect(m.principles[i].cites.map(c => entries.find((e: any) => e.id === c.id).imageFile)).toContain(`demo-${x[1]}.jpg`); });
-    // A few colours that are in the works, each beside a work it is in, with that work's name; never a hex code as words.
-    const sws = [...std.matchAll(/<span class="sw" style="--sw: (#[0-9a-f]{6});"><\/span><img class="std-from" src="\/shots\/ex-([\w-]+)\.webp"[^>]*><span class="std-in">([^<]+)<\/span>/g)];
-    expect(sws.length).toBe(3);
-    for (const [, hex, pic, title] of sws) {
-      const sw = m.palette.find(s => s.hex === hex)!;
-      expect(sw, hex).toBeTruthy();
-      expect(sw.cites.map(c => entries.find((e: any) => e.id === c.id).imageFile)).toContain(`demo-${pic}.jpg`);
-      expect(sw.cites.map(c => c.title)).toContain(unesc(title));
-    }
-    expect(std.replace(/style="[^"]*"/g, '')).not.toMatch(/#[0-9a-f]{6}/i);
-    // The face the designer chose, as the specimen it was named on.
-    const face = m.type.find(t => t.liked)!;
-    expect(std).toMatch(new RegExp(`<figure class="std-face"><img src="/shots/ex-caslon-specimen\\.webp"[^>]*><figcaption><b>${face.name}</b>`));
-    // Two decisions in the designer's words, and one dead end: the direction let go.
-    for (const d of m.decisions.slice(0, 2)) { expect(unesc(std)).toContain(d.why); expect(unesc(std)).toContain(d.title); }
-    for (const d of m.decisions.slice(2)) expect(unesc(std)).not.toContain(d.why);
-    const dead = m.rejected.find(r => r.how === 'abandoned')!;
-    expect([...std.matchAll(/<p class="std-dt"><s>([^<]+)<\/s><\/p><i class="why">([^<]+)<\/i>/g)].map(x => [unesc(x[1]), unesc(x[2])])).toEqual([[dead.what, dead.why]]);
-    // Nothing counted, nothing generated-sounding.
-    expect(std).not.toMatch(/Said in|Named in|lately on|reasons?<\/span>|\b0\d\b/);
-    // A page worth publishing, not a grid of small grey print: the principles are set in the serif at reading size.
-    const css = read(path.join(pub, 'assets', 'site.css'));
-    const say = css.match(/\.std-say \{[^}]*font: 400 clamp\((\d+)px, [\d.]+vw, (\d+)px\)\/[\d.]+ var\(--argue\)/);
-    expect(say, '.std-say in the serif').toBeTruthy();
-    expect(+say![1]).toBeGreaterThanOrEqual(20);
-    // The Standards page is built: the line under the example names it as the app's, with what it does, and promises nothing more.
-    const end = home.match(/<section class="feat f-standards"[\s\S]*?<div class="feat-end">\s*<p>([^<]+)<\/p>/)![1];
-    expect(end).toMatch(/^In the app this is the Standards page, for a project or all your work:/);
-    expect(end).toMatch(/publish it as a room/); expect(end).toMatch(/Markdown/);
-    expect(end).not.toMatch(/next thing|coming|soon|being built/i);
+    const sheet = home.match(/<dialog class="sheet t-std" id="sh-std"[\s\S]*?<\/dialog>/)![0];
+    expect(sheet).toMatch(/correct a line, publish it as a room, or export it as markdown\./);
+    expect(sheet).not.toMatch(/next thing|coming|soon|being built/i);
   });
 
-  it('is social the communal way, folded into Publish: what is built is shown as built, what is coming is marked coming, and nobody is counted', () => {
+  it('publishes the communal way: private until published, a room that looks like the work, and nobody counted', () => {
     const home = read(path.join(pub, 'index.html'));
-    const sec = home.match(/<section class="feat f-share"[\s\S]*?<\/section>/)![0];
-    expect(home).not.toMatch(/f-together/);
-    const now = sec.match(/<p class="tg-now">[\s\S]*?<\/p>/)![0], later = sec.match(/<p class="tg-later">[\s\S]*?<\/p>/)![0];
-    expect(now).toMatch(/^<p class="tg-now"><b>Now<\/b>/);
-    expect([...now.matchAll(/<span>[\s\S]*?<\/span>/g)].flatMap(x => [...x[0].matchAll(/<b>([^<]+)<\/b>/g)].map(y => y[1]))).toEqual(['Teams', 'Rooms']);
-    expect(later).toMatch(/^<p class="tg-later"><b>Coming, not built yet<\/b>/);
-    // Following and building on work are never shown as if they were there.
-    expect(now).not.toMatch(/follow|credit|comment|critique|conversation/i);
-    expect(later).toMatch(/Following/); expect(later).toMatch(/credit/);
+    const sheet = home.match(/<dialog class="sheet t-pub" id="sh-pub"[\s\S]*?<\/dialog>/)![0];
+    expect(sheet).toMatch(/a room is a page that looks like the work/);
+    expect(sheet).toMatch(/everything is private until you publish it/);
+    // Following, credit and comments are never shown as if they were there.
+    expect(home.replace(/<a class="by"[^>]*>[^<]*<\/a>/g, '')).not.toMatch(/\bfollowers\b|\bfollowing\b|\bcomments\b|\blikes\b/i);
     // No feed, no likes, no counts of people, anywhere on the site.
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/\b\d[\d,]*\+?\s+(people|designers|followers|members|users|creators|teams)\b/i);
-    expect(sec).toMatch(/no feed, no likes, no follower count and no score/);
   });
 
   it('speaks to designers, and says only once, near the end, that it works for anyone who makes things', () => {
-    const home = read(path.join(pub, 'index.html')).replace(/<[^>]+>/g, ' ');
-    expect(home.match(/illustrat/gi)).toHaveLength(1);
-    const close = read(path.join(pub, 'index.html')).match(/<section class="close"[\s\S]*?<\/section>/)![0];
-    expect(close).toMatch(/illustration, video, writing, study/);
+    const home = read(path.join(pub, 'index.html'));
+    const text = home.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(text.match(/anyone who makes things/g)).toHaveLength(1);
+    const verse = home.match(/<section class="s-stanza"[\s\S]*?<\/section>/)![0];
+    expect(verse.replace(/<br>/g, ' ')).toMatch(/made for design work\. it works the same for anyone who makes things\./);
+    expect(home.indexOf('class="s-stanza"')).toBeGreaterThan(home.indexOf('class="s-does"'));
   });
 
-  it('shows the app itself: every picture of it is a capture that is there, in both themes, and the film has a still to stand in for it', () => {
+  it('shows the app itself in the sheets, in both themes, and credits every photograph and every guest', () => {
     const home = read(path.join(pub, 'index.html'));
-    const shots = [...home.matchAll(/"(\/shots\/[^"]+)"/g)].map(m => m[1]);
-    expect(shots.length).toBeGreaterThan(15);
     for (const f of pages) for (const m of read(f).matchAll(/src="\/shots\/([\w-]+)-light\.webp"/g)) expect(read(f), m[1]).toContain(`srcset="/shots/${m[1]}-dark.webp"`);
-    // The film is behind a small card: a plain link to it without the script, a dialog with the browser's own controls with it.
-    expect(home).toMatch(/<a class="film-card" href="\/film\/capture-light\.mp4" data-film-open>/);
-    const dlg = home.match(/<dialog class="film-dlg" data-film[^>]*>[\s\S]*?<\/dialog>/)![0];
-    expect(home).not.toMatch(/data-film-btn/);
-    const films = [...dlg.matchAll(/<video[^>]*>/g)].map(m => m[0]);
-    expect(films).toHaveLength(2);
-    expect([...home.matchAll(/<video[^>]*>/g)]).toHaveLength(2);
-    for (const v of films) {
-      // Without the script it is a still with the browser's controls; it never starts by itself, so nothing moves for someone who asked for less.
-      expect(v).toMatch(/poster="\/film\/capture-(light|dark)\.webp"/);
-      expect(v).toMatch(/\bmuted\b/); expect(v).toMatch(/\bcontrols\b/); expect(v).toMatch(/preload="none"/); expect(v).toMatch(/aria-label="/);
-      expect(v).not.toMatch(/autoplay/);
-    }
-    // It plays when it is opened, unless someone asked for less motion, and stops when it is closed.
-    const js = read(path.join(pub, 'assets', 'site.js'));
-    expect(js).toMatch(/film\.showModal\(\);\s*if \(!still\)/);
-    expect(js).toMatch(/film\.addEventListener\('close', function \(\) \{ each\('video', function \(v\) \{ v\.pause\(\);/);
-    for (const scheme of ['light', 'dark']) expect(fs.statSync(path.join(pub, 'film', `capture-${scheme}.mp4`)).size).toBeLessThan(1_200_000);
+    // Each sheet shows the real app, or what it hands an agent.
+    for (const id of ['sh-keep', 'sh-std', 'sh-pub', 'sh-agt']) expect(home.match(new RegExp(`id="${id}"[\\s\\S]*?<\\/dialog>`))![0], id).toMatch(/src="\/shots\/(block|evolution|web-room|agent)(-light)?\.webp"/);
     // The photographs are credited, on the colophon and beside the files.
     const credits = read(path.join(pub, 'photos', 'CREDITS.md')), colophon = read(path.join(pub, 'colophon', 'index.html'));
     for (const f of pages) for (const m of read(f).matchAll(/src="\/photos\/([\w-]+\.\w+)"/g)) {
       expect(credits, m[1]).toContain('`' + m[1] + '`');
       expect(colophon, m[1]).toMatch(/metmuseum\.org/);
+    }
+    // Guests' work is theirs: every piece names its maker with a link out to them, and is listed in its own credits.
+    const guests = read(path.join(pub, 'photos', 'guests', 'CREDITS.md'));
+    const pieces = [...home.matchAll(/(?:src|poster)="\/photos\/guests\/([\w-]+)\.(?:webp|mp4)"/g)].map(m => m[1]);
+    expect(pieces.length).toBeGreaterThan(5);
+    for (const g of new Set(pieces)) expect(guests, g).toContain(g);
+    for (const fig of home.matchAll(/<figure class="(?:cap|wk)"[^>]*>[\s\S]*?<\/figure>/g)) {
+      if (!/\/photos\/guests\//.test(fig[0])) continue;
+      expect(fig[0]).toMatch(/<a class="by" href="https:\/\/[\w.-]+[^"]*">(Carlos Bocai|Sofiia Matsiutsia)<\/a>/);
     }
   });
 
@@ -346,66 +306,64 @@ describe('website', () => {
     for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in Bricolage Grotesque, for what Ghast says, and Source Serif 4, for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
   });
 
-  it('draws the example project from the archive Ghast ships with, in the designer’s own words, and every picture on the page is real', () => {
+  it('draws the example from the archive Ghast ships with: its whys are the designer’s own, a guest’s line is said to be ours, and every picture on the page is real', () => {
     const home = read(path.join(pub, 'index.html'));
     const entries = JSON.parse(fs.readFileSync(path.join(site, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).filter((e: { project: string }) => e.project === 'Glasshouse');
-    const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
-    const whys = [...home.matchAll(/<i class="why"[^>]*>([^<]*)<\/i>/g)].map(m => unesc(m[1]));
-    expect(whys.length).toBeGreaterThan(10);
-    // Every line in the italic is one a person wrote: a reason, or a decision's own words. Nothing is made up.
+    const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&rsquo;/g, '’');
     const written = new Set(entries.flatMap((e: { kind: string; rationale: string; body: string }) => [e.rationale, e.kind === 'decision' ? e.body : '']).filter(Boolean));
-    for (const w of whys) expect(written.has(w), w).toBe(true);
-    // Every block is a work the example keeps, with its name and its why.
-    const blocks = [...home.matchAll(/<figure class="blk"><img src="\/shots\/ex-([\w-]+)\.webp"[^>]*><figcaption><b>([^<]+)<\/b>(?:<i class="why">([^<]+)<\/i>)?<\/figcaption><\/figure>/g)];
-    expect(blocks.length).toBeGreaterThanOrEqual(7);
-    for (const [, name, label, why] of blocks) {
-      const e = entries.find((x: { imageFile?: string }) => x.imageFile === `demo-${name}.jpg`);
-      expect(e, name).toBeTruthy(); expect(unesc(label)).toBe(e.label); expect(why && unesc(why)).toBe(e.rationale);
+    // Under a work the example keeps, the italic is the line a person wrote on it. Under a guest's work, the
+    // section says plainly that the lines are ours.
+    const works = [...home.matchAll(/<figure class="wk"[^>]*>([\s\S]*?)<\/figure>/g)].map(m => m[1]);
+    expect(works.length).toBeGreaterThanOrEqual(8);
+    let ours = 0;
+    for (const w of works) {
+      const why = unesc(w.match(/<i class="why">([^<]+)<\/i>/)![1]);
+      if (/\/photos\/guests\//.test(w)) { ours++; continue; }
+      expect(written.has(why), why).toBe(true);
     }
-    // Every picture on the home page is real: the app as it is built (shots/), a work the example keeps (shots/ex-),
-    // a credited photograph (photos/), or a still of the film recorded from the app.
+    if (ours) expect(home).toMatch(/the lines under their work are ours/);
+    // The why typed in the captures row is one the example keeps.
+    const typed = home.match(/<i class="why" data-type-why>([^<]+)<\/i>/)![1];
+    expect(written.has(unesc(typed)), typed).toBe(true);
+    // Every picture on the home page is real: a work the example keeps (shots/ex-), a credited photograph or guest's
+    // piece (photos/), or the app as it is built (shots/).
     const credits = read(path.join(pub, 'photos', 'CREDITS.md'));
     const pics = [...home.matchAll(/<img[^>]*\bsrc="([^"]+)"|<source srcset="([^"]+)"|\bposter="([^"]+)"/g)].map(m => m[1] || m[2] || m[3]);
     for (const src of pics) {
       if (src.startsWith('/shots/ex-')) { expect(entries.some((e: any) => e.imageFile === `demo-${src.slice(10, -5)}.jpg`), src).toBe(true); continue; }
+      if (src.startsWith('/photos/guests/')) continue;
       if (src.startsWith('/photos/')) { expect(credits, src).toContain('`' + src.slice(8) + '`'); continue; }
-      expect(src, 'a picture of the app or the film').toMatch(/^\/(shots\/(blocks|evolution|block|themes|web-room|agent)(-light|-dark)?\.webp|film\/(card|capture-light|capture-dark)\.webp)$/);
+      expect(src, 'a picture of the app').toMatch(/^\/shots\/(blocks|evolution|block|themes|web-room|agent)(-light|-dark)?\.webp$/);
     }
-    // No made-up screens and no generated tells: no numbered labels, no counts of reasons, no hex codes or kinds as captions.
+    // No made-up screens and no generated tells: no numbered labels, no counts of reasons, no hex codes.
     const text = home.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
-    expect(text).not.toMatch(/\b0[1-9]\b|Said in \d|Named in \d|lately on|\(colour study\)|\((poster|screen|mark|reference|moodboard|type specimen|Figma frame)\)/);
+    expect(text).not.toMatch(/\b0[1-9]\b|Said in \d|Named in \d|lately on/);
     expect(text).not.toMatch(/#[0-9a-f]{6}\b/i);
     expect(home).not.toMatch(/Umbrella/);
   });
 
-  it('keeps every line still for people who ask for less, and the page reads without the script', () => {
+  it('keeps everything still for people who ask for less, gives the moving gallery a pause, and reads without the script', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, ''), js = read(path.join(pub, 'assets', 'site.js'));
-    // The one fade is only switched on under html.motion, which the script sets only when motion is not reduced.
+    const hcss = read(path.join(pub, 'assets', 'home.css')).replace(/\/\*[\s\S]*?\*\//g, ''), hjs = read(path.join(pub, 'assets', 'home.js'));
+    // The site's fades are only switched on under html.motion, which the scripts set only when motion is not reduced.
     expect(js).toMatch(/classList\.toggle\('motion', !still\)/);
+    expect(hjs).toMatch(/matchMedia\('\(prefers-reduced-motion: reduce\)'\);\s*if \(calm && calm\.matches\) return;\s*root\.classList\.add\('motion'\);/);
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       if (/opacity:\s*\.\d|transition:|animation:/.test(rule[2]) && !/prefers-reduced-motion|^\s*\*/.test(rule[1])) expect(rule[1].trim(), 'moves without .motion').toMatch(/^\.motion\b/);
     }
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none !important/);
-    // What is tied to the scroll (the stone rising, the manifesto filling word by word) is CSS,
-    // only where the browser can tie it, and only under html.motion.
-    for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/animation-timeline|view-timeline/.test(rule[2])) expect(rule[1].trim()).toMatch(/^\.motion\b/);
-    expect(css).toMatch(/@supports \(animation-timeline: view\(\)\)/);
-    // Swapping a picture uses a view transition only when nobody asked for less.
-    expect(js).toMatch(/startViewTransition && !still/);
-    // Typing is skipped for people who ask for less: the words are simply there.
-    expect(js).toMatch(/if \(still\) \{ el\.textContent = words;/);
-    // Without the script, every moving part is readable content: the island's why and the search's
-    // find are in the page, every part and step is written out, and the blank waits for the script.
+    expect(hcss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    // The gallery moves on its own, so it has a pause: hidden without the script, shown and pressed by it.
     const home = read(path.join(pub, 'index.html'));
-    expect(home).toMatch(/<figure class="isle"[^>]*>[\s\S]*?<i class="why" data-typed>Cut paper on black\. Every leaf is one shape, with no line round it\.<\/i>/);
-    expect(home).toMatch(/<span data-type="([^"]+)">\1<\/span>/);
-    expect(home).toMatch(/<div class="find-hit" data-hit>/);
-    expect(home).toMatch(/<li class="blank" hidden data-blank>/);
-    for (const m of home.matchAll(/<button type="button" (?:aria-expanded|aria-current|data-)[^>]*><b>[^<]+<\/b><span>([^<]*)<\/span><\/button>/g)) expect(m[1].length).toBeGreaterThan(20);
-    expect([...home.matchAll(/data-shot="([\w-]+)"/g)].length).toBeGreaterThanOrEqual(3);
-    for (const m of home.matchAll(/data-shot="([\w-]+)"/g)) for (const t of ['light', 'dark']) expect(fs.existsSync(path.join(pub, 'shots', `${m[1]}-${t}.webp`)), m[1]).toBe(true);
-    // Rules that hide part of a feature until the script shows it only apply when the script is there.
-    for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/display:\s*none/.test(rule[2]) && /\.acc-list|\.step-list|\.theme\b/.test(rule[1])) expect(rule[1].trim()).toMatch(/^\.(js|theme)\b/);
+    expect(home).toMatch(/<button type="button" class="s-pause" data-pause hidden>pause motion<\/button>/);
+    expect(hjs).toMatch(/pause\.hidden = false;/);
+    expect(hjs).toMatch(/pause\.setAttribute\('aria-pressed', paused \? 'true' : 'false'\);/);
+    expect(home).toMatch(/<div class="s-loop" data-loop tabindex="0" aria-label="[^"]+arrow keys[^"]*">/);
+    // Films never start by themselves without the script, and are still under reduced motion: muted, with a poster.
+    for (const v of home.matchAll(/<video[^>]*>/g)) { expect(v[0]).not.toMatch(/autoplay/); expect(v[0]).toMatch(/\bmuted\b/); expect(v[0]).toMatch(/poster="/); expect(v[0]).toMatch(/aria-label="/); }
+    // Without the script the words that are typed are in the page already: the why and the search.
+    expect(home).toMatch(/<i class="why" data-type-why>[^<]{20,}<\/i>/);
+    expect(home).toMatch(/<span data-q>[^<]{10,}<\/span>/);
     // The theme: System, Light or Dark from the footer, remembered, and set before the page is drawn.
     for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<select data-theme-pick aria-label="Theme"><option value="system">System<\/option><option value="light">Light<\/option><option value="dark">Dark<\/option><\/select>/);
     expect(home).toMatch(/<script>\(function\(r\)\{r\.classList\.add\('js'\);try\{var t=localStorage\.getItem\('ghast-theme'\)/);
@@ -413,19 +371,19 @@ describe('website', () => {
     expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{/);
   });
 
-  it('asks for the download three times on the home page, and once at the end of every other page: no pill after every section', () => {
+  it('asks for the download twice on the home page, and once at the end of every other page: no pill after every section', () => {
     const home = read(path.join(pub, 'index.html'));
-    // The bar's pill, the agents' band and the one big soft button at the end. Nothing between. (The phone's menu
-    // carries its own, in place of the bar's, while it is open.)
-    const asks = [...home.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '').matchAll(/<a class="(pill[^"]*|soft)" href="\/download\/"/g)].map(m => m[1]);
-    expect(asks).toEqual(['pill go', 'pill', 'soft']);
-    expect(home).toMatch(/<section class="f-agents"[\s\S]*<a class="pill" href="\/download\/">Get Ghast<\/a>[\s\S]*<\/section>/);
+    // The bar's pill and the one soft call at the end. Nothing between. (The phone's menu carries its own while it is open.)
+    const asks = [...home.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '').matchAll(/<a class="(pill[^"]*|soft|sky)" href="\/download\/"/g)].map(m => m[1]);
+    expect(asks).toEqual(['pill go', 'sky']);
     for (const f of pages.filter(f => /compare|pricing/.test(f))) {
       const body = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '');
       expect([...body.matchAll(/<a class="pill[^"]*" href="\/download\/"/g)], path.relative(pub, f)).toHaveLength(0);
       expect(body, path.relative(pub, f)).not.toMatch(/class="(tiles|plans|plan)"/);
     }
-    // One headline in the hero; the outcome is the small line under the stone, not a second headline.
+    // A way in for someone who already has an account, beside Get Ghast.
+    expect(home).toMatch(/<a class="bar-word bar-signin" href="https:\/\/[\w.-]+\/app\/">Sign in<\/a>/);
+    // One headline.
     expect(home).not.toMatch(/<h1[\s\S]*<h1/);
   });
 
@@ -484,6 +442,9 @@ describe('website', () => {
     expect(home + css + js).not.toMatch(/landing|landed/);
     // The site's keyframes: fades, the ghost drawing and blinking, the one marquee, the stone tied to the scroll, the words filling.
     expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise']);
+    // The home page's own: a caret, a sheet fading in, a line settling into ink. Nothing that drops or springs.
+    expect([...read(path.join(pub, 'assets', 'home.css')).matchAll(/@keyframes ([\w-]+)\s*\{([^}]*\}?)/g)].map(m => m[1]).sort()).toEqual(['caret', 'settle-in', 'sheet-in']);
+    expect(read(path.join(pub, 'assets', 'home.css'))).not.toMatch(/cubic-bezier\([^)]*,\s*-|cubic-bezier\([^)]*,\s*1\.[1-9]|spring|bounce/);
     // A line waiting to be read sits at 35 to 40% and comes up in a short fade.
     const dim = +css.match(/--dim: (\.\d+);/)![1];
     expect(dim).toBeGreaterThanOrEqual(.35); expect(dim).toBeLessThanOrEqual(.4);
@@ -494,19 +455,21 @@ describe('website', () => {
     expect(css).toMatch(/@view-transition \{ navigation: auto; \}/);
     expect(js).toMatch(/if \(doc\.startViewTransition && !still\) doc\.startViewTransition\(swap\); else swap\(\);/);
     expect(css).toMatch(/\.motion\.swapping::view-transition-old\(root\), \.motion\.swapping::view-transition-new\(root\) \{ animation: none; \}/);
-    // The wall of references is the example's own: real works, each with its line of why, and no kind labels.
-    const wall = home.match(/<div class="wall"[\s\S]*?<div class="find"/)![0];
-    expect([...wall.matchAll(/<figure class="blk">[\s\S]*?<i class="why">[^<]+<\/i><\/figcaption><\/figure>/g)].length).toBeGreaterThanOrEqual(6);
-    expect(wall).not.toMatch(/class="kind"/);
+    // The wall of references: every work with its line of why.
+    const wall = home.match(/<section class="s-gal"[\s\S]*?<\/section>/)![0];
+    expect([...wall.matchAll(/<figure class="wk"[^>]*>[\s\S]*?<i class="why">[^<]+<\/i>[\s\S]*?<\/figure>/g)].length).toBeGreaterThanOrEqual(8);
   });
 
-  it('shows the real app large on the second screen, with the island typing a why over it', () => {
+  it('opens on the hero and one line, then the captures row: references kept with a line of why, labelled in brackets', () => {
     const home = read(path.join(pub, 'index.html'));
     const sections = [...home.matchAll(/<section class="([\w -]+)"/g)].map(m => m[1]);
-    expect(sections.slice(0, 2)).toEqual(['hero', 'app']);
-    const app = home.match(/<section class="app"[\s\S]*?<\/section>/)![0];
-    expect(app).toMatch(/<figure class="app-shot"><picture><source srcset="\/shots\/blocks-dark\.webp"/);
-    expect(app).toMatch(/<figure class="isle"[\s\S]*data-typed/);
+    expect(sections.slice(0, 3)).toEqual(['s-hero', 's-say', 's-row']);
+    const row = home.match(/<section class="s-row"[\s\S]*?<\/section>/)![0];
+    const labels = [...row.matchAll(/<figcaption>\(([a-z ]+)\)(?: <a class="by"[^>]*>[^<]+<\/a>)?<\/figcaption>/g)].map(m => m[1]);
+    expect(labels.length).toBeGreaterThanOrEqual(8);
+    // Brackets name what a thing is, in a word or two, never a count or a code.
+    for (const l of labels) expect(l.split(' ').length, l).toBeLessThanOrEqual(2);
+    expect(row).toMatch(/role="list" aria-label="References, kept with a line of why"/);
   });
 
   it('keeps every page in reach on a phone, and the bar calm on a computer', () => {
