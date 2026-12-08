@@ -43,11 +43,11 @@ async function until(what, fn, ms = 8000) {
   await win.waitForSelector('.app');
   await win.locator('.onboarding button', { hasText: 'Skip setup' }).click();
   await win.waitForSelector('.topbar');
-  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click();
+  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await win.locator('.channel .block:has(img)').nth(2).click(); await win.waitForSelector('.zoomer img');
   const before = await call('state');
   const words = await win.locator('.f-why').inputValue();
-  const entry = before.entries.find(e => e.project === 'Umbrella' && e.rationale === words);
+  const entry = before.entries.find(e => e.project === 'Glasshouse' && e.rationale === words);
   assert.ok(entry && entry.rationale.trim(), 'the demo block has a why');
   const natural = await win.locator('.zoomer img').evaluate(img => img.decode().then(() => ({ w: img.naturalWidth, h: img.naturalHeight })));
 
@@ -162,14 +162,14 @@ async function until(what, fn, ms = 8000) {
   // Cover of the project.
   [w, h] = await label();
   await win.locator('.st-cover .pop-row').click();
-  const cover = await until('a cover', async () => (await call('state')).projects.find(p => p.name === 'Umbrella').cover);
+  const cover = await until('a cover', async () => (await call('state')).projects.find(p => p.name === 'Glasshouse').cover);
   assert.equal(cover.from, entry.id);
   const coverFile = path.join(data, 'Archive', 'images', cover.file);
   r = await read(coverFile, 2, 2);
   assert.deepEqual([r.w, r.h], [w, h]);
   await win.waitForSelector('.st-cover .pop-row.is');
   await win.locator('.st-cover .pop-row').click();
-  const cover2 = await until('a newer cover', async () => { const c = (await call('state')).projects.find(p => p.name === 'Umbrella').cover; return c.file !== cover.file && c; });
+  const cover2 = await until('a newer cover', async () => { const c = (await call('state')).projects.find(p => p.name === 'Glasshouse').cover; return c.file !== cover.file && c; });
   assert.ok(!fs.existsSync(coverFile), 'the cover it replaces is let go');
   step('use as cover');
 
@@ -178,7 +178,7 @@ async function until(what, fn, ms = 8000) {
   await win.locator('.st-more .pop-row', { hasText: 'Keep beside' }).click();
   const s2 = await until('a new block', async () => { const s = await call('state'); return s.entries.length === n0 + 1 && s; });
   const made = s2.entries.find(e => !before.entries.some(b => b.id === e.id));
-  assert.equal(made.project, 'Umbrella'); assert.match(made.title, /, framed$/); assert.equal(made.rationale, entry.rationale);
+  assert.equal(made.project, 'Glasshouse'); assert.match(made.title, /, framed$/); assert.equal(made.rationale, entry.rationale);
   assert.equal(Date.parse(made.createdAt) - Date.parse(entry.createdAt), 1000);
   assert.deepEqual([made.width, made.height], [w, h]);
   assert.ok(fs.existsSync(path.join(data, 'Archive', 'images', made.imageFile)));
@@ -191,7 +191,7 @@ async function until(what, fn, ms = 8000) {
   await win.waitForSelector('.chan .chan-cover img');
   assert.equal(await win.locator('.chan .chan-cover').count(), 1);
   await pic('studio-library');
-  await call('clearCover', 'Umbrella');
+  await call('clearCover', 'Glasshouse');
   await until('no cover', async () => !(await win.locator('.chan .chan-cover').count()));
   assert.ok(!fs.existsSync(path.join(data, 'Archive', 'images', cover2.file)));
   step('the cover leads the project in the library');

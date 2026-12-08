@@ -114,14 +114,14 @@ describe('archive', () => {
     fs.copyFileSync(path.join(__dirname, '../../Resources/Demo/entries.json'), path.join(dir, 'entries.json'));
     const a = new Archive(dir);
     expect(a.entries.length).toBe(demo.length);
-    expect(a.projects.map(p => p.name).sort()).toEqual(['Margin', 'Umbrella']);
-    const e = newEntry('note', 'Umbrella'); e.body = 'hello';
+    expect(a.projects.map(p => p.name).sort()).toEqual(['Glasshouse', 'Margin']);
+    const e = newEntry('note', 'Glasshouse'); e.body = 'hello';
     a.add(e); a.update(e.id, { rationale: 'because' }); a.flush();
     const b = new Archive(dir);
     expect(b.get(e.id)?.rationale).toBe('because');
-    expect(b.entries[0]).toMatchObject({ kind: demo[0].kind, imageFile: demo[0].imageFile, ai: demo[0].ai });
-    a.updateProject('Umbrella', { name: 'Brolly' }); a.flush();
-    expect(new Archive(dir).entriesOf('Brolly').length).toBe(45);
+    expect(b.entries[1]).toMatchObject({ kind: demo[1].kind, imageFile: demo[1].imageFile, link: demo[1].link, rationale: demo[1].rationale });
+    a.updateProject('Glasshouse', { name: 'Palm House' }); a.flush();
+    expect(new Archive(dir).entriesOf('Palm House').length).toBe(42);
     a.remove([e.id]); a.flush();
     expect(new Archive(dir).get(e.id)).toBeNull();
   });
@@ -182,7 +182,7 @@ describe('sense', () => {
     expect(t.length).toBeGreaterThan(0);
     for (const x of t) expect(x.projects.length).toBeGreaterThan(1);
     console.log(t.slice(0, 10).map(x => `${x.term}(${x.kind}, ${x.entries.length})`).join(' '));
-    const { stats, weekCount } = projectStats(demo, ['Umbrella', 'Margin']);
+    const { stats, weekCount } = projectStats(demo, ['Glasshouse', 'Margin']);
     expect(stats[0].weeks.length).toBe(weekCount);
     expect(stats[1].count).toBe(margin.length);
   });
@@ -279,23 +279,23 @@ describe('story', () => {
     expect(md).toContain('_Ghast saw: A blue button_');
   });
   it('hands off a folder an agent can read', () => {
-    const plan = handoffPlan('Umbrella', demo);
+    const plan = handoffPlan('Glasshouse', demo);
     expect(plan.texts.map(t => t.name)).toEqual(['AGENTS.md', 'CLAUDE.md', 'CONTEXT.md', 'HANDOFF.md', 'moments.json']);
     expect(plan.files.length).toBeGreaterThan(10);
-    expect(JSON.parse(plan.texts[4].contents).length).toBe(44);
+    expect(JSON.parse(plan.texts[4].contents).length).toBe(41);
     expect(plan.texts[2].contents).toContain('Decisions and reasons');
-    const since = handoffPlan('Umbrella', demo, { since: Date.parse('2026-03-20T00:00:00Z') });
-    expect(JSON.parse(since.texts[4].contents).length).toBeLessThan(44);
+    const since = handoffPlan('Glasshouse', demo, { since: Date.parse('2026-03-20T00:00:00Z') });
+    expect(JSON.parse(since.texts[4].contents).length).toBeLessThan(41);
   });
   it('makes a block to paste into an agent chat', () => {
-    const picked = demo.filter(e => e.project === 'Umbrella').slice(0, 3);
-    const block = contextBlock('Umbrella', picked, f => '/archive/images/' + f);
-    expect(block).toContain('File: /archive/images/demo-how-might-we.jpg');
-    expect(block).toContain('Why: Scoped it to emotional dependence');
-    expect(block).toContain('Source: https://www.figma.com/design/');
+    const picked = demo.filter(e => e.project === 'Glasshouse').slice(0, 3);
+    const block = contextBlock('Glasshouse', picked, f => '/archive/images/' + f);
+    expect(block).toContain('File: /archive/images/demo-lautrec-ambassadeurs.jpg');
+    expect(block).toContain('Why: One red scarf carries the whole poster from across the street.');
+    expect(block).toContain('Source: https://www.artic.edu/artworks/63620');
   });
   it('titles and automatic captures', () => {
-    expect(displayTitle(demo[0])).toBe('HMW');
+    expect(displayTitle(demo[0])).toBe('The brief');
     expect(demo.filter(isAutomatic).length).toBeGreaterThan(5);
   });
 });

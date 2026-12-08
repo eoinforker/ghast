@@ -27,7 +27,7 @@ const step = s => console.log('ok  ' + s);
   const data = path.join(tmp, 'data'), archive = path.join(data, 'Archive'), docs = path.join(tmp, 'docs');
   fs.mkdirSync(path.join(archive, 'images'), { recursive: true });
   const at = h => new Date(Date.parse('2026-11-02T10:00:00Z') + h * 7 * 3_600_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
-  const pics = ['filter-v1.jpg', 'filter-v2.jpg', 'filter-v3.jpg', 'card-expanded.jpg', 'card-minimized.jpg', 'card-less-rounding.jpg'];
+  const pics = ['dow-sky-1.jpg', 'dow-sky-2.jpg', 'dow-sky-3.jpg', 'moser-roses.jpg', 'moser-poppyheads.jpg', 'reed-folly.jpg'];
   pics.forEach((f, i) => fs.copyFileSync(path.join(demo, f), path.join(archive, 'images', `p${i}.jpg`)));
   const E = (id, h, n, more = {}) => ({ id, kind: 'capture', project: 'Pricing', createdAt: at(h), title: id, body: '', rationale: '', alternatives: '', link: '', tags: [], origin: 'manual', ...(n === null ? {} : { imageFile: `p${n}.jpg` }), ...more });
   fs.writeFileSync(path.join(archive, 'entries.json'), JSON.stringify([

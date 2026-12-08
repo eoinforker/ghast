@@ -4,7 +4,7 @@ import { Seg } from '../renderer/parts';
 import { canMail, forgotPassword, signIn, signUp, web } from './backend';
 
 /** The why written on that slide in the example project (Resources/Demo), word for word; test/web.test.ts holds it to the file. */
-export const EXAMPLE_WHY = 'This is the number that picked our audience.';
+export const EXAMPLE_WHY = 'The same block printed again in other inks. Colour can carry the whole series.';
 
 /**
  * The page before the archive: signing in, making an account, asking for a new password. One thing on screen, said
@@ -47,7 +47,7 @@ export function Gate() {
         <header className="gate-top"><span className="gate-brand"><Mark size={20} />Ghast</span>{web.site && <a className="btn" href={`${web.site}/download/`}>Get Ghast for a computer</a>}</header>
         <h1>{forgot ? 'A new password' : 'Your archive, in a browser'}</h1>
         <p>{forgot ? 'For the account you keep your work in.' : 'Every project and room you keep, and the reasons you wrote down.'}</p>
-        {!forgot && <figure className="gate-example"><img src="example.jpg" width={1600} height={896} alt="A slide from Umbrella, the example project: three figures about teenagers and AI" /><figcaption><q>{EXAMPLE_WHY}</q><span>Umbrella, an example that comes with Ghast</span></figcaption></figure>}
+        {!forgot && <figure className="gate-example"><img src="example.jpg" width={1400} height={899} alt="The Big Sky, a colour woodcut by Arthur Wesley Dow, about 1912: pale clouds over a marsh, kept in Glasshouse, the example project" /><figcaption><q>{EXAMPLE_WHY}</q><span>Glasshouse, an example that comes with Ghast</span></figcaption></figure>}
       </aside>
       <main className="gate-main">
         <div className="gate-card">

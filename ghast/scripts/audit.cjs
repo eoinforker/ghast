@@ -65,7 +65,7 @@ function inspect() {
   await win.locator('.ob-skip').click(); await win.waitForSelector('.topbar');
   await win.locator('.dock .lib').click();
   for (const t of ['Projects', 'Rooms', 'People', 'Everything', 'Throughlines', 'Standards']) { await tab(t); await at('library: ' + t); }
-  await win.locator('.dock .proj').click(); await at('switcher'); await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click();
+  await win.locator('.dock .proj').click(); await at('switcher'); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   for (const t of ['Blocks', 'Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell']) { await tab(t); await at('project: ' + t); }
   await tab('Standards'); await win.locator('.std-out .btn.primary').click(); await at('standards: publish'); await esc();
   await tab('Timeline'); for (const i of [0, 2, 3]) { await win.locator('.zoom-track button').nth(i).click(); await at('timeline at zoom ' + i); }
@@ -98,7 +98,7 @@ function inspect() {
   await win.locator('.dock .proj').click(); await win.locator('.side-new').fill('Fresh'); await win.keyboard.press('Enter'); await at('empty project');
   for (const t of ['Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell']) { await tab(t); await at('empty project: ' + t); }
   await win.locator('.dock .lib').click(); await tab('Rooms'); await at('no rooms'); await win.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click(); await at('an empty room');
-  { const st = await win.evaluate(() => window.ghast.call('state')), ids = st.entries.filter(e => e.project === 'Umbrella' && e.rationale.trim()).slice(0, 5).map(e => e.id);
+  { const st = await win.evaluate(() => window.ghast.call('state')), ids = st.entries.filter(e => e.project === 'Glasshouse' && e.rationale.trim()).slice(0, 5).map(e => e.id);
     await win.evaluate(ids => window.ghast.call('state').then(s => window.ghast.call('saveThemes', '@rooms', { groups: s.themes['@rooms'].groups.map(r => ({ ...r, ids })), touched: true })), ids);
     await win.waitForSelector('.room .block'); await at('a room'); await win.locator('.room .room-acts .btn', { hasText: 'Agents' }).click(); await win.locator('.room .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n'); await at('what an agent receives'); await esc(); }
   await tab('People'); await at('people, with no service'); await tab('Everything'); await win.locator('.search input').fill('zzqxv'); await at('nothing matches');

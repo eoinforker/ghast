@@ -23,7 +23,7 @@ describe('examples are not the person’s work', () => {
   it('counts only what is the person’s own', () => {
     expect(own([...shipped, ...mine])).toEqual(mine);
     expect(own(mine)).toBe(mine); // nothing to leave out, nothing copied
-    const { stats } = projectStats(own([...shipped, ...mine]), ['Umbrella', 'Margin', 'Checkout']);
+    const { stats } = projectStats(own([...shipped, ...mine]), ['Glasshouse', 'Margin', 'Checkout']);
     expect(stats.map(s => s.count)).toEqual([0, 0, 1]);
   });
 

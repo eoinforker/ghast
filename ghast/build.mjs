@@ -32,7 +32,7 @@ fs.writeFileSync(`${web}/index.html`, fs.readFileSync('src/web/index.html', 'utf
 for (const f of ['manifest.webmanifest', 'sw.js']) fs.copyFileSync(`src/web/${f}`, `${web}/${f}`);
 for (const f of fs.readdirSync('assets/web')) fs.copyFileSync(`assets/web/${f}`, `${web}/${f}`);
 // The sign-in page shows one real block from the example project: its picture, and its why (src/web/gate.tsx).
-fs.copyFileSync('../Resources/Demo/images/problem-slide.jpg', `${web}/example.jpg`);
+fs.copyFileSync('../Resources/Demo/images/dow-sky-1.jpg', `${web}/example.jpg`);
 fs.mkdirSync(`${web}/fonts`, { recursive: true });
 // Type: Geist and Geist Mono for the interface and machine data (from npm), Bricolage Grotesque for what Ghast says
 // large, Instrument Serif for statements and, in italic, a person's own words (kept in assets/fonts with their licences).

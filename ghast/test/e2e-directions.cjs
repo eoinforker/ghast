@@ -38,7 +38,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
   const data = path.join(tmp, 'data'), archive = path.join(data, 'Archive'), docs = path.join(tmp, 'docs'), pics = path.join(tmp, 'pics');
   fs.mkdirSync(path.join(archive, 'images'), { recursive: true }); fs.mkdirSync(pics);
   // Five screens of a pricing page, as files a designer would bring in.
-  const files = ['filter-v1.jpg', 'filter-v2.jpg', 'filter-v3.jpg', 'card-expanded.jpg', 'card-minimized.jpg'].map((f, i) => { const to = path.join(pics, `Pricing page v${i + 1}.jpg`); fs.copyFileSync(path.join(demo, f), to); return to; });
+  const files = ['dow-sky-1.jpg', 'dow-sky-2.jpg', 'dow-sky-3.jpg', 'moser-roses.jpg', 'moser-poppyheads.jpg'].map((f, i) => { const to = path.join(pics, `Pricing page v${i + 1}.jpg`); fs.copyFileSync(path.join(demo, f), to); return to; });
   fs.copyFileSync(files[0], path.join(archive, 'images', 'base.jpg'));
   fs.writeFileSync(path.join(archive, 'entries.json'), JSON.stringify([{ id: 'BASE-0001', kind: 'capture', project: 'Pricing', createdAt: '2026-12-01T09:00:00Z', title: 'Pricing page v0', body: '', rationale: 'Where it starts: one plan, nothing to compare.', keptAt: '2026-12-01T09:00:00Z', alternatives: '', link: '', tags: [], imageFile: 'base.jpg', origin: 'manual' }]));
   fs.writeFileSync(path.join(archive, 'projects.json'), JSON.stringify([{ name: 'Pricing', about: 'How the plans are shown.' }]));

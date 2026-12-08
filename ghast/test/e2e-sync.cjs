@@ -104,7 +104,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       const rows = d.prepare("SELECT kind, COUNT(*) AS n FROM sync_records WHERE gone = 0 GROUP BY kind").all(); d.close();
       const n = Object.fromEntries(rows.map(r => [r.kind, r.n]));
       assert.equal(n.entry, 2, 'her two blocks, and none of the examples'); assert.ok(n.project >= 2); assert.equal(n.settings, 1); }
-    assert.ok(!held().includes('Umbrella'), 'the examples that came with Ghast are not sent');
+    assert.ok(!held().includes('Glasshouse'), 'the examples that came with Ghast are not sent');
     { const menu = await a.menu(); await until('the menu says so', async () => /Private copy\s*Up to date/.test(await menu.locator('.sync-line').innerText()));
       await a.pic('sync-menu'); await a.win.keyboard.press('Escape'); }
     step('first upload: signing in keeps a private copy, and the me menu says “Up to date”');

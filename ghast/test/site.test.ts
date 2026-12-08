@@ -132,12 +132,12 @@ describe('website', () => {
     const made = JSON.parse(fs.readFileSync(path.join(site, 'src', 'covers.json'), 'utf8'));
     // A project's cover comes from its latest four pictures, as useCover reads them.
     const entries = JSON.parse(fs.readFileSync(path.join(site, '..', 'Resources', 'Demo', 'entries.json'), 'utf8'))
-      .filter((e: { project: string; imageFile?: string }) => e.project === 'Umbrella' && (e.imageFile || '').startsWith('demo-'))
+      .filter((e: { project: string; imageFile?: string }) => e.project === 'Glasshouse' && (e.imageFile || '').startsWith('demo-'))
       .sort((a: { createdAt: string }, b: { createdAt: string }) => b.createdAt.localeCompare(a.createdAt));
     expect(made.latest).toEqual(entries.slice(0, 4).map((e: { imageFile: string }) => e.imageFile.slice(5, -4)));
     const colours = mergePalettes(made.latest.map((n: string) => made.pictures[n]));
-    for (const key of ['umbrella', 'umbrella-band']) {
-      const c = coverOf({ seed: 'Umbrella', colours });
+    for (const key of ['glasshouse', 'glasshouse-band']) {
+      const c = coverOf({ seed: 'Glasshouse', colours });
       expect(made.covers[key].css, `${key} is one flat colour`).toMatch(/^#[0-9a-f]{6}$/);
       expect(c.from).toBe('pictures');
       expect(made.covers[key].css, key).toBe(c.css); expect(made.covers[key].ink, key).toBe(c.ink);
@@ -147,10 +147,10 @@ describe('website', () => {
       expect(made.covers[t.id].ink, t.id).toBe(coverOf({ seed: 'Ghast', theme: t.id }).ink);
     }
     const home = read(path.join(pub, 'index.html'));
-    // Umbrella's cover on the home page is the one the app draws, with its own pictures laid on it.
-    const own = new RegExp(`<span class="cover" style="--cover: ${made.covers.umbrella.css}; --cover-ink: ${made.covers.umbrella.ink};">((?:<img [^>]+>){4})</span><span class="coll-name"><b>Umbrella</b>`);
+    // Glasshouse's cover on the home page is the one the app draws, with its own pictures laid on it.
+    const own = new RegExp(`<span class="cover" style="--cover: ${made.covers.glasshouse.css}; --cover-ink: ${made.covers.glasshouse.ink};">((?:<img [^>]+>){4})</span><span class="coll-name"><b>Glasshouse</b>`);
     const m = home.match(own);
-    expect(m, 'Umbrella’s cover').toBeTruthy();
+    expect(m, 'Glasshouse’s cover').toBeTruthy();
     expect([...m![1].matchAll(/ex-([\w-]+)\.webp/g)].map(x => x[1])).toEqual(made.latest);
   });
 
@@ -179,7 +179,7 @@ describe('website', () => {
       const n = (e.imageFile || '').replace(/^demo-/, '').replace(/\.jpg$/, '');
       return pictures[n] ? { ...e, colours: pictures[n] } : e;
     });
-    const m = buildMemory({ entries, scope: 'Umbrella', audience: 'agent', now: Date.parse('2026-12-08T00:00:00Z') });
+    const m = buildMemory({ entries, scope: 'Glasshouse', audience: 'agent', now: Date.parse('2026-12-08T00:00:00Z') });
     expect(made.principles.map((p: any) => p.text)).toEqual(m.principles.map(p => p.text));
     expect(made.principles.map((p: any) => p.cites.map((c: any) => c.id))).toEqual(m.principles.map(p => p.cites.map(c => c.id)));
     expect(made.decisions.map((d: any) => [d.title, d.why])).toEqual(m.decisions.map(d => [d.title, d.why]));
@@ -335,7 +335,7 @@ describe('website', () => {
 
   it('draws the example project from the archive Ghast ships with, in the designer’s own words', () => {
     const home = read(path.join(pub, 'index.html'));
-    const entries = JSON.parse(fs.readFileSync(path.join(site, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).filter((e: { project: string }) => e.project === 'Umbrella');
+    const entries = JSON.parse(fs.readFileSync(path.join(site, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).filter((e: { project: string }) => e.project === 'Glasshouse');
     const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
     const whys = [...home.matchAll(/<i class="why">([^<]*)<\/i>/g)].map(m => unesc(m[1]));
     expect(whys.length).toBeGreaterThan(6);

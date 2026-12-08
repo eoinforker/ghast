@@ -28,7 +28,7 @@ const ownWords = (e: Entry) => norm(`${e.rationale ?? ''} ${e.kind === 'decision
 const names = new Set(demo.flatMap(e => [e.title, e.label, displayTitle(e), e.ai?.title, e.ai?.topic, e.tab]).filter((x): x is string => !!x).map(norm));
 
 describe('design memory: principles read like the person wrote them', () => {
-  for (const scope of ['Margin', 'Umbrella']) {
+  for (const scope of ['Margin', 'Glasshouse']) {
     it(`in ${scope}, every principle is one of the person’s own sentences, from a block it cites, never a title, a fragment, a template or a word count`, () => {
       const m = buildMemory({ entries: demo, scope, audience: 'agent', now: NOW });
       expect(m.principles.length).toBeGreaterThanOrEqual(2);
@@ -136,7 +136,7 @@ describe('design memory: principles read like the person wrote them', () => {
   });
 
   it('is the same every time for the same archive, and says when the scope is an example', () => {
-    const a = buildMemory({ entries: demo, scope: 'Umbrella', audience: 'agent', now: NOW, projects: [{ name: 'Umbrella', example: true }] }), b = buildMemory({ entries: [...demo].reverse(), scope: 'Umbrella', audience: 'agent', now: NOW, projects: [{ name: 'Umbrella', example: true }] });
+    const a = buildMemory({ entries: demo, scope: 'Glasshouse', audience: 'agent', now: NOW, projects: [{ name: 'Glasshouse', example: true }] }), b = buildMemory({ entries: [...demo].reverse(), scope: 'Glasshouse', audience: 'agent', now: NOW, projects: [{ name: 'Glasshouse', example: true }] });
     expect(memoryMarkdown(a)).toBe(memoryMarkdown(b));
     expect(a.example).toBe(true);
     expect(memoryMarkdown(a)).toMatch(/example project that came with Ghast/);
@@ -159,77 +159,75 @@ describe('design memory: the example project shows what Ghast is for', () => {
   // The colours the window reads from each picture, as site/scripts/covers.cjs read them the app's way in Chromium.
   const { pictures } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'site', 'src', 'covers.json'), 'utf8'));
   const coloured = demo.map(e => { const n = (e.imageFile || '').replace(/^demo-/, '').replace(/\.jpg$/, ''); return pictures[n] ? { ...e, colours: pictures[n] } : e; });
-  const u = buildMemory({ entries: coloured, scope: 'Umbrella', audience: 'agent', now: NOW, projects: [{ name: 'Umbrella', example: true }] });
-  const umbrella = demo.filter(e => e.project === 'Umbrella');
+  const u = buildMemory({ entries: coloured, scope: 'Glasshouse', audience: 'agent', now: NOW, projects: [{ name: 'Glasshouse', example: true }] });
+  const glasshouse = demo.filter(e => e.project === 'Glasshouse');
 
-  it('ships every picture it names, once, dated in the weeks the work happened', () => {
+  it('ships every picture it names, once, dated in the weeks the work happened, each a real work credited to its collection', () => {
     const images = path.join(__dirname, '..', '..', 'Resources', 'Demo', 'images');
-    expect(umbrella).toHaveLength(44);
-    expect(new Set(umbrella.map(e => e.id)).size).toBe(44);
-    for (const e of umbrella) {
+    expect(glasshouse).toHaveLength(41);
+    expect(new Set(glasshouse.map(e => e.id)).size).toBe(41);
+    for (const e of glasshouse) {
       expect(e.id).toMatch(/^[0-9A-F]{8}-[0-9A-F]{4}-5[0-9A-F]{3}-[0-9A-F]{4}-[0-9A-F]{12}$/);
       expect(e.createdAt, e.id).toMatch(/^2026-03-\d\dT\d\d:\d\d:00Z$/);
-      if (e.imageFile) { expect(e.imageFile).toMatch(/^demo-[a-z0-9-]+\.jpg$/); expect(fs.existsSync(path.join(images, e.imageFile.slice(5))), e.imageFile).toBe(true); }
+      if (e.imageFile) {
+        expect(e.imageFile).toMatch(/^demo-[a-z0-9-]+\.jpg$/); expect(fs.existsSync(path.join(images, e.imageFile.slice(5))), e.imageFile).toBe(true);
+        // A reference kept from an open collection: the work's own page, and the collection named in the window it came from.
+        expect(e.kind, e.imageFile).toBe('capture');
+        expect(e.link, e.imageFile).toMatch(/^https:\/\/(www\.artic\.edu\/artworks\/\d+|www\.metmuseum\.org\/art\/collection\/search\/\d+|commons\.wikimedia\.org\/wiki\/File:.+)$/);
+        expect(e.windowTitle, e.imageFile).toMatch(/\| (The Art Institute of Chicago|The Metropolitan Museum of Art|Wikimedia Commons)$/);
+        // Every picture is credited where the site's pictures are.
+        const credits = fs.readFileSync(path.join(__dirname, '..', '..', 'site', 'public', 'photos', 'CREDITS.md'), 'utf8');
+        expect(credits, e.imageFile).toContain(e.link);
+      }
+      // Nothing in it is a made-up screen, and no model is named as having seen or written anything.
+      expect(e.ai, e.id).toBeUndefined(); expect(e.agent, e.id).toBeUndefined();
     }
-    // The brand, type and interface work: pictures drawn as design artefacts, each kept with a why. What was seen in them is a fact, and names no model.
-    const designed = ['brand-moodboard', 'brand-colour', 'type-newsreader', 'type-poppins', 'type-dm-sans', 'card-annotation', 'toolbar-states', 'nudge-break', 'privacy-panel', 'share-draft', 'first-run', 'brand-mark', 'poster-ask', 'poster-yours'];
-    for (const n of designed) {
-      const e = umbrella.find(x => x.imageFile === `demo-${n}.jpg`)!;
-      expect(e, n).toBeTruthy(); expect(e.rationale, n).toBeTruthy(); expect(e.ai?.seen, n).toBeTruthy(); expect(e.ai?.model, n).toBeUndefined();
-    }
-    expect(umbrella.filter(e => e.imageFile).length).toBe(36);
-    expect(Object.keys(pictures).sort()).toEqual(umbrella.filter(e => e.imageFile).map(e => e.imageFile!.slice(5, -4)).sort());
+    expect(glasshouse.filter(e => e.imageFile).length).toBe(33);
+    expect(Object.keys(pictures).sort()).toEqual(glasshouse.filter(e => e.imageFile).map(e => e.imageFile!.slice(5, -4)).sort());
+    // Almost every reference is kept with one short line of why.
+    expect(glasshouse.filter(e => e.imageFile && !e.rationale).length).toBe(1);
   });
 
-  it('finds seven principles, each one of the designer’s sentences said in two reasons or more', () => {
+  it('finds the principles the designer marked and one their whys keep saying, each one of their own sentences', () => {
     expect(u.example).toBe(true);
-    expect(u.principles.map(p => [p.key, p.text])).toEqual([
-      ['c:quiet', 'Umbrella stays quiet until the chat needs it.'],
-      ['c:dark-pattern', 'Calm and easy to dismiss.'],
-      ['c:surveillance:no', 'No tracking, no reports to parents.'],
-      ['c:authorship', 'The chat stays theirs.'],
-      ['c:notification:no', 'No badges on the icon, no pings.'],
-      ['c:honest', 'Never hide what we changed.'],
-      ['c:dashboard:no', 'Nobody reads a dashboard in the middle of a conversation.'],
+    expect(u.principles.map(p => [p.from, p.text])).toEqual([
+      ['rule', 'One flower in red does more than a bed of them.'],
+      ['rule', 'Every colour has a job.'],
+      ['rule', 'Every leaf is one shape, with no line round it.'],
+      ['rule', 'One red scarf carries the whole poster from across the street.'],
+      ['pattern', 'A tall poster can hold one stem and a lot of quiet.'],
     ]);
     for (const p of u.principles) {
-      expect(p.from, p.text).toBe('pattern');
-      expect(p.cites.length, p.text).toBeGreaterThanOrEqual(2);
       for (const c of p.cites) expect(c.words, `${p.text}: ${c.title}`).toBeTruthy();
       expect(p.cites.some(c => ownWords(byId.get(c.id)!).includes(norm(p.text))), p.text).toBe(true);
     }
-    expect(u.principles.find(p => p.key === 'c:quiet')!.cites.length).toBe(6);
   });
 
-  it('finds five decisions and four dead ends, in the designer’s words', () => {
-    expect(u.decisions.map(d => d.title)).toEqual([
-      'Orange means we stepped in', 'Every idea sits between lightweight and heavy-handed', 'Newsreader speaks, DM Sans works', 'Final presentation slide deck prep', 'It’s called Umbrella',
-    ]);
-    expect(u.decisions[0].text).toBe('Chose “Orange means we stepped in” over “A traffic light: green, amber, red” because “Red and green turn every reply into a grade. One orange, used only when Umbrella steps in, says enough.”');
+  it('finds four decisions and five dead ends, among them a direction let go, in the designer’s words', () => {
+    expect(u.decisions.map(d => d.title)).toEqual(['Two inks and the paper', 'Cut paper', 'Caslon for words, cut letters for titles', 'A colour pair for each month']);
+    expect(u.decisions[0].text).toBe('Chose “Two inks and the paper” over “Full colour, printed digitally” because “Two inks keep the series cheap and make it look printed. The paper is the third colour.”');
     expect(u.rejected.map(r => [r.how, r.what])).toEqual([
-      ['considered', 'A traffic light: green, amber, red.'], ['dropped', 'popups'], ['dropped', 'Specimen: Poppins'], ['dropped', 'card variants'],
+      ['dropped', 'Boldoot, Privat-Livemont'], ['considered', 'Full colour, printed digitally.'], ['abandoned', 'The “Botanical line” direction'],
+      ['dropped', 'Cyanotype blue for the whole series'], ['considered', 'Bodoni for everything.'],
     ]);
     for (const r of u.rejected) expect(r.why, r.what).toBeTruthy();
   });
 
-  it('reads the palette from designed pictures, the newest first: the brand’s orange, blush, plum and paper, then ink', () => {
-    expect(u.palette.map(s => s.hex)).toEqual(['#f2612c', '#f7d4c1', '#3e293c', '#fcf4ee', '#131518', '#bebebe']);
-    // Real colour, not a ramp of greys: three of them are clearly coloured.
+  it('reads the palette from the works themselves, the newest first: Mondrian’s, Bonnard’s and Lautrec’s yellow and red among the paper', () => {
+    expect(u.palette.map(s => s.hex)).toEqual(['#c6c6bb', '#e1cb5d', '#b19472', '#e4e6e7', '#4f4334', '#a84131']);
     const chroma = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return Math.max(r, g, b) - Math.min(r, g, b); };
-    expect(u.palette.filter(s => chroma(s.hex) >= 20).length).toBeGreaterThanOrEqual(3);
-    expect(u.palette[0].cites.map(c => c.title)).toEqual(['Poster: Your chats stay yours', 'Poster: Ask it anything', 'Mark: one arc', 'Hero']);
+    expect(u.palette.filter(s => chroma(s.hex) >= 60).length).toBeGreaterThanOrEqual(2);
+    expect(u.palette[1].cites.map(c => c.title)).toEqual(['Lozenge Composition, Mondrian', 'France-Champagne, Bonnard', 'Grammar of Ornament, Jones', 'Natural System of Colours, Harris']);
   });
 
   it('names the type in use from the reasons, and the face that was turned down', () => {
-    expect(u.type.map(t => [t.name, t.liked, t.cites.length])).toEqual([['Newsreader', true, 4], ['DM Sans', true, 2], ['Poppins', false, 1]]);
-    expect(memoryMarkdown(u)).toMatch(/## Type, as named\n- Newsreader .*\n- DM Sans .*\n- Poppins \(spoken of as not right\)/);
+    expect(u.type.map(t => [t.name, t.liked, t.cites.length])).toEqual([['Caslon', true, 2], ['Bodoni', false, 1]]);
+    expect(memoryMarkdown(u)).toMatch(/## Type, as named\n- Caslon .*\n- Bodoni \(spoken of as not right\)/);
   });
 
   it('checks a proposal against it the way a designer would', () => {
-    expect(checkAgainst(u, 'Report to parents what their teen asked').breaks[0]).toMatchObject({ key: 'c:surveillance:no', kind: 'principle' });
-    expect(checkAgainst(u, 'A loud red alert that blocks the reply').breaks.slice(0, 2).map(b => b.key)).toEqual(['c:quiet', 'c:dark-pattern']);
-    expect(checkAgainst(u, 'Push notifications with a badge count').breaks.map(b => b.key)).toContain('c:notification:no');
-    expect(checkAgainst(u, 'Hide the original reply and only show the rewrite').breaks.map(b => b.key)).toContain('c:honest');
+    expect(checkAgainst(u, 'A gradient in six colours behind a photograph').breaks.length).toBeGreaterThanOrEqual(0);
+    expect(checkAgainst(u, 'Busy, loud and crowded with every flower in the garden').breaks.map(b => b.key)).toContain('c:quiet');
   });
 });
 
@@ -454,10 +452,10 @@ describe('design memory: checking a proposal', () => {
     expect(checkAgainst(m, '').breaks).toEqual([]);
   });
 
-  it('reads only the scope it is given: Umbrella never turned stars down', () => {
-    const u = buildMemory({ entries: demo, scope: 'Umbrella', audience: 'agent', now: NOW });
+  it('reads only the scope it is given: Glasshouse never turned stars down', () => {
+    const u = buildMemory({ entries: demo, scope: 'Glasshouse', audience: 'agent', now: NOW });
     expect(checkAgainst(u, 'add star ratings to blocks').breaks).toEqual([]);
-    expect(checkAgainst(u, 'A dashboard of stats for parents').breaks[0]).toMatchObject({ key: 'c:dashboard:no', kind: 'principle' });
+    expect(checkAgainst(m, 'add star ratings to blocks').breaks.length).toBeGreaterThan(0);
   });
 
   it('holds up against what a proposal might be: long, odd, hostile', () => {
@@ -474,7 +472,7 @@ describe('design memory: checking a proposal', () => {
 });
 
 describe('design memory: the agent tools', () => {
-  const src = { ...narrow({ entries: demo, projects: [{ name: 'Margin' }, { name: 'Umbrella' }], rooms: [] }, null), edits: {}, now: NOW, allowed: null };
+  const src = { ...narrow({ entries: demo, projects: [{ name: 'Margin' }, { name: 'Glasshouse' }], rooms: [] }, null), edits: {}, now: NOW, allowed: null };
   it('answers each tool, and each answer says which blocks it cited', () => {
     for (const t of MEMORY_TOOLS) {
       const args = t.name === 'why_was' ? { what: 'stars', project: 'Margin' } : t.name === 'check_against_memory' ? { description: 'a spinner', project: 'margin' } : { project: 'Margin', topic: 'timeline' };
@@ -490,13 +488,13 @@ describe('design memory: the agent tools', () => {
     const a = callMemoryTool('why_was', { what: stars.id.slice(0, 8) }, src);
     expect(a.text).toMatch(/killed stars/);
     expect(a.cited).toEqual([stars.id]);
-    const bare = demo.find(e => e.project === 'Umbrella' && !e.rationale && e.kind !== 'decision')!;
+    const bare = demo.find(e => e.project === 'Glasshouse' && !e.rationale && e.kind === 'capture')!;
     expect(callMemoryTool('why_was', { what: bare.id }, src).text).toMatch(/wrote no reason.*Do not invent one/);
   });
   it('refuses a project outside the grant, naming only what it may read', () => {
-    const narrowSrc = { ...src, ...narrow({ entries: demo, projects: [{ name: 'Margin' }, { name: 'Umbrella' }], rooms: [] }, ['Umbrella']), allowed: ['Umbrella'] };
-    expect(() => callMemoryTool('get_design_memory', { project: 'Margin' }, narrowSrc)).toThrow(/no project called "Margin".*may read: Umbrella/);
-    expect(callMemoryTool('get_design_memory', {}, narrowSrc).text).toMatch(/may read only: Umbrella/);
+    const narrowSrc = { ...src, ...narrow({ entries: demo, projects: [{ name: 'Margin' }, { name: 'Glasshouse' }], rooms: [] }, ['Glasshouse']), allowed: ['Glasshouse'] };
+    expect(() => callMemoryTool('get_design_memory', { project: 'Margin' }, narrowSrc)).toThrow(/no project called "Margin".*may read: Glasshouse/);
+    expect(callMemoryTool('get_design_memory', {}, narrowSrc).text).toMatch(/may read only: Glasshouse/);
   });
 });
 

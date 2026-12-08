@@ -424,7 +424,11 @@ async function memoryReadAgain(scope: string | null) {
 // MARK: Examples
 
 const EXAMPLES: ProjectMeta[] = [
-  { name: 'Umbrella', example: true, about: 'An example project: a browser extension that helps teens use AI safely.' },
+  { name: 'Glasshouse', example: true, about: 'An example project: six posters for a glasshouse’s summer evenings, researched in real works from open collections.',
+    directions: [
+      { id: 'dcutpaper', name: 'Cut paper', at: '2026-03-05T11:00:00Z', state: 'merged', closedAt: '2026-03-14T18:00:00Z', by: '5551A67B-AFA5-53E5-AAAF-736B686B8D60' },
+      { id: 'dbotanical', name: 'Botanical line', at: '2026-03-06T10:00:00Z', state: 'abandoned', closedAt: '2026-03-12T17:30:00Z', by: 'D383067B-C7CC-58C4-AADC-625580AE97F8' },
+    ] },
   { name: 'Margin', example: true, about: 'An example project: how Ghast’s predecessor, Margin, was designed, captured with itself.' },
 ];
 const shipped = (): Entry[] => { try { return JSON.parse(fs.readFileSync(path.join(demoDir, 'entries.json'), 'utf8')); } catch { return []; } };

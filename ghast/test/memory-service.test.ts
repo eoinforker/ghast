@@ -90,8 +90,8 @@ describe('memory API: tokens and reads', () => {
     expect((await rpc('initialize', { protocolVersion: '2025-06-18' })).data.result.serverInfo.name).toBe('ghast-memory');
     const tools = (await rpc('tools/list')).data.result.tools.map((x: any) => x.name);
     expect(tools).toEqual(['get_design_memory', 'get_principles', 'get_decisions', 'get_rejected', 'why_was', 'list_directions', 'get_decision_log', 'check_against_memory', 'get_standards']);
-    const r = await rpc('tools/call', { name: 'get_design_memory', arguments: { project: 'Umbrella' } });
-    expect(r.data.result.content[0].text).toMatch(/^# Design memory: Umbrella/);
+    const r = await rpc('tools/call', { name: 'get_design_memory', arguments: { project: 'Glasshouse' } });
+    expect(r.data.result.content[0].text).toMatch(/^# Design memory: Glasshouse/);
     // Nothing that writes is there to call.
     expect((await rpc('tools/call', { name: 'add_note', arguments: { project: 'Margin', title: 'x' } })).data.result.isError).toBe(true);
     expect((await call('POST', '/api/memory/mcp', { jsonrpc: '2.0', method: 'notifications/initialized' }, t)).status).toBe(202);
@@ -102,7 +102,7 @@ describe('memory API: tokens and reads', () => {
   it('previews what a token would see for its owner, without counting it as an agent’s read', async () => {
     const { call, join, seed, mint } = make(), me = await join('mira');
     await seed(me);
-    const made = (await mint(me, { name: 'Cursor', projects: ['Umbrella'], days: 7 })).data;
+    const made = (await mint(me, { name: 'Cursor', projects: ['Glasshouse'], days: 7 })).data;
     const p = await call('GET', `/api/memory/tokens/${made.id}/preview`, undefined, me);
     expect(p.data.text).toMatch(/^# Design memory: the whole archive/);
     expect(p.data.text).not.toMatch(/Under five seconds/); // Margin's, not in this token's scope
@@ -142,11 +142,11 @@ describe('memory API: attacked', () => {
   it('a token reads only the projects it names', async () => {
     const { call, join, seed, mint } = make(), me = await join('mira');
     await seed(me);
-    const t = (await mint(me, { name: 'Umbrella only', projects: ['Umbrella'], days: 30 })).data.token;
+    const t = (await mint(me, { name: 'Glasshouse only', projects: ['Glasshouse'], days: 30 })).data.token;
     const whole = await call('GET', '/api/memory', undefined, t);
     expect(whole.status).toBe(200);
     expect(JSON.stringify(whole.data)).not.toMatch(/Under five seconds|"project":"Margin"/);
-    expect(whole.data.allowed).toEqual(['Umbrella']);
+    expect(whole.data.allowed).toEqual(['Glasshouse']);
     const other = await call('GET', '/api/memory?project=Margin', undefined, t);
     expect(other.status).toBe(403);
     expect(JSON.stringify(other.data)).not.toMatch(/five seconds/);

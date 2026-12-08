@@ -244,10 +244,10 @@ async function until(what, fn, ms = 10000) {
   await win.keyboard.press('Escape');
 
   // MARK: The map: undo, redo, Delete, and a question
-  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click();
+  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await win.locator('.tabs button', { hasText: /Themes|Map/ }).first().click();
   await win.waitForSelector('.map .pin');
-  const board = async () => (await state()).themes.Umbrella;
+  const board = async () => (await state()).themes.Glasshouse;
   // A capture dragged into another group, then taken back and done again.
   const groups = win.locator('.map .cluster');
   assert.ok(await groups.count() >= 2, 'the map has groups');

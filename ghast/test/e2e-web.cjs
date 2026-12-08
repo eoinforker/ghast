@@ -27,7 +27,7 @@ const PASSWORD = 'correct horse battery';
   const browser = await pw.chromium.launch().catch(() => pw.chromium.launch({ channel: 'chrome' }));
   let desktop;
   // Two pictures of the shipped examples stand in for the person's own files.
-  const demo = path.join(root, '..', 'Resources', 'Demo', 'images'), pics = ['brand-hero.jpg', 'card-expanded.jpg', 'card-minimized.jpg'].map(f => path.join(demo, f));
+  const demo = path.join(root, '..', 'Resources', 'Demo', 'images'), pics = ['lautrec-ambassadeurs.jpg', 'delany-botanical.jpg', 'moser-roses.jpg'].map(f => path.join(demo, f));
   for (const f of pics) assert.ok(fs.existsSync(f), `missing ${f}`);
 
   /** A browser of someone's own: its cookies, its storage, its page. */
@@ -144,7 +144,7 @@ const PASSWORD = 'correct horse battery';
     const dropped = fs.readFileSync(pics[1]).toString('base64');
     await mira.page.evaluate(async b64 => {
       const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), dt = new DataTransfer();
-      dt.items.add(new File([bytes], 'card-expanded.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+      dt.items.add(new File([bytes], 'delany-botanical.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
       const app = document.querySelector('.app');
       app.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
       app.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
@@ -173,7 +173,7 @@ const PASSWORD = 'correct horse battery';
 
     // MARK: A why, a room, and publishing it
 
-    const hero = after.find(e => e.label === 'brand-hero');
+    const hero = after.find(e => e.label === 'lautrec-ambassadeurs');
     await mira.page.locator(`.channel .block[data-id="${hero.id}"]`).click();
     await mira.page.waitForSelector('.focus .f-why');
     await mira.page.locator('.focus .f-title').fill('Brand hero');
@@ -284,7 +284,7 @@ const PASSWORD = 'correct horse battery';
     const file = path.join(tmp, 'desk', 'Archive', 'images', mine.find(e => e.title === 'Brand hero').imageFile);
     await until('the picture is on the computer', async () => fs.existsSync(file) && fs.statSync(file).size === fs.statSync(pics[0]).size, 30000);
     // And the other way: a why written on the computer is in the browser.
-    await win.evaluate(id => window.ghast.call('update', id, { rationale: 'Smaller on a phone, never hidden.' }), mine.find(e => e.label === 'card-expanded').id);
+    await win.evaluate(id => window.ghast.call('update', id, { rationale: 'Smaller on a phone, never hidden.' }), mine.find(e => e.label === 'delany-botanical').id);
     await mira.page.evaluate(() => window.ghast.call('syncNow'));
     await until('the browser has what the computer wrote', async () => { await mira.call('syncNow'); return (await mira.state()).entries.some(e => e.rationale === 'Smaller on a phone, never hidden.'); }, 30000);
     await desktop.close(); desktop = undefined;

@@ -223,7 +223,7 @@ const TYPE: [RegExp, string][] = ([
   ['dm serif', 'DM Serif'], ['jetbrains mono', 'JetBrains Mono'], ['fira', 'Fira'], ['manrope', 'Manrope'], ['satoshi', 'Satoshi'], ['neue haas', 'Neue Haas Grotesk'],
   ['akzidenz', 'Akzidenz-Grotesk'], ['univers', 'Univers'], ['gill sans', 'Gill Sans'], ['avenir', 'Avenir'], ['proxima nova', 'Proxima Nova'], ['lora', 'Lora'],
   ['merriweather', 'Merriweather'], ['source serif', 'Source Serif'], ['source sans', 'Source Sans'], ['work sans', 'Work Sans'], ['poppins', 'Poppins'],
-  ['montserrat', 'Montserrat'], ['recoleta', 'Recoleta'], ['canela', 'Canela'], ['tiempos', 'Tiempos'], ['signifier', 'Signifier'], ['diatype', 'ABC Diatype'],
+  ['montserrat', 'Montserrat'], ['caslon', 'Caslon'], ['bodoni', 'Bodoni'], ['baskerville', 'Baskerville'], ['didot', 'Didot'], ['clarendon', 'Clarendon'], ['jenson', 'Jenson'], ['recoleta', 'Recoleta'], ['canela', 'Canela'], ['tiempos', 'Tiempos'], ['signifier', 'Signifier'], ['diatype', 'ABC Diatype'],
   ['favorit', 'ABC Favorit'], ['suisse', 'Suisse'], ['neue montreal', 'Neue Montreal'], ['mona sans', 'Mona Sans'], ['serif', 'Serif'], ['sans-serif', 'Sans-serif'],
   ['monospace', 'Monospace'], ['grotesk', 'Grotesk'], ['grotesque', 'Grotesque'], ['italic', 'Italic'],
 ] as [string, string][]).map(([w, name]) => [new RegExp(`(?<![\\w-])${w.replace(/ /g, '\\s+')}(?![\\w-])`, 'i'), name]);

@@ -33,22 +33,22 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await page.waitForSelector('.topbar'); await shot('02-empty');
 
   // Work to look at: the pictures of the shipped examples, brought in as a person would bring files in.
-  const demo = path.join(root, '..', 'Resources', 'Demo'), shipped = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.imageFile && e.project === 'Umbrella').slice(0, 14);
-  await call('createProject', 'Umbrella');
+  const demo = path.join(root, '..', 'Resources', 'Demo'), shipped = JSON.parse(fs.readFileSync(path.join(demo, 'entries.json'), 'utf8')).filter(e => e.imageFile && e.project === 'Glasshouse').slice(0, 14);
+  await call('createProject', 'Glasshouse');
   await page.waitForSelector('.start');
   const chooser = page.waitForEvent('filechooser');
   await page.locator('.start .tiles button').first().click();
   await (await chooser).setFiles(shipped.map(e => path.join(demo, 'images', e.imageFile.replace(/^demo-/, ''))).filter(f => fs.existsSync(f)));
   await page.waitForFunction(() => document.querySelectorAll('.channel .block').length >= 6, null, { timeout: 20000 });
-  const made = (await state()).entries.filter(e => e.project === 'Umbrella');
+  const made = (await state()).entries.filter(e => e.project === 'Glasshouse');
   for (const [i, e] of made.entries()) {
     const from = shipped.find(s => s.imageFile.replace(/^demo-/, '').replace(/\.[^.]+$/, '') === e.label) ?? shipped[i];
-    await call('update', e.id, { title: from?.title || from?.ai?.title || e.label.replace(/-/g, ' '), rationale: from?.rationale ?? '', pivot: i === 3, createdAt: from?.createdAt ?? e.createdAt });
+    await call('update', e.id, { title: from?.title || from?.label || from?.ai?.title || e.label.replace(/-/g, ' '), rationale: from?.rationale ?? '', pivot: i === 3, createdAt: from?.createdAt ?? e.createdAt });
   }
-  await call('addNote', 'Umbrella', { kind: 'decision', title: 'One accent colour', body: 'Orange is the only accent. Everything else is plum on paper.', rationale: 'Two accents read as two products.' });
-  await call('addNote', 'Umbrella', { kind: 'link', link: 'https://www.are.na/', label: 'are.na' });
-  const ids = (await state()).entries.filter(e => e.project === 'Umbrella').map(e => e.id);
-  await call('saveThemes', '@rooms', { touched: true, groups: [{ id: 'room-1', title: 'Brand guidelines', note: 'What every screen has to keep.', kind: 'guidelines', ids: ids.slice(0, 6), at: new Date().toISOString() }, { id: 'room-2', title: 'References', ids: ids.slice(6, 10), kind: 'references', at: new Date().toISOString() }] });
+  await call('addNote', 'Glasshouse', { kind: 'decision', title: 'Two inks and the paper', body: 'Two inks keep the series cheap and make it look printed. The paper is the third colour.', rationale: 'Full colour reads as a flyer.' });
+  await call('addNote', 'Glasshouse', { kind: 'link', link: 'https://www.are.na/', label: 'are.na' });
+  const ids = (await state()).entries.filter(e => e.project === 'Glasshouse').map(e => e.id);
+  await call('saveThemes', '@rooms', { touched: true, groups: [{ id: 'room-1', title: 'Poster standards', note: 'What every poster in the series keeps.', kind: 'guidelines', ids: ids.slice(0, 6), at: new Date().toISOString() }, { id: 'room-2', title: 'References', ids: ids.slice(6, 10), kind: 'references', at: new Date().toISOString() }] });
   await page.waitForFunction(() => window.ghast.call('state').then(s => s.sync?.state === 'idle'), null, { timeout: 30000 }).catch(() => errors.push('sync never came to rest'));
 
   const tab = async t => { await page.locator('.tabs button', { hasText: t }).first().click(); };
@@ -81,7 +81,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await page.keyboard.press('Control+,'); await page.waitForSelector('.settings'); await shot('18-settings');
   await page.locator('.set-page').evaluate(el => el.scrollTo(0, el.scrollHeight)); await shot('18-settings-end');
   await page.keyboard.press('Escape');
-  await page.locator('.dock .proj').click(); await page.locator('.side-list .side-item', { hasText: 'Umbrella' }).click();
+  await page.locator('.dock .proj').click(); await page.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await page.locator('.tools .icon[aria-label="Project"]').click().catch(() => {}); await shot('19-project-sheet'); await page.keyboard.press('Escape');
 
   if (errors.length) { console.log('Console errors:\n' + [...new Set(errors)].join('\n')); process.exitCode = 1; }

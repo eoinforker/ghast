@@ -41,7 +41,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await tab('Everything'); await shot('04-everything');
   await tab('Throughlines'); await shot('04-throughlines');
   await win.locator('.dock .proj').click(); await shot('05-switcher');
-  await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click(); await shot('05-channel');
+  await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click(); await shot('05-channel');
   await win.locator('.tools .icon[title="View"]').click(); await shot('05-viewmenu');
   await win.locator('.pop .seg button', { hasText: 'Moodboard' }).click(); await win.keyboard.press('Escape'); await shot('05-moodboard');
   await win.locator('.tools .icon[title="View"]').click(); await win.locator('.pop .seg button', { hasText: 'List' }).click(); await win.keyboard.press('Escape'); await shot('05-list');
@@ -99,19 +99,19 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
     await win.keyboard.press('v'); await win.mouse.move(pins[0].x - 10, pins[0].y - 10); await win.mouse.down(); await win.mouse.move(pins[1].r - 30, pins[0].y + 40, { steps: 4 }); await shot('11-map-box'); await win.mouse.up();
     await win.locator('.map-tools button', { hasText: 'Groups' }).click(); await look('11-map-select'); await win.keyboard.press('Escape'); await win.keyboard.press('Escape'); await win.keyboard.press('h'); }
   // A room: what it is for, and what an agent is handed.
-  { const st = await win.evaluate(() => window.ghast.call('state')), ids = st.entries.filter(e => e.project === 'Umbrella' && e.rationale.trim()).slice(0, 5).map(e => e.id);
+  { const st = await win.evaluate(() => window.ghast.call('state')), ids = st.entries.filter(e => e.project === 'Glasshouse' && e.rationale.trim()).slice(0, 5).map(e => e.id);
     await win.locator('.dock .lib').click(); await tab('Rooms'); await win.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click();
     await win.evaluate(ids => window.ghast.call('state').then(s => window.ghast.call('saveThemes', '@rooms', { groups: s.themes['@rooms'].groups.map(r => ({ ...r, ids })), touched: true })), ids);
     await win.waitForSelector('.room .block'); await look('12-room');
     await win.locator('.room .room-acts .btn', { hasText: 'Agents' }).click(); await look('12-room-agents'); await win.locator('.room .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n'); await look('12-room-context'); await win.keyboard.press('Escape');
     await win.locator('.room .room-trail .link', { hasText: 'Rooms' }).click(); await shot('12-rooms');
-    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click(); }
+    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click(); }
   // The look-back asks only about work that is the person's own. For the picture of being caught up, the example project is taken as theirs.
   await app.evaluate(() => { const a = globalThis.__ghast.archive; for (const e of a.entries) delete e.example; for (const p of a.projects) delete p.example; a.flush(); a.saveProjects(); a.emit('change'); }); await tab('Look back'); await win.waitForSelector('.q-ask textarea');
   for (let i = 0; i < 60 && await win.locator('.q-ask textarea').count(); i++) { await tab('Look back'); await win.locator('.q-ask textarea').fill('Because the first version buried the point.'); await win.locator('.q-ask .btn.primary').click(); await win.waitForTimeout(300); }
   await win.waitForTimeout(250); await win.screenshot({ path: path.join(out, '13-caughtup.png') });
   await win.locator('.dock .proj').click(); await win.locator('.side-new').fill('Fresh'); await win.keyboard.press('Enter'); await shot('14-start');
-  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Umbrella' }).click();
+  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await win.emulateMedia({ colorScheme: 'dark' }); await shot('15-dark'); await win.locator('.channel .block:has(img)').nth(2).click(); await shot('15-dark-block');
   await win.keyboard.press('Escape'); await win.keyboard.press('Control+k'); await win.keyboard.type('type'); await shot('15-dark-palette');
   await win.keyboard.press('Escape'); await win.keyboard.type('? decisions'); await win.keyboard.press('Enter'); await win.waitForSelector('.ask'); await shot('15-dark-ask');

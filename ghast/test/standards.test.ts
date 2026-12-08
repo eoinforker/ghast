@@ -129,10 +129,10 @@ describe('standards: empty and thin say what to do next, in one line', () => {
 });
 
 describe('standards: what leaves the computer', () => {
-  const projects: ProjectMeta[] = [{ name: 'Margin' }, { name: 'Diary', localOnly: true }, { name: 'Umbrella', example: true }];
+  const projects: ProjectMeta[] = [{ name: 'Margin' }, { name: 'Diary', localOnly: true }, { name: 'Glasshouse', example: true }];
   const secret = mine.find(e => /no spinners pls/.test(e.rationale))!;
   const entries = [...mine.map(e => e.id === secret.id ? { ...e, neverShare: true } : e), block({ rationale: 'Never a spinner anywhere, ever.', tags: ['principle'] }, 'Diary'),
-    ...demo.filter(e => e.project === 'Umbrella')];
+    ...demo.filter(e => e.project === 'Glasshouse')];
 
   it('never a block marked never share, and only the blocks it cites, in order', () => {
     const r = shareableStandards({ entries, projects, rooms: [], edits: undefined, now: NOW }, 'Margin');
@@ -145,7 +145,7 @@ describe('standards: what leaves the computer', () => {
 
   it('never a project kept on this computer only, nor an example', () => {
     expect(shareableStandards({ entries, projects, rooms: [], edits: undefined }, 'Diary')).toEqual({ error: 'This project is kept on this computer only. Turn that off to share its standards.' });
-    expect('error' in shareableStandards({ entries, projects, rooms: [], edits: undefined }, 'Umbrella')).toBe(true);
+    expect('error' in shareableStandards({ entries, projects, rooms: [], edits: undefined }, 'Glasshouse')).toBe(true);
     expect('error' in shareableStandards({ entries, projects, rooms: [], edits: undefined }, 'Nowhere')).toBe(true);
     const all = shareableStandards({ entries, projects, rooms: [], edits: undefined, now: NOW }, null);
     if ('error' in all) throw new Error(all.error);
