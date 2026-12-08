@@ -64,7 +64,7 @@ export interface SyncState {
 }
 
 /** The settings that travel. Keys, the session, the shortcut, what this computer was last doing: those stay. */
-export const TRAVELLING: (keyof Settings)[] = ['mode', 'autoMinutes', 'workApps', 'askWhy', 'weeklyReview', 'reviewDay', 'reviewHour', 'nudgeDailyLimit', 'appearance', 'frame', 'memory'];
+export const TRAVELLING: (keyof Settings)[] = ['mode', 'autoMinutes', 'workApps', 'askWhy', 'weeklyReview', 'reviewDay', 'reviewHour', 'nudgeDailyLimit', 'appearance', 'frame', 'memory', 'started'];
 /** What of a project travels. Its repository and folders are places on one computer, and stay there with what was already pulled. */
 const PROJECT_FIELDS = ['name', 'about', 'archived', 'figmaFile', 'cover', 'pub', 'look', 'directions', 'direction'] as const;
 const NEVER = new Set(['__proto__', 'constructor', 'prototype', 'id']);

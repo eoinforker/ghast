@@ -87,13 +87,19 @@ const PASSWORD = 'correct horse battery';
 
     const mira = await visitor('mira');
     await mira.page.goto(base + '/app/'); await mira.page.waitForSelector('.gate');
-    assert.match(await mira.page.locator('.gate-say').innerText(), /private copy of your archive in this browser/);
-    assert.match(await mira.page.locator('.gate-say').innerText(), /Nothing is public unless it is shared/);
-    assert.equal(await mira.page.locator('.gate-foot a').getAttribute('href'), 'https://ghast.example/download/');
+    assert.match(await mira.page.locator('.gate-say').innerText(), /Your archive, private, in this browser/);
+    assert.equal(await mira.page.locator('.gate-top a').getAttribute('href'), 'https://ghast.example/download/');
+    // One real work from the example, and its why; the button is ready before anything is typed, and says what is missing.
+    assert.match(await mira.page.locator('.gate-work q').innerText(), /One red scarf/);
+    assert.equal(await mira.page.locator('.gate .btn.primary').isDisabled(), false);
+    await mira.page.locator('.gate .btn.primary').click();
+    assert.match(await mira.page.locator('.gate .acct-error[role=alert]').innerText(), /handle or email/);
+    assert.equal(await mira.page.evaluate(() => document.activeElement?.id), 'gate-handle');
+    assert.equal(await mira.page.locator('#gate-handle').getAttribute('aria-invalid'), 'true');
     // Forgotten password: this service has no way to send email, and the page says so and offers nothing that can't work.
     await mira.page.locator('.acct-forgot').click();
-    await until('says it cannot reset here', async () => /has no way to send email/.test(await mira.page.locator('.gate-say').innerText()));
-    await mira.page.locator('.gate .btn', { hasText: 'Back to signing in' }).click();
+    await until('says it cannot reset here', async () => /can’t send email/.test(await mira.page.locator('.gate-say').innerText()));
+    await mira.page.locator('.gate button', { hasText: 'Back to signing in' }).click();
     await mira.pic('web-gate');
     await mira.signUp('mira', 'Mira Okafor');
     const cookies = await mira.ctx.cookies();
@@ -112,10 +118,10 @@ const PASSWORD = 'correct horse battery';
 
     // MARK: What needs a computer is said, not offered
 
-    await mira.page.waitForSelector('.start');
-    assert.match(await mira.page.locator('.start .on-computer').innerText(), /Ghast on a computer/);
-    assert.equal(await mira.page.locator('.start .on-computer a').getAttribute('href'), 'https://ghast.example/download/');
-    assert.equal(await mira.page.locator('.start .tiles button', { hasText: /Git|folder|Figma|Capture/ }).count(), 0);
+    // A new library: what can be brought in or started here, and the example to look round, nothing that needs a computer.
+    await mira.page.waitForSelector('.start.lib-start.fresh');
+    assert.deepEqual(await mira.page.locator('.lib-tile b').allInnerTexts(), ['Files', 'Photos', 'Write a note', 'Paste a link', 'Look round the example']);
+    assert.equal(await mira.page.locator('.started a', { hasText: 'Get Ghast for your computer' }).getAttribute('href'), 'https://ghast.example/download/');
     await mira.page.locator('.fab').click(); await mira.page.waitForSelector('.pop.add');
     assert.equal(await mira.page.locator('.pop.add .pop-row', { hasText: /Capture|Record/ }).count(), 0);
     assert.match(await mira.page.locator('.pop.add .on-computer').innerText(), /Capturing and recording the screen happen in Ghast on a computer/);

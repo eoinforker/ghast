@@ -20,6 +20,7 @@ import { FILES, FileRef, Local, SyncState, Wire, apply, diff, newState, outbox, 
 import type { SyncStatus } from '../core/syncstatus';
 import { statusLine } from '../core/syncstatus';
 import { frameName } from '../core/frame';
+import { EXAMPLE_PROJECTS } from '../core/examples';
 import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProjectName } from '../core/types';
 import * as store from './store';
 import { onPhone, shell } from './shell';
@@ -168,6 +169,7 @@ const fileOf = (name: string): FileRef | null => st?.files[name] ?? st?.remote[n
 /** Where a picture or film can be drawn from: what this browser holds, or the account's own copy, which only this session can read. */
 export function mediaURL(name: string): string {
   if (!name) return '';
+  if (name.startsWith('demo-')) return exampleURL(name);
   const here = urls.get(name);
   if (here) return here;
   const ref = fileOf(name);
@@ -255,6 +257,41 @@ async function copyText(t: string) {
 }
 const copyPicture = async (blob: Blob) => navigator.clipboard.write([new ClipboardItem({ 'image/png': await asPNG(blob) })]);
 const isPNG = (b: ArrayBuffer) => b.byteLength >= 8 && new DataView(b).getUint32(0) === 0x89504e47;
+
+// MARK: The example
+
+// Glasshouse, the example project, as the desktop app ships it: its blocks and small copies of its pictures are the
+// app's own files (build.mjs), never the account's. Its blocks are marked as examples, so they are never sent, never
+// counted as the person's work, and one action takes them out again.
+const EXAMPLE = '/app/example/';
+const exampleURL = (name: string) => EXAMPLE + name.replace(/^demo-/, '').replace(/\.\w+$/, '.webp');
+async function putExample(): Promise<number> {
+  let list: Entry[];
+  try { const r = await fetch(`${EXAMPLE}glasshouse.json`, { cache: 'no-cache' }); if (!r.ok) throw new Error(); list = await r.json(); }
+  catch { throw trouble('The example couldn’t be opened. Check your connection.', 'unreachable'); }
+  const have = new Set(archive.entries.map(e => e.id)), add = list.filter(e => e && typeof e.id === 'string' && !have.has(e.id)).map(e => ({ ...e, example: true }));
+  archive.entries.push(...add);
+  for (const x of EXAMPLE_PROJECTS.filter(x => list.some(e => e.project === x.name))) {
+    const p = archive.projects.find(p => p.name === x.name);
+    if (!p) archive.projects.unshift(structuredClone(x)); else if (!archive.entries.some(e => e.project === x.name && !e.example)) p.example = true;
+  }
+  archive.settings.examples = true;
+  archive.settings.started = { ...archive.settings.started, example: true };
+  changed();
+  return add.length;
+}
+function takeOutExample(): number {
+  const gone = archive.entries.filter(e => e.example);
+  archive.entries = archive.entries.filter(e => !e.example);
+  for (const p of [...archive.projects]) {
+    if (!p.example) continue;
+    if (archive.entries.some(e => e.project === p.name)) { delete p.example; if (/^An example project:/.test(p.about ?? '')) delete p.about; }
+    else archive.projects = archive.projects.filter(x => x !== p);
+  }
+  archive.settings.examples = false;
+  changed();
+  return gone.length;
+}
 
 // MARK: Private sync, as src/main/sync.ts does it, with a browser's means
 
@@ -533,7 +570,8 @@ const api: Record<string, Handler> = {
     dropFiles(gone, bin.flat());
     changed();
   },
-  removeExamples: () => 0, restoreExamples: () => 0,
+  removeExamples: () => takeOutExample(), restoreExamples: () => putExample().catch(() => 0),
+  openExample: () => guarded(async () => { await putExample(); return { ok: true, project: 'Glasshouse' }; }),
   saveThemes: (project: string, board: ThemeBoard) => { archive.themes[project] = board; changed(); },
   saveSettings: (patch: Partial<Settings>) => {
     if (!patch || typeof patch !== 'object') return;
@@ -546,6 +584,7 @@ const api: Record<string, Handler> = {
 
   // Bringing things in
   pickFiles: async (project: string) => importAll(await choose(), project),
+  pickPhotos: async (project: string) => importAll(await choose('image/*'), project),
   importPaths: (project: string, tokens: string[]) => { const files = tokens.map(t => dropped.get(t)).filter((f): f is File => !!f); for (const t of tokens) dropped.delete(t); return importAll(files, project); },
 
   // Telling

@@ -4,7 +4,7 @@ import { Thread, reconcileBoard } from '../../core/sense';
 import { findBlocks } from '../../core/palette';
 import { Entry, ProjectMeta, ThemeBoard, byTime, hasWhy, isAutomatic, isKeyMoment } from '../../core/types';
 import { ago, call, fmtDay, onWeb } from '../api';
-import { OnComputer } from '../web';
+import { LibraryStart } from './start-web';
 import { Block, Empty, Icon, I, press } from '../parts';
 import { Near, chunks } from '../near';
 import { marks, useMarks, useShown } from '../selection';
@@ -109,10 +109,12 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
  * A project's front page, set out like a channel: what it is, where it
  * comes from, what it connects to, then every block in an even grid.
  */
-export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, gesture }: {
+export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, gesture, fresh, onExample }: {
   meta: ProjectMeta; entries: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; query: string;
   onOpen: (id: string, e: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
   onThemes: () => void; onDecisions?: () => void; toast?: (t: string) => void; onSources: () => void; onAdd: (what: 'note' | 'link') => void; gesture: string;
+  /** In a browser: nothing of the person's anywhere yet, and the way to open the example. */
+  fresh?: boolean; onExample?: () => void;
 }) {
   const list = useMemo(() => applyView(entries, view, query), [entries, view, query]);
   const board = useMemo(() => reconcileBoard(saved, entries), [saved, entries]);
@@ -120,7 +122,7 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
   // When the first things arrive in an empty project, the page starts again from its cover.
   const had = useRef(entries.length);
   useEffect(() => { if (!had.current && entries.length) document.querySelector('.content')?.scrollTo(0, 0); had.current = entries.length; }, [entries.length]);
-  if (!entries.length) return <Start project={meta.name} onSources={onSources} onAdd={onAdd} gesture={gesture} />;
+  if (!entries.length) return onWeb ? <LibraryStart project={meta.name} fresh={!!fresh} onAdd={onAdd} onExample={onExample} /> : <Start project={meta.name} onSources={onSources} onAdd={onAdd} gesture={gesture} />;
   const first = entries[0], last = entries[entries.length - 1];
   const groups = board.groups.filter(g => g.ids.length).slice(0, 3);
   // One group that Ghast named for everything is not yet a theme worth listing.
@@ -160,15 +162,6 @@ export function Start({ project, onSources, onAdd, gesture }: { project: string;
       <button className="door" onClick={pick('pickFiles')}><Icon d={I.clip} size={16} /><b>{onWeb ? 'Add pictures or files' : 'Add files'}</b><span>or drop them anywhere on the page</span></button>
       <button className="door" onClick={() => onAdd('note')}><Icon d={I.note} size={16} /><b>Write a note</b></button>
       <button className="door" onClick={() => onAdd('link')}><Icon d={I.link} size={16} /><b>Paste a link</b></button>
-    </div>
-  );
-  // In a browser there is no repository, folder or screen to reach: what can be brought is what the person hands over.
-  if (onWeb) return (
-    <div className="start">
-      <h2>Nothing in {project} yet</h2>
-      {doors}
-      <p className="quiet">A picture, a link or some words can also be pasted.</p>
-      <OnComputer>Capturing the screen, a git history, a followed folder and a Figma file’s versions come in through Ghast on a computer, and appear here.</OnComputer>
     </div>
   );
   return (

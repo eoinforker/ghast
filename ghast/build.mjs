@@ -32,7 +32,15 @@ fs.writeFileSync(`${web}/index.html`, fs.readFileSync('src/web/index.html', 'utf
 for (const f of ['manifest.webmanifest', 'sw.js']) fs.copyFileSync(`src/web/${f}`, `${web}/${f}`);
 for (const f of fs.readdirSync('assets/web')) fs.copyFileSync(`assets/web/${f}`, `${web}/${f}`);
 // The sign-in page shows one real block from the example project: its picture, and its why (src/web/gate.tsx).
-fs.copyFileSync('../Resources/Demo/images/dow-sky-1.jpg', `${web}/example.jpg`);
+fs.copyFileSync('../Resources/Demo/images/lautrec-ambassadeurs.jpg', `${web}/example.jpg`);
+// Glasshouse, the example a new person can open in the browser: its blocks, and small copies of its pictures
+// (Resources/Demo/web, 560 pixels on the long side), which the page asks for from /app/example/.
+fs.mkdirSync(`${web}/example`, { recursive: true });
+const small = new Set(fs.readdirSync('../Resources/Demo/web'));
+for (const f of small) fs.copyFileSync(`../Resources/Demo/web/${f}`, `${web}/example/${f}`);
+const glasshouse = JSON.parse(fs.readFileSync('../Resources/Demo/entries.json', 'utf8')).filter(e => e.project === 'Glasshouse')
+  .filter(e => !e.imageFile || small.has(e.imageFile.replace(/^demo-/, '').replace(/\.\w+$/, '.webp'))).map(({ mediaFile, ...e }) => e);
+fs.writeFileSync(`${web}/example/glasshouse.json`, JSON.stringify(glasshouse));
 fs.mkdirSync(`${web}/fonts`, { recursive: true });
 // Type: Geist and Geist Mono for the interface and machine data (from npm), Bricolage Grotesque for what Ghast says
 // large, Source Serif 4 for statements and, in italic, a person's own words (kept in assets/fonts with their licences).

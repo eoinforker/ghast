@@ -21,6 +21,7 @@ import { Choose, ContextMenu, Focus, Ghost, Icon, I, MenuItem, Pop, Seg, knowCap
 import { Keys } from './keys';
 import { selection, useSelection } from './selection';
 import { AskState, AskView } from './views/ask';
+import { GettingStarted } from './views/start-web';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
 import { CommitButton, Decisions } from './views/decisions';
@@ -300,6 +301,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
     did(said.moved(places.length, to), async () => { await call('place', places); return places.length === 1 ? 'Moved back' : `${places.length} blocks moved back`; }, async () => { await call('move', places.map(p => p.id), to); });
   };
   // The shipped examples go in one action, and come back with Undo like anything else.
+  // In a browser the example is fetched when asked for, and opened.
+  const openExample = async () => {
+    const r = await call<{ ok?: boolean; project?: string; error?: string }>('openExample');
+    if (r?.error) return toast(r.error);
+    if (r?.project) open(r.project);
+  };
+  const newProject = () => { setFocus(null); setPop('switch'); setTimeout(() => (document.querySelector('.switcher .side-new') as HTMLElement | null)?.focus(), 60); };
   const removeExamples = async () => {
     const n = await call<number>('removeExamples');
     if (!n) return;
@@ -497,7 +505,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           <div className="content" key={current + tab}>
             {band}
             {tab === 'blocks' && <Blocks meta={meta} entries={entries} threads={threads} saved={state.themes[current]} view={opts} query={query} onOpen={openEntry} onMenu={openMenu}
-              onThemes={() => setTab('themes')} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} gesture={state.gesture} />}
+              onThemes={() => setTab('themes')} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
             {tab === 'evolution' && <Evolution threads={threads} active={thread} setActive={setThread} onOpen={id => setFocus(id)} meta={meta} entries={entries} />}
             {tab === 'decisions' && <Decisions state={state} meta={meta} entries={entries} frame={state.settings.frame} onOpen={id => setFocus(id)} onCompare={(a, b) => { setThread(`dirs:${a}:${b}`); setTab('evolution'); }} toast={toast} />}
@@ -604,6 +612,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             <div className="row"><span className="quiet small">Into {current}</span><button className="btn primary" disabled={!draft.trim()} onClick={saveDraft}>Keep</button></div>
           </Pop>
         )}
+        {web && !pop && !focused && <GettingStarted state={state} onNote={() => compose('note')} onExample={openExample} onProject={newProject} />}
         <button className={`fab ${pop === 'add' || pop === 'note' || pop === 'link' ? 'on' : ''}`} onClick={() => setPop(pop === 'add' || pop === 'note' || pop === 'link' ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={pop === 'add' || pop === 'note' || pop === 'link'}><Icon d={I.plus} size={22} /></button>
       </div>
 

@@ -9,6 +9,7 @@ import { ROOMS_KEY, publishPage, roomContext } from '../core/rooms';
 import { Online, RemoteBlock } from './online';
 import { LensID, agentPrompt, contextBlock, filesIn, handoffPlan, renderHTML, renderMarkdown, skeleton } from '../core/story';
 import { Entry, ProjectMeta, Settings, ThemeBoard, displayTitle, isImageFile, iso, newEntry, validProjectName } from '../core/types';
+import { EXAMPLE_PROJECTS } from '../core/examples';
 import { frameName } from '../core/frame';
 import { keepsakesDue, keepsakesFrom, weeksEver } from '../core/rewards';
 import { ASK_SYSTEM, askPrompt, linesFor } from '../core/ask';
@@ -423,14 +424,7 @@ async function memoryReadAgain(scope: string | null) {
 
 // MARK: Examples
 
-const EXAMPLES: ProjectMeta[] = [
-  { name: 'Glasshouse', example: true, about: 'An example project: six posters for a glasshouse’s summer evenings, researched in real works from open collections.',
-    directions: [
-      { id: 'dcutpaper', name: 'Cut paper', at: '2026-03-05T11:00:00Z', state: 'merged', closedAt: '2026-03-14T18:00:00Z', by: '5551A67B-AFA5-53E5-AAAF-736B686B8D60' },
-      { id: 'dbotanical', name: 'Botanical line', at: '2026-03-06T10:00:00Z', state: 'abandoned', closedAt: '2026-03-12T17:30:00Z', by: 'D383067B-C7CC-58C4-AADC-625580AE97F8' },
-    ] },
-  { name: 'Margin', example: true, about: 'An example project: how Ghast’s predecessor, Margin, was designed, captured with itself.' },
-];
+const EXAMPLES: ProjectMeta[] = EXAMPLE_PROJECTS;
 const shipped = (): Entry[] => { try { return JSON.parse(fs.readFileSync(path.join(demoDir, 'entries.json'), 'utf8')); } catch { return []; } };
 
 /**

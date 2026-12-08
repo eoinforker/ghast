@@ -306,6 +306,8 @@ export interface Settings {
   memory?: import('./memory').MemoryEdits;
   /** Agents on this computer (the stdio server) may read the design memory. Off until the person connects one; for this computer only. */
   agents?: { local?: boolean; at?: string };
+  /** The small Getting started list a new person sees in the browser: closed for good, and the steps it can't see done for itself. It travels. */
+  started?: { closed?: boolean; example?: boolean; computer?: boolean };
 }
 
 export const DEFAULT_SETTINGS: Settings = {

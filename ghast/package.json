@@ -82,7 +82,11 @@
       },
       {
         "from": "../Resources/Demo",
-        "to": "Demo"
+        "to": "Demo",
+        "filter": [
+          "**/*",
+          "!web/**"
+        ]
       }
     ],
     "icon": "assets/icon.png",
