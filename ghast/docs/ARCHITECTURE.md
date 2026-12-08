@@ -596,7 +596,7 @@ before anything else runs, and it answers the same calls:
   answers with `Clear-Site-Data: "cache", "storage"`; the page also deletes
   its database and its caches itself. The worker (`sw.js`) only ever keeps
   the app's own files, never anything from `/api` or `/files`.
-- **On a phone** the dock is a bar across the bottom, the block page is
+- **On a phone** the dock is a labelled pill floating over the bottom of the work, with the add button as its own circle beside it, the block page is
   one column (the thing, then its words), and the map pans and zooms by
   touch. `src/web/web.css` holds everything that differs.
 - **The public pages stay script-free.** Someone signed in on the web sees
@@ -604,6 +604,28 @@ before anything else runs, and it answers the same calls:
   and Keep, posting to `/web/follow` and `/web/keep` with the same second
   value as a hidden field. Keep puts a copy into the reader's own private
   archive, where every app they are signed in on picks it up.
+
+## Ghast on Android
+
+`android/` at the top of the repository is a Capacitor shell (see its README). It opens the web app from the service
+(`/app`), not a copy inside the app, because the session is the `__Host-ghast` cookie: HttpOnly, SameSite=Strict and
+bound to the service's own host, so only a page served from that host can be signed in. The service worker keeps the
+page for opening with no connection; the very first open with none shows a page of the app's own.
+
+Beside the page the shell puts one door, `window.Capacitor.Plugins.Ghast` (`GhastPlugin.java`), which
+`src/web/shell.ts` reads and `src/web/phone.tsx` uses:
+
+- **The share target.** A picture, several pictures, a link or words shared from any app are copied into the app's own
+  files (`Inbox.java`) at once, since a shared address is only readable for a moment. The page shows the share sheet
+  (what was shared, "Why?", the project, last used first, Save) and keeps them with `keepShared` in `backend.ts`, which
+  writes the archive down before the phone lets go of its copy. Sync sends them as anything else. Signed out, the sheet
+  still opens; what is saved waits on the phone with its why and goes in at sign-in.
+- **The add button** also offers the phone's camera app and its photo picker; neither needs a permission. What comes
+  back opens the same sheet.
+- **The phone's own parts:** a light haptic on save, the back gesture (closes what is open, then back to the library,
+  then back to the phone), the launch screen until the page is drawn, and the bars in the page's colour.
+
+Nothing new leaves the phone: the page talks to the service exactly as it does in a browser.
 
 ## What leaves the computer, and when
 
