@@ -56,8 +56,11 @@ grey words under them. Its own styles and script are `assets/home.css` and
    opened, a sheet in that colour with a round close button and a real still
    of the app.
 9. **The stanza**: George Ohr's pinched vase, then short grey verses, the last
-   in ink. **The last call**: a big soft "get ghast" pill that fills with
-   Arthur Wesley Dow's sky when pointed at. **The footer** is a rounded grey
+   in ink. **The last call**: a big "get ghast" button, ready at rest in
+   flat malachite, that fills with Hiroshige's whirlpool at Naruto when
+   pointed at, focused or pressed, the water turning very slowly behind a
+   word in the print's foam colour. Every big Get Ghast button on the site
+   does the same. **The footer** is a rounded grey
    panel on this page.
 
 Motion is opacity (about 1.4s, eased out) and scroll-linked drift; nothing
@@ -112,7 +115,8 @@ better.
   manifesto's words follow the scroll; the ghost draws itself and blinks once;
   the island and the search type once; the works round the stone fade up
   once; the big
-  soft button crossfades a bright photograph in 180ms; pages, the theme and the
+  Get Ghast button fades a print of water in over 360ms and lets it drift
+  a few per cent while held; pages, the theme and the
   accordion's picture crossfade. All of it only under `html.motion`, which
   `site.js` sets when nobody asked for reduced motion; without the script
   everything is there as plain content.

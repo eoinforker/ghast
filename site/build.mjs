@@ -159,8 +159,8 @@ const fill = (text, vars) => text
   .replace(/\{\{gimg:([\w-]+)\|([^}]*)\}\}/g, (_, f, c) => gmedia(f, false).replace(/^<img /, `<img class="${c}" `).replace(`class="gv"`, `class="gv ${c}"`))
   .replace(/\{\{why:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).rationale))
   .replace(/\{\{name:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).label))
-  // The big soft button: a photograph of a drafting room opens inside it where it is pointed at (The Met, public domain).
-  .replace(/<a class="soft" href="([^"]+)">([^<]+)<\/a>/g, (_, h, l) => `<a class="soft" href="${h}"><img class="soft-ph" src="/photos/garnier.webp" width="1000" height="746" alt="" loading="lazy" decoding="async"><span>${l}</span></a>`)
+  // The big button: Hiroshige's whirlpool at Naruto fills it from inside where it is pointed at or pressed (AIC, CC0).
+  .replace(/<a class="soft" href="([^"]+)">([^<]+)<\/a>/g, (_, h, l) => `<a class="soft" href="${h}"><img class="soft-ph" src="/photos/hiroshige-naruto.webp" width="1200" height="308" alt="" loading="lazy" decoding="async"><span>${l}</span></a>`)
   .replace(/\[\[released: ([^\]]*?) \|\| ([^\]]*?)\]\]/g, (_, yes, no) => RELEASED ? yes : no)
   .replace(/\{\{blk:([\w-]+)\}\}/g, (_, n) => blk(n))
   .replace(/\{\{kept:([\w-]+)\}\}/g, (_, n) => kept(n))

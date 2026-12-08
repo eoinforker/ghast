@@ -69,9 +69,17 @@ Also public domain, from The Met's Open Access programme (CC0). The stones' back
 - `taihu.webp`: *Scholar's rock*, China, probably 17th century. White Taihu limestone; wood stand. The Met, Rosenblum Family Collection, Gift of Anna Rosenblum Palmer, 2011. https://www.metmuseum.org/art/collection/search/53128
 
 Scholar's rocks were chosen by people for their shape and kept on a desk to think with. That is why they are here.
-- `garnier.jpg` (and `garnier.webp`, the same picture made smaller for the big button): Louis-Émile Durandelle, *[Charles Garnier in the Drafting Room While Designing the New Paris Opera]*, about 1870. Albumen print. The Met, The Elisha Whittelsey Collection, 1949. https://www.metmuseum.org/art/collection/search/269271
+- `garnier.jpg` (and `garnier.webp`, the same picture made smaller, which the big button used to fill with and the design lab still shows): Louis-Émile Durandelle, *[Charles Garnier in the Drafting Room While Designing the New Paris Opera]*, about 1870. Albumen print. The Met, The Elisha Whittelsey Collection, 1949. https://www.metmuseum.org/art/collection/search/269271
 - `students.jpg` (and `students.webp`, the same print made smaller for the pricing page): Alexandre-Marie Colin, *Girodet and His Students*, about 1817. The Met, The Elisha Whittelsey Collection, 1949. https://www.metmuseum.org/art/collection/search/771396
 - `academy.jpg` (and `academy.webp`, the same print made smaller for the comparison page): Thomas Rowlandson, *Drawing from Life at the Royal Academy, Somerset House*, 1808. The Met, The Elisha Whittelsey Collection, 1959. https://www.metmuseum.org/art/collection/search/812124
+
+## The big button
+
+Public domain, from the Art Institute of Chicago (CC0). Only a band of it is used, cropped and made smaller; nothing else is changed.
+
+- `hiroshige-naruto.webp`: Utagawa Hiroshige, *Awa Province: Naruto Whirlpools (Awa, Naruto no fūha), from the series Famous Places in the Sixty-Odd Provinces (Rokujūyoshū meisho zue)*, 1855. Color woodblock print; ōban. Art Institute of Chicago, Frederick W. Gookin Collection. CC0 (public domain). https://www.artic.edu/artworks/34350
+
+The whirlpool at the foot of the print fills the Get Ghast button when it is pointed at or pressed, and turns very slowly behind the word.
 
 ## The objects
 
@@ -85,6 +93,13 @@ Also public domain, from The Met's Open Access programme (CC0). Their background
 - `ohr-vase.webp`: George E. Ohr, *Vase*, ca. 1897–1900. Earthenware. The Met, Gift of Robert A. Ellison Jr., 2018. https://www.metmuseum.org/art/collection/search/20357
 
 Dresser drew a teapot in which every part is where it is for a reason. Ohr pinched and folded each pot by hand, so no two are alike. That is why they are here.
+
+## Photographs from the owner
+
+Supplied by Eoin Forker for this site. They are not public domain: don't reuse them outside the Ghast site.
+
+- `forker-lens.webp`: a hand holding a camera lens over a bed of magenta pinks. Supplied by Eoin Forker. In the home page's row of captures.
+- `forker-palm.webp`: a palm seen through blurred leaves in the foreground. Supplied by Eoin Forker. Among the works round the home page's headline.
 
 ## Guest work
 
