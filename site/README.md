@@ -29,8 +29,14 @@ pictures, type and colour:
 
 1. **The bar**: the mark and the name in grey; two words, Manifesto and
    Pricing, and a flat green Get Ghast. On a phone the words fold into one,
-   **Menu**, a `<details>` that opens every page over the page (it works
-   without the script).
+   **Menu**, a `<details>` (it works without the script) that opens a calm
+   sheet under the bar on the page's own colour: the pages at a reading
+   size, the one you are on in full ink with a small green dot, a hover that
+   fills and a press one step darker; Get Ghast as the one green button at
+   its foot (the bar's steps aside), Source and the theme small beneath. A
+   thin veil of the page's colour covers the rest. It fades in and out, and
+   closes on Escape, a tap outside, a link or Menu again; while it is open
+   Tab stays inside it and the page under it holds still.
 2. **The hero**: "Keep why you designed it that way." in Bricolage Grotesque
    800, very tight, with a malachite scholar's rock (`public/photos`, The Met,
    public domain) under its last line. The ghost, drawn as a line, perches on
