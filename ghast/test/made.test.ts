@@ -147,11 +147,11 @@ describe('Brand v6: made by people', () => {
   it('has two faces with two jobs, Geist for the interface and Geist Mono for machine data, each with its licence', () => {
     // Only these files are ever asked for, and every one ships beside its licence.
     const files = new Set(app.flatMap(f => [...read(f).matchAll(/url\("fonts\/([^"]+)"\)/g)].map(m => m[1])));
-    for (const f of files) expect(f, 'a face of the system').toMatch(/^(sans-[456]00|mono-[45]00|bricolage-grotesque(-ext)?|instrument-serif(-italic)?(-ext)?)\.woff2$/);
+    for (const f of files) expect(f, 'a face of the system').toMatch(/^(sans-[456]00|mono-[45]00|bricolage-grotesque(-ext)?|source-serif-4(-italic)?(-ext)?)\.woff2$/);
     expect([...files].some(f => f.startsWith('bricolage'))).toBe(true);
-    expect([...files].some(f => f.startsWith('instrument-serif'))).toBe(true);
+    expect([...files].some(f => f.startsWith('source-serif-4'))).toBe(true);
     const shipped = fs.readdirSync(path.join(root, 'assets', 'fonts'));
-    for (const lic of ['BricolageGrotesque-OFL.txt', 'InstrumentSerif-OFL.txt']) { expect(shipped).toContain(lic); expect(read(path.join(root, 'assets', 'fonts', lic))).toMatch(/SIL Open Font License, Version 1\.1/); }
+    for (const lic of ['BricolageGrotesque-OFL.txt', 'SourceSerif4-OFL.txt']) { expect(shipped).toContain(lic); expect(read(path.join(root, 'assets', 'fonts', lic))).toMatch(/SIL Open Font License, Version 1\.1/); }
     expect(read(path.join(root, 'build.mjs'))).toMatch(/Geist-OFL\.txt/);
     // The old book serif is gone from the app.
     for (const f of [...app, ...code]) expect(read(f), rel(f)).not.toMatch(/Newsreader|serif-500|serif-400-italic|"Ghast Serif"/);
@@ -202,7 +202,7 @@ describe('Brand v6: made by people', () => {
   it('draws the public pages in the same system: the two faces, two radii, one shadow, and the old book serif gone', () => {
     const src = pages.map(read).join('\n');
     expect(src).not.toMatch(/Newsreader|newsreader/);
-    expect(src).toMatch(/bricolage-grotesque\.woff2/); expect(src).toMatch(/instrument-serif-italic\.woff2/); expect(src).toMatch(/instrument-serif\.woff2/);
+    expect(src).toMatch(/bricolage-grotesque\.woff2/); expect(src).toMatch(/source-serif-4-italic\.woff2/); expect(src).toMatch(/source-serif-4\.woff2/);
     expect(src).toMatch(/--r:10px/);
     const radii = [...src.matchAll(/(?<![-\w])border-radius\s*:\s*([^;}"]+)/g)].map(m => m[1].trim()).filter(v => !v.split(/\s+/).every(t => ['0', 'var(--r)', '999px', '50%', '10px', 'inherit'].includes(t.replace(/!important$/, ''))));
     expect(radii).toEqual([]);

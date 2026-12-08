@@ -63,8 +63,8 @@ export const FONTS = `
 @font-face{font-family:"Geist";src:url("/fonts/geist-500.woff2") format("woff2");font-weight:500 600;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url("/fonts/geist-mono-400.woff2") format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Ghast Display";src:url("/fonts/bricolage-grotesque.woff2") format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:"Ghast Words";src:url("/fonts/instrument-serif-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap;size-adjust:112%}
-@font-face{font-family:"Ghast Argue";src:url("/fonts/instrument-serif.woff2") format("woff2");font-weight:400;font-display:swap;size-adjust:112%}`;
+@font-face{font-family:"Ghast Words";src:url("/fonts/source-serif-4-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap;size-adjust: 96%}
+@font-face{font-family:"Ghast Argue";src:url("/fonts/source-serif-4.woff2") format("woff2");font-weight:400;font-display:swap;size-adjust: 96%}`;
 
 // The app's system (ghast/docs/BRAND.md, "The system"), read-only: the same paper, ink, one flat accent, two faces with two
 // jobs, hairlines rather than boxes, two radii (--r and round) and one shadow for what floats. A visitor sees what the

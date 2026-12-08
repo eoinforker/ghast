@@ -35,7 +35,7 @@ for (const f of fs.readdirSync('assets/web')) fs.copyFileSync(`assets/web/${f}`,
 fs.copyFileSync('../Resources/Demo/images/dow-sky-1.jpg', `${web}/example.jpg`);
 fs.mkdirSync(`${web}/fonts`, { recursive: true });
 // Type: Geist and Geist Mono for the interface and machine data (from npm), Bricolage Grotesque for what Ghast says
-// large, Instrument Serif for statements and, in italic, a person's own words (kept in assets/fonts with their licences).
+// large, Source Serif 4 for statements and, in italic, a person's own words (kept in assets/fonts with their licences).
 // All SIL OFL; each licence travels beside its fonts.
 const fonts = {
   'sans-400.woff2': '@fontsource/geist-sans/files/geist-sans-latin-400-normal.woff2',

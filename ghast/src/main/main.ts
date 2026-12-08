@@ -1032,7 +1032,7 @@ function standardsOut(scope: string | null, format: 'md' | 'html') {
   if (format === 'html') {
     // The page's own faces travel with it, so it reads as it does in Ghast wherever it is opened or printed.
     fs.mkdirSync(fonts, { recursive: true });
-    for (const f of ['bricolage-grotesque.woff2', 'instrument-serif.woff2', 'instrument-serif-italic.woff2', 'sans-400.woff2', 'sans-500.woff2', 'mono-400.woff2', 'BricolageGrotesque-OFL.txt', 'InstrumentSerif-OFL.txt', 'Geist-OFL.txt'])
+    for (const f of ['bricolage-grotesque.woff2', 'source-serif-4.woff2', 'source-serif-4-italic.woff2', 'sans-400.woff2', 'sans-500.woff2', 'mono-400.woff2', 'BricolageGrotesque-OFL.txt', 'SourceSerif4-OFL.txt', 'Geist-OFL.txt'])
       try { fs.copyFileSync(path.join(dist, 'fonts', f), path.join(fonts, f)); } catch { /* the page falls back to the system's faces */ }
   }
   const file = path.join(folder, format === 'html' ? 'index.html' : `${safe(scope ?? 'My')} standards.md`);
