@@ -34,8 +34,15 @@ async function until(what, fn, ms = 8000) {
   const drawn = () => win.locator('.content [data-id]').count();
   const selCount = async () => (await win.locator('.selbar b').count()) ? parseInt(await win.locator('.selbar b').innerText(), 10) : 0;
   const scroll = y => win.locator('.content').evaluate((el, y) => { el.scrollTop = y < 0 ? el.scrollHeight : y; }, y).then(frame);
-  const tab = t => win.locator('.tabs button', { hasText: t }).first().click();
-  const view = async (what) => { await win.locator('.tools .icon[title="View"]').click(); await win.locator('.pop.view-menu button', { hasText: what }).click(); await win.keyboard.press('Escape'); await frame(); };
+  const tab = async t => {
+    if (t === 'Rooms') return win.locator('.dock .rooms').click();
+    if (!(await win.locator('.tabs').count())) await win.locator('.dock .lib').click();
+    const d = win.locator('.tabs button', { hasText: t });
+    if (await d.count()) return d.first().click();
+    await win.locator('.tabs .views-more').click();
+    await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
+  };
+  const filter = async (what) => { await win.locator('.tools .filter-btn').click(); await win.locator('.pop.filter-menu button', { hasText: what }).first().click(); await win.keyboard.press('Escape'); await frame(); };
   const toast = () => win.locator('.toast span').first().innerText().catch(() => '');
   const idsOf = sel => win.locator(sel).evaluateAll(els => els.map(el => el.dataset.id));
   const centre = async loc => { const b = await loc.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
@@ -265,36 +272,31 @@ async function until(what, fn, ms = 8000) {
   await win.mouse.click(5, 5);
   step('timeline and map');
 
-  // Everything: all 5,000 with automatic captures shown, as a grid, a list and a moodboard.
+  // Everything: one windowed grid across the library, with the short filter and sort menu.
   await win.locator('.dock .lib').click(); await tab('Everything');
-  await view('Automatic captures too');
   await until('everything draws', async () => (await drawn()) > 4);
   assert.ok(await drawn() < 60);
+  const allKept = (await state()).entries.filter(e => e.origin !== 'auto' && e.origin !== 'git' || e.favorite).length;
   await win.keyboard.press('Control+a');
-  assert.equal(await selCount(), 5000);
+  assert.equal(await selCount(), allKept);
   const ms = await timed(async () => { await win.locator('.home .block').nth(2).click({ modifiers: ['Control'] }); });
-  assert.ok(ms < 400, `selecting one of 5,000 is quick (${ms} ms)`);
+  assert.ok(ms < 400, `selecting one of ${allKept} is quick (${ms} ms)`);
   await win.keyboard.press('Escape');
   await scroll(-1);
-  await until('the oldest is at the bottom', async () => (await idsOf('.home .block')).includes('BIG-00000'));
+  await until('the oldest is at the bottom', async () => (await idsOf('.home .block')).some(id => /^BIG-000/.test(id)));
   await pic('grid-everything');
-  await view('List');
-  await until('a long list is windowed', async () => { const n = await win.locator('.rows .row-block').count(); return n > 5 && n < 80; });
-  await scroll(-1);
-  await until('to its end', async () => (await idsOf('.rows .row-block')).includes('BIG-00000'));
-  await win.keyboard.press('ArrowUp'); await win.keyboard.press('ArrowUp');
-  assert.equal(await win.locator('.rows .row-block.cur').count(), 1);
-  await pic('grid-list');
-  await view('Moodboard');
-  await until('a long moodboard is drawn in runs', async () => { const n = await win.locator('.blocks.mood .block').count(); return n > 5 && n < 400; });
-  await pic('grid-mood');
-  await view('Grid'); await view('Everything you kept');
-  step('everything, at 5,000');
+  await filter('Oldest');
+  await scroll(0);
+  await until('oldest first', async () => (await idsOf('.home .block')).slice(0, 4).some(id => /^BIG-000/.test(id)));
+  await filter('Notes');
+  await until('filtered to notes', async () => (await drawn()) > 0);
+  await filter('All'); await filter('Newest');
+  step('everything, windowed with filter and sort');
 
   // A room: drag to rearrange, undo, take out.
-  // The library's rooms are covers; a block is carried to one from Everything, the Rooms tab opening under the hand.
+  // The library's rooms are covers; a block is carried to one from Everything, the Rooms place in the dock opening under the hand.
   await tab('Everything'); await scroll(0);
-  await drag(await centre(win.locator('.home .block').first()), await centre(win.locator('.tabs button', { hasText: 'Rooms' })));
+  await drag(await centre(win.locator('.home .block').first()), await centre(win.locator('.dock .rooms')));
   await until('the tab opens under the hand', async () => (await win.locator('.room-card', { hasText: 'Brand guidelines' }).count()) === 1);
   { const card = await centre(win.locator('.room-card', { hasText: 'Brand guidelines' })); await win.mouse.move(card.x, card.y, { steps: 5 }); }
   assert.equal(await win.locator('.carry-to').innerText(), 'Connect to Brand guidelines', 'a room card takes a drop');

@@ -87,7 +87,7 @@ const step = s => console.log('ok  ' + s);
     await pic('teams-pop');
     await win.locator('.teams-pop .side-new').fill('Studio North'); await win.locator('.teams-pop .side-new').press('Enter');
     await win.waitForSelector('.team-page .team-head');
-    assert.match(await win.locator('.team-head').innerText(), /Studio North[\s\S]*Owner · 1 person · 0 shares/i);
+    await until('team loaded', async () => /Studio North[\s\S]*Owner · 1 person · 0 shares/i.test(await win.locator('.team-head').innerText()));
     assert.match(await win.locator('.team-head .team-plan').innerText(), /free while in preview/i);
     assert.match(await win.locator('#team-space').innerText(), /Nothing has been shared yet/);
     const teams = (await win.evaluate(() => window.ghast.call('teamCall', 'GET', '/api/teams'))).teams;
@@ -103,7 +103,7 @@ const step = s => console.log('ok  ' + s);
 
     // 5. Sharing a project from its sheet: asked first, in words.
     await win.locator('.team-page .focus-top .round').click();
-    await win.locator('.topbar .icon[aria-label="Project"]').click();
+    await win.locator('.topbar .tools .more').click(); await win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click();
     await win.locator('.sheet .btn', { hasText: 'Share…' }).click();
     await win.waitForSelector('.sheet .share-teams');
     await win.locator('.sheet .share-teams').scrollIntoViewIfNeeded();

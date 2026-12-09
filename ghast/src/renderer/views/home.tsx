@@ -6,6 +6,7 @@ import { AppState, call, fmtDay, media, onWeb } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
 import { Block, Empty, Icon, I, Thumb, press } from '../parts';
 import { CoverArt, coverItems } from '../cover';
+import { waitingForWhy } from '../../core/why';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
 import { Seasons } from './seasons';
@@ -91,10 +92,7 @@ export function Home({ state, where, go, onAccount, frame, view, setView, rooms,
   );
   const yours = stats.filter(s => !examples.has(s.name)), shipped = stats.filter(s => examples.has(s.name));
   // Where to start: what was kept lately with no why yet (Things' Today). The newest first, at most six, none automatic.
-  const waiting = useMemo(() => {
-    const since = Date.now() - 14 * 864e5;
-    return entries.filter(e => !e.example && !isAutomatic(e) && !hasWhy(e) && e.kind !== 'decision' && (Date.parse(e.createdAt) || 0) > since).sort(byTime).reverse();
-  }, [entries]);
+  const waiting = useMemo(() => waitingForWhy(entries, projects).sort(byTime).reverse(), [entries, projects]);
 
   return (
     <div className="home">
@@ -109,7 +107,7 @@ export function Home({ state, where, go, onAccount, frame, view, setView, rooms,
       </header>}
 
       {view === 'projects' && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
-        <div className="waiting-say"><b>Waiting for a why</b><span>{waiting.length === 1 ? 'One thing' : `${waiting.length} things`} kept in the last two weeks without one. A line each is enough.</span></div>
+        <div className="waiting-say"><b>Waiting for a why</b></div>
         <div className="table">{waiting.slice(0, 6).map(e => <Thumb key={e.id} entry={e} height={84} caption onClick={ev => onOpen(e.id, ev)} />)}{waiting.length > 6 && <span className="more">and {waiting.length - 6} more</span>}</div>
       </section>}
       {view === 'projects' && (

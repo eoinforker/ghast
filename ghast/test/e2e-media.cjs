@@ -46,7 +46,7 @@ async function until(what, fn, ms = 10000) {
   const savedFile = () => until('a file is written', () => fs.existsSync(saved) && fs.readdirSync(saved).find(f => !f.endsWith('.part')), 90000).then(f => path.join(saved, f));
 
   await win.waitForSelector('.app');
-  await win.locator('.onboarding button', { hasText: 'Skip setup' }).click();
+  await win.waitForSelector('.fr'); await win.keyboard.press('Escape');
   await win.waitForSelector('.topbar');
   await win.keyboard.press(`${mod}+z`);
   await until('nothing to undo yet', async () => (await toast()) === 'Nothing to undo');
@@ -245,7 +245,7 @@ async function until(what, fn, ms = 10000) {
 
   // MARK: The map: undo, redo, Delete, and a question
   await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
-  await win.locator('.tabs button', { hasText: /Themes|Map/ }).first().click();
+  await win.locator('.tabs .views-more').click(); await win.locator('.views-menu .pop-row', { hasText: /Themes|Map/ }).first().click();
   await win.waitForSelector('.map .pin');
   const board = async () => (await state()).themes.Glasshouse;
   // A capture dragged into another group, then taken back and done again.

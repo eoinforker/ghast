@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.join(__dirname, '..');
 const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-const rel = (f: string) => path.relative(root, f);
+const rel = (f: string) => path.relative(root, f).replace(/\\/g, '/');
 const sheets = [...walk(path.join(root, 'src', 'renderer')), ...walk(path.join(root, 'src', 'web'))].filter(f => f.endsWith('.css'));
 const code = [...walk(path.join(root, 'src', 'renderer')), ...walk(path.join(root, 'src', 'web'))].filter(f => /\.tsx?$/.test(f));
 // The public pages carry their styles inline, as strings.
@@ -42,6 +42,7 @@ const LINEAR_OK: { why: string; ok: (d: { sel: string; prop: string; value: stri
   { why: 'a scroll fade mask', ok: d => /^(-webkit-)?mask(-image)?$/.test(d.prop) },
   { why: 'the ruled lines of a note', ok: d => /\.(k|fw)-(note|inspiration)\b/.test(d.sel) && /^repeating-linear-gradient\(transparent 0 \d+px, [^,]+(\([^)]*\))?[^,]* \d+px \d+px\)/.test(d.value.replace(/^#[0-9a-f]{6} /i, '')) },
   { why: 'the fade that cuts off long words', ok: d => /\.b-words::after$/.test(d.sel) || /\.pin-words$/.test(d.sel) && /^(-webkit-)?mask/.test(d.prop) },
+  { why: 'the paper fade behind the floating dock', ok: d => /\.main::after$/.test(d.sel) && /var\(--paper\)/.test(d.value) },
   { why: 'a slider track filled to its value', ok: d => /slider-runnable-track/.test(d.sel) && /var\(--v\), var\(--edge\) var\(--v\)\)/.test(d.value) },
 ];
 
@@ -117,13 +118,13 @@ describe('Brand v6: made by people', () => {
 
   // The system (docs/BRAND.md, "The system"): held for the app and the web app, whose sheets are all in src/.
   const app = sheets;
-  it('has two radii: --r (10px) and round; a capture keeps its square corners', () => {
+  it('has near-square radii (--r, --r-float) and round; a capture keeps its square corners', () => {
     const defs = app.flatMap(f => [...strip(read(f)).matchAll(/--r(-[a-z]+)?\s*:\s*([^;}]+)/g)].map(m => `${rel(f)} --r${m[1] ?? ''}: ${m[2].trim()}`));
-    expect(defs).toEqual(['src/renderer/styles.css --r: 10px']);
+    expect(defs).toEqual(['src/renderer/look.css --r: 2px', 'src/renderer/look.css --r-float: 6px', 'src/renderer/styles.css --r: 10px']);
     const found: string[] = [];
     for (const f of app) for (const d of declarations(read(f))) {
       if (!/^border(-(top|bottom)-(left|right))?-radius$/.test(d.prop)) continue;
-      for (const t of d.value.replace(/\s*!important$/, '').split(/\s+/)) if (!['0', 'var(--r)', '999px', '50%', 'inherit'].includes(t)) found.push(`${rel(f)} ${d.sel.slice(0, 60)}: ${d.value}`);
+      for (const t of d.value.replace(/\s*!important$/, '').split(/\s+/)) if (!['0', 'var(--r)', 'var(--r-float)', '999px', '50%', 'inherit'].includes(t)) found.push(`${rel(f)} ${d.sel.slice(0, 60)}: ${d.value}`);
     }
     expect(found).toEqual([]);
   });
@@ -141,7 +142,7 @@ describe('Brand v6: made by people', () => {
     }
     expect(found).toEqual([]);
     const defined = app.flatMap(f => declarations(read(f)).filter(d => d.prop === '--sh-3').map(() => rel(f)));
-    expect([...new Set(defined)].sort()).toEqual(['src/renderer/cover.css', 'src/web/web.css']);
+    expect([...new Set(defined)].sort()).toEqual(['src/renderer/cover.css', 'src/renderer/look.css', 'src/web/web.css']);
   });
 
   it('has two faces with two jobs, Geist for the interface and Geist Mono for machine data, each with its licence', () => {
@@ -177,7 +178,7 @@ describe('Brand v6: made by people', () => {
       '.ov-size', '.cropper-bar .mono',                               // a pixel readout
       '.mem-log td:first-child',                                      // times in a log
       '.film-times', '.f-film-cut .mono', '.voice-row .mono', '.island .time', '.island .say .time', // a clock while recording or trimming
-      '.mem-host', '.b-words.k-link p', '.b-words.b-linkcard .lc-path', '.thumb .words.k-link p', '.sheet input.join-link, .join-link', '.sh-url', // an address
+      '.mem-host', '.b-words.k-link p', '.b-words.b-linkcard .lc-path', '.block:not(.small) .b-linkcard .lc-domain, .block:not(.small) .b-linkcard .lc-path', '.app .pop-row em.mono', '.thumb .words.k-link p', '.sheet input.join-link, .join-link', '.sh-url', // an address
       '.fault-said',                                                  // an error, as the machine said it
     ]);
     const found: string[] = [];

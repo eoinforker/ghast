@@ -8,6 +8,7 @@ import { Asset, Options, createApp } from '../service/src/app';
 import { localEnv } from '../service/src/local';
 import { mediaType } from '../service/src/sync';
 import { APP_POLICY, COOKIE, cookieOf, csrfOf } from '../service/src/web';
+import { PLAYER_HOSTS } from '../src/core/embed';
 
 const schema = fs.readFileSync(path.join(__dirname, '..', 'service', 'schema.sql'), 'utf8');
 const PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
@@ -150,7 +151,9 @@ describe('the app at /app', () => {
     const csp = page.headers.get('content-security-policy')!;
     expect(csp).toBe(APP_POLICY);
     for (const part of ["default-src 'none'", "script-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"]) expect(csp).toContain(part);
-    expect(csp).not.toMatch(/script-src[^;]*unsafe|https?:|\*/);
+    const nonFrame = csp.split(';').map(s => s.trim()).filter(s => !s.startsWith('frame-src ')).join('; ');
+    expect(nonFrame).not.toMatch(/script-src[^;]*unsafe|https?:|\*/);
+    expect(csp).toContain(`frame-src ${PLAYER_HOSTS.join(' ')}`);
     expect(page.headers.get('cache-control')).toBe('no-cache');
     expect(page.headers.get('x-frame-options')).toBe('DENY');
     expect(page.headers.get('strict-transport-security') ?? '').toBe('');

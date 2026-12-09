@@ -36,8 +36,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await win.setViewportSize({ width: 1360, height: 860 }).catch(() => {});
     win.on('dialog', d => d.accept());
     await win.waitForSelector('.app');
-    await win.locator('.onboarding .ob-skip').click();
-    await until('onboarding gone', async () => !(await win.locator('.onboarding').count()));
+    await win.waitForSelector('.fr'); await win.keyboard.press('Escape');
+    await until('first run gone', async () => !(await win.locator('.fr').count()));
     if (dark) await win.emulateMedia({ colorScheme: 'dark' });
     const c = {
       name, app, win, home: path.join(tmp, name),
@@ -105,9 +105,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       const n = Object.fromEntries(rows.map(r => [r.kind, r.n]));
       assert.equal(n.entry, 2, 'her two blocks, and none of the examples'); assert.ok(n.project >= 2); assert.equal(n.settings, 1); }
     assert.ok(!held().includes('Glasshouse'), 'the examples that came with Ghast are not sent');
-    { const menu = await a.menu(); await until('the menu says so', async () => /Private copy\s*Up to date/.test(await menu.locator('.sync-line').innerText()));
+    { const menu = await a.menu(); await until('the menu says so', async () => /Storage\s*(Up to date|\d+ [KMG]B of 10 GB)/.test(await menu.locator('.storage-line').innerText()));
       await a.pic('sync-menu'); await a.win.keyboard.press('Escape'); }
-    step('first upload: signing in keeps a private copy, and the me menu says “Up to date”');
+    step('first upload: signing in keeps a private copy, and the me menu shows Storage');
 
     // Nothing of it is public, and nothing of it answers without the session.
     for (const url of ['/api/sync/pull?since=0', '/api/sync', `/api/sync/blobs/${crypto.createHash('sha256').update(fs.readFileSync(picA)).digest('hex')}/0`]) assert.equal((await fetch(base + url)).status, 401, url);
@@ -177,7 +177,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await b.call('addNote', 'Brand', { title: 'Made on B while offline' });
     await b.call('update', four.id, { title: 'Four type sizes, renamed offline' });
     await until('A says it is offline', async () => (await a.state()).sync.state === 'offline');
-    { const menu = await a.menu(); await until('in words', async () => /Offline, will catch up/.test(await menu.locator('.sync-line').innerText())); await a.pic('sync-offline'); await a.win.keyboard.press('Escape'); }
+    { const menu = await a.menu(); await until('in words', async () => /Offline, will catch up/.test(await menu.locator('.storage-line').innerText())); await a.pic('sync-offline'); await a.win.keyboard.press('Escape'); }
     assert.ok((await a.titles()).includes('Made on A while offline'), 'everything still works on the computer');
     // B is closed while offline, with changes waiting. What it knew is on disk.
     await b.app.close(); apps.splice(apps.indexOf(b.app), 1);
@@ -192,7 +192,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     // A project kept on this computer only never leaves it.
     await a.call('createProject', 'Client under NDA');
     await a.call('saveSettings', { currentProject: 'Client under NDA' });
-    { const menu = await a.menu(); await menu.locator('.pop-row', { hasText: 'Sources for Client under NDA' }).click(); await a.win.waitForSelector('.sheet');
+    { await a.win.locator('.dock .proj').click(); await a.win.locator('.side-list .side-item', { hasText: 'Client under NDA' }).click();
+      await a.win.locator('.topbar .tools .more').click(); await a.win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click(); await a.win.waitForSelector('.sheet');
       const sw = a.win.locator('.sheet .toggle[aria-label="Keep on this computer only"]');
       assert.equal(await sw.getAttribute('aria-checked'), 'false', 'off unless asked for');
       await sw.click(); await until('switched on', async () => (await sw.getAttribute('aria-checked')) === 'true');
@@ -234,7 +235,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     step('settings that should travel do, and keys never');
 
     // Sharing: a room by link. The link opens as a read-only page; nothing about it is public.
-    await a.win.locator('.dock .lib').click(); await a.win.locator('.tabs button', { hasText: 'Rooms' }).first().click();
+    await a.win.locator('.dock .rooms').click();
     await a.win.locator('.chan-card.room-card', { hasText: 'Brand guidelines' }).click();
     await a.win.locator('.room .share-btn').click(); await a.win.locator('.sh-reach .sh-opt').nth(1).click();
     await a.win.waitForSelector('.sh-link');
@@ -265,7 +266,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 
     // A project, shared by link from its sheet.
     await a.call('saveSettings', { currentProject: 'Brand' });
-    { const menu = await a.menu(); await menu.locator('.pop-row', { hasText: 'Sources for Brand' }).click(); await a.win.waitForSelector('.sheet');
+    { await a.win.locator('.dock .proj').click(); await a.win.locator('.side-list .side-item', { hasText: 'Brand' }).click();
+      await a.win.locator('.topbar .tools .more').click(); await a.win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click(); await a.win.waitForSelector('.sheet');
       await a.win.locator('.sheet .btn', { hasText: 'Share…' }).click();
       await a.win.locator('.sh-reach .sh-opt').nth(1).click();
       const pub = await until('the project is shared', async () => (await a.state()).projects.find(p => p.name === 'Brand').pub);
@@ -311,7 +313,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       const win = await until('main window', async () => app.windows().find(w => !/#(island|overlay)/.test(w.url())));
       win.on('dialog', d => d.accept());
       await win.waitForSelector('.app');
-      if (await win.locator('.onboarding .ob-skip').count()) await win.locator('.onboarding .ob-skip').click();
+      if (await win.locator('.fr').count()) await win.keyboard.press('Escape');
       const c = { name, app, win, home: path.join(tmp, name), call: (...a) => win.evaluate(args => window.ghast.call(...args), a), state: () => win.evaluate(() => window.ghast.call('state')) };
       c.titles = async project => (await c.state()).entries.filter(e => !e.example && (!project || e.project === project)).map(e => e.title).sort();
       c.find = async title => (await c.state()).entries.find(e => e.title === title);

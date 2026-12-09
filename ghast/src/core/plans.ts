@@ -31,7 +31,7 @@ export const PLANS: Record<PlanID, Plan> = {
 /** The words every place that mentions price uses. Nothing here may promise a price that has not been set. */
 export const PRICING_WORDS = {
   free: 'Free, for everyone. Every individual keeps everything Ghast does for them, free, forever.',
-  teams: 'Ghast for teams is in free preview. Teams can be made and used now; nothing is charged and no card is asked for. Teams are the only thing Ghast will ever charge for, and owners will be told before that starts.',
+  teams: 'Ghast for teams is in free preview. Teams can be made and used now; nothing is charged and no card is asked for. The only thing Ghast will charge for is storage beyond the free amount, at what it costs, shown before anyone pays.',
 };
 
 export interface TeamLimits {

@@ -2,7 +2,8 @@
 // Absent in a browser (shell.ts says so), so nothing here runs there.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, I } from '../renderer/parts';
-import { keepShared, projectNames, currentProject, Shared1, tell, tellUndo, web } from './backend';
+import { call, keepShared, projectNames, currentProject, Shared1, tell, tellUndo, web } from './backend';
+import { keepWhy } from '../core/directions';
 import { onPhone, shell, Waiting } from './shell';
 
 const RECENT = 'ghast.phone.recent', HELD = 'ghast.phone.held';
@@ -186,15 +187,31 @@ function ShareSheet({ waiting, signedIn, onClose }: { waiting: Waiting[]; signed
     await shell.done(waiting.map(w => w.id));
     usedProject(into);
     shell.tick();
+    setKept(ids);
     setBusy('saved');
-    tellUndo(why.trim() ? `Kept in ${into}, with its why` : `Kept in ${into}`, ids);
-    setTimeout(() => close(true), fromShare ? 700 : 0);
+  };
+  // One tap: what was shared is kept at once, in the project last used. The sheet then says where it went; a project
+  // chip moves it, and the why is an optional line that never holds the save up. Left alone, the sheet closes itself.
+  const [kept, setKept] = useState<string[]>([]);
+  const [touched, setTouched] = useState(false);
+  useEffect(() => { if (signedIn && ready && !busy) save(); }, [ready]);
+  useEffect(() => {
+    if (busy !== 'saved' || touched) return;
+    const t = setTimeout(() => { tellUndo(`Kept in ${into}`, kept); close(true); }, 4000);
+    return () => clearTimeout(t);
+  }, [busy, touched, into]);
+  const moveTo = async (p: string) => { setInto(p); setTouched(true); if (kept.length) { await call('move', kept, p); usedProject(p); } };
+  const done = async () => {
+    if (kept.length && why.trim()) await call('updateMany', kept, keepWhy({ rationale: '' }, why, Date.now()));
+    tellUndo(why.trim() ? `Kept in ${into}, with its why` : `Kept in ${into}`, kept);
+    close(true);
   };
 
   const n = pictures.length + words.length;
   return (
     <div className={`ps-scrim ${leaving ? 'leaving' : ''}`} onClick={e => { if (e.target === e.currentTarget && !busy) close(false); }}>
-      <form className="ps-sheet" role="dialog" aria-modal="true" aria-label="Keep in Ghast" onSubmit={e => { e.preventDefault(); save(); }}>
+      <form className="ps-sheet" role="dialog" aria-modal="true" aria-label="Keep in Ghast" onSubmit={e => { e.preventDefault(); if (busy === 'saved') done(); else save(); }}>
+        {busy === 'saved' && <p className="ps-kept" role="status">Kept in <b>{into}</b></p>}
         <i className="ps-handle" aria-hidden />
         <div className={`ps-things ${n === 1 ? 'one' : ''}`}>
           {pictures.map(w => { const f = files.get(w.id); return f
@@ -204,14 +221,14 @@ function ShareSheet({ waiting, signedIn, onClose }: { waiting: Waiting[]; signed
             ? <div key={i} className="ps-link"><b>{t.label}</b><span>{t.link.replace(/^https?:\/\//i, '').replace(/\/$/, '')}</span></div>
             : <blockquote key={i} className="ps-note">{'body' in t ? t.body.slice(0, 400) : ''}</blockquote>)}
         </div>
-        <input className="ps-why" autoFocus enterKeyHint="done" value={why} onChange={e => setWhy(e.target.value)} placeholder="Why?" aria-label="Why keep it" maxLength={4000} />
+        <input className="ps-why" enterKeyHint="done" value={why} onChange={e => { setWhy(e.target.value); setTouched(true); }} onFocus={() => setTouched(true)} placeholder="Why this?" aria-label="Why this? Optional" maxLength={4000} />
         {signedIn
           ? <div className="ps-into" role="radiogroup" aria-label="Into project">
-              {projects.map(p => <button type="button" key={p} role="radio" aria-checked={p === into} className={p === into ? 'on' : ''} onClick={() => setInto(p)}>{p}</button>)}
+              {projects.map(p => <button type="button" key={p} role="radio" aria-checked={p === into} className={p === into ? 'on' : ''} onClick={() => busy === 'saved' ? moveTo(p) : setInto(p)}>{p}</button>)}
             </div>
           : <p className="ps-say">You’re not signed in. It waits on this phone, with its why, until you are.</p>}
-        <button type="submit" className="btn primary ps-save" disabled={!ready || (signedIn && !into)} aria-busy={busy === 'saving'}>
-          {busy === 'saving' ? 'Saving…' : busy === 'saved' ? 'Saved' : n > 1 ? `Save ${n}` : 'Save'}
+        <button type="submit" className="btn primary ps-save" disabled={busy === 'saving' || !ready || (signedIn && !into)} aria-busy={busy === 'saving'}>
+          {busy === 'saving' ? 'Saving…' : busy === 'saved' ? 'Done' : n > 1 ? `Save ${n}` : 'Save'}
         </button>
       </form>
     </div>

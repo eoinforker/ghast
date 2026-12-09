@@ -68,7 +68,7 @@ describe('the agent server', () => {
 
 describe('the workflows', () => {
   const dir = path.join(__dirname, '..', '..', '.github', 'workflows');
-  const read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8');
+  const read = (f: string) => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
   /** The text of every run: script in a workflow (single-line and block). */
   const scripts = (yml: string) => {
     const out: string[] = [], lines = yml.split('\n');

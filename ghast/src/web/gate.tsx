@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mark } from '../renderer/ghost';
-import { Seg } from '../renderer/parts';
+import { Mark, Mascot } from '../renderer/ghost';
 import { canMail, forgotPassword, signIn, signUp, web } from './backend';
 
 /** The why written on that block in the example project (Resources/Demo), word for word; test/web.test.ts holds it to the file. */
@@ -14,7 +13,8 @@ type Field = 'name' | 'handle' | 'email' | 'password';
  * is always ready; pressed too early, it says what is missing and puts the cursor there.
  */
 export function Gate() {
-  const [mode, setMode] = useState<'in' | 'new'>('in');
+  // A new visitor arrives from the website to make an account; one who has one says so with a link.
+  const [mode, setMode] = useState<'in' | 'new'>(() => /[?&#](new|signup)\b/.test(location.search + location.hash) ? 'new' : 'in');
   const [forgot, setForgot] = useState<null | 'ask' | 'off' | 'sent'>(null);
   const [said, setSaid] = useState('');
   const [handle, setHandle] = useState(''); const [email, setEmail] = useState(''); const [name, setName] = useState(''); const [password, setPassword] = useState('');
@@ -37,8 +37,10 @@ export function Gate() {
     const gap = missing();
     if (gap) return fail(...gap);
     setBusy(true); setError(''); setWrong(null);
+    // A new account opens on the first run (src/renderer/views/firstrun.tsx), once.
+    if (mode === 'new') try { localStorage.setItem('ghast.welcome', '1'); } catch { /* private window: no first run */ }
     const r = mode === 'new' ? await signUp(handle.trim(), email.trim(), password, name.trim()) : await signIn((handle || email).trim(), password);
-    if (r?.error) { setBusy(false); fail(r.error); }
+    if (r?.error) { setBusy(false); fail(r.error); try { localStorage.removeItem('ghast.welcome'); } catch { /* private window */ } }
   };
   const startForgot = async () => {
     setBusy(true); setError('');
@@ -67,11 +69,11 @@ export function Gate() {
     </div>
   );
   const host = location.host;
-  const title = forgot ? 'A new password' : mode === 'new' ? 'Make your account' : 'Welcome back';
+  const title = forgot ? 'a new password.' : mode === 'new' ? 'keep why you made it that way.' : 'welcome back.';
   const line = forgot === 'off' ? `${host} can’t send email, so a password can’t be reset here. Whoever runs it can help.`
     : forgot === 'sent' ? `${said} The link opens a page to choose a new password, once, for a short while.`
     : forgot === 'ask' ? 'We’ll email you a link to choose a new one.'
-    : web.note || (mode === 'new' ? 'Keep your work and why you made it. Private unless you share it.' : 'Your archive, private, in this browser.');
+    : web.note || '';
   return (
     <div className="gate">
       <header className="gate-top">
@@ -81,13 +83,13 @@ export function Gate() {
       <div className="gate-stage">
         {/* One real block from the example: the work at its own shape, and the line the designer wrote under it. */}
         <figure className="gate-work">
+          <span className="gate-perch"><Mascot /></span>
           <img src="example.jpg" width={843} height={1232} alt="Ambassadeurs: Aristide Bruant, a poster by Henri de Toulouse-Lautrec, 1892: a man in a black hat and coat with a red scarf thrown round his neck" />
-          <figcaption><q>{EXAMPLE_WHY}</q><span>Toulouse-Lautrec, 1892, from Glasshouse, the example.</span></figcaption>
+          <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Ambassadeurs, Toulouse-Lautrec</span></figcaption>
         </figure>
         <main className="gate-form" key={forgot ? 'forgot' : 'in'}>
-          <Mark size={30} />
           <h1>{title}</h1>
-          <p className="gate-say">{line}</p>
+          {line && <p className="gate-say">{line}</p>}
           {forgot ? <>
             {forgot === 'ask' ? <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) send(); }}>
               {input('email', 'The email on the account', email, setEmail, { type: 'email', autoComplete: 'email', autoFocus: true })}
@@ -96,7 +98,6 @@ export function Gate() {
               {back}
             </form> : <div className="acct">{back}</div>}
           </> : <>
-            <Seg label="Sign in or create an account" value={mode} options={[['in', 'Sign in'], ['new', 'Create an account']] as const} set={switchTo} />
             <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) go(); }}>
               <div className="gate-fields" key={mode}>
                 {mode === 'new' && input('name', 'Name', name, setName, { autoComplete: 'name', placeholder: 'How you want to appear', spellCheck: true })}
@@ -107,6 +108,7 @@ export function Gate() {
               </div>
               {err}
               <button className="btn primary gate-go" disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
+              <p className="gate-alt"><button type="button" className="gate-quiet gate-switch" onClick={() => switchTo(mode === 'new' ? 'in' : 'new')}>{mode === 'new' ? 'I have an account' : 'Create an account'}</button></p>
             </form>
           </>}
         </main>

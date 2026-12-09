@@ -25,10 +25,17 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     await win.setViewportSize({ width: 1360, height: 860 }).catch(() => {});
     win.on('dialog', d => d.accept());
     await win.waitForSelector('.app');
-    await win.locator('.onboarding .ob-skip').click(); // the first run can be skipped from any step
-    await until('onboarding gone', async () => !(await win.locator('.onboarding').count()));
+    await win.waitForSelector('.fr'); await win.keyboard.press('Escape'); // the first run can be skipped from any step
+    await until('first run gone', async () => !(await win.locator('.fr').count()));
     const pic = async n => { if (shots) { await sleep(500); await win.screenshot({ path: path.join(shots, n + '.png') }); } };
-    const tab = t => win.locator('.tabs button', { hasText: t }).first().click();
+    const tab = async t => {
+      if (t === 'Rooms') return win.locator('.dock .rooms').click();
+      if (!(await win.locator('.tabs').count())) await win.locator('.dock .lib').click();
+      const d = win.locator('.tabs button', { hasText: t });
+      if (await d.count()) return d.first().click();
+      await win.locator('.tabs .views-more').click();
+      await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
+    };
     const signUp = async (name, handle) => {
       await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
       await win.waitForSelector('.sheet .acct');
@@ -181,7 +188,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     assert.equal(await win.evaluate(() => window.ghast.call('openPath', '/')), undefined, 'only Ghast’s own folders are opened'); step('what a window may not ask for');
 
     // Jon looks after his account from Settings: the address, the password, and in the end deleting it.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: /Sign in/ }).click();
     { const f = win.locator('.acct input'); await f.nth(0).fill('jon'); await f.nth(1).fill('correct horse battery'); await win.locator('.acct .btn.primary').click(); await until('jon signed in', async () => !(await win.locator('.sheet').count())); }
     await win.keyboard.press('Control+,'); await win.waitForSelector('.settings'); await win.locator('.set-nav button', { hasText: 'Account' }).click();
     const acct = win.locator('#set-account');

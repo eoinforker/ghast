@@ -3,7 +3,7 @@ import { Entry } from '../core/types';
 
 export type IslandState =
   | { type: 'hidden' }
-  | { type: 'card'; entry: Entry; ask: boolean; text?: string }
+  | { type: 'card'; entry: Entry; ask: boolean; text?: string; projects?: string[] }
   | { type: 'kept'; entry: Entry; line: string }
   | { type: 'toast'; text: string; action?: string }
   | { type: 'recording'; sourceId: string; rect: Rect; display: Rect }
@@ -13,7 +13,7 @@ export type IslandState =
 interface Rect { x: number; y: number; width: number; height: number }
 
 const SIZES: Record<IslandState['type'], [number, number]> = {
-  hidden: [10, 10], card: [440, 204], kept: [440, 112], toast: [360, 64], recording: [260, 64], nudge: [300, 64], review: [380, 64],
+  hidden: [10, 10], card: [440, 238], kept: [440, 112], toast: [360, 64], recording: [260, 64], nudge: [300, 64], review: [380, 64],
 };
 
 /**
@@ -92,9 +92,9 @@ export class Island {
 
   send(channel: string, ...args: unknown[]) { this.win?.webContents.send(channel, ...args); }
 
-  card(entry: Entry, o: { ask: boolean; text?: string }) {
+  card(entry: Entry, o: { ask: boolean; text?: string; projects?: string[] }) {
     // Asking takes the keyboard for one line; confirming never does.
-    this.show({ type: 'card', entry, ask: o.ask, text: o.text }, o.ask, o.ask ? 14_000 : 2_400);
+    this.show({ type: 'card', entry, ask: o.ask, text: o.text, projects: o.projects }, o.ask, o.ask ? 14_000 : 2_400);
   }
 
   /** A why was kept with the capture: a commit. The card says so, with the person's words, then folds away. */

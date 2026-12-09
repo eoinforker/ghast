@@ -12,7 +12,7 @@ const css = ['styles.css', 'ghast.css', 'chrome.css', 'cover.css', 'occasion.css
 
 describe('the web composer', () => {
   it('has a why under the note or the link, kept with it in the same call, and starts empty each time', () => {
-    expect(app).toMatch(/<label className="cp-why"><span>Why<\/span><textarea/);
+    expect(app).toMatch(/<label className="cp-why"><textarea[^>]*aria-label="Why this\?"/);
     expect(app).toMatch(/call\('addNote', current, \{ kind: 'note', body: text, \.\.\.why \}\)/);
     expect(app).toMatch(/call\('addNote', current, \{ kind: 'link', link, label: [^}]*\.\.\.why \}\)/);
     expect(app).toMatch(/const compose = \(w: 'note' \| 'link'\) => \{ setDraft\(''\); setDraftWhy\(''\); setPop\(w\); \}/);
@@ -36,21 +36,19 @@ describe('a phone', () => {
     for (const at of ['r', 'l', 'lr']) expect(css).toContain(`[data-more="${at}"] { mask-image: linear-gradient(`);
   });
 
-  it('has one slim pill of four named places, with adding as its last quiet round', () => {
+  it('has one flat labelled bar of four places, with adding as its round button', () => {
     const bar = app.slice(app.indexOf('<nav className="dock bar"'), app.indexOf('</nav>', app.indexOf('<nav className="dock bar"')));
-    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Inbox', 'You', 'Add']);
-    // No loud add button of its own on a phone (owner, Dec 2026: "too generic UI"); the pill is centred and slim.
-    const calm = read('src/web/calm.css');
-    expect(calm).toMatch(/\.app\.web \.fab \{ display: none; \}/);
-    expect(calm).toMatch(/\.app\.web \.dock\.bar \{\s*left: 50%; right: auto; translate: -50% 0;/);
-    expect(app).toMatch(/\{!phone && <button className=\{`fab /);
+    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Rooms', 'You']);
+    expect(bar).toMatch(/className=\{`round add fab /);
+    const look = read('src/renderer/look.css');
+    expect(look).toMatch(/\.app\.web \.dock\.bar \{ left: 0; right: 0; bottom: 0; translate: none;/);
   });
 
   it('offers the camera and the photo library first in the add sheet, and a voice note', () => {
-    const sheet = app.slice(app.indexOf("<Pop className=\"add\" label=\"Add\""), app.indexOf('</Pop>', app.indexOf("<Pop className=\"add\" label=\"Add\"")));
+    const sheet = app.slice(app.indexOf('<Pop className="add add-sheet" label="Add"'), app.indexOf('</Pop>', app.indexOf('<Pop className="add add-sheet" label="Add"')));
     const rows = [...sheet.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
     // The Android app and a phone's browser each offer Camera and Photos, in their own way.
-    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', "phone ? 'Files' : 'Add files'", 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na']);
+    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na', 'More sources…']);
     expect(read('src/web/backend.ts')).toMatch(/from === 'camera' \? choose\('image\/\*', false, true\)/);
   });
 });

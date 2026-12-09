@@ -35,8 +35,8 @@ describe('the Standards view', () => {
   it('says the name once, with no label over it, in the app and on the published page', () => {
     const std = read('src/renderer/views/standards.tsx'), body = read('src/core/standards.ts'), look = read('src/core/standardslook.ts');
     expect(std).not.toMatch(/std-kicker/); expect(body).not.toMatch(/std-kicker/); expect(look).not.toMatch(/std-kicker/);
-    expect(read('src/renderer/app.tsx')).toMatch(/\{tab !== 'standards' && band\}/);
-    expect(read('src/renderer/app.tsx')).toMatch(/key="lib-standards"><Standards/);
+    expect(read('src/renderer/look.css')).toMatch(/\.head \+ \.tabs \+ \.standards \.std-head h1, \.head \+ \.tabs \+ \.standards \.std-lede \{ display: none; \}/);
+    expect(read('src/renderer/app.tsx')).toMatch(/key="lib-standards">\{libHead\}\{libTabs\}<Standards/);
   });
 
   it('keeps Copy, Markdown and Page as quiet words, and Publish as its one button, in the accent', () => {
@@ -134,7 +134,7 @@ describe('the merely correct screens, raised', () => {
 
   it('the Library says what waits for a why, and Everything says what it holds', () => {
     expect(read('src/renderer/views/home.tsx')).toMatch(/className="waiting" aria-label="Waiting for a why"/);
-    expect(read('src/renderer/app.tsx')).toMatch(/lib === 'blocks' && <span className="sub">\{everything\}<\/span>/);
+    expect(read('src/renderer/app.tsx')).toMatch(/<LibHead title=\{libTitle\} facts=\{lib === 'blocks' \? everything : lib === 'projects' \? libFacts : undefined\} \/>/);
   });
 
   it('Settings chooses how much Ghast does the way the sharing sheet chooses a reach, and on a phone is rows that open pages', () => {

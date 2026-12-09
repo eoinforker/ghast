@@ -26,6 +26,9 @@ import { Sync } from './sync';
 import { Updates } from './update';
 import { aiOf, keeping, sealStored, sealed } from './vault';
 import { linkInArgs, linkRoute, parseLink, updateRow } from '../core/update';
+import { cleanAppearance, cleanCustomTheme, schemeOf, themeFor } from '../core/look';
+import { groupFolder } from '../core/folders';
+import { enrichLink } from './embed';
 import { READ_AGAIN_SYSTEM, cleanEdits, readAgainLines, readAgainPrompt, readSuggestions, suggest } from '../core/memory';
 import { AgentRead, READS_FILE, agentConfigs, callMemoryTool, narrow } from '../core/memorytools';
 import { validHex } from '../core/cover';
@@ -224,7 +227,7 @@ function showMain(route?: string) {
 
 /** The height of the bar across the top of every page, which the caption buttons share. */
 const BAR = 64;
-const paper = () => nativeTheme.shouldUseDarkColors ? '#131418' : '#fcfbf9';
+const paper = () => themeFor(archive.settings.appearance, nativeTheme.shouldUseDarkColors, archive.settings.customTheme).paper;
 /** What is behind the caption buttons right now: the paper, or the paper under a sheet's scrim. */
 let behindCaption: string | undefined;
 function overlayColors() {
@@ -236,7 +239,7 @@ function paintOverlay() {
 }
 
 function applyAppearance() {
-  nativeTheme.themeSource = archive.settings.appearance;
+  nativeTheme.themeSource = schemeOf(archive.settings.appearance, archive.settings.customTheme);
   if (main && !main.isDestroyed()) main.setBackgroundColor(paper());
   paintOverlay();
 }
@@ -255,6 +258,8 @@ function settingsFromWindow(patch: Partial<Settings>): Partial<Settings> {
   delete next.service;
   // The design memory's edits are kept only as edits may be; letting agents here read it is a yes or a no, and when.
   if ('memory' in next) next.memory = cleanEdits(next.memory);
+  if ('appearance' in next) next.appearance = cleanAppearance(next.appearance);
+  if ('customTheme' in next) next.customTheme = cleanCustomTheme(next.customTheme);
   if ('agents' in next) next.agents = { local: next.agents?.local === true, at: iso(new Date()) };
   // A key goes to disk sealed by the system's keychain, as the session token does.
   if (next.ai) next.ai = { ...next.ai, key: next.ai.key === HELD ? archive.settings.ai.key : sealed(next.ai.key) };
@@ -545,8 +550,12 @@ function wireIPC() {
     addNote: (project: string, fields: Partial<Entry>) => {
       const e = newEntry(fields.kind ?? 'note', project);
       Object.assign(e, fields, { origin: 'manual' });
-      return archive.add(e);
+      const made = archive.add(e);
+      // A link becomes the thing itself, a moment later: the save never waits on it.
+      if (made.kind === 'link' && made.link && (!process.env.GHAST_TEST || process.env.GHAST_EMBED)) enrichLink(archive, made.id).catch(() => {});
+      return made;
     },
+    enrichLink: (id: string) => enrichLink(archive, String(id)).catch(() => null),
     move: (ids: string[], project: string) => archive.updateMany(ids.map(id => ({ id, patch: { project } }))),
     // Design version control (core/directions.ts): a why kept with a capture, several kept under one why, and a project's directions.
     keepWhy: (id: string, why: string) => { const e = archive.get(String(id)); return e ? archive.update(e.id, keepWhy(e, String(why ?? ''), Date.now())) : null; },
@@ -587,6 +596,22 @@ function wireIPC() {
     record: () => { captureFromWindow('record'); },
     snapshotNow: () => sources.autoCapture(true),
     pickFiles: (project: string) => pickFiles(project),
+    importFolder: () => importFolder(),
+    // The first run's captures: a picture as bytes, kept in a project with its why (an empty why still keeps it).
+    keepPicture: (project: string, name: string, bytes: ArrayBuffer | Uint8Array, type: string, why: string) => {
+      const n = String(project ?? '').trim();
+      if (!validProjectName(n) || !bytes || (bytes as ArrayBuffer).byteLength > 60 * 1024 * 1024) return null;
+      const ext = ({ 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' } as Record<string, string>)[String(type)] ?? 'jpg';
+      archive.project(n);
+      const e = newEntry('capture', n);
+      const to = archive.newMediaPath(ext);
+      const buf = Buffer.from(bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes);
+      fs.writeFileSync(to, buf);
+      e.imageFile = path.basename(to); e.origin = 'manual'; e.label = String(name ?? '').replace(/\.[^.]+$/, '').slice(0, 120);
+      try { const s = nativeImage.createFromBuffer(buf).getSize(); if (s.width) { e.width = s.width; e.height = s.height; } } catch { /* unread */ }
+      if (String(why ?? '').trim()) Object.assign(e, keepWhy(e, String(why), Date.now()));
+      return archive.add(e);
+    },
     importPaths: (project: string, paths: string[]) => paths.map(p => capture.importFile(p, project, 'import')).filter(Boolean).length,
     openScreenSettings: () => capture.openScreenSettings(),
 
@@ -752,6 +777,7 @@ function wireIPC() {
     },
     // A why half-typed when the next capture took the island's place: kept with the capture it was about, without closing what is there now.
     'island:keep': (id: string, text: string) => { const e = archive.get(id); if (e && typeof text === 'string' && text.trim() && !e.rationale.trim()) archive.update(id, keepWhy(e, text, Date.now())); },
+    'island:move': (id: string, project: string) => { const n = String(project ?? '').trim(); if (!validProjectName(n)) return null; island.hold(); return archive.update(id, { project: n }); },
     'island:pivot': (id: string, on: boolean) => archive.update(id, { pivot: on }),
     // A why said aloud on the card: kept as the person's voice. The card stays while they are there.
     'island:voice': (id: string, wav: ArrayBuffer, peaks: unknown) => { island.hold(); return media.voice(id, wav, peaks); },
@@ -933,6 +959,29 @@ async function pickBackdrop(): Promise<string | null> {
 async function pickFolder(title: string): Promise<string | null> {
   const r = await dialog.showOpenDialog({ title, properties: ['openDirectory'] });
   return r.canceled ? null : r.filePaths[0];
+}
+
+/** Import a folder: each folder inside it a project of its own (core/folders.ts), files kept with their own dates. */
+async function importFolder(): Promise<{ projects: string[]; files: number } | null> {
+  const r = await dialog.showOpenDialog({ title: 'Import a folder', properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const root = r.filePaths[0], rel: string[] = [], abs: string[] = [];
+  const walk = (dir: string, at: string) => {
+    for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (abs.length >= 5000 || d.name.startsWith('.')) continue;
+      const p = path.join(dir, d.name);
+      if (d.isDirectory()) walk(p, `${at}/${d.name}`); else if (d.isFile()) { abs.push(p); rel.push(`${at}/${d.name}`); }
+    }
+  };
+  try { walk(root, path.basename(root)); } catch { return null; }
+  let files = 0;
+  const groups = groupFolder(rel);
+  for (const g of groups) {
+    archive.project(g.project);
+    files += g.files.map(i => capture.importFile(abs[i], g.project, 'import')).filter(Boolean).length;
+  }
+  if (groups.length) { archive.saveSettings({ currentProject: groups[0].project }); archive.emit('change'); }
+  return { projects: groups.map(g => g.project), files };
 }
 
 async function pickFiles(project: string) {

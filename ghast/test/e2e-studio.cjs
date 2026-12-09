@@ -41,7 +41,7 @@ async function until(what, fn, ms = 8000) {
   const near = (a, b, by = 3) => a.every((v, i) => Math.abs(v - b[i]) <= by);
 
   await win.waitForSelector('.app');
-  await win.locator('.onboarding button', { hasText: 'Skip setup' }).click();
+  await win.waitForSelector('.fr'); await win.keyboard.press('Escape');
   await win.waitForSelector('.topbar');
   await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await win.locator('.channel .block:has(img)').nth(2).click(); await win.waitForSelector('.zoomer img');

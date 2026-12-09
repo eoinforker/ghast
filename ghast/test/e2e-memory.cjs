@@ -68,7 +68,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     };
 
     // 1. The memory, built from the project.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Design memory' }).click();
+    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Agents' }).click();
     await win.waitForSelector('.memory .mem-head');
     await win.locator('.memory .focus-top .choose-btn').click(); await win.locator('[role="option"]', { hasText: 'Ghast' }).click();
     await until('principles', async () => (await win.locator('.mem-p').count()) > 5);
@@ -149,7 +149,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
     await win.locator('.acct .btn.primary').click();
     await until('signed in', async () => !(await win.locator('.sheet').count()));
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Design memory' }).click();
+    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Agents' }).click();
     await win.locator('.memory .focus-top .btn.primary').click();
     await win.locator('.sheet .seg button', { hasText: 'From anywhere' }).click();
     await win.locator('.mem-form input[aria-label="What the token is for"]').fill('Claude in the cloud');
@@ -218,7 +218,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
       await field(0).fill('mira'); await field(1).fill('correct horse battery'); await page.locator('.gate .acct .btn.primary').click();
       await page.waitForSelector('.app .topbar', { timeout: 20000 });
       await page.evaluate(() => window.ghast.call('state'));
-      await page.locator('.dock .me').click(); await page.locator('.pop-row', { hasText: 'Design memory' }).click();
+      await page.locator('.dock .me').click(); await page.locator('.pop-row', { hasText: 'Agents' }).click();
       await page.waitForSelector('.memory .mem-head');
       await until('web memory', async () => (await page.locator('.mem-p').count()) > 5, 20000);
       assert.ok(await page.locator('.mem-p .said.big', { hasText: 'A capture costs less' }).count(), 'the edits travelled with the private copy');

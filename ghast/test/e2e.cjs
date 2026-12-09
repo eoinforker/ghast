@@ -37,77 +37,55 @@ async function until(what, fn, ms = 8000) {
   const step = n => console.log('ok  ' + n);
   const toast = () => win.locator('.toast span').first().innerText().catch(() => '');
   const overlays = () => app.windows().filter(w => !w.isClosed() && /#overlay/.test(w.url()));
-  const crumb = async () => (await win.locator('.crumb h1').innerText()).replace(/\s+/g, ' ');
-  const project = async name => { await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: name }).click(); await until('in ' + name, async () => (await crumb()).includes(name)); };
+  const crumb = async () => (await win.locator('.head-name').innerText()).replace(/\s+/g, ' ');
+  const tab = async t => {
+    if (t === 'Rooms') return win.locator('.dock .rooms').click();
+    if (!(await win.locator('.tabs').count())) await win.locator('.dock .lib').click();
+    const d = win.locator('.tabs button', { hasText: t });
+    if (await d.count()) return d.first().click();
+    await win.locator('.tabs .views-more').click();
+    await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
+  };
+  const project = async name => { await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: name }).click(); await until('in ' + name, async () => (await crumb()).toLowerCase().includes(name.toLowerCase())); };
 
-  // First run, done the way a person does it: name a project, double-tap to capture,
-  // write one why, choose how Ghast documents, and land inside the project.
+  // First run, done the way a person does it: say what you make, watch the act once, keep two pictures with whys,
+  // see the first standard from Ghast's real standards logic, and land in the library.
   let s = await state();
   assert.ok(s.entries.length > 100, 'examples seeded');
-  const go = () => win.locator('.onboarding footer .btn.primary').click();
   const shown = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().some(w => /index\.html$/.test(w.webContents.getURL()) && w.isVisible()));
-  await win.waitForSelector('.onboarding .ob-step.s-hello');
+  await win.waitForSelector('.fr[data-step="welcome"]');
   assert.equal(await win.locator('.topbar').count(), 0, 'the first run has the window to itself');
-  assert.deepEqual(await win.locator('.ob-step.s-hello h1').evaluate(el => [el, ...el.querySelectorAll('*')].map(x => getComputedStyle(x).fontStyle).filter(x => x !== 'normal')), [], 'a headline is Ghast’s words, so none of it is in the serif italic');
+  assert.deepEqual(await win.locator('.fr h1').evaluate(el => [el, ...el.querySelectorAll('*')].map(x => getComputedStyle(x).fontStyle).filter(x => x !== 'normal')), [], 'a headline is Ghast’s words, so none of it is in the serif italic');
   await pic(win, 'e2e-first-run');
-  await win.keyboard.press('Enter');
-  await win.waitForSelector('.ob-step.s-name');
-  assert.ok(await win.locator('.onboarding footer .btn.primary').isDisabled(), 'no name, no going on');
-  // A name a project can't have goes nowhere. A project that is already there is opened, and going back to change the name leaves it be.
-  for (const bad of ['   ', '@rooms', 'constructor']) { await win.locator('.ob-line').fill(bad); assert.ok(await win.locator('.onboarding footer .btn.primary').isDisabled(), `"${bad}" is not a name`); await win.keyboard.press('Enter'); }
-  assert.equal(await win.locator('.ob-step.s-name').count(), 1);
-  await win.locator('.ob-line').fill('Glasshouse'); assert.match(await win.locator('.ob-step.s-name').innerText(), /already a project called Glasshouse/);
-  await win.keyboard.press('Enter'); await win.waitForSelector('.ob-step.s-first');
-  await win.keyboard.press('Escape'); await win.waitForSelector('.ob-step.s-name');
-  await win.locator('.ob-line').fill('Test');
-  assert.match(await win.locator('.ob-crumb h2').innerText(), /Test/, 'the project takes shape as it is named');
-  await win.keyboard.press('Enter');
-  await win.waitForSelector('.ob-step.s-first');
-  s = await state();
-  assert.equal(s.settings.currentProject, 'Test');
-  assert.ok(s.projects.some(p => p.name === 'Glasshouse') && s.entries.some(e => e.project === 'Glasshouse'), 'the example was opened, not renamed');
-  assert.ok(await win.locator('.onboarding footer .btn.primary').isDisabled(), 'nothing in it yet');
-  await win.locator('.ob-capture .btn').waitFor();
-  await win.keyboard.press('Control'); await win.keyboard.press('Control');
-  const ov0 = await find(/#overlay/);
-  await ov0.waitForSelector('.ov-bar');
-  await until('window steps aside', async () => !(await shown()));
-  await ov0.mouse.move(300, 200); await ov0.mouse.down(); await ov0.mouse.move(700, 480, { steps: 5 }); await release(ov0);
-  const first = await until('first capture kept', async () => (await state()).entries.find(x => x.project === 'Test' && x.kind === 'capture'));
-  assert.deepEqual(await app.evaluate(() => { const c = globalThis.__ghast.island.current; return [c.type, !!c.ask]; }), ['card', false], 'the island confirms; the why is asked in the window, not twice');
-  await until('window comes back', shown);
-  await win.waitForSelector('.ob-grid .block');
+  await win.locator('.fr .fr-btn', { hasText: 'Start' }).click();
+  await win.waitForSelector('.fr[data-step="make"]');
+  await win.locator('.fr-choices .fr-soft', { hasText: 'Posters and print' }).click();
+  await win.waitForSelector('.fr[data-step="demo"]');
+  await win.locator('.fr .fr-btn', { hasText: 'Try it' }).click();
+  await win.waitForSelector('.fr[data-step="capture"]');
+  await win.locator('.fr-pick button').first().click();
+  await win.locator('#fr-why').fill('High contrast serif type against warm yellow paper.');
+  await win.locator('.fr .fr-btn', { hasText: 'Keep' }).click();
+  await win.waitForSelector('.fr-said');
   await pic(win, 'e2e-first-block');
-  // The system-wide gesture belongs to the first run on this step too. Backing out of it brings the window back with nothing added.
-  await app.evaluate(() => globalThis.__ghast.gesture());
-  const ov1 = await until('overlay again', () => app.windows().find(w => !w.isClosed() && w !== ov0 && /#overlay/.test(w.url())));
-  await ov1.waitForSelector('.ov-bar');
-  assert.equal(await shown(), false);
-  await ov1.keyboard.press('Escape').catch(() => {}); // the overlay closes under the key press
-  await until('window back after cancelling', shown);
-  assert.equal((await state()).entries.filter(x => x.project === 'Test').length, 1);
-  await go();
-  await win.waitForSelector('.ob-step.s-why textarea');
-  await win.locator('.ob-step.s-why textarea').fill('Kept the first frame so there is something to compare against.');
-  assert.match(await win.locator('.ob-draft').innerText(), /compare against/);
-  await win.keyboard.press('Enter');
-  await until('first why saved', async () => (await state()).entries.find(e => e.id === first.id)?.rationale.startsWith('Kept the first'));
-  await win.waitForSelector('.ob-solo.landed .why');
-  await go();
-  await win.waitForSelector('.ob-step.s-rhythm');
-  await win.locator('.ob-mode', { has: win.locator('b', { hasText: /^Off$/ }) }).click();
-  await until('mode chosen', async () => (await state()).settings.mode === 'off');
-  await win.keyboard.press('Escape');
-  await win.waitForSelector('.ob-step.s-why'); // Escape goes back, and the why is still there
-  await go(); await win.waitForSelector('.ob-step.s-rhythm');
-  await go(); await win.waitForSelector('.ob-step.s-ready');
-  assert.match(await win.locator('.ob-facts').innerText(), /1 block · 1 with a why/);
-  await go();
-  await until('onboarding gone', async () => !(await win.locator('.onboarding').count()));
+  await win.locator('.fr .fr-btn', { hasText: 'Keep another' }).click();
+  await win.locator('.fr-pick button').first().click();
+  await win.locator('#fr-why').fill('High contrast serif type lets the poster carry from across the room.');
+  await win.locator('.fr .fr-btn', { hasText: 'Keep' }).click();
+  await win.waitForSelector('.fr .fr-btn:has-text("See what they add up to")');
+  await win.locator('.fr .fr-btn', { hasText: 'See what they add up to' }).click();
+  await win.waitForSelector('.fr[data-step="standard"]');
+  assert.ok((await win.locator('.fr-line').innerText()).trim().length > 8, 'first standard shown');
+  assert.equal(await win.locator('.fr-kept figure').count(), 2, 'both captures shown under the standard');
+  await win.locator('.fr .fr-btn', { hasText: 'Open my library' }).click();
+  await until('first run gone', async () => !(await win.locator('.fr').count()));
   s = await state();
   assert.ok(s.settings.onboarded && !s.settings.firstRun, 'finished, and nothing left to resume');
-  assert.match(await win.locator('.crumb h1').innerText(), /Test/, 'it ends inside the project');
-  await until('with the block in it', async () => (await win.locator('.channel .block').count()) === 1);
+  assert.ok(s.entries.filter(e => e.project === 'Posters and print').length === 2, 'the first-run captures were kept for real');
+  await call('createProject', 'Test');
+  await call('saveSettings', { currentProject: 'Test', mode: 'off' });
+  await project('Test');
+  const first = { id: '' };
   step('first run');
 
   // Capture mode: drag an area, it lands in the project, the island asks why.
@@ -165,15 +143,15 @@ async function until(what, fn, ms = 8000) {
   await win.locator('.dock .proj').click();
   await win.locator('.side-list .side-item', { hasText: 'Test' }).click();
   await until('blocks show captures', async () => (await win.locator('.channel .block').count()) >= 1);
-  await win.locator('.tabs button', { hasText: 'Timeline' }).click();
+  await tab('Timeline');
   await win.locator('.zoom-track button').first().click();
   await until('timeline shows captures', async () => (await win.locator('.timeline .thumb').count()) >= 5);
   await pic(win, 'e2e-timeline');
-  await win.locator('.tabs button', { hasText: 'Evolution' }).click();
+  await tab('Evolution');
   await win.waitForSelector('.evo-stage h2'); // Card v1 / v2 line up as one thread
   assert.match(await win.locator('.evo-stage h2').innerText(), /Card/);
   await pic(win, 'e2e-evolution');
-  await win.locator('.tabs button', { hasText: 'Look back' }).click();
+  await tab('Look back');
   await win.waitForSelector('.q-ask textarea');
   const q = await win.locator('.q-ask h2').innerText();
   await win.locator('.q-ask textarea').fill('Because it reads at a glance.');
@@ -188,7 +166,7 @@ async function until(what, fn, ms = 8000) {
   assert.match(await top(), /Glasshouse/);
   await pic(win, 'e2e-palette');
   await win.keyboard.press('Enter');
-  await until('palette opens a project', async () => /Glasshouse/.test(await win.locator('.crumb h1').innerText()) && !(await win.locator('.palette').count()));
+  await until('palette opens a project', async () => /glasshouse/i.test(await crumb()) && !(await win.locator('.palette').count()));
   await palette('timel'); await win.keyboard.press('Enter');
   await until('palette opens a view', async () => (await win.locator('.tabs button.on').innerText()).startsWith('Timeline'));
   await palette('dark theme'); assert.match(await top(), /Dark theme/); await win.keyboard.press('Enter');
@@ -208,7 +186,7 @@ async function until(what, fn, ms = 8000) {
 
   // Ask: the answer is the archive. Matched on this computer, stepped through, kept as a room.
   await palette('test'); assert.match(await top(), /Test/); await win.keyboard.press('Enter');
-  await until('in Test', async () => /Test/.test(await win.locator('.crumb h1').innerText()));
+  await until('in Test', async () => /test/i.test(await crumb()));
   const question = 'why the tighter crop?';
   await palette(question);
   assert.match(await top(), /Ask Test/, 'a question puts Ask first');
@@ -239,7 +217,7 @@ async function until(what, fn, ms = 8000) {
   // With a key set, a model plans the search from titles and whys. Its reply here is the stand-in above.
   await call('saveSettings', { ai: { provider: 'anthropic', key: 'test' } });
   await palette('test'); await win.keyboard.press('Enter');
-  await until('in Test again', async () => /Test/.test(await win.locator('.crumb h1').innerText()));
+  await until('in Test again', async () => /test/i.test(await crumb()));
   await palette('what happened to the card?');
   assert.match(await top(), /Claude reads titles and whys/, 'said before it is sent');
   await win.keyboard.press('Enter');
@@ -254,7 +232,7 @@ async function until(what, fn, ms = 8000) {
 
   // The themes map. An offer under a group is only an offer: one is taken, one is turned down for good.
   await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
-  await win.locator('.tabs button', { hasText: 'Themes' }).click(); await win.waitForSelector('.map .pin');
+  await tab('Themes'); await win.waitForSelector('.map .pin');
   const board = async () => (await state()).themes['Glasshouse'];
   assert.equal(await board(), undefined, 'offering moves nothing and saves nothing');
   const group = async id => (await board())?.groups.find(g => g.id === id);
@@ -312,7 +290,7 @@ async function until(what, fn, ms = 8000) {
   step('themes map: offers, a box, a selection dragged, a note, the overview');
 
   // Rooms: what a room is for changes how an agent is handed it, and the window shows those words.
-  await win.locator('.dock .lib').click(); await win.locator('.tabs button', { hasText: 'Rooms' }).click();
+  await tab('Rooms');
   await win.locator('.chan-card.room-card', { hasText: 'Keepers' }).click();
   await win.locator('.room .share-btn').click();
   assert.match(await win.locator('.sh-who').innerText(), /^Only you can see this room\.$/, 'who can see it, in one sentence');
@@ -459,7 +437,7 @@ async function until(what, fn, ms = 8000) {
     await first.click({ modifiers: ['Control'] }); await win.keyboard.press('Delete'); await until('deleted', async () => (await state()).entries.length === n - 1);
     await app.evaluate(() => globalThis.__ghast.toPage('undo')); await until('the menu\'s undo puts it back', async () => (await state()).entries.length === n);
     assert.ok((await state()).entries.some(e => e.id === id));
-    await win.keyboard.press('Escape'); await win.locator('.crumb').click({ position: { x: 24, y: 24 } }); await app.evaluate(() => globalThis.__ghast.toPage('selectAll'));
+    await win.keyboard.press('Escape'); await win.locator('.head-name').click({ position: { x: 24, y: 24 } }); await app.evaluate(() => globalThis.__ghast.toPage('selectAll'));
     await until('the menu\'s select all takes the blocks', async () => /\d+ selected/.test(await win.locator('.selbar').textContent().catch(() => '')));
     await win.keyboard.press('Escape');
     await win.locator('.search input').fill('popup'); await win.locator('.search input').focus(); await app.evaluate(() => globalThis.__ghast.toPage('selectAll')); await sleep(150); await win.keyboard.type('x');
@@ -513,7 +491,7 @@ async function until(what, fn, ms = 8000) {
 
     // Renaming the project on screen: the page follows it. A name that is taken is refused, and said.
     await project('Ghast'); await win.waitForSelector('.channel .block'); const had = await win.locator('.channel .block').count();
-    const sheet = async () => { await win.locator('.topbar .icon[aria-label=Project]').click(); await win.waitForSelector('.sheet .p-title'); };
+    const sheet = async () => { await win.locator('.topbar .tools .more').click(); await win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click(); await win.waitForSelector('.sheet .p-title'); };
     await sheet();
     await win.locator('.sheet .p-title').fill('Glasshouse'); await win.locator('.sheet .p-about').click();
     await until('a taken name is refused', async () => /already a project called Glasshouse/.test(await toast()));
@@ -522,11 +500,11 @@ async function until(what, fn, ms = 8000) {
     await until('renamed', async () => (await state()).projects.some(p => p.name === 'Ghast, renamed'));
     assert.equal(await win.locator('.sheet').count(), 1, 'the sheet stays on the project it was opened for');
     await win.locator('.sheet header .icon').click(); await until('sheet closed', async () => !(await win.locator('.sheet').count()));
-    await until('the page follows the name', async () => (await crumb()).includes('Ghast, renamed') && (await win.locator('.channel .block').count()) === had);
+    await until('the page follows the name', async () => (await crumb()).toLowerCase().includes('ghast, renamed') && (await win.locator('.channel .block').count()) === had);
     // Deleting the project on screen lands in the library, not on a blank page.
     win.once('dialog', d => d.accept());
     await sheet(); await win.locator('.sheet .btn.danger').click();
-    await until('deleted, and in the library', async () => !(await state()).projects.some(p => p.name === 'Ghast, renamed') && (await crumb()).includes('Library') && !(await win.locator('.sheet').count()));
+    await until('deleted, and in the library', async () => !(await state()).projects.some(p => p.name === 'Ghast, renamed') && (await crumb()).toLowerCase().includes('library') && !(await win.locator('.sheet').count()));
     assert.ok(await win.locator('.chan-card', { hasText: 'Glasshouse' }).count(), 'with the other projects in it');
 
     // Words that are no address are not kept as a link; what was typed stays to be put right.
@@ -550,8 +528,8 @@ async function until(what, fn, ms = 8000) {
     await until('read again', async () => (await state()).entries.filter(e => e.id.startsWith('stray-')).length === 3, 12000);
     assert.equal((await state()).entries.find(e => e.id === 'stray-odd').kind, 'note');
     await win.locator('.dock .lib').click();
-    for (const t of ['Throughlines', 'Everything', 'Projects']) { await win.locator('.tabs button', { hasText: t }).click(); await sleep(150); assert.equal(await win.locator('.app.fault').count(), 0, t + ' draws'); }
-    await win.locator('.tabs button', { hasText: 'Throughlines' }).click(); await win.waitForSelector('.lane');
+    for (const t of ['Throughlines', 'Everything', 'Projects']) { await tab(t); await sleep(150); assert.equal(await win.locator('.app.fault').count(), 0, t + ' draws'); }
+    await tab('Throughlines'); await win.waitForSelector('.lane');
     assert.ok(await win.locator('.lane').first().locator('.l-track i').count() <= 522, 'the lanes cover ten years at most');
     await call('remove', strays.map(x => x[0]));
 

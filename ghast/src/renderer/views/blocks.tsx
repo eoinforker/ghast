@@ -2,57 +2,41 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Win, gridCols, windowOf } from '../../core/select';
 import { Thread, reconcileBoard } from '../../core/sense';
 import { findBlocks } from '../../core/palette';
-import { Entry, ProjectMeta, ThemeBoard, byTime, hasWhy, isAutomatic, isKeyMoment } from '../../core/types';
+import { Entry, ProjectMeta, ThemeBoard } from '../../core/types';
+import { DEFAULT_FILTER, Filter, applyFilter, typeOf } from '../../core/filter';
 import { ago, call, fmtDay, onWeb } from '../api';
 import { LibraryStart } from './start-web';
 import { Block, Empty, Icon, I, press } from '../parts';
-import { Near, chunks } from '../near';
-import { marks, useMarks, useShown } from '../selection';
-import { DirectionBar } from './decisions';
+import { useShown } from '../selection';
 
-export interface ViewOptions { layout: 'grid' | 'mood' | 'list'; sort: 'new' | 'old'; show: 'all' | 'key' | 'nowhy' | 'fav' | 'auto'; whys: boolean }
-export const DEFAULT_VIEW: ViewOptions = { layout: 'grid', sort: 'new', show: 'all', whys: true };
+/** What a grid shows: one short filter (a kind, an order), and, from a standard, only the captures behind it. */
+export interface ViewOptions extends Filter { only?: { label: string; ids: string[] } }
+export const DEFAULT_VIEW: ViewOptions = { ...DEFAULT_FILTER };
 
-export function applyView(entries: Entry[], v: ViewOptions, query: string): Entry[] {
-  // Searching is the palette's matcher over every block here, best match first: what the view shows and its order are for browsing.
-  if (query.trim()) return findBlocks(entries, query);
-  let list = entries.filter(e =>
-    v.show === 'key' ? isKeyMoment(e) : v.show === 'nowhy' ? !hasWhy(e) && !isAutomatic(e) : v.show === 'fav' ? !!e.favorite : v.show === 'auto' ? true : !isAutomatic(e) || e.favorite);
-  list = [...list].sort(byTime);
-  return v.sort === 'new' ? list.reverse() : list;
+export function applyView(entries: Entry[], v: ViewOptions, query: string, board?: ThemeBoard): Entry[] {
+  // Searching is the palette's matcher over every block here, best match first: the filter's kind still holds.
+  if (query.trim()) return findBlocks(entries, query).filter(e => v.type === 'all' || typeOf(e) === v.type);
+  return applyFilter(entries, v, { board, only: v.only?.ids });
 }
 
-// Past this many blocks a list draws only what is near the screen.
-const WINDOW_FROM = 160, GRID = { min: 228, gapX: 34, gapY: 46 }, ROW = 61, RUN = 60;
+// Past this many blocks a grid draws only what is near the screen. Every cell is the same square with a caption of
+// the same height under it, so rows can be counted without being drawn.
+const WINDOW_FROM = 160;
 interface Geo { cols: number; cell: number; pitch: number; win: Win }
-
-function Row({ e, onOpen, onMenu }: { e: Entry; onOpen: (id: string, e: React.MouseEvent) => void; onMenu?: (id: string, e: React.MouseEvent) => void }) {
-  const mark = useMarks(e.id);
-  return (
-    <button className={`row-block ${marks(mark)}`} data-id={e.id} onClick={ev => onOpen(e.id, ev)} onContextMenu={ev => { ev.preventDefault(); onMenu?.(e.id, ev); }}>
-      {/* A decision has no picture to show small, and its card cut to a thumbnail only crops its words: a green dot says what it is. */}
-      {e.kind === 'decision' && !e.imageFile ? <span className="row-dot" aria-hidden /> : <Block entry={e} small />}
-      <span className="t">{e.favorite ? '★ ' : ''}{e.kind === 'decision' && !e.imageFile && <em className="row-kind">Decision · </em>}{e.title || e.body.slice(0, 80) || e.label || e.kind}</span>
-      <span className="why">{e.rationale.trim()}</span>
-      <span className="m">{e.project}</span><span className="m">{fmtDay(e.createdAt)}</span>
-    </button>
-  );
-}
+/** The grid's measures, from the strict scale in look.css: the smallest cell, the gaps, and the caption under each. */
+export const GRID = { min: 196, gapX: 32, gapY: 40, caption: 74, phone: { gapX: 16, gapY: 28 } };
 
 /**
- * Blocks laid out the way the view menu says: an even grid, a moodboard,
- * or a list. A long grid or list keeps every row the same height and
- * draws only the rows near the screen; a long moodboard is set in runs,
- * each drawn as it comes near.
+ * Blocks in the one grid: every capture gets the same square, its caption under it at the same height, as on Are.na.
+ * A long grid keeps every row the same height and draws only the rows near the screen.
  */
 export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
-  list: Entry[]; view: ViewOptions; threadSize?: Map<string, number>; selected?: Set<string>;
+  list: Entry[]; view?: ViewOptions; threadSize?: Map<string, number>; selected?: Set<string>;
   onOpen: (id: string, e: React.MouseEvent) => void; onMenu?: (id: string, e: React.MouseEvent) => void;
 }) {
   const ids = useMemo(() => list.map(e => e.id), [list]);
   const box = useRef<HTMLDivElement>(null);
-  const rows = view.layout === 'list', mood = view.layout === 'mood', windowed = list.length > WINDOW_FROM && !mood;
-  const caption = view.whys ? 76 : 32;
+  const windowed = list.length > WINDOW_FROM;
   const [geo, setGeo] = useState<Geo | null>(null);
   const at = useRef(geo); at.current = geo;
   const scroller = () => box.current?.closest<HTMLElement>('.content') ?? null;
@@ -65,9 +49,10 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
       raf = 0;
       const width = el.clientWidth;
       if (!width) return;
-      const cols = rows ? 1 : gridCols(width, GRID.min, GRID.gapX);
-      const cell = rows ? ROW : Math.round((width - (cols - 1) * GRID.gapX) / cols * .75) + caption, pitch = rows ? ROW : cell + GRID.gapY;
-      const win = windowOf(list.length, cols, pitch, sc.getBoundingClientRect().top - el.getBoundingClientRect().top, sc.clientHeight, rows ? 8 : 2);
+      const narrow = width < 600, gx = narrow ? GRID.phone.gapX : GRID.gapX, gy = narrow ? GRID.phone.gapY : GRID.gapY;
+      const cols = narrow ? 2 : gridCols(width, GRID.min, gx);
+      const cell = Math.round((width - (cols - 1) * gx) / cols) + GRID.caption, pitch = cell + gy;
+      const win = windowOf(list.length, cols, pitch, sc.getBoundingClientRect().top - el.getBoundingClientRect().top, sc.clientHeight, 2);
       setGeo(g => g && g.cols === cols && g.cell === cell && g.win.first === win.first && g.win.last === win.last && g.win.after === win.after ? g : { cols, cell, pitch, win });
     };
     const later = () => { if (!raf) raf = requestAnimationFrame(read); };
@@ -75,7 +60,7 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
     sc.addEventListener('scroll', later, { passive: true });
     const ro = new ResizeObserver(later); ro.observe(el); ro.observe(sc);
     return () => { sc.removeEventListener('scroll', later); ro.disconnect(); cancelAnimationFrame(raf); };
-  }, [windowed, rows, caption, list.length]);
+  }, [windowed, list.length]);
 
   // The keyboard can go to a block that isn't drawn: scroll to where its row is.
   useShown(ids, id => {
@@ -87,19 +72,9 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
 
   const shown = !windowed ? list : geo ? list.slice(geo.win.first, geo.win.last) : list.slice(0, 24);
   const space = windowed && geo ? { paddingTop: geo.win.before, paddingBottom: geo.win.after } : undefined;
-  const cell = (e: Entry) => <div key={e.id} onContextMenu={ev => { ev.preventDefault(); onMenu?.(e.id, ev); }}><Block entry={e} why={view.whys} count={threadSize?.get(e.id)} onClick={ev => onOpen(e.id, ev)} /></div>;
-  if (rows) return (
-    <div className={`rows ${space ? 'win' : ''}`} ref={box} style={space && { ...space, gridAutoRows: ROW }}>
-      {shown.map(e => <Row key={e.id} e={e} onOpen={onOpen} onMenu={onMenu} />)}
-    </div>
-  );
-  if (mood && list.length > WINDOW_FROM) return (
-    <div ref={box}>
-      {chunks(list, RUN).map((run, i) => <Near key={run[0].id} className="blocks mood" first={i === 0} guess={Math.ceil(run.length / 4) * 320}>{() => run.map(cell)}</Near>)}
-    </div>
-  );
+  const cell = (e: Entry) => <div key={e.id} onContextMenu={ev => { ev.preventDefault(); onMenu?.(e.id, ev); }}><Block entry={e} why count={threadSize?.get(e.id)} onClick={ev => onOpen(e.id, ev)} /></div>;
   return (
-    <div className={`blocks ${view.layout} ${space ? 'win' : ''}`} ref={box} style={space && geo ? { ...space, gridTemplateColumns: `repeat(${geo.cols}, minmax(0, 1fr))`, gridAutoRows: geo.cell } : undefined}>
+    <div className={`blocks grid ${space ? 'win' : ''}`} ref={box} style={space && geo ? { ...space, gridTemplateColumns: `repeat(${geo.cols}, minmax(0, 1fr))`, gridAutoRows: geo.cell } : undefined}>
       {shown.map(cell)}
     </div>
   );
@@ -116,8 +91,8 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
   /** In a browser: nothing of the person's anywhere yet, and the way to open the example. */
   fresh?: boolean; onExample?: () => void;
 }) {
-  const list = useMemo(() => applyView(entries, view, query), [entries, view, query]);
   const board = useMemo(() => reconcileBoard(saved, entries), [saved, entries]);
+  const list = useMemo(() => applyView(entries, view, query, board), [entries, view, query, board]);
   const threadSize = useMemo(() => { const m = new Map<string, number>(); for (const t of threads) m.set(t.entries[t.entries.length - 1].id, t.entries.length); return m; }, [threads]);
   // When the first things arrive in an empty project, the page starts again from its cover.
   const had = useRef(entries.length);
@@ -131,24 +106,9 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
   const sources: [string, string][] = [...(meta.repo ? [['Git', leaf(meta.repo)] as [string, string]] : []), ...(meta.folders?.length ? [['Folders', meta.folders.map(leaf).join(', ')] as [string, string]] : []), ...(meta.figmaFile ? [['Figma', 'Connected'] as [string, string]] : [])];
   return (
     <div className="channel">
-      {/* What is known about the project, as one editorial line under its cover: the person's words, a quiet line of
-          facts, then what can be reached from here as chips. Never a database's columns. */}
-      <section className="deck" aria-label="About this project">
-        <p className={meta.about ? 'deck-about' : 'deck-about none'} {...press(onSources, meta.about ? `About this project: ${meta.about}. Change it` : 'Say what this project is, in your words')}>{meta.about || 'What is this project, in your words?'}</p>
-        <p className="deck-facts">Started {fmtDay(first.createdAt)} · Modified {ago(last.createdAt)}</p>
-        <div className="deck-chips">
-          {sorted
-            ? <>{groups.map(g => <button key={g.id} className="chip theme-chip" onClick={onThemes}>{g.title}<em>{g.ids.length}</em></button>)}
-                {board.groups.length > groups.length && <button className="chip" onClick={onThemes}>{board.groups.length - groups.length} more</button>}</>
-            : <button className="chip theme-chip" onClick={onThemes}>Groups form on the map</button>}
-          {sources.map(([k, v]) => <button key={k} className="chip src-chip" onClick={onWeb ? undefined : onSources} title={v}><Icon d={k === 'Git' ? I.git : k === 'Folders' ? I.folder : I.out} size={13} />{k}<em>{v}</em></button>)}
-          {onDecisions && toast ? <DirectionBar meta={meta} entries={entries} onDecisions={onDecisions} toast={toast} onSources={!onWeb && !sources.length ? onSources : undefined} />
-            : !onWeb && !sources.length && <button className="chip src-chip" onClick={onSources}><Icon d={I.plus} size={13} />Connect a source</button>}
-        </div>
-      </section>
       {query.trim() && <p className="tl-count">{list.length} of {entries.length} match “{query.trim()}”</p>}
       {list.length ? <BlockList list={list} view={view} threadSize={threadSize} onOpen={onOpen} onMenu={onMenu} />
-        : <Empty title="Nothing matches"><p className="quiet">Try fewer words, or change what the view shows.</p></Empty>}
+        : <Empty title="Nothing matches"><p className="quiet">Try fewer words, or another kind.</p></Empty>}
     </div>
   );
 }

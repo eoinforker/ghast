@@ -17,7 +17,7 @@ const fileFor = (p: string) => path.join(pub, p.endsWith('/') ? p + 'index.html'
 
 describe('website', () => {
   it('has its pages', () => {
-    expect(pages.map(f => path.relative(pub, f)).sort()).toEqual(['404.html', 'changelog/index.html', 'colophon/index.html', 'compare/are-na/index.html', 'compare/figma/index.html', 'compare/index.html', 'compare/sublime/index.html', 'download/index.html', 'index.html', 'manifesto/index.html', 'pricing/index.html', 'privacy/index.html', 'terms/index.html']);
+    expect(pages.map(f => path.relative(pub, f).replace(/\\/g, '/')).sort()).toEqual(['404.html', 'changelog/index.html', 'colophon/index.html', 'compare/are-na/index.html', 'compare/figma/index.html', 'compare/index.html', 'compare/sublime/index.html', 'download/index.html', 'index.html', 'manifesto/index.html', 'pricing/index.html', 'privacy/index.html', 'terms/index.html']);
   });
 
   it('links between pages, and to its own files, all lead somewhere', () => {

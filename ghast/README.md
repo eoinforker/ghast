@@ -13,15 +13,17 @@ read it before changing anything visible.
 
 | | |
 |---|---|
-| ![The first run](docs/hello.png) | ![A project's timeline](docs/timeline.png) |
+| ![A project (Light)](docs/project.png) | ![Dark](docs/dark.png) |
+| ![Dusk](docs/dusk.png) | ![Dawn](docs/dawn.png) |
 | ![The library](docs/home.png) | ![A block](docs/block.png) |
-| ![A room](docs/room.png) | ![A public room](docs/public-room.png) |
-| ![Evolution](docs/evolution.png) | ![Settings](docs/settings.png) |
-| ![The palette](docs/palette.png) | ![Dark](docs/dark.png) |
+| ![Standards](docs/standards.png) | ![A project's timeline](docs/timeline.png) |
+| ![A room](docs/room.png) | ![Settings and custom themes](docs/settings.png) |
+| ![The palette](docs/palette.png) | ![Sign in](docs/signin.png) |
+| ![Phone (Dark)](docs/phone-dark.png) | ![Phone add sheet](docs/phone-add.png) |
 
-The screenshots are of the Linux build, where the system draws its window
-buttons over the top right corner; the bar leaves that corner empty for
-them. They are made by `scripts/look.cjs` and the end-to-end runs.
+The screenshots are produced by `scripts/look-web.cjs` and `scripts/look.cjs`
+across Light, Dark, Dusk and Dawn at desktop (1440×900) and phone (390×844)
+viewports.
 
 ## Run it
 
@@ -172,6 +174,7 @@ docs            BRAND.md, ARCHITECTURE.md, RELEASING.md and the screenshots.
 | `test/teams-service.test.ts` | Teams on the service: making one in the free preview, invitations by link and email, shares read from the sharer's private copy, the space, pictures and memory, team tokens on the memory API, the record of reads, retention, handing on, single sign-on against a stand-in identity provider, and a section that attacks it (another member's private archive, a removed member, a guest past their shares, tokens out of scope or of another team, a stranger's guesses, deleted accounts). |
 | `test/e2e-teams.cjs` | Three accounts: a team made from the dock, an invitation by link opened in a browser, a project shared from its sheet, the space and the team's memory showing it, a guest who sees only Margin, a team token read by an agent and written down, a member removed and refused everywhere at once, and the team on a phone, light and dark. |
 | `test/e2e-sync.cjs` | Two copies of the built app as two computers on one account, then the service's database and files searched for anything that should not be there. |
+| `test/rebuild.test.ts` | Optional-why saving, project descriptions counting as whys and feeding Standards, folder import into subfolder projects, rich click-to-play link embeds, and restrained custom themes with WCAG AA contrast guarantees. |
 
 CI (`.github/workflows/ghast.yml`) runs the type check, the unit tests and
 every end-to-end run on every push, then builds unsigned installers for the

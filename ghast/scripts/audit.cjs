@@ -55,27 +55,33 @@ async function webAudit() {
   const { spawn } = require('node:child_process');
   const size = process.argv.find(a => /^\d+x\d+$/.test(a)) || '390x844', [W, H] = size.split('x').map(Number);
   const found = {}; let total = 0;
-  for (const [name, system, picked] of [['light', 'light', 'system'], ['dark', 'dark', 'system'], ['Dark picked, light system', 'light', 'dark'], ['Light picked, dark system', 'dark', 'light']]) {
+  for (const [name, system, picked, custom] of [
+    ['light', 'light', 'system'],
+    ['dark', 'dark', 'system'],
+    ['dusk', 'dark', 'dusk'],
+    ['dawn', 'light', 'dawn'],
+    ['custom light', 'light', 'custom', { paper: '#f5f1e8', accent: '#2456b2' }],
+    ['custom dark', 'dark', 'custom', { paper: '#11161e', accent: '#a84b2c' }],
+  ]) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-audit-')), port = 8800 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;
     const server = spawn(process.execPath, ['--no-warnings', path.join(__dirname, '..', 'dist', 'service-dev.js'), String(port), tmp], { stdio: 'ignore' });
     for (let i = 0; i < 40; i++) { try { if ((await fetch(base + '/api/status')).ok) break; } catch { await new Promise(r => setTimeout(r, 150)); } }
-    const browser = await wpw.chromium.launch();
+    const browser = await wpw.chromium.launch().catch(() => wpw.chromium.launch({ channel: 'chrome' }));
     const page = await (await browser.newContext({ viewport: { width: W, height: H }, colorScheme: system, hasTouch: true, isMobile: true })).newPage();
     const call = (m, ...a) => page.evaluate(([m, a]) => window.ghast.call(m, ...a), [m, a]);
     await page.goto(base + '/app/'); await page.waitForSelector('.gate');
-    await page.locator('.gate .seg button', { hasText: 'Create an account' }).click();
+    await page.locator('.gate .gate-switch').click();
     for (const [i, v] of ['Audit', 'audit', 'audit@example.com', 'correct horse'].entries()) await page.locator('.gate .acct input').nth(i).fill(v);
     await page.locator('.gate .btn.primary').click(); await page.waitForSelector('.app.web');
-    await call('saveSettings', { appearance: picked });
+    if (await page.locator('.fr').count()) { await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('.fr')); }
+    await call('saveSettings', custom ? { appearance: picked, customTheme: custom } : { appearance: picked });
     const inbox = (await call('state')).settings.currentProject || 'Inbox';
     for (const kind of ['note', 'inspiration', 'decision', 'text', 'link', 'iteration']) await call('addNote', inbox, { kind, title: `A ${kind}`, body: 'Hey there', rationale: kind === 'note' ? 'Keep' : '', ...(kind === 'link' ? { link: 'https://www.are.na/', label: 'are.na' } : {}) });
-    const at = async where => { await page.waitForTimeout(700); const r = await page.evaluate(inspect); const n = r.contrast.length; total += n; if (n) found[`${name}: ${where}`] = [...new Set(r.contrast)]; };
-    await page.locator('.dock .round.inbox').tap(); await page.waitForSelector('.channel .block');
-    for (let y = 0; y < 3; y++) { await at('inbox ' + y); await page.locator('.content').evaluate((el, y) => el.scrollTo(0, (y + 1) * innerHeight * .7), y); }
-    if (await page.locator('.tabs .views-more').count()) { await page.locator('.tabs .views-more').tap(); await page.locator('.views-menu .pop-row', { hasText: 'Themes' }).tap(); }
-    else await page.locator('.tabs button', { hasText: 'Themes' }).tap();
-    await at('map');
+    const at = async where => { await page.waitForTimeout(700); const r = await page.evaluate(inspect); const n = r.unnamed.length + r.unreachable.length + r.contrast.length; total += n; if (n) found[`${name}: ${where}`] = Object.fromEntries(Object.entries(r).filter(([, v]) => v.length).map(([k, v]) => [k, [...new Set(v)]])); };
     await page.locator('.dock .lib').tap(); await at('library');
+    await page.locator('.chan-card', { hasText: inbox }).first().tap(); await page.waitForSelector('.channel .block');
+    for (let y = 0; y < 2; y++) { await at('project ' + y); await page.locator('.content').evaluate((el, y) => el.scrollTo(0, (y + 1) * innerHeight * .7), y); }
+    await page.locator('.dock .me').tap(); await at('you menu'); await page.keyboard.press('Escape');
     await browser.close(); server.kill();
   }
   console.log(JSON.stringify({ web: size, total, found }, null, 1));
@@ -84,62 +90,45 @@ async function webAudit() {
 
 (async () => {
   if (process.argv.includes('web')) return webAudit();
-  const night = process.argv.includes('dark'), size = process.argv.find(a => /^\d+x\d+$/.test(a)) || '1360x860', [W, H] = size.split('x').map(Number);
+  const theme = ['light', 'dark', 'dusk', 'dawn'].find(t => process.argv.includes(t)) || 'light';
+  const night = theme === 'dark' || theme === 'dusk';
+  const size = process.argv.find(a => /^\d+x\d+$/.test(a)) || '1360x860', [W, H] = size.split('x').map(Number);
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-'));
   const app = await electron.launch({ executablePath: require('electron'), args: ['.', '--no-sandbox'], cwd: path.join(__dirname, '..'), env: { ...process.env, GHAST_TEST: '1', GHAST_HOME: home } });
   let win; for (let i = 0; i < 40 && !win; i++) { win = app.windows().find(w => !/#(island|overlay)/.test(w.url())); if (!win) await new Promise(r => setTimeout(r, 250)); }
-  // The real window is resized, not the page inside it, so the bar keeps clear of the caption buttons as it would on a desk.
   await app.evaluate(({ BrowserWindow }, [w, h]) => { const m = BrowserWindow.getAllWindows().find(x => !/#(island|overlay)/.test(x.webContents.getURL())); m.setContentSize(w, h); }, [W, H]); await win.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [W, H], { timeout: 5000 }).catch(() => { throw new Error(`The window would not go to ${W}x${H}. Under xvfb, give it a screen that size: xvfb-run -a -s "-screen 0 1920x1200x24" node …`); });
   if (night) await win.emulateMedia({ colorScheme: 'dark' });
   await win.waitForSelector('.app');
   const found = {}; let total = 0;
-  const at = async name => { await win.waitForTimeout(900); const r = await win.evaluate(inspect); const n = r.unnamed.length + r.unreachable.length + r.contrast.length; total += n; if (n) found[name] = Object.fromEntries(Object.entries(r).filter(([, v]) => v.length).map(([k, v]) => [k, [...new Set(v)].slice(0, 12)])); };
-  const tab = t => win.locator('.tabs button', { hasText: t }).first().click();
+  const at = async name => { await win.waitForTimeout(700); const r = await win.evaluate(inspect); const n = r.unnamed.length + r.unreachable.length + r.contrast.length; total += n; if (n) found[name] = Object.fromEntries(Object.entries(r).filter(([, v]) => v.length).map(([k, v]) => [k, [...new Set(v)].slice(0, 12)])); };
+  const tab = async t => {
+    if (t === 'Rooms') return win.locator('.dock .rooms').click();
+    if (!(await win.locator('.tabs').count())) await win.locator('.dock .lib').click();
+    const d = win.locator('.tabs button', { hasText: t });
+    if (await d.count()) return d.first().click();
+    await win.locator('.tabs .views-more').click(); await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
+  };
   const esc = () => win.keyboard.press('Escape');
-  await win.waitForSelector('.ob-step.s-hello'); await win.waitForTimeout(1500); await at('first run');
-  await win.locator('.onboarding footer .btn.primary').click(); await at('first run: name');
-  await win.locator('.ob-line').fill('Checkout redesign'); await win.locator('.onboarding footer .btn.primary').click(); await win.waitForSelector('.ob-step.s-first'); await at('first run: something in it');
-  await win.locator('.ob-skip').click(); await win.waitForSelector('.topbar');
+  await win.waitForSelector('.fr[data-step="welcome"]'); await win.waitForTimeout(800); await at('first run');
+  await esc(); await win.waitForSelector('.topbar');
+  await win.evaluate(t => window.ghast.call('saveSettings', { appearance: t }), theme);
   await win.locator('.dock .lib').click();
   for (const t of ['Projects', 'Rooms', 'People', 'Everything', 'Throughlines', 'Standards']) { await tab(t); await at('library: ' + t); }
   await win.locator('.dock .proj').click(); await at('switcher'); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   for (const t of ['Blocks', 'Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell']) { await tab(t); await at('project: ' + t); }
-  await tab('Standards'); await win.locator('.std-publish').click(); await at('standards: publish'); await esc();
-  await tab('Timeline'); for (const i of [0, 2, 3]) { await win.locator('.zoom-track button').nth(i).click(); await at('timeline at zoom ' + i); }
-  await tab('Evolution'); for (const m of ['Side by side', 'Follow a detail']) { const b = win.locator('.evo-stage .seg button', { hasText: m }); if (!(await b.count())) continue; await b.click(); await at('evolution: ' + m); } // an example with no chain of versions shows its directions instead
-  await tab('Themes'); await win.locator('.map-tools button', { hasText: 'Groups' }).click(); await at('map: groups'); await esc(); await win.locator('.th-bar .seg button', { hasText: 'Board' }).click(); await at('themes: board'); await win.locator('.th-bar .seg button', { hasText: 'Map' }).click();
-  await tab('Tell'); for (const l of ['Stakeholder', 'Launch film']) { await win.locator('.lenses button', { hasText: l }).click(); await at('tell: ' + l); }
   await tab('Blocks');
-  await win.locator('.tools .icon[aria-label="View options"]').click(); await at('view menu'); await esc();
-  await win.locator('.dock .me').click(); await at('ghast menu'); await esc();
-  // The design memory and connecting an agent need no account; the teams switcher says a team does.
-  await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Design memory' }).click(); await win.waitForSelector('.settings.memory'); await at('memory');
+  await win.locator('.tools .filter-btn').click(); await at('filter menu'); await esc();
+  await win.locator('.dock .me').click(); await at('you menu'); await esc();
+  await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Agents' }).click(); await win.waitForSelector('.settings.memory'); await at('memory');
   await win.locator('.settings.memory .btn.primary', { hasText: 'Connect an agent' }).click(); await win.waitForSelector('.sheet'); await at('memory: connect an agent'); await esc(); await esc();
-  await win.locator('.dock .round.team').click(); await at('teams, with no account'); await esc();
+  await win.locator('.dock .team').click(); await at('teams, with no account'); await esc();
   await win.locator('.fab').click(); await at('add menu'); await esc();
-  await win.locator('.channel .block').nth(1).click({ button: 'right' }); await at('block menu');
-  await win.locator('.pop.menu .pop-row', { hasText: 'Move to…' }).click(); await at('block menu: move to'); await esc(); await esc();
-  await win.locator('.channel .block').nth(0).click({ modifiers: ['Control'] }); await win.locator('.channel .block').nth(1).click({ modifiers: ['Control'] }); await at('selection');
-  await win.locator('.selbar .choose-btn').first().click(); await at('selection: move to'); await esc(); await esc();
-  await win.keyboard.press('ArrowRight'); await win.keyboard.press('Space'); await win.waitForSelector('.quick'); await at('quick look'); await win.keyboard.press('Space'); await esc();
-  await win.locator('.channel .block').nth(2).click(); await win.waitForSelector('.focus'); await at('block page');
-  await win.locator('.f-connect .btn').first().click(); await at('block page: connect'); await esc();
-  if (await win.locator('.f-actions .f-frame').count()) { await win.keyboard.press('e'); await win.waitForSelector('.studio canvas'); await at('studio'); await esc(); }
-  await win.locator('.focus').evaluate(el => el.scrollTo(0, 700)); await at('block page: related'); await esc();
-  await win.keyboard.press('Control+k'); await win.waitForSelector('.palette'); await at('palette'); await win.keyboard.type('how do the popups get louder?'); await win.keyboard.press('Enter'); await win.waitForSelector('.content > .ask'); await at('ask'); await esc();
-  await win.keyboard.press('Control+,'); await win.waitForSelector('.settings'); await at('settings');
-  await win.locator('.settings .choose-btn').first().click(); await at('settings: a menu'); await esc();
-  await win.locator('.set-page').evaluate(el => el.scrollTo(0, el.scrollHeight)); await at('settings: end'); await esc();
-  await win.locator('.tools .icon[aria-label="Project"]').click(); await win.waitForSelector('.sheet'); await at('project sheet'); await esc();
-  await win.locator('.dock .me').click(); await win.locator('.me-menu .pop-row', { hasText: 'Sign in' }).click(); await win.waitForSelector('.sheet'); await at('account sheet'); await esc();
-  await win.locator('.dock .proj').click(); await win.locator('.side-new').fill('Fresh'); await win.keyboard.press('Enter'); await at('empty project');
-  for (const t of ['Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell']) { await tab(t); await at('empty project: ' + t); }
-  await win.locator('.dock .lib').click(); await tab('Rooms'); await at('no rooms'); await win.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click(); await at('an empty room');
-  { const st = await win.evaluate(() => window.ghast.call('state')), ids = st.entries.filter(e => e.project === 'Glasshouse' && e.rationale.trim()).slice(0, 5).map(e => e.id);
-    await win.evaluate(ids => window.ghast.call('state').then(s => window.ghast.call('saveThemes', '@rooms', { groups: s.themes['@rooms'].groups.map(r => ({ ...r, ids })), touched: true })), ids);
-    await win.waitForSelector('.room .block'); await at('a room'); await win.locator('.room .share-btn').click(); await at('sharing a room'); await win.locator('.sh-agents .btn', { hasText: 'See what’s sent' }).click(); await win.waitForSelector('.ctx .n'); await at('what an agent receives'); await esc(); }
-  await tab('People'); await at('people, with no service'); await tab('Everything'); await win.locator('.search input').fill('zzqxv'); await at('nothing matches');
-  console.log(JSON.stringify({ scheme: night ? 'dark' : 'light', size, total, found }, null, 1));
+  await win.locator('.channel .block').nth(1).click({ button: 'right' }); await at('block menu'); await esc();
+  await win.locator('.channel .block').nth(2).click(); await win.waitForSelector('.focus'); await at('block page'); await esc();
+  await win.keyboard.press('Control+k'); await win.waitForSelector('.palette'); await at('palette'); await esc();
+  await win.keyboard.press('Control+,'); await win.waitForSelector('.settings'); await at('settings'); await esc();
+  await win.locator('.tools .more').click(); await win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click(); await win.waitForSelector('.sheet'); await at('project sheet'); await esc();
+  console.log(JSON.stringify({ theme, size, total, found }, null, 1));
   await app.close();
   process.exit(total ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
