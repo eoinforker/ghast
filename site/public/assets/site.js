@@ -1,6 +1,6 @@
 // Ghast, the website. Small and dependency-free. In order: the theme, the
 // menu on a phone, which computer you are on, whether there is a release, the
-// film, the big button's pour, the fade, the manifesto's words, the hero's ghost and its file name,
+// film, the owner's films, the big button's pour, the fade, the manifesto's words, the hero's ghost and its file name,
 // the island, the search, the parts that swap a picture, and
 // the blank in the definition.
 // Everything here is a nicety over a page that reads without it. Movement is
@@ -137,6 +137,18 @@
     film.addEventListener('close', function () { each('video', function (v) { v.pause(); }, film); });
     film.addEventListener('click', function (e) { if (e.target === film) film.close(); });
   });
+
+  // The owner's films in a page: muted, they play only while on screen, and never for anyone who asked for less
+  // motion, for whom the still stands in. The home page's pause stops them too. Without this script, the still.
+  var films = $$('video[data-play-seen]'), filmsHeld = false;
+  if (films.length && 'IntersectionObserver' in win) {
+    var roll = function (v) { if (v._seen && !still && !filmsHeld) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } else v.pause(); };
+    var fo = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._seen = e.isIntersecting; roll(e.target); }); }, { threshold: .15 });
+    films.forEach(function (v) { if (!still) v.preload = 'metadata'; fo.observe(v); });
+    doc.addEventListener('ghast-pause', function () { filmsHeld = true; films.forEach(roll); });
+    doc.addEventListener('ghast-play', function () { filmsHeld = false; films.forEach(roll); });
+    if (calm.addEventListener) calm.addEventListener('change', function () { films.forEach(roll); });
+  }
 
   // The big button: the pour plays only while it shows (pointed at, focused or pressed) and stops once it has faded
   // out, so it never runs unseen. For anyone who asked for less motion it never plays: its still fills the button.

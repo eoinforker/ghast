@@ -202,6 +202,15 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (hover: hover) and (pointer: fine) { .s-pause:hover { color: var(--ink); background: var(--fill-2); } }
 .paused [data-drift-x], .paused [data-drift-y] { translate: none !important; }
 
+/* The owner's film, edge to edge before the last word: muted, playing only while on screen (site.js), and its still
+   for anyone who asks for less motion. One line of why under it, as under a work in the gallery. */
+.s-film { margin-top: -8vh; }
+.s-film figure { margin: 0; }
+.s-film video { display: block; width: 100%; max-width: none; height: clamp(240px, 34vw, 520px); object-fit: cover; object-position: 50% 16%; background: var(--panel); }
+.s-film figcaption { max-width: 32rem; margin: 16px auto 0; padding: 0 20px; }
+.s-film .why { color: var(--ink-2); font-size: 15px; line-height: 1.34; }
+.s-film span { display: block; margin-top: 6px; color: var(--h-grey); font: 400 12.5px/1.2 var(--sans); }
+
 /* The stanza: a vase pinched by hand, then a few grey verses, the last in ink. */
 .s-stanza { padding: 8vh 20px 12vh; }
 .s-vase { position: relative; width: min(280px, 56vw); margin: 0 auto; }

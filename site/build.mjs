@@ -124,7 +124,7 @@ const WORKS = JSON.parse(readFileSync(join(src, 'works.json'), 'utf8'));
 // The owner's own photographs have no collection page: they are named, and credited as supplied.
 const works = () => `<ul class="works">${Object.entries(WORKS).map(([k, w]) => {
   const im = `<img src="/photos/${k}.webp" width="${w.w}" height="${w.h}" alt="" loading="lazy">`;
-  if (w.supplied) return `<li><span class="own">${im}<span><b>${esc(w.title)}</b> ${esc(w.supplied)}. ${esc(w.licence)}.</span></span></li>`;
+  if (w.supplied) return `<li><span class="own">${im}<span><b>${esc(w.title)}</b>${w.kind === 'film' ? ' A film.' : ''} ${esc(w.supplied)}. ${esc(w.licence)}.</span></span></li>`;
   return `<li><a href="${esc(w.link)}">${im}<span><b>${esc(w.title)}</b> ${esc(w.maker)}, ${esc(w.date)}. ${esc(w.collection)}. ${esc(w.licence)}.</span></a></li>`;
 }).join('')}</ul>`;
 const asset = (label, pattern) => RELEASED
@@ -157,6 +157,12 @@ const gcap = (f, label, extra = '') => `<figure class="cap"${extra}>${gmedia(f)}
 const gwork = (f, why) => { const [w, h] = size(`photos/guests/${f}.webp`); return `<figure class="wk" style="--ar: ${(w / h).toFixed(3)}">${gmedia(f)}<figcaption><i class="why">${esc(why)}</i><span>${esc(guest(f).title)} ${by(f)}</span></figcaption></figure>`; };
 // The owner's photographs (photos/forker-*), in the gallery with a line of why that is ours, credited as supplied.
 const owork = (name, why) => { const w = WORKS[`forker-${name}`]; if (!w) throw new Error(`No photograph called forker-${name}`); return `<figure class="wk" style="--ar: ${(w.w / w.h).toFixed(3)}"><img src="/photos/forker-${name}.webp" width="${w.w}" height="${w.h}" alt="${esc(w.alt)}" loading="lazy" draggable="false"><figcaption><i class="why">${esc(why)}</i><span>${esc(w.title)}. ${esc(w.supplied)}.</span></figcaption></figure>`; };
+// The owner's films (photos/forker-*.mp4, each with its still as forker-*.webp): muted, looping, no sound to turn on.
+// In the gallery a film is a .gv, which home.js plays while it is on screen; anywhere else it carries data-play-seen,
+// which site.js plays the same way. Under reduced motion, or without the script, the still stands in.
+const ofilm = (name, cls = '') => { const w = WORKS[`forker-${name}`]; if (!w || w.kind !== 'film') throw new Error(`No film called forker-${name}`); return `<video${cls ? ` class="${cls}"` : ' data-play-seen'} width="${w.w}" height="${w.h}" muted loop playsinline preload="none" poster="/photos/forker-${name}.webp" aria-label="${esc(w.alt)}" disablepictureinpicture><source src="/photos/forker-${name}.mp4" type="video/mp4"></video>`; };
+const ofwork = (name, why) => { const w = WORKS[`forker-${name}`]; return `<figure class="wk" style="--ar: ${(w.w / w.h).toFixed(3)}">${ofilm(name, 'gv')}<figcaption><i class="why">${esc(why)}</i><span>${esc(w.title)}, a film. ${esc(w.supplied)}.</span></figcaption></figure>`; };
+const ofcap = (name, label) => `<figure class="cap">${ofilm(name, 'gv')}<figcaption>(${esc(label)})</figcaption></figure>`;
 // One of them round the hero's line, kept like the example's works: the picture and a line of why.
 const okept = (name, why) => { const w = WORKS[`forker-${name}`]; if (!w) throw new Error(`No photograph called forker-${name}`); return `<figure class="hk"><img src="/photos/forker-${name}.webp" width="${w.w}" height="${w.h}" alt="${esc(w.alt)}" draggable="false"><i class="why">${esc(why)}</i></figure>`; };
 // A work from public/photos that the example does not keep (the modern works, NASA's pictures of the Earth): credited in
@@ -178,6 +184,9 @@ const fill = (text, vars) => text
   .replace(/\{\{pwork:([\w-]+)\|([^}]*)\}\}/g, (_, k, w) => pwork(k, w))
   .replace(/\{\{okept:([\w-]+)\|([^}]*)\}\}/g, (_, n, w) => okept(n, w))
   .replace(/\{\{owork:([\w-]+)\|([^}]*)\}\}/g, (_, n, w) => owork(n, w))
+  .replace(/\{\{ofwork:([\w-]+)\|([^}]*)\}\}/g, (_, n, w) => ofwork(n, w))
+  .replace(/\{\{ofilm:([\w-]+)\}\}/g, (_, n) => ofilm(n))
+  .replace(/\{\{ofcap:([\w-]+)\|([^}]*)\}\}/g, (_, n, l) => ofcap(n, l))
   .replace(/\{\{gwork:([\w-]+)\|([^}]*)\}\}/g, (_, f, w) => gwork(f, w))
   .replace(/\{\{gimg:([\w-]+)\|([^}]*)\}\}/g, (_, f, c) => gmedia(f, false).replace(/^<img /, `<img class="${c}" `).replace(`class="gv"`, `class="gv ${c}"`))
   .replace(/\{\{why:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).rationale))

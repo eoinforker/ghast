@@ -1041,5 +1041,185 @@
   "alt": "A row of yellow street lamps fading into fog along a wet road at night.",
   "w": 1600,
   "h": 1066
+ },
+ "forker-puddle": {
+  "title": "Autumn leaves in a puddle",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "Pale autumn leaves floating on a puddle that holds dark branches and a grey-blue sky.",
+  "w": 1500,
+  "h": 1000
+ },
+ "forker-pond": {
+  "title": "Trees in a blue pond",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "Bare trees reflected upside down in a deep blue pond, with fallen leaves on the water.",
+  "w": 1500,
+  "h": 1001
+ },
+ "forker-ferry": {
+  "title": "A ferry through a gap",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A ferry on a grey sea, seen through a narrow gap between dark walls.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-cafe-window": {
+  "title": "A window on the Bosphorus",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "Two people at an open café window over the Bosphorus at dusk, a ferry crossing to the far shore.",
+  "w": 1280,
+  "h": 1600
+ },
+ "forker-bookshop-door": {
+  "title": "A bookshop door onto the sea",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A dark bookshop with shelves on both sides, its far door open to the sea and a city across the water, a reader sitting in the light.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-bookshop-window": {
+  "title": "Books behind glass",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "Shelves of old books seen through a shop window, with trees and sky reflected over them.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-mirror-reed": {
+  "title": "A reed in a mirror",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "An oval gilt mirror lying in dry grass, holding one reed against a pale sky.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-coffee": {
+  "title": "Two coffees and two green saucers",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "From above: two hands holding coffees with leaves drawn in the foam, and two empty mint-green saucers on the stone table between them.",
+  "w": 1200,
+  "h": 1600
+ },
+ "forker-calligraphy": {
+  "title": "Sun on a carved inscription",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "Late sun through a latticed window, laying a pattern of light over a carved stone inscription beside the window frame.",
+  "w": 1200,
+  "h": 1600
+ },
+ "forker-rain-crowd": {
+  "title": "A crowd in the rain",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "People crossing a wet square in the rain under umbrellas, in black and white.",
+  "w": 1600,
+  "h": 1066
+ },
+ "forker-dawn": {
+  "title": "A mountain above the clouds at dawn",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "film",
+  "alt": "A mountain standing clear of a sea of cloud at dawn, under a pink sky, with a dark wooded slope below.",
+  "w": 1920,
+  "h": 1080
+ },
+ "forker-daisies": {
+  "title": "Daisies under pines",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "film",
+  "alt": "White daisies covering the ground under tall pines, stirring in the wind.",
+  "w": 1600,
+  "h": 900
+ },
+ "forker-grass": {
+  "title": "Grass against a low sun",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "film",
+  "alt": "Blades of grass and seed heads against a low sun, filmed from the ground as the camera moves through them.",
+  "w": 1280,
+  "h": 720
+ },
+ "forker-skyline": {
+  "title": "A skyline at dusk",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A city skyline dark against an orange dusk sky, seen past leaves and a dark green hill.",
+  "w": 1068,
+  "h": 1600
+ },
+ "forker-blossom": {
+  "title": "Pink blossom",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "Branches crowded with pale pink blossom and dark red leaves against a blue sky.",
+  "w": 1200,
+  "h": 1600
+ },
+ "forker-fisher": {
+  "title": "A fisher by the bridge",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A man fishing from the shore in silhouette, a suspension bridge over the Bosphorus behind him under a cloudy sky.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-ducks": {
+  "title": "Ducks under a willow",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "Three ducks, two brown and one white, standing at the edge of the water under willow branches.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-courtyard": {
+  "title": "A courtyard window",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A stone wall with a window and open green shutters, two folding chairs, a small table and pots of plants in the sun below it.",
+  "w": 1280,
+  "h": 1600
+ },
+ "forker-gulls": {
+  "title": "A rough sea with gulls",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "film",
+  "alt": "Grey waves breaking on dark rocks, gulls wheeling over a city on the far shore.",
+  "w": 720,
+  "h": 1280
+ },
+ "forker-sunset": {
+  "title": "The sun going down over water",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "film",
+  "alt": "The sun setting into haze over still water, its light a long gold line across the surface.",
+  "w": 720,
+  "h": 1280
  }
 }

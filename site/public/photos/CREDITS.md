@@ -109,7 +109,7 @@ Dollond's pocket set holds the tools a designer drew with, each in its own place
 Supplied by Eoin Forker for this site. They are not public domain: don't reuse them outside the Ghast site.
 
 - `forker-lens.webp`: a hand holding a camera lens over a bed of magenta pinks. Supplied by Eoin Forker. On the colophon.
-- `forker-palm.webp`: a palm seen through blurred leaves in the foreground. Supplied by Eoin Forker. In the home page's moving gallery.
+- `forker-palm.webp`: a palm seen through blurred leaves in the foreground. Supplied by Eoin Forker. Not on a page now: the blue pond took its place in the home page's moving gallery.
 - `forker-summit.webp`: walkers on a rocky summit above pink and gold mist at sunrise, trimmed top and bottom. Supplied by Eoin Forker. Behind the home page's line about writing the reason down, faded into the page.
 - `forker-bird.webp`: a long-tailed bird in flight, cut out of its teal sky for this site. Supplied by Eoin Forker. Beside the home page's line about choosing one direction.
 - `forker-lake.webp`: lilac snow over a half-frozen lake, gold mist rising at one side. Supplied by Eoin Forker. On the manifesto.
@@ -124,6 +124,31 @@ Supplied by Eoin Forker for this site. They are not public domain: don't reuse t
 - `forker-umbrella.webp`: a figure with an umbrella in rain and steam at night, orange and teal lights on the wet street. Supplied by Eoin Forker. Not on a page yet.
 - `forker-fog-walker.webp`: a single orange street lamp in fog over a dark road at night. Supplied by Eoin Forker. Not on a page yet.
 - `forker-fog-lamps.webp`: a row of yellow street lamps fading into fog along a wet road at night. Supplied by Eoin Forker. Not on a page yet.
+- `forker-puddle.webp`: pale autumn leaves floating on a puddle that holds dark branches and a grey-blue sky. Supplied by Eoin Forker. In the home page's moving gallery.
+- `forker-pond.webp`: bare trees reflected upside down in a deep blue pond, fallen leaves on the water. Supplied by Eoin Forker. In the home page's moving gallery.
+- `forker-coffee.webp`: two hands holding coffees seen from above, two empty mint-green saucers on the table between them. Supplied by Eoin Forker. In the home page's row of captures.
+- `forker-mirror-reed.webp`: an oval gilt mirror lying in dry grass, holding one reed against a pale sky. Supplied by Eoin Forker. In the home page's row of captures.
+- `forker-bookshop-window.webp`: shelves of old books through a shop window, trees and sky reflected over them. Supplied by Eoin Forker. On the manifesto.
+- `forker-calligraphy.webp`: late sun through a latticed window over a carved stone inscription. Supplied by Eoin Forker. On the colophon, beside the type.
+- `forker-cafe-window.webp`: two people at an open café window over the Bosphorus at dusk. Supplied by Eoin Forker. On the pricing page.
+- `forker-bookshop-door.webp`: a dark bookshop, shelves on both sides, its far door open to the sea. Supplied by Eoin Forker. On the download page.
+- `forker-ferry.webp`: a ferry on a grey sea, seen through a narrow gap between dark walls. Supplied by Eoin Forker. On the page that says how Ghast is different.
+- `forker-rain-crowd.webp`: people crossing a wet square in the rain, in black and white. Supplied by Eoin Forker. Not on a page yet: it reads colder than the rest of the site.
+- `forker-courtyard.webp`: a stone wall with a window and open green shutters, two chairs and potted plants in the sun. Supplied by Eoin Forker. On the page comparing Ghast with Figma's version history.
+- `forker-blossom.webp`: branches crowded with pale pink blossom against a blue sky. Supplied by Eoin Forker. Not on a page yet.
+- `forker-skyline.webp`: a city skyline dark against an orange dusk, seen past leaves. Supplied by Eoin Forker. Not on a page yet.
+- `forker-fisher.webp`: a man fishing in silhouette, a bridge over the Bosphorus behind him. Supplied by Eoin Forker. Not on a page yet.
+- `forker-ducks.webp`: three ducks at the water's edge under a willow. Supplied by Eoin Forker. Not on a page yet.
+
+## Films from the owner
+
+Supplied by Eoin Forker for this site, on the same terms as the photographs: not public domain, not for reuse outside the Ghast site. Each is H.264 with no sound, at most 1920 wide (the two upright ones 720 wide), cut to a loop of eight or nine seconds whose end fades into its start, and has its first frame beside it as a still (`.webp`), shown in its place for anyone who asks for less motion.
+
+- `forker-dawn.mp4` (still `forker-dawn.webp`): a mountain standing clear of a sea of cloud at dawn, 1920 by 1080, 8 seconds. Supplied by Eoin Forker. Across the home page, before its last word.
+- `forker-daisies.mp4` (still `forker-daisies.webp`): white daisies under tall pines, 1600 by 900, 9 seconds. Supplied by Eoin Forker. In the home page's moving gallery.
+- `forker-grass.mp4` (still `forker-grass.webp`): grass and seed heads against a low sun, filmed from the ground, 1280 by 720, 8 seconds. Supplied by Eoin Forker. On the manifesto.
+- `forker-gulls.mp4` (still `forker-gulls.webp`): grey waves on dark rocks, gulls over a city on the far shore, upright, 720 by 1280, 9 seconds. Supplied by Eoin Forker. In the home page's row of captures.
+- `forker-sunset.mp4` (still `forker-sunset.webp`): the sun going down over still water, upright, 720 by 1280, 9 seconds. Supplied by Eoin Forker. In the home page's moving gallery.
 
 ## Guest work
 
