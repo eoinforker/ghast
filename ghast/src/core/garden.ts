@@ -103,7 +103,7 @@ function hashStr(s: string): number {
 export function buildGarden(
   entries: Entry[],
   rooms: Room[],
-  opts: { filter?: GardenFilter; query?: string; pattern?: string | null } = {},
+  opts: { filter?: GardenFilter; query?: string; pattern?: string | null; focusTended?: boolean; maxNodes?: number } = {},
 ): GardenGraph {
   const pool = entries.filter(e => !isAutomatic(e));
   const byId = new Map(pool.map(e => [e.id, e]));
@@ -186,9 +186,14 @@ export function buildGarden(
 
   // Degree count across full pool for filtering & hub ranking.
   const degAll = new Map<string, number>();
+  const direct = new Set<string>();
   for (const ed of edgeMap.values()) {
     degAll.set(ed.from, (degAll.get(ed.from) ?? 0) + 1);
     degAll.set(ed.to, (degAll.get(ed.to) ?? 0) + 1);
+    if (ed.kind === 'link' || ed.kind === 'room') {
+      direct.add(ed.from);
+      direct.add(ed.to);
+    }
   }
 
   const counts: GardenCounts = {
@@ -219,12 +224,17 @@ export function buildGarden(
     return true;
   });
 
-  // Prioritize connected, staged, and recent items when capping to MAX_NODES for visual calm.
+  if (opts.focusTended && filter === 'all' && !q && !pat) {
+    const tended = kept.filter(e => e.stage || direct.has(e.id));
+    if (tended.length >= 2) kept = tended;
+  }
+
+  // Prioritize directly connected, staged, and reasoned items when capping for visual calm.
   kept.sort((a, b) => {
-    const score = (e: Entry) => (degAll.get(e.id) ?? 0) * 4 + (e.stage ? 3 : 0) + (e.rationale.trim() ? 2 : 0);
+    const score = (e: Entry) => (direct.has(e.id) ? 8 : 0) + (degAll.get(e.id) ?? 0) * 3 + (e.stage ? 4 : 0) + (e.rationale.trim() ? 2 : 0);
     return score(b) - score(a) || (b.createdAt > a.createdAt ? 1 : -1);
   });
-  kept = kept.slice(0, MAX_NODES);
+  kept = kept.slice(0, opts.maxNodes ?? MAX_NODES);
   const keptIds = new Set(kept.map(e => e.id));
 
   const edges = [...edgeMap.values()].filter(ed => keptIds.has(ed.from) && keptIds.has(ed.to));
@@ -324,6 +334,15 @@ export function buildGarden(
   for (const n of nodes) {
     n.x = Math.round(n.x);
     n.y = Math.round(n.y);
+  }
+
+  // Anchor each project label cleanly above its settled nodes (never touching a thumbnail).
+  for (const c of clusters) {
+    const mine = nodes.filter(n => n.project === c.project);
+    if (!mine.length) continue;
+    c.x = Math.round(mine.reduce((s, n) => s + n.x, 0) / mine.length);
+    const topY = Math.min(...mine.map(n => n.y - (n.imageFile ? 36 : 30)));
+    c.y = Math.max(26, Math.round(topY - 22));
   }
 
   return { width: WIDTH, height: HEIGHT, nodes, edges, clusters, patterns, counts };
