@@ -1,18 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { APPEARANCES } from '../../core/look';
 import { buildStandards } from '../../core/standards';
 import { Entry, newEntry, validProjectName } from '../../core/types';
 import { AppState, call, media, onWeb } from '../api';
-import { Mark, Mascot } from '../parts';
+import { Avatar, AvatarPicker } from '../avatar';
+import { I, Icon, Mark, Mascot, Seg } from '../parts';
 
 /**
- * The first run, in the site's own voice: one question, the act shown once, then your own first captures, each with a
- * line of why, and the first standard they add up to, worked out by the same logic as the Standards page. Every step can
- * be skipped (Skip, or Escape to leave), everything is a real button or field, nothing points at the interface, and
- * under reduced motion each moment is simply finished. What is kept here is kept for real, at once.
+ * The first run, in the site's own voice: welcome, making it yours (picture, name and look with a live dock preview),
+ * what you make, the act shown once, then your own first captures, each with a line of why, and the first standard they
+ * add up to, worked out by the same logic as the Standards page. Every step can be skipped (Skip, or Escape to leave),
+ * everything is a real button or field, nothing points at the interface, and under reduced motion each moment is simply
+ * finished. What is kept here is kept for real, at once.
  */
-export type Step = 'welcome' | 'make' | 'demo' | 'capture' | 'standard';
-export const MAKES: [string, string][] = [['posters', 'Posters and print'], ['interfaces', 'Interfaces'], ['type', 'Type'], ['brand', 'A brand'], ['art', 'Art'], ['spaces', 'Spaces'], ['film', 'Film']];
+export type Step = 'welcome' | 'you' | 'make' | 'demo' | 'capture' | 'standard';
+export const MAKES: [string, string][] = [['posters', 'Posters and print'], ['interfaces', 'Interfaces'], ['type', 'Type'], ['brand', 'A brand'], ['art', 'Art'], ['garden', 'A digital garden'], ['spaces', 'Spaces'], ['film', 'Film']];
 const DEMO_WHY = 'Yellow paper doing the work of light.';
+const ROOM_ICON = 'M2.5 2.5h4.5v4.5H2.5ZM9 2.5h4.5v4.5H9ZM2.5 9h4.5v4.5H2.5ZM9 9h4.5v4.5H9Z';
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
 
@@ -40,7 +44,7 @@ export function firstStandard(project: string, whys: string[]): { text: string; 
 }
 
 export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppState; welcome: boolean; onAccount?: () => void; onDone: (project: string | null) => void }) {
-  const steps: Step[] = welcome ? ['welcome', 'make', 'demo', 'capture', 'standard'] : ['make', 'demo', 'capture', 'standard'];
+  const steps: Step[] = welcome ? ['welcome', 'you', 'make', 'demo', 'capture', 'standard'] : ['you', 'make', 'demo', 'capture', 'standard'];
   const [step, setStep] = useState<Step>(steps[0]);
   const [make, setMake] = useState<string | null>(null);
   const [kept, setKept] = useState<Kept[]>([]);
@@ -55,7 +59,9 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const demo = pool.find(w => /champagne/i.test(w.title)) ?? pool[0];
   const perch = onWeb ? { src: 'example.jpg', title: 'Ambassadeurs, Toulouse-Lautrec', why: 'One red scarf carries the whole poster from across the street.' } : pool.find(w => /bruant|ambassadeurs/i.test(w.title)) ?? pool[1] ?? pool[0];
 
-  const next = () => { const i = steps.indexOf(step); if (i < steps.length - 1) go(steps[i + 1]); else finish(); };
+  const stepIndex = steps.indexOf(step);
+  const next = () => { if (stepIndex < steps.length - 1) go(steps[stepIndex + 1]); else finish(); };
+  const back = () => { if (stepIndex > 0) go(steps[stepIndex - 1]); };
   const go = (s: Step) => { setStep(s); setCur(null); setDone(false); setWhy(''); };
   const finish = () => onDone(kept.length ? project : null);
 
@@ -110,12 +116,24 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const used = new Set(kept.map(k => k.work.src));
   const picks = pool.filter(w => !used.has(w.src) && w.src !== demo?.src).slice(0, 6);
   const n = kept.length;
+  const prof = state.settings.profile;
+  const displayName = prof?.name || state.account?.name || '';
+  const appearance = state.settings.appearance ?? 'system';
 
   return (
     <div className={`fr ${over ? 'dropping' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome to Ghast" ref={box} data-step={step}
       onDragOver={e => { if (step === 'capture' && e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
       onDrop={e => { if (step !== 'capture') return; e.preventDefault(); e.stopPropagation(); setOver(false); use(e.dataTransfer.files[0]); }}>
-      <header className="fr-top"><span className="fr-brand"><Mark size={20} />Ghast</span><button className="fr-skip" onClick={step === 'standard' ? finish : next}>{step === 'standard' ? 'Done' : 'Skip'}</button></header>
+      <header className="fr-top">
+        <span className="fr-brand"><Mark size={20} />Ghast</span>
+        <div className="fr-dots" aria-hidden>
+          {steps.map((s, i) => <i key={s} className={i === stepIndex ? 'on' : i < stepIndex ? 'past' : ''} />)}
+        </div>
+        <div className="fr-top-acts">
+          {stepIndex > 0 && <button className="fr-skip" onClick={back}>Back</button>}
+          <button className="fr-skip" onClick={step === 'standard' ? finish : next}>{step === 'standard' ? 'Done' : 'Skip'}</button>
+        </div>
+      </header>
       <div className="fr-body" key={step + (cur ? 'c' : '') + (done ? 'd' : '')}>
         {step === 'welcome' && perch && <section className="fr-si">
           <figure className="fr-work"><img src={perch.src} alt={perch.title} /><span className="fr-perch"><Mascot /></span><figcaption><i className="why">{perch.why}</i><span>{perch.title}</span></figcaption></figure>
@@ -124,6 +142,41 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
             {onAccount && <p className="fr-alt"><button className="fr-link" onClick={() => { onAccount(); }}>I have an account</button></p>}</div>
         </section>}
         {step === 'welcome' && !perch && <section className="fr-q"><h1 tabIndex={-1}>keep why you made it that way.</h1><div className="fr-acts center"><button className="fr-btn" onClick={next}>Start</button></div></section>}
+
+        {step === 'you' && <section className="fr-you">
+          <div className="fr-you-ctrl">
+            <h1 tabIndex={-1}>make it yours.</h1>
+            <p className="fr-sub">Add a picture or pick a badge so You stands apart from your Library, and choose a look.</p>
+            <AvatarPicker handle={state.account?.handle ?? ''} name={displayName} picture={prof?.picture} preset={prof?.avatarPreset}
+              onChange={patch => call('saveSettings', { profile: patch })} />
+            <div className="fr-look">
+              <span className="fr-look-lbl">Appearance</span>
+              <Seg label="Appearance" value={appearance === 'custom' ? 'system' : appearance} options={APPEARANCES} set={a => call('saveSettings', { appearance: a })} />
+            </div>
+            <div className="fr-acts">
+              <button className="fr-btn" onClick={next}>Continue</button>
+              <button className="fr-link" onClick={next}>Skip for now</button>
+            </div>
+          </div>
+          <div className="fr-you-stage" aria-hidden>
+            <div className="fr-card-prev">
+              <div className="fr-card-who">
+                <Avatar handle={state.account?.handle ?? ''} kept={0} size={46} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} />
+                <div>
+                  <b>{displayName || (state.account ? `@${state.account.handle}` : 'You')}</b>
+                  <span>Your archive · Private on this computer</span>
+                </div>
+              </div>
+              {perch && <div className="fr-card-sample"><img src={perch.src} alt="" /><p className="why">{perch.why}</p></div>}
+              <div className="fr-dock-prev">
+                <span className="fr-dp on"><Mark size={16} /><em>Library</em></span>
+                <span className="fr-dp"><Icon d={I.folder} size={16} /><em>Glasshouse</em></span>
+                <span className="fr-dp"><Icon d={ROOM_ICON} size={16} /><em>Rooms</em></span>
+                <span className="fr-dp me"><Avatar handle={state.account?.handle ?? ''} kept={0} size={16} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} /><em>You</em></span>
+              </div>
+            </div>
+          </div>
+        </section>}
 
         {step === 'make' && <section className="fr-q"><h1 tabIndex={-1}>what do you make?</h1>
           <div className="fr-choices" role="group" aria-label="What do you make?">{MAKES.map(([id, name]) => <button key={id} className="fr-soft" onClick={() => { setMake(id); go('demo'); }}>{name}</button>)}

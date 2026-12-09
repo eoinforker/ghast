@@ -145,15 +145,17 @@ describe('Brand v6: made by people', () => {
     expect([...new Set(defined)].sort()).toEqual(['src/renderer/cover.css', 'src/renderer/look.css', 'src/web/web.css']);
   });
 
-  it('has two faces with two jobs, Geist for the interface and Geist Mono for machine data, each with its licence', () => {
-    // Only these files are ever asked for, and every one ships beside its licence.
+  it('sets Allo for display and interface, ABC Gramercy Fine for statements and your words, and Paper Mono for metadata and machine data, with licences beside them', () => {
+    // Only these files are ever asked for, and every one ships beside its licence or trial note.
     const files = new Set(app.flatMap(f => [...read(f).matchAll(/url\("fonts\/([^"]+)"\)/g)].map(m => m[1])));
-    for (const f of files) expect(f, 'a face of the system').toMatch(/^(sans-[456]00|mono-[45]00|bricolage-grotesque(-ext)?|source-serif-4(-italic)?(-ext)?)\.woff2$/);
-    expect([...files].some(f => f.startsWith('bricolage'))).toBe(true);
-    expect([...files].some(f => f.startsWith('source-serif-4'))).toBe(true);
+    for (const f of files) expect(f, 'a face of the system').toMatch(/^(allo-variable|paper-mono|gramercy-fine(-italic)?)\.woff2$/);
+    expect([...files]).toContain('allo-variable.woff2');
+    expect([...files]).toContain('gramercy-fine.woff2');
+    expect([...files]).toContain('gramercy-fine-italic.woff2');
+    expect([...files]).toContain('paper-mono.woff2');
     const shipped = fs.readdirSync(path.join(root, 'assets', 'fonts'));
-    for (const lic of ['BricolageGrotesque-OFL.txt', 'SourceSerif4-OFL.txt']) { expect(shipped).toContain(lic); expect(read(path.join(root, 'assets', 'fonts', lic))).toMatch(/SIL Open Font License, Version 1\.1/); }
-    expect(read(path.join(root, 'build.mjs'))).toMatch(/Geist-OFL\.txt/);
+    for (const lic of ['Allo-OFL.txt', 'PaperMono-OFL.txt']) { expect(shipped).toContain(lic); expect(read(path.join(root, 'assets', 'fonts', lic))).toMatch(/SIL Open Font License, Version 1\.1/); }
+    expect(shipped).toContain('ABCGramercy-TRIAL-NOTE.txt');
     // The old book serif is gone from the app.
     for (const f of [...app, ...code]) expect(read(f), rel(f)).not.toMatch(/Newsreader|serif-500|serif-400-italic|"Ghast Serif"/);
     // Every face is named through the system's tokens, never by hand in a rule.
@@ -162,14 +164,14 @@ describe('Brand v6: made by people', () => {
       if (d.sel.startsWith('@font-face') || !/^font(-family)?$/.test(d.prop)) continue;
       const fam = d.prop === 'font-family' ? d.value : d.value.match(/var\(--[a-z]+\)|inherit|initial/)?.[0] ?? (/\d+px/.test(d.value) && /[a-z]{3,}/i.test(d.value.replace(/italic|normal|bold|small-caps|\d+px(\/[\d.]+(px)?)?|[\d.]+/g, '')) ? d.value : '');
       if (fam && !/^(var\(--(display|argue|serif|sans|mono)\)|inherit|initial)(,.*)?$/.test(fam.trim())) found.push(`${rel(f)} ${d.sel.slice(0, 50)}: ${d.value}`);
-      // Bricolage has no italic, and the interface's italic is not a voice: italic words are the person's, in the serif.
+      // Italic words are the person's, in the serif.
       if (/\bitalic\b/.test(d.value) && /var\(--(display|sans|mono)\)/.test(d.value)) found.push(`${rel(f)} ${d.sel.slice(0, 50)}: italic in ${d.value}`);
     }
     expect(found).toEqual([]);
   });
 
-  it('keeps Geist Mono for machine data only: keys, paths, hashes, codes, sizes and times, never a label or a count', () => {
-    // The only rules that may set var(--mono). A label, a count, a date or a caption is the interface: Geist, with tabular figures.
+  it('keeps Paper Mono for machine data and quiet archival metadata only', () => {
+    // The only rules that may set var(--mono): machine data, keys, addresses, and quiet archival plate metadata.
     const MONO_OK = new Set([
       'kbd', '.st-go .btn kbd',                                       // keys
       '.set-main .set-row .path', '.ti-made .path',                   // file paths
@@ -180,6 +182,7 @@ describe('Brand v6: made by people', () => {
       '.film-times', '.f-film-cut .mono', '.voice-row .mono', '.island .time', '.island .say .time', // a clock while recording or trimming
       '.mem-host', '.b-words.k-link p', '.b-words.b-linkcard .lc-path', '.block:not(.small) .b-linkcard .lc-domain, .block:not(.small) .b-linkcard .lc-path', '.app .pop-row em.mono', '.thumb .words.k-link p', '.sheet input.join-link, .join-link', '.sh-url', // an address
       '.fault-said',                                                  // an error, as the machine said it
+      '.head-meta', '.app .content > .tabs .tabs-count', '.block:not(.small) figcaption .t', // quiet archival plate metadata
     ]);
     const found: string[] = [];
     for (const f of app) for (const d of declarations(read(f))) {
@@ -200,10 +203,10 @@ describe('Brand v6: made by people', () => {
   });
 
   // The public pages are the app, read-only: the same system, held as strictly.
-  it('draws the public pages in the same system: the two faces, two radii, one shadow, and the old book serif gone', () => {
+  it('draws the public pages in the same system: Allo, ABC Gramercy Fine, Paper Mono, two radii, one shadow, and the old book serif gone', () => {
     const src = pages.map(read).join('\n');
     expect(src).not.toMatch(/Newsreader|newsreader/);
-    expect(src).toMatch(/bricolage-grotesque\.woff2/); expect(src).toMatch(/source-serif-4-italic\.woff2/); expect(src).toMatch(/source-serif-4\.woff2/);
+    expect(src).toMatch(/allo-variable\.woff2/); expect(src).toMatch(/gramercy-fine-italic\.woff2/); expect(src).toMatch(/gramercy-fine\.woff2/); expect(src).toMatch(/paper-mono\.woff2/);
     expect(src).toMatch(/--r:10px/);
     const radii = [...src.matchAll(/(?<![-\w])border-radius\s*:\s*([^;}"]+)/g)].map(m => m[1].trim()).filter(v => !v.split(/\s+/).every(t => ['0', 'var(--r)', '999px', '50%', '10px', 'inherit'].includes(t.replace(/!important$/, ''))));
     expect(radii).toEqual([]);

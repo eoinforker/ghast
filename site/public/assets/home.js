@@ -48,6 +48,103 @@
     win.addEventListener('resize', function () { if (hero.classList.contains('why-on')) place(); });
   });
 
+  // Live why-to-standard vignette in .s-row: works with or without motion.
+  $$('[data-try-why]').forEach(function (box) {
+    box.hidden = false;
+    var form = box.querySelector('[data-try-form]'), input = form && form.querySelector('input'), out = box.querySelector('[data-try-out]');
+    var classify = function (raw) {
+      var t = (raw || '').trim();
+      if (!t) return null;
+      var low = t.toLowerCase();
+      var kind = 'principle';
+      if (/\b(never|don't|dont|avoid|skip|no |drop|let go)\b/.test(low)) kind = 'dead end';
+      else if (/\b(chose|chosen|decided|keep this|stick with)\b/.test(low)) kind = 'decision';
+      else if (/\b(type|font|face|display|serif|mono|heading|weight|italic|letter|line)\b/.test(low)) kind = 'standard · type';
+      else if (/\b(colour|color|red|green|blue|flat|palette|tint|dark)\b/.test(low)) kind = 'standard · colour';
+      else if (/\b(room|space|margin|gap|breathe|air|quiet|grid|edge)\b/.test(low)) kind = 'standard · space';
+      var clean = t.charAt(0).toUpperCase() + t.slice(1);
+      if (!/[.!?]$/.test(clean)) clean += '.';
+      return { tag: kind, line: clean };
+    };
+    var render = function (raw) {
+      var res = classify(raw);
+      if (!res || !out) return;
+      out.innerHTML = '';
+      var tag = doc.createElement('span'); tag.className = 's-try-tag'; tag.textContent = res.tag;
+      var line = doc.createElement('span'); line.className = 's-try-line'; line.textContent = res.line;
+      out.appendChild(tag); out.appendChild(line);
+    };
+    if (form && input) {
+      form.addEventListener('submit', function (e) { e.preventDefault(); render(input.value); });
+      input.addEventListener('input', function () { if (input.value.trim().length > 6) render(input.value); });
+    }
+    Array.prototype.forEach.call(box.querySelectorAll('[data-try-sample]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var val = btn.getAttribute('data-try-sample') || '';
+        if (input) input.value = val;
+        render(val);
+      });
+    });
+  });
+
+  // Direction piles: clicking or activating a pile fans it and reads its Glasshouse rationale.
+  $$('[data-piles]').forEach(function (list) {
+    var items = Array.prototype.slice.call(list.children);
+    var out = list.parentElement && list.parentElement.querySelector('[data-pile-read]');
+    var select = function (li) {
+      items.forEach(function (it) { it.classList.toggle('on', it === li); });
+      if (out) { out.hidden = false; out.textContent = li.getAttribute('data-pile-note') || ''; }
+    };
+    items.forEach(function (li) {
+      li.tabIndex = 0;
+      li.addEventListener('click', function () { select(li); });
+      li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(li); } });
+    });
+  });
+
+  // Live MCP snippet switcher inside the "your agents" sheet.
+  $$('[data-mcp]').forEach(function (box) {
+    var out = box.querySelector('[data-mcp-out]'), copyBtn = box.querySelector('[data-mcp-copy]');
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('[data-mcp-tab]'));
+    var views = {
+      standards: 'ghast.get_standards({ project: "Glasshouse" })\n\nprinciples:\n  - One flower in red does more than a bed of them.  [Folly or Saintliness, Reed]\n  - Every colour has a job.                          [Euclid, Byrne]\n  - Every leaf is one shape, with no line round it.  [Botanical Study, Delany]\n\ndirection: Cut paper (chosen) · Botanical line (let go)',
+      check: 'ghast.check_plan({ project: "Glasshouse", plan: "Add fine botanical hatching behind titles" })\n\nstatus: conflicts_with_dead_end\nreason: Botanical line was let go — fine hatching vanished from across the room.\nsuggestion: Keep flat cut-paper shapes with one clear focal colour.',
+      dead: 'ghast.dead_ends({ project: "Glasshouse" })\n\nlet_go:\n  - Botanical line — too much fine hatching lost clarity at poster distance.\n  - Multi-colour gradients — every colour needs one flat job, not a blend.'
+    };
+    var cfg = '{\n  "mcpServers": {\n    "ghast": { "url": "http://127.0.0.1:4193/mcp" }\n  }\n}';
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var k = t.getAttribute('data-mcp-tab');
+        tabs.forEach(function (x) { x.setAttribute('aria-selected', x === t ? 'true' : 'false'); });
+        if (out && views[k]) out.textContent = views[k];
+      });
+    });
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var done = function () { copyBtn.textContent = 'copied'; setTimeout(function () { copyBtn.textContent = 'copy mcp config'; }, 1600); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cfg).then(done, done);
+        else done();
+      });
+    }
+  });
+
+  // Search picks: work with or without motion, letting readers switch reasons directly.
+  var searchJump = null;
+  $$('[data-search-picks]').forEach(function (bar) {
+    bar.hidden = false;
+    var sec = bar.closest('.s-find'), box = sec && sec.querySelector('[data-search]');
+    if (!box) return;
+    var imgs = Array.prototype.slice.call(box.querySelectorAll('img[data-for]')), out = box.querySelector('[data-q]');
+    var btns = Array.prototype.slice.call(bar.querySelectorAll('[data-pick]'));
+    var pick = function (idx) {
+      imgs.forEach(function (im, j) { im.classList.toggle('on', j === idx); });
+      btns.forEach(function (b, j) { b.classList.toggle('on', j === idx); });
+      if (out && imgs[idx]) out.textContent = imgs[idx].getAttribute('data-for');
+      if (searchJump) searchJump(idx);
+    };
+    btns.forEach(function (b) { b.addEventListener('click', function () { pick(+b.getAttribute('data-pick')); }); });
+  });
+
   var calm = win.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   if (calm && calm.matches) return;
   root.classList.add('motion');
@@ -182,19 +279,25 @@
   // The search: a reason is typed across the poster; when it changes, the poster goes to white and the match comes in.
   $$('[data-search]').forEach(function (box) {
     var imgs = Array.prototype.slice.call(box.querySelectorAll('img[data-for]')), field = box.querySelector('.s-q'), out = box.querySelector('[data-q]');
-    var on = false, running = false, at = 0;
-    var type = async function (q) { field.classList.add('typing'); for (var i = 1; i <= q.length; i++) { out.textContent = q.slice(0, i); await wait(80 + Math.random() * 50); } };
-    var erase = async function () { var q = out.textContent; for (var i = q.length - 1; i >= 0; i--) { out.textContent = q.slice(0, i); await wait(18); } };
-    var show = function (k) { imgs.forEach(function (im, j) { im.classList.toggle('on', j === k); }); };
+    var picks = Array.prototype.slice.call(doc.querySelectorAll('[data-search-picks] [data-pick]'));
+    var on = false, running = false, manual = false, at = 0;
+    var type = async function (q) { field.classList.add('typing'); for (var i = 1; i <= q.length; i++) { if (manual) return; out.textContent = q.slice(0, i); await wait(80 + Math.random() * 50); } };
+    var erase = async function () { var q = out.textContent; for (var i = q.length - 1; i >= 0; i--) { if (manual) return; out.textContent = q.slice(0, i); await wait(18); } };
+    var show = function (k) {
+      imgs.forEach(function (im, j) { im.classList.toggle('on', j === k); });
+      picks.forEach(function (b, j) { b.classList.toggle('on', j === k); });
+    };
+    searchJump = function (idx) { manual = true; at = idx; field.classList.remove('typing'); show(idx); out.textContent = imgs[idx].getAttribute('data-for'); };
     var loop = async function () {
       running = true;
       out.textContent = ''; await wait(500);
-      while (on && !paused) {
+      while (on && !paused && !manual) {
         await type(imgs[at].getAttribute('data-for'));
+        if (manual) break;
         show(at);
         field.classList.remove('typing');
         await wait(2800);
-        if (!on || paused) break;
+        if (!on || paused || manual) break;
         field.classList.add('typing');
         show(-1);
         await erase(); await wait(260);
@@ -204,7 +307,7 @@
       out.textContent = imgs[at].getAttribute('data-for'); show(at);
       running = false;
     };
-    seen(box, 0.5, function (v) { on = v; if (v && !running && !paused) loop(); });
-    doc.addEventListener('ghast-play', function () { if (on && !running) loop(); });
+    seen(box, 0.5, function (v) { on = v; if (v && !running && !paused && !manual) loop(); });
+    doc.addEventListener('ghast-play', function () { if (on && !running && !manual) loop(); });
   });
 })();

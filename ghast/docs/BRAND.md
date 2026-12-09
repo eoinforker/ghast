@@ -100,19 +100,17 @@ tells: two radii, one shadow, the faces and their licences, one accent.
 
 | | Face | Job |
 |---|---|---|
-| `--display` | **Bricolage Grotesque** (650 to 700, tracked tight, -0.03 to -0.045em) | What Ghast says large: a project's or a room's name, the library, an empty page's title, a section title, a question. |
-| `--argue` | **Instrument Serif**, upright | Statements: a decision on its card, words quoted from elsewhere. |
-| `--serif` in italic | **Instrument Serif** italic | Only ever a person's own words: a why, a note, a project's description, a room's note, a question they asked. |
-| `--sans` | Geist | The interface: labels, buttons, captions, facts. |
-| `--mono` | Geist Mono | Machine data only: keys, sizes, hashes, times in a log. Never a label, never for a "technical" feel. |
+| `--display` | **Allo** (360 to 400, tracked close, -0.035 to -0.045em) | What Ghast says large: a project's or a room's name, the library, an empty page's title, a section title, a question. |
+| `--argue` | **ABC Gramercy Fine**, upright | Statements: a decision on its card, words quoted from elsewhere, standards principles. |
+| `--serif` in italic | **ABC Gramercy Fine** italic | Only ever a person's own words: a why, a note, a project's description, a room's note, a question they asked. |
+| `--sans` | **Allo** | The interface: labels, buttons, captions, facts. |
+| `--mono` | **Paper Mono** | Metadata and machine data: dates, counts, domains, keys, sizes, hashes, times in a log. |
 
-Placeholders are Ghast's words, so they are never in the italic. Instrument
-Serif is drawn small for its size, so its faces carry `size-adjust: 112%`
-and sit level with Geist without every rule knowing. Upright `--serif` is
-Bricolage too, so an older headline that still asks for it by that name says
-it in the system's voice. Both faces are SIL Open Font License; the files
-and their licences are in `assets/fonts/` and travel into `dist/fonts/`
-beside Geist's.
+Placeholders are Ghast's words, so they are never in the italic. Upright `--serif` is
+Allo too, so an older headline that still asks for it by that name says
+it in the system's voice. Allo and Paper Mono are SIL Open Font License; ABC Gramercy Fine
+is a Dinamo face (trial build during development, licensed before commercial release). All files
+and notices live in `assets/fonts/` and travel into `dist/fonts/`.
 
 ### One accent, greys for the quiet voice
 

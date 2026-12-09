@@ -327,7 +327,7 @@ export class Online {
     if (typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
     // The switches are kept first: what is sent is read from them, so the page never says more than they allow.
     const was = this.archive.settings.profile, had = this.choice();
-    const next = { handle: this.account?.handle, showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts, showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes };
+    const next = { ...(was ?? {}), handle: this.account?.handle, showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts, showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes };
     this.archive.saveSettings({ profile: next });
     const shown = this.shown();
     let r: { name: string; bio: string };

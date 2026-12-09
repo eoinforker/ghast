@@ -145,7 +145,7 @@ function stdio(root, archive, messages) {
     const page = await win.evaluate(() => window.ghast.call('standardsOut', 'Ghast', 'html'));
     const html = fs.readFileSync(page.file, 'utf8');
     assert.match(html, /@media print/); assert.match(html, /<article class="std">/);
-    assert.ok(fs.existsSync(path.join(page.folder, 'fonts', 'bricolage-grotesque.woff2')) && fs.readdirSync(path.join(page.folder, 'captures')).length > 5, 'its faces and pictures travel beside it');
+    assert.ok(fs.existsSync(path.join(page.folder, 'fonts', 'allo-variable.woff2')) && fs.readdirSync(path.join(page.folder, 'captures')).length > 5, 'its faces and pictures travel beside it');
     step('exported as Markdown and as a printable page, with its pictures and faces');
 
     // 5. An agent on this computer reads the same standards.

@@ -307,10 +307,10 @@ export interface Settings {
   /** Firsts that happened, each kept once. Absent until the first look for them; nothing is ever taken off. */
   keepsakes?: import('./rewards').Keepsake[];
   /**
-   * What the person chose to let their public page say: the plain facts of their archive, and their keepsakes. Both are
-   * off until chosen, and the choice is for one account (`handle`): another account signed in on this computer starts with both off.
+   * What the person chose for themselves and their public page: display name, picture or avatar preset, and whether
+   * their public page shows the plain facts of their archive and their keepsakes.
    */
-  profile?: { handle?: string; showFacts?: boolean; showKeepsakes?: boolean };
+  profile?: { handle?: string; showFacts?: boolean; showKeepsakes?: boolean; name?: string; picture?: string; avatarPreset?: string };
   /** What the person changed in their design memory: pinned, struck out, reworded, written (core/memory.ts). It travels. */
   memory?: import('./memory').MemoryEdits;
   /** Agents on this computer (the stdio server) may read the design memory. Off until the person connects one; for this computer only. */
@@ -340,3 +340,28 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** A capture's soft small picture: only a JPEG data address, only small. Anything else is not drawn and not kept. */
 export const validTiny = (s: unknown): s is string => typeof s === 'string' && s.length <= 6000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+
+/** A profile picture: a small cropped raster data URL (<= 140 KB). Anything else is ignored. */
+export const validProfilePicture = (s: unknown): s is string =>
+  typeof s === 'string' && s.length <= 140_000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+
+/** Merges a window's profile patch safely over the existing profile settings. */
+export function cleanProfile(patch: unknown, prev?: Settings['profile']): Settings['profile'] | undefined {
+  if (!patch || typeof patch !== 'object') return prev;
+  const p = patch as Record<string, unknown>;
+  const next: NonNullable<Settings['profile']> = { ...(prev ?? {}) };
+  if ('name' in p) {
+    const n = typeof p.name === 'string' ? p.name.trim().slice(0, 80) : '';
+    if (n) next.name = n; else delete next.name;
+  }
+  if ('picture' in p) {
+    if (validProfilePicture(p.picture)) next.picture = p.picture;
+    else delete next.picture;
+  }
+  if ('avatarPreset' in p) {
+    const k = typeof p.avatarPreset === 'string' ? p.avatarPreset.trim() : '';
+    if (/^(mono|ghost):[a-z]{2,16}$/.test(k)) next.avatarPreset = k;
+    else delete next.avatarPreset;
+  }
+  return Object.keys(next).length ? next : undefined;
+}

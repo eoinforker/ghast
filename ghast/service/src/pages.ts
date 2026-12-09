@@ -60,25 +60,24 @@ export const SLEEPY = `<svg class="ghost sketch" width="96" height="96" viewBox=
 const ARROW = (d: 'l' | 'r') => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d === 'l' ? 'M13 8H3m4-4L3 8l4 4' : 'M3 8h10M9 4l4 4-4 4'}"/></svg>`;
 
 export const FONTS = `
-@font-face{font-family:"Geist";src:url("/fonts/geist-400.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Geist";src:url("/fonts/geist-500.woff2") format("woff2");font-weight:500 600;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url("/fonts/geist-mono-400.woff2") format("woff2");font-weight:400 500;font-display:swap}
-@font-face{font-family:"Ghast Display";src:url("/fonts/bricolage-grotesque.woff2") format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:"Ghast Words";src:url("/fonts/source-serif-4-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap;size-adjust: 96%}
-@font-face{font-family:"Ghast Argue";src:url("/fonts/source-serif-4.woff2") format("woff2");font-weight:400;font-display:swap;size-adjust: 96%}`;
+@font-face{font-family:"Allo";src:url("/fonts/allo-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Paper Mono";src:url("/fonts/paper-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:"Ghast Display";src:url("/fonts/allo-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Ghast Words";src:url("/fonts/gramercy-fine-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"Ghast Argue";src:url("/fonts/gramercy-fine.woff2") format("woff2");font-weight:400;font-display:swap}`;
 
-// The app's system (ghast/docs/BRAND.md, "The system"), read-only: the same paper, ink, one flat accent, two faces with two
-// jobs, hairlines rather than boxes, two radii (--r and round) and one shadow for what floats. A visitor sees what the
+// The app's system (ghast/docs/BRAND.md, "The system"), read-only: the same paper, ink, one flat accent, serene type,
+// hairlines rather than boxes, two radii (--r and round) and one shadow for what floats. A visitor sees what the
 // owner sees in the app, minus the editing.
 const CSS = `
 :root{color-scheme:light dark;--paper:#fbfbf9;--raised:#f4f4f1;--card:#fff;--mat:#f4f4f1;--ink:#121212;--pill:color-mix(in srgb,var(--ink) 6%,transparent);--pill-hover:color-mix(in srgb,var(--ink) 10%,transparent);--pill-press:color-mix(in srgb,var(--ink) 15%,transparent);
 --accent:#0c7a57;--on-accent:#fff;--g-deep:#0c7a57;--decision:#0c7a57;--mark:#ffe270;--mark-ink:#3d3000;--bad:#b3261e;
 --ink2:color-mix(in srgb,var(--ink) 70%,transparent);--ink3:color-mix(in srgb,var(--ink) 63%,transparent);--line:color-mix(in srgb,var(--ink) 9%,transparent);--edge:color-mix(in srgb,var(--ink) 16%,transparent);
---sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",Consolas,monospace;--display:"Ghast Display","Geist",system-ui,sans-serif;--serif:"Ghast Words","Iowan Old Style",Georgia,serif;--argue:"Ghast Argue","Iowan Old Style",Georgia,serif;
+--sans:"Allo",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Paper Mono",ui-monospace,"SF Mono",Consolas,monospace;--display:"Ghast Display","Allo",system-ui,sans-serif;--serif:"Ghast Words","Iowan Old Style",Georgia,serif;--argue:"Ghast Argue","Iowan Old Style",Georgia,serif;
 --sh-3:0 0 0 1px var(--line),0 18px 40px -18px rgba(0,0,0,.3);--t-instant:0ms;--t-quick:120ms;--t-gentle:200ms;--t-draw:1.4s;--hold-draw:200ms;--ease:cubic-bezier(.2,.8,.2,1);--ease-swap:cubic-bezier(.4,0,.2,1);--ease-exit:cubic-bezier(.4,0,1,1);--ease-draw:cubic-bezier(.6,0,.3,1);--r:10px;--gutter:clamp(16px,2.6vw,40px);--inset:clamp(8px,.9vw,14px);--page:1480px}
 @media(prefers-color-scheme:dark){:root{--paper:#0f0f0e;--raised:#161615;--card:#181817;--mat:#141413;--ink:#ededea;--ink3:color-mix(in srgb,var(--ink) 56%,transparent);--accent:#34c58a;--on-accent:#06140d;--g-deep:#4fd39b;--decision:#0b5a40;--bad:#ff7b72}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}a{color:inherit;text-decoration:none}img,svg{display:block}
 em,i{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}::selection{background:var(--mark);color:var(--mark-ink)}
 :focus-visible{outline:2px solid var(--g-deep);outline-offset:3px;border-radius:var(--r)}

@@ -810,9 +810,9 @@ describe('service: the public pages', () => {
   });
 
   it('with the website’s files it serves its fonts, icon and preview card, and falls back to the card', async () => {
-    const assets = { '/fonts/geist-400.woff2': { body: new Uint8Array([1, 2, 3]), type: 'font/woff2' }, '/og.png': { body: PNG, type: 'image/png' }, '/favicon.svg': { body: new TextEncoder().encode('<svg/>'), type: 'image/svg+xml' } };
+    const assets = { '/fonts/allo-variable.woff2': { body: new Uint8Array([1, 2, 3]), type: 'font/woff2' }, '/og.png': { body: PNG, type: 'image/png' }, '/favicon.svg': { body: new TextEncoder().encode('<svg/>'), type: 'image/svg+xml' } };
     const { call } = await town({}, { assets });
-    const font = await call('GET', '/fonts/geist-400.woff2');
+    const font = await call('GET', '/fonts/allo-variable.woff2');
     expect(font.headers.get('content-type')).toBe('font/woff2');
     expect(font.headers.get('cache-control')).toContain('immutable');
     expect((await call('GET', '/og.png')).headers.get('content-type')).toBe('image/png');
@@ -825,12 +825,12 @@ describe('service: the public pages', () => {
     const bare = (await (await town()).call('GET', '/mira/notes/n1')).data;
     expect(bare).not.toContain('@font-face');
     expect(bare).not.toContain('favicon');
-    expect((await (await town()).call('GET', '/fonts/geist-400.woff2')).status).toBe(404);
+    expect((await (await town()).call('GET', '/fonts/allo-variable.woff2')).status).toBe(404);
   });
 
   it('the files the Worker bundles are where it looks for them', () => {
     const found = readAssets(path.join(__dirname, '..', '..', 'site', 'public'));
-    expect(Object.keys(found).sort()).toEqual(['/favicon.svg', '/fonts/bricolage-grotesque.woff2', '/fonts/geist-400.woff2', '/fonts/geist-500.woff2', '/fonts/geist-mono-400.woff2', '/fonts/source-serif-4-italic.woff2', '/fonts/source-serif-4.woff2', '/og.png']);
+    expect(Object.keys(found).sort()).toEqual(['/favicon.svg', '/fonts/allo-variable.woff2', '/fonts/gramercy-fine-italic.woff2', '/fonts/gramercy-fine.woff2', '/fonts/paper-mono.woff2', '/og.png']);
     const worker = fs.readFileSync(path.join(__dirname, '..', 'service', 'src', 'worker.ts'), 'utf8');
     for (const p of Object.keys(found)) { expect(worker).toContain(`site/public${p}'`); expect(worker).toContain(`'${p}':`); }
     for (const m of migrations) expect(worker).toContain(`migrations/${m.id}.sql`);

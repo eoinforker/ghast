@@ -2,29 +2,23 @@
    layout; ghast.css is the skin. See docs/BRAND.md, "The system".
 
    Two faces with two jobs, and two for the interface:
-     --display  Bricolage Grotesque: what Ghast says large. Headlines, names, section titles.
-     --argue    Source Serif 4, upright: statements, a decision, words quoted from elsewhere.
-     --serif    in italic, Source Serif 4: only ever a person's own words (a why, a note, a question).
-                Upright, --serif is Bricolage too, so an older headline that asks for it by that name says it.
-     --sans     Geist: the interface.
-     --mono     Geist Mono: machine data only (dates in a log, counts in a row, keys, sizes, hashes).
+     --display  Allo, light and tight: what Ghast says large. Headlines, names, section titles.
+     --argue    ABC Gramercy Fine, upright: statements, a decision, words quoted from elsewhere.
+     --serif    in italic, ABC Gramercy Fine: only ever a person's own words (a why, a note, a question).
+                Upright, --serif is Allo too, so an older headline that asks for it by that name says it.
+     --sans     Allo: the interface.
+     --mono     Paper Mono: machine data only (dates in a log, counts in a row, keys, sizes, hashes).
    One accent, malachite green, always flat. Greys for the quiet voice. Hairlines, not boxes.
    Two radii: --r (10px) and round (999px, or 50% for a circle). One shadow, --sh-3, only for what floats.
    Motion is quiet: fades and colour, two durations (--t-quick, --t-gentle), no springs, no lifts; see docs/MOTION.md. */
 
-@font-face { font-family: "Ghast Display"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-style: normal; font-weight: 200 800; font-display: block; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Ghast Display"; src: url("fonts/bricolage-grotesque-ext.woff2") format("woff2"); font-style: normal; font-weight: 200 800; font-display: block; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Ghast Display"; src: url("fonts/source-serif-4-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; size-adjust: 96%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Ghast Display"; src: url("fonts/source-serif-4-italic-ext.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; size-adjust: 96%; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Ghast Sans"; src: url("fonts/sans-400.woff2") format("woff2"); font-weight: 100 450; font-display: block; }
-@font-face { font-family: "Ghast Sans"; src: url("fonts/sans-500.woff2") format("woff2"); font-weight: 451 550; font-display: block; }
-@font-face { font-family: "Ghast Sans"; src: url("fonts/sans-600.woff2") format("woff2"); font-weight: 551 900; font-display: block; }
-@font-face { font-family: "Ghast Sans"; src: url("fonts/source-serif-4-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; size-adjust: 96%; }
-@font-face { font-family: "Ghast Label"; src: url("fonts/mono-400.woff2") format("woff2"); font-weight: 100 450; font-display: block; }
-@font-face { font-family: "Ghast Label"; src: url("fonts/mono-500.woff2") format("woff2"); font-weight: 451 900; font-display: block; }
-@font-face { font-family: "Ghast Argue"; src: url("fonts/source-serif-4.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: block; size-adjust: 96%; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Ghast Argue"; src: url("fonts/source-serif-4-ext.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: block; size-adjust: 96%; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Ghast Argue"; src: url("fonts/source-serif-4-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; size-adjust: 96%; }
+@font-face { font-family: "Ghast Display"; src: url("fonts/allo-variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Ghast Display"; src: url("fonts/gramercy-fine-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Ghast Sans"; src: url("fonts/allo-variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Ghast Sans"; src: url("fonts/gramercy-fine-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Ghast Label"; src: url("fonts/paper-mono.woff2") format("woff2"); font-style: normal; font-weight: 100 800; font-display: block; }
+@font-face { font-family: "Ghast Argue"; src: url("fonts/gramercy-fine.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Ghast Argue"; src: url("fonts/gramercy-fine-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; }
 
 :root {
   color-scheme: light dark;
@@ -357,7 +351,7 @@ body.island-body { background: transparent; }
 .island .what { display: grid; min-width: 0; flex: 1; gap: 1px; } .island .kept { display: flex; align-items: center; gap: 5px; font: 11.5px var(--sans); color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums }
 .island .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .island .pin { color: rgba(255,255,255,.35); width: 28px; height: 28px; border-radius: var(--r); display: grid; place-items: center; font-size: 12px; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); } @media (hover: hover) and (pointer: fine) { .island .pin:hover { background: rgba(255,255,255,.1); } } .island .pin.on { color: #111; background: #ffe14d; }
-.island form { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.09); border-radius: var(--r); padding: 0 10px; } .island form input { flex: 1; background: none; border: 0; padding: 9px 0; color: #fff; font: italic 15px var(--serif); outline: none; } /* The placeholder is Ghast's words, so upright Geist; what is typed is the person's why, so the italic serif. */ .island form input::placeholder { font: 400 14px var(--sans); font-style: normal; letter-spacing: 0; color: rgba(255,255,255,.55); }
+.island form { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.09); border-radius: var(--r); padding: 0 10px; } .island form input { flex: 1; background: none; border: 0; padding: 9px 0; color: #fff; font: italic 15px var(--serif); outline: none; } /* The placeholder is Ghast's words, so upright Allo; what is typed is the person's why, so the italic serif. */ .island form input::placeholder { font: 400 14px var(--sans); font-style: normal; letter-spacing: 0; color: rgba(255,255,255,.55); }
 .island kbd { background: rgba(255,255,255,.1); border-color: transparent; color: rgba(255,255,255,.6); }
 .island .rec .dot { background: var(--rec); width: 9px; height: 9px; animation: breathe var(--t-breathe) ease-in-out infinite; } .island .time { font: 13px var(--mono); flex: 1; } .island .stop { background: #fff; color: #000; padding: 4px 12px; border-radius: var(--r); font-weight: 500; font-size: 12px; }
 

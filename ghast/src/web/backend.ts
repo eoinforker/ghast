@@ -21,7 +21,7 @@ import type { SyncStatus } from '../core/syncstatus';
 import { statusLine } from '../core/syncstatus';
 import { frameName } from '../core/frame';
 import { EXAMPLE_PROJECTS } from '../core/examples';
-import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
+import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, cleanProfile, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
 import * as store from './store';
 import { onPhone, shell } from './shell';
 import { cleanEdits } from '../core/memory';
@@ -683,6 +683,7 @@ const api: Record<string, Handler> = {
     if ('memory' in rest) rest.memory = cleanEdits(rest.memory);
     if ('appearance' in rest) rest.appearance = cleanAppearance(rest.appearance);
     if ('customTheme' in rest) rest.customTheme = cleanCustomTheme(rest.customTheme);
+    if ('profile' in rest) rest.profile = cleanProfile(rest.profile, archive.settings.profile);
     Object.assign(archive.settings, rest); changed();
   },
 

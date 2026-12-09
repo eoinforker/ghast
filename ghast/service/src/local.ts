@@ -58,7 +58,7 @@ export const readMigrations = (dir: string): Migration[] =>
 /** The website's fonts, icon and preview card from site/public, for the pages to use; whatever is missing is left out. */
 export function readAssets(dir: string): Record<string, Asset> {
   const types: Record<string, string> = { '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' }, out: Record<string, Asset> = {};
-  for (const p of ['/fonts/geist-400.woff2', '/fonts/geist-500.woff2', '/fonts/geist-mono-400.woff2', '/fonts/bricolage-grotesque.woff2', '/fonts/source-serif-4.woff2', '/fonts/source-serif-4-italic.woff2', '/og.png', '/favicon.svg']) {
+  for (const p of ['/fonts/allo-variable.woff2', '/fonts/paper-mono.woff2', '/fonts/gramercy-fine.woff2', '/fonts/gramercy-fine-italic.woff2', '/og.png', '/favicon.svg']) {
     const file = path.join(dir, p);
     if (fs.existsSync(file)) out[p] = { body: new Uint8Array(fs.readFileSync(file)), type: types[path.extname(p)] };
   }

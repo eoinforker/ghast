@@ -1,9 +1,9 @@
 /* Ghast, the website, after Brand v6: made by people (ghast/docs/BRAND.md), set in the
    system chosen in site/lab/home.html. The page follows one reference's structure
    section for section (site/REFERENCE.md), in Ghast's own words, pictures, type and colour.
-   - Two faces with two jobs. Bricolage Grotesque says things: the headlines. Source Serif 4,
-     a book face with optical sizes, argues them: the statements, upright; its italic is only
-     ever a person's own words (a why). Geist is the interface; Geist Mono only for machine data.
+   - Two faces with two jobs. Allo says things, light and close: the headlines and the
+     interface. ABC Gramercy Fine argues them: the statements, upright; its italic is only
+     ever a person's own words (a why). Paper Mono only for machine data.
    - Gesso by day, a bright near-neutral page; Charcoal by night. Ink and greys for words,
      greys for the quiet voice. Malachite green is the one accent, always flat.
    - Hairlines, not boxes. Two radii: --r (10px) and fully round. One shadow, --float,
@@ -11,24 +11,19 @@
    - Motion is quiet (ghast/docs/MOTION.md): fades and colour, short, never a spring, a lift
      or a lean. It is tied to the reader, and only under html.motion, which site.js sets when
      nobody asked for less. Without the script everything is there. */
-@font-face { font-family: "Geist"; src: url("/fonts/geist-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Geist"; src: url("/fonts/geist-500.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
-@font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-400.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
-@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque-ext.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Source Serif 4"; src: url("/fonts/source-serif-4-italic-ext.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Allo"; src: url("/fonts/allo-variable.woff2") format("woff2"); font-weight: 300 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Paper Mono"; src: url("/fonts/paper-mono.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "ABC Gramercy Fine"; src: url("/fonts/gramercy-fine.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "ABC Gramercy Fine"; src: url("/fonts/gramercy-fine-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 
 :root {
   color-scheme: light;
-  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --sans: "Allo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Paper Mono", ui-monospace, "SF Mono", Consolas, monospace;
   /* Says things. */
-  --say: "Bricolage Grotesque", "Geist", system-ui, sans-serif;
+  --say: "Allo", system-ui, sans-serif;
   /* Argues them, upright; its italic is a person's own words. */
-  --argue: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --argue: "ABC Gramercy Fine", "Iowan Old Style", Georgia, serif;
   /* Gesso: the page. The primer laid on a canvas before anything else: brighter than
      paper, barely warm, never cream and never pure white. */
   --bg: #fafaf8;
@@ -118,7 +113,7 @@ code { font-family: var(--mono); font-size: .88em; }
 
 /* The bar: the mark and the name in grey, two small pills. */
 .bar { view-transition-name: site-bar; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; padding: 0 clamp(16px, 2.2vw, 28px); background: var(--bg); }
-.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); text-decoration: none; font: 700 21px/1 var(--say); letter-spacing: -.04em; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); text-decoration: none; font: 400 21px/1 var(--say); letter-spacing: -.04em; }
 @media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink); } }
 .bar-pills { display: flex; align-items: center; gap: 2px; }
 .bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; }
@@ -190,7 +185,7 @@ html:has(.menu[open]) { overflow: hidden; }
 
 /* The hero: the line, the stone under its last words, the ghost on the stone. */
 .stage { padding-top: clamp(40px, 7vh, 90px); }
-.hero h1, .page-hero h1 { position: relative; max-width: 10.4em; margin: 0 auto; font-size: clamp(46px, 8.6vw, 140px); line-height: .9; letter-spacing: -.055em; font-weight: 800; }
+.hero h1, .page-hero h1 { position: relative; max-width: 10.4em; margin: 0 auto; font-size: clamp(46px, 8.6vw, 140px); line-height: .9; letter-spacing: -.045em; font-weight: 360; }
 .object { position: relative; z-index: 1; margin: 0 auto; }
 .hero .object { width: min(600px, 58vw, 42svh * 1.6); margin-top: calc(-1 * clamp(14px, 2.6vw, 42px)); }
 .object .chip { position: absolute; white-space: nowrap; }
@@ -249,7 +244,7 @@ html:has(.menu[open]) { overflow: hidden; }
    water fades in behind the word (Hiroshige's whirlpool at Naruto) and drifts very slowly while it is held, so the water
    seems to turn; the word takes the colour of the print's foam. Its edge never moves: no scale, no lift. */
 .call { padding-top: 120px; padding-bottom: 40px; }
-.soft { --soft-lit: #fff8e6; --soft-veil: rgba(0, 14, 6, .32); position: relative; display: inline-grid; place-items: center; overflow: hidden; isolation: isolate; padding: .14em .68em .2em; border-radius: var(--r); background: var(--go); color: var(--go-ink); font-size: clamp(44px, 5vw, 72px); font-weight: 800; letter-spacing: -.05em; line-height: 1.05; text-decoration: none; }
+.soft { --soft-lit: #fff8e6; --soft-veil: rgba(0, 14, 6, .32); position: relative; display: inline-grid; place-items: center; overflow: hidden; isolation: isolate; padding: .14em .68em .2em; border-radius: var(--r); background: var(--go); color: var(--go-ink); font-size: clamp(44px, 5vw, 72px); font-weight: 360; letter-spacing: -.045em; line-height: 1.05; text-decoration: none; }
 .soft span { color: var(--soft-word, var(--go-ink)); text-shadow: 0 1px 3px var(--soft-shade, transparent); }
 /* The pour, seen from inside the cup: the clip's middle, two and a half times over, so the whole pill is green moving
    through white. A little larger than the pill, so no edge of it shows at the rounded corners. */
@@ -267,7 +262,7 @@ html:has(.menu[open]) { overflow: hidden; }
 
 /* A feature: a heading in the middle, real blocks around it, and a pill. */
 .feat { position: relative; padding-top: 88px; overflow: hidden; }
-.feat-say h2, .f-agents h2 { max-width: 12em; margin: 0 auto; color: var(--ink); font-size: clamp(32px, 3.6vw, 54px); font-weight: 800; line-height: .96; letter-spacing: -.045em; }
+.feat-say h2, .f-agents h2 { max-width: 12em; margin: 0 auto; color: var(--ink); font-size: clamp(32px, 3.6vw, 54px); font-weight: 360; line-height: .96; letter-spacing: -.045em; }
 .feat-say p, .feat-end p { max-width: 24em; margin: 18px auto 0; color: var(--ink-3); font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
 .feat-say .pill, .feat-end .pill { margin-top: 22px; }
 .feat-end { margin-top: 30px; }
@@ -322,7 +317,7 @@ html:has(.menu[open]) { overflow: hidden; }
    no numbers, no counts, no codes. The page is white on Gesso, so it keeps the faintest edge (TASTE.md). */
 .std { max-width: 1060px; margin: 48px auto 0; padding: clamp(28px, 4.4vw, 60px) clamp(20px, 5.4vw, 76px) clamp(24px, 3.4vw, 48px); border-radius: var(--r); background: var(--card); outline: 1px solid var(--line); outline-offset: -1px; text-align: left; }
 .std-top { display: grid; gap: 12px; margin-bottom: clamp(16px, 3vw, 32px); }
-.std-name { font: 800 clamp(44px, 5.4vw, 76px)/.92 var(--say); letter-spacing: -.05em; }
+.std-name { font: 360 clamp(44px, 5.4vw, 76px)/.92 var(--say); letter-spacing: -.045em; }
 .std-made { max-width: 34em; color: var(--ink-3); font-size: 16px; line-height: 1.45; }
 .std-sec { display: grid; gap: 16px; align-content: start; padding: clamp(18px, 2vw, 26px) 0; min-width: 0; }
 .std-sec h3 { color: var(--ink-3); font: 500 15px/1.2 var(--sans); letter-spacing: -.01em; }
@@ -443,7 +438,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .page-hero .object { width: min(560px, 70vw); margin-top: calc(-1 * clamp(8px, 1.6vw, 24px)); }
 .page-hero .lede { margin-top: 28px; }
 .prose { max-width: calc(38rem + 40px); margin: 0 auto; padding: 96px 20px 40px; }
-.prose h2 { margin: 56px 0 12px; font-size: 30px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.prose h2 { margin: 56px 0 12px; font-size: 30px; font-weight: 360; letter-spacing: -.04em; line-height: 1; }
 .prose h2:first-child { margin-top: 0; }
 .prose h3 { margin: 26px 0 6px; font-size: 18px; font-weight: 600; }
 .prose p, .prose li { color: var(--ink-2); }
@@ -467,7 +462,7 @@ html:has(.menu[open]) { overflow: hidden; }
 /* Compare pages: two short entries per question, the pill at the end of each. */
 .cmp { max-width: calc(38rem + 40px); margin: 0 auto; padding: 0 20px; }
 .cmp section { padding: 72px 0 0; }
-.cmp h2 { font-size: clamp(28px, 2.8vw, 38px); font-weight: 800; letter-spacing: -.045em; line-height: 1; color: var(--ink); text-align: center; }
+.cmp h2 { font-size: clamp(28px, 2.8vw, 38px); font-weight: 360; letter-spacing: -.045em; line-height: 1; color: var(--ink); text-align: center; }
 .cmp dl { margin: 26px 0 0; display: grid; gap: 18px; }
 .cmp dt { font-weight: 500; }
 .cmp dd { margin: 4px 0 0; color: var(--ink-2); }
@@ -487,11 +482,11 @@ html:has(.menu[open]) { overflow: hidden; }
 .ch-agent { margin: 0; padding: 18px 20px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font: 400 13.5px/1.6 var(--mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cmp .only { gap: 6px; }
 .cmp .only dt:not(:first-child) { margin-top: 18px; }
-.cmp .only dt { font: 700 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
+.cmp .only dt { font: 400 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
 .cmp .say { margin: 26px 0 0; color: var(--ink-2); }
 .cmp-quiet { margin: 18px 0 0; color: var(--ink-3); font-size: 16px; }
 .rows { margin-top: 26px; display: grid; gap: 30px; }
-.rows h3 { margin: 0 0 6px; font: 700 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
+.rows h3 { margin: 0 0 6px; font: 400 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
 .rows p { margin: 6px 0 0; color: var(--ink-2); }
 .rows p b, .both p b { font-weight: 500; color: var(--ink); }
 .both figure { width: min(420px, 80%); margin: 30px auto 0; }
@@ -503,7 +498,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .others { max-width: 760px; margin: 56px auto 0; padding: 0 20px; list-style: none; }
 .others { display: grid; gap: 4px; }
 .others a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: center; padding: 18px 20px; border-radius: var(--r); color: var(--ink); font-weight: 400; text-decoration: none; }
-.others b { font: 700 clamp(20px, 2vw, 26px)/1.1 var(--say); letter-spacing: -.035em; }
+.others b { font: 400 clamp(20px, 2vw, 26px)/1.1 var(--say); letter-spacing: -.035em; }
 .others span { grid-column: 1; color: var(--ink-3); font-size: 16px; }
 .others i { grid-column: 2; grid-row: 1 / 3; font-style: normal; color: var(--ink-3); font-size: 20px; }
 @media (hover: hover) and (pointer: fine) { .others a:hover { background: var(--fill); color: var(--ink); } .others a:hover i { color: var(--ink); } }
@@ -513,7 +508,7 @@ html:has(.menu[open]) { overflow: hidden; }
 /* Pricing: the home page's ruled list, then what each includes in two ruled columns. No cards, no ticks. */
 .price-list { max-width: 860px; margin: 56px auto 0; padding: 0 20px; }
 .includes { max-width: 860px; margin: 64px auto 0; padding: 0 20px; }
-.includes h2 { font: 700 clamp(24px, 2.4vw, 32px)/1.1 var(--say); letter-spacing: -.035em; }
+.includes h2 { font: 400 clamp(24px, 2.4vw, 32px)/1.1 var(--say); letter-spacing: -.035em; }
 .inc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 22px; }
 .inc-cols h3 { padding-bottom: 6px; font: 600 17px/1.3 var(--sans); letter-spacing: -.015em; }
 .inc-cols ul { margin: 0; padding: 0; list-style: none; }
@@ -523,7 +518,7 @@ html:has(.menu[open]) { overflow: hidden; }
 /* Download. */
 .gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1040px; margin: 56px auto 0; padding: 0 20px; }
 .get { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: var(--r); background: var(--fill); }
-.get h2 { font-size: 34px; font-weight: 800; letter-spacing: -.05em; line-height: 1; }
+.get h2 { font-size: 34px; font-weight: 360; letter-spacing: -.045em; line-height: 1; }
 .get p { color: var(--ink-2); font-size: 15.5px; }
 .get .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .get .here { display: none; color: var(--go); font-size: 13px; font-weight: 500; }
@@ -549,7 +544,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .log-more summary:active { background: var(--fill-3); color: var(--ink); }
 .log header b { display: block; font-family: var(--mono); font-weight: 400; font-size: 15px; }
 .log header .label { color: var(--ink-3); font-size: 14px; }
-.log h2 { font-size: 28px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; }
+.log h2 { font-size: 28px; font-weight: 360; letter-spacing: -.04em; line-height: 1.02; }
 .log h3 { margin: 22px 0 6px; font-size: 17px; font-weight: 600; }
 .log p, .log li { color: var(--ink-2); font-size: 17px; }
 .log ul { padding-left: 1.2em; display: grid; gap: 6px; margin: 8px 0 0; }
@@ -563,7 +558,7 @@ html:has(.menu[open]) { overflow: hidden; }
 /* Nothing here: the one empty page, with the ghost. */
 .lost { min-height: 70vh; display: grid; place-items: center; padding: 40px 20px; text-align: center; }
 .lost .ghost { margin: 0 auto 24px; color: var(--ink); --eye: var(--bg); }
-.lost h1 { font-size: clamp(44px, 6.4vw, 88px); font-weight: 800; letter-spacing: -.05em; line-height: .95; }
+.lost h1 { font-size: clamp(44px, 6.4vw, 88px); font-weight: 360; letter-spacing: -.045em; line-height: .95; }
 .lost .lede { margin-top: 16px; }
 .lost .pills { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
 .lost-pic { width: min(320px, 72vw); margin: 32px auto 0; }
@@ -686,7 +681,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .bar:has(.menu[open]) .menu summary { background: color-mix(in srgb, var(--go-ink) 16%, transparent); color: var(--go-ink); }
 .menu-veil { background: var(--go); }
 .menu-sheet { inset: 60px 0 0; height: calc(100dvh - 60px); max-height: none; padding: 14px 8px 28px; background: var(--go); color: var(--go-ink); border-radius: 0; box-shadow: none; }
-.menu-list a { min-height: 62px; color: color-mix(in srgb, var(--go-ink) 74%, var(--go)); font: 700 clamp(34px, 10vw, 46px)/1 var(--say); letter-spacing: -.055em; }
+.menu-list a { min-height: 62px; color: color-mix(in srgb, var(--go-ink) 74%, var(--go)); font: 400 clamp(34px, 10vw, 46px)/1 var(--say); letter-spacing: -.045em; }
 .menu-list a[aria-current] { color: var(--go-ink); }
 .menu-list a[aria-current]::after { background: var(--go-ink); }
 @media (hover: hover) and (pointer: fine) { .menu-list a:hover { background: color-mix(in srgb, var(--go-ink) 10%, transparent); color: var(--go-ink); } }

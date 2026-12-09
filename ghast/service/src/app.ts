@@ -134,7 +134,7 @@ export const REPORT_REASONS = ['spam', 'harassment', 'copyright', 'sexual', 'vio
 export interface Options { now?: () => number; mail?: Mailer; log?: (line: string) => void; rates?: Partial<Record<RateName, [number, number]>>; fetch?: typeof fetch;
   /** Work to finish after the answer has gone (Workers: ctx.waitUntil). Without it that work is waited for. */
   defer?: (work: Promise<unknown>) => void;
-  /** Static files by path, e.g. '/fonts/geist-400.woff2'. Pages only refer to the ones that are here. */
+  /** Static files by path, e.g. '/fonts/allo-variable.woff2'. Pages only refer to the ones that are here. */
   assets?: Record<string, Asset>;
   /** The web app's built files by path ('/app/index.html'), served at /app. Without it there is no web app here, and the pages don't link to one. */
   webApp?: (path: string) => Promise<Asset | null> | Asset | null;
@@ -301,7 +301,7 @@ export function createApp(env: Env, opts: Options = {}) {
   const origin = (req: Request) => (env.PUBLIC_URL || new URL(req.url).origin).replace(/\/+$/, '');
   const assets = opts.assets ?? {};
   const where = (req: Request): Site => ({ origin: origin(req), home: /^https?:\/\//i.test(env.SITE_URL ?? '') ? env.SITE_URL!.replace(/\/+$/, '') : '',
-    fonts: '/fonts/geist-400.woff2' in assets, card: '/og.png' in assets, icon: '/favicon.svg' in assets, app: !!opts.webApp });
+    fonts: '/fonts/allo-variable.woff2' in assets, card: '/og.png' in assets, icon: '/favicon.svg' in assets, app: !!opts.webApp });
 
   const rateKey = async (req: Request, name: RateName, subject?: string) => `${name}:${(await sha256(subject ?? seen.get(req)?.ip ?? ipOf(req))).slice(0, 24)}`;
   const slow = (wait: number) => new Fail(429, 'Too many tries. Wait a little and try again.', { 'retry-after': String(wait) }, { retryAfter: wait });

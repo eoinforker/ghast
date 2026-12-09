@@ -52,6 +52,19 @@ class: s-home
     <i class="why" data-type-why>{{why:hiroshige-shower}}</i>
     <figcaption>kept with {{name:hiroshige-shower}}</figcaption>
   </figure>
+  <div class="s-try" data-try-why hidden>
+    <form class="s-try-form" data-try-form>
+      <label class="sr" for="try-why-in">Try typing a line of why</label>
+      <input id="try-why-in" type="text" placeholder="try a line of why, e.g. one flat colour does the work" maxlength="110" autocomplete="off">
+      <button type="submit">keep</button>
+    </form>
+    <div class="s-try-chips" aria-label="Example reasons">
+      <button type="button" data-try-sample="One colour does the work; leave the rest quiet.">colour</button>
+      <button type="button" data-try-sample="Give the picture room to breathe rather than boxing it in.">space</button>
+      <button type="button" data-try-sample="Set the display face light and close so it stays calm.">type</button>
+    </div>
+    <p class="s-try-out" data-try-out aria-live="polite"><span class="s-try-tag">standard · colour</span><span class="s-try-line">One red flower does more than a bed of them.</span></p>
+  </div>
 </section>
 
 <section class="s-rel" aria-labelledby="rel-h">
@@ -74,6 +87,10 @@ class: s-home
     <img src="/shots/ex-lautrec-jane-avril.webp" width="843" height="1244" alt="{{name:lautrec-jane-avril}}" loading="lazy" data-for="one long curve for august">
     <p class="s-q" role="img" aria-label="A search for: one red flower, not a bed of them"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span data-q>one red flower, not a bed of them</span></p>
   </div>
+  <div class="s-find-picks" data-search-picks hidden aria-label="Try a remembered phrase">
+    <button type="button" class="on" data-pick="0">one red flower, not a bed of them</button>
+    <button type="button" data-pick="1">one long curve for august</button>
+  </div>
   <p class="s-note" data-r="2">search reads the reasons you gave,<br>so the line you half remember is enough.</p>
 </section>
 
@@ -94,11 +111,12 @@ class: s-home
     <h2 id="piles-h" data-r>choose one direction.<br>keep the other.</h2>
     <p data-r="2">both keep the reasons they were given, and the one you let go stops you walking back into it.</p>
   </div>
-  <ul class="s-pile-row">
-    <li data-r data-drift-y="-20"><div class="pile"><img src="/shots/ex-kirchner-brucke.webp" width="842" height="1169" alt="" loading="lazy"><img src="/shots/ex-stencil-mallows.webp" width="1400" height="1029" alt="" loading="lazy"><img src="/photos/stencil-matsukaze.webp" width="1400" height="955" alt="Stencil with Theme from Matsukaze, Japan" loading="lazy"></div><b>cut paper</b><span>(chosen)</span></li>
-    <li data-r="2" data-drift-y="14"><div class="pile"><img src="/shots/ex-lautrec-goulue.webp" width="843" height="1379" alt="" loading="lazy"><img src="/shots/ex-hokusai-summit.webp" width="1400" height="954" alt="" loading="lazy"><img src="/shots/ex-wight-dome.webp" width="1400" height="1369" alt="{{name:wight-dome}}" loading="lazy"></div><b>glasshouse</b><span>(six posters)</span></li>
-    <li data-r="2" data-drift-y="-8"><div class="pile"><img src="/photos/morris-tulip.webp" width="864" height="1400" alt="" loading="lazy"><img src="/photos/morris-cray.webp" width="499" height="1400" alt="" loading="lazy"><img src="/shots/ex-toorop-shipwreck.webp" width="843" height="720" alt="{{name:toorop-shipwreck}}" loading="lazy"></div><b>botanical line</b><span>(let go)</span></li>
+  <ul class="s-pile-row" data-piles>
+    <li data-r data-drift-y="-20" data-pile-note="Cut paper — chosen: every leaf is one flat shape, with no line round it."><div class="pile"><img src="/shots/ex-kirchner-brucke.webp" width="842" height="1169" alt="" loading="lazy"><img src="/shots/ex-stencil-mallows.webp" width="1400" height="1029" alt="" loading="lazy"><img src="/photos/stencil-matsukaze.webp" width="1400" height="955" alt="Stencil with Theme from Matsukaze, Japan" loading="lazy"></div><b>cut paper</b><span>(chosen)</span></li>
+    <li data-r="2" data-drift-y="14" data-pile-note="Glasshouse — six posters sharing one flat palette and a single focal mark."><div class="pile"><img src="/shots/ex-lautrec-goulue.webp" width="843" height="1379" alt="" loading="lazy"><img src="/shots/ex-hokusai-summit.webp" width="1400" height="954" alt="" loading="lazy"><img src="/shots/ex-wight-dome.webp" width="1400" height="1369" alt="{{name:wight-dome}}" loading="lazy"></div><b>glasshouse</b><span>(six posters)</span></li>
+    <li data-r="2" data-drift-y="-8" data-pile-note="Botanical line — let go: too much fine hatching vanished from across the room."><div class="pile"><img src="/photos/morris-tulip.webp" width="864" height="1400" alt="" loading="lazy"><img src="/photos/morris-cray.webp" width="499" height="1400" alt="" loading="lazy"><img src="/shots/ex-toorop-shipwreck.webp" width="843" height="720" alt="{{name:toorop-shipwreck}}" loading="lazy"></div><b>botanical line</b><span>(let go)</span></li>
   </ul>
+  <p class="s-pile-read" data-pile-read aria-live="polite" hidden></p>
 </section>
 
 <section class="s-does" aria-labelledby="does-h">
@@ -131,6 +149,22 @@ class: s-home
   <dialog class="sheet t-agt" id="sh-agt" aria-labelledby="sh-agt-h">
     <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
     <div class="sheet-in"><h3 id="sh-agt-h">your agents</h3><div class="sheet-say"><p>claude code, cursor or any mcp client can read a project&rsquo;s principles, decisions and reasons before it builds, and check a plan against them.</p><p>it answers only while you switch it on, with a token you can revoke and a record of every read.</p></div>
+    <div class="mcp-live" data-mcp>
+      <div class="mcp-bar" role="tablist" aria-label="MCP tools">
+        <button type="button" role="tab" aria-selected="true" data-mcp-tab="standards">get_standards</button>
+        <button type="button" role="tab" aria-selected="false" data-mcp-tab="check">check_plan</button>
+        <button type="button" role="tab" aria-selected="false" data-mcp-tab="dead">dead_ends</button>
+        <button type="button" class="mcp-copy" data-mcp-copy>copy mcp config</button>
+      </div>
+      <pre class="mcp-out" data-mcp-out>ghast.get_standards({ project: "Glasshouse" })
+
+principles:
+  - One flower in red does more than a bed of them.  [Folly or Saintliness, Reed]
+  - Every colour has a job.                          [Euclid, Byrne]
+  - Every leaf is one shape, with no line round it.  [Botanical Study, Delany]
+
+direction: Cut paper (chosen) · Botanical line (let go)</pre>
+    </div>
     <figure>{{still:agent|What Ghast hands an agent for Glasshouse: where the design stands, what was decided and why, and what not to try again.}}</figure></div>
   </dialog>
 </section>

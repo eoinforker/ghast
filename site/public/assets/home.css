@@ -27,13 +27,13 @@ body.s-home {
 
 /* The grey heading and its small grey line, as every feature screen has them. */
 .s-head { max-width: 26rem; margin: 0 auto; padding: 0 20px; }
-.s-home main h2 { color: var(--h-grey); font-size: clamp(26px, 2.15vw, 34px); font-weight: 600; line-height: .98; letter-spacing: -.045em; }
+.s-home main h2 { color: var(--h-grey); font-size: clamp(26px, 2.25vw, 36px); font-weight: 400; line-height: .98; letter-spacing: -.038em; }
 .s-head p, .s-note { max-width: 17.5em; margin: 16px auto 0; color: var(--s-grey); font: 400 14.5px/1.35 var(--sans); letter-spacing: -.015em; }
-.s-note { max-width: none; margin-top: 28px; }
+.s-note { max-width: none; margin-top: 24px; }
 
 /* The hero: the line, huge and tight, and a real object standing in front of its last words. */
-.s-hero { position: relative; padding: clamp(36px, 9vh, 104px) 0 0; }
-.s-hero h1 { position: relative; z-index: 1; margin: 0 auto; color: var(--ink); font: 800 clamp(48px, 9.4vw, 176px)/.84 var(--say); letter-spacing: -.062em; font-optical-sizing: auto; white-space: nowrap; }
+.s-hero { position: relative; padding: clamp(32px, 8vh, 92px) 0 0; }
+.s-hero h1 { position: relative; z-index: 1; margin: 0 auto; color: var(--ink); font: 360 clamp(48px, 9.4vw, 176px)/.84 var(--say); letter-spacing: -.045em; font-optical-sizing: auto; white-space: nowrap; }
 .s-hero h1 > span { display: block; }
 .mark-why { position: relative; display: inline-block; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mark-why::before { content: ""; position: absolute; z-index: -1; left: -.04em; right: .02em; top: .14em; bottom: .02em; background: var(--tint-why); }
@@ -61,7 +61,7 @@ body.s-home {
    set's height, 38% across, sunk a little into the case, so it sits. --gw is its width, and about its height. */
 .s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(38% - var(--gw) / 2); top: calc(66% - var(--gw)); width: var(--gw); }
 .s-perch .sketch { width: 100%; }
-.s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 600 clamp(22px, 1.75vw, 28px)/1 var(--say); letter-spacing: -.045em; }
+.s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 400 clamp(22px, 1.85vw, 30px)/1.04 var(--say); letter-spacing: -.035em; }
 
 /* Round the line, a few things kept with their line of why, as the app keeps them: the example's works, and one of the
    owner's photographs. Small, flat and still; on a computer they sit round the drawing set and drift a little with the scroll,
@@ -80,16 +80,16 @@ body.s-home {
 .s-sub { z-index: 1; }
 
 /* The why: one grey line that settles into ink as it is read. */
-.s-say { display: grid; place-items: center; min-height: 86vh; padding: 0 20px; }
+.s-say { display: grid; place-items: center; min-height: 76vh; padding: 0 20px; }
 /* Behind it, walkers on a summit above the mist (supplied by Eoin Forker), faded into the page at top and bottom. */
 .s-say { position: relative; isolation: isolate; }
 .s-bleed { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 60%, transparent 94%); mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 60%, transparent 94%); }
-.s-say p { max-width: 13.5em; color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); font: 700 clamp(36px, 4.6vw, 74px)/.96 var(--say); letter-spacing: -.05em; text-wrap: balance; }
+.s-say p { max-width: 13.5em; color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); font: 360 clamp(36px, 4.6vw, 74px)/.96 var(--say); letter-spacing: -.042em; text-wrap: balance; }
 
 /* Captures at their own shapes, in a row wider than the screen, each with a small grey label. */
-.s-row { padding: 10vh 0 12vh; }
+.s-row { padding: 8vh 0 10vh; }
 .s-strip-move { width: 100%; }
-.s-strip { display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 3.6vw, 60px); width: max-content; margin: clamp(48px, 8vh, 80px) 0 0 50%; translate: -50% 0; }
+.s-strip { display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 3.6vw, 60px); width: max-content; margin: clamp(44px, 7vh, 72px) 0 0 50%; translate: -50% 0; }
 .s-strip > div { flex: none; }
 .cap { margin: 0; }
 .cap img, .cap video { display: block; width: auto; max-width: none; border-radius: 2px; background: var(--panel); }
@@ -101,21 +101,43 @@ body.s-home {
 .s-strip .h1 :is(img, video) { height: clamp(140px, 12.6vw, 196px); }
 .s-strip .h2 :is(img, video) { height: clamp(112px, 10vw, 156px); }
 .s-strip .h3 :is(img, video) { height: clamp(150px, 13.8vw, 214px); }
-.s-why { max-width: 30rem; margin: clamp(56px, 9vh, 96px) auto 0; padding: 0 20px; }
-.s-why .why { min-height: 2.8em; color: var(--ink); font-size: clamp(20px, 1.6vw, 24px); line-height: 1.3; }
-.s-why figcaption { margin-top: 10px; color: var(--s-grey); font: 400 13px/1 var(--sans); }
+.s-why { max-width: 30rem; margin: clamp(44px, 7vh, 72px) auto 0; padding: 0 20px; }
+.s-why .why { min-height: 2.6em; color: var(--ink); font-size: clamp(20px, 1.6vw, 24px); line-height: 1.3; }
+.s-why figcaption { margin-top: 10px; color: var(--s-grey); font: 400 12px/1 var(--mono); letter-spacing: -.01em; }
 
-/* The gallery: the example's works in a slow loop that runs on its own; it holds still while pointed at or
-   focused, follows a finger or a drag, and is a plain sideways scroll for anyone who asked for less motion. */
-.s-gal { padding: 8vh 0 12vh; }
-.s-loop { --h: clamp(220px, 22vw, 340px); margin-top: clamp(44px, 7vh, 72px); padding: 0 0 8px; overflow-x: auto; scrollbar-width: none; outline-offset: 6px; }
+/* Live why-to-standard vignette right below .s-why (JS-revealed, compact, zero bloat). */
+.s-try { max-width: 32rem; margin: 28px auto 0; padding: 0 20px; }
+.s-try-form { display: flex; gap: 6px; padding: 5px 5px 5px 14px; border-radius: 999px; background: var(--panel); }
+.s-try-form input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: italic 15px/1.2 var(--argue); outline: none; }
+.s-try-form input::placeholder { color: var(--s-grey); font: 400 13.5px/1.2 var(--sans); font-style: normal; }
+.s-try-form button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 450 13px/1 var(--sans); cursor: pointer; transition: opacity .15s; }
+@media (hover: hover) and (pointer: fine) { .s-try-form button:hover { opacity: .82; } }
+.s-try-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.s-try-chips button { height: 26px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: var(--s-grey); font: 400 12px/1 var(--mono); cursor: pointer; transition: background-color .15s, color .15s; }
+@media (hover: hover) and (pointer: fine) { .s-try-chips button:hover { background: var(--panel); color: var(--ink); } }
+.s-try-out { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px 10px; margin: 12px 0 0; min-height: 22px; }
+.s-try-tag { padding: 2px 8px; border-radius: 999px; background: var(--tint-why); color: var(--ink); font: 400 11px/1.4 var(--mono); letter-spacing: -.01em; }
+.s-try-line { color: var(--ink-2); font: 400 15px/1.3 var(--argue); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The gallery: full-bleed dark editorial band (light-to-dark rhythm) where references and their whys glow. */
+.s-gal { padding: clamp(72px, 10vh, 112px) 0 clamp(60px, 8vh, 92px); background: #111211; color: #f2f3ef; }
+:root[data-theme="dark"] .s-gal { background: #090a09; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .s-gal { background: #090a09; } }
+.s-home .s-gal h2 { color: #f2f3ef; }
+.s-home .s-gal .s-head p { color: #b6b8b3; }
+.s-loop { --h: clamp(220px, 22vw, 340px); margin-top: clamp(40px, 6vh, 64px); padding: 0 0 8px; overflow-x: auto; scrollbar-width: none; outline-offset: 6px; }
 .s-loop::-webkit-scrollbar { display: none; }
 .s-track { display: flex; align-items: flex-start; gap: clamp(22px, 2.4vw, 40px); width: max-content; margin: 0; padding: 0 clamp(20px, 3vw, 40px); list-style: none; }
 .wk { width: max(calc(var(--h) * var(--ar)), 13.5rem); margin: 0; text-align: left; }
 .wk :is(img, video) { display: block; object-fit: cover; width: calc(var(--h) * var(--ar)); height: var(--h); max-width: none; border-radius: 2px; }
 .wk figcaption { max-width: 17rem; margin-top: 14px; }
-.wk .why { color: var(--ink-2); font-size: 15px; line-height: 1.34; }
-.wk span { display: block; max-width: 17rem; margin-top: 6px; color: var(--h-grey); font: 400 12.5px/1.2 var(--sans); }
+.wk .why { color: #e8e9e5; font-size: 15.5px; line-height: 1.36; }
+.wk span { display: block; max-width: 17rem; margin-top: 6px; color: #8f918d; font: 400 11.5px/1.25 var(--mono); letter-spacing: -.01em; }
+.s-gal .by { color: #b6b8b3; }
+@media (hover: hover) and (pointer: fine) { .s-gal .by:hover { color: #ffffff; } }
+.s-gal .s-pause { background: rgba(255, 255, 255, .1); color: #d5d6d2; }
+@media (hover: hover) and (pointer: fine) { .s-gal .s-pause:hover { background: rgba(255, 255, 255, .18); color: #ffffff; } }
 .motion .s-loop { overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .motion .s-loop.drag { cursor: grabbing; }
 .motion .s-track { will-change: transform; }
@@ -125,13 +147,13 @@ body.s-home {
 .s-bird { position: absolute; z-index: 1; right: -26%; top: -58%; width: clamp(96px, 8.6vw, 148px); height: auto; pointer-events: none; }
 
 /* Related: one capture, opened, with the ones that sit near it scattered round a big grey line, some over it. */
-.s-rel { padding: 4vh 20px 10vh; }
+.s-rel { padding: 4vh 20px 8vh; }
 .s-field { position: relative; max-width: 1120px; aspect-ratio: 1120 / 700; margin: 0 auto; }
 .s-field h2 { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; translate: 0 -50%; margin: 0 auto; max-width: 9em; }
-.s-home .s-field h2 { font-size: clamp(40px, 7.2vw, 116px); line-height: .9; letter-spacing: -.06em; font-weight: 700; color: color-mix(in srgb, var(--h-grey) 55%, var(--bg)); }
+.s-home .s-field h2 { font-size: clamp(40px, 7.2vw, 116px); line-height: .9; letter-spacing: -.045em; font-weight: 360; color: color-mix(in srgb, var(--h-grey) 55%, var(--bg)); }
 .s-c { position: absolute; }
 .s-c img { width: 100%; height: auto; }
-.s-c figcaption { color: var(--go); font-family: var(--sans); font-size: 12.5px; }
+.s-c figcaption { color: var(--go); font-family: var(--mono); font-size: 11.5px; }
 .c0 { z-index: 2; left: 43%; top: 0; width: 14%; }
 .c0 figcaption { color: var(--ink-2); }
 .c1 { z-index: 2; left: 5%; top: 16%; width: 22%; }
@@ -141,8 +163,8 @@ body.s-home {
 .c5 { z-index: 0; left: 67%; top: 6%; width: 9.5%; }
 
 /* Find: a poster, and a frosted field across it that types a reason. */
-.s-find { padding: 10vh 20px 10vh; }
-.s-poster { position: relative; width: min(300px, 64vw); aspect-ratio: 843 / 1240; margin: clamp(32px, 5vh, 48px) auto 0; }
+.s-find { padding: 8vh 20px 9vh; }
+.s-poster { position: relative; width: min(300px, 64vw); aspect-ratio: 843 / 1240; margin: clamp(28px, 4.5vh, 44px) auto 0; }
 .s-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .s-poster img.on { opacity: 1; }
 .s-q { position: absolute; z-index: 2; left: 50%; top: 44%; display: flex; align-items: center; gap: 12px; width: min(560px, calc(100vw - 32px)); height: 58px; padding: 0 22px; translate: -50% 0; border-radius: 999px; background: color-mix(in srgb, var(--panel) 58%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); color: var(--s-grey); font: 400 clamp(16px, 1.4vw, 19px)/1 var(--sans); letter-spacing: -.02em; text-align: left; white-space: nowrap; }
@@ -150,26 +172,33 @@ body.s-home {
 .s-q span { overflow: hidden; }
 .motion .s-q.typing span::after { content: ""; display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -.14em; background: var(--go); animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
+.s-find-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.s-find-picks button { height: 30px; padding: 0 13px; border: 0; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); letter-spacing: -.01em; cursor: pointer; transition: background-color .15s, color .15s; }
+.s-find-picks button.on { background: var(--ink); color: var(--bg); }
+@media (hover: hover) and (pointer: fine) { .s-find-picks button:not(.on):hover { color: var(--ink); background: var(--fill-2); } }
 
 /* Directions as piles of the works in them, fanned a little, each with a name and a small grey word. */
-.s-piles { padding: 10vh 20px 16vh; }
-.s-pile-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(40px, 9vw, 150px); margin: clamp(56px, 9vh, 96px) 0 0; padding: 0; list-style: none; }
-.s-pile-row li { display: grid; justify-items: center; gap: 4px; }
+.s-piles { padding: 9vh 20px 12vh; }
+.s-pile-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(40px, 9vw, 150px); margin: clamp(48px, 7vh, 80px) 0 0; padding: 0; list-style: none; }
+.s-pile-row li { display: grid; justify-items: center; gap: 4px; cursor: pointer; }
 .pile { position: relative; width: clamp(150px, 14vw, 210px); aspect-ratio: 210 / 250; margin-bottom: 18px; }
-.pile img { position: absolute; left: 12%; top: 6%; width: 76%; height: 84%; object-fit: cover; border-radius: 3px; box-shadow: 0 14px 28px -18px var(--shadow); }
+.pile img { position: absolute; left: 12%; top: 6%; width: 76%; height: 84%; object-fit: cover; border-radius: 3px; box-shadow: 0 14px 28px -18px var(--shadow); transition: rotate .28s var(--ease-out-std), translate .28s var(--ease-out-std); }
 .pile img:nth-child(1) { rotate: -9deg; translate: -14% 2%; }
 .pile img:nth-child(2) { rotate: 6deg; translate: 13% -1%; }
 .pile img:nth-child(3) { rotate: -1.5deg; }
-.s-pile-row b { color: var(--ink-2); font: 500 15px/1.1 var(--sans); letter-spacing: -.02em; }
+.s-pile-row li.on .pile img:nth-child(1), .s-pile-row li:focus-visible .pile img:nth-child(1) { rotate: -14deg; translate: -22% 1%; }
+.s-pile-row li.on .pile img:nth-child(2), .s-pile-row li:focus-visible .pile img:nth-child(2) { rotate: 11deg; translate: 20% -2%; }
+.s-pile-row b { color: var(--ink-2); font: 450 15px/1.1 var(--sans); letter-spacing: -.02em; }
 .s-pile-row span { color: var(--h-grey); font: 400 13.5px/1.1 var(--argue); }
+.s-pile-read { max-width: 30rem; margin: 26px auto 0; min-height: 22px; color: var(--ink-2); font: italic 16px/1.35 var(--argue); }
 
 /* What it does: four quiet tiles; pointed at, each floods with its own colour. Opened, a sheet in that colour.
    The heading and the tiles come up together, as one piece, so the heading never stands alone over a gap. */
-.s-does { padding: 8vh 20px 16vh; }
+.s-does { padding: 6vh 20px 13vh; }
 .s-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1120px; margin: clamp(24px, 3.6vh, 40px) auto 0; padding: 0; list-style: none; }
 .tile { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; width: 100%; aspect-ratio: 4 / 5; padding: 22px 22px 24px; border: 0; border-radius: 18px; background: var(--panel); color: var(--ink); text-align: left; cursor: pointer; transition: background-color .2s var(--ease-out-std), color .2s var(--ease-out-std); }
 .tile .cut { align-self: center; width: auto; max-width: 70%; height: 44%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(20, 21, 20, .16)); }
-.tile b { font: 700 clamp(26px, 2.3vw, 36px)/.95 var(--say); letter-spacing: -.05em; }
+.tile b { font: 400 clamp(26px, 2.3vw, 36px)/.95 var(--say); letter-spacing: -.042em; }
 .tile span { max-width: 15em; color: var(--s-grey); font: 400 14.5px/1.35 var(--sans); letter-spacing: -.015em; transition: color .2s var(--ease-out-std); }
 /* Each job's colour is strong enough to read as a change on the light panel and on the dark one alike: a pale moss,
    a cobalt (once near-black, which vanished on the night page), a warm yellow and a lilac. Words on each stay over 4.5:1. */
@@ -186,10 +215,16 @@ body.s-home {
 .sheet .round { position: sticky; top: 18px; left: 18px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 18px 0 0 18px; border: 0; border-radius: 999px; background: var(--world-ink); color: var(--world); font: 400 26px/1 var(--sans); cursor: pointer; }
 .sheet .round:active { opacity: .8; }
 .sheet-in { padding: clamp(20px, 4vw, 56px) clamp(22px, 6vw, 88px) clamp(40px, 6vw, 80px); }
-.sheet h3 { font: 800 clamp(52px, 7.4vw, 120px)/.86 var(--say); letter-spacing: -.06em; }
+.sheet h3 { font: 360 clamp(52px, 7.4vw, 120px)/.86 var(--say); letter-spacing: -.045em; }
 .sheet-say { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(24px, 5vw, 72px); max-width: 52rem; margin-top: clamp(28px, 4vw, 48px); font: 400 17px/1.45 var(--sans); letter-spacing: -.015em; }
-.sheet figure { margin: clamp(36px, 5vw, 64px) 0 0; }
+.sheet figure { margin: clamp(32px, 4.5vw, 52px) 0 0; }
 .sheet figure img { width: 100%; border-radius: 12px; }
+.mcp-live { max-width: 52rem; margin-top: 28px; border-radius: 14px; background: rgba(29, 22, 64, .1); padding: 14px; }
+.mcp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.mcp-bar button { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(29, 22, 64, .08); color: var(--world-ink); font: 400 12.5px/1 var(--mono); cursor: pointer; transition: background-color .15s, color .15s; }
+.mcp-bar button[aria-selected="true"] { background: var(--world-ink); color: var(--world); }
+.mcp-bar .mcp-copy { margin-left: auto; background: rgba(255, 255, 255, .42); }
+.mcp-out { margin: 0; padding: 14px 16px; border-radius: 10px; background: rgba(255, 255, 255, .52); color: var(--world-ink); font: 400 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-x: auto; }
 .motion .sheet[open] { animation: sheet-in .32s var(--ease-out-std); }
 .motion .sheet[open]::backdrop { animation: sheet-in .32s var(--ease-out-std); }
 @keyframes sheet-in { from { opacity: 0; } }
@@ -203,25 +238,25 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* The owner's film, edge to edge before the last word: muted, playing only while on screen (site.js), and its still
    for anyone who asks for less motion. One line of why under it, as under a work in the gallery. */
-.s-film { margin-top: -8vh; }
+.s-film { margin-top: -6vh; }
 .s-film figure { margin: 0; }
-.s-film video { display: block; width: 100%; max-width: none; height: clamp(240px, 34vw, 520px); object-fit: cover; object-position: 50% 16%; background: var(--panel); }
+.s-film video { display: block; width: 100%; max-width: none; height: clamp(240px, 34vw, 500px); object-fit: cover; object-position: 50% 16%; background: var(--panel); }
 .s-film figcaption { max-width: 32rem; margin: 16px auto 0; padding: 0 20px; }
 .s-film .why { color: var(--ink-2); font-size: 15px; line-height: 1.34; }
-.s-film span { display: block; margin-top: 6px; color: var(--h-grey); font: 400 12.5px/1.2 var(--sans); }
+.s-film span { display: block; margin-top: 6px; color: var(--h-grey); font: 400 11.5px/1.2 var(--mono); }
 
 /* The stanza: a vase pinched by hand, then a few grey verses, the last in ink. */
-.s-stanza { padding: 8vh 20px 12vh; }
+.s-stanza { padding: 7vh 20px 10vh; }
 .s-vase { position: relative; width: min(280px, 56vw); margin: 0 auto; }
 .s-vase::after { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: -2%; height: 8%; border-radius: 50%; background: var(--shadow); filter: blur(14px); opacity: .5; }
-.s-verse { margin-top: clamp(48px, 8vh, 80px); color: var(--s-grey); font: 400 15px/1.36 var(--sans); letter-spacing: -.015em; }
+.s-verse { margin-top: clamp(44px, 7vh, 72px); color: var(--s-grey); font: 400 15px/1.36 var(--sans); letter-spacing: -.015em; }
 .s-verse p + p { margin-top: 18px; }
 .s-verse .ink { color: var(--ink); }
 
 /* The last call: the big button (site.css), set larger here in the headline's face. Ready at rest in malachite; pointed
    at, pressed or focused, Carlos Bocai's matcha pour fills it from inside, and a small grey line under it says whose it is. */
-.s-call { padding: 6vh 20px 18vh; }
-.s-call .soft { padding: .1em .62em .16em; border-radius: .3em; font: 700 clamp(48px, 5.4vw, 84px)/1.05 var(--say); letter-spacing: -.055em; }
+.s-call { padding: 5vh 20px 14vh; }
+.s-call .soft { padding: .1em .62em .16em; border-radius: .3em; font: 360 clamp(48px, 5.4vw, 84px)/1.05 var(--say); letter-spacing: -.042em; }
 .s-call p { margin-top: 18px; color: var(--s-grey); font: 400 14.5px/1.3 var(--sans); }
 .s-call .s-credit { margin-top: 6px; color: var(--s-grey); font-size: 12px; }
 .s-credit .by { margin-left: 0; font-size: inherit; }

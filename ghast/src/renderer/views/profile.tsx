@@ -3,7 +3,7 @@ import { KEEPSAKES, Keepsake, KeepsakeKind, Connected, connectedLine, factsOf, k
 import { Room } from '../../core/rooms';
 import { Entry, byTime } from '../../core/types';
 import { AppState, call, fmtDay, picture } from '../api';
-import { Avatar, KeepsakeArt } from '../avatar';
+import { Avatar, AvatarPicker, KeepsakeArt } from '../avatar';
 import { Block, Empty, Icon, I } from '../parts';
 import { CoverArt } from '../cover';
 import { PWork, WorkCards } from './process';
@@ -104,14 +104,16 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const following = useList<{ people: Fan[] }>(mine && signedIn && tab === 'following' ? '/api/following' : null);
   const fans = useList<{ people: Fan[] }>(mine && signedIn && tab === 'followers' ? '/api/followers' : null);
   const tabs: [Tab, string][] = mine ? [['rooms', 'Rooms'], ['kept', 'Kept'], ['following', 'Following'], ['followers', 'Followers']] : [['rooms', 'Rooms'], ['kept', 'Kept']];
-  const name = p?.name ?? state.account?.name ?? 'You';
+  const prof = mine ? state.settings.profile : undefined;
+  const name = p?.name ?? (mine ? prof?.name : undefined) ?? state.account?.name ?? 'You';
+  const [pickingPic, setPickingPic] = useState(false);
 
   return <>
     <header className="room-head person pf-head">
       <button className="link" onClick={() => go({ at: 'explore' })}>Explore</button>
       <div className="pf-cover"><CoverArt seed={`@${handle}`} theme={handle ? undefined : 'garden'} files={[]} /></div>
       <div className="pf-who">
-        <Avatar handle={handle} kept={kept} size={96} />
+        <Avatar handle={handle} kept={kept} size={96} picture={prof?.picture} preset={prof?.avatarPreset} name={mine ? (prof?.name ?? p?.name ?? state.account?.name) : p?.name} />
         {editing ? (
           <form className="me-edit" onSubmit={e => { e.preventDefault(); if (f.name.trim() && !busy) save(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}>
             <label><span>Name</span><input autoFocus value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></label>
@@ -139,9 +141,11 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             <div className="row">
               {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>)
                 : <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>}
+              {mine && <button className="btn quiet" onClick={() => setPickingPic(v => !v)} aria-expanded={pickingPic}>Change picture</button>}
               {mine && signedIn && p && <button className="btn quiet" onClick={() => call('openExternal', `${state.account!.url}/${p.handle}`)}><Icon d={I.out} size={14} />Open on the web</button>}
               {mine && <span className="quiet small">This is you</span>}
             </div>
+            {mine && pickingPic && <AvatarPicker compact handle={handle} name={prof?.name ?? p?.name ?? state.account?.name} picture={prof?.picture} preset={prof?.avatarPreset} onChange={patch => call('saveSettings', { profile: patch })} />}
           </div>
         )}
       </div>

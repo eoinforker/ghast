@@ -223,7 +223,7 @@ describe('standards: the same document as Markdown, a printable page and an agen
     expect(html).toContain("default-src 'none'");
     expect(html).toContain('prefers-color-scheme:dark');
     expect(html).toContain('@media print');
-    expect(html).toContain('url("fonts/bricolage-grotesque.woff2")');
+    expect(html).toContain('url("fonts/allo-variable.woff2")');
     expect(html).toMatch(/<img src="captures\/[0-9A-F-]+\.png"/);
     // Every principle the person said is in the italic class; Ghast's words are not.
     expect(html.match(/<p class="std-pt">/g)?.length).toBe(s.principles.length);

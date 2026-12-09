@@ -8,7 +8,7 @@ import { Archive } from '../core/store';
 import { ROOMS_KEY, publishPage, roomContext } from '../core/rooms';
 import { Online, RemoteBlock } from './online';
 import { LensID, agentPrompt, contextBlock, filesIn, handoffPlan, renderHTML, renderMarkdown, skeleton } from '../core/story';
-import { Entry, ProjectMeta, Settings, ThemeBoard, displayTitle, isImageFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
+import { Entry, ProjectMeta, Settings, ThemeBoard, cleanProfile, displayTitle, isImageFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
 import { EXAMPLE_PROJECTS, freshenOldExample } from '../core/examples';
 import { frameName } from '../core/frame';
 import { keepsakesDue, keepsakesFrom, weeksEver } from '../core/rewards';
@@ -281,6 +281,7 @@ function settingsFromWindow(patch: Partial<Settings>): Partial<Settings> {
   if ('memory' in next) next.memory = cleanEdits(next.memory);
   if ('appearance' in next) next.appearance = cleanAppearance(next.appearance);
   if ('customTheme' in next) next.customTheme = cleanCustomTheme(next.customTheme);
+  if ('profile' in next) next.profile = cleanProfile(next.profile, archive.settings.profile);
   if ('agents' in next) next.agents = { local: next.agents?.local === true, at: iso(new Date()) };
   // A key goes to disk sealed by the system's keychain, as the session token does.
   if (next.ai) next.ai = { ...next.ai, key: next.ai.key === HELD ? archive.settings.ai.key : sealed(next.ai.key) };
@@ -1115,7 +1116,7 @@ function standardsOut(scope: string | null, format: 'md' | 'html') {
   if (format === 'html') {
     // The page's own faces travel with it, so it reads as it does in Ghast wherever it is opened or printed.
     fs.mkdirSync(fonts, { recursive: true });
-    for (const f of ['bricolage-grotesque.woff2', 'source-serif-4.woff2', 'source-serif-4-italic.woff2', 'sans-400.woff2', 'sans-500.woff2', 'mono-400.woff2', 'BricolageGrotesque-OFL.txt', 'SourceSerif4-OFL.txt', 'Geist-OFL.txt'])
+    for (const f of ['allo-variable.woff2', 'gramercy-fine.woff2', 'gramercy-fine-italic.woff2', 'paper-mono.woff2', 'Allo-OFL.txt', 'PaperMono-OFL.txt', 'ABCGramercy-TRIAL-NOTE.txt'])
       try { fs.copyFileSync(path.join(dist, 'fonts', f), path.join(fonts, f)); } catch { /* the page falls back to the system's faces */ }
   }
   const file = path.join(folder, format === 'html' ? 'index.html' : `${safe(scope ?? 'My')} standards.md`);
