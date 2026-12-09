@@ -60,6 +60,8 @@ export interface Entry {
   origin?: Origin;
   /** Kept from someone else's public room: whose, which room, which block. */
   via?: { handle: string; slug: string; id: string };
+  /** Brought in from Are.na (core/arena.ts): the block's id, its channel and its page. Matched by id, so a channel brought in twice adds only what is new. */
+  arena?: import('./arena').ArenaMark;
   /** A file on disk this capture was taken from (a watched export, an import). */
   sourcePath?: string;
   /** A turning point: the designer marked it, it leads the story. */

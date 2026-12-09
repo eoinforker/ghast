@@ -50,7 +50,7 @@ describe('a phone', () => {
     const sheet = app.slice(app.indexOf("<Pop className=\"add\" label=\"Add\""), app.indexOf('</Pop>', app.indexOf("<Pop className=\"add\" label=\"Add\"")));
     const rows = [...sheet.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
     // The Android app and a phone's browser each offer Camera and Photos, in their own way.
-    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', "phone ? 'Files' : 'Add files'", 'Paste a link', 'Write a note', 'Say a voice note']);
+    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', "phone ? 'Files' : 'Add files'", 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na']);
     expect(read('src/web/backend.ts')).toMatch(/from === 'camera' \? choose\('image\/\*', false, true\)/);
   });
 });

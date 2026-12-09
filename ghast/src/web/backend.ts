@@ -33,6 +33,7 @@ import { ProjectProcess, blockProcessOf, projectProcessOf } from '../core/proces
 import { teamPathOK } from '../core/teams';
 import { MAX_VOICE, MIN_VOICE, voiceOf, wavSeconds } from '../core/voice';
 import { Standards, scopeOfRoom, shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
+import { ArenaIO, importChannel } from '../core/arena';
 
 declare const __GHAST_VERSION__: string;
 
@@ -486,6 +487,37 @@ async function share(title: string, note: string, all: Entry[], address: string,
   return { url, count: r.count, skipped, dropped: Number(r.dropped) || 0, how, pub };
 }
 
+// MARK: Are.na
+
+// A channel brought in from Are.na (core/arena.ts). The app's page may ask nothing but this address, so Are.na is asked
+// through the service's narrow pass-through (service/src/arena.ts): its API and its picture host, GET only. A token for
+// a private channel goes with each request in its own header, on to Are.na; it is never kept, here or there.
+let arenaRun: AbortController | null = null;
+const ARENA_PICTURE_MAX = 40 * 1024 * 1024;
+const arenaIO: ArenaIO = {
+  get: (url, headers, signal) => {
+    const { authorization, ...rest } = headers;
+    const token = /^Bearer (.+)$/.exec(authorization ?? '')?.[1];
+    return fetch(url, { headers: { ...rest, ...(token ? { 'x-arena-token': token } : {}) }, signal, cache: 'no-store', credentials: 'same-origin' });
+  },
+  async picture(url, at, signal) {
+    const r = await fetch(`/api/arena/picture?u=${encodeURIComponent(url)}`, { signal, credentials: 'same-origin' });
+    const type = (r.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase(), ext = EXT[type];
+    if (!r.ok || !ext) return null;
+    const blob = await r.blob();
+    if (!blob.size || blob.size > ARENA_PICTURE_MAX) return null;
+    const name = newName(ext, at);
+    await keepFile(name, new Blob([blob], { type: TYPES[ext] }));
+    let width: number | undefined, height: number | undefined;
+    try { const bmp = await createImageBitmap(blob); width = bmp.width; height = bmp.height; bmp.close(); } catch { /* a kind this browser can't draw */ }
+    return { file: name, width, height };
+  },
+  have: () => { const m = new Map<number, string>(); for (const e of archive.entries) if (typeof e.arena?.id === 'number') m.set(e.arena.id, e.project); return m; },
+  names: () => archive.projects.map(p => p.name),
+  project: name => { if (!archive.projects.some(p => p.name === name)) { archive.projects.push({ name }); changed(); } },
+  add: entries => { for (const e of entries) archive.entries.push(placeOnDirection(e, archive.projects)); changed(); },
+};
+
 // MARK: What a window can ask for
 
 type Handler = (...args: any[]) => unknown;
@@ -632,6 +664,14 @@ const api: Record<string, Handler> = {
     if (old) dropFiles([{ ...e, voice: { ...v, file: old } } as Entry]);
     return { seconds: v.seconds };
   },
+  importArena: async (channel: string, token: string, into: string | null) => {
+    if (arenaRun) return { error: 'An import is already running.' };
+    arenaRun = new AbortController();
+    try { return await importChannel({ channel: String(channel ?? ''), token: typeof token === 'string' ? token : '', into: typeof into === 'string' ? into : null, signal: arenaRun.signal, base: `${location.origin}/api/arena`, onProgress: p => emit('arena:progress', p) }, arenaIO); }
+    catch (e) { return fault(e); }
+    finally { arenaRun = null; }
+  },
+  cancelArena: () => { arenaRun?.abort(); return true; },
   importPaths: (project: string, tokens: string[]) => { const files = tokens.map(t => dropped.get(t)).filter((f): f is File => !!f); for (const t of tokens) dropped.delete(t); return importAll(files, project); },
 
   // Telling

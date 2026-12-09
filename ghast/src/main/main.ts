@@ -21,6 +21,7 @@ import { Media } from './media';
 import { FrontTracker, startDoubleTap, stopDoubleTap } from './platform';
 import { FrontWhy } from '../core/front';
 import { Sources } from './sources';
+import { cancelArena, importArena } from './arena';
 import { Sync } from './sync';
 import { Updates } from './update';
 import { aiOf, keeping, sealStored, sealed } from './vault';
@@ -618,6 +619,9 @@ function wireIPC() {
     },
     pullFigma: (project: string) => sources.pullFigma(project).then(added => ({ added })).catch(e => ({ error: e.message })),
     importMargin: () => importMargin(),
+    // A channel from Are.na (core/arena.ts). The token, if any, is used for this import only and never kept.
+    importArena: (channel: string, token: string, into: string | null) => importArena(archive, channel, token, into, p => { if (main && !main.isDestroyed()) main.webContents.send('arena:progress', p); }, testing),
+    cancelArena: () => cancelArena(),
 
     // Telling
     handoff: (project: string, opts: { since?: number; agent?: string }) => handoff(project, opts).then(r => { keepKeepsakes({ project }); return r; }),

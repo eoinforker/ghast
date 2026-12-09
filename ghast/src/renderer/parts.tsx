@@ -41,6 +41,7 @@ export const I = {
   copy: 'M5.5 5.5v-3h8v8h-3m-8-5h8v8h-8Z',
   trash: 'M3 4.5h10M6.5 4V2.5h3V4m-5 .5.5 9h6l.5-9',
   plus: 'M8 3v10M3 8h10',
+  arena: 'M8 2v8m-3-3 3 3 3-3M2.5 10.5v3h11v-3',
   gear: 'M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM8 1.5v2m0 9v2m6.5-6.5h-2m-9 0h-2m11.1-4.6-1.4 1.4m-6.4 6.4-1.4 1.4m9.2 0-1.4-1.4M4.8 4.8 3.4 3.4',
   play: 'M5 3.5v9l7.5-4.5Z',
   folder: 'M2 4.5h4l1.5 1.5H14v6.5H2Z',
@@ -106,7 +107,7 @@ export function Thumb({ entry, height, onClick, selected, caption, why, draggabl
     body = (
       <div className={`words k-${entry.kind}`} style={{ height, width: Math.round(height * 1.35) }}>
         <span className="k">{entry.kind === 'iteration' ? (entry.diffStat ?? 'Iteration') : KIND_LABEL[entry.kind]}</span>
-        <p>{entry.kind === 'text' ? `“${text.slice(0, 220)}”` : text.slice(0, 220)}</p>
+        <p>{entry.kind === 'text' ? quoted(text.slice(0, 220)) : text.slice(0, 220)}</p>
       </div>
     );
   }
@@ -183,7 +184,7 @@ export function Block({ entry, onClick, selected, why, count, small }: {
         {entry.imageFile ? <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
           : video ? <video src={media(entry.mediaFile) + '#t=0.1'} preload="metadata" muted />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
-          : <div className={`b-words k-${entry.kind}`}><span className="k">{entry.kind === 'iteration' ? (entry.diffStat ?? 'Iteration') : KIND_LABEL[entry.kind]}</span><p>{entry.kind === 'text' ? `“${(text ?? '').slice(0, 260)}”` : (text ?? '').slice(0, 260)}</p></div>}
+          : <div className={`b-words k-${entry.kind}`}><span className="k">{entry.kind === 'iteration' ? (entry.diffStat ?? 'Iteration') : KIND_LABEL[entry.kind]}</span><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits in one row at the foot of its picture, which is where the picture always is. */}
         {((count ?? 0) > 1 || entry.pivot || entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-marks">
           {entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
@@ -196,6 +197,9 @@ export function Block({ entry, onClick, selected, why, count, small }: {
   );
 }
 
+
+/** Someone else's words, in quotation marks: unless they come in their own (a quote kept from Are.na often does). */
+export const quoted = (t: string) => /^[“"‘'«„]/.test(t.trim()) ? t : `“${t}”`;
 
 /** The site a link goes to, without its scheme or www. */
 export const domainOf = (url?: string) => { try { return new URL(url ?? '').hostname.replace(/^www\./, ''); } catch { return (url ?? '').replace(/^\w+:\/\//, '').split('/')[0]; } };
@@ -351,7 +355,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             : <div className={`focus-words fw-${entry.kind}`}>
                 {entry.kind !== 'text' && entry.kind !== 'iteration' && <span className="fw-k">{KIND_LABEL[entry.kind]}</span>}
                 {entry.kind === 'iteration' && entry.prompt ? <p className="quote">“{entry.prompt}”</p> : null}
-                {entry.body.trim() ? <p className={entry.kind === 'text' ? 'quote' : ''}>{entry.kind === 'text' ? `“${entry.body.trim()}”` : entry.body.trim()}</p> : null}
+                {entry.body.trim() ? <p className={entry.kind === 'text' ? 'quote' : ''}>{entry.kind === 'text' ? quoted(entry.body.trim()) : entry.body.trim()}</p> : null}
                 {!entry.body.trim() && !entry.prompt && <p className="quiet">{displayTitle(entry)}</p>}
               </div>}
           {frames && <div className="frames">{frames.map((f, n) => <button key={n} className={n === frame ? 'on' : ''} onClick={() => setFrame(n)}><img src={media(f.imageFile)} alt={f.name ?? ''} /></button>)}</div>}
@@ -361,6 +365,8 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           <textarea className="f-why" value={why} placeholder="Why? In your words. Only you can write this." rows={2}
             onChange={e => setWhy(e.target.value)} onBlur={() => why !== entry.rationale && call('keepWhy', entry.id, why)} />
           {kept && <p className="f-kept"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{kept}{entry.keptAt ? <time dateTime={entry.keptAt}> · {fmtDay(entry.keptAt)}, {fmtTime(entry.keptAt)}</time> : null}</p>}
+          {/* Notes that came with it (Are.na's description, say): beside the picture, never in the why. */}
+          {image && entry.body.trim() && entry.kind !== 'note' && entry.kind !== 'decision' && <p className="f-notes">{entry.body.trim()}</p>}
           {entry.voice && <VoiceNote key={entry.voice.file} voice={entry.voice} onRemove={onWeb ? undefined : dropVoice} />}
           {(entry.kind === 'decision' || entry.pivot || alt) && <>
             <label className="f-label">Also considered</label>
@@ -371,7 +377,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           <dl className="meta">
             <dt>Added</dt><dd title={new Date(entry.createdAt).toLocaleString()}>{fmtDay(entry.createdAt)}, {fmtTime(entry.createdAt)} · {ago(entry.createdAt)}</dd>
             <dt>Kind</dt><dd>{KIND_LABEL[entry.kind]}{entry.origin && entry.origin !== 'gesture' && entry.origin !== 'manual' ? ` · ${ORIGIN[entry.origin] ?? entry.origin}` : ''}</dd>
-            {entry.sourceApp && <><dt>From</dt><dd>{entry.sourceApp}</dd></>}
+            {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
             {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
             {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
             {entry.crop && <><dt>Cropped</dt><dd>The original is kept</dd></>}

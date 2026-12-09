@@ -402,7 +402,7 @@ const PASSWORD = 'correct horse battery';
     // The add sheet: the camera and the photo library first, then files, a link, a note and a voice note.
     await phone.page.locator('.dock .add').tap(); await phone.page.waitForSelector('.pop.add');
     for (const h of await phone.page.locator('.pop.add .pop-row').evaluateAll(els => els.map(el => el.offsetHeight))) assert.ok(h >= 48, 'each row of the add sheet is a 48px target: ' + h);
-    assert.deepEqual(await phone.page.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note']);
+    assert.deepEqual(await phone.page.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na']);
     const camera = phone.page.waitForEvent('filechooser');
     await phone.page.locator('.pop.add .pop-row', { hasText: 'Camera' }).tap();
     const chosen = await camera;

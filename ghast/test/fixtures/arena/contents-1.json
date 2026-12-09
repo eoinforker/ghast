@@ -1,0 +1,280 @@
+{
+ "data": [
+  {
+   "id": 9613792,
+   "type": "Image",
+   "created_at": "2020-11-23T07:48:34Z",
+   "updated_at": "2026-11-26T22:54:32Z",
+   "base_type": "Block",
+   "title": "Sitterwerk, Dynamic Order, 2006",
+   "description": {
+    "markdown": "When thinking about what the future of publishing may look like, I was reminded of Sitterwerk’s Dynamic Library (thank you Jayme). This library uses RFID technology to digitally track and systemize the volumes that run throughout its space. This technology frees the library from traditional modes of organization, creating novel ways to experience the content. Each user of the collection can shape the space in new combinations and enjoy serendipitous discoveries. The interactive workspace is accompanied by a digital library, which catalogues the inventory in real time. The tables throughout the library are lined with RFID antennas that track the books lying on the table’s surface, and upload them directly into a digital space. An individual can use this as a private archive throughout the process of research. The archive can then be printed into a physical booklet, or “Bibliozine,” which can then be added back to the library. \nI think what is so interesting about The Dynamic Order in Sitterwerk is that it is an intersection between the physical, the haptic, the digital, and the personal. The dynamism of the space creates a new sense of accessibility and enriches the research process. \nModes of publication continue to morph and flourish, and I wonder how combinations between the new and the old, between technology and the analogue, will produce novel ways of publishing. \n\nhttps://www.sitterwerk.ch/En/Dynamische-Ordnung",
+    "html": "<p>When thinking about what the future of publishing may look like, I was reminded of Sitterwerk’s Dynamic Library (thank you Jayme). This library uses RFID technology to digitally track and systemize the volumes that run throughout its space. This technology frees the library from traditional modes of organization, creating novel ways to experience the content. Each user of the collection can shape the space in new combinations and enjoy serendipitous discoveries. The interactive workspace is accompanied by a digital library, which catalogues the inventory in real time. The tables throughout the library are lined with RFID antennas that track the books lying on the table’s surface, and upload them directly into a digital space. An individual can use this as a private archive throughout the process of research. The archive can then be printed into a physical booklet, or “Bibliozine,” which can then be added back to the library. <br>\nI think what is so interesting about The Dynamic Order in Sitterwerk is that it is an intersection between the physical, the haptic, the digital, and the personal. The dynamism of the space creates a new sense of accessibility and enriches the research process. <br>\nModes of publication continue to morph and flourish, and I wonder how combinations between the new and the old, between technology and the analogue, will produce novel ways of publishing. </p>\n\n<p><a href=\"https://www.sitterwerk.ch/En/Dynamische-Ordnung\" target=\"_blank\" rel=\"nofollow noopener\">https://www.sitterwerk.ch/En/Dynamische-Ordnung</a></p>",
+    "plain": "When thinking about what the future of publishing may look like, I was reminded of Sitterwerk’s Dynamic Library (thank you Jayme). This library uses RFID technology to digitally track and systemize the volumes that run throughout its space. This technology frees the library from traditional modes of organization, creating novel ways to experience the content. Each user of the collection can shape the space in new combinations and enjoy serendipitous discoveries. The interactive workspace is accompanied by a digital library, which catalogues the inventory in real time. The tables throughout the library are lined with RFID antennas that track the books lying on the table’s surface, and upload them directly into a digital space. An individual can use this as a private archive throughout the process of research. The archive can then be printed into a physical booklet, or “Bibliozine,” which can then be added back to the library. \nI think what is so interesting about The Dynamic Order in Sitterwerk is that it is an intersection between the physical, the haptic, the digital, and the personal. The dynamism of the space creates a new sense of accessibility and enriches the research process. \nModes of publication continue to morph and flourish, and I wonder how combinations between the new and the old, between technology and the analogue, will produce novel ways of publishing. \nhttps://www.sitterwerk.ch/En/Dynamische-Ordnung"
+   },
+   "state": "available",
+   "visibility": "public",
+   "comment_count": 0,
+   "metadata": null,
+   "user": {
+    "id": 194023,
+    "type": "User",
+    "name": "Rooby Scoobydoo",
+    "slug": "rooby-scoobydoo",
+    "username": "rooby-scoobydoo",
+    "avatar": null,
+    "initials": "RS"
+   },
+   "source": null,
+   "image": {
+    "alt_text": null,
+    "blurhash": null,
+    "width": 2121,
+    "height": 1268,
+    "src": "https://d2w9rnfcy7mm78.cloudfront.net/9613792/original_08c351c5d78860d9bdb194cd6b4a7dd6.jpg?1606117715",
+    "aspect_ratio": 1.6727,
+    "content_type": "image/jpeg",
+    "filename": "08c351c5d78860d9bdb194cd6b4a7dd6.jpg",
+    "file_size": 1925505,
+    "updated_at": "2020-11-23T07:48:35Z",
+    "small": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6NDAwLCJoZWlnaHQiOjQwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6ODAwLCJoZWlnaHQiOjgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "width": 400,
+     "height": 239
+    },
+    "medium": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTIwMCwiaGVpZ2h0IjoxMjAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MjQwMCwiaGVpZ2h0IjoyNDAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "width": 1200,
+     "height": 717
+    },
+    "large": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTgwMCwiaGVpZ2h0IjoxODAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYwMCwiaGVpZ2h0IjozNjAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "width": 1800,
+     "height": 1076
+    },
+    "square": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTIwMCwiaGVpZ2h0IjoxMjAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI5NjEzNzkyL29yaWdpbmFsXzA4YzM1MWM1ZDc4ODYwZDliZGIxOTRjZDZiNGE3ZGQ2LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MjQwMCwiaGVpZ2h0IjoyNDAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "width": 1200,
+     "height": 717
+    }
+   },
+   "_links": {
+    "self": {
+     "href": "https://api.are.na/v3/blocks/9613792"
+    },
+    "user": {
+     "href": "https://api.are.na/v3/users/rooby-scoobydoo"
+    },
+    "connections": {
+     "href": "https://api.are.na/v3/blocks/9613792/connections"
+    },
+    "comments": {
+     "href": "https://api.are.na/v3/blocks/9613792/comments"
+    }
+   },
+   "connection": {
+    "id": 62105961,
+    "position": 128,
+    "pinned": false,
+    "metadata": null,
+    "connected_at": "2024-08-03T01:37:15Z",
+    "connected_by": {
+     "id": 15,
+     "type": "User",
+     "name": "Charles Broskoski",
+     "slug": "cab",
+     "username": "cab",
+     "avatar": "https://static.avatars.are.na/15/large_f91bdac52d14ef988c9818884d6865db.jpg?1616377630",
+     "initials": "CB",
+     "_links": {
+      "self": {
+       "href": "https://api.are.na/v3/users/cab"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": 4929062,
+   "type": "Text",
+   "created_at": "2019-08-31T07:19:21Z",
+   "updated_at": "2026-11-20T05:36:04Z",
+   "base_type": "Block",
+   "title": null,
+   "description": null,
+   "state": "available",
+   "visibility": "public",
+   "comment_count": 0,
+   "metadata": null,
+   "user": {
+    "id": 9240,
+    "type": "User",
+    "name": "Chad Mazzola",
+    "slug": "chad-mazzola",
+    "username": "chad-mazzola",
+    "avatar": "https://static.avatars.are.na/9240/large_687f070973ac4cdccf0262fe66cbb074.jpg?1505123818",
+    "initials": "CM"
+   },
+   "source": null,
+   "content": {
+    "markdown": "“Any fact becomes important when it’s connected to another.” \n\n― Umberto Eco, *Foucault’s Pendulum*",
+    "html": "<p>“Any fact becomes important when it’s connected to another.” </p>\n\n<p>― Umberto Eco, <em>Foucault’s Pendulum</em></p>",
+    "plain": "“Any fact becomes important when it’s connected to another.” \n― Umberto Eco, Foucault’s Pendulum"
+   },
+   "_links": {
+    "self": {
+     "href": "https://api.are.na/v3/blocks/4929062"
+    },
+    "user": {
+     "href": "https://api.are.na/v3/users/chad-mazzola"
+    },
+    "connections": {
+     "href": "https://api.are.na/v3/blocks/4929062/connections"
+    },
+    "comments": {
+     "href": "https://api.are.na/v3/blocks/4929062/comments"
+    }
+   },
+   "connection": {
+    "id": 7664444,
+    "position": 125,
+    "pinned": false,
+    "metadata": null,
+    "connected_at": "2019-09-24T14:28:24Z",
+    "connected_by": {
+     "id": 15,
+     "type": "User",
+     "name": "Charles Broskoski",
+     "slug": "cab",
+     "username": "cab",
+     "avatar": "https://static.avatars.are.na/15/large_f91bdac52d14ef988c9818884d6865db.jpg?1616377630",
+     "initials": "CB",
+     "_links": {
+      "self": {
+       "href": "https://api.are.na/v3/users/cab"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": 1829595,
+   "type": "Link",
+   "created_at": "2018-03-01T23:22:28Z",
+   "updated_at": "2024-08-18T19:35:01Z",
+   "base_type": "Block",
+   "title": "Joan Watson",
+   "description": {
+    "markdown": "Up From Down Under... Just a Hop, Skip and a Jump (parts 1a, 1b, 1c, 1d, 1e), or the more highfalutin' title of the Artist as Museum, is an ongoing and forever expanding project in four parts re-presenting the interactive and collaborative spirit that I've been committed to for more than 30 years.Each part of the project is the result of my investigation into the basic building block units involved with the systems that most intimately affect the quality of our everyday lives and our artwork.",
+    "html": "<p>Up From Down Under... Just a Hop, Skip and a Jump (parts 1a, 1b, 1c, 1d, 1e), or the more highfalutin' title of the Artist as Museum, is an ongoing and forever expanding project in four parts re-presenting the interactive and collaborative spirit that I've been committed to for more than 30 years.Each part of the project is the result of my investigation into the basic building block units involved with the systems that most intimately affect the quality of our everyday lives and our artwork.</p>",
+    "plain": "Up From Down Under... Just a Hop, Skip and a Jump (parts 1a, 1b, 1c, 1d, 1e), or the more highfalutin' title of the Artist as Museum, is an ongoing and forever expanding project in four parts re-presenting the interactive and collaborative spirit that I've been committed to for more than 30 years.Each part of the project is the result of my investigation into the basic building block units involved with the systems that most intimately affect the quality of our everyday lives and our artwork."
+   },
+   "state": "available",
+   "visibility": "public",
+   "comment_count": 6,
+   "metadata": null,
+   "user": {
+    "id": 17,
+    "type": "User",
+    "name": "Damon Zucconi",
+    "slug": "damon",
+    "username": "damon",
+    "avatar": "https://static.avatars.are.na/17/large_fcc5de243be135e7df7bbc06aef0ff1d.png?1794488116",
+    "initials": "DZ"
+   },
+   "source": {
+    "url": "https://www.mica.edu/About_MICA/People/Faculty/Faculty_List_by_Last_Name/Joan_Watson.html",
+    "title": "Joan Watson",
+    "provider": {
+     "name": "www.mica.edu",
+     "url": "https://www.mica.edu"
+    }
+   },
+   "image": {
+    "alt_text": null,
+    "blurhash": "LBSPX]V@~q?bIRM{M{ofNDWBM_oe",
+    "width": 1280,
+    "height": 1280,
+    "src": "https://d2w9rnfcy7mm78.cloudfront.net/1829595/original_df7291cd8148a8b2272cea7c583d3304?1519946559",
+    "aspect_ratio": 1.0,
+    "content_type": "image/png",
+    "filename": "df7291cd8148a8b2272cea7c583d3304",
+    "file_size": 303614,
+    "updated_at": "2018-03-01T23:22:39Z",
+    "small": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjo0MDAsImhlaWdodCI6NDAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjo4MDAsImhlaWdodCI6ODAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "width": 400,
+     "height": 400
+    },
+    "medium": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoxMjAwLCJoZWlnaHQiOjEyMDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoyNDAwLCJoZWlnaHQiOjI0MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "width": 1200,
+     "height": 1200
+    },
+    "large": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoxODAwLCJoZWlnaHQiOjE4MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjozNjAwLCJoZWlnaHQiOjM2MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "width": 1800,
+     "height": 1800
+    },
+    "square": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoxMjAwLCJoZWlnaHQiOjEyMDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxODI5NTk1L29yaWdpbmFsX2RmNzI5MWNkODE0OGE4YjIyNzJjZWE3YzU4M2QzMzA0IiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoyNDAwLCJoZWlnaHQiOjI0MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "width": 1200,
+     "height": 1200
+    }
+   },
+   "content": null,
+   "_links": {
+    "self": {
+     "href": "https://api.are.na/v3/blocks/1829595"
+    },
+    "user": {
+     "href": "https://api.are.na/v3/users/damon"
+    },
+    "connections": {
+     "href": "https://api.are.na/v3/blocks/1829595/connections"
+    },
+    "comments": {
+     "href": "https://api.are.na/v3/blocks/1829595/comments"
+    }
+   },
+   "connection": {
+    "id": 2276207,
+    "position": 124,
+    "pinned": false,
+    "metadata": null,
+    "connected_at": "2018-03-01T23:22:28Z",
+    "connected_by": {
+     "id": 17,
+     "type": "User",
+     "name": "Damon Zucconi",
+     "slug": "damon",
+     "username": "damon",
+     "avatar": "https://static.avatars.are.na/17/large_fcc5de243be135e7df7bbc06aef0ff1d.png?1794488116",
+     "initials": "DZ",
+     "_links": {
+      "self": {
+       "href": "https://api.are.na/v3/users/damon"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "meta": {
+  "current_page": 1,
+  "next_page": 2,
+  "prev_page": null,
+  "per_page": 3,
+  "total_pages": 2,
+  "total_count": 6,
+  "has_more_pages": true
+ }
+}

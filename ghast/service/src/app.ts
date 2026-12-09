@@ -23,6 +23,7 @@ import { standardsPage } from './standards';
 import { Standards, cleanStandards } from '../../src/core/standards';
 import { contentHashes, receiptOut, signerFrom, verifyReceipt, whyText } from '../../src/core/attest';
 import { ProcessBlock, cleanBlockProcess, cleanProjectProcess, trailOf } from '../../src/core/process';
+import { arenaProxy } from './arena';
 
 /** The subset of Cloudflare D1 this service uses. */
 export interface Stmt { bind(...values: unknown[]): Stmt; first<T = any>(): Promise<T | null>; all<T = any>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -120,6 +121,8 @@ export const RATES = {
   memoryToken: [600, 3600], memoryOwner: [60, 3600], memoryIP: [300, 3600],
   // Teams: what a person does in their teams, invitations they make, and invitations tried.
   teamUser: [3000, 3600], teamInvite: [60, 3600], teamJoin: [60, 3600],
+  // Are.na, passed through for the web app's import (arena.ts): its pages and pictures, per account and per caller.
+  arenaUser: [3000, 3600], arenaIP: [6000, 3600],
 } satisfies Record<string, [number, number]>;
 export type RateName = keyof typeof RATES;
 export const REPORT_REASONS = ['spam', 'harassment', 'copyright', 'sexual', 'violence', 'illegal', 'other'] as const;
@@ -322,6 +325,8 @@ export function createApp(env: Env, opts: Options = {}) {
     const row = await one<{ n: number }>('SELECT n FROM rate_limits WHERE key = ? AND until = ?', await rateKey(req, name, subject), until);
     if ((row?.n ?? 0) >= most) throw slow(until - t);
   }
+  // Are.na for the web app's import: a narrow pass-through, GET only, to its API and picture host (arena.ts).
+  const arena = arenaProxy({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
   const forgive = async (name: RateName, subject: string) => run('DELETE FROM rate_limits WHERE key = ?', `${name}:${(await sha256(subject)).slice(0, 24)}`);
 
   // Sessions last ninety days from when they were last used; the date moves at most once a day.
@@ -765,6 +770,7 @@ export function createApp(env: Env, opts: Options = {}) {
     if (a === 'teams') return teams.api(req, parts.slice(1), url);
     if (a === 'plans' && !b && m === 'GET') return json({ plans: PLANS, billing: BILLING, limits: limitsForTeams });
     if (a === 'admin') return admin(req, parts.slice(1), url);
+    if (a === 'arena') return arena(req, parts.slice(1), url);
 
     if (a === 'signup' && m === 'POST') {
       await hit(req, 'signupIP');

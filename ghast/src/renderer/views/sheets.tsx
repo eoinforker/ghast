@@ -66,7 +66,7 @@ const SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'documenting' && i
  * set out on the right as ruled rows, one thing to a row. Everything is
  * kept the moment it is changed; there is nothing to save or cancel.
  */
-export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void }) {
+export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void }) {
   const s = state.settings;
   const save = (patch: Partial<Settings>) => call('saveSettings', patch);
   const [key, setKey] = useState(s.ai.key ?? '');
@@ -165,10 +165,12 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
           {onWeb && Section({ id: 'archive', note: 'In the account, privately. This browser keeps a copy so it opens at once and keeps working without a connection; signing out clears that copy.', children: <>
             <Row label="In it" hint={inIt(state)} />
             <Row label="In step with the account" hint={`${statusLine(state.sync) || 'Starting'}. What is added or changed here is in Ghast on every computer signed in to the account, and the other way round.`} />
+            {onArena && <Row label="Are.na" hint="Bring a channel in, ready for your whys."><button className="btn" onClick={onArena}>Import a channel…</button></Row>}
           </> })}
           {!onWeb && Section({ id: 'archive', note: 'A folder of plain files. It can be backed up, moved or read without Ghast.', children: <>
             <Row label="Where it lives" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open folder</button></Row>
             <Row label="In it" hint={inIt(state)} />
+            {onArena && <Row label="Are.na" hint="Bring a channel in, ready for your whys."><button className="btn" onClick={onArena}>Import a channel…</button></Row>}
             <Row label="Coming from Margin?" hint="Bring a Margin archive over as it is. Nothing in the original is changed."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} moments brought over`); }}>Bring it in…</button></Row>
             <Row label="Figma token" hint={`Only for pulling a file’s named versions into a project. A personal access token with file read access. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
           </> })}

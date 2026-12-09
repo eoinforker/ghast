@@ -1,0 +1,9 @@
+/* Import from Are.na: one sheet, a form, then a count, then a line. */
+.arena { display: grid; gap: 10px; }
+.arena .row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.arena > .quiet.small { margin: -4px 0 0; font-size: 12px; color: var(--ink3); }
+.arena-into { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink2); }
+.arena-line { margin: 0; font-size: 14px; color: var(--ink); }
+.arena-bar { height: 2px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.arena-bar i { display: block; height: 100%; background: var(--ink); transition: width var(--t-quick, .15s) linear; }
+@media (prefers-reduced-motion: reduce) { .arena-bar i { transition: none; } }

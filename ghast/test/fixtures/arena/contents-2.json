@@ -1,0 +1,301 @@
+{
+ "data": [
+  {
+   "id": 47069,
+   "type": "Attachment",
+   "created_at": "2012-10-19T14:59:29Z",
+   "updated_at": "2026-11-18T15:28:19Z",
+   "base_type": "Block",
+   "title": "The Cognitive Style of PowerPoint",
+   "description": {
+    "markdown": "Edward Tufte",
+    "html": "<p>Edward Tufte</p>",
+    "plain": "Edward Tufte"
+   },
+   "state": "available",
+   "visibility": "public",
+   "comment_count": 0,
+   "metadata": null,
+   "user": {
+    "id": 17,
+    "type": "User",
+    "name": "Damon Zucconi",
+    "slug": "damon",
+    "username": "damon",
+    "avatar": "https://static.avatars.are.na/17/large_fcc5de243be135e7df7bbc06aef0ff1d.png?1794488116",
+    "initials": "DZ"
+   },
+   "source": null,
+   "attachment": {
+    "filename": "The_Cognitive_Style_of_PowerPoint.pdf",
+    "content_type": "application/pdf",
+    "file_size": 6003081,
+    "file_extension": "pdf",
+    "updated_at": "2012-10-19T14:59:32Z",
+    "url": "https://attachments.are.na/47069/The_Cognitive_Style_of_PowerPoint.pdf?1350658772"
+   },
+   "image": {
+    "alt_text": null,
+    "blurhash": "LaOWpTkV00t7s:kCWBjZ_3ozIBjZ",
+    "width": 1024,
+    "height": 1327,
+    "src": "https://d2w9rnfcy7mm78.cloudfront.net/47069/original_92936c3ca9bdf4f020121110-2-1t133wd.jpg?1352564212",
+    "aspect_ratio": 0.7717,
+    "content_type": "image/jpeg",
+    "filename": "92936c3ca9bdf4f020121110-2-1t133wd.jpg",
+    "file_size": 270946,
+    "updated_at": "2012-11-10T16:16:52Z",
+    "small": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6NDAwLCJoZWlnaHQiOjQwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6ODAwLCJoZWlnaHQiOjgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "width": 309,
+     "height": 400
+    },
+    "medium": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTIwMCwiaGVpZ2h0IjoxMjAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MjQwMCwiaGVpZ2h0IjoyNDAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "width": 926,
+     "height": 1200
+    },
+    "large": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTgwMCwiaGVpZ2h0IjoxODAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYwMCwiaGVpZ2h0IjozNjAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "width": 1389,
+     "height": 1800
+    },
+    "square": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTIwMCwiaGVpZ2h0IjoxMjAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NzA2OS9vcmlnaW5hbF85MjkzNmMzY2E5YmRmNGYwMjAxMjExMTAtMi0xdDEzM3dkLmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MjQwMCwiaGVpZ2h0IjoyNDAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19",
+     "width": 926,
+     "height": 1200
+    }
+   },
+   "_links": {
+    "self": {
+     "href": "https://api.are.na/v3/blocks/47069"
+    },
+    "user": {
+     "href": "https://api.are.na/v3/users/damon"
+    },
+    "connections": {
+     "href": "https://api.are.na/v3/blocks/47069/connections"
+    },
+    "comments": {
+     "href": "https://api.are.na/v3/blocks/47069/comments"
+    }
+   },
+   "connection": {
+    "id": 129330,
+    "position": 73,
+    "pinned": false,
+    "metadata": null,
+    "connected_at": "2013-04-25T14:32:14Z",
+    "connected_by": {
+     "id": 17,
+     "type": "User",
+     "name": "Damon Zucconi",
+     "slug": "damon",
+     "username": "damon",
+     "avatar": "https://static.avatars.are.na/17/large_fcc5de243be135e7df7bbc06aef0ff1d.png?1794488116",
+     "initials": "DZ",
+     "_links": {
+      "self": {
+       "href": "https://api.are.na/v3/users/damon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": 399146,
+   "type": "Embed",
+   "created_at": "2015-07-03T14:20:57Z",
+   "updated_at": "2021-12-30T03:29:24Z",
+   "base_type": "Block",
+   "title": "Stanley Kubricks Boxes",
+   "description": {
+    "markdown": "This is \"Stanley Kubricks Boxes\" by JAVARING on Vimeo, the home for high quality videos and the people who love them.",
+    "html": "<p>This is \"Stanley Kubricks Boxes\" by JAVARING on Vimeo, the home for high quality videos and the people who love them.</p>",
+    "plain": "This is \"Stanley Kubricks Boxes\" by JAVARING on Vimeo, the home for high quality videos and the people who love them."
+   },
+   "state": "available",
+   "visibility": "public",
+   "comment_count": 1,
+   "metadata": null,
+   "user": {
+    "id": 128,
+    "type": "User",
+    "name": "Chris Sherrón",
+    "slug": "chris-sherron",
+    "username": "chris-sherron",
+    "avatar": "https://static.avatars.are.na/128/large_0fb2f35c2d2c85c54daa58f8c1220f07.png?1560778317",
+    "initials": "CS"
+   },
+   "source": {
+    "url": "https://vimeo.com/78314194",
+    "title": "Stanley Kubricks Boxes",
+    "provider": {
+     "name": "vimeo.com",
+     "url": "https://vimeo.com"
+    }
+   },
+   "embed": {
+    "url": null,
+    "type": "video",
+    "title": "Stanley Kubricks Boxes",
+    "author_name": "JAVARING",
+    "author_url": "http://vimeo.com/javaring",
+    "source_url": null,
+    "thumbnail_url": null,
+    "width": 600,
+    "height": 338,
+    "html": "<iframe class=\"embedly-embed\" src=\"https://cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fplayer.vimeo.com%2Fvideo%2F78314194&wmode=transparent&url=https%3A%2F%2Fvimeo.com%2F78314194&image=http%3A%2F%2Fi.vimeocdn.com%2Fvideo%2F453704780_295x166.jpg&key=95f38852bd9b4f51ba7e5c8900281d06&type=text%2Fhtml&schema=vimeo\" width=\"600\" height=\"338\" scrolling=\"no\" frameborder=\"0\" allowfullscreen></iframe>"
+   },
+   "image": {
+    "alt_text": null,
+    "blurhash": "LIF5~ongj]NHE4WAt7t70MWrj[xa",
+    "width": 295,
+    "height": 166,
+    "src": "https://d2w9rnfcy7mm78.cloudfront.net/399146/original_0e1abfbc42628bb6f2e436deef4af1f2?1435933261",
+    "aspect_ratio": 1.7771,
+    "content_type": "image/jpeg",
+    "filename": "0e1abfbc42628bb6f2e436deef4af1f2",
+    "file_size": 13935,
+    "updated_at": "2015-07-03T14:21:01Z",
+    "small": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjQwMCwiaGVpZ2h0Ijo0MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjgwMCwiaGVpZ2h0Ijo4MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=",
+     "width": 400,
+     "height": 225
+    },
+    "medium": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEyMDAsImhlaWdodCI6MTIwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjI0MDAsImhlaWdodCI6MjQwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "width": 1200,
+     "height": 675
+    },
+    "large": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjM2MDAsImhlaWdodCI6MzYwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "width": 1800,
+     "height": 1013
+    },
+    "square": {
+     "src": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjEyMDAsImhlaWdodCI6MTIwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "src_2x": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzOTkxNDYvb3JpZ2luYWxfMGUxYWJmYmM0MjYyOGJiNmYyZTQzNmRlZWY0YWYxZjIiLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjI0MDAsImhlaWdodCI6MjQwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==",
+     "width": 1200,
+     "height": 675
+    }
+   },
+   "_links": {
+    "self": {
+     "href": "https://api.are.na/v3/blocks/399146"
+    },
+    "user": {
+     "href": "https://api.are.na/v3/users/chris-sherron"
+    },
+    "connections": {
+     "href": "https://api.are.na/v3/blocks/399146/connections"
+    },
+    "comments": {
+     "href": "https://api.are.na/v3/blocks/399146/comments"
+    }
+   },
+   "connection": {
+    "id": 655217,
+    "position": 109,
+    "pinned": false,
+    "metadata": null,
+    "connected_at": "2016-03-08T02:38:50Z",
+    "connected_by": {
+     "id": 128,
+     "type": "User",
+     "name": "Chris Sherrón",
+     "slug": "chris-sherron",
+     "username": "chris-sherron",
+     "avatar": "https://static.avatars.are.na/128/large_0fb2f35c2d2c85c54daa58f8c1220f07.png?1560778317",
+     "initials": "CS",
+     "_links": {
+      "self": {
+       "href": "https://api.are.na/v3/users/chris-sherron"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": 9530,
+   "type": "Channel",
+   "created_at": "2013-04-24T09:03:14Z",
+   "updated_at": "2026-10-25T14:43:11Z",
+   "slug": "adam-curtis",
+   "title": "Adam Curtis",
+   "description": null,
+   "state": "available",
+   "visibility": "public",
+   "metadata": null,
+   "owner": {
+    "id": 289,
+    "type": "User",
+    "name": "David Hilmer Rex",
+    "slug": "david-hilmer-rex",
+    "username": "david-hilmer-rex",
+    "avatar": null,
+    "initials": "DHR"
+   },
+   "counts": {
+    "blocks": 32,
+    "channels": 1,
+    "contents": 33,
+    "collaborators": 0
+   },
+   "_links": {
+    "self": {
+     "href": "https://api.are.na/v3/channels/adam-curtis"
+    },
+    "owner": {
+     "href": "https://api.are.na/v3/users/david-hilmer-rex"
+    },
+    "contents": {
+     "href": "https://api.are.na/v3/channels/adam-curtis/contents"
+    },
+    "connections": {
+     "href": "https://api.are.na/v3/channels/adam-curtis/connections"
+    },
+    "followers": {
+     "href": "https://api.are.na/v3/channels/adam-curtis/followers"
+    }
+   },
+   "connection": {
+    "id": 381029,
+    "position": 63,
+    "pinned": false,
+    "metadata": null,
+    "connected_at": "2015-01-05T00:30:25Z",
+    "connected_by": {
+     "id": 15,
+     "type": "User",
+     "name": "Charles Broskoski",
+     "slug": "cab",
+     "username": "cab",
+     "avatar": "https://static.avatars.are.na/15/large_f91bdac52d14ef988c9818884d6865db.jpg?1616377630",
+     "initials": "CB",
+     "_links": {
+      "self": {
+       "href": "https://api.are.na/v3/users/cab"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "meta": {
+  "current_page": 2,
+  "next_page": null,
+  "prev_page": 1,
+  "per_page": 3,
+  "total_pages": 2,
+  "total_count": 6,
+  "has_more_pages": false
+ }
+}

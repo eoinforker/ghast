@@ -26,6 +26,7 @@
     "e2e:process": "node build.mjs && node test/e2e-process.cjs",
     "e2e:teams": "node build.mjs && node test/e2e-teams.cjs",
     "e2e:standards": "node build.mjs && node test/e2e-standards.cjs",
+    "e2e:arena": "node build.mjs && node test/e2e-arena.cjs",
     "service": "node build.mjs && node --no-warnings dist/service-dev.js",
     "icons": "node scripts/icons.cjs",
     "look": "node build.mjs && node scripts/look.cjs shots",

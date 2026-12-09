@@ -26,7 +26,11 @@ migrate(env.DB, migrations).then(async applied => {
   // data folder, so its marks stay checkable from one run to the next; its key's document says it is one.
   const keyFile = path.join(data, 'attest-key.txt');
   const devKey = e.ATTEST_KEY ? undefined : fs.existsSync(keyFile) ? fs.readFileSync(keyFile, 'utf8').trim() : await newKey().then(k => { fs.writeFileSync(keyFile, k + '\n', { mode: 0o600 }); return k; });
-  const app = createApp(env, { devKey, assets: readAssets(process.env.GHAST_SITE || path.join(__dirname, '..', '..', 'site', 'public')), webApp: readWebApp(process.env.GHAST_WEB || path.join(__dirname, 'web')) });
+  // Under test, Are.na can be a local stand-in (test/e2e-arena.cjs): GHAST_ARENA_API is its address, and the
+  // pass-through's requests to Are.na's API and picture host go there instead. Nothing else is changed.
+  const stand = e.GHAST_ARENA_API?.replace(/\/+$/, '');
+  const viaStandIn: typeof fetch | undefined = stand ? (input, init) => fetch(String(input instanceof Request ? input.url : input).replace(/^https:\/\/api\.are\.na\//, `${stand}/`).replace(/^https:\/\/images\.are\.na\//, `${stand}/img/`), init) : undefined;
+  const app = createApp(env, { devKey, fetch: viaStandIn, assets: readAssets(process.env.GHAST_SITE || path.join(__dirname, '..', '..', 'site', 'public')), webApp: readWebApp(process.env.GHAST_WEB || path.join(__dirname, 'web')) });
   http.createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
