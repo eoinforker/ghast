@@ -21,14 +21,13 @@ import { installFingers } from './fingers';
 import { Choose, ContextMenu, Focus, Ghost, Icon, I, Mark, MenuItem, Pop, Seg, SkeletonApp, knowCaptures, knowProjectWhys, useToast } from './parts';
 import { installPictures, knowTinies } from './pictures';
 import { Keys } from './keys';
-import { cellOf, cells, selection, useCursor, useSelection } from './selection';
+import { cellOf, cells, selection, useSelection } from './selection';
 import { AskState, AskView } from './views/ask';
 import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
 import { CommitButton, Decisions, DirectionBar } from './views/decisions';
 import { Home, LibView } from './views/home';
-import { Inspector } from './views/inspector';
 import { LookBack } from './views/lookback';
 import { Where } from './views/people';
 import { routeLink, updateRow } from '../core/update';
@@ -70,10 +69,8 @@ const few = <T extends string>(keys: T[], open: T) => keys.includes(open) ? keys
 const CHEVRON = 'M4.5 6.5 8 10l3.5-3.5';
 const MODES: { id: DocMode; name: string }[] = [{ id: 'quiet', name: 'Quiet' }, { id: 'remind', name: 'Remind' }, { id: 'off', name: 'Off' }];
 type Pop = null | 'switch' | 'me' | 'add' | 'note' | 'link' | 'voice' | 'view' | 'views' | 'teams' | 'project' | 'sources' | 'why';
-/** Two people: the dock's way to the teams. */
 /** A room: an arch, as a door into a place. */
 const ROOM_ICON = 'M3.5 14V7.5a4.5 4.5 0 0 1 9 0V14M2 14h12M6.5 14v-3.5h3V14';
-const TEAM_ICON = 'M6 7.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM1.8 13c.4-2.4 2-3.6 4.2-3.6s3.8 1.2 4.2 3.6M10.6 3.3a2.1 2.1 0 0 1 0 4M11.6 9.6c1.4.3 2.4 1.4 2.7 3.4';
 /** How many keepsakes were on the shelf when the person last opened their page. */
 const SHELF_SEEN = 'ghast.shelf.seen';
 /** Set when an account has just been made in a browser: the first run opens once. */
@@ -93,7 +90,6 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [zoom, setZoom] = useState<Zoom>(1);
   const [query, setQuery] = useState('');
   const [focus, setFocusNow] = useState<string | null>(null);
-  const [inspect, setInspect] = useState(false);
   const [activity, setActivity] = useState<{ label: string; error?: string; retry?: () => void } | null>(null);
   const scrollAnchor = useRef<{ id: string; top: number } | null>(null);
   const setFocus = (id: string | null) => {
@@ -216,15 +212,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
       if (palette || settings || sheet) return; // the palette, or a page or sheet over the window, has the keyboard
       if (!focus && document.querySelector('.focus.framing')) return; // a letter in the export studio: the studio has it
       if ((e.metaKey || e.ctrlKey) && e.key === 'f') { e.preventDefault(); setFocus(null); setAsked(null); setFound(null); setTimeout(() => search.current?.focus(), 30); }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i' && !focus) { e.preventDefault(); setInspect(x => !x); return; }
       if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); setPop(null); setMenu(null); setSettings(true); return; }
       if (layered()) return; // a menu or popover is open: its keys are its own
       if (!typing && !focus && !e.metaKey && !e.ctrlKey && e.key >= '1' && e.key <= '8') { setAsked(null); setFound(null); setView('project'); setTab(TABS[Number(e.key) - 1].id); }
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-      // ? shows every key; I toggles the right inspector; G then a letter goes somewhere, as in Linear.
+      // ? shows every key; G then a letter goes somewhere, as in Linear.
       if (e.key === '?') { e.preventDefault(); setKeys(true); return; }
       const k = e.key.toLowerCase();
-      if (k === 'i' && !focus) { e.preventDefault(); setInspect(x => !x); return; }
       if (Date.now() - goKey.current < 1200 && 'lprsy'.includes(k)) {
         goKey.current = 0; e.preventDefault(); setAsked(null); setFound(null); setFocus(null);
         if (k === 'p') setView('project');
@@ -289,7 +283,6 @@ export function App({ initialRoute }: { initialRoute: string }) {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) { clickSelect(id, e); return; }
     if (selection.get().ids.size) selection.set({ ids: new Set(), anchor: null });
     selection.setCursor(id);
-    if (inspect && !phone) return;
     setFocus(id);
   };
   const openMenu = (id: string, e: React.MouseEvent) => setMenu({ id, x: e.clientX, y: e.clientY });
@@ -626,12 +619,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
           <label className="search"><Icon d={I.search} size={15} /><input ref={search} value={query} aria-label={view === 'home' ? 'Search everything' : `Search ${current}`} placeholder={view === 'home' ? 'Search or ask everything' : `Search or ask ${current}`} onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) setQuery(''); else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); setQuery(''); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) openPalette('? ' + q); else { e.currentTarget.blur(); openFind(q, view === 'project' ? current : null); } } }} />{query ? <button className="icon" onClick={() => { setQuery(''); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>
             : null}</label>
           {gridShown && <button className={`filter-btn ${pop === 'view' ? 'on' : ''}`} onClick={() => setPop(pop === 'view' ? null : 'view')} title="Filter and sort" aria-label={`Filter and sort: ${filterLabel(opts)}`} aria-haspopup="dialog" aria-expanded={pop === 'view'}><Icon d="M2 4.500h12M4.500 8h7M6.500 11.500h3" size={15} /><span>{filterLabel(opts)}</span></button>}
-          {!phone && gridShown && <button className={`icon inspect-btn ${inspect ? 'on' : ''}`} onClick={() => setInspect(x => !x)} aria-pressed={inspect} title="Inspector (I)" aria-label={inspect ? 'Close inspector' : 'Open inspector'}><Icon d={I.inspect} size={16} /></button>}
           {view === 'project' && meta && <button className={`icon more ${pop === 'project' ? 'on' : ''}`} onClick={() => setPop(pop === 'project' ? null : 'project')} title="This project" aria-label={`${current}: share, about, more views`} aria-haspopup="menu" aria-expanded={pop === 'project'}><Icon d={I.more} /></button>}
         </div>
       </header>
 
-      <main className={`main ${inspect && !phone && !focus ? 'with-inspector' : ''}`} onPointerDown={gridDown}>
+      <main className="main" onPointerDown={gridDown}>
         {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => setFound(null)} onQuery={q => setFound(f => f && { ...f, q })} /></div>
         : view === 'home' && lib === 'standards' ? <div className="content" key="lib-standards">{libHead}{libTabs}<Standards state={state} scope={null} onOpen={id => setFocus(id)} onMemory={() => setMemory({ scope: null })} onAccount={() => setSheet('account')} toast={toast} /></div>
@@ -653,17 +645,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
             {tab === 'tell' && <Tell project={current} entries={entries} onOpen={id => setFocus(id)} toast={toast} lens={lens} setLens={setLens} />}
           </div>
         )}
-        {inspect && !phone && !focus && (
-          <InspectorSlot entries={state.entries} projects={names} rooms={rooms}
-            onOpen={id => setFocus(id)} onClose={() => setInspect(false)} onMove={(id, to) => moveIDs([id], to)}
-            onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); }} onGo={id => { selection.setCursor(id); }} toast={toast} />
-        )}
       </main>
 
       {pop && <div className="pop-scrim" onMouseDown={() => setPop(null)} />}
 
-      {/* Places. On a computer: the floating dock, every place with its word under it and the one you are in on a soft
-          fill, and the green add beside it. On a phone: a flat bar of four labelled places and the add. */}
+      {/* Places. On a computer: a compact 4-tile floating dock (Library, Project, Rooms, You; Teams lives in You and Library)
+          beside the round green add. On a phone: a flat bar of four labelled places and the add. */}
       {phone ? (
       <nav className="dock bar" aria-label="Places">
         <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={22} /><span>Library</span></button>
@@ -677,9 +664,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
         <nav className="dock" aria-label="Places">
           <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={18} /><span>Library</span></button>
           {current && <button className={`tile proj ${view === 'project' ? 'on' : ''}`} data-drop={`project:${current}`} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}><Icon d={I.folder} size={18} /><span>{current}</span></button>}
-          <button className={`tile team ${teamOpen || pop === 'teams' ? 'on' : ''}`} onClick={() => setPop(pop === 'teams' ? null : 'teams')} aria-label="Teams: just you, or a team" aria-haspopup="dialog" aria-expanded={pop === 'teams'}><Icon d={TEAM_ICON} size={18} /><span>Teams</span></button>
           <button className={`tile rooms ${here === 'rooms' ? 'on' : ''}`} data-spring aria-current={here === 'rooms' ? 'page' : undefined} onClick={toRooms}><Icon d={ROOM_ICON} size={18} /><span>Rooms</span></button>
-          <button className={`tile me ${pop === 'me' || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, agents, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} /><span>You</span>{!web && <i className={`dot ${mode}`} />}</button>
+          <button className={`tile me ${pop === 'me' || pop === 'teams' || teamOpen || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, agents, teams, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} /><span>You</span>{!web && <i className={`dot ${mode}`} />}</button>
         </nav>
         <button className={`fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={20} /></button>
         {activity && (
@@ -783,7 +769,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {pop === 'voice' && current && <VoiceCard into={current} onClose={() => setPop(null)} toast={toast} />}
       </div>
 
-      {!focused && <SelBar current={current} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
+      {!focused && <SelBar current={current} entries={state.entries} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
 
       {focused && <Focus entry={focused} list={focusList} thread={focusThread} all={state.entries} board={reconcileBoard(state.themes[focused.project], focusEntries)} projects={names} rooms={rooms} saveRooms={saveRooms}
         onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
@@ -816,17 +802,19 @@ export function App({ initialRoute }: { initialRoute: string }) {
 }
 
 /** What can be done to a selection, in the dark of the dock. It listens for the selection itself, so the page behind it doesn't redraw. */
-function SelBar({ current, projects, rooms, room, toast, onMove, onConnect, onTakeOut, onDelete }: {
-  current: string | null; projects: string[]; rooms: Room[]; room: Room | null; toast: (t: string) => void;
+function SelBar({ current, entries, projects, rooms, room, toast, onMove, onConnect, onTakeOut, onDelete }: {
+  current: string | null; entries: Entry[]; projects: string[]; rooms: Room[]; room: Room | null; toast: (t: string) => void;
   onMove: (ids: string[], to: string) => void; onConnect: (ids: string[], roomID: string) => void; onTakeOut: (ids: string[], roomID: string) => void; onDelete: (ids: string[]) => void;
 }) {
   const sel = useSelection();
   if (!sel.ids.size) return null;
   const ids = [...sel.ids];
+  const allHidden = ids.every(id => entries.find(e => e.id === id)?.neverShare);
   return (
     <div className="selbar" role="toolbar" aria-label="Selection">
       <b aria-live="polite">{ids.length} selected</b>
       <button title="Copy for agent" onClick={async () => { await call('copyContext', current, ids); toast(`${ids.length} copied for your agent`); }}><Icon d={I.agent} /><span>Copy for agent</span></button>
+      <button title={allHidden ? 'Share with agents again' : 'Never share with agents'} onClick={async () => { await call('updateMany', ids, { neverShare: !allHidden }); selection.clear(); toast(!allHidden ? 'Hidden from agents and exports' : 'Available to agents'); }}><Icon d={I.lock} /><span>{allHidden ? 'Share with agents' : 'Never share'}</span></button>
       <CommitButton ids={ids} toast={toast} />
       <button title="Favourite" onClick={() => { call('updateMany', ids, { favorite: true }); selection.clear(); }}><Icon d={I.star} /><span>Favourite</span></button>
       <Choose up icon={I.folder} label="Move to a project" title="Move to…" options={projects.map(n => [n, n] as const)} set={n => onMove(ids, n)} />
@@ -918,18 +906,4 @@ function SavedSheet({ kept, projects, onMove, onDone }: { kept: { ids: string[];
       <div className="row"><span /><button className="btn primary" onClick={() => onDone(why)}>Done</button></div>
     </Pop>
   );
-}
-
-/** Subscribes to the grid cursor/selection so arrow-keying updates the Inspector without redrawing the wall. */
-function InspectorSlot({ entries, projects, rooms, onOpen, onClose, onMove, onRoom, onGo, toast }: {
-  entries: Entry[]; projects: string[]; rooms: Room[];
-  onOpen: (id: string) => void; onClose: () => void;
-  onMove: (id: string, project: string) => void; onRoom: (id: string) => void;
-  onGo: (id: string) => void; toast: (t: string) => void;
-}) {
-  const cur = useCursor();
-  const sel = useSelection();
-  const id = cur ?? (sel.ids.size ? [...sel.ids][0] : null);
-  const entry = id ? entries.find(e => e.id === id) ?? null : null;
-  return <Inspector entry={entry} all={entries} projects={projects} rooms={rooms} onOpen={onOpen} onClose={onClose} onMove={onMove} onRoom={onRoom} onGo={onGo} toast={toast} />;
 }

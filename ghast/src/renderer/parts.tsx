@@ -31,7 +31,6 @@ export const I = {
   people: 'M6 7.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6ZM1.8 13c.4-2.3 2.1-3.6 4.2-3.6s3.8 1.3 4.2 3.6M10.5 3.2a2.2 2.2 0 0 1 0 4.2M12 9.6c1.2.5 2 1.6 2.2 3.4',
   search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10Zm3.6-1.4L14 14',
   back: 'M13 8H3m4-4L3 8l4 4', more: 'M3.5 8h.01M8 8h.01M12.5 8h.01',
-  inspect: 'M2.5 3.5h11v9h-11ZM10 3.5v9',
   inbox: 'M2 9l2-5.5h8L14 9v3.5H2V9Zm0 0h3.5a2.5 2.5 0 0 0 5 0H14',
   note: 'M3 4h10M3 8h10M3 12h6',
   link: 'M6.6 9.4a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8M9.4 6.6a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8',
@@ -394,6 +393,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
             {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
             {entry.colours?.length ? <><dt>Colours</dt><dd className="f-swatches">{entry.colours.slice(0, 6).map(hex => <button key={hex} type="button" className="f-swatch" style={{ background: hex }} title={`Copy ${hex}`} aria-label={`Copy colour ${hex}`} onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); toast(`Copied ${hex}`); }} />)}</dd></> : null}
+            {entry.neverShare && <><dt>Agents</dt><dd>Never share</dd></>}
             {entry.crop && <><dt>Cropped</dt><dd>The original is kept</dd></>}
             {entry.diffStat && <><dt>Change</dt><dd>{entry.diffStat}</dd></>}
             {entry.ai?.seen && <><dt>Ghast saw</dt><dd className="saw">{entry.ai.seen}</dd></>}
@@ -453,6 +453,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {more && <>
               <div className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
                 {framable && !film && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your agent'); }}><Icon d={I.agent} size={14} /><span>Copy for agent</span></button>}
+                <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Hidden from agents and exports' : 'Available to agents'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Share with agents again' : 'Never share with agents'}</span></button>
                 {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
                 {croppable && entry.crop && <button className="pop-row f-uncrop" role="menuitem" onClick={uncrop} title="Show the whole picture again"><Icon d={I.crop} size={14} /><span>Take the crop off</span></button>}
                 {image && <button className="pop-row" role="menuitem" onClick={() => { call('copyImage', image); toast('Picture copied'); }}><Icon d={I.copy} size={14} /><span>Copy picture</span></button>}

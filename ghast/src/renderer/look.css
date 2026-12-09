@@ -397,43 +397,7 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .ct-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .ct-note { margin: 0; font-size: 12px; color: var(--ink3); line-height: 1.4; }
 
-/* ——— Optional right Inspector drawer (I / ⌘I) ——— */
-.app .topbar .inspect-btn.on { background: var(--fill2); color: var(--ink); }
-.app .main.with-inspector { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
-.inspector { height: 100%; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--paper); border-left: 1px solid var(--line); animation: fade-in var(--t-quick) var(--ease); }
-.ins-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4) var(--s1); }
-.ins-k { font: 500 12.5px/1 var(--sans); color: var(--ink3); }
-.ins-head-acts { display: flex; align-items: center; gap: var(--s2); }
-.ins-open { padding: 4px 10px; border-radius: var(--r); font: 500 12px/1.2 var(--sans); color: var(--ink); background: var(--fill); transition: background var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .ins-open:hover { background: var(--fill2); } }
-.ins-empty { display: grid; place-content: center; justify-items: center; gap: var(--s3); padding: var(--s7) var(--s5); text-align: center; color: var(--ink3); font-size: 13px; line-height: 1.5; }
-.ins-empty .gh .sk-body { stroke-dashoffset: 0; animation: none; }
-.ins-empty .gh .sk-eye { animation: none; }
-.ins-body { overflow-y: auto; padding: var(--s4); display: grid; align-content: start; gap: var(--s4); padding-bottom: 96px; }
-.ins-pic { aspect-ratio: 4 / 3; background: var(--fill); display: grid; place-items: center; overflow: hidden; }
-.ins-pic:has(.ins-words) { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
-.ins-pic img, .ins-pic video { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 0; }
-.ins-words { padding: var(--s4); font: 400 14px/1.45 var(--argue); color: var(--ink); }
-.ins-title { width: 100%; border: 0; padding: 0; background: none; font: 600 17px/1.25 var(--display); letter-spacing: -.015em; color: var(--ink); }
-input.ins-title:focus { outline: none; }
-.ins-why-wrap { display: grid; gap: 6px; }
-.ins-label { font: 500 12px/1 var(--sans); color: var(--ink3); }
-.ins-why { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: var(--r); padding: var(--s2) var(--s3); background: var(--paper); font: italic 400 16px/1.35 var(--argue); color: var(--ink); caret-color: var(--go); }
-textarea.ins-why:focus { outline: none; border-color: var(--ink); }
-.ins-sec { display: grid; gap: var(--s2); }
-.ins-agent-row { display: flex; gap: var(--s2); }
-.ins-agent-row .btn { flex: 1; justify-content: center; font-size: 12.5px; }
-.ins-share { background: var(--fill); color: var(--ink); }
-.ins-share.off { color: var(--ink); background: var(--fill2); box-shadow: inset 0 0 0 1px var(--line); }
-.ins-links { display: grid; gap: 4px; }
-.ins-link { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 6px var(--s2); border-radius: var(--r); text-align: left; font-size: 13px; color: var(--ink); transition: background var(--t-quick) var(--ease); }
-.ins-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ins-link em { font: 400 11.5px/1 var(--sans); color: var(--ink3); flex: none; }
-@media (hover: hover) and (pointer: fine) { .ins-link:hover { background: var(--fill); } }
-.ins-meta { margin: 0; }
-.ins-src { justify-content: center; width: 100%; }
-
-/* ——— Extracted colour swatches in Focus and Inspector ——— */
+/* ——— Extracted colour swatches in Focus ——— */
 .f-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .f-swatch { width: 18px; height: 18px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); transition: outline-color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .f-swatch:hover { outline: 1px solid var(--ink); outline-offset: 2px; } }
@@ -466,3 +430,8 @@ textarea.ins-why:focus { outline: none; border-color: var(--ink); }
 .activity-pill button { font-weight: 600; color: var(--go-ink); }
 .activity-pill.err { color: var(--ink); }
 
+/* ——— Selection bar anchored bottom-right, clear of the bottom-left dock + add button ——— */
+.app .selbar { left: auto; right: var(--s5); bottom: var(--s5); translate: none; }
+@media (max-width: 640px) {
+  .app .selbar { left: var(--s3); right: var(--s3); bottom: calc(var(--bar, 64px) + var(--s3)); justify-content: space-between; overflow-x: auto; }
+}

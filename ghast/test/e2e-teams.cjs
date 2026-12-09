@@ -64,12 +64,13 @@ const step = s => console.log('ok  ' + s);
       if (both) { await page.emulateMedia({ colorScheme: 'dark' }); await sleep(400); await page.screenshot({ path: path.join(shots, n + '-dark.png') }); await page.emulateMedia({ colorScheme: null }); }
     };
 
-    // 1. Without an account, the dock's Teams says what a team needs, and that one person needs nothing.
-    await win.locator('.dock .team').click();
+    const openTeams = async (p = win) => { await p.locator('.dock .me').click(); await p.locator('.me-menu .pop-row', { hasText: 'Teams' }).click(); };
+    // 1. Without an account, Teams in You says what a team needs, and that one person needs nothing.
+    await openTeams();
     await win.waitForSelector('.teams-pop');
     assert.match(await win.locator('.teams-pop').innerText(), /Just you[\s\S]*Free, forever[\s\S]*Sign in to make or join a team/);
     await win.keyboard.press('Escape');
-    step('the dock’s Teams: just you, free forever, and a team needs an account');
+    step('Teams in You: just you, free forever, and a team needs an account');
 
     // 2. Mira signs up; her private copy catches up.
     await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
@@ -81,8 +82,8 @@ const step = s => console.log('ok  ' + s);
     await until('the private copy is up to date', async () => (await win.evaluate(() => window.ghast.call('state'))).sync?.state === 'idle', 60000);
     step('Mira signs up, and her private copy is up to date');
 
-    // 3. A team, from the dock.
-    await win.locator('.dock .team').click();
+    // 3. A team, from You -> Teams.
+    await openTeams();
     await win.waitForSelector('.teams-pop .side-new');
     await pic('teams-pop');
     await win.locator('.teams-pop .side-new').fill('Studio North'); await win.locator('.teams-pop .side-new').press('Enter');
@@ -161,7 +162,7 @@ const step = s => console.log('ok  ' + s);
     step('Jun brings in Atlas; Ola, a guest, sees Ghast and nothing else');
 
     // 9. An agent reads the team's memory with a team token Mira makes.
-    await win.locator('.dock .team').click(); await win.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
+    await openTeams(); await win.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
     await win.waitForSelector('#team-agents');
     await win.locator('#team-agents .ti-row input').fill('Cursor'); await win.locator('#team-agents .ti-row .btn.primary').click();
     const cmd = await until('the token', async () => (await win.locator('#team-agents .ti-made pre').innerText()).trim());
@@ -172,7 +173,7 @@ const step = s => console.log('ok  ' + s);
     assert.ok(!/Nobody reads this but me/.test(read.data.text), 'Jun’s Diary was never shared');
     await win.locator('#team-agents .ti-made').waitFor();
     await win.reload(); await win.waitForSelector('.app .topbar');
-    await win.locator('.dock .team').click(); await win.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
+    await openTeams(); await win.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
     await until('the record', async () => /Cursor[\s\S]*Agent · memory/i.test(await win.locator('#team-record').innerText()));
     await pic('teams-page');
     step('a team token reads the team’s memory, and the read is in the record');
@@ -186,7 +187,7 @@ const step = s => console.log('ok  ' + s);
     assert.equal((await api('GET', `${T}/memory`, undefined, jun)).status, 404);
     assert.equal((await api('GET', `${T}/files/${'0'.repeat(64)}`, undefined, jun)).status, 404);
     await page.reload(); await page.waitForSelector('.app .topbar');
-    await page.locator('.dock .team').click();
+    await openTeams(page);
     assert.ok(!(await page.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).count()), 'the team is gone from his switcher');
     const left = (await win.evaluate(t => window.ghast.call('teamCall', 'GET', `${t}/space`), T)).shares.map(s => s.title);
     assert.deepEqual(left, ['Ghast']);

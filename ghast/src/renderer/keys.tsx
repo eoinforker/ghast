@@ -11,14 +11,14 @@ export function Keys({ mac, web, onClose }: { mac: boolean; web: boolean; onClos
   const m = mac ? '⌘' : 'Ctrl ';
   const groups: [string, [string, string][]][] = [
     ['Anywhere', [
-      ['Go to, do, or ask', `${m}K`], ['Search this project', `${m}F`], ['Toggle inspector', `I, ${m}I`], ['Settings', `${m},`],
+      ['Go to, do, or ask', `${m}K`], ['Search this project', `${m}F`], ['Settings', `${m},`],
       ['The library', 'G then L'], ['The project', 'G then P'], ['Rooms', 'G then R'], ['Standards', 'G then S'],
       ['A view of the project', '1 to 8'], ['Undo, and do again', `${m}Z, ${mac ? '⇧⌘Z' : 'Ctrl Y'}`],
       ...(web ? [] : [['Keep what is on the screen', mac ? 'Tap ⌘ twice' : 'Tap Ctrl twice'] as [string, string]]),
       ['These keys', '?'],
     ]],
     ['In a grid', [
-      ['Move', 'Arrows'], ['Open', 'Enter'], ['Write a why', 'W'], ['Quick look', 'Space'], ['Inspect in place', 'I'], ['Choose several', `${m}click, ⇧click`],
+      ['Move', 'Arrows'], ['Open', 'Enter'], ['Write a why', 'W'], ['Quick look', 'Space'], ['Choose several', `${m}click, ⇧click`],
       ['Choose everything', `${m}A`], ['Delete', mac ? '⌫' : 'Delete'], ['Let go of a choice', 'Esc'],
     ]],
     ['On a block’s page', [

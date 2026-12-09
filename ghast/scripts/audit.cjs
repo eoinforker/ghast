@@ -121,7 +121,7 @@ async function webAudit() {
   await win.locator('.dock .me').click(); await at('you menu'); await esc();
   await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Agents' }).click(); await win.waitForSelector('.settings.memory'); await at('memory');
   await win.locator('.settings.memory .btn.primary', { hasText: 'Connect an agent' }).click(); await win.waitForSelector('.sheet'); await at('memory: connect an agent'); await esc(); await esc();
-  await win.locator('.dock .team').click(); await at('teams, with no account'); await esc();
+  await win.locator('.dock .me').click(); await win.locator('.me-menu .pop-row', { hasText: 'Teams' }).click(); await at('teams, with no account'); await esc();
   await win.locator('.fab').click(); await at('add menu'); await esc();
   await win.locator('.channel .block').nth(1).click({ button: 'right' }); await at('block menu'); await esc();
   await win.locator('.channel .block').nth(2).click(); await win.waitForSelector('.focus'); await at('block page'); await esc();

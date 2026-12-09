@@ -86,7 +86,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
   await shot('10-compose'); await page.keyboard.press('Escape');
   await page.locator('.dock .me').click(); await shot('11-me'); await page.keyboard.press('Escape');
   await page.locator('.dock .me').click(); await page.locator('.me-menu .pop-row', { hasText: 'Agents' }).click(); await page.waitForSelector('.settings.memory'); await shot('11-memory'); await page.keyboard.press('Escape');
-  if (phone) { await page.locator('.dock .me').click(); await page.locator('.me-menu .pop-row', { hasText: 'Teams' }).click(); } else await page.locator('.dock .team').click();
+  await page.locator('.dock .me').click(); await page.locator('.me-menu .pop-row', { hasText: 'Teams' }).click();
   await shot('11-teams');
   await page.locator('.teams-pop .side-new').fill('Studio'); await page.keyboard.press('Enter'); await page.waitForSelector('.team-page'); await shot('11-team'); await page.keyboard.press('Escape');
   await page.locator('.dock .lib').click(); await shot('12-library');

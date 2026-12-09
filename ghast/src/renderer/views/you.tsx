@@ -90,7 +90,7 @@ export function YouMenu({ state, web, mode, canFront, update, shelfNew, phone, o
       {state.account && <div className="pop-line storage-line"><span>Storage</span><em>{store ? `${size(store.used)} of ${size(store.included)}` : statusLine(state.sync) || '…'}</em></div>}
       {state.account && <button className="pop-row" onClick={() => setMore(m => !m)} aria-expanded={more}><span>Add storage</span><em>Coming soon</em></button>}
       {more && <p className="you-store" role="note">{store ? `${size(store.included)} free in your account. ` : ''}Extra storage is billed at what it costs us, with nothing on top — coming soon.</p>}
-      {phone && <button className="pop-row" onClick={onTeams}><span>Teams</span></button>}
+      <button className="pop-row" onClick={onTeams}><span>Teams</span></button>
       <button className="pop-row" onClick={onSettings}><span>Settings</span></button>
       {state.account
         ? <button className="pop-row" onClick={async () => { await call('signOut'); onClose(); toast('Signed out'); }}><span>Sign out</span></button>
