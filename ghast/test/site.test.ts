@@ -549,12 +549,10 @@ describe('website', () => {
   // The owner: "no repetition of photos." A picture is shown at most once on a page: every <img>, video poster and CSS
   // background, with ?v=, the light and dark stills and the example's own copy (shots/ex-x) counted as the one picture.
   // The colophon's register of every work, folded behind a disclosure, is a list of credits, so it is left out.
-  // The home page is left out until its own pass (its hero, captures row, related cluster, search, wall and piles still repeat).
   it('shows each picture at most once on a page', () => {
     const norm = (u: string) => u.split(/[?#]/)[0].replace(/-(light|dark)(\.\w+)$/, '$2').replace(/\.(jpe?g|png|mp4)$/, '.webp').replace(/^.*?\/(photos|shots)\//, '/$1/').replace(/^\/shots\/ex-/, '/photos/');
     for (const f of pages) {
       const rel = path.relative(pub, f);
-      if (rel === 'index.html') continue;
       const html = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '').replace(/<ul class="works">[\s\S]*?<\/ul>/, '');
       const urls = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g), ...html.matchAll(/<video\b[^>]*?\sposter="([^"]+)"/g), ...html.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)].map(m => norm(m[1]));
       const twice = [...new Set(urls.filter((u, i) => urls.indexOf(u) !== i))];
