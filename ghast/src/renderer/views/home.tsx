@@ -13,7 +13,7 @@ import { Seasons } from './seasons';
 import { TeamSpaces } from './team';
 import { ShareSheet, whoCanSee } from './share';
 
-export type LibView = 'projects' | 'rooms' | 'people' | 'blocks' | 'lines' | 'standards' | 'seasons';
+export type LibView = 'projects' | 'rooms' | 'people' | 'blocks' | 'lines' | 'standards' | 'seasons' | 'garden';
 
 /** A room as a cover on the shelf. */
 function roomCard(r: Room, entries: Entry[], open: () => void) {
@@ -150,7 +150,7 @@ export function Home({ state, where, go, onAccount, frame, view, setView, rooms,
       )}
 
       <section className="lines">
-        <h3>Throughlines</h3>
+        <h3 className="shelf-h">Throughlines <button className="link" onClick={() => setView('garden')}>Open Garden</button></h3>
         {lines.length ? <>
           <p className="quiet">Themes and words that come back in more than one of your projects. Read from your own titles and reasons only.</p>
           <div className="line-chips">

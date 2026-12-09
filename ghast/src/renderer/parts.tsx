@@ -5,8 +5,8 @@ import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
 import { Thread, moveCard, relatedOrNear } from '../core/sense';
 import { playerOf } from '../core/embed';
 import { highlightParts } from '../core/find';
-import { findBacklinks, outgoingMentions } from '../core/links';
-import { Entry, KIND_LABEL, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
+import { findBacklinks, outgoingMentions, toggleLink } from '../core/links';
+import { Entry, KIND_LABEL, STAGES, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
 import { ago, call, fmtDay, fmtTime, media, onWeb, thumb } from './api';
 import { OnComputer } from './web';
 import { layered, useLayer } from './dialog';
@@ -257,14 +257,16 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   const [duration, setDuration] = useState(entry.duration ?? 0);
   const [trim, setTrim] = useState<Trim>(() => trimOf(entry.trim, entry.duration ?? 0));
   const [title, setTitle] = useState(entry.title);
+  const [body, setBody] = useState(entry.body);
   const [why, setWhy] = useState(entry.rationale);
   const [alt, setAlt] = useState(entry.alternatives);
   const [frame, setFrame] = useState(0);
   const [connecting, setConnecting] = useState(false);
+  const [linkQ, setLinkQ] = useState('');
   const [more, setMore] = useState(false);
   useEffect(() => { if (!more) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-actions')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more]);
   const page = useRef<HTMLDivElement>(null), canFrame = useRef(false), canCrop = useRef(false);
-  useEffect(() => { setTitle(entry.title); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setMore(false); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(() => page.current?.querySelector<HTMLTextAreaElement>('.f-why')?.focus(), 20); }, [entry.id, whyFirst]);
+  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(() => page.current?.querySelector<HTMLTextAreaElement>('.f-why')?.focus(), 20); }, [entry.id, whyFirst]);
   // The cut as it was last sent. What comes back from the archive is taken only once it has caught up with that, so
   // keys pressed quickly are never undone by a slower reply; a change from elsewhere (an undo) is taken at once.
   const sent = useRef<Trim | null>(null);
@@ -365,8 +367,11 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             : <div className={`focus-words fw-${entry.kind}`}>
                 {entry.kind !== 'text' && entry.kind !== 'iteration' && <span className="fw-k">{KIND_LABEL[entry.kind]}</span>}
                 {entry.kind === 'iteration' && entry.prompt ? <p className="quote">“{entry.prompt}”</p> : null}
-                {entry.body.trim() ? <p className={entry.kind === 'text' ? 'quote' : ''}>{entry.kind === 'text' ? quoted(entry.body.trim()) : entry.body.trim()}</p> : null}
-                {!entry.body.trim() && !entry.prompt && <p className="quiet">{displayTitle(entry)}</p>}
+                {entry.kind === 'note' ? (
+                  <textarea className="fw-edit" value={body} rows={10} placeholder="Write a note, project diary, or how-to. Use [[Title]] or Connect to link any block."
+                    onChange={e => setBody(e.target.value)} onBlur={() => body !== entry.body && save({ body })} />
+                ) : entry.body.trim() ? <p className={entry.kind === 'text' ? 'quote' : ''}>{entry.kind === 'text' ? quoted(entry.body.trim()) : entry.body.trim()}</p> : null}
+                {entry.kind !== 'note' && !entry.body.trim() && !entry.prompt && <p className="quiet">{displayTitle(entry)}</p>}
               </div>}
           {frames && <div className="frames">{frames.map((f, n) => <button key={n} className={n === frame ? 'on' : ''} onClick={() => setFrame(n)}><img src={media(f.imageFile)} alt={f.name ?? ''} /></button>)}</div>}
         </div>
@@ -389,6 +394,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {entry.embed?.date && <><dt>Made</dt><dd>{fmtDay(entry.embed.date)}, {new Date(entry.embed.date).getFullYear()}</dd></>}
             <dt>Added</dt><dd title={new Date(entry.createdAt).toLocaleString()}>{fmtDay(entry.createdAt)}, {fmtTime(entry.createdAt)} · {ago(entry.createdAt)}</dd>
             <dt>Kind</dt><dd>{KIND_LABEL[entry.kind]}{entry.origin && entry.origin !== 'gesture' && entry.origin !== 'manual' ? ` · ${ORIGIN[entry.origin] ?? entry.origin}` : ''}</dd>
+            <dt>Stage</dt><dd className="f-stages" role="group" aria-label="Growth stage">{STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}</dd>
             {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
             {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
             {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
@@ -407,6 +413,16 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
                 <label className="f-label">Rooms</label>
                 {rooms.map(r => <button key={r.id} className={`pop-row check ${r.ids.includes(entry.id) ? 'on' : ''}`} onClick={() => saveRooms(toggleInRoom(rooms, r.id, entry.id))}><span>{r.title}</span><em>{r.ids.length}</em></button>)}
                 <input className="side-new" placeholder="New room…" onKeyDown={e => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value.trim(); if (v) { const made = addRoom(rooms, v); saveRooms(toggleInRoom(made.rooms, made.room.id, entry.id)); (e.target as HTMLInputElement).value = ''; } } }} />
+                <label className="f-label">Link to another block</label>
+                <input className="side-new" placeholder="Search blocks across your garden…" value={linkQ} onChange={e => setLinkQ(e.target.value)} />
+                {linkQ.trim() && (() => {
+                  const q = linkQ.trim().toLowerCase();
+                  const hits = all.filter(o => o.id !== entry.id && !isAutomatic(o) && `${displayTitle(o)} ${o.rationale} ${o.project}`.toLowerCase().includes(q)).slice(0, 6);
+                  return hits.length ? hits.map(o => {
+                    const linked = !!entry.links?.includes(o.id);
+                    return <button key={o.id} className={`pop-row check ${linked ? 'on' : ''}`} onClick={() => { save({ links: toggleLink(entry.links, o.id) }); toast(linked ? 'Unlinked' : `Linked to ${displayTitle(o)}`); }}><span>{displayTitle(o)}</span><em>{o.project}</em></button>;
+                  }) : <p className="quiet small" style={{ padding: '4px 8px', margin: 0 }}>No matching blocks</p>;
+                })()}
                 <label className="f-label">Themes in {entry.project}</label>
                 {board.groups.map(g => <button key={g.id} className={`pop-row ${g.id === group?.id ? 'on' : ''}`} onClick={() => connect(g.id)}><span>{g.title}</span><em>{g.ids.length}</em></button>)}
                 {projects.filter(p => p !== entry.project).length > 0 && <label className="f-label">Move to</label>}

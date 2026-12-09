@@ -281,6 +281,13 @@ export function apply(state: SyncState, local: Local, incoming: Wire[], fileOf: 
         if (e.trim !== undefined && !(e.trim && typeof e.trim === 'object' && Number.isFinite(e.trim.from) && Number.isFinite(e.trim.to) && e.trim.from >= 0 && e.trim.to > e.trim.from)) delete e.trim;
         // Its direction, the commit it was kept in, and what it closed: ids and dates only.
         cleanVersioning(e);
+        if (e.stage !== undefined && e.stage !== 'seed' && e.stage !== 'growing' && e.stage !== 'evergreen') delete e.stage;
+        if (e.links !== undefined) {
+          if (Array.isArray(e.links)) {
+            const cleaned = [...new Set(e.links.filter((x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80 && x !== inc.id))].slice(0, 60);
+            if (cleaned.length) e.links = cleaned; else delete e.links;
+          } else delete e.links;
+        }
         delete e.example;
         if (!have) { local.entries.push(e); entries.set(inc.id, e); }
         if (!local.projects.some(p => p.name === e.project)) local.projects.push({ name: e.project });

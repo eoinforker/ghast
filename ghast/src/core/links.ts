@@ -29,10 +29,23 @@ export function resolveMention(label: string, entries: Entry[], excludeID?: stri
   return entries.find(e => e.id !== excludeID && (norm(e.title) === key || norm(displayTitle(e)) === key)) ?? null;
 }
 
-/** All blocks referenced by [[mentions]] inside this entry's body, rationale or alternatives. */
+/** Toggles an explicit cross-link ID on a block's links array. */
+export function toggleLink(links: string[] | undefined, targetId: string): string[] | undefined {
+  const cur = Array.isArray(links) ? links.filter(Boolean) : [];
+  const next = cur.includes(targetId) ? cur.filter(id => id !== targetId) : [...cur, targetId];
+  return next.length ? next : undefined;
+}
+
+/** All blocks referenced by explicit entry.links or [[mentions]] inside this entry's body, rationale or alternatives. */
 export function outgoingMentions(entry: Entry, all: Entry[]): Entry[] {
-  const text = [entry.body, entry.rationale, entry.alternatives].filter(Boolean).join('\n');
   const seen = new Set<string>(), out: Entry[] = [];
+  const byId = new Map(all.map(e => [e.id, e]));
+  for (const id of entry.links ?? []) {
+    if (id === entry.id || seen.has(id)) continue;
+    const hit = byId.get(id);
+    if (hit) { seen.add(hit.id); out.push(hit); }
+  }
+  const text = [entry.body, entry.rationale, entry.alternatives].filter(Boolean).join('\n');
   for (const label of extractMentions(text)) {
     const hit = resolveMention(label, all, entry.id);
     if (hit && !seen.has(hit.id)) { seen.add(hit.id); out.push(hit); }
@@ -40,7 +53,7 @@ export function outgoingMentions(entry: Entry, all: Entry[]): Entry[] {
   return out;
 }
 
-/** Every other block whose body, rationale or alternatives cites this block via [[Title]] or [[id]]. */
+/** Every other block that explicitly links to this block or cites it via [[Title]] or [[id]]. */
 export function findBacklinks(entry: Entry, all: Entry[]): Entry[] {
   const idKey = entry.id.toLowerCase();
   const titleKey = norm(entry.title);
@@ -48,6 +61,7 @@ export function findBacklinks(entry: Entry, all: Entry[]): Entry[] {
   const out: Entry[] = [];
   for (const other of all) {
     if (other.id === entry.id) continue;
+    if (Array.isArray(other.links) && other.links.includes(entry.id)) { out.push(other); continue; }
     const text = [other.body, other.rationale, other.alternatives].filter(Boolean).join('\n');
     const mentions = extractMentions(text);
     if (!mentions.length) continue;

@@ -9,7 +9,7 @@ import { ROOMS_KEY, Room, addRoom, roomsOf } from '../core/rooms';
 import { History, placesOf, said } from '../core/undo';
 import { Zoom, reconcileBoard, threadOf, threads as findThreads } from '../core/sense';
 import { LensID } from '../core/story';
-import { DocMode, Entry, byTime, displayTitle, hasWhy, isAutomatic, isVideoFile, own, validProjectName } from '../core/types';
+import { DocMode, Entry, GrowthStage, STAGES, byTime, displayTitle, hasWhy, isAutomatic, isVideoFile, own, validProjectName } from '../core/types';
 import { call, ghast, media, onPhone, onWeb, useAppState } from './api';
 import { THEMES } from '../core/cover';
 import { coverStyle, useCover } from './cover';
@@ -27,6 +27,7 @@ import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
 import { CommitButton, Decisions, DirectionBar } from './views/decisions';
+import { Garden } from './views/garden';
 import { Home, LibView } from './views/home';
 import { LookBack } from './views/lookback';
 import { Where } from './views/people';
@@ -60,7 +61,7 @@ const TABS: { id: Tab; name: string }[] = [
 /** A project shows three views in its row; the rest are one short menu away. */
 const PRIMARY: Tab[] = ['blocks', 'standards', 'timeline'];
 const LIB_PRIMARY: LibView[] = ['projects', 'blocks', 'standards'];
-const LIB: { id: LibView; name: string }[] = [{ id: 'projects', name: 'Projects' }, { id: 'rooms', name: 'Rooms' }, { id: 'people', name: 'People' }, { id: 'blocks', name: 'Everything' }, { id: 'lines', name: 'Throughlines' }, { id: 'standards', name: 'Standards' }, { id: 'seasons', name: 'Seasons' }];
+const LIB: { id: LibView; name: string }[] = [{ id: 'projects', name: 'Projects' }, { id: 'rooms', name: 'Rooms' }, { id: 'people', name: 'People' }, { id: 'blocks', name: 'Everything' }, { id: 'garden', name: 'Garden' }, { id: 'lines', name: 'Throughlines' }, { id: 'standards', name: 'Standards' }, { id: 'seasons', name: 'Seasons' }];
 /** On a phone the top row keeps the view open and one or two key ones; the rest are in one Views menu (Sublime, Are.na). */
 const PHONE_TABS: Tab[] = ['blocks', 'standards'];
 const PHONE_LIB: LibView[] = ['projects', 'blocks'];
@@ -129,6 +130,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [where, setWhere] = useState<Where>(linked ?? { at: 'explore' });
   const [pop, setPop] = useState<Pop>(null);
   const [draft, setDraft] = useState('');
+  const [draftTitle, setDraftTitle] = useState('');
+  const [draftStage, setDraftStage] = useState<GrowthStage | undefined>(undefined);
   // The why that goes with a note or a link, kept in the same breath (Things' quick entry: one card holds it all).
   const [draftWhy, setDraftWhy] = useState('');
   // What was just brought in, waiting for its one line of why.
@@ -324,8 +327,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
     if (pool.length) setFocus(pool[Math.floor(Math.random() * pool.length)].id);
   };
   const saveDraft = async () => {
-    const text = draft.trim();
-    if (!text || !current) return;
+    const text = draft.trim(), title = draftTitle.trim();
+    if ((!text && !(pop === 'note' && title)) || !current) return;
     // The why, if one was written, is kept as a why is kept anywhere else: with the moment it was given.
     const why = draftWhy.trim() ? keepWhy({ rationale: '' }, draftWhy, Date.now()) : {};
     if (pop === 'link') {
@@ -334,10 +337,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
       if (!link) { toast('That doesn’t read as a web address. Plain words can be kept as a note.'); return; }
       await call('addNote', current, { kind: 'link', link, label: text.replace(/^https?:\/\//i, ''), ...why });
     }
-    else await call('addNote', current, { kind: 'note', body: text, ...why });
-    setDraft(''); setDraftWhy(''); setPop(null); toast(why.rationale ? `Kept in ${current}, with its why` : `Kept in ${current}`);
+    else await call('addNote', current, { kind: 'note', ...(title ? { title } : {}), body: text, ...(draftStage ? { stage: draftStage } : {}), ...why });
+    setDraft(''); setDraftTitle(''); setDraftStage(undefined); setDraftWhy(''); setPop(null); toast(why.rationale ? `Kept in ${current}, with its why` : `Kept in ${current}`);
   };
-  const compose = (w: 'note' | 'link') => { setDraft(''); setDraftWhy(''); setPop(w); };
+  const compose = (w: 'note' | 'link') => { setDraft(''); setDraftTitle(''); setDraftStage(undefined); setDraftWhy(''); setPop(w); };
   const adding = pop === 'add' || pop === 'note' || pop === 'link' || pop === 'voice' || pop === 'sources' || pop === 'why';
   const bring = async (from?: 'camera' | 'photos') => {
     setPop(null);
@@ -510,7 +513,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       ...state.projects.filter(p => !p.archived).map((p): Cmd => ({ id: 'project:' + p.name, kind: 'project', title: p.name, sub: blocks(counts.get(p.name) ?? 0) + (p.name === state.settings.currentProject ? ' · captures land here' : ''), words: 'project ' + (p.about ?? ''), run: () => open(p.name) })),
       ...rooms.map((r): Cmd => ({ id: 'room:' + r.id, kind: 'room', title: r.title, sub: blocks(r.ids.length), words: 'room ' + (r.note ?? ''), run: () => { setAsked(null); setFound(null); setRoom(r.id); setLib('rooms'); setView('home'); setFocus(null); } })),
       ...(current ? TABS.map((t, i): Cmd => ({ id: 'view:' + t.id, kind: 'view', title: t.name, sub: current, hint: String(i + 1), words: 'view tab', run: go(t.id) })) : []),
-      ...LIB.map((t): Cmd => ({ id: 'lib:' + t.id, kind: 'view', title: t.name, sub: 'Library', words: 'library view all', run: lib_(t.id) })),
+      ...LIB.map((t): Cmd => ({ id: 'lib:' + t.id, kind: 'view', title: t.name, sub: 'Library', words: t.id === 'garden' ? 'library view garden topography map brain constellation links seed growing evergreen' : 'library view all', run: lib_(t.id) })),
       ...(web ? [] : [{ id: 'do:capture', kind: 'action' as const, title: 'Capture an area', icon: I.camera, hint: state.gesture, words: 'screenshot shoot grab picture', run: () => call('shoot') },
         { id: 'do:record', kind: 'action' as const, title: 'Record an area', icon: I.rec, words: 'film video screen recording', run: () => call('record') }]),
       { id: 'do:note', kind: 'action', title: 'Write a note', icon: I.note, sub: current ? `Into ${current}` : undefined, words: 'new note text', run: () => { setFocus(null); compose('note'); } },
@@ -593,7 +596,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} />}
     </nav>
   );
-  const libTabs = (lib === 'projects' || lib === 'blocks' || lib === 'standards' || lib === 'lines' || lib === 'seasons') && (
+  const libTabs = (lib === 'projects' || lib === 'blocks' || lib === 'standards' || lib === 'garden' || lib === 'lines' || lib === 'seasons') && (
     <nav className="tabs" aria-label="Library views">
       {LIB_PRIMARY.map(id => <button key={id} className={lib === id && !asked ? 'on' : ''} aria-current={lib === id && !asked ? 'page' : undefined} onClick={() => goLib(id)}>{LIB.find(t => t.id === id)!.name}</button>)}
       {!LIB_PRIMARY.includes(lib) && <button className="on" aria-current="page">{LIB.find(t => t.id === lib)!.name}</button>}
@@ -627,6 +630,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => setFound(null)} onQuery={q => setFound(f => f && { ...f, q })} /></div>
         : view === 'home' && lib === 'standards' ? <div className="content" key="lib-standards">{libHead}{libTabs}<Standards state={state} scope={null} onOpen={id => setFocus(id)} onMemory={() => setMemory({ scope: null })} onAccount={() => setSheet('account')} toast={toast} /></div>
+        : view === 'home' && lib === 'garden' ? <div className="content" key="lib-garden"><LibHead title="Garden" facts="Topography across projects, rooms, and direct links" />{libTabs}<Garden entries={state.entries} rooms={rooms} onOpen={openEntry} onProject={open} onCompose={() => compose('note')} /></div>
         : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && libHead}{libTabs}{lib === 'projects' && <StartRow state={state} onAgents={() => { setSettings(true); }} onArena={() => setSheet('arena')} />}<Home state={state} where={where} go={setWhere} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} /></div> : current && meta && (
           <div className="content" key={current + tab}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
@@ -757,13 +761,23 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
           onDone={async why => { const w = whyFor; setPop(null); setWhyFor(null); if (why.trim()) await call('updateMany', w.ids, keepWhy({ rationale: '' }, why, Date.now())); toast(why.trim() ? `Kept in ${w.into}, with its why` : `Kept in ${w.into}`, { label: 'Undo', run: async () => { await call('remove', w.ids); toast('Taken back'); } }); }} />}
         {(pop === 'note' || pop === 'link') && (
-          <Pop className="add compose" label={pop === 'note' ? 'Write a note' : 'Paste a link'} onClose={() => setPop(null)}>
-            {pop === 'note'
-              ? <textarea autoFocus className="cp-note" rows={3} aria-label="A note" placeholder="A note" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
-              : <input autoFocus className="cp-link" aria-label="A link" placeholder="https://" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveDraft(); }} />}
+          <Pop className={`add compose ${pop === 'note' ? 'compose-note' : ''}`} label={pop === 'note' ? 'Write a note' : 'Paste a link'} onClose={() => setPop(null)}>
+            {pop === 'note' ? (
+              <>
+                <input className="cp-title" aria-label="Title (optional)" placeholder="Title (optional)" value={draftTitle} onChange={e => setDraftTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
+                <textarea autoFocus className="cp-note" rows={5} aria-label="A note" placeholder="A note, reflection, or project diary… Link blocks with [[Title]]" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
+                <div className="cp-stages" role="group" aria-label="Tending stage">
+                  {STAGES.map(([id, label]) => (
+                    <button key={id} type="button" className={draftStage === id ? `on st-${id}` : ''} aria-pressed={draftStage === id} onClick={() => setDraftStage(cur => cur === id ? undefined : id)}>{label}</button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <input autoFocus className="cp-link" aria-label="A link" placeholder="https://" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveDraft(); }} />
+            )}
             {/* The why, in the same card: optional, in the person's italic, kept with the note or the link by the same key. */}
             <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Why this?" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>
-            <div className="row"><span className="quiet small">Into {current}</span><button className="btn primary" disabled={!draft.trim()} onClick={saveDraft}>Keep</button></div>
+            <div className="row"><span className="quiet small">Into {current}</span><button className="btn primary" disabled={!draft.trim() && !(pop === 'note' && draftTitle.trim())} onClick={saveDraft}>Keep</button></div>
           </Pop>
         )}
         {pop === 'voice' && current && <VoiceCard into={current} onClose={() => setPop(null)} toast={toast} />}

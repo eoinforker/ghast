@@ -13,9 +13,9 @@ const css = ['styles.css', 'ghast.css', 'chrome.css', 'cover.css', 'occasion.css
 describe('the web composer', () => {
   it('has a why under the note or the link, kept with it in the same call, and starts empty each time', () => {
     expect(app).toMatch(/<label className="cp-why"><textarea[^>]*aria-label="Why this\?"/);
-    expect(app).toMatch(/call\('addNote', current, \{ kind: 'note', body: text, \.\.\.why \}\)/);
+    expect(app).toMatch(/call\('addNote', current, \{ kind: 'note',[^\n]*body: text,[^\n]*\.\.\.why \}\)/);
     expect(app).toMatch(/call\('addNote', current, \{ kind: 'link', link, label: [^}]*\.\.\.why \}\)/);
-    expect(app).toMatch(/const compose = \(w: 'note' \| 'link'\) => \{ setDraft\(''\); setDraftWhy\(''\); setPop\(w\); \}/);
+    expect(app).toMatch(/const compose = \(w: 'note' \| 'link'\) => \{ setDraft\(''\);[^\n]*setDraftWhy\(''\); setPop\(w\); \}/);
   });
 });
 

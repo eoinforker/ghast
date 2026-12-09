@@ -27,6 +27,11 @@ export interface CaptureNote {
 /** How a capture got here. Only 'gesture' and 'manual' cost the designer anything. */
 export type Origin = 'gesture' | 'manual' | 'auto' | 'screenshots' | 'folder' | 'git' | 'figma-history' | 'agent' | 'import';
 
+/** Optional tending stage for a digital garden note, reference, or evolving thought. */
+export type GrowthStage = 'seed' | 'growing' | 'evergreen';
+export const STAGES: readonly [GrowthStage, string][] = [['seed', 'Seed'], ['growing', 'Growing'], ['evergreen', 'Evergreen']];
+export const validStage = (s: unknown): s is GrowthStage => s === 'seed' || s === 'growing' || s === 'evergreen';
+
 export interface Entry {
   id: string;
   kind: EntryKind;
@@ -88,6 +93,10 @@ export interface Entry {
   direction?: string;
   /** Kept together with other blocks under one why: the commit they share. */
   commit?: string;
+  /** Optional tending stage for a digital garden note or evolving idea: seed, growing, or evergreen. */
+  stage?: GrowthStage;
+  /** Explicit cross-links to other blocks (by entry ID) across any project, shown bidirectionally with [[mentions]]. */
+  links?: string[];
   /** When the why was first kept with it. The why itself is still only ever the person's. */
   keptAt?: string;
   /** This decision chose (merged) or let go (abandoned) a direction. */
