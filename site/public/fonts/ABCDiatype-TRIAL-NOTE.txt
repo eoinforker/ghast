@@ -1,0 +1,4 @@
+ABC Diatype (diatype-regular.woff2, diatype-medium.woff2)
+Foundry: Dinamo (abcdinamo.com)
+Status: Trial build for evaluation and staging in Ghast.
+Replace with licensed commercial webfonts from Dinamo before public commercial release.

@@ -268,7 +268,7 @@ describe('website', () => {
     expect(read(path.join(pub, 'index.html'))).toBe(home);
   });
 
-  it('sets what Ghast says in Allo and what it argues in ABC Gramercy Fine, keeps that serif’s italic for a person’s own words, and ships every face with its notice', () => {
+  it('sets what Ghast says in ABC Diatype, the interface in Allo, and what it argues in ABC Gramercy Fine, keeps that serif’s italic for a person’s own words, and ships every face with its notice', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const sel = rule[1].trim(), body = rule[2];
@@ -279,8 +279,9 @@ describe('website', () => {
       if (/var\(--(say|argue)\)/.test(body) && sel !== '.why') expect(body, sel).not.toMatch(/italic|oblique/);
     }
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/<h[1-3][^>]*>[^<]*<(i|em)\b/);
-    // Headlines are the headline face; statements are the serif, upright.
-    expect(css).toMatch(/--say: "Allo"/);
+    // Headlines are ABC Diatype; UI/body is Allo; statements are ABC Gramercy Fine, upright; metadata is Paper Mono.
+    expect(css).toMatch(/--say: "ABC Diatype"/);
+    expect(css).toMatch(/--sans: "Allo"/);
     expect(css).toMatch(/--argue: "ABC Gramercy Fine"/);
     expect(css).toMatch(/--mono: "Paper Mono"/);
     // The condensed display serif is gone, from the styles, the pages and the fonts served.
@@ -292,20 +293,21 @@ describe('website', () => {
     // Each face is served from the site, with its licence/notice beside it.
     const fonts = path.join(pub, 'fonts');
     for (const m of css.matchAll(/url\("\/fonts\/([\w-]+\.woff2)"\)/g)) expect(fs.existsSync(path.join(fonts, m[1])), m[1]).toBe(true);
-    for (const face of ['allo-variable', 'gramercy-fine', 'gramercy-fine-italic', 'paper-mono']) expect(css).toContain(`/fonts/${face}.woff2`);
+    for (const face of ['diatype-regular', 'diatype-medium', 'allo-variable', 'gramercy-fine', 'gramercy-fine-italic', 'paper-mono']) expect(css).toContain(`/fonts/${face}.woff2`);
     for (const [file, name] of [['Allo-OFL.txt', 'Josh Puckett'], ['PaperMono-OFL.txt', 'Paper-Mono']]) {
       const ofl = read(path.join(fonts, file));
       expect(ofl, file).toContain('SIL Open Font License, Version 1.1');
       expect(ofl, file).toContain(name);
     }
+    expect(fs.existsSync(path.join(fonts, 'ABCDiatype-TRIAL-NOTE.txt'))).toBe(true);
     expect(fs.existsSync(path.join(fonts, 'ABCGramercy-TRIAL-NOTE.txt'))).toBe(true);
     // Newsreader stays in public/fonts only because the service's public pages (ghast/service) bundle it from here; the site never asks for it.
     expect(css).not.toMatch(/newsreader/i);
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/newsreader[\w-]*\.woff2/i);
     // The colophon and the footer say which faces and why.
     const colophon = read(path.join(pub, 'colophon', 'index.html'));
-    expect(colophon).toMatch(/<h2 id="type">Type<\/h2>[\s\S]*Allo[\s\S]*says things[\s\S]*ABC Gramercy Fine[\s\S]*argues/);
-    for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in Allo, for what Ghast says, and ABC Gramercy Fine, for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
+    expect(colophon).toMatch(/<h2 id="type">Type<\/h2>[\s\S]*ABC Diatype[\s\S]*says things[\s\S]*Allo[\s\S]*ABC Gramercy Fine[\s\S]*argues/);
+    for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in ABC Diatype for what Ghast says, Allo for the interface, and ABC Gramercy Fine for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
   });
 
   it('draws the example from the archive Ghast ships with: its whys are the designer’s own, a guest’s line is said to be ours, and every picture on the page is real', () => {
