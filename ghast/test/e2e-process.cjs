@@ -79,7 +79,7 @@ const step = s => console.log('ok  ' + s);
     step('the private copy reaches the service, and each picture and why gets a signed, chained line as it arrives');
 
     // 2. Public, from the project's sheet; then its process shown, from the same sheet.
-    await win.locator('.topbar button[aria-label="Project"]').click();
+    await win.locator('.topbar .tools .more').click(); await win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click();
     await win.waitForSelector('.sheet');
     assert.equal(await win.locator('.sheet .toggle[aria-label="Show the process"]').count(), 0, 'nothing to show while private');
     await win.locator('.sheet .btn', { hasText: 'Share…' }).click();
@@ -102,7 +102,7 @@ const step = s => console.log('ok  ' + s);
     assert.deepEqual(proc.trail.directions.map(d => [d.name, d.state]), [['three tiers', 'abandoned'], ['usage slider', 'merged']]);
     assert.equal(Object.keys(proc.marks).length, 7, 'every shared block is marked');
     await call('saveSettings', {});
-    await win.locator('.dock .me').click(); await win.locator('.pop-row.me-page').click();
+    await win.locator('.dock .me').click(); await win.locator('.me-menu .you-who').click();
     await win.waitForSelector('.pf-work');
     assert.match(await win.locator('.pf-work').innerText(), /Pricing[\s\S]*7 verified by Ghast/);
     await win.locator('.pf-work').scrollIntoViewIfNeeded();

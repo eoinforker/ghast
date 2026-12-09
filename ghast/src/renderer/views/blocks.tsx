@@ -8,7 +8,6 @@ import { ago, call, fmtDay, onWeb } from '../api';
 import { LibraryStart } from './start-web';
 import { Block, Empty, Icon, I, press } from '../parts';
 import { useShown } from '../selection';
-import { DirectionBar } from './decisions';
 
 /** What a grid shows: one short filter (a kind, an order), and, from a standard, only the captures behind it. */
 export interface ViewOptions extends Filter { only?: { label: string; ids: string[] } }

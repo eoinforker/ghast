@@ -16,7 +16,7 @@ const DEMO_WHY = 'Yellow paper doing the work of light.';
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
 
-interface Work { src: string; title: string; why?: string; w?: number; h?: number }
+interface Work { src: string; title: string; why?: string; w?: number; h?: number; file?: string }
 interface Kept { work: Work; why: string; id?: string }
 
 /** A few real works to pick from: the example's own pictures. In a browser, the small copies the page serves. */
@@ -27,7 +27,7 @@ function usePool(state: AppState): Work[] {
     fetch('example/glasshouse.json').then(r => r.ok ? r.json() : []).then((list: Entry[]) => setWeb(list.filter(e => e.imageFile).map(e => ({
       src: `example/${e.imageFile!.replace(/^demo-/, '').replace(/\.\w+$/, '.webp')}`, title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height })))).catch(() => {});
   }, []);
-  return useMemo(() => onWeb ? web : state.entries.filter(e => e.example && e.imageFile && /\.(jpe?g|png|webp)$/i.test(e.imageFile)).map(e => ({ src: media(e.imageFile!), title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height })), [web, state.entries]);
+  return useMemo(() => onWeb ? web : state.entries.filter(e => e.example && e.imageFile && /\.(jpe?g|png|webp)$/i.test(e.imageFile)).map(e => ({ src: media(e.imageFile!), title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height, file: e.imageFile })), [web, state.entries]);
 }
 
 /** The first standard, from the whys kept: the Standards page's own logic over these captures, or none yet. */
@@ -91,8 +91,17 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
     try {
       if (!state.projects.some(p => p.name === project) && validProjectName(project)) await call('createProject', project);
       const f = fileOf.current.get(work.src);
-      const blob = f ?? await (await fetch(work.src)).blob();
-      const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Picture'}.jpg`, await blob.arrayBuffer(), blob.type || 'image/jpeg', w);
+      let bytes: ArrayBuffer | Uint8Array | null = null, type = f?.type || 'image/jpeg';
+      if (f) { bytes = await f.arrayBuffer(); }
+      else if (!onWeb && work.file) {
+        bytes = await call<Uint8Array | null>('readMedia', work.file);
+        if (/\.png$/i.test(work.file)) type = 'image/png'; else if (/\.webp$/i.test(work.file)) type = 'image/webp';
+      } else {
+        const blob = await (await fetch(work.src)).blob();
+        bytes = await blob.arrayBuffer(); type = blob.type || type;
+      }
+      if (!bytes) return;
+      const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Picture'}.jpg`, bytes, type, w);
       if (made) k.id = made.id;
     } catch { /* it is shown here all the same; the library says what was kept */ }
   };

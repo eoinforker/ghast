@@ -140,7 +140,7 @@ const work = (name) => { const e = byPic(name), [w, h] = size(`shots/ex-${name}.
 const GUESTS = (() => {
   const md = readFileSync(join(pub, 'photos', 'guests', 'CREDITS.md'), 'utf8'), out = {};
   let who = null;
-  for (const line of md.split('\n')) {
+  for (const line of md.split(/\r?\n/)) {
     const h = /^## (.+?), .*\((https?:[^)]+)\)/.exec(line); if (h) { who = { name: h[1], site: h[2] }; continue; }
     const r = /^\| (\S+) \| (.+?) \|$/.exec(line); if (r && who && r[1] !== 'File' && !/^-+$/.test(r[1])) out[r[1]] = { title: r[2].replace(/ \(title to confirm\)$/, ''), ...who };
   }
@@ -217,8 +217,8 @@ const layout = readFileSync(join(src, 'layout.html'), 'utf8');
 
 for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.html'))) {
   // A page is a few "key: value" lines, a line of three dashes, then its body.
-  const [head, ...rest] = readFileSync(join(src, 'pages', file), 'utf8').split(/^---$/m);
-  const meta = Object.fromEntries(head.trim().split('\n').map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
+  const [head, ...rest] = readFileSync(join(src, 'pages', file), 'utf8').split(/^---\r?$/m);
+  const meta = Object.fromEntries(head.trim().split(/\r?\n/).map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   const path = meta.path || '/';
   const vars = {
     repo: REPO, service_host: SERVICE_HOST, version, year: '2026',

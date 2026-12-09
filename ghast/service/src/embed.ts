@@ -6,7 +6,7 @@
 //   GET /api/embed?url=https://…            { title, author, thumbnail, site, date, duration, text }
 //   GET /api/embed/picture?u=https://…      the thumbnail's bytes
 import type { RateName } from './app';
-import { EmbedFacts, fetchable, fromHTML, fromOEmbed, oembedURL } from '../../src/core/embed';
+import { EmbedFacts, fetchable, fromHTML, fromOEmbed, mergeFacts, oembedURL } from '../../src/core/embed';
 
 const PICTURE_MAX = 8 * 1024 * 1024, PAGE_MAX = 1024 * 1024, JSON_MAX = 256 * 1024;
 const PICTURE_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif']);
@@ -62,9 +62,9 @@ export function embedRelay(d: Deps) {
       if (res?.ok) { const body = await upTo(res, JSON_MAX); if (body) { try { facts = fromOEmbed(JSON.parse(new TextDecoder().decode(body))); } catch { /* not JSON */ } } }
       else await res?.body?.cancel().catch(() => {});
     }
-    if (!facts.title && !facts.thumbnail && !facts.text) {
+    if (!((facts.title && facts.thumbnail) || facts.text)) {
       const res = await go(d, target, 'text/html');
-      if (res?.ok && /text\/html|xhtml/i.test(res.headers.get('content-type') ?? '')) { const body = await upTo(res, PAGE_MAX) ?? new Uint8Array(0); facts = fromHTML(new TextDecoder().decode(body), res.url || target); }
+      if (res?.ok && /text\/html|xhtml/i.test(res.headers.get('content-type') ?? '')) { const body = await upTo(res, PAGE_MAX) ?? new Uint8Array(0); facts = mergeFacts(facts, fromHTML(new TextDecoder().decode(body), res.url || target)); }
       else await res?.body?.cancel().catch(() => {});
     }
     return new Response(JSON.stringify(facts), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });

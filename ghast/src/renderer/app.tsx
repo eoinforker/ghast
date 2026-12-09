@@ -26,7 +26,7 @@ import { AskState, AskView } from './views/ask';
 import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
-import { CommitButton, Decisions } from './views/decisions';
+import { CommitButton, Decisions, DirectionBar } from './views/decisions';
 import { Home, LibView } from './views/home';
 import { LookBack } from './views/lookback';
 import { Where } from './views/people';
@@ -113,9 +113,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [whyFor, setWhyFor] = useState<{ ids: string[]; into: string } | null>(null);
   const [opts, setOpts] = useState<ViewOptions>(DEFAULT_VIEW);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
-  // A block to open straight into the export studio, from its menu.
+  // A block to open straight into the export studio, from its menu, or straight into its why field (W).
   const [frameFirst, setFrameFirst] = useState<string | null>(null);
-  useEffect(() => { if (frameFirst && focus !== frameFirst) setFrameFirst(null); }, [focus]);
+  const [whyFirst, setWhyFirst] = useState<string | null>(null);
+  useEffect(() => { if (frameFirst && focus !== frameFirst) setFrameFirst(null); if (whyFirst && focus !== whyFirst) setWhyFirst(null); }, [focus]);
   const [dropping, setDropping] = useState(false);
   // In a browser the first run follows making an account (the sign-in page is its first step); src/web/gate.tsx asks for it.
   const [welcome, setWelcome] = useState(() => { try { return onWeb && localStorage.getItem(WELCOME) === '1'; } catch { return false; } });
@@ -236,7 +237,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   useEffect(() => { installFingers(); installPictures(); }, []);
 
   // The theme: the page carries it as attributes (core/look.ts); the style sheets do the rest.
-  useEffect(() => { if (state) applyLook(document.documentElement, state.settings.appearance); }, [state?.settings.appearance]);
+  useEffect(() => { if (state) applyLook(document.documentElement, state.settings.appearance, state.settings.customTheme); }, [state?.settings.appearance, state?.settings.customTheme?.paper, state?.settings.customTheme?.accent]);
   const projectDoc = useStandards(state, view === 'project' ? (state?.projects.some(p => p.name === current) ? current : null) : null);
   const byId = useMemo(() => new Map((state?.entries ?? []).map(e => [e.id, e])), [state?.entries]);
   // A standard's captures belong to the project they came from: another project starts with everything.
@@ -446,7 +447,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   gridOpts.current = {
     on: onboarded && !focus && !palette && !sheet && !settings && !pop && !asked && !menu && !keys,
     entries: state.entries, rooms, room: openRoom,
-    open: id => { selection.setCursor(id); setFocus(id); }, remove: removeIDs, moveTo: moveIDs, connect: connectIDs, rearrange, undo: undoLast, redo: redoLast,
+    open: id => { selection.setCursor(id); setFocus(id); }, openWhy: id => { selection.setCursor(id); setWhyFirst(id); setFocus(id); }, remove: removeIDs, moveTo: moveIDs, connect: connectIDs, rearrange, undo: undoLast, redo: redoLast,
   };
   const menuEntry = menu ? state.entries.find(e => e.id === menu.id) : null;
 
@@ -492,6 +493,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       { id: 'go:memory', kind: 'view', title: 'Design memory', sub: 'What Ghast has learned, and what agents read', words: 'memory taste principles agents mcp token', run: () => { setFocus(null); setMemory({ scope: view === 'project' ? current : null }); } },
       { id: 'do:ask', kind: 'action', title: 'Ask a question', icon: I.search, sub: model ? `${model} reads titles and whys` : 'On this computer', words: 'find search answer', run: () => openPalette('? ') },
       { id: 'do:files', kind: 'action', title: 'Add files', icon: I.clip, words: 'import bring in pictures', run: async () => { if (current) { const n = await call('pickFiles', current); if (n) toast(`${n} brought in`); } } },
+      { id: 'do:folder', kind: 'action', title: 'Import a folder', icon: I.folder, words: 'folder directory subfolder import bring in pictures video files', run: async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) { toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); if (r.projects.length === 1) open(r.projects[0]); else toLibrary(); } } },
       { id: 'do:arena', kind: 'action', title: 'Import from Are.na', icon: I.arena, words: 'arena are.na channel import bring in blocks', run: () => setSheet('arena') },
       { id: 'do:project', kind: 'action', title: 'New project', icon: I.plus, words: 'create add', run: () => { setFocus(null); setPop('switch'); setTimeout(() => (document.querySelector('.switcher .side-new') as HTMLElement | null)?.focus(), 60); } },
       { id: 'do:room', kind: 'action', title: 'New room', icon: I.plus, words: 'create add collection', run: () => { const made = addRoom(rooms, 'New room'); saveRooms(made.rooms); setRoom(made.room.id); setLib('rooms'); setView('home'); setFocus(null); } },
@@ -550,7 +552,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const askHead = asked ? <LibHead title={asked.answer.scope ?? 'Library'} facts="Ask" /> : null;
   const libFacts = (() => {
     const mineE = state.entries.filter(e => !e.example), all = mineE.length ? mineE : state.entries;
-    const n = all.length, p = state.projects.filter(x => !x.archived && !x.example).length, w = waitingN;
+    const n = all.length, ownP = state.projects.filter(x => !x.archived && !x.example);
+    const liveP = ownP.filter(x => mineE.some(e => e.project === x.name)).length;
+    const p = liveP || ownP.length, w = waitingN;
     return [`${p} project${p === 1 ? '' : 's'}`, `${n.toLocaleString()} block${n === 1 ? '' : 's'}`, ...(w ? [`${w} waiting for a why`] : [])].join(' · ');
   })();
   const libTitle = lib === 'projects' ? 'Library' : LIB.find(t => t.id === lib)?.name ?? 'Library';
@@ -561,6 +565,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {!PRIMARY.includes(tab) && <button className="on" aria-current="page">{TABS.find(x => x.id === tab)!.name}</button>}
       <button className={`views-more ${pop === 'views' ? 'on' : ''}`} onClick={() => setPop(pop === 'views' ? null : 'views')} aria-haspopup="menu" aria-expanded={pop === 'views'} aria-label={asks > 0 ? `More views, ${asks} question${asks === 1 ? '' : 's'} waiting in Look back` : 'More views'}><span>More</span><MoreIcon /></button>
       {tab === 'blocks' && <span className="tabs-count">{shownCount.toLocaleString()} block{shownCount === 1 ? '' : 's'}</span>}
+      {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} />}
     </nav>
   );
   const libTabs = (lib === 'projects' || lib === 'blocks' || lib === 'standards' || lib === 'lines' || lib === 'seasons') && (
@@ -632,10 +637,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
       ) : (
       <div className={`dock-wrap ${away && !pop ? 'away' : ''}`}>
         <nav className="dock" aria-label="Places">
-          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={22} /><span>Library</span></button>
+          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={22} /><span>Library</span></button>
           {current && <button className={`tile proj ${view === 'project' ? 'on' : ''}`} data-drop={`project:${current}`} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}><Icon d={I.folder} size={20} /><span>{current}</span></button>}
           <button className={`tile team ${teamOpen || pop === 'teams' ? 'on' : ''}`} onClick={() => setPop(pop === 'teams' ? null : 'teams')} aria-label="Teams: just you, or a team" aria-haspopup="dialog" aria-expanded={pop === 'teams'}><Icon d={TEAM_ICON} size={20} /><span>Teams</span></button>
-          <button className={`tile rooms ${here === 'rooms' ? 'on' : ''}`} aria-current={here === 'rooms' ? 'page' : undefined} onClick={toRooms}><Icon d={ROOM_ICON} size={20} /><span>Rooms</span></button>
+          <button className={`tile rooms ${here === 'rooms' ? 'on' : ''}`} data-spring aria-current={here === 'rooms' ? 'page' : undefined} onClick={toRooms}><Icon d={ROOM_ICON} size={20} /><span>Rooms</span></button>
           <button className={`tile me ${pop === 'me' || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, agents, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={20} /><span>You</span>{!web && <i className={`dot ${mode}`} />}</button>
         </nav>
         <button className={`fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={24} /></button>
@@ -725,7 +730,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {focused && <Focus entry={focused} list={focusList} thread={focusThread} all={state.entries} board={reconcileBoard(state.themes[focused.project], focusEntries)} projects={names} rooms={rooms} saveRooms={saveRooms}
         onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
         onClose={() => setFocus(null)} onGo={setFocus} toast={toast} did={did}
-        meta={state.projects.find(p => p.name === focused.project)} frame={state.settings.frame} frameFirst={frameFirst}
+        meta={state.projects.find(p => p.name === focused.project)} frame={state.settings.frame} frameFirst={frameFirst} whyFirst={whyFirst}
         onDelete={id => { setFocus(null); removeIDs([id]); }} onMove={(id, to) => moveIDs([id], to)}
         onProject={name => { open(name); }}
         onThemes={() => { if (focused.project !== current) open(focused.project); setTab('themes'); setView('project'); setFocus(null); }}

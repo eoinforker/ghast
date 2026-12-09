@@ -5,7 +5,7 @@
 import { nativeImage, net } from 'electron';
 import * as fs from 'node:fs';
 import type { Archive } from '../core/store';
-import { EmbedFacts, entryFields, fetchable, fromHTML, fromOEmbed, oembedURL } from '../core/embed';
+import { EmbedFacts, entryFields, fetchable, fromHTML, fromOEmbed, mergeFacts, oembedURL } from '../core/embed';
 
 const PICTURE_MAX = 8 * 1024 * 1024, PAGE_MAX = 1024 * 1024;
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
@@ -16,14 +16,16 @@ async function get(url: string, ms = 8000): Promise<Response | null> {
   try { return await net.fetch(url, { signal: c.signal, headers: { accept: 'application/json, text/html;q=0.9, */*;q=0.5' } } as any); } catch { return null; } finally { clearTimeout(t); }
 }
 
-/** The facts for a link: oEmbed where the provider has it, else the page's own tags. */
+/** The facts for a link: oEmbed where the provider has it, else (or to fill gaps) the page's own tags. */
 export async function factsOf(link: string): Promise<EmbedFacts> {
+  let facts: EmbedFacts = {};
   const o = oembedURL(link);
-  if (o) { const r = await get(o); if (r?.ok) { const f = fromOEmbed(await r.json().catch(() => null)); if (f.title || f.thumbnail || f.text) return f; } }
+  if (o) { const r = await get(o); if (r?.ok) facts = fromOEmbed(await r.json().catch(() => null)); }
+  if ((facts.title && facts.thumbnail) || facts.text) return facts;
   const r = await get(link);
-  if (!r?.ok || !/text\/html|xhtml/i.test(r.headers.get('content-type') ?? '')) return {};
+  if (!r?.ok || !/text\/html|xhtml/i.test(r.headers.get('content-type') ?? '')) return facts;
   const html = (await r.text().catch(() => '')).slice(0, PAGE_MAX);
-  return fromHTML(html, r.url || link);
+  return mergeFacts(facts, fromHTML(html, r.url || link));
 }
 
 /** Reads a kept link and fills its block in. Returns the block as it now is, or null if nothing could be learned. */

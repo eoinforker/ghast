@@ -32,9 +32,16 @@ async function launch(data, env = {}) {
   await win.waitForSelector('.app');
   const call = (m, ...a) => win.evaluate(([m, a]) => window.ghast.call(m, ...a), [m, a]);
   const pic = async n => { if (shots) { await sleep(450); await win.screenshot({ path: path.join(shots, n + '.png') }); } };
-  const crumb = async () => (await win.locator('.crumb h1').innerText()).replace(/\s+/g, ' ');
-  const tab = t => win.locator('.tabs button', { hasText: t }).first().click();
-  const project = async name => { await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: name }).click(); await until('in ' + name, async () => (await crumb()).includes(name)); };
+  const crumb = async () => (await win.locator('.head-name').innerText()).replace(/\s+/g, ' ');
+  const tab = async t => {
+    if (t === 'Rooms') return win.locator('.dock .rooms').click();
+    if (!(await win.locator('.tabs').count())) await win.locator('.dock .lib').click();
+    const d = win.locator('.tabs button', { hasText: t });
+    if (await d.count()) return d.first().click();
+    await win.locator('.tabs .views-more').click();
+    await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
+  };
+  const project = async name => { await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: name }).click(); await until('in ' + name, async () => (await crumb()).toLowerCase().includes(name.toLowerCase())); };
   return { app, win, call, state: () => call('state'), pic, crumb, tab, project, toast: () => win.locator('.toast span').first().innerText().catch(() => '') };
 }
 
@@ -45,9 +52,9 @@ async function launch(data, env = {}) {
   {
     const data = path.join(tmp, 'fresh'), settingsFile = path.join(data, 'Archive', 'settings.json');
     const { app, win, call, state, pic, crumb, tab, project, toast } = await launch(data);
-    await win.waitForSelector('.onboarding .ob-step.s-hello');
-    await win.locator('.onboarding .ob-skip').click();
-    await until('first run skipped', async () => !(await win.locator('.onboarding').count()));
+    await win.waitForSelector('.fr[data-step="welcome"]');
+    await win.keyboard.press('Escape');
+    await until('first run skipped', async () => !(await win.locator('.fr').count()));
     let s = await state();
     const shipped = s.entries.length;
     assert.ok(shipped > 100 && s.entries.every(e => e.example === true), 'every shipped block is marked as an example');
@@ -58,12 +65,11 @@ async function launch(data, env = {}) {
     }
     await win.locator('.dock .lib').click(); await tab('Projects');
     assert.equal(await win.locator('.home .chan-info').count(), 0, 'no boxes of figures on the shelf');
-    const info = (await win.locator('.shelf-head').innerText()).replace(/\s+/g, ' ');
-    assert.match(info, /^Library 2 projects\b/, 'the shelf says what it is and counts the person’s own projects, and only those, with no greeting: ' + info);
-    assert.doesNotMatch(info, /%|17\d|research|story|nudge|blocks|with your why/i, 'no score, and nothing drawn from the examples');
-    assert.match(info, /“contrast” in 2 of your projects/); assert.doesNotMatch(info, /“(should|said|asked|name)”/, 'filler is never a throughline');
+    const info = (await win.locator('.lib-head').innerText()).replace(/\s+/g, ' ');
+    assert.match(info, /^library 2 projects\b/i, 'the head says what it is and counts the person’s own projects, and only those, with no greeting: ' + info);
+    assert.doesNotMatch(info, /%|17\d|research|story|nudge|with your why/i, 'no score, and nothing drawn from the examples');
     assert.equal(await win.locator('.chan-card.ex .ex-tag').count(), 2, 'both example projects are marked');
-    assert.match(await win.locator('.ex-band').innerText(), /Not your work/);
+    assert.match(await win.locator('.ex-band').innerText(), /Examples/i);
     // Own projects come first; the examples sit under their own rule.
     assert.ok(await win.evaluate(() => { const band = document.querySelector('.ex-band').getBoundingClientRect().top; return [...document.querySelectorAll('.chan-card')].every(c => c.classList.contains('ex') === (c.getBoundingClientRect().top > band)); }), 'examples are set apart from the person’s projects');
     await pic('gaps-library');
@@ -78,24 +84,23 @@ async function launch(data, env = {}) {
     // An example project says what it is, and the look-back has nothing to ask about it.
     await project('Glasshouse');
     assert.match(await crumb(), /Glasshouse\s*Example/i);
-    assert.equal(await win.locator('.dock .round em').count(), 0, 'no questions waiting about work that isn’t the person’s');
+    assert.equal(await win.locator('.dock em').count(), 0, 'no questions waiting about work that isn’t the person’s');
     await tab('Look back'); await win.waitForSelector('.empty'); assert.match(await win.locator('.empty').innerText(), /example project/);
     await tab('Blocks'); await win.waitForSelector('.channel .block');
-    // A project's header: one editorial line under the cover (words, a quiet line of facts, chips), never columns of a database.
+    // A project's header: big lowercase name, serif description, one quiet line of facts, and standards.
     assert.equal(await win.locator('.channel .chan-info').count(), 0, 'no columns of key and value');
-    const deck = (await win.locator('.channel .deck').innerText()).replace(/\s+/g, ' ');
-    assert.doesNotMatch(deck, /—/, 'no dashes standing in for nothing'); assert.match(deck, /Started .+ · Modified .+/); assert.doesNotMatch(deck, /\d+ blocks/, 'the figures are said once, on the cover'); assert.match(await win.locator('.cover-band').first().innerText(), /\d+ blocks/);
-    assert.ok(await win.locator('.channel .deck .chip').count() >= 2, 'themes and sources are chips');
-    // Flat, one baseline (pick 3, docs/BRAND.md): no mat and no shadow. Every block has the same 4:3 cell, the picture whole in it at its true aspect ratio, as large as the cell lets it be, standing on the cell's foot at its left edge with only a hairline round it; captions start at the cell's left edge, right under it, and a row's cells and captions share one top, whatever the kind of block.
+    const headMeta = (await win.locator('.proj-head .head-meta').innerText()).replace(/\s+/g, ' ');
+    assert.doesNotMatch(headMeta, /—/, 'no dashes standing in for nothing'); assert.match(headMeta, /\d+ blocks · \d+ with a why/);
+    // Square 1:1 cells, no mat and no shadow at rest; captions start at the cell's left edge and share one row top.
     const cells = await win.locator('.channel .block').evaluateAll(els => els.filter(el => el.querySelector('.b-pic > img')?.complete && el.querySelector('figcaption')).slice(0, 8).map(el => {
       const pic = el.querySelector('.b-pic').getBoundingClientRect(), img = el.querySelector('.b-pic > img').getBoundingClientRect(), cap = el.querySelector('figcaption').getBoundingClientRect(), s = getComputedStyle(el.querySelector('.b-pic'));
-      return { gap: Math.round(cap.top - pic.bottom), inside: img.left >= pic.left && img.right <= pic.right + 1 && img.bottom <= pic.bottom + 1, align: getComputedStyle(el.querySelector('figcaption')).textAlign, capLeft: Math.round(el.querySelector('figcaption .t').getBoundingClientRect().left - pic.left), mat: parseFloat(s.paddingLeft), four3: Math.abs(pic.width / pic.height - 4 / 3) < 0.02, full: Math.abs(img.width - (pic.width - 2 * parseFloat(s.paddingLeft))) <= 1 || Math.abs(img.height - (pic.height - 2 * parseFloat(s.paddingTop))) <= 1 || img.width >= el.querySelector('.b-pic > img').naturalWidth - 1, iw: Math.round(img.width), ih: Math.round(img.height), pw: Math.round(pic.width), ph: Math.round(pic.height), nw: el.querySelector('.b-pic > img').naturalWidth, ratio: Math.abs(img.width / img.height - el.querySelector('.b-pic > img').naturalWidth / el.querySelector('.b-pic > img').naturalHeight) < 0.02, shadow: s.boxShadow, outline: s.outlineStyle, bg: s.backgroundColor, foot: Math.round(pic.bottom - img.bottom), left: Math.round(img.left - pic.left), edge: getComputedStyle(el.querySelector('.b-pic > img')).boxShadow };
+      return { gap: Math.round(cap.top - pic.bottom), inside: img.left >= pic.left - 1 && img.right <= pic.right + 1 && img.bottom <= pic.bottom + 1, align: getComputedStyle(el.querySelector('figcaption')).textAlign, capLeft: Math.round(el.querySelector('figcaption .t').getBoundingClientRect().left - pic.left), mat: parseFloat(s.paddingLeft), square: Math.abs(pic.width / pic.height - 1) < 0.02, full: Math.abs(img.width - pic.width) <= 2 || Math.abs(img.height - pic.height) <= 2 || img.width >= el.querySelector('.b-pic > img').naturalWidth - 1, ratio: Math.abs(img.width / img.height - el.querySelector('.b-pic > img').naturalWidth / el.querySelector('.b-pic > img').naturalHeight) < 0.03, shadow: s.boxShadow, bg: s.backgroundColor, edge: getComputedStyle(el.querySelector('.b-pic > img')).boxShadow };
     }));
     assert.ok(cells.length >= 3, 'some pictures to measure');
-    for (const c of cells) { assert.ok(c.gap >= 0 && c.gap <= 18, 'no dead band between a print and its caption: ' + JSON.stringify(c)); assert.ok(c.inside, 'the picture sits in its cell'); assert.ok(c.mat === 0 && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg), 'no mat round a print: ' + JSON.stringify(c)); assert.ok(c.four3, 'every cell is 4:3: ' + JSON.stringify(c)); assert.ok(c.full && c.ratio, 'the picture fills its cell (or shows at its own size, never blown up) at its own aspect ratio: ' + JSON.stringify(c)); assert.ok(Math.abs(c.foot) <= 1 && Math.abs(c.left) <= 1, 'the picture stands on its caption\'s line, at the left: ' + JSON.stringify(c)); assert.equal(c.shadow, 'none', 'no shadow under a print at rest'); assert.match(c.edge, /^[a-z-]+\([^)]*\) 0px 0px 0px 1px$/, 'a hairline round the picture, nothing more: ' + c.edge); assert.match(c.align, /left|start/); assert.equal(c.capLeft, 0); }
+    for (const c of cells) { assert.ok(c.gap >= 0 && c.gap <= 18, 'no dead band between a print and its caption: ' + JSON.stringify(c)); assert.ok(c.inside, 'the picture sits in its cell'); assert.ok(c.mat === 0 && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg), 'no mat round a print: ' + JSON.stringify(c)); assert.ok(c.square, 'every cell is square: ' + JSON.stringify(c)); assert.ok(c.full && c.ratio, 'the picture fills its cell at its own aspect ratio: ' + JSON.stringify(c)); assert.equal(c.shadow, 'none', 'no shadow under a print at rest'); assert.match(c.edge, /^[a-z-]+\([^)]*\) 0px 0px 0px 1px$/, 'a hairline round the picture, nothing more: ' + c.edge); assert.match(c.align, /left|start/); assert.equal(c.capLeft, 0); }
     const rowsLine = await win.locator('.channel .blocks > div').evaluateAll(els => { const byTop = new Map(); for (const el of els) { const b = el.getBoundingClientRect(), cap = el.querySelector('figcaption')?.getBoundingClientRect(); if (!cap) continue; const k = Math.round(b.top); const mat = el.querySelector('.b-pic').getBoundingClientRect(); byTop.set(k, [...(byTop.get(k) ?? []), [Math.round(cap.top), Math.round(mat.top), Math.round(mat.height)]]); } return [...byTop.values()].every(row => [0, 1, 2].every(i => Math.max(...row.map(r => r[i])) - Math.min(...row.map(r => r[i])) <= 1)); });
     assert.ok(rowsLine, 'cells in a row are one box and captions share one top, whatever the kind of block');
-    step('an example project says so; a project’s header is one editorial line; captures are prints in rows that line up');
+    step('an example project says so; a project’s header is one quiet line; captures sit in even square rows');
 
     // The block's menu moves and connects.
     const first = win.locator('.channel .block').nth(1), id = await first.getAttribute('data-id');
@@ -210,9 +215,9 @@ async function launch(data, env = {}) {
 
     // The dock steps aside while the page is read downwards, comes back on the way up, and every page ends clear of it.
     await win.locator('.dock .lib').click(); await tab('Everything'); await win.waitForSelector('.home .block');
-    const away = () => win.locator('.dock.away').count();
+    const away = () => win.locator('.dock-wrap.away').count();
     await win.mouse.move(700, 400); await win.mouse.wheel(0, 500); await until('the dock steps aside', async () => (await away()) === 1);
-    assert.ok(await until('and is out of the picture', async () => win.locator('.dock').evaluate(el => el.getBoundingClientRect().top >= innerHeight - 2 || getComputedStyle(el).opacity === '0')));
+    assert.ok(await until('and is out of the picture', async () => win.locator('.dock-wrap').evaluate(el => el.getBoundingClientRect().top >= innerHeight - 2 || getComputedStyle(el).opacity === '0')));
     await pic('gaps-dock-away');
     await win.mouse.wheel(0, -120); await until('back on the way up', async () => (await away()) === 0);
     await win.mouse.wheel(0, 500); await until('aside again', async () => (await away()) === 1);
@@ -222,13 +227,13 @@ async function launch(data, env = {}) {
     { const b = await win.locator('.home .block').evaluateAll(els => { const el = els.find(el => { const r = el.getBoundingClientRect(); return r.top > 150 && r.bottom < innerHeight - 200 && r.left > 420; }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
       await win.mouse.move(b.x, b.y); await win.mouse.down(); await win.mouse.move(b.x + 20, b.y + 40, { steps: 4 });
       await until('carrying', async () => win.evaluate(() => document.body.classList.contains('carrying')));
-      await until('the dock is back for what is carried', async () => win.locator('.dock').evaluate(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
+      await until('the dock is back for what is carried', async () => win.locator('.dock-wrap').evaluate(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
       await win.keyboard.press('Escape'); await win.mouse.up(); await until('let go', async () => !(await win.evaluate(() => document.body.classList.contains('carrying'))));
       await win.mouse.move(700, 400); await win.mouse.wheel(0, 300); await until('aside once more', async () => (await away()) === 1); }
     // It is still in the Tab order while it is aside, and shows itself the moment the keyboard is in it.
     assert.ok(await win.locator('.dock button').evaluateAll(els => els.length >= 4 && els.every(el => el.tabIndex === 0)), 'Tab still reaches it');
     await win.locator('.dock .lib').focus();
-    await until('it shows itself for the keyboard', async () => win.locator('.dock').evaluate(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
+    await until('it shows itself for the keyboard', async () => win.locator('.dock-wrap').evaluate(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
     await win.evaluate(() => document.activeElement.blur());
     // At the end of each long page, nothing that can be read or clicked is under the dock.
     const under = () => win.evaluate(() => { const d = document.querySelector('.dock').getBoundingClientRect(); return [...document.querySelectorAll('.content [data-id], .content .chan-card, .content .btn, .content p, .content h3')].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.height && r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top; }).map(el => `${el.tagName}.${el.className} "${el.textContent.slice(0, 40)}"`).join('; '); });
@@ -306,36 +311,31 @@ async function launch(data, env = {}) {
     step('an older archive: examples marked, keys sealed; on Wayland, quiet is said to be unavailable, not offered');
   }
 
-  // MARK: The first run, on a desktop with no tool to ask which window is in front.
+  // MARK: A desktop with no tool to ask which window is in front, and a brand-new project with one block.
   {
-    const { app, win, state, pic } = await launch(path.join(tmp, 'first'), { GHAST_FRONT: 'tools' });
-    const go = () => win.locator('.onboarding footer .btn.primary').click();
-    await win.waitForSelector('.ob-step.s-hello'); await go();
-    await win.locator('.ob-line').fill('A first project'); await go(); await win.waitForSelector('.ob-step.s-first');
-    await win.locator('.ob-opt', { hasText: 'A note' }).click(); await win.locator('.ob-note textarea').fill('Where it stands.'); await win.locator('.ob-note .btn', { hasText: 'Keep the note' }).click();
-    await until('a block', async () => (await state()).entries.some(e => e.project === 'A first project'));
-    await go(); await win.waitForSelector('.ob-step.s-why, .ob-step.s-rhythm'); // a note carries its own words, so the why may not be asked
-    if (await win.locator('.ob-step.s-why').count()) await win.locator('.ob-step .ob-skip').click();
-    await win.waitForSelector('.ob-step.s-rhythm');
-    assert.match(await win.locator('.ob-step.s-rhythm .ob-perm').innerText(), /need xprop or xdotool[\s\S]*x11-utils[\s\S]*Capturing by hand/);
-    assert.equal(await win.locator('.ob-mode.cant[aria-disabled=true]').count(), 2); assert.equal(await win.locator('.ob-mode[aria-checked=true] b').innerText(), 'Off');
-    await pic('gaps-first-run-no-tools');
-    await go(); await win.waitForSelector('.ob-step.s-ready');
-    const facts = (await win.locator('.ob-step.s-ready').innerText()).replace(/\s+/g, ' ');
-    assert.match(facts, /Documenting Only what is captured by hand/i); assert.match(facts, /marked as examples, never counted/);
-    await go(); await win.waitForSelector('.topbar');
-    // A brand-new project with one block: composed, not columns of dashes.
-    const head = (await win.locator('.channel .deck').innerText()).replace(/\s+/g, ' ');
-    assert.doesNotMatch(head, /—/); assert.match(head, /Groups form on the map/);
-    // Facts are the row; what can be done from here (connect a source, try a direction) is in one menu at its end.
-    assert.doesNotMatch(head, /Connect a source|Try a direction|own line/);
-    await win.locator('.channel .deck .deck-more').click();
-    assert.match(await win.locator('.dir-pop').innerText(), /Connect a source[\s\S]*Work goes on/);
+    const { app, win, call, state, pic, project } = await launch(path.join(tmp, 'first'), { GHAST_FRONT: 'tools' });
+    await win.waitForSelector('.fr[data-step="welcome"]');
     await win.keyboard.press('Escape');
-    assert.match(await win.locator('.crumb .sub').innerText(), /^1 block · /);
+    await until('first run skipped', async () => !(await win.locator('.fr').count()));
+    await win.waitForSelector('.topbar');
+    await win.keyboard.press('Control+,'); await win.waitForSelector('.settings .set-cant');
+    assert.match(await win.locator('.set-cant').innerText(), /xprop or xdotool[\s\S]*x11-utils[\s\S]*Capturing by hand/);
+    assert.equal(await win.locator('.settings .modes [role=radio][aria-disabled=true]').count(), 2);
+    assert.equal(await win.locator('.settings .modes [role=radio][aria-checked=true]').innerText().then(t => t.split('\n')[0].trim()), 'Off');
+    await pic('gaps-first-run-no-tools');
+    await win.keyboard.press('Escape'); await until('settings closed', async () => !(await win.locator('.settings').count()));
+    await call('createProject', 'A first project');
+    await call('addNote', 'A first project', { kind: 'note', title: 'First note', body: 'Where it stands.' });
+    await project('A first project');
+    // A brand-new project with one block: composed, not columns of dashes.
+    const head = (await win.locator('.proj-head .head-meta').innerText()).replace(/\s+/g, ' ');
+    assert.doesNotMatch(head, /—/); assert.match(head, /^1 block · /);
+    await win.locator('.tabs .dir-bar .deck-more').click();
+    assert.match(await win.locator('.dir-pop').innerText(), /Connect a source[\s\S]*The project’s own line/);
+    await win.keyboard.press('Escape');
     await pic('gaps-new-project');
     await app.close();
-    step('the first run says what can’t work here; a new project with one block is composed');
+    step('settings says what can’t work here; a new project with one block is composed');
   }
 
   // MARK: On X11, for real: the tracker reads the active window through xprop.

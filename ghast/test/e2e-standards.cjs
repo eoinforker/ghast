@@ -76,9 +76,9 @@ function stdio(root, archive, messages) {
 
     // 1. The project, opened as its standards.
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
-    await win.waitForSelector('.standards .std-head h1');
-    assert.equal(await win.locator('.std-head h1').innerText(), 'Ghast');
-    assert.match(await win.locator('.std-lede.said').innerText(), /keeps a designer’s process/);
+    await win.waitForSelector('.standards .std-p');
+    assert.equal((await win.locator('.proj-head .head-name').innerText()).trim().toLowerCase(), 'ghast');
+    assert.match(await win.locator('.proj-head .head-about').innerText(), /keeps a designer’s process/);
     await until('principles', async () => (await win.locator('.std-p').count()) > 5);
     const principle = t => win.locator('.std-p', { hasText: t }).first();
     const RULE = 'Any capture should take less time than the thought it records.';
@@ -161,7 +161,7 @@ function stdio(root, archive, messages) {
     // 6. The library's standards.
     await win.locator('.dock .lib').click();
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
-    await until('library standards', async () => (await win.locator('.standards .std-head h1').innerText()) === 'Every project');
+    await until('library standards', async () => (await win.locator('.standards .std-head h1').textContent()) === 'Every project');
     assert.ok(await win.locator('.std-p').count() > 3);
     assert.ok(await win.locator('.std-cite small', { hasText: 'in Ghast' }).count() > 0, 'across projects, each capture says where it is from');
     step('the whole library opens as its standards too');

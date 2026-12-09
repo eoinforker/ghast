@@ -25,7 +25,7 @@ import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, The
 import * as store from './store';
 import { onPhone, shell } from './shell';
 import { cleanEdits } from '../core/memory';
-import { applyLook, cleanAppearance } from '../core/look';
+import { applyLook, cleanAppearance, cleanCustomTheme } from '../core/look';
 import { groupFolder } from '../core/folders';
 import { EmbedFacts, entryFields, fetchable, fromOEmbed } from '../core/embed';
 import { callMemoryTool, narrow } from '../core/memorytools';
@@ -113,7 +113,7 @@ function keep() {
   saving = store.set('archive', written()).finally(() => { saving = null; if (dirty) { dirty = false; keep(); } });
 }
 function look() {
-  applyLook(document.documentElement, archive.settings.appearance);
+  applyLook(document.documentElement, archive.settings.appearance, archive.settings.customTheme);
 }
 /** Something changed here: remember it, show it, and send it soon. */
 function changed(send = true) { tidy(); keep(); look(); emit('state', snapshot()); if (send) poke(); }
@@ -682,6 +682,7 @@ const api: Record<string, Handler> = {
     // A browser has no agent server: only the memory's edits come here, kept as edits may be.
     if ('memory' in rest) rest.memory = cleanEdits(rest.memory);
     if ('appearance' in rest) rest.appearance = cleanAppearance(rest.appearance);
+    if ('customTheme' in rest) rest.customTheme = cleanCustomTheme(rest.customTheme);
     Object.assign(archive.settings, rest); changed();
   },
 

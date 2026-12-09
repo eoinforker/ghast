@@ -232,7 +232,11 @@ export class Capture {
   private afterCapture(e: Entry, text?: string) {
     // On a direction, the card says which: what is kept goes on it.
     const on = currentDirection(this.archive.projects.find(p => p.name === e.project));
-    this.island.card(e, { ask: this.archive.settings.askWhy && !this.guided, text: text ?? (on && e.direction === on.id ? `Kept in ${e.project} · on ${on.name}` : undefined) });
+    const at = new Map<string, string>();
+    for (const x of this.archive.entries) if (!x.example && (at.get(x.project) ?? '') < x.createdAt) at.set(x.project, x.createdAt);
+    const others = this.archive.projects.filter(p => !p.archived && !p.example && p.name !== e.project).map(p => p.name).sort((a, b) => (at.get(b) ?? '').localeCompare(at.get(a) ?? ''));
+    const projects = [e.project, ...others].slice(0, 5);
+    this.island.card(e, { ask: this.archive.settings.askWhy && !this.guided, text: text ?? (on && e.direction === on.id ? `Kept in ${e.project} · on ${on.name}` : undefined), projects });
   }
 
   /**

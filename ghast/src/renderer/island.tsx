@@ -6,7 +6,7 @@ import { voiceClock } from '../core/voice';
 
 type State =
   | { type: 'hidden' }
-  | { type: 'card'; entry: Entry; ask: boolean; text?: string }
+  | { type: 'card'; entry: Entry; ask: boolean; text?: string; projects?: string[] }
   | { type: 'kept'; entry: Entry; line: string }
   | { type: 'toast'; text: string; action?: string }
   | { type: 'recording'; sourceId: string; rect: Rect; display: Rect }
@@ -39,7 +39,7 @@ export function IslandView() {
   const s = shown;
   return (
     <div className={`island ${open ? 'open' : ''} ${s.type} ${s.mac ? 'mac' : ''}`}>
-      {s.type === 'card' && <Card key={s.entry.id} entry={s.entry} ask={s.ask} text={s.text} mac={!!s.mac} />}
+      {s.type === 'card' && <Card key={s.entry.id} entry={s.entry} ask={s.ask} text={s.text} projects={s.projects} mac={!!s.mac} />}
       {s.type === 'kept' && <Kept entry={s.entry} line={s.line} />}
       {s.type === 'toast' && <button className="row" onClick={() => call('island:action', s.action ?? 'open')}><Mark /><span>{s.text}</span>{s.action === 'screen-access' && <b>Open Settings</b>}</button>}
       {s.type === 'nudge' && <div className="row"><Mark mood="curious" /><button className="grow" onClick={() => call('island:action', 'capture')}>Capture this step?</button><button className="x" onClick={() => call('island:dismiss')} aria-label="Not now">Not now</button></div>}
@@ -49,9 +49,10 @@ export function IslandView() {
   );
 }
 
-function Card({ entry, ask, text, mac }: { entry: Entry; ask: boolean; text?: string; mac: boolean }) {
+function Card({ entry, ask, text, projects, mac }: { entry: Entry; ask: boolean; text?: string; projects?: string[]; mac: boolean }) {
   // A why can be said instead of typed: hold Alt (⌥ on a Mac) and speak, let go to keep it. It is kept as the voice it is.
   const [kept, setKept] = useState<{ seconds: number; peaks: number[] } | null>(null);
+  const [into, setInto] = useState(entry.project);
   const voice = useVoiceRecorder(async said => {
     const r = await call<{ seconds: number } | null>('island:voice', entry.id, said.wav, said.peaks);
     if (r) setKept({ seconds: r.seconds, peaks: said.peaks });
@@ -80,17 +81,24 @@ function Card({ entry, ask, text, mac }: { entry: Entry; ask: boolean; text?: st
     return () => { window.removeEventListener('keydown', key, true); if (!done.current && draft.current.trim()) call('island:keep', entry.id, draft.current); };
   }, []);
   const title = displayTitle(entry);
+  const chips = (projects?.length ?? 0) > 1 ? projects! : [];
+  const moveTo = (p: string) => { if (p === into) return; setInto(p); call('island:move', entry.id, p); };
   return (
     <div className="card">
       <div className="top">
         <Mark mood="wink" size={26} />
         {entry.imageFile ? <img src={media(entry.imageFile)} alt="" /> : <div className="ph">{entry.kind === 'text' ? '“”' : entry.kind === 'link' ? '↗' : '·'}</div>}
         <div className="what">
-          <span className="kept">{text ?? `Kept in ${entry.project}`}</span>
+          <span className="kept">{into !== entry.project ? `Kept in ${into}` : (text ?? `Kept in ${into}`)}</span>
           <span className="name">{title === KIND_LABEL[entry.kind] && entry.sourceApp ? `${title} · ${entry.sourceApp}` : title}</span>
         </div>
         <button className={`pin ${pivot ? 'on' : ''}`} title="Mark as a turning point" onClick={() => { setPivot(!pivot); call('island:pivot', entry.id, !pivot); call('island:hold'); }}>◆</button>
       </div>
+      {chips.length > 0 && (
+        <div className="chips" role="radiogroup" aria-label="Move to project">
+          {chips.map(p => <button key={p} type="button" role="radio" aria-checked={p === into} className={p === into ? 'on' : ''} onClick={() => moveTo(p)}>{p}</button>)}
+        </div>
+      )}
       {ask && (listening
         ? <div className="say" role="status" aria-label="Listening. Let go to keep it."><i className="dot" /><Waveform peaks={voice.levels} live /><span className="time">{voiceClock(voice.seconds)}</span><span className="hint">let go to keep</span></div>
         : <form onSubmit={e => { e.preventDefault(); done.current = true; call('island:why', entry.id, why); }}>

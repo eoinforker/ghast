@@ -182,7 +182,7 @@ export function Block({ entry, onClick, selected, why, count, small }: {
     <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${entry.imageFile || video ? 'print' : 'card'}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
       <div className="b-pic">
         {entry.imageFile ? <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
-          : video ? <video src={media(entry.mediaFile) + '#t=0.1'} preload="metadata" muted />
+          : video ? <HoverVideo file={entry.mediaFile!} />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits in one row at the foot of its picture, which is where the picture always is. */}
@@ -231,7 +231,7 @@ export function LinkCard({ entry }: { entry: Entry }) {
 }
 
 /** One capture, big, with its why and the way back to the real thing. */
-export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst }: {
+export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst, whyFirst }: {
   entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board: ThemeBoard; projects: string[];
   rooms: Room[]; saveRooms: (r: Room[]) => void; onRoom: (id: string) => void;
   onClose: () => void; onGo: (id: string) => void; onEvolution: (threadID: string) => void;
@@ -240,6 +240,8 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   onDelete: (id: string) => void; onMove: (id: string, project: string) => void;
   /** For the export studio: the block's project, how the last picture was framed, and a block to open straight into it. */
   meta?: ProjectMeta; frame?: FrameStyle; frameFirst?: string | null;
+  /** Opened with W: put the cursor straight into the serif why field. */
+  whyFirst?: string | null;
   /** Something done that can be taken back (Ctrl/⌘Z) and done again. */
   did?: (label: string, undo: () => Promise<string | void> | string | void, redo?: () => Promise<string | void> | string | void) => void;
 }) {
@@ -256,7 +258,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   const [more, setMore] = useState(false);
   useEffect(() => { if (!more) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-actions')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more]);
   const page = useRef<HTMLDivElement>(null), canFrame = useRef(false), canCrop = useRef(false);
-  useEffect(() => { setTitle(entry.title); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setMore(false); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); }, [entry.id]);
+  useEffect(() => { setTitle(entry.title); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setMore(false); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(() => page.current?.querySelector<HTMLTextAreaElement>('.f-why')?.focus(), 20); }, [entry.id, whyFirst]);
   // The cut as it was last sent. What comes back from the archive is taken only once it has caught up with that, so
   // keys pressed quickly are never undone by a slower reply; a change from elsewhere (an undo) is taken at once.
   const sent = useRef<Trim | null>(null);
@@ -611,4 +613,17 @@ function Player({ entry, image }: { entry: Entry; image?: string }) {
       <span className="player-play"><Icon d={I.play} size={18} /><span>Play on {p.provider}</span></span>
     </button>
   );
+}
+
+/** A film in the grid: first frame still until pointed at for a moment, muted, and still under reduced motion. */
+function HoverVideo({ file }: { file: string }) {
+  const ref = useRef<HTMLVideoElement>(null), timer = useRef<number>(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const enter = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { ref.current?.play().catch(() => {}); }, 450);
+  };
+  const leave = () => { clearTimeout(timer.current); const v = ref.current; if (v && !v.paused) { v.pause(); try { v.currentTime = 0.1; } catch { /* not seekable */ } } };
+  return <video ref={ref} src={media(file) + '#t=0.1'} preload="metadata" muted loop playsInline onPointerEnter={enter} onPointerLeave={leave} />;
 }

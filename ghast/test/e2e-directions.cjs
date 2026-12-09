@@ -58,7 +58,12 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     await app.evaluate(({ BrowserWindow }) => { const m = BrowserWindow.getAllWindows().find(x => !/#(island|overlay)/.test(x.webContents.getURL())); m.setContentSize(1360, 900); });
     await win.waitForSelector('.app .topbar');
     const call = (...a) => win.evaluate(a => window.ghast.call(...a), a);
-    const tab = t => win.locator('.tabs button', { hasText: t }).first().click();
+    const tab = async t => {
+      const d = win.locator('.tabs button', { hasText: t });
+      if (await d.count()) return d.first().click();
+      await win.locator('.tabs .views-more').click();
+      await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
+    };
     const pic = async (n, both = true) => {
       if (!shots) return;
       await sleep(600); await win.screenshot({ path: path.join(shots, n + '.png') });

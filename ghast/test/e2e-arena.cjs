@@ -83,7 +83,7 @@ function arena(rewrite = true) {
   };
 
   await win.waitForSelector('.app');
-  await win.locator('.onboarding button', { hasText: 'Skip setup' }).click();
+  await win.waitForSelector('.fr'); await win.keyboard.press('Escape');
   await win.waitForSelector('.topbar');
   const before = (await state()).entries.length;
 
@@ -128,7 +128,7 @@ function arena(rewrite = true) {
 
   // Into the project, and the block's own page.
   await sheet.locator('.btn.primary', { hasText: 'Open Arena Influences' }).click();
-  await until('in the project', async () => (await win.locator('.crumb h1').innerText().catch(() => '')).includes('Arena Influences'));
+  await until('in the project', async () => /arena influences/i.test(await win.locator('.head-name').innerText().catch(() => '')));
   await until('the blocks are shown', async () => (await win.locator('.block').count()) >= 5);
   await pic('arena-3-project');
   await win.locator('.block', { hasText: 'Sitterwerk' }).first().click();
@@ -209,11 +209,12 @@ function arena(rewrite = true) {
     page.on('pageerror', e => webErrors.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) webErrors.push(m.text()); });
     await page.goto(base + '/app/'); await page.waitForSelector('.gate');
-    await page.locator('.gate .seg button', { hasText: 'Create an account' }).click();
+    await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).click();
     const f = page.locator('.gate .acct input');
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
     await page.locator('.gate .btn.primary').click();
     await page.waitForSelector('.app.web .topbar');
+    if (await page.locator('.fr').count()) { await page.keyboard.press('Escape'); await until('first run gone', async () => !(await page.locator('.fr').count())); }
     await page.locator('.fab').click();
     await page.locator('.pop.add .pop-row', { hasText: 'Import from Are.na' }).click();
     const wsheet = page.locator('.sheet[aria-label="Import from Are.na"]');

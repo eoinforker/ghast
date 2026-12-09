@@ -48,11 +48,12 @@ const PASSWORD = 'correct horse battery';
       toast: text => until(`toast: ${text}`, async () => (await page.locator('.toast').innerText().catch(() => '')).includes(text)),
       signUp: async (handle, full) => {
         await page.goto(base + '/app/'); await page.waitForSelector('.gate');
-        await page.locator('.gate .seg button', { hasText: 'Create an account' }).click();
+        await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).click();
         const f = page.locator('.gate .acct input');
         await f.nth(0).fill(full); await f.nth(1).fill(handle); await f.nth(2).fill(`${handle}@example.com`); await f.nth(3).fill(PASSWORD);
         await page.locator('.gate .btn.primary').click();
         await page.waitForSelector('.app.web .topbar');
+        if (await page.locator('.fr').count()) { await page.keyboard.press('Escape'); await until('first run closes', async () => !(await page.locator('.fr').count())); }
       },
       signIn: async handle => {
         await page.waitForSelector('.gate');
@@ -87,10 +88,10 @@ const PASSWORD = 'correct horse battery';
 
     const mira = await visitor('mira');
     await mira.page.goto(base + '/app/'); await mira.page.waitForSelector('.gate');
-    assert.match(await mira.page.locator('.gate-say').innerText(), /Your archive, private, in this browser/);
+    assert.match(await mira.page.locator('.gate h1').innerText(), /welcome back\./);
     assert.equal(await mira.page.locator('.gate-top a').getAttribute('href'), 'https://ghast.example/download/');
     // One real work from the example, and its why; the button is ready before anything is typed, and says what is missing.
-    assert.match(await mira.page.locator('.gate-work q').innerText(), /One red scarf/);
+    assert.match(await mira.page.locator('.gate-work .why').innerText(), /One red scarf/);
     assert.equal(await mira.page.locator('.gate .btn.primary').isDisabled(), false);
     await mira.page.locator('.gate .btn.primary').click();
     assert.match(await mira.page.locator('.gate .acct-error[role=alert]').innerText(), /handle or email/);
@@ -118,15 +119,15 @@ const PASSWORD = 'correct horse battery';
 
     // MARK: What needs a computer is said, not offered
 
-    // A new library: what can be brought in or started here, and the example to look round, nothing that needs a computer.
+    // After first run the library opens with Getting started linking to the desktop app; Inbox shows the empty start.
+    assert.equal(await mira.page.locator('.start-row a', { hasText: 'Get the desktop app' }).getAttribute('href'), 'https://ghast.example/download/');
+    await mira.page.locator('.chan-card', { hasText: 'Inbox' }).click();
     await mira.page.waitForSelector('.start.lib-start.fresh');
     assert.deepEqual(await mira.page.locator('.lib-tile b').allInnerTexts(), ['Files', 'Photos', 'Write a note', 'Paste a link', 'Look round the example']);
-    assert.equal(await mira.page.locator('.started a', { hasText: 'Get Ghast for your computer' }).getAttribute('href'), 'https://ghast.example/download/');
     await mira.page.locator('.fab').click(); await mira.page.waitForSelector('.pop.add');
     assert.equal(await mira.page.locator('.pop.add .pop-row', { hasText: /Capture|Record/ }).count(), 0);
-    assert.match(await mira.page.locator('.pop.add .on-computer').innerText(), /Capturing and recording the screen happen in Ghast on a computer/);
     await mira.pic('web-add');
-    step('capturing, recording and sources are a sentence and a link to the download, never a button');
+    step('capturing and recording are never offered in a browser, and Getting started links to the desktop app');
 
     // MARK: Adding: a note, a link, a picture chosen, a picture dropped, a picture and words pasted
 
@@ -149,9 +150,12 @@ const PASSWORD = 'correct horse battery';
     await until('the link is kept', async () => (await mira.state()).entries.some(e => e.kind === 'link' && /are\.na\/blocks/.test(e.link)));
     await mira.page.locator('.fab').click();
     const chooser = mira.page.waitForEvent('filechooser');
-    await mira.page.locator('.pop.add .pop-row', { hasText: 'Add files' }).click();
+    await mira.page.locator('.pop.add .pop-row', { hasText: 'Files' }).click();
     await (await chooser).setFiles(pics[0]);
-    await mira.toast('1 brought in');
+    await mira.page.waitForSelector('.saved-sheet');
+    assert.match(await mira.page.locator('.saved-where').innerText(), /Kept in Inbox/);
+    await mira.page.locator('.saved-sheet .btn.primary').click();
+    await mira.toast('Kept in Inbox');
     // Dropped on the page.
     const dropped = fs.readFileSync(pics[1]).toString('base64');
     await mira.page.evaluate(async b64 => {
@@ -202,8 +206,7 @@ const PASSWORD = 'correct horse battery';
 
     // The dock steps aside while a page is read downwards; the pointer coming for it brings it back.
     await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
-    await mira.page.locator('.dock .lib').click();
-    await mira.page.locator('.tabs button', { hasText: 'Rooms' }).click();
+    await mira.page.locator('.dock .rooms').click();
     // A new account has no rooms yet: the page offers a few to start from, and one is taken.
     await mira.page.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click();
     await mira.page.waitForSelector('.room > header .p-title');
@@ -236,7 +239,8 @@ const PASSWORD = 'correct horse battery';
     await until('says it is offline, quietly', async () => (await mira.state()).sync?.state === 'offline');
     await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
     await mira.page.locator('.dock .me').click();
-    assert.match(await mira.page.locator('.pop.me-menu .sync-line', { hasText: 'Private copy' }).innerText(), /Offline, will catch up/);
+    assert.match(await mira.page.locator('.pop.me-menu .storage-line').innerText(), /Offline, will catch up/);
+    assert.match(await mira.page.locator('.pop.me-menu').innerText(), /Add storage[\s\S]*Coming soon/);
     await mira.page.keyboard.press('Escape');
     // Closed and opened again with no connection: the page, the archive and the pictures added here are all still there.
     await mira.page.reload(); await mira.page.waitForSelector('.app.web .topbar');
@@ -285,7 +289,7 @@ const PASSWORD = 'correct horse battery';
       env: { ...process.env, GHAST_TEST: '1', GHAST_HOME: path.join(tmp, 'desk'), GHAST_DOCS: path.join(tmp, 'desk-docs'), GHAST_SERVICE: base, GHAST_SYNC_EVERY: '1200', GHAST_VAULT: 'test' } });
     const win = await until('the desktop window', async () => desktop.windows().find(w => !/#(island|overlay)/.test(w.url())));
     win.on('pageerror', e => errors.push(`desktop: ${e.message}`));
-    await win.waitForSelector('.app'); await win.locator('.onboarding .ob-skip').click();
+    await win.waitForSelector('.app'); await win.waitForSelector('.fr'); await win.keyboard.press('Escape');
     const signed = await win.evaluate(([url, pass]) => window.ghast.call('signIn', url, 'mira', pass), [base, PASSWORD]);
     assert.equal(signed.handle, 'mira'); assert.equal(signed.error, undefined);
     const desk = () => win.evaluate(() => window.ghast.call('state'));
@@ -343,13 +347,12 @@ const PASSWORD = 'correct horse battery';
     await phone.page.goto(base + '/app/'); await phone.signIn('mira'); await phone.settled();
     const fits = () => phone.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.app.web *')].every(el => { const r = el.getBoundingClientRect(); return r.width === 0 || el.closest('.tabs, .seg, .lenses, .evo-list, .map, .zoom-track, .tl-filters, .set-nav, .selbar, .map-tools, .deck-chips, .band-pics') || (r.left >= -1 && r.right <= innerWidth + 1); }));
     assert.ok(await fits(), 'nothing on the project page is wider than the phone');
-    const bar = await phone.page.locator('.dock').boundingBox();
-    assert.ok(Math.abs(bar.x + bar.width / 2 - 195) <= 1 && Math.round(bar.y + bar.height) === 832 && bar.height <= 60 && bar.width < 330, `the dock is one slim pill, centred, floating over the foot of the work (${JSON.stringify(bar)})`);
-    // Four places, each with a small word, and adding as the pill's last round: no separate add button.
-    assert.deepEqual(await phone.page.locator('.dock button').evaluateAll(els => els.map(el => el.querySelector('span')?.textContent.trim())), ['Library', 'Search', 'Inbox', 'You', 'Add'], 'the pill is four labelled places and Add');
-    assert.equal(await phone.page.locator('.fab').count(), 0, 'no add button of its own on a phone');
-    for (const b of await phone.page.locator('.dock button').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return [r.width, r.height]; }))) assert.ok(b[0] >= 44 && b[1] >= 44, 'every place is a 44px target: ' + b);
-    assert.equal(await phone.page.locator('.started-pill, .fab-wrap .started').count(), 0, 'Getting started never sits over the foot of the screen');
+    const bar = await phone.page.locator('.dock.bar').boundingBox();
+    assert.ok(Math.round(bar.x) === 0 && Math.round(bar.width) === 390 && Math.round(bar.y + bar.height) === 844 && bar.height <= 70, `the phone bar is flat across the bottom (${JSON.stringify(bar)})`);
+    // Four places, each with a small word, and the round add button.
+    assert.deepEqual(await phone.page.locator('.dock.bar .tile span').allInnerTexts(), ['Library', 'Search', 'Rooms', 'You'], 'four labelled places in the flat bar');
+    assert.equal(await phone.page.locator('.dock.bar .round.add').count(), 1, 'round add button in the flat bar');
+    for (const b of await phone.page.locator('.dock.bar button').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return [r.width, r.height]; }))) assert.ok(b[0] >= 44 && b[1] >= 44, 'every place is a 44px target: ' + b);
     await phone.pic('web-phone-channel');
     await phone.page.locator(`.channel .block[data-id="${hero.id}"]`).tap();
     await phone.page.waitForSelector('.focus .f-why');
@@ -359,12 +362,12 @@ const PASSWORD = 'correct horse battery';
     assert.ok(await fits(), 'nothing on the block page is wider than the phone');
     await phone.pic('web-phone-block');
     await phone.page.locator('.focus-top .round').tap();
-    // A few views in the row, the rest in one Views menu.
-    assert.deepEqual(await phone.page.locator('.topbar .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards'], 'the row keeps two key views');
+    // Three primary views in the row, the rest in the More menu.
+    assert.deepEqual(await phone.page.locator('.content > .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline'], 'the row keeps three primary views');
     await phone.page.locator('.tabs .views-more').tap(); await phone.page.waitForSelector('.views-menu');
-    assert.deepEqual((await phone.page.locator('.views-menu .pop-row span').allInnerTexts()), ['Blocks', 'Timeline', 'Evolution', 'Decisions', 'Standards', 'Themes', 'Look back', 'Tell'], 'every view is in the menu');
+    assert.deepEqual((await phone.page.locator('.views-menu .pop-row span').allInnerTexts()), ['Evolution', 'Decisions', 'Themes', 'Look back', 'Tell'], 'the rest of the views are in More');
     await phone.page.locator('.views-menu .pop-row', { hasText: 'Themes' }).tap();
-    assert.deepEqual(await phone.page.locator('.topbar .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Themes'], 'the view open joins the row');
+    assert.deepEqual(await phone.page.locator('.content > .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline', 'Themes'], 'the view open joins the row');
     await phone.page.waitForSelector('.map .map-world');
     await sleep(600);
     const where = () => phone.page.evaluate(() => getComputedStyle(document.querySelector('.map-world')).transform);
@@ -384,32 +387,29 @@ const PASSWORD = 'correct horse battery';
     const pinch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }] });
     await pinch('touchStart', 40); for (let i = 1; i <= 8; i++) await pinch('touchMove', 40 + i * 10); await pinch('touchEnd', 0);
     await until('the map grew under two fingers', async () => m(await where())[0] > wide * 1.5);
-    // The map's tools sit above the pill, never under or over it.
-    const tools = await phone.page.locator('.map-tools').boundingBox(), pill = await phone.page.locator('.dock').boundingBox();
+    // The map's tools sit above the bar, never under or over it.
+    const tools = await phone.page.locator('.map-tools').boundingBox(), pill = await phone.page.locator('.dock.bar').boundingBox();
     assert.ok(tools.y + tools.height <= pill.y && tools.x >= 0 && tools.x + tools.width <= 390, 'the map tools sit clear above the dock');
     await phone.pic('web-phone-map');
-    await phone.page.locator('.dock .me').tap(); await phone.page.waitForSelector('.pop.me-menu');
+    await phone.page.locator('.dock.bar .me').tap(); await phone.page.waitForSelector('.pop.me-menu');
     const menu = await phone.page.locator('.pop.me-menu').boundingBox();
     assert.ok(menu.x >= 0 && menu.x + menu.width <= 390 && menu.y + menu.height <= bar.y, 'the menu comes up from the bar, inside the screen');
     await phone.pic('web-phone-menu');
     await phone.page.locator('.pop-scrim').tap({ position: { x: 20, y: 120 } }); await until('the menu is gone', async () => (await phone.page.locator('.pop.me-menu').count()) === 0);
-    // A tapped tab keeps no ring; the row of views fits the screen, never a word cut bare.
+    // A tapped tab keeps no ring.
     await phone.page.locator('.tabs button', { hasText: 'Blocks' }).tap();
     assert.equal(await phone.page.locator('.tabs button', { hasText: 'Blocks' }).evaluate(el => getComputedStyle(el).outlineStyle === 'none' || getComputedStyle(el).outlineWidth === '0px'), true, 'no ring on a tapped tab');
-    assert.ok(await phone.page.evaluate(() => { const t = document.querySelector('.topbar .tools').getBoundingClientRect(); return [...document.querySelectorAll('.topbar .tabs button')].every(b => b.getBoundingClientRect().right <= t.left + 1); }), 'the views end before the tools begin');
-    // The project's facts wrap: nothing in them runs past the screen.
-    assert.ok(await phone.page.locator('.deck-chips').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'the facts wrap rather than run off the screen');
-    // The add sheet: the camera and the photo library first, then files, a link, a note and a voice note.
-    await phone.page.locator('.dock .add').tap(); await phone.page.waitForSelector('.pop.add');
+    // The add sheet: the camera and the photo library first, then files, a link, a note, a voice note, Are.na, and More sources.
+    await phone.page.locator('.dock.bar .add').tap(); await phone.page.waitForSelector('.pop.add');
     for (const h of await phone.page.locator('.pop.add .pop-row').evaluateAll(els => els.map(el => el.offsetHeight))) assert.ok(h >= 48, 'each row of the add sheet is a 48px target: ' + h);
-    assert.deepEqual(await phone.page.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na']);
+    assert.deepEqual(await phone.page.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na', 'More sources…']);
     const camera = phone.page.waitForEvent('filechooser');
     await phone.page.locator('.pop.add .pop-row', { hasText: 'Camera' }).tap();
     const chosen = await camera;
     assert.equal(await chosen.element().evaluate(i => `${i.accept}|${i.getAttribute("capture")}|${i.multiple}`), 'image/*|environment|false', 'Camera opens the camera');
     await chosen.setFiles([]);
-    step('on a phone: four labelled places and Add in one slim pill; two views and a Views menu; no ring after a tap; the facts wrap; Camera and Photos');
-    step('on a phone: the block page stacks, the map pans and pinches by touch with its tools above the pill, nothing is wider than the screen');
+    step('on a phone: flat labelled bar and round Add; primary views and More menu; no ring after a tap; Camera and Photos');
+    step('on a phone: the block page stacks, the map pans and pinches by touch with its tools above the bar, nothing is wider than the screen');
 
     assert.deepEqual(errors, [], 'no errors in any page, and nothing the policy had to block');
     console.log('\nAll of it works in a browser.');

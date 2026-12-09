@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { APPEARANCES } from '../../core/look';
+import { ACCENT_SWATCHES, APPEARANCES, CustomTheme, DEFAULT_CUSTOM, PAPER_SWATCHES, deriveCustomTheme } from '../../core/look';
 import { DocMode } from '../../core/types';
 import { statusLine } from '../../core/syncstatus';
 import { AppState, call, downloadPage, onWeb } from '../api';
@@ -24,29 +24,72 @@ function useStorage(signedIn: boolean): { used: number; included: number } | nul
   return s;
 }
 
+/** Restrained custom theme tuning: quiet paper and accent, contrast-locked to WCAG AA. */
+export function CustomThemeEditor({ value, active, onChange }: { value?: CustomTheme; active: boolean; onChange: (next: CustomTheme) => void }) {
+  const cur = value ?? DEFAULT_CUSTOM;
+  const derived = deriveCustomTheme(cur);
+  const pick = (patch: Partial<CustomTheme>) => onChange({ ...cur, ...patch });
+  return (
+    <div className="custom-theme" role="group" aria-label="Custom theme">
+      <div className="ct-row">
+        <span className="ct-lbl">Paper</span>
+        <div className="ct-swatches" role="group" aria-label="Paper colour">
+          {PAPER_SWATCHES.map(([hex, label]) => (
+            <button key={hex} type="button" className={`ct-sw ${active && cur.paper === hex ? 'on' : ''}`} style={{ background: hex }}
+              aria-label={`Paper: ${label}`} aria-pressed={active && cur.paper === hex} title={label} onClick={() => pick({ paper: hex })} />
+          ))}
+          <label className="ct-pick" title="Pick a custom paper tone">
+            <input type="color" aria-label="Custom paper colour" value={cur.paper} onChange={e => pick({ paper: e.target.value })} />
+          </label>
+        </div>
+      </div>
+      <div className="ct-row">
+        <span className="ct-lbl">Accent</span>
+        <div className="ct-swatches" role="group" aria-label="Accent colour">
+          {ACCENT_SWATCHES.map(([hex, label]) => (
+            <button key={hex} type="button" className={`ct-sw ${active && cur.accent === hex ? 'on' : ''}`} style={{ background: hex }}
+              aria-label={`Accent: ${label}`} aria-pressed={active && cur.accent === hex} title={label} onClick={() => pick({ accent: hex })} />
+          ))}
+          <label className="ct-pick" title="Pick a custom accent colour">
+            <input type="color" aria-label="Custom accent colour" value={cur.accent} onChange={e => pick({ accent: e.target.value })} />
+          </label>
+        </div>
+      </div>
+      <p className="ct-note">Kept within quiet paper tones and WCAG AA contrast ({derived.dark ? 'dark' : 'light'}).</p>
+    </div>
+  );
+}
+
 /**
- * You: one short menu. Who you are, the theme (four, and System), your agents with the address they use, storage, and
- * settings. Ghast's promise is said once at the foot, quietly, with the ghost.
+ * You: one short menu. Who you are, the theme (four presets, System, or a restrained custom theme), your agents with
+ * the address they use, storage, and settings. Ghast's promise is said once at the foot, quietly, with the ghost.
  */
-export function YouMenu({ state, web, mode, canFront, update, shelfNew, phone, onPage, onSettings, onAccount, onTeams, onClose, toast }: {
+export function YouMenu({ state, web, mode, canFront, update, shelfNew, phone, onPage, onSettings, onAccount, onAgents, onTeams, onClose, toast }: {
   state: AppState; web: boolean; mode: DocMode; canFront: boolean; update: { text: string; button: string; action: string } | null; shelfNew: boolean; phone: boolean;
   onPage: () => void; onSettings: () => void; onAccount: () => void; onAgents: () => void; onTeams: () => void; onClose: () => void; toast: (t: string) => void;
 }) {
-  const [connect, setConnect] = useState(false);
   const [more, setMore] = useState(false);
+  const [tuning, setTuning] = useState(state.settings.appearance === 'custom');
   const store = useStorage(!!state.account);
   const mcp = state.account ? `${state.account.url.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/api/memory/mcp` : 'On this computer';
   const name = state.account ? `@${state.account.handle}` : 'You';
-  if (connect) return <ConnectSheet state={state} scope={null} onClose={() => { setConnect(false); onClose(); }} toast={toast} />;
+  const isCustom = state.settings.appearance === 'custom';
+  const custom = state.settings.customTheme ?? DEFAULT_CUSTOM;
+  const preview = deriveCustomTheme(custom);
   return (
     <Pop className="me-menu you-menu" label="You" onClose={onClose}>
       <button className="you-who pop-row" onClick={onPage}><Avatar handle={state.account?.handle ?? ''} kept={0} size={28} /><span><b>{name}</b><em>{shelfNew ? 'New on your shelf' : 'Your page'}</em></span></button>
       {update && <div className="pop-line update"><span>{update.text}</span><button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button></div>}
-      <div className="pop-line theme-line"><span>Theme</span><Seg label="Theme" value={state.settings.appearance ?? 'system'} options={APPEARANCES} set={a => call('saveSettings', { appearance: a })} /></div>
-      {!web && canFront && <div className="pop-line"><span>Documenting</span><Seg label="Documenting" value={mode} options={[['quiet', 'Quiet'], ['remind', 'Remind'], ['off', 'Off']] as const} set={m => call('saveSettings', { mode: m })} /></div>}
-      <button className="pop-row" onClick={() => setConnect(true)}><span>Agents</span><em className="mono">{mcp}</em></button>
-      {state.account && <button className="pop-row" onClick={() => setMore(m => !m)} aria-expanded={more}><span>Storage</span><em>{store ? `${size(store.used)} of ${size(store.included)}` : statusLine(state.sync) || '…'}</em></button>}
-      {more && store && <p className="you-store" role="note">{size(store.included)} free in your account. More storage at cost, shown before you pay (coming).</p>}
+      <div className="pop-line theme-line"><span>Theme</span><Seg label="Theme" value={isCustom ? '' as any : (state.settings.appearance ?? 'system')} options={APPEARANCES} set={a => { setTuning(false); call('saveSettings', { appearance: a }); }} /></div>
+      <button className="pop-row" onClick={() => setTuning(t => !t)} aria-expanded={tuning}><span>Custom theme</span><em className="ct-badge">{isCustom && <i className="ct-dot" style={{ background: preview.go }} />}{isCustom ? 'On' : 'Tune…'}</em></button>
+      {tuning && <CustomThemeEditor value={custom} active={isCustom} onChange={next => call('saveSettings', { appearance: 'custom', customTheme: next })} />}
+      {!web && (canFront
+        ? <div className="pop-line"><span>Documenting</span><Seg label="Documenting" value={mode} options={[['quiet', 'Quiet'], ['remind', 'Remind'], ['off', 'Off']] as const} set={m => call('saveSettings', { mode: m })} /></div>
+        : <div className="pop-line"><span>Automatic capture is off <em>(can’t run on this desktop)</em></span><button className="btn" onClick={onSettings}>Why</button></div>)}
+      <button className="pop-row" onClick={onAgents}><span>Agents</span><em className="mono">{mcp}</em></button>
+      {state.account && <div className="pop-line storage-line"><span>Storage</span><em>{store ? `${size(store.used)} of ${size(store.included)}` : statusLine(state.sync) || '…'}</em></div>}
+      {state.account && <button className="pop-row" onClick={() => setMore(m => !m)} aria-expanded={more}><span>Add storage</span><em>Coming soon</em></button>}
+      {more && <p className="you-store" role="note">{store ? `${size(store.included)} free in your account. ` : ''}Extra storage is billed at what it costs us, with nothing on top — coming soon.</p>}
       {phone && <button className="pop-row" onClick={onTeams}><span>Teams</span></button>}
       <button className="pop-row" onClick={onSettings}><span>Settings</span></button>
       {state.account

@@ -26,7 +26,7 @@ import { Sync } from './sync';
 import { Updates } from './update';
 import { aiOf, keeping, sealStored, sealed } from './vault';
 import { linkInArgs, linkRoute, parseLink, updateRow } from '../core/update';
-import { cleanAppearance, schemeOf, themeFor } from '../core/look';
+import { cleanAppearance, cleanCustomTheme, schemeOf, themeFor } from '../core/look';
 import { groupFolder } from '../core/folders';
 import { enrichLink } from './embed';
 import { READ_AGAIN_SYSTEM, cleanEdits, readAgainLines, readAgainPrompt, readSuggestions, suggest } from '../core/memory';
@@ -227,7 +227,7 @@ function showMain(route?: string) {
 
 /** The height of the bar across the top of every page, which the caption buttons share. */
 const BAR = 64;
-const paper = () => themeFor(archive.settings.appearance, nativeTheme.shouldUseDarkColors).paper;
+const paper = () => themeFor(archive.settings.appearance, nativeTheme.shouldUseDarkColors, archive.settings.customTheme).paper;
 /** What is behind the caption buttons right now: the paper, or the paper under a sheet's scrim. */
 let behindCaption: string | undefined;
 function overlayColors() {
@@ -239,7 +239,7 @@ function paintOverlay() {
 }
 
 function applyAppearance() {
-  nativeTheme.themeSource = schemeOf(archive.settings.appearance);
+  nativeTheme.themeSource = schemeOf(archive.settings.appearance, archive.settings.customTheme);
   if (main && !main.isDestroyed()) main.setBackgroundColor(paper());
   paintOverlay();
 }
@@ -259,6 +259,7 @@ function settingsFromWindow(patch: Partial<Settings>): Partial<Settings> {
   // The design memory's edits are kept only as edits may be; letting agents here read it is a yes or a no, and when.
   if ('memory' in next) next.memory = cleanEdits(next.memory);
   if ('appearance' in next) next.appearance = cleanAppearance(next.appearance);
+  if ('customTheme' in next) next.customTheme = cleanCustomTheme(next.customTheme);
   if ('agents' in next) next.agents = { local: next.agents?.local === true, at: iso(new Date()) };
   // A key goes to disk sealed by the system's keychain, as the session token does.
   if (next.ai) next.ai = { ...next.ai, key: next.ai.key === HELD ? archive.settings.ai.key : sealed(next.ai.key) };
@@ -776,6 +777,7 @@ function wireIPC() {
     },
     // A why half-typed when the next capture took the island's place: kept with the capture it was about, without closing what is there now.
     'island:keep': (id: string, text: string) => { const e = archive.get(id); if (e && typeof text === 'string' && text.trim() && !e.rationale.trim()) archive.update(id, keepWhy(e, text, Date.now())); },
+    'island:move': (id: string, project: string) => { const n = String(project ?? '').trim(); if (!validProjectName(n)) return null; island.hold(); return archive.update(id, { project: n }); },
     'island:pivot': (id: string, on: boolean) => archive.update(id, { pivot: on }),
     // A why said aloud on the card: kept as the person's voice. The card stays while they are there.
     'island:voice': (id: string, wav: ArrayBuffer, peaks: unknown) => { island.hold(); return media.voice(id, wav, peaks); },

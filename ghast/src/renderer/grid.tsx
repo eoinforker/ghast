@@ -14,6 +14,7 @@ export interface GridOpts {
   /** The open room, whose blocks can be rearranged by dragging. */
   room: Room | null;
   open(id: string): void;
+  openWhy?(id: string): void;
   remove(ids: string[]): void;
   moveTo(ids: string[], project: string): void;
   connect(ids: string[], roomID: string): void;
@@ -219,6 +220,10 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
         selection.setCursor(at);
         if (e.key === ' ') setQuick(true); else o.open(at);
         return;
+      }
+      if (e.key === 'w' || e.key === 'W') {
+        const at = cur ?? (sel.ids.size === 1 ? [...sel.ids][0] : null);
+        if (at && o.openWhy) { e.preventDefault(); selection.setCursor(at); setQuick(false); o.openWhy(at); return; }
       }
       if (e.key === 'Delete' || e.key === 'Backspace') {
         const ids = sel.ids.size ? [...sel.ids] : cur ? [cur] : [];

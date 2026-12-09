@@ -202,7 +202,7 @@ describe('search is the palette’s matcher', () => {
   });
 
   it('is what the grid, the library and the timeline all use', () => {
-    expect(read('src/renderer/views/blocks.tsx')).toContain('if (query.trim()) return findBlocks(entries, query);');
+    expect(read('src/renderer/views/blocks.tsx')).toContain('if (query.trim()) return findBlocks(entries, query)');
     expect(read('src/renderer/views/timeline.tsx')).toContain('findBlocks(entries, query)');
     expect(read('src/renderer/app.tsx')).toContain('({ ...blockItem(e), run: () => setFocus(e.id) })');
     for (const f of ['views/blocks.tsx', 'views/timeline.tsx', 'views/home.tsx', 'app.tsx']) expect(read('src/renderer/' + f), f).not.toContain('searchText');

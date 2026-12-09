@@ -18,12 +18,16 @@ const id11 = (s: string | null | undefined) => s && /^[\w-]{11}$/.test(s) ? s : 
 const youtubeID = (u: URL) => u.hostname.endsWith('youtu.be') ? id11(u.pathname.slice(1).split('/')[0])
   : id11(u.searchParams.get('v')) ?? id11(u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1]);
 
-/** The providers that answer oEmbed without a token (tested 9 December 2026, docs/POND.md §3.12), and their players. */
+/** The providers that answer oEmbed without a token, and their click-to-play players. */
 export const PROVIDERS: Provider[] = [
   { id: 'youtube', name: 'YouTube', match: /(^|\.)(youtube\.com|youtu\.be)$/, oembed: 'https://www.youtube.com/oembed?format=json&url=',
     player: u => { const v = youtubeID(u); return v ? `https://www.youtube-nocookie.com/embed/${v}?autoplay=1` : null; } },
   { id: 'vimeo', name: 'Vimeo', match: /(^|\.)vimeo\.com$/, oembed: 'https://vimeo.com/api/oembed.json?url=',
     player: u => { const v = u.pathname.match(/^\/(?:video\/)?(\d{5,12})/)?.[1]; return v ? `https://player.vimeo.com/video/${v}?dnt=1&autoplay=1` : null; } },
+  { id: 'tiktok', name: 'TikTok', match: /(^|\.)tiktok\.com$/, oembed: 'https://www.tiktok.com/oembed?url=',
+    player: u => { const v = u.pathname.match(/\/(?:video|photo)\/(\d{10,25})/)?.[1]; return v ? `https://www.tiktok.com/player/v1/${v}` : null; } },
+  { id: 'figma', name: 'Figma', match: /(^|\.)figma\.com$/, oembed: 'https://www.figma.com/api/oembed?url=',
+    player: u => /^\/(?:file|design|proto|board|slides|deck|community\/file)\/[\w-]+/.test(u.pathname) ? `https://www.figma.com/embed?embed_host=ghast&url=${encodeURIComponent(u.origin + u.pathname + u.search)}` : null },
   { id: 'loom', name: 'Loom', match: /(^|\.)loom\.com$/, oembed: 'https://www.loom.com/v1/oembed?url=',
     player: u => { const v = u.pathname.match(/^\/(?:share|embed)\/([0-9a-f]{20,40})/)?.[1]; return v ? `https://www.loom.com/embed/${v}?autoplay=1` : null; } },
   { id: 'spotify', name: 'Spotify', match: /(^|\.)open\.spotify\.com$/, oembed: 'https://open.spotify.com/oembed?url=',
@@ -34,9 +38,23 @@ export const PROVIDERS: Provider[] = [
   { id: 'x', name: 'X', match: /(^|\.)(x\.com|twitter\.com)$/, oembed: 'https://publish.twitter.com/oembed?omit_script=1&url=' },
 ];
 /** The hosts a player may be framed from, and only after a click: the Content-Security-Policy's frame-src. */
-export const PLAYER_HOSTS = ['https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://www.loom.com', 'https://open.spotify.com', 'https://w.soundcloud.com'];
+export const PLAYER_HOSTS = ['https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://www.tiktok.com', 'https://www.figma.com', 'https://www.loom.com', 'https://open.spotify.com', 'https://w.soundcloud.com'];
 /** The hosts the service's relay may ask: each provider's oEmbed endpoint. Thumbnails come from wherever they say. */
 export const OEMBED_HOSTS = [...new Set(PROVIDERS.flatMap(p => p.oembed ? [new URL(p.oembed).hostname] : []))];
+
+/** Fills gaps in oEmbed facts from the page's own Open Graph tags without overwriting what oEmbed already gave. */
+export function mergeFacts(primary: EmbedFacts, fallback: EmbedFacts): EmbedFacts {
+  return {
+    ...(fallback.title || primary.title ? { title: primary.title || fallback.title } : {}),
+    ...(fallback.author || primary.author ? { author: primary.author || fallback.author } : {}),
+    ...(fallback.authorLink || primary.authorLink ? { authorLink: primary.authorLink || fallback.authorLink } : {}),
+    ...(fallback.thumbnail || primary.thumbnail ? { thumbnail: primary.thumbnail || fallback.thumbnail } : {}),
+    ...(fallback.site || primary.site ? { site: primary.site || fallback.site } : {}),
+    ...(fallback.date || primary.date ? { date: primary.date || fallback.date } : {}),
+    ...(primary.duration ?? fallback.duration ? { duration: primary.duration ?? fallback.duration } : {}),
+    ...(fallback.text || primary.text ? { text: primary.text || fallback.text } : {}),
+  };
+}
 
 const parse = (link: string) => { try { const u = new URL(link); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
 export function providerOf(link: string): Provider | null {

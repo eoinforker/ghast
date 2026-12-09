@@ -1,4 +1,5 @@
 import { APPEARANCES } from '../../core/look';
+import { CustomThemeEditor } from './you';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { updateRow } from '../../core/update';
@@ -153,7 +154,8 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
           </> })}
 
           {Section({ id: 'appearance', children: <>
-            <Row label="Theme" hint="Light, Dark, Dusk or Dawn. System follows the computer."><Seg label="Theme" value={s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
+            <Row label="Theme" hint="Light, Dark, Dusk or Dawn. System follows the computer."><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
+            <Row label="Custom theme" hint="Tune paper and accent within quiet tones; contrast stays at WCAG AA."><CustomThemeEditor value={s.customTheme} active={s.appearance === 'custom'} onChange={customTheme => save({ appearance: 'custom', customTheme })} /></Row>
           </> })}
 
           {!onWeb && Section({ id: 'intelligence', note: 'Optional. With a key of your own, Ghast adds a factual line to each capture (“Checkout screen with three plan cards”) so it is easier to find and group. It describes what it sees. It never writes a reason, and nothing in Ghast needs it. Ask also uses the key to plan a search: it sends the question with the titles and whys in reach, never pictures, and says so beside the answer.', children: <>
@@ -166,11 +168,13 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
           {onWeb && Section({ id: 'archive', note: 'In the account, privately. This browser keeps a copy so it opens at once and keeps working without a connection; signing out clears that copy.', children: <>
             <Row label="In it" hint={inIt(state)} />
             <Row label="In step with the account" hint={`${statusLine(state.sync) || 'Starting'}. What is added or changed here is in Ghast on every computer signed in to the account, and the other way round.`} />
+            <Row label="Import a folder" hint="Pictures, video and files. Each subfolder becomes a project, keeping file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose a folder…</button></Row>
             {onArena && <Row label="Are.na" hint="Bring a channel in, ready for your whys."><button className="btn" onClick={onArena}>Import a channel…</button></Row>}
           </> })}
           {!onWeb && Section({ id: 'archive', note: 'A folder of plain files. It can be backed up, moved or read without Ghast.', children: <>
             <Row label="Where it lives" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open folder</button></Row>
             <Row label="In it" hint={inIt(state)} />
+            <Row label="Import a folder" hint="Pictures, video and files. Each subfolder becomes a project, keeping file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose a folder…</button></Row>
             {onArena && <Row label="Are.na" hint="Bring a channel in, ready for your whys."><button className="btn" onClick={onArena}>Import a channel…</button></Row>}
             <Row label="Coming from Margin?" hint="Bring a Margin archive over as it is. Nothing in the original is changed."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} moments brought over`); }}>Bring it in…</button></Row>
             <Row label="Figma token" hint={`Only for pulling a file’s named versions into a project. A personal access token with file read access. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
@@ -184,6 +188,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                 : `Off. Nothing of the archive is sent to ${host}. Turn it on to have the archive on every computer signed in to @${state.account.handle}.`}>
                 <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'A private copy is being kept in your account' : 'Stopped. What is already in the account stays there until the account is deleted'); }} />
               </Row>}
+              <Row label="Add storage" hint="Extra synced storage is billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
               <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
             </>
             : <Row label="Not signed in" hint="Everything is on this computer, and nowhere else."><button className="btn" onClick={onAccount}>Sign in or create an account</button></Row> })}
