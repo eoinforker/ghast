@@ -2,14 +2,27 @@ import { useMemo, useRef, useState } from 'react';
 import { GardenFilter, GardenNode, buildGarden } from '../../core/garden';
 import { Room } from '../../core/rooms';
 import { Entry, GrowthStage } from '../../core/types';
-import { fmtDay, media } from '../api';
-import { Empty, Icon, Pop } from '../parts';
+import { media } from '../api';
+import { Block, Empty, Icon, Pop } from '../parts';
 
 const STAGE_LABEL: Record<GrowthStage, string> = { seed: 'Seed', growing: 'Growing', evergreen: 'Evergreen' };
 
+/** Gentle architectural arc between two studio board cards (never a harsh straight laser line). */
+function arcPath(a: { x: number; y: number }, b: { x: number; y: number }): string {
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  // Subtle perpendicular lift scaled smoothly by distance, capped so arcs stay calm.
+  const lift = Math.min(44, dist * 0.14);
+  const nx = -dy / dist, ny = dx / dist;
+  const cx = Math.round(mx + nx * lift), cy = Math.round(my + ny * lift);
+  return `M${a.x} ${a.y} Q${cx} ${cy} ${b.x} ${b.y}`;
+}
+
 /**
- * The Garden: your archive seen topographically rather than chronologically.
- * Follows the rest of Ghast — plain words, pure paper, space over boxes, one quiet filter menu.
+ * The Garden: your archive seen non-chronologically, built in Ghast's exact visual language.
+ * Index uses Ghast's real Block gallery grid grouped by tending stage; Map is a calm architectural
+ * pinboard with subtle drafting ticks and curved threads tracing your direct links and rooms.
  */
 export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
   entries: Entry[];
@@ -30,7 +43,7 @@ export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
     () => buildGarden(entries, rooms, {
       filter,
       focusTended: mode === 'map',
-      maxNodes: mode === 'map' ? 24 : 60,
+      maxNodes: mode === 'map' ? 20 : 60,
     }),
     [entries, rooms, filter, mode],
   );
@@ -75,7 +88,7 @@ export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
     if (sd.length) out.push({ key: 'seed', title: 'Seeds', items: sd });
     if (rest.length) {
       const linked = rest.filter(n => n.degree > 0);
-      const shown = out.length ? linked.slice(0, 18) : (linked.length ? linked : rest.slice(0, 24));
+      const shown = out.length ? linked.slice(0, 16) : (linked.length ? linked : rest.slice(0, 24));
       if (shown.length) out.push({ key: 'tended', title: out.length ? 'Connected' : 'In your garden', items: shown });
     }
     return out;
@@ -136,12 +149,18 @@ export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
             onPointerCancel={() => { drag.current = null; }}>
             <div className="gd-canvas" style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}>
               <svg className="gd-edges" viewBox={`0 0 ${graph.width} ${graph.height}`} preserveAspectRatio="none" aria-hidden>
+                <defs>
+                  <pattern id="gd-draft" width="48" height="48" patternUnits="userSpaceOnUse">
+                    <path d="M24 21v6M21 24h6" className="gd-tick" vectorEffect="non-scaling-stroke" />
+                  </pattern>
+                </defs>
+                <rect width={graph.width} height={graph.height} fill="url(#gd-draft)" />
                 {graph.edges.map((ed, idx) => {
                   const a = byId.get(ed.from), b = byId.get(ed.to);
                   if (!a || !b) return null;
                   const lit = !activeSet || (activeSet.has(ed.from) && activeSet.has(ed.to));
                   return (
-                    <line key={idx} x1={a.x} y1={a.y} x2={b.x} y2={b.y} vectorEffect="non-scaling-stroke"
+                    <path key={idx} d={arcPath(a, b)} vectorEffect="non-scaling-stroke"
                       className={`gd-edge e-${ed.kind} ${lit ? 'lit' : 'dim'}`} />
                   );
                 })}
@@ -167,8 +186,14 @@ export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
                     onBlur={() => setHover(cur => cur === n.id ? null : cur)}
                     onClick={e => onOpen(n.id, e)}
                     aria-label={`${n.title}, in ${n.project}${n.stage ? `, ${STAGE_LABEL[n.stage]}` : ''}`}>
-                    {n.imageFile ? <img src={media(n.imageFile)} alt="" loading="lazy" draggable={false} />
-                      : <span className="gd-card-t">{n.title}</span>}
+                    {n.imageFile ? (
+                      <img src={media(n.imageFile)} alt="" loading="lazy" draggable={false} />
+                    ) : (
+                      <span className="gd-plate">
+                        <b className="gd-card-t">{n.title}</b>
+                        {n.why && <i className="gd-card-why">{n.why}</i>}
+                      </span>
+                    )}
                     {n.stage && <i className={`gd-dot st-${n.stage}`} title={STAGE_LABEL[n.stage]} />}
                   </button>
                 );
@@ -205,26 +230,11 @@ export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
                 <h2>{sec.title}</h2>
                 <span>{sec.items.length}</span>
               </header>
-              <ul className="gd-list">
+              <div className="blocks grid">
                 {sec.items.map(n => (
-                  <li key={n.id}>
-                    <button type="button" className="gd-row" onClick={e => onOpen(n.id, e)}>
-                      {n.imageFile
-                        ? <img className="gd-th" src={media(n.imageFile)} alt="" loading="lazy" />
-                        : <span className="gd-th text" aria-hidden>{n.entry.kind === 'decision' ? '◆' : '¶'}</span>}
-                      <span className="gd-row-body">
-                        <b>{n.title}</b>
-                        {n.why ? <i className="why">{n.why}</i> : n.entry.body.trim() ? <span className="gd-snip">{n.entry.body.trim().slice(0, 140)}</span> : null}
-                      </span>
-                      <span className="gd-row-meta">
-                        <span>{n.project}</span>
-                        {n.degree > 0 && <span>{n.degree} linked</span>}
-                        <span>{fmtDay(n.entry.createdAt)}</span>
-                      </span>
-                    </button>
-                  </li>
+                  <Block key={n.id} entry={n.entry} why onClick={e => onOpen(n.id, e)} />
                 ))}
-              </ul>
+              </div>
             </section>
           ))}
         </div>

@@ -64,7 +64,7 @@ export interface GardenGraph {
 }
 
 const WIDTH = 1200;
-const HEIGHT = 760;
+const HEIGHT = 540;
 const MAX_NODES = 42;
 const STOP = new Set([
   'about', 'after', 'again', 'against', 'almost', 'alone', 'along', 'already', 'also', 'always', 'another',
@@ -295,54 +295,77 @@ export function buildGarden(
     });
   });
 
-  // Deterministic pairwise box-repulsion so cards never stack on top of each other.
-  const box = (n: GardenNode) => (n.imageFile ? { w: 72, h: 72 } : { w: 142, h: 68 });
-  for (let pass = 0; pass < 24; pass++) {
-    let moved = false;
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i], b = nodes[j];
-        const ba = box(a), bb = box(b);
-        const minX = (ba.w + bb.w) / 2;
-        const minY = (ba.h + bb.h) / 2;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const ox = minX - Math.abs(dx);
-        const oy = minY - Math.abs(dy);
-        if (ox > 0 && oy > 0) {
-          moved = true;
-          if (ox < oy) {
-            const sx = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
-            const push = ox * 0.55;
-            a.x -= sx * push;
-            b.x += sx * push;
-          } else {
-            const sy = dy === 0 ? (j % 2 ? 1 : -1) : Math.sign(dy);
-            const push = oy * 0.55;
-            a.y -= sy * push;
-            b.y += sy * push;
+  const box = (n: GardenNode) => (n.imageFile ? { w: 118, h: 118 } : { w: 220, h: 116 });
+  const repel = (passes: number) => {
+    for (let pass = 0; pass < passes; pass++) {
+      let moved = false;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j];
+          const ba = box(a), bb = box(b);
+          const minX = (ba.w + bb.w) / 2;
+          const minY = (ba.h + bb.h) / 2;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const ox = minX - Math.abs(dx);
+          const oy = minY - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (ox < oy) {
+              const sx = dx === 0 ? (i % 2 ? 1 : -1) : Math.sign(dx);
+              const push = ox * 0.56;
+              a.x -= sx * push;
+              b.x += sx * push;
+            } else {
+              const sy = dy === 0 ? (j % 2 ? 1 : -1) : Math.sign(dy);
+              const push = oy * 0.56;
+              a.y -= sy * push;
+              b.y += sy * push;
+            }
+            a.x = Math.max(130, Math.min(WIDTH - 130, a.x));
+            b.x = Math.max(130, Math.min(WIDTH - 130, b.x));
+            a.y = Math.max(88, Math.min(HEIGHT - 84, a.y));
+            b.y = Math.max(88, Math.min(HEIGHT - 84, b.y));
           }
-          a.x = Math.max(84, Math.min(WIDTH - 84, a.x));
-          b.x = Math.max(84, Math.min(WIDTH - 84, b.x));
-          a.y = Math.max(76, Math.min(HEIGHT - 76, a.y));
-          b.y = Math.max(76, Math.min(HEIGHT - 76, b.y));
         }
       }
+      if (!moved) break;
     }
-    if (!moved) break;
+  };
+
+  repel(24);
+
+  // Gently center & balance small/medium constellations, then run a final separation pass.
+  if (nodes.length >= 2) {
+    const minX = Math.min(...nodes.map(n => n.x)), maxX = Math.max(...nodes.map(n => n.x));
+    const minY = Math.min(...nodes.map(n => n.y)), maxY = Math.max(...nodes.map(n => n.y));
+    const spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
+    const padX = 156, padY = 92;
+    const availW = WIDTH - padX * 2, availH = HEIGHT - padY * 2;
+    const scale = Math.min(1.18, availW / spanX, availH / spanY);
+    const midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
+    for (const n of nodes) {
+      n.x = Math.max(padX, Math.min(WIDTH - padX, cx + (n.x - midX) * scale));
+      n.y = Math.max(padY, Math.min(HEIGHT - padY, cy + (n.y - midY) * scale));
+    }
+    repel(24);
+  } else if (nodes.length === 1) {
+    nodes[0].x = cx;
+    nodes[0].y = cy;
   }
+
   for (const n of nodes) {
     n.x = Math.round(n.x);
     n.y = Math.round(n.y);
   }
 
-  // Anchor each project label cleanly above its settled nodes (never touching a thumbnail).
+  // Anchor each project label cleanly above its settled nodes (never touching a card).
   for (const c of clusters) {
     const mine = nodes.filter(n => n.project === c.project);
     if (!mine.length) continue;
     c.x = Math.round(mine.reduce((s, n) => s + n.x, 0) / mine.length);
-    const topY = Math.min(...mine.map(n => n.y - (n.imageFile ? 36 : 30)));
-    c.y = Math.max(26, Math.round(topY - 22));
+    const topY = Math.min(...mine.map(n => n.y - (n.imageFile ? 54 : 50)));
+    c.y = Math.max(22, Math.round(topY - 18));
   }
 
   return { width: WIDTH, height: HEIGHT, nodes, edges, clusters, patterns, counts };

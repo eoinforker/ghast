@@ -491,7 +491,7 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .fr-dots { display: none; }
 }
 
-/* ——— Digital Garden: pure paper, plain-word controls, space over boxes ——— */
+/* ——— Digital Garden: native Block gallery Index & architectural studio pinboard Map ——— */
 .garden { padding: 0 var(--gutter) var(--s8); display: grid; gap: var(--s6); }
 .gd-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
 .gd-mode { display: inline-flex; align-items: baseline; gap: var(--s4); }
@@ -506,37 +506,40 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .gd-filter-menu { position: absolute; right: 0; top: calc(100% + 6px); left: auto; bottom: auto; min-width: 184px; z-index: 30; }
 
 .gd-stage-wrap { display: grid; gap: var(--s3); }
-.gd-stage { position: relative; height: min(56vh, 520px); min-height: 360px; overflow: hidden; background: transparent; cursor: grab; touch-action: none; user-select: none; }
+.gd-stage { position: relative; height: min(58vh, 560px); min-height: 400px; overflow: hidden; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); cursor: grab; touch-action: none; user-select: none; }
 .gd-stage:active { cursor: grabbing; }
 .gd-canvas { position: relative; width: 100%; height: 100%; transform-origin: center center; }
 .gd-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.gd-edge { fill: none; transition: opacity var(--t-quick) var(--ease); }
-.gd-edge.e-link { stroke: var(--go); stroke-width: 1.5; opacity: .7; }
-.gd-edge.e-room { stroke: var(--ink3); stroke-width: 1; opacity: .32; }
-.gd-edge.e-thread { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 4; opacity: .45; }
+.gd-tick { fill: none; stroke: var(--line); stroke-width: 1; }
+.gd-edge { fill: none; stroke-linecap: round; transition: opacity var(--t-quick) var(--ease); }
+.gd-edge.e-link { stroke: var(--go); stroke-width: 1.5; opacity: .68; }
+.gd-edge.e-room { stroke: var(--ink3); stroke-width: 1; opacity: .3; }
+.gd-edge.e-thread { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 4; opacity: .4; }
 .gd-edge.dim { opacity: .07; }
 .gd-edge.e-link.lit { opacity: .95; }
 .gd-edge.e-room.lit { opacity: .55; }
 
-.gd-cluster { position: absolute; translate: -50% -50%; z-index: 2; padding: 2px var(--s1); background: var(--paper); font: 400 12px/1 var(--sans); color: var(--ink3); white-space: nowrap; transition: color var(--t-quick) var(--ease); }
+.gd-cluster { position: absolute; translate: -50% -50%; z-index: 2; padding: 2px var(--s2); background: var(--paper); font: 500 12px/1 var(--sans); color: var(--ink3); white-space: nowrap; transition: color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .gd-cluster:hover { color: var(--ink); } }
 
 .gd-node { position: absolute; translate: -50% -50%; padding: 0; border-radius: 0; background: var(--paper); box-shadow: 0 0 0 1px var(--frame); overflow: hidden; transition: opacity var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-.gd-node.has-pic { width: 64px; height: 64px; }
+.gd-node.has-pic { width: 92px; height: 92px; }
 .gd-node.has-pic img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0; }
-.gd-node.is-text { max-width: 146px; min-width: 82px; padding: 8px 10px; text-align: left; }
+.gd-node.is-text { width: 192px; padding: var(--s3); text-align: left; }
 .gd-node.st-seed, .gd-node.st-growing, .gd-node.st-evergreen { z-index: 3; }
-.gd-card-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 400 12.5px/1.3 var(--argue); color: var(--ink); }
+.gd-plate { display: grid; gap: 4px; }
+.gd-card-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 500 13px/1.3 var(--sans); color: var(--ink); padding-right: 10px; }
+.gd-card-why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: italic 400 12.5px/1.32 var(--argue); color: var(--ink2); }
 .gd-node.on { z-index: 5; box-shadow: 0 0 0 1.5px var(--ink); }
 .gd-node.dim { opacity: .2; }
 @media (hover: hover) and (pointer: fine) { .gd-node:hover { z-index: 6; box-shadow: 0 0 0 1.5px var(--ink); } }
 
-.gd-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1px var(--paper); }
+.gd-dot { position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1px var(--paper); }
 .gd-dot.st-seed { background: var(--ink3); }
 .gd-dot.st-growing { background: var(--go); }
 .gd-dot.st-evergreen { background: var(--ink); }
 
-.gd-foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); min-height: 44px; padding-top: var(--s2); }
+.gd-foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); min-height: 44px; padding-top: var(--s1); }
 .gd-peek { min-width: 0; display: grid; gap: 2px; font-size: 13.5px; }
 .gd-peek-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
 .gd-peek-title b { font: 500 14px/1.3 var(--sans); color: var(--ink); }
@@ -547,21 +550,11 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .gd-controls button { min-width: 26px; height: 26px; padding: 0 var(--s2); border-radius: var(--r); font: 400 12.5px/1 var(--sans); color: var(--ink3); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .gd-controls button:hover { background: var(--fill); color: var(--ink); } }
 
-.gd-index { display: grid; gap: var(--s7); max-width: 920px; }
-.gd-sec { display: grid; gap: var(--s3); }
+.gd-index { display: grid; gap: var(--s8); }
+.gd-sec { display: grid; gap: var(--s4); }
 .gd-sec-h { display: flex; align-items: baseline; gap: var(--s2); }
-.gd-sec-h h2 { margin: 0; font: 400 14px/1.4 var(--sans); color: var(--ink3); }
+.gd-sec-h h2 { margin: 0; font: 500 13px/1.4 var(--sans); color: var(--ink3); }
 .gd-sec-h span { font: 400 12.5px/1 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
-.gd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
-.gd-row { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding: var(--s2) var(--s2); margin: 0 calc(-1 * var(--s2)); border-radius: var(--r); background: transparent; text-align: left; transition: background var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .gd-row:hover { background: var(--fill); } }
-.gd-th { width: 44px; height: 44px; object-fit: cover; border-radius: 0; display: block; box-shadow: 0 0 0 1px var(--line); }
-.gd-th.text { display: grid; place-items: center; background: var(--paper); color: var(--ink3); font: 400 15px/1 var(--argue); }
-.gd-row-body { min-width: 0; display: grid; gap: 2px; }
-.gd-row-body b { font: 500 15px/1.3 var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gd-row-body .why { margin: 0; font-size: 14.5px; line-height: 1.35; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gd-snip { font: 400 14px/1.35 var(--sans); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gd-row-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s3); font: 400 12.5px/1 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Focus inline diary editor & growth-stage pills */
 .fw-edit { width: 100%; min-height: 260px; padding: 0; border: 0; resize: none; background: transparent; color: var(--ink); font: 400 16.5px/1.62 var(--sans); caret-color: var(--go); outline: none; }
@@ -579,8 +572,6 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .cp-stages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s1); }
 
 @media (max-width: 720px) {
-  .gd-row { grid-template-columns: 38px minmax(0, 1fr); }
-  .gd-row-meta { grid-column: 2; justify-content: flex-start; }
   .gd-foot { flex-direction: column; align-items: flex-start; }
 }
 

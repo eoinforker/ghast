@@ -205,8 +205,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 
 /* Public Garden: open editorial rows on paper grouped non-chronologically by tending stage. */
 .garden-sections{display:grid;gap:clamp(32px,4vw,52px);margin-top:clamp(24px,3vw,36px)}
-.garden-group h2{font:650 18px/1.2 var(--display);letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.garden-group h2{font:650 18px/1.2 var(--display);letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px;margin-bottom:18px}
 .garden-group h2 small{font:400 13px/1 var(--sans);color:var(--ink3);font-variant-numeric:tabular-nums}
+.garden-group .grid{margin-top:0}
 .garden-rows{display:grid;gap:2px;max-width:48em}
 .garden-row{display:grid;gap:3px;padding:10px 0}
 .garden-row a{display:grid;gap:3px}
@@ -398,10 +399,10 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
       ['Notes & references', garden.filter(b => !b.stage).sort(byAlpha)],
     ];
     return `<div class="garden-sections">${groups.filter(([, list]) => list.length).map(([heading, list]) =>
-      `<section class="garden-group"><h2>${esc(heading)} <small>${list.length}</small></h2><ul class="garden-rows">${list.map(b => {
+      `<section class="garden-group"><h2>${esc(heading)} <small>${list.length}</small></h2><div class="grid">${list.map(b => {
         const to = link(blockPath({ handle: p.handle, slug: b.slug }, b.id)), why = b.why.trim();
-        return `<li class="garden-row"><a href="${to}"><b>${esc(b.title || 'Untitled')}</b>${why ? `<i>${esc(cut(why, 180))}</i>` : ''}<small>${esc(cut(b.room, 48))} · ${esc(b.kind)}</small></a></li>`;
-      }).join('')}</ul></section>`).join('\n')}</div>`;
+        return `<figure class="blk"><a class="pic" href="${to}"${b.file ? '' : ` aria-label="${esc(b.title || 'Untitled')}"`}>${thumb(b)}</a><figcaption class="cap"><b><a href="${to}">${esc(b.title || 'Untitled')}</a></b>${why ? `<i>${esc(cut(why, 180))}</i>` : ''}<small>${esc(cut(b.room, 48))} · ${esc(b.kind)}</small></figcaption></figure>`;
+      }).join('\n')}</div></section>`).join('\n')}</div>`;
   })() : '';
   const showingRooms = !kept && !garden;
   const tabs = `<nav class="tabs" aria-label="${esc(p.name)}"><a href="${link(path)}"${showingRooms ? ' aria-current="page"' : ''}>Rooms</a><a href="${link(`${path}?show=garden`)}"${garden ? ' aria-current="page"' : ''}>Garden</a><a href="${link(`${path}?show=kept`)}"${kept ? ' aria-current="page"' : ''} rel="nofollow">Kept</a></nav>`;
