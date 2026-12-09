@@ -473,6 +473,32 @@ html:has(.menu[open]) { overflow: hidden; }
 .cmp dd { margin: 4px 0 0; color: var(--ink-2); }
 .cmp section > .pill { display: flex; width: max-content; margin: 26px auto 0; }
 .cmp .better { padding: 16px 18px; border-radius: var(--r); background: var(--fill); }
+/* One example followed all the way through: what was kept and let go with its why, the standard it fed, and what an agent reads. */
+.chain { max-width: 880px; margin: 44px auto 0; display: grid; gap: 44px; text-align: left; }
+.ch-intro { max-width: 34em; margin: 0 auto; color: var(--ink-2); font-size: 17px; line-height: 1.45; text-align: center; text-wrap: pretty; }
+.ch-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 48px); align-items: start; justify-items: center; }
+.ch-pair .blk img { width: auto; max-width: 100%; max-height: 460px; }
+.ch-pair > div { width: 100%; }
+.ch-k { display: block; margin-bottom: 10px; color: var(--ink-3); font-size: 14px; letter-spacing: 0; }
+.ch-step { max-width: 40rem; width: 100%; margin: 0 auto; }
+.ch-step h2 { margin: 0 0 12px; color: var(--ink-3); font: 500 15px/1.3 var(--sans); letter-spacing: 0; }
+.ch-step .std-say { margin: 0; }
+.ch-from { margin: 12px 0 0; color: var(--ink-3); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.ch-agent { margin: 0; padding: 18px 20px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font: 400 13.5px/1.6 var(--mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmp .only { gap: 6px; }
+.cmp .only dt:not(:first-child) { margin-top: 18px; }
+.cmp .only dt { font: 700 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
+.cmp .say { margin: 26px 0 0; color: var(--ink-2); }
+.cmp-quiet { margin: 18px 0 0; color: var(--ink-3); font-size: 16px; }
+.rows { margin-top: 26px; display: grid; gap: 30px; }
+.rows h3 { margin: 0 0 6px; font: 700 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
+.rows p { margin: 6px 0 0; color: var(--ink-2); }
+.rows p b, .both p b { font-weight: 500; color: var(--ink); }
+.both figure { width: min(420px, 80%); margin: 30px auto 0; }
+.both figure.blk { width: 100%; }
+.both figure img { display: block; width: 100%; height: auto; }
+.both p { margin: 22px 0 0; color: var(--ink-2); }
+.both .cmp-quiet { color: var(--ink-3); font-size: 16px; }
 /* Other comparisons: a ruled list, the question, one line, an arrow. */
 .others { max-width: 760px; margin: 56px auto 0; padding: 0 20px; list-style: none; }
 .others { display: grid; gap: 4px; }

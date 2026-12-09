@@ -59,6 +59,8 @@ const shot = (name, alt) => {
 const still = (name, alt) => { const [w, h] = size(`shots/${name}.webp`); return `<img src="/shots/${name}.webp" width="${w}" height="${h}" loading="lazy" alt="${alt}">`; };
 // A photograph from public/photos (credited in public/photos/CREDITS.md and on the colophon).
 const photo = (name, alt) => { const [w, h] = size(`photos/${name}.webp`); return `<img class="photo" src="/photos/${name}.webp" width="${w}" height="${h}" alt="${alt}" fetchpriority="high">`; };
+// The same, further down a page, where it can wait to load (the compare pages' last word).
+const fig = (name, alt) => { const [w, h] = size(`photos/${name}.webp`); return `<img class="photo" src="/photos/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy">`; };
 
 // The example project Ghast ships with (Resources/Demo): Glasshouse, a designer's references for six
 // posters, every picture a real work from an open collection (public/photos/CREDITS.md). Every title and
@@ -195,6 +197,7 @@ const fill = (text, vars) => text
   .replace(/\{\{shot:([\w-]+)\|([^}]*)\}\}/g, (_, n, a) => shot(n, a))
   .replace(/\{\{still:([\w-]+)\|([^}]*)\}\}/g, (_, n, a) => still(n, a))
   .replace(/\{\{photo:([\w-]+)\|([^}]*)\}\}/g, (_, n, a) => photo(n, a))
+  .replace(/\{\{fig:([\w-]+)\|([^}]*)\}\}/g, (_, n, a) => fig(n, a))
   .replace(/\{\{asset:([^|}]*)\|([^}]*)\}\}/g, (_, l, p) => asset(l, p))
   .replace(/\{\{ghost:(\w+):(\d+)\}\}/g, (_, m, s) => ghost(m, +s))
   .replace(/\{\{mark:(\d+)\}\}/g, (_, s) => mark(+s))

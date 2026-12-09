@@ -535,7 +535,7 @@ describe('website', () => {
   });
 
   it('gives every inner page its own object and a headline smaller than the home page’s', () => {
-    for (const [f, pic] of [['pricing/index.html', '/photos/students.webp'], ['compare/index.html', '/photos/academy.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/shots/web-room-light.webp'], ['compare/sublime/index.html', '/shots/block-light.webp'], ['compare/figma/index.html', '/shots/evolution-light.webp'], ['manifesto/index.html', '/photos/taihu.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
+    for (const [f, pic] of [['pricing/index.html', '/photos/students.webp'], ['compare/index.html', '/photos/academy.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/shots/ex-dow-lily.webp'], ['compare/sublime/index.html', '/shots/ex-delany-botanical.webp'], ['compare/figma/index.html', '/shots/ex-moser-roses.webp'], ['manifesto/index.html', '/photos/taihu.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
       expect(read(path.join(pub, f)).match(/<section class="page-hero">[\s\S]*?<\/section>|<article>[\s\S]*?<\/article>/g)!.join(''), f).toContain(pic);
     const css = read(path.join(pub, 'assets', 'site.css'));
     expect(css).toMatch(/\.page-hero h1 \{ font-size: clamp\(40px, 5\.4vw, 76px\);/);
@@ -543,6 +543,22 @@ describe('website', () => {
     for (const a of read(path.join(pub, 'changelog', 'index.html')).match(/<article>[\s\S]*?<\/article>/g)!) {
       expect(a).toMatch(/<figure class="log-pic"><picture>/);
       expect(a).toMatch(/<details class="log-more">/);
+    }
+  });
+
+  // The owner: "no repetition of photos." A picture is shown at most once on a page: every <img>, video poster and CSS
+  // background, with ?v=, the light and dark stills and the example's own copy (shots/ex-x) counted as the one picture.
+  // The colophon's register of every work, folded behind a disclosure, is a list of credits, so it is left out.
+  // The home page is left out until its own pass (its hero, captures row, related cluster, search, wall and piles still repeat).
+  it('shows each picture at most once on a page', () => {
+    const norm = (u: string) => u.split(/[?#]/)[0].replace(/-(light|dark)(\.\w+)$/, '$2').replace(/\.(jpe?g|png|mp4)$/, '.webp').replace(/^.*?\/(photos|shots)\//, '/$1/').replace(/^\/shots\/ex-/, '/photos/');
+    for (const f of pages) {
+      const rel = path.relative(pub, f);
+      if (rel === 'index.html') continue;
+      const html = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '').replace(/<ul class="works">[\s\S]*?<\/ul>/, '');
+      const urls = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g), ...html.matchAll(/<video\b[^>]*?\sposter="([^"]+)"/g), ...html.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)].map(m => norm(m[1]));
+      const twice = [...new Set(urls.filter((u, i) => urls.indexOf(u) !== i))];
+      expect(twice, rel).toEqual([]);
     }
   });
 

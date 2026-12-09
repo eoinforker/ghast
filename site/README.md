@@ -81,9 +81,14 @@ malachite colour wash with the pages set large.
 The other pages open on a smaller line (76px at most) with an object of
 their own (a stone, a print from The Met, or the app), then one quiet
 column. The changelog leads each release with a picture and keeps the full
-list behind a disclosure. Compare pages set the two tools side by side, question by
-question, end each with a pill, and end by saying where the other tool is
-better.
+list behind a disclosure. Compare pages lead with one sentence (Are.na keeps what
+you found, Sublime finds you more, Ghast keeps why you chose it and turns that into
+your own standards), then follow one Glasshouse example all the way through: what
+was kept and let go with its why, the standard it fed, and the lines an agent reads
+over MCP, copied from what `memorytools.ts` answers. A few plain rows set the tools
+side by side, and each page ends with where the other tool is better and how to use
+both. No picture is shown twice on a page (the site's test checks every page but
+the home page, which still repeats some).
 
 - **Colour.** Gesso (`#fafaf8`) by day: the primer laid on a canvas before
   anything else, brighter than paper, barely warm, never cream and never
