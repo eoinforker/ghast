@@ -1,6 +1,6 @@
 // Serves the Ghast website from KV: one key per file, keyed by its path.
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', ico: 'image/x-icon', woff2: 'font/woff2', mp4: 'video/mp4', webm: 'video/webm', txt: 'text/plain; charset=utf-8', xml: 'application/xml', md: 'text/plain; charset=utf-8', mjs: 'text/javascript; charset=utf-8' };
-const VERSION = '20261209g';
+const VERSION = '20261209h';
 const typeOf = k => TYPES[(k.split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
 export default {
   async fetch(req, env) {

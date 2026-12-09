@@ -61,7 +61,6 @@ body.s-home {
    set's height, 38% across, sunk a little into the case, so it sits. --gw is its width, and about its height. */
 .s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(38% - var(--gw) / 2); top: calc(66% - var(--gw)); width: var(--gw); }
 .s-perch .sketch { width: 100%; }
-.s-file { position: absolute; z-index: 3; left: 62%; top: 46%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
 .s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 600 clamp(22px, 1.75vw, 28px)/1 var(--say); letter-spacing: -.045em; }
 
 /* Round the line, a few things kept with their line of why, as the app keeps them: the example's works, and one of the
@@ -260,7 +259,6 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-hero h1 .w { display: block; }
   .s-obj { width: min(84vw, calc(52vw * var(--ar))); margin-top: 3vw; }
   .s-perch { --gw: 34px; }
-  .s-file { left: 58%; top: 46%; right: auto; bottom: auto; }
   .s-sub { margin-top: 26px; font-size: 22px; }
   .s-kept { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; max-width: 30rem; margin: 30px auto 0; padding: 0 16px; }
   .s-kept li[class] { position: static; width: auto; translate: none !important; }

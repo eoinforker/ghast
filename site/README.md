@@ -31,8 +31,7 @@ grey words under them. Its own styles and script are `assets/home.css` and
 1. **Hero**: "keep why you designed it that way." in Bricolage Grotesque 800,
    with a pale green block that settles once behind "why". Peter Dollond's
    pocket set of drawing instruments (The Met, cut out) stands in front of the
-   second line; the line-drawn ghost sits on its open case and a small
-   `why.txt` chip lies on the instruments beside it. Under it, in grey: "your reasons add up to your own standards."
+   second line; the line-drawn ghost sits on its open case. Under it, in grey: "your reasons add up to your own standards."
    Four things kept with their line of why (three of the example's works
    and the owner's field of poppies, at no more than its own size) sit
    round the drawing set on a computer and drift a little as you scroll; on a
