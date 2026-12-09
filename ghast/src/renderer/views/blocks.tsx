@@ -4,9 +4,7 @@ import { Thread, reconcileBoard } from '../../core/sense';
 import { findBlocks } from '../../core/palette';
 import { Entry, ProjectMeta, ThemeBoard } from '../../core/types';
 import { DEFAULT_FILTER, Filter, applyFilter, typeOf } from '../../core/filter';
-import { ago, call, fmtDay, onWeb } from '../api';
-import { LibraryStart } from './start-web';
-import { Block, Empty, Icon, I, press } from '../parts';
+import { Block, Empty, Icon, I } from '../parts';
 import { useShown } from '../selection';
 
 /** What a grid shows: one short filter (a kind, an order), and, from a standard, only the captures behind it. */
@@ -97,13 +95,16 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
   // When the first things arrive in an empty project, the page starts again from its cover.
   const had = useRef(entries.length);
   useEffect(() => { if (!had.current && entries.length) document.querySelector('.content')?.scrollTo(0, 0); had.current = entries.length; }, [entries.length]);
-  if (!entries.length) return onWeb ? <LibraryStart project={meta.name} fresh={!!fresh} onAdd={onAdd} onExample={onExample} /> : <Start project={meta.name} onSources={onSources} onAdd={onAdd} gesture={gesture} />;
-  const first = entries[0], last = entries[entries.length - 1];
-  const groups = board.groups.filter(g => g.ids.length).slice(0, 3);
-  // One group that Ghast named for everything is not yet a theme worth listing.
-  const sorted = groups.length > 1 || groups.some(g => g.title !== 'Unsorted');
-  const leaf = (f: string) => f.split(/[\\/]/).filter(Boolean).pop() ?? f;
-  const sources: [string, string][] = [...(meta.repo ? [['Git', leaf(meta.repo)] as [string, string]] : []), ...(meta.folders?.length ? [['Folders', meta.folders.map(leaf).join(', ')] as [string, string]] : []), ...(meta.figmaFile ? [['Figma', 'Connected'] as [string, string]] : [])];
+  if (!entries.length) {
+    if (query.trim() || view.type !== 'all' || view.only) {
+      return (
+        <div className="channel">
+          <Empty title="Nothing matches"><p className="quiet">Try fewer words, or another kind.</p></Empty>
+        </div>
+      );
+    }
+    return <Start project={meta.name} onSources={onSources} onAdd={onAdd} gesture={gesture} fresh={!!fresh} onExample={onExample} />;
+  }
   return (
     <div className="channel">
       {query.trim() && <p className="tl-count">{list.length} of {entries.length} match “{query.trim()}”</p>}
@@ -113,28 +114,44 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
   );
 }
 
-/** An empty project: most of its history already exists somewhere, so offer to bring it. */
-export function Start({ project, onSources, onAdd, gesture }: { project: string; onSources: () => void; onAdd: (what: 'note' | 'link') => void; gesture: string }) {
-  const pick = (method: string) => () => call(method, project);
-  // What anyone can do, as plain rows; on a computer, the past it can bring in sits under them.
-  const doors = (
-    <div className="tiles doors">
-      <button className="door" onClick={pick('pickFiles')}><Icon d={I.clip} size={16} /><b>{onWeb ? 'Add pictures or files' : 'Add files'}</b><span>or drop them anywhere on the page</span></button>
-      <button className="door" onClick={() => onAdd('note')}><Icon d={I.note} size={16} /><b>Write a note</b></button>
-      <button className="door" onClick={() => onAdd('link')}><Icon d={I.link} size={16} /><b>Paste a link</b></button>
-    </div>
-  );
+/** An empty project: three quiet, actionable starter cards directly on the paper grid. */
+export function Start({ project, onSources, onAdd, fresh, onExample }: {
+  project: string; onSources: () => void; onAdd: (what: 'note' | 'link') => void; gesture: string;
+  fresh?: boolean; onExample?: () => void;
+}) {
   return (
-    <div className="start">
-      <h2>Nothing in {project} yet</h2>
-      {doors}
-      <p className="or">Or bring in what already exists</p>
-      <div className="tiles doors past">
-        <button className="door" onClick={() => call('shoot')}><Icon d={I.camera} size={16} /><b>Capture the screen</b><span>{gesture}, from any app</span></button>
-        <button className="door" onClick={pick('pickRepo')}><Icon d={I.git} size={16} /><b>Git history</b><span>each commit as a block</span></button>
-        <button className="door" onClick={pick('pickWatchFolder')}><Icon d={I.folder} size={16} /><b>A folder of exports</b><span>what is saved there arrives here</span></button>
-        <button className="door" onClick={onSources}><Icon d={I.out} size={16} /><b>A Figma file’s versions</b><span>through Sources</span></button>
+    <section className="channel starter-empty" aria-label={`Start ${project}`}>
+      <div className="blocks grid starter-grid">
+        <button type="button" className="starter-card" onClick={() => onAdd('note')}>
+          <Icon d={I.note} size={16} />
+          <span className="starter-body">
+            <b className="starter-title">Write a seed note</b>
+            <span className="starter-desc">Jot down a thought, diary entry, or [[link]].</span>
+          </span>
+        </button>
+        <button type="button" className="starter-card" onClick={() => onAdd('link')}>
+          <Icon d={I.link} size={16} />
+          <span className="starter-body">
+            <b className="starter-title">Paste a link</b>
+            <span className="starter-desc">Keep an article, site, or reference with your why.</span>
+          </span>
+        </button>
+        <button type="button" className="starter-card" onClick={onSources}>
+          <Icon d={I.folder} size={16} />
+          <span className="starter-body">
+            <b className="starter-title">Drop work or connect a source</b>
+            <span className="starter-desc">Drag images straight onto this page, or connect Figma / a folder.</span>
+          </span>
+        </button>
       </div>
-    </div>
+      {fresh && onExample && (
+        <div className="starter-example">
+          <button type="button" className="starter-example-btn" onClick={onExample}>
+            <b>Look round the example</b>
+            <span>Glasshouse, six posters and why</span>
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

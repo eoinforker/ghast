@@ -65,8 +65,15 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const go = (s: Step) => { setStep(s); setCur(null); setDone(false); setWhy(''); };
   const finish = () => onDone(kept.length ? project : null);
 
-  // Focus goes to the step's heading (or its field), so a screen reader hears where it is and the keyboard starts there.
-  useEffect(() => { const el = box.current?.querySelector<HTMLElement>('#fr-why, h1'); el?.focus({ preventScroll: true }); box.current?.scrollTo(0, 0); }, [step, cur, done]);
+  // Focus goes to the step's field (on desktop) or heading, so a screen reader hears where it is and the keyboard starts there.
+  useEffect(() => {
+    const fine = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const el = box.current?.querySelector<HTMLElement>('#fr-why')
+      ?? (fine ? box.current?.querySelector<HTMLElement>('.fr-you .av-name') : null)
+      ?? box.current?.querySelector<HTMLElement>('h1');
+    el?.focus({ preventScroll: true });
+    box.current?.scrollTo(0, 0);
+  }, [step, cur, done]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } };
     window.addEventListener('keydown', key, true);
@@ -143,7 +150,12 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         </section>}
         {step === 'welcome' && !perch && <section className="fr-q"><h1 tabIndex={-1}>keep why you made it that way.</h1><div className="fr-acts center"><button className="fr-btn" onClick={next}>Start</button></div></section>}
 
-        {step === 'you' && <section className="fr-you">
+        {step === 'you' && <section className="fr-you" onKeyDown={e => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229 && e.target instanceof HTMLInputElement && e.target.classList.contains('av-name')) {
+            e.preventDefault();
+            next();
+          }
+        }}>
           <div className="fr-you-ctrl">
             <h1 tabIndex={-1}>make it yours.</h1>
             <p className="fr-sub">Add a picture or pick a badge so You stands apart from your Library, and choose a look.</p>
@@ -154,9 +166,13 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
               <Seg label="Appearance" value={appearance === 'custom' ? 'system' : appearance} options={APPEARANCES} set={a => call('saveSettings', { appearance: a })} />
             </div>
             <div className="fr-acts">
-              <button className="fr-btn" onClick={next}>Continue</button>
+              <span className="fr-go-wrap">
+                <button className="fr-btn" onClick={next}>Continue</button>
+                <kbd className="fr-kbd" aria-hidden="true">Enter ↵</kbd>
+              </span>
               <button className="fr-link" onClick={next}>Skip for now</button>
             </div>
+            <p className="fr-pledge">Local-first. No feeds, no follower counts, no ads. Export everything anytime.</p>
           </div>
           <div className="fr-you-stage" aria-hidden>
             <div className="fr-card-prev">
