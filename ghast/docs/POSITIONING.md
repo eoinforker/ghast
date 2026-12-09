@@ -13,7 +13,17 @@ Brand-guidelines platforms give a company one living home for its standards. Gha
 4. **Give my agents context.** My standards and reasons, read by Claude, Cursor or any MCP client, with a token I can revoke and a record of every read. (The memory API and MCP tools.)
 
 ## Who it is for
-**Designers, clearly and only, at first.** The way Notion, Sublime and Are.na grew: serve one group so well that it spreads, then welcome the people next to it. The site, the app's examples and the copy all speak to designers and use design work. Others who make things (illustrators, artists, video makers, writers, students) are welcome, and can be told so in one quiet line. They are not a list on the front page until they are a real, served audience. Teams are designers working together. Individuals are never the afterthought.
+**Designers and artists first.** The way Notion, Sublime and Are.na grew: serve one group so well that it spreads. The site, the app's examples and the copy speak to designers and artists and use their work. **True artists must love it**, which decides how it looks: the work always leads and the chrome stays quiet.
+
+It is welcoming to anyone inspired by art and design, by collecting, by building a brand of their own or by following their own identity. They can be told so in one quiet line; they are not a list of professions on the front page. Teams are people working together. Individuals are never the afterthought.
+
+## Principles (the owner, December 2026)
+> "We are aiming for the best UX experience overall and ability to access content from anywhere while maintaining freeness or upgrade to store more data cost. Is pay for your own storage."
+
+- **Limitless in what you keep, consistent in how it's shown.** Keep anything, as much as you like, in any shape; every piece is shown the same calm way, so a library of thousands still looks like one person's.
+- **Your content from anywhere.** The desktop app is where you capture; the same library is there on the web and on your phone when you sign in.
+- **Free, with more storage at cost.** Everything Ghast does is free. The library on your own computer has no limit, because it is your own disk. An account holds a set amount in sync, free; beyond that you pay for your own storage, at what it costs us, with nothing on top, and the price is shown before you pay. Storage buys room, never features.
+- **The work leads.** Pictures at their real shapes, the chrome few and quiet, nothing louder than the work. If an artist would not put their own work in it, it isn't done.
 
 ## What it is not
 - Not a company brand portal: no approval workflows, asset gatekeeping or seats as the point.
@@ -30,6 +40,7 @@ Ghast is inherently social through teams and publishing. It's the kind where peo
 Quiet by default; nothing is counted on a person's page.
 
 ## How this shows up
-- **Website:** speaks to designers only, with at most one quiet line welcoming anyone who makes things. The hero says the job ("Keep why you designed it that way."). The four jobs above are the features, in that order. "Standards for one person" is the idea a visitor should leave with. Name the category plainly; never name a competitor in a headline.
+- **Website:** speaks to designers and artists, with at most one quiet line welcoming anyone who collects, builds a brand of their own or follows their own identity. The hero says the job ("Keep why you designed it that way."). The four jobs above are the features, in that order. "Standards for one person" is the idea a visitor should leave with. Name the category plainly; never name a competitor in a headline.
 - **App:** a project should be able to open as **its standards**: the principles, the palette and type in use, the decisions, and the dead ends, all generated from the person's own captures and cited. That page is publishable as a room and readable by agents. Today that is the Memory page; it should become a first-class view of a project (and of the whole library). It is the clearest single expression of the idea and the next thing to build.
 - **Copy:** "your standards", "how you work", "what you publish", "what your tools know". Plain, specific, never "brand guidelines" jargon.
+- **Pricing:** free, and storage beyond the free amount at cost. Never a feature held back for a paid plan.

@@ -208,12 +208,12 @@ describe('website', () => {
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/\b\d[\d,]*\+?\s+(people|designers|followers|members|users|creators|teams)\b/i);
   });
 
-  it('speaks to designers, and says only once, near the end, that it works for anyone who makes things', () => {
+  it('speaks to designers and artists, and says only once, near the end, that it is open to anyone who collects, builds a brand or follows their own eye', () => {
     const home = read(path.join(pub, 'index.html'));
     const text = home.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    expect(text.match(/anyone who makes things/g)).toHaveLength(1);
+    expect(text.match(/open to anyone who collects/g)).toHaveLength(1);
     const verse = home.match(/<section class="s-stanza"[\s\S]*?<\/section>/)![0];
-    expect(verse.replace(/<br>/g, ' ')).toMatch(/made for design work\. it works the same for anyone who makes things\./);
+    expect(verse.replace(/<br>/g, ' ')).toMatch(/made for designers and artists\. open to anyone who collects, builds a brand of their own or follows their own eye\./);
     expect(home.indexOf('class="s-stanza"')).toBeGreaterThan(home.indexOf('class="s-does"'));
   });
 

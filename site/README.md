@@ -147,11 +147,15 @@ claim sync or a web app. Where storage must be described as it is today, it
 is small print: captures are kept on your computer; a room you make public
 lives at a web address.
 
-On price, the site may say only what `ghast/src/core/plans.ts` says:
-every individual keeps everything, free, forever; Ghast for teams is in
-free preview, with no price set, nothing charged and no card asked for.
-It names what teams do not have yet (payment, SAML, SCIM) rather than
-implying it.
+On price (the owner, December 2026: "pay for your own storage"): Ghast is
+free. The library on your computer has no limit (it is your own disk); an
+account holds 10 GB in sync for free (`MAX_ARCHIVE_BYTES` in
+`ghast/service`), and rooms 2 GB of pictures. Storage beyond that is billed
+at what it costs us, with nothing on top, shown before you pay, and is
+marked as coming: no price per GB is set and nothing is charged. Teams are
+in free preview. The site names what is not built (paying, SAML, SCIM)
+rather than implying it. `ghast/src/core/plans.ts` still says teams are
+the only thing ever charged for; it should follow this.
 
 ## Change something
 
@@ -267,7 +271,7 @@ Read `reports/Arena Sublime and Figma teardown.md` before changing the site. The
 
 - **The hero line is "Keep why you designed it that way."** in upright sans, no italic, no highlighter. The lede: "Capture your work as it happens, with one line about why. Later, you, your team and your AI tools can see what you chose, what you dropped, and the reasons." Keep them unless the owner changes them.
 - **Both halves, in that order** (`ghast/docs/POSITIONING.md`): you keep why you designed it that way (the habit), and that builds your own standards (the outcome). Standards for one person or a small group, never a company's brand portal. The home page's features are the four jobs, in order: consistent, documented as you work, published, read by your agents.
-- **Designers first.** The whole site speaks to designers, with design work in every example. No list of professions and no for-whom element; one quiet line near the end (the closing note) says it also works for anyone who makes things: illustration, video, writing, study.
+- **Designers and artists first.** The whole site speaks to them, with real work in every example, and true artists must love it: the work leads, the chrome stays quiet. No list of professions and no for-whom element; one quiet line near the end (the stanza) says it is open to anyone who collects, builds a brand of their own or follows their own eye.
 - **Social the communal way.** Teams, rooms, following someone's standards, building on work with credit, conversation beside the work. Only what is built is shown as built; the rest is marked "Coming, not built yet". Never a feed, likes, follower counts, scores or counts of people.
 - **The colophon** (`/colophon/`) names the type and why, how the pictures are made, the tools, how AI was and was not used, and the money. Link it from the footer. Keep every claim on it true and checkable.
 - **The system is the lab's** (`lab/home.html`, December 2026): Bricolage Grotesque headlines, Source Serif 4 statements (italic only for a person's own words), Geist for the interface and Geist Mono only for machine data; one flat malachite accent and greys; hairlines; two radii; one shadow for what floats; quiet motion (fades and colour, never a spring, a lift or a slide, ghast/docs/TASTE.md picks 3 to 6) tied to the reader, off under reduced motion; light and dark.
