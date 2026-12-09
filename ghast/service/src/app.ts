@@ -9,7 +9,7 @@
 
 import { Mailer, mailerFrom } from './mail';
 import { Feed, jsonFeed, robots, rssFeed, sitemap } from './feeds';
-import { Site, blockPage, explorePage, gonePage, linkPage, messagePage, notFoundPage, profilePage, reportPage, resetPage, roomPage } from './pages';
+import { Site, blockPage, explorePage, gonePage, linkPage, messagePage, notFoundPage, profilePage, reportPage, resetPage, roomEmbedPage, roomPage } from './pages';
 import { BLOB_MAX, CHUNK, createSync, partKey } from './sync';
 import { csrfOf, withWeb } from './web';
 import { createMemory } from './memory';
@@ -23,6 +23,7 @@ import { standardsPage } from './standards';
 import { Standards, cleanStandards } from '../../src/core/standards';
 import { contentHashes, receiptOut, signerFrom, verifyReceipt, whyText } from '../../src/core/attest';
 import { ProcessBlock, cleanBlockProcess, cleanProjectProcess, trailOf } from '../../src/core/process';
+import { GrowthStage, validStage } from '../../src/core/types';
 import { arenaProxy } from './arena';
 import { embedRelay } from './embed';
 
@@ -59,6 +60,7 @@ export interface Env {
 export interface PublicBlock {
   id: string; title: string; why: string; kind: string; body: string; link: string; project: string; madeAt: string;
   file: string; w?: number; h?: number; via?: { handle: string; slug: string; id: string }; connections?: number;
+  stage?: GrowthStage; links?: string[];
 }
 export interface PublicRoom {
   handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[]; blocks?: PublicBlock[];
@@ -75,10 +77,16 @@ export interface PublicRoom {
 }
 /** As much of a block as a link to it shows. */
 export interface BlockRef { id: string; title: string; kind: string; body: string; file: string; w?: number; h?: number }
+/** Another public block by the same owner, resolved via [[Title]] or explicit links. */
+export interface GardenRef { id: string; title: string; slug: string; room: string; kind: string; stage?: GrowthStage }
 /** One block on its own page: where it sits in its room, its neighbours, and the public rooms of other people who connected it. */
 export interface BlockView {
   room: PublicRoom; block: PublicBlock; index: number; total: number; prev?: BlockRef; next?: BlockRef;
   rooms: { handle: string; name: string; slug: string; title: string; id: string }[];
+  /** Public blocks of the same owner that this block cites via [[Title]] or explicit links. */
+  mentions?: GardenRef[];
+  /** Public blocks of the same owner that cite or link to this block. */
+  backlinks?: GardenRef[];
 }
 /** A block in a feed: with the room it is in, and its picture's type and size where known. */
 export interface FeedItem extends PublicBlock { slug: string; room: string; type?: string; size?: number }
@@ -98,9 +106,13 @@ export interface Profile {
   facts?: ArchiveFacts; keepsakes?: ShownKeepsake[];
   /** Public projects whose process they chose to show, newest first. Empty until they choose one. */
   work: WorkItem[];
+  /** When true, public pages render as a quiet standalone personal site rather than inside Ghast's social chrome. */
+  siteMode?: boolean;
 }
 /** A block someone kept from another person, in one of their public rooms. */
 export interface KeptBlock extends PublicBlock { slug: string; room: string }
+/** A public block in someone's garden, with the room it lives in. */
+export interface GardenBlock extends PublicBlock { slug: string; room: string }
 /** Told once to a block's first owner: someone connected it into a public room of theirs, with a line in their words if they wrote one. */
 export interface ConnectionNote { handle: string; name: string; slug: string; room: string; block: string; title: string; words: string; at: string }
 
@@ -190,6 +202,27 @@ const secret = () => url64(b64(crypto.getRandomValues(new Uint8Array(32))));
 const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 const sha256 = async (data: ArrayBuffer | string) => hex(await crypto.subtle.digest('SHA-256', typeof data === 'string' ? new TextEncoder().encode(data) : data));
 const clip = (v: unknown, max = LIMITS.text) => (typeof v === 'string' ? v : '').slice(0, max);
+const cleanLinks = (v: unknown): string[] => {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>(), out: string[] = [];
+  for (const x of v) {
+    const k = clip(x, 80).trim();
+    if (k && !seen.has(k) && out.length < 60) { seen.add(k); out.push(k); }
+  }
+  return out;
+};
+const MENTION_RE = /\[\[([^\[\]\n]{1,120})\]\]/g;
+const normTitle = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const extractPublicMentions = (text: string): string[] => {
+  if (!text) return [];
+  const seen = new Set<string>(), out: string[] = [];
+  for (const m of text.matchAll(MENTION_RE)) {
+    const label = m[1].trim(), key = normTitle(label);
+    if (!key || seen.has(key)) continue;
+    seen.add(key); out.push(label);
+  }
+  return out;
+};
 const chunks = <T>(list: T[], n: number) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 const marks = (n: number) => Array(n).fill('?').join(', ');
 const size = (bytes: number) => bytes >= 1024 * MB ? `${+(bytes / 1024 / MB).toFixed(1)} GB` : `${Math.round(bytes / MB)} MB`;
@@ -277,7 +310,7 @@ async function body<T = any>(req: Request): Promise<T> {
   return (v && typeof v === 'object' && !Array.isArray(v) ? v : fail(400, 'That was not valid JSON.')) as T;
 }
 
-interface User { id: string; handle: string; email: string; name: string; bio: string; place: string; link: string; facts: string; keepsakes: string; pass: string; created_at: string; email_verified_at: string | null; suspended_at: string | null; suspended_reason: string }
+interface User { id: string; handle: string; email: string; name: string; bio: string; place: string; link: string; facts: string; keepsakes: string; pass: string; created_at: string; email_verified_at: string | null; suspended_at: string | null; suspended_reason: string; site_mode?: number }
 interface Page { limit: number; cursor?: string }
 type MailState = 'sent' | 'off' | 'failed';
 
@@ -293,6 +326,14 @@ export function createApp(env: Env, opts: Options = {}) {
   const one = <T = any>(sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v).first<T>();
   const many = async <T = any>(sql: string, ...v: unknown[]) => (await db.prepare(sql).bind(...v).all<T>()).results;
   const run = (sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v).run();
+  // Safe lazy column additions for databases created before standalone site mode / garden stages existed.
+  let siteModeCol: Promise<void> | null = null;
+  const ensureSiteModeCol = () => siteModeCol ??= run('ALTER TABLE users ADD COLUMN site_mode INTEGER NOT NULL DEFAULT 0').then(() => {}, () => {});
+  let gardenCols: Promise<void> | null = null;
+  const ensureGardenCols = () => gardenCols ??= (async () => {
+    try { await run("ALTER TABLE blocks ADD COLUMN stage TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+    try { await run("ALTER TABLE blocks ADD COLUMN links TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+  })();
 
   // What the log line for a request may say about who made it. Never the token, never the address itself.
   const seen = new WeakMap<Request, { ip: string; user?: string }>();
@@ -497,7 +538,7 @@ export function createApp(env: Env, opts: Options = {}) {
       WHERE r.user_id = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL`, u.id))!;
     const facts = cleanFacts(parsed(u.facts ?? '')), keepsakes = cleanKeepsakes(parsed(u.keepsakes ?? ''));
     return { handle: u.handle, name: u.name, bio: u.bio, place: u.place ?? '', link: u.link ?? '', joined: u.created_at, ...(own ? { followers: n.followers, following: n.following } : {}), followed, rooms: list.rooms, roomCount: n.rooms, next: list.next,
-      open: { blocks: open.blocks ?? 0, whys: open.whys ?? 0 }, ...(facts ? { facts } : {}), ...(keepsakes ? { keepsakes } : {}), work: u.suspended_at ? [] : await workOf(u.handle) };
+      open: { blocks: open.blocks ?? 0, whys: open.whys ?? 0 }, ...(facts ? { facts } : {}), ...(keepsakes ? { keepsakes } : {}), ...(u.site_mode ? { siteMode: true } : {}), work: u.suspended_at ? [] : await workOf(u.handle) };
   }
   /** What someone kept from other people, as far as it is public: the blocks in their public rooms that came from someone else. Each once, the newest room first. */
   async function keptBy(handle: string): Promise<KeptBlock[] | null> {
@@ -507,6 +548,16 @@ export function createApp(env: Env, opts: Options = {}) {
       WHERE r.user_id = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL AND b.via_handle != '' ORDER BY r.updated_at DESC, b.pos LIMIT 240`, u.id);
     const once = new Set<string>(), out: KeptBlock[] = [];
     for (const b of rows) { const key = `${b.via_handle}/${b.via_id}`; if (once.has(key) || out.length >= 60) continue; once.add(key); out.push({ ...blockOf(b), slug: b.room_slug, room: b.room_title }); }
+    return out;
+  }
+  /** Everything public a person tends in their garden, deduplicated by block id and ordered non-chronologically by title. */
+  async function gardenOf(handle: string): Promise<GardenBlock[] | null> {
+    const u = await one<User>('SELECT * FROM users WHERE handle = ?', handle);
+    if (!u || u.suspended_at) return null;
+    const rows = await many<any>(`SELECT b.*, r.slug AS room_slug, r.title AS room_title FROM blocks b JOIN rooms r ON r.id = b.room_id
+      WHERE r.user_id = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL ORDER BY b.title COLLATE NOCASE ASC, b.pos ASC LIMIT 500`, u.id);
+    const once = new Set<string>(), out: GardenBlock[] = [];
+    for (const b of rows) { if (once.has(b.id) || out.length >= 240) continue; once.add(b.id); out.push({ ...blockOf(b), slug: b.room_slug, room: b.room_title }); }
     return out;
   }
   /**
@@ -557,6 +608,11 @@ export function createApp(env: Env, opts: Options = {}) {
     const { rooms: [r], ids: [rid] } = await roomsOf(['r.link = ?', "r.visibility = 'link'", 'r.taken_down_at IS NULL', 'u.suspended_at IS NULL'], [token], { limit: 1 }, true);
     return r ? { room: await withBlocks(r, rid), rid } : null;
   }
+  const blockGarden = (b: any): Pick<PublicBlock, 'stage' | 'links'> => {
+    const stage = validStage(b.stage) ? b.stage : undefined;
+    const links = typeof b.links === 'string' && b.links ? cleanLinks(parsed(b.links)) : [];
+    return { ...(stage ? { stage } : {}), ...(links.length ? { links } : {}) };
+  };
   async function withBlocks(r: PublicRoom, rid: string, page?: Page): Promise<PublicRoom> {
     const handle = r.handle;
     const after = page?.cursor === undefined ? -1 : Number(page.cursor), limit = page?.limit ?? LIMITS.blocks;
@@ -565,7 +621,7 @@ export function createApp(env: Env, opts: Options = {}) {
     const more = rows.length > limit;
     if (more) rows.pop();
     r.blocks = rows.map(b => ({ id: b.id, title: b.title, why: b.why, kind: b.kind, body: b.body, link: b.link, project: b.project, madeAt: b.made_at, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined,
-      via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, connections: b.connections }));
+      via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, connections: b.connections, ...blockGarden(b) }));
     if (more) r.next = String(rows[rows.length - 1].pos);
     return r;
   }
@@ -617,20 +673,57 @@ export function createApp(env: Env, opts: Options = {}) {
 
   const ref = (b: any): BlockRef => ({ id: b.id, title: b.title, kind: b.kind, body: b.body, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined });
   const blockOf = (b: any): PublicBlock => ({ id: b.id, title: b.title, why: b.why, kind: b.kind, body: b.body, link: b.link, project: b.project, madeAt: b.made_at, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined,
-    via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined });
+    via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, ...blockGarden(b) });
   /** One block of a public room, with its neighbours and everyone else's public rooms it was connected to. */
   async function blockView(handle: string, slug: string, bid: string): Promise<BlockView | null> {
     const { rooms: [r], ids: [rid] } = await roomsOf(['u.handle = ?', 'r.slug = ?'], [handle, slug], { limit: 1 });
     const b = r && await one<any>('SELECT * FROM blocks WHERE room_id = ? AND id = ?', rid, bid);
     if (!b) return null;
-    const [prev, next, before, rooms] = await Promise.all([
+    const [prev, next, before, rooms, peers] = await Promise.all([
       one<any>('SELECT * FROM blocks WHERE room_id = ? AND pos < ? ORDER BY pos DESC LIMIT 1', rid, b.pos),
       one<any>('SELECT * FROM blocks WHERE room_id = ? AND pos > ? ORDER BY pos LIMIT 1', rid, b.pos),
       one<{ n: number }>('SELECT COUNT(*) AS n FROM blocks WHERE room_id = ? AND pos < ?', rid, b.pos),
       many<any>(`SELECT c.id, r.slug, r.title, u.handle, u.name FROM blocks c JOIN rooms r ON r.id = c.room_id JOIN users u ON u.id = r.user_id
         WHERE c.via_id = ? AND c.via_handle = ? COLLATE NOCASE AND r.taken_down_at IS NULL AND r.visibility = 'public' AND u.suspended_at IS NULL ORDER BY r.updated_at DESC LIMIT 24`, b.id, handle),
+      many<any>(`SELECT b.*, r.slug AS room_slug, r.title AS room_title FROM blocks b JOIN rooms r ON r.id = b.room_id JOIN users u ON u.id = r.user_id
+        WHERE u.handle = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL AND u.suspended_at IS NULL ORDER BY r.updated_at DESC, b.pos ASC LIMIT 500`, handle),
     ]);
-    return { room: r, block: { ...blockOf(b), connections: rooms.length }, index: before!.n + 1, total: r.count, prev: prev ? ref(prev) : undefined, next: next ? ref(next) : undefined, rooms };
+    const block = { ...blockOf(b), connections: rooms.length };
+    // Resolve intra-garden mentions (explicit links + [[Title]]/[[id]]) and backlinks across this owner's public blocks.
+    const unique = new Map<string, { row: any; ref: GardenRef; links: string[] }>();
+    for (const p of peers) {
+      if (unique.has(p.id)) continue;
+      const g = blockGarden(p);
+      unique.set(p.id, { row: p, ref: { id: p.id, title: p.title, slug: p.room_slug, room: p.room_title, kind: p.kind, ...(g.stage ? { stage: g.stage } : {}) }, links: g.links ?? [] });
+    }
+    const allPeers = [...unique.values()];
+    const resolvePeer = (label: string): GardenRef | null => {
+      const k = normTitle(label);
+      if (!k) return null;
+      const byId = allPeers.find(x => x.ref.id !== b.id && x.ref.id.toLowerCase() === k);
+      if (byId) return byId.ref;
+      return allPeers.find(x => x.ref.id !== b.id && normTitle(x.ref.title) === k)?.ref ?? null;
+    };
+    const seenM = new Set<string>(), mentions: GardenRef[] = [];
+    for (const tid of block.links ?? []) {
+      if (tid === b.id || seenM.has(tid)) continue;
+      const hit = unique.get(tid);
+      if (hit) { seenM.add(hit.ref.id); mentions.push(hit.ref); }
+    }
+    for (const label of extractPublicMentions(`${b.body ?? ''}\n${b.why ?? ''}`)) {
+      const hit = resolvePeer(label);
+      if (hit && !seenM.has(hit.id)) { seenM.add(hit.id); mentions.push(hit); }
+    }
+    const selfIdKey = b.id.toLowerCase(), selfTitleKey = normTitle(b.title ?? '');
+    const backlinks: GardenRef[] = [];
+    for (const peer of allPeers) {
+      if (peer.ref.id === b.id) continue;
+      if (peer.links.includes(b.id)) { backlinks.push(peer.ref); continue; }
+      const cited = extractPublicMentions(`${peer.row.body ?? ''}\n${peer.row.why ?? ''}`);
+      if (cited.some(m => { const k = normTitle(m); return k === selfIdKey || (!!selfTitleKey && k === selfTitleKey); })) backlinks.push(peer.ref);
+    }
+    return { room: r, block, index: before!.n + 1, total: r.count, prev: prev ? ref(prev) : undefined, next: next ? ref(next) : undefined, rooms,
+      ...(mentions.length ? { mentions } : {}), ...(backlinks.length ? { backlinks } : {}) };
   }
   /**
    * The newest blocks of one room, or of all of a person's public rooms. Newest by when the thing was made, which is
@@ -848,6 +941,10 @@ export function createApp(env: Env, opts: Options = {}) {
         const keepsakes = 'keepsakes' in p ? (cleanKeepsakes(p.keepsakes) ? JSON.stringify(cleanKeepsakes(p.keepsakes)) : '') : user.keepsakes ?? '';
         await run('UPDATE users SET name = ?, bio = ?, place = ?, link = ?, facts = ?, keepsakes = ? WHERE id = ?', clip(p.name ?? user.name, 80).trim() || user.handle, clip(p.bio ?? user.bio, 400),
           'place' in p ? clip(p.place, 60).replace(/\s+/g, ' ').trim() : user.place ?? '', 'link' in p ? webLink(p.link) : user.link ?? '', facts, keepsakes, user.id);
+        if ('siteMode' in p) {
+          await ensureSiteModeCol();
+          await run('UPDATE users SET site_mode = ? WHERE id = ?', p.siteMode === true ? 1 : 0, user.id);
+        }
       }
       if (m === 'DELETE') {
         // Out of every team first: what they shared goes with them, and a team they ran passes on or closes.
@@ -931,8 +1028,10 @@ export function createApp(env: Env, opts: Options = {}) {
       const work = p.work === true && visibility === 'public' && what === 'project';
       const rows = await Promise.all(list.map(async k => {
         const bid = clip(k.id, 80) || id(), file = clip(k.file, 64), why = clip(k.why), bp = work ? cleanBlockProcess(k.process) : null;
-        return { k, bid, file, why, ...(await contentHashes({ block: bid, file: HASH.test(file) ? file : '', why })), process: bp ? JSON.stringify(bp) : '' };
+        const stage = validStage(k.stage) ? k.stage : '', links = cleanLinks(k.links);
+        return { k, bid, file, why, stage, links: links.length ? JSON.stringify(links) : '', ...(await contentHashes({ block: bid, file: HASH.test(file) ? file : '', why })), process: bp ? JSON.stringify(bp) : '' };
       }));
+      await ensureGardenCols();
       await db.batch([
         db.prepare('INSERT INTO rooms (id, user_id, slug, title, note, created_at, updated_at, visibility, link, what, work, process, standards) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title, note = excluded.note, updated_at = excluded.updated_at, visibility = excluded.visibility, link = excluded.link, what = excluded.what, work = excluded.work, process = excluded.process, standards = excluded.standards')
           .bind(roomID, user.id, b, title, clip(p.note), existing?.created_at ?? at, at, visibility, link, what, work ? 1 : 0, work ? JSON.stringify(cleanProjectProcess(p.process)) : '', standards ? JSON.stringify(standards) : ''),
@@ -940,9 +1039,9 @@ export function createApp(env: Env, opts: Options = {}) {
         // A public room that becomes link-only leaves its public address saying it is gone; public again, the address is good again.
         visibility === 'public' ? db.prepare('DELETE FROM gone WHERE handle = ? AND slug = ?').bind(user.handle, b)
           : existing?.visibility === 'public' ? db.prepare('INSERT OR REPLACE INTO gone (handle, slug, user_id, at) VALUES (?, ?, ?, ?)').bind(user.handle, b, user.id, at) : db.prepare('SELECT 1'),
-        ...rows.map(({ k, bid, file, why, content, picture, process }, i) => db.prepare('INSERT OR REPLACE INTO blocks (room_id, id, pos, title, why, kind, body, link, project, made_at, file, w, h, via_handle, via_slug, via_id, content, picture, process) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ...rows.map(({ k, bid, file, why, stage, links, content, picture, process }, i) => db.prepare('INSERT OR REPLACE INTO blocks (room_id, id, pos, title, why, kind, body, link, project, made_at, file, w, h, via_handle, via_slug, via_id, content, picture, process, stage, links) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .bind(roomID, bid, i, clip(k.title, 300), why, clip(k.kind, 30) || 'capture', clip(k.body), /^https?:\/\//i.test(k.link ?? '') ? clip(k.link, 2000) : '', clip(k.project, 120), clip(k.madeAt, 40),
-            file, Number.isFinite(k.w) ? Math.round(k.w) : null, Number.isFinite(k.h) ? Math.round(k.h) : null, clip(k.via?.handle, 40).toLowerCase(), clip(k.via?.slug, 60), clip(k.via?.id, 80), content, picture, process)),
+            file, Number.isFinite(k.w) ? Math.round(k.w) : null, Number.isFinite(k.h) ? Math.round(k.h) : null, clip(k.via?.handle, 40).toLowerCase(), clip(k.via?.slug, 60), clip(k.via?.id, 80), content, picture, process, stage, links)),
       ]);
       // What is on the page now is in the record from now, if it wasn't already: a block first seen here is dated here.
       // A block kept from someone else is theirs to have attested, not this account's.
@@ -984,6 +1083,8 @@ export function createApp(env: Env, opts: Options = {}) {
     }
     // What someone kept from other people, as far as their public rooms show it.
     if (a === 'kept' && b && !c && m === 'GET') return json({ blocks: (await keptBy(b)) ?? fail(404, 'Nobody has that handle.') });
+    // What someone tends publicly in their garden, non-chronological.
+    if (a === 'garden' && b && !c && m === 'GET') return json({ blocks: (await gardenOf(b)) ?? fail(404, 'Nobody has that handle.') });
     // Connections of your blocks into other people's public rooms that you have not been shown yet. Saying they were seen is a second call, so a page that never drew them loses nothing.
     if (a === 'connections' && !b && m === 'GET') return json(await connectionsFor(await need(req)));
     if (a === 'connections' && b === 'seen' && m === 'POST') {
@@ -1093,14 +1194,26 @@ export function createApp(env: Env, opts: Options = {}) {
     if (!parts.length || (parts[0] === 'explore' && parts.length === 1)) { const { rooms, next } = await explore(pageOf(url, 48, 100)); return html(explorePage(s, rooms, next, paged)); }
     // Someone signed in on the web is shown the same page with its two forms on it (follow, keep). That copy is theirs alone and is never cached.
     const token = bearer(req), me = token ? await who(req) : null, mine: Site = me ? { ...s, me: { handle: me.handle, csrf: await csrfOf(token!) } } : s;
+    const sitePreview = url.searchParams.get('site') === '1';
+    const siteFor = (base: Site, ownerSiteMode?: boolean): Site => (sitePreview || ownerSiteMode ? { ...base, standalone: true, sitePreview } : base);
     if (parts.length === 1) {
-      const p = await profile(parts[0], me, pageOf(url, 60, 100)), kept = p && url.searchParams.get('show') === 'kept' ? await keptBy(p.handle) : null;
-      return p ? html(profilePage(mine, p, paged, kept ?? undefined), 200, !!me) : missing(parts[0]);
+      const show = url.searchParams.get('show');
+      const p = await profile(parts[0], me, pageOf(url, 60, 100));
+      const kept = p && show === 'kept' ? await keptBy(p.handle) : null;
+      const garden = p && show === 'garden' ? await gardenOf(p.handle) : null;
+      return p ? html(profilePage(siteFor(mine, p.siteMode), p, paged, kept ?? undefined, garden ?? undefined), 200, !!me) : missing(parts[0]);
     }
     if (parts.length === 2) {
       const r = await room(parts[0], parts[1]);
       if (r?.what === 'standards') { const doc = await standardsByAddress(parts[0], parts[1]); if (doc) return html(standardsPage(s, r, doc)); }
-      return r ? html(roomPage(s, r)) : missing(parts[0], parts[1]);
+      if (!r) return missing(parts[0], parts[1]);
+      const owner = sitePreview ? null : await one<User>('SELECT * FROM users WHERE handle = ?', r.handle);
+      return html(roomPage(siteFor(s, !!owner?.site_mode), r));
+    }
+    // Drop-in room embed: zero scripts, frame-ancestors *, links back to the room.
+    if (parts[2] === 'embed' && parts.length === 3) {
+      const r = await room(parts[0], parts[1]);
+      return r ? framed(roomEmbedPage(s, r)) : fail(404, 'That room isn’t public.');
     }
     // A project's process, and what carries it elsewhere: a card to embed, a badge, the picture its link unfurls as.
     if (parts[2] === 'process' && (parts.length === 3 || parts.length === 4)) {
@@ -1112,7 +1225,12 @@ export function createApp(env: Env, opts: Options = {}) {
       if (parts[3] === 'og.png') return new Response(await ogPNG(p) as BodyInit, { headers: { 'content-type': 'image/png', 'cache-control': CACHE.feed, 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*', 'content-security-policy': "default-src 'none'; sandbox" } });
       return fail(404, 'There is nothing at that address.');
     }
-    if (parts.length === 3) { const v = await blockView(parts[0], parts[1], parts[2]); return v ? html(blockPage(mine, v, url.searchParams.has('kept')), 200, !!me) : missing(parts[0], parts[1]); }
+    if (parts.length === 3) {
+      const v = await blockView(parts[0], parts[1], parts[2]);
+      if (!v) return missing(parts[0], parts[1]);
+      const owner = sitePreview ? null : await one<User>('SELECT * FROM users WHERE handle = ?', v.room.handle);
+      return html(blockPage(siteFor(mine, !!owner?.site_mode), v, url.searchParams.has('kept')), 200, !!me);
+    }
     return html(notFoundPage(s), 404);
   }
 

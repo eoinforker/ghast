@@ -319,7 +319,7 @@ export interface Settings {
    * What the person chose for themselves and their public page: display name, picture or avatar preset, and whether
    * their public page shows the plain facts of their archive and their keepsakes.
    */
-  profile?: { handle?: string; showFacts?: boolean; showKeepsakes?: boolean; name?: string; picture?: string; avatarPreset?: string };
+  profile?: { handle?: string; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; name?: string; picture?: string; avatarPreset?: string };
   /** What the person changed in their design memory: pinned, struck out, reworded, written (core/memory.ts). It travels. */
   memory?: import('./memory').MemoryEdits;
   /** Agents on this computer (the stdio server) may read the design memory. Off until the person connects one; for this computer only. */

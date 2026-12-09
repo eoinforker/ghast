@@ -113,8 +113,31 @@ export function avatarOf(handle: string, kept = 0): AvatarSpec {
 const shapeSVG = (s: Shape) => s.t === 'ellipse' ? `<ellipse cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="${s.fill}"/>`
   : `<path d="${s.d}" fill="${s.fill ?? 'none'}"${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.w ?? 2}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
 
-/** The same ghost as a string of SVG, for the web page. Everything in it is made here from numbers and fixed colours; nothing of the handle's text is written into it. */
+/** Deterministic geometric studio mark for a person's public page (never a ghost silhouette; no handle text enters the SVG). */
 export function avatarSVG(handle: string, kept = 0, size = 96, cls = 'avatar'): string {
   const a = avatarOf(handle, kept);
-  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${a.tint.bg}"/>${a.around.map(shapeSVG).join('')}<g transform="${a.fit}">${a.ghost.map(shapeSVG).join('')}</g></svg>`;
+  const c = a.tint.body;
+  const variant = (EYES.indexOf(a.eyes) * 3 + MARKS.indexOf(a.mark)) % 6;
+  const flip = a.side < 0 ? ' transform="translate(120 0) scale(-1 1)"' : '';
+  let mark = '';
+  if (variant === 0) {
+    // Architectural arch + sun dot
+    mark = `<path d="M36 92V58a24 24 0 0 1 48 0v34" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/><circle cx="60" cy="48" r="7" fill="${c}"/>`;
+  } else if (variant === 1) {
+    // Rising sun over studio horizon
+    mark = `<path d="M32 70a28 28 0 0 1 56 0" fill="${c}"/><path d="M26 84h68" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`;
+  } else if (variant === 2) {
+    // Cut diamond & central seed
+    mark = `<path d="M60 28 90 60 60 92 30 60Z" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="60" r="8" fill="${c}"/>`;
+  } else if (variant === 3) {
+    // Twin offset monoliths
+    mark = `<rect x="34" y="34" width="22" height="52" fill="${c}"/><rect x="64" y="46" width="22" height="40" fill="none" stroke="${c}" stroke-width="4.5"/>`;
+  } else if (variant === 4) {
+    // Concentric botanical rings
+    mark = `<circle cx="60" cy="58" r="28" fill="none" stroke="${c}" stroke-width="4.5"/><circle cx="60" cy="58" r="14" fill="none" stroke="${c}" stroke-width="4.5"/><circle cx="60" cy="58" r="4.5" fill="${c}"/>`;
+  } else {
+    // Quarter-moon window
+    mark = `<path d="M38 34h44v48H38Z" fill="none" stroke="${c}" stroke-width="4.5"/><path d="M38 82a44 44 0 0 1 44-44" fill="none" stroke="${c}" stroke-width="4.5"/><circle cx="70" cy="48" r="6" fill="${c}"/>`;
+  }
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${a.tint.bg}"/>${a.around.map(shapeSVG).join('')}<g${flip}>${mark}</g></svg>`;
 }

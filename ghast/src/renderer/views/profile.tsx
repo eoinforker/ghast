@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { KEEPSAKES, Keepsake, KeepsakeKind, Connected, connectedLine, factsOf, keepsakesFrom, linkLabel, weeksEver } from '../../core/rewards';
 import { Room } from '../../core/rooms';
+import { buildStaticGarden } from '../../core/staticgarden';
 import { Entry, byTime } from '../../core/types';
 import { AppState, call, fmtDay, picture } from '../api';
 import { Avatar, AvatarPicker, KeepsakeArt } from '../avatar';
@@ -13,7 +14,7 @@ export interface PRoom { handle: string; name: string; slug: string; title: stri
 export interface PKept { id: string; title: string; kind: string; body: string; link: string; file: string; via?: Via; slug: string; room: string }
 export interface PProfile {
   handle: string; name: string; bio: string; joined: string; followers?: number; following?: number; followed?: boolean; rooms: PRoom[];
-  place?: string; link?: string; open?: { blocks: number; whys: number }; roomCount?: number;
+  place?: string; link?: string; siteMode?: boolean; open?: { blocks: number; whys: number }; roomCount?: number;
   facts?: { kept: number; whys: number; rooms: number; since: string }; keepsakes?: { kind: string; at: string; title?: string }[];
   /** Public projects shown with their process, under Work. */
   work?: PWork[];
@@ -74,11 +75,11 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const [tab, setTab] = useState<Tab>('rooms');
   const [editing, setEditing] = useState(false);
   // What this account chose to show. A choice made for another account on this computer is not this one's.
-  const chose = state.settings.profile, shown = chose && chose.handle === state.account?.handle ? chose : {} as { showFacts?: boolean; showKeepsakes?: boolean };
-  const [f, setF] = useState({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', link: p?.link ?? '', showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes });
+  const chose = state.settings.profile, shown = chose && chose.handle === state.account?.handle ? chose : {} as { showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean };
+  const [f, setF] = useState({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', link: p?.link ?? '', showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
   const [busy, setBusy] = useState(false);
-  const reset = () => setF({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', link: p?.link ?? '', showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes });
-  useEffect(() => { if (!editing) reset(); }, [p?.name, p?.bio, p?.place, p?.link, shown.showFacts, shown.showKeepsakes]);
+  const reset = () => setF({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', link: p?.link ?? '', showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
+  useEffect(() => { if (!editing) reset(); }, [p?.name, p?.bio, p?.place, p?.link, p?.siteMode, shown.showFacts, shown.showKeepsakes, shown.siteMode]);
 
   // Your own facts are read from the archive here. Someone else's are what they chose to show, or else what their public rooms show.
   const own = useMemo(() => mine ? { ...factsOf(state.entries, rooms), weeks: weeksEver(state.entries, state.settings.tended) } : null, [mine, state.entries, rooms, state.settings.tended]);
@@ -92,12 +93,22 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
 
   const save = async () => {
     setBusy(true);
-    const r = await call('saveProfile', f.name.trim(), f.bio.trim(), { place: f.place, link: f.link, showFacts: f.showFacts, showKeepsakes: f.showKeepsakes });
+    const r = await call('saveProfile', f.name.trim(), f.bio.trim(), { place: f.place, link: f.link, showFacts: f.showFacts, showKeepsakes: f.showKeepsakes, siteMode: f.siteMode });
     setBusy(false);
     if (r?.error) return toast(r.error);
     setEditing(false); toast('Your page is updated'); again();
   };
   const cancel = () => { setEditing(false); reset(); };
+  const exportGarden = (label: string) => {
+    const html = buildStaticGarden({ title: `${label}’s garden`, bio: p?.bio ?? '', handle: handle || undefined, entries: state.entries, rooms });
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${(handle || 'ghast-garden').replace(/[^a-z0-9_-]/gi, '-')}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Static garden downloaded');
+  };
 
   const localKept = useMemo(() => mine ? state.entries.filter(e => e.via).sort(byTime).reverse() : [], [mine, state.entries]);
   const theirs = useList<{ blocks: PKept[] }>(!mine && tab === 'kept' && p ? `/api/kept/${p.handle}` : null);
@@ -125,6 +136,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             <div className="me-show">
               <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show the plain facts of your archive<small>{f.showFacts ? 'Blocks kept, whys written, rooms open and since when are on your page. Nothing else of the archive is.' : 'Off: your page counts only what is in your public rooms.'}</small></span><i /></button>
               <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the block it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
+              <button type="button" role="switch" aria-checked={f.siteMode} className={`st-switch ${f.siteMode ? 'on' : ''}`} onClick={() => setF({ ...f, siteMode: !f.siteMode })}><span>Show as a standalone site<small>{f.siteMode ? 'Hides Ghast’s Explore bar so your address reads as your own digital garden.' : 'Off: shown with Ghast’s Explore navigation.'}</small></span><i /></button>
             </div>
             <div className="row">
               <button className="btn primary" disabled={!f.name.trim() || busy}>{busy ? 'Saving…' : 'Save'}</button>
@@ -142,6 +154,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
               {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>)
                 : <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>}
               {mine && signedIn && p && <button className="btn quiet" onClick={() => call('openExternal', `${state.account!.url}/${p.handle}`)}><Icon d={I.out} size={14} />Open on the web</button>}
+              {mine && <button className="btn quiet" onClick={() => exportGarden(name)}>Export static garden</button>}
               {mine && <span className="quiet small">This is you</span>}
             </div>
           </div>

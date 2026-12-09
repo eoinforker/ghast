@@ -9,7 +9,8 @@ import { avatarSVG } from '../../src/core/avatar';
 import { coverOf } from '../../src/core/cover';
 import { keepsakeSVG } from '../../src/core/keepsakeart';
 import { KEEPSAKES, KeepsakeKind } from '../../src/core/rewards';
-import type { BlockView, KeptBlock, Profile, PublicBlock, PublicRoom } from './app';
+import type { GrowthStage } from '../../src/core/types';
+import type { BlockView, GardenBlock, GardenRef, KeptBlock, Profile, PublicBlock, PublicRoom } from './app';
 import { WORK_CSS, workSection } from './process';
 
 /** What a page needs to know about where it is served. */
@@ -24,6 +25,16 @@ export interface Site {
   app?: boolean;
   /** Who is reading, when they are signed in on the web: then a page carries its two forms (follow, keep), each with the value that proves it came from here. */
   me?: { handle: string; csrf: string };
+  /** Render public profile, room, and block pages as a quiet standalone personal site. */
+  standalone?: boolean;
+  /** True when standalone mode was requested via ?site=1 preview param so internal links stay in preview. */
+  sitePreview?: boolean;
+}
+export interface StandaloneHead {
+  handle: string;
+  name: string;
+  here?: 'rooms' | 'garden';
+  preview?: boolean;
 }
 export interface Head {
   title: string; desc: string;
@@ -41,6 +52,8 @@ export interface Head {
   open?: string;
   /** Styles only this page needs, after the shared ones. */
   css?: string;
+  /** When set, replaces Ghast's social chrome with a quiet personal site header and colophon. */
+  standalone?: StandaloneHead;
 }
 
 export const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -184,7 +197,37 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .foot-cols{display:grid;grid-template-columns:repeat(4,max-content);gap:12px clamp(28px,4vw,64px)}.foot-cols ul{list-style:none;display:grid;gap:6px;align-content:start}.foot-cols a{font-size:15px;letter-spacing:-.01em;color:var(--ink3);transition:color var(--t-quick) var(--ease)}@media(hover:hover) and (pointer:fine){.foot-cols a:hover{color:var(--ink)}}
 .foot-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:40px;padding-top:14px;font-size:13px;color:var(--ink3)}
 
-@media(max-width:900px){.one{grid-template-columns:1fr}.show{padding:22px 0;min-height:0}.side{border-left:0;padding:22px 0 0}}
+/* Standalone personal site chrome: quiet personal header and a single colophon line. */
+.nav.nav-site{justify-content:space-between}
+.site-brand{color:var(--ink);font:650 18px/1 var(--display);letter-spacing:-.03em}
+.foot-quiet{padding-top:clamp(56px,7vw,96px)}
+.colophon{font:400 13px/1.4 var(--sans);color:var(--ink3)}.colophon a{color:var(--ink3);transition:color var(--t-quick) var(--ease)}@media(hover:hover) and (pointer:fine){.colophon a:hover{color:var(--ink)}}
+
+/* Public Garden: open editorial rows on paper grouped non-chronologically by tending stage. */
+.garden-sections{display:grid;gap:clamp(32px,4vw,52px);margin-top:clamp(24px,3vw,36px)}
+.garden-group h2{font:650 18px/1.2 var(--display);letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
+.garden-group h2 small{font:400 13px/1 var(--sans);color:var(--ink3);font-variant-numeric:tabular-nums}
+.garden-rows{display:grid;gap:2px;max-width:48em}
+.garden-row{display:grid;gap:3px;padding:10px 0}
+.garden-row a{display:grid;gap:3px}
+.garden-row b{font:500 15.5px/1.3 var(--sans);color:var(--ink);overflow-wrap:anywhere;transition:color var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.garden-row a:hover b{color:var(--g-deep)}}
+.garden-row i{font-size:17.5px;line-height:1.32;color:var(--ink2);overflow-wrap:anywhere}
+.garden-row small{font:400 13px/1.4 var(--sans);color:var(--ink3)}
+
+/* Readable note page: open essay measure directly on paper, with subtle stage tag and intra-garden links. */
+.show.show-note{place-items:start;min-height:0;padding:clamp(16px,2.4vw,32px) clamp(0px,3vw,48px) clamp(24px,4vw,56px) 0}
+.note-essay{width:100%;max-width:38em}
+.stage-tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--pill);font:500 12.5px/1 var(--sans);color:var(--ink2);margin-bottom:14px}
+.stage-tag.stage-evergreen{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--g-deep)}
+.note-title{font:700 clamp(28px,3.6vw,44px)/1.06 var(--display);letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
+.note-why{margin-top:14px;font:italic 400 clamp(20px,1.9vw,24px)/1.35 var(--serif);color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}
+.note-body{margin-top:22px;display:grid;gap:14px;font:400 clamp(16.5px,1.35vw,18px)/1.65 var(--sans);color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
+.glink{color:var(--g-deep);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--g-deep) 40%,transparent);text-underline-offset:3px;transition:text-decoration-color var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.glink:hover{text-decoration-color:var(--g-deep)}}
+.glink-miss{color:var(--ink2)}
+
+@media(max-width:900px){.one{grid-template-columns:1fr}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}}
 @media(max-width:620px){.links .more{display:none}}
 @media(max-width:820px){.foot-main{grid-template-columns:1fr}.foot-cols{grid-template-columns:repeat(2,max-content)}}
 @media(max-width:620px){.grid{grid-template-columns:1fr 1fr;gap:28px 12px}.cap i{font-size:16.5px}.chans{grid-template-columns:1fr 1fr;gap:22px 12px}
@@ -199,6 +242,7 @@ export function page(s: Site, h: Head, inner: string): string {
   const img = h.image ?? (s.card ? { src: '/og.png', w: 1200, h: 630, alt: 'Ghast. Keep why you designed it that way.' } : undefined);
   const title = cut(h.title, 110), desc = cut(h.desc, 200);
   const there = (p: string) => s.home + p;
+  const st = h.standalone;
   const cols = [
     `<ul><li><a href="/">Explore</a></li>${h.feed ? `<li><a href="${h.feed.base}.xml">RSS</a></li><li><a href="${h.feed.base}.json">JSON feed</a></li>` : ''}${h.foot ?? ''}</ul>`,
     ...(s.home ? [
@@ -207,6 +251,35 @@ export function page(s: Site, h: Head, inner: string): string {
       `<ul><li><a href="${there('/privacy/')}">Privacy</a></li><li><a href="${there('/terms/')}">Terms</a></li></ul>`,
     ] : []),
   ];
+  const header = st ? (() => {
+    const base = `/${enc(st.handle)}`, q = st.preview ? '?site=1' : '', qAnd = st.preview ? '&site=1' : '';
+    return `<header class="nav nav-site">
+  <a class="brand site-brand" href="${base}${q}">${esc(st.name)}</a>
+  <nav class="links" aria-label="${esc(st.name)}">
+    <a href="${base}${q}"${st.here === 'rooms' ? ' aria-current="page"' : ''}>Rooms</a>
+    <a href="${base}?show=garden${qAnd}"${st.here === 'garden' ? ' aria-current="page"' : ''}>Garden</a>
+    <a href="${base}/feed.xml">Feed</a>
+  </nav>
+</header>`;
+  })() : `<header class="nav">
+  <a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a>
+  <nav class="links" aria-label="Site">
+    <a href="/"${h.here === 'explore' ? ' aria-current="page"' : ''}>Explore</a>${s.home ? `
+    <a class="more" href="${there('/manifesto/')}">Manifesto</a>` : ''}
+  </nav>
+  ${s.app ? `<a class="pill ink" href="/app/${h.open ? `#${esc(h.open)}` : ''}">Open in Ghast</a>` : s.home ? `<a class="pill ink" href="${there('/download/')}">Download</a>` : '<span></span>'}
+</header>`;
+  const footer = st
+    ? `<footer class="foot foot-quiet">\n  <p class="colophon"><a href="${s.home ? there('/') : '/'}">Tended with Ghast</a></p>\n</footer>`
+    : `<footer class="foot">
+  <div class="foot-main">
+    <div class="foot-brand"><a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a><p class="foot-note">Kept with Ghast. Words in italics are the designer’s own.</p></div>
+    <nav class="foot-cols" aria-label="More">
+      ${cols.join('\n      ')}
+    </nav>
+  </div>
+  <p class="foot-end"><span>&copy; Ghast ${new Date().getUTCFullYear()}</span>${s.home ? `<a href="${there('/colophon/')}">How Ghast is made</a>` : ''}</p>
+</footer>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -219,7 +292,7 @@ ${h.noindex || !h.path ? '<meta name="robots" content="noindex">' : `<link rel="
 <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="${h.type ?? 'website'}">
-<meta property="og:site_name" content="Ghast">
+<meta property="og:site_name" content="${esc(st ? st.name : 'Ghast')}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 ${h.path ? `<meta property="og:url" content="${esc(abs(h.path))}">\n` : ''}${img ? `<meta property="og:image" content="${esc(abs(img.src))}">
@@ -234,26 +307,11 @@ ${h.feed ? `<link rel="alternate" type="application/rss+xml" title="${esc(h.feed
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
-<header class="nav">
-  <a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a>
-  <nav class="links" aria-label="Site">
-    <a href="/"${h.here === 'explore' ? ' aria-current="page"' : ''}>Explore</a>${s.home ? `
-    <a class="more" href="${there('/manifesto/')}">Manifesto</a>` : ''}
-  </nav>
-  ${s.app ? `<a class="pill ink" href="/app/${h.open ? `#${esc(h.open)}` : ''}">Open in Ghast</a>` : s.home ? `<a class="pill ink" href="${there('/download/')}">Download</a>` : '<span></span>'}
-</header>
+${header}
 <main id="main">
 ${inner}
 </main>
-<footer class="foot">
-  <div class="foot-main">
-    <div class="foot-brand"><a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a><p class="foot-note">Kept with Ghast. Words in italics are the designer’s own.</p></div>
-    <nav class="foot-cols" aria-label="More">
-      ${cols.join('\n      ')}
-    </nav>
-  </div>
-  <p class="foot-end"><span>&copy; Ghast ${new Date().getUTCFullYear()}</span>${s.home ? `<a href="${there('/colophon/')}">How Ghast is made</a>` : ''}</p>
-</footer>
+${footer}
 </body>
 </html>`;
 }
@@ -264,6 +322,30 @@ export const thumb = (b: Pick<PublicBlock, 'file' | 'title' | 'kind' | 'body' | 
   : `<span class="text k-${esc(b.kind)}"><span class="label">${esc(b.kind)}</span>${esc((b.body || b.link || b.title).slice(0, most))}</span>`;
 const host = (link: string) => link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 const outside = (link: string) => /^https?:\/\//i.test(link);
+const STAGE_LABEL: Record<GrowthStage, string> = { seed: 'Seed', growing: 'Growing', evergreen: 'Evergreen' };
+const withSiteQ = (href: string, preview?: boolean) => !preview ? href : href.includes('?') ? `${href}&site=1` : `${href}?site=1`;
+
+const normRef = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+function resolveGardenTarget(label: string, targets: GardenRef[]): GardenRef | null {
+  const k = normRef(label);
+  if (!k) return null;
+  return targets.find(t => t.id.toLowerCase() === k) ?? targets.find(t => normRef(t.title) === k) ?? null;
+}
+function linkifyInline(raw: string, ownerHandle: string, targets: GardenRef[], preview?: boolean): string {
+  if (!raw) return '';
+  return raw.split(/(\[\[[^\[\]\n]{1,120}\]\])/g).map(part => {
+    const m = /^\[\[([^\[\]\n]{1,120})\]\]$/.exec(part);
+    if (!m) return esc(part);
+    const label = m[1].trim(), hit = resolveGardenTarget(label, targets);
+    if (!hit) return `<span class="glink-miss">${esc(label)}</span>`;
+    return `<a class="glink" href="${withSiteQ(blockPath({ handle: ownerHandle, slug: hit.slug }, hit.id), preview)}">${esc(label)}</a>`;
+  }).join('');
+}
+function linkifyParagraphs(raw: string, ownerHandle: string, targets: GardenRef[], preview?: boolean): string {
+  const paras = raw.trim().split(/\r?\n\s*\r?\n+/).filter(Boolean);
+  if (!paras.length) return '';
+  return paras.map(p => `<p>${linkifyInline(p, ownerHandle, targets, preview).replace(/\r?\n/g, '<br>')}</p>`).join('\n');
+}
 
 /**
  * A room's cover, as the app draws it (src/core/cover.ts): the flat colour its address falls to, so the same room
@@ -273,10 +355,10 @@ export const coverFor = (r: { handle: string; slug: string }) => coverOf({ seed:
 /** A cover's colour, kept on the page for what reads it (the embed card's head); a cover with no picture is the mat, and the prints sit on the paper. */
 export const coverAttr = (c: ReturnType<typeof coverOf>) => `style="${esc(`--cover:${c.fill}`)}"`;
 export const prints = (files: string[]) => files.slice(0, 4).map((f, i) => `<img class="p${i}" src="/files/${esc(f)}" alt="" loading="lazy" decoding="async">`).join('');
-const chan = (r: PublicRoom, withOwner: boolean) => `<a class="cover-card" href="${roomPath(r)}"><span class="art n${Math.min(4, r.covers.length)}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers) : '<span class="empty">Nothing in it yet.</span>'}</span><span class="body"><b>${esc(r.title)}</b><span>${withOwner ? `${esc(r.name)} · ` : ''}${count(r.count, 'block')}</span></span></a>`;
+const chan = (r: PublicRoom, withOwner: boolean, preview = false) => `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art n${Math.min(4, r.covers.length)}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers) : '<span class="empty">Nothing in it yet.</span>'}</span><span class="body"><b>${esc(r.title)}</b><span>${withOwner ? `${esc(r.name)} · ` : ''}${count(r.count, 'block')}</span></span></a>`;
 export const empty = (text: string) => `<div class="none"><p>${text}</p></div>`;
 // Lists come a page at a time; the link carries the marker for the next one.
-const older = (next?: string) => next ? `<p class="older"><a class="pill" href="?cursor=${esc(enc(next))}">Older rooms</a></p>` : '';
+const older = (next?: string, preview = false) => next ? `<p class="older"><a class="pill" href="?cursor=${esc(enc(next))}${preview ? '&site=1' : ''}">Older rooms</a></p>` : '';
 
 export function explorePage(s: Site, rooms: PublicRoom[], next?: string, paged = false): string {
   return page(s, { title: 'Explore · Ghast', desc: 'Rooms designers have made public with Ghast: the work they kept, and why, in their own words.', path: '/', here: 'explore', noindex: paged, image: rooms[0]?.covers[0] ? { src: `/files/${rooms[0].covers[0]}`, alt: `${rooms[0].title}, a room by ${rooms[0].name}` } : undefined },
@@ -290,8 +372,10 @@ const month = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime
  * facts. Those are their archive's if they chose to show them, and otherwise only what the public rooms themselves
  * show. No count of followers is on it. Keepsakes are there only if their owner put them there.
  */
-export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock[]): string {
+export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock[], garden?: GardenBlock[]): string {
   const path = `/${enc(p.handle)}`, cover = p.rooms.find(r => r.covers.length), f = p.facts;
+  const isSite = !!(p.siteMode || s.standalone), preview = !!s.sitePreview;
+  const link = (href: string) => withSiteQ(href, preview);
   const fact = (k: string, v: string) => `<div><span class="label">${k}</span><b>${v}</b></div>`;
   // The archive's facts only if its owner chose to show them, and then as one quiet line. Otherwise the page keeps no score: its rooms say what there is.
   const facts = f ? [fact('Blocks kept', f.kept.toLocaleString('en')), fact('Whys written', f.whys.toLocaleString('en')), fact('Rooms open', f.rooms.toLocaleString('en')), fact('Since', esc(month(f.since) || month(p.joined)))] : [];
@@ -301,20 +385,42 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
     return what ? `<li>${keepsakeSVG(k.kind as KeepsakeKind)}<b>${esc(what.name)}</b>${k.title ? `<span>${esc(cut(k.title, 60))}</span>` : ''}<small>${esc(day(k.at))}</small></li>` : '';
   }).join('')}</ul></section>` : '';
   const blocks = (kept ?? []).map(b => {
-    const to = blockPath({ handle: p.handle, slug: b.slug }, b.id);
+    const to = link(blockPath({ handle: p.handle, slug: b.slug }, b.id));
     return `<figure class="blk"><a class="pic" href="${to}"${b.file ? '' : ` aria-label="${esc(b.title)}"`}>${thumb(b)}</a><figcaption class="cap"><b><a href="${to}">${esc(b.title)}</a></b><small>${b.via ? `from <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a> · ` : ''}in ${esc(cut(b.room, 40))}</small></figcaption></figure>`;
   }).join('\n');
-  const tabs = `<nav class="tabs" aria-label="${esc(p.name)}"><a href="${path}"${kept ? '' : ' aria-current="page"'}>Rooms</a><a href="${path}?show=kept"${kept ? ' aria-current="page"' : ''} rel="nofollow">Kept</a></nav>`;
-  const gardenIndex = !kept && p.rooms.length >= 2
-    ? `<nav class="garden-index" aria-label="Room index"><span class="label">Index</span>${[...p.rooms].sort((a, b) => a.title.localeCompare(b.title)).map(r => `<a href="${roomPath(r)}">${esc(cut(r.title, 36))}<small>${r.count}</small></a>`).join('')}</nav>`
+  const gardenMarkup = garden ? (() => {
+    if (!garden.length) return empty('Nothing planted in public yet.');
+    const byAlpha = (a: GardenBlock, b: GardenBlock) => (a.title || a.kind).localeCompare(b.title || b.kind, 'en', { sensitivity: 'base' });
+    const groups: [string, GardenBlock[]][] = [
+      ['Evergreen', garden.filter(b => b.stage === 'evergreen').sort(byAlpha)],
+      ['Growing', garden.filter(b => b.stage === 'growing').sort(byAlpha)],
+      ['Seeds', garden.filter(b => b.stage === 'seed').sort(byAlpha)],
+      ['Notes & references', garden.filter(b => !b.stage).sort(byAlpha)],
+    ];
+    return `<div class="garden-sections">${groups.filter(([, list]) => list.length).map(([heading, list]) =>
+      `<section class="garden-group"><h2>${esc(heading)} <small>${list.length}</small></h2><ul class="garden-rows">${list.map(b => {
+        const to = link(blockPath({ handle: p.handle, slug: b.slug }, b.id)), why = b.why.trim();
+        return `<li class="garden-row"><a href="${to}"><b>${esc(b.title || 'Untitled')}</b>${why ? `<i>${esc(cut(why, 180))}</i>` : ''}<small>${esc(cut(b.room, 48))} · ${esc(b.kind)}</small></a></li>`;
+      }).join('')}</ul></section>`).join('\n')}</div>`;
+  })() : '';
+  const showingRooms = !kept && !garden;
+  const tabs = `<nav class="tabs" aria-label="${esc(p.name)}"><a href="${link(path)}"${showingRooms ? ' aria-current="page"' : ''}>Rooms</a><a href="${link(`${path}?show=garden`)}"${garden ? ' aria-current="page"' : ''}>Garden</a><a href="${link(`${path}?show=kept`)}"${kept ? ' aria-current="page"' : ''} rel="nofollow">Kept</a></nav>`;
+  const gardenIndex = showingRooms && p.rooms.length >= 2
+    ? `<nav class="garden-index" aria-label="Room index"><span class="label">Index</span>${[...p.rooms].sort((a, b) => a.title.localeCompare(b.title)).map(r => `<a href="${link(roomPath(r))}">${esc(cut(r.title, 36))}<small>${r.count}</small></a>`).join('')}</nav>`
     : '';
-  return page(s, { title: `${p.name} (@${p.handle}) · Ghast`, desc: p.bio || `${count(p.roomCount, 'public room')} kept by ${p.name} with Ghast.`, path, type: 'profile', noindex: paged || !!kept, feed: { base: `${path}/feed`, title: `${p.name} on Ghast` },
-    image: cover ? { src: `/files/${cover.covers[0]}`, alt: `${cover.title}, a room by ${p.name}` } : undefined, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}) },
-    `<div class="top"><header class="pf" ${coverAttr(coverOf({ seed: `@${p.handle}` }))}><div class="who">${avatarSVG(p.handle, f ? f.kept : p.open.blocks, 112)}<div><span class="handle">@${esc(p.handle)}</span><h1>${esc(p.name)}</h1>${p.bio ? `<p class="words">${esc(p.bio)}</p>` : ''}${from ? `<p class="from">${from}</p>` : ''}${followForm(s, p, kept ? `${path}?show=kept` : path)}</div></div>${cover?.covers.length ? `<span class="prints n${Math.min(4, cover.covers.length)}" aria-hidden="true">${prints(cover.covers)}</span>` : ''}</header>
+  const bodyContent = kept
+    ? (kept.length ? `<div class="grid">${blocks}</div>` : empty('Nothing kept from anyone else is public here.'))
+    : garden
+      ? gardenMarkup
+      : p.rooms.length ? `<div class="chans">${p.rooms.map(r => chan(r, false, preview)).join('\n')}</div>${older(p.next, preview)}` : empty('No public rooms yet.');
+  return page(s, { title: isSite ? p.name : `${p.name} (@${p.handle}) · Ghast`, desc: p.bio || `${count(p.roomCount, 'public room')} kept by ${p.name} with Ghast.`, path, type: 'profile', noindex: paged || !!kept, feed: { base: `${path}/feed`, title: isSite ? p.name : `${p.name} on Ghast` },
+    image: cover ? { src: `/files/${cover.covers[0]}`, alt: `${cover.title}, a room by ${p.name}` } : undefined, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}),
+    standalone: isSite ? { handle: p.handle, name: p.name, preview, here: garden ? 'garden' : showingRooms ? 'rooms' : undefined } : undefined },
+    `<div class="top"><header class="pf" ${coverAttr(coverOf({ seed: `@${p.handle}` }))}><div class="who">${avatarSVG(p.handle, f ? f.kept : p.open.blocks, 112)}<div><span class="handle">@${esc(p.handle)}</span><h1>${esc(p.name)}</h1>${p.bio ? `<p class="words">${esc(p.bio)}</p>` : ''}${from ? `<p class="from">${from}</p>` : ''}${followForm(s, p, kept ? `${path}?show=kept` : garden ? `${path}?show=garden` : path)}</div></div>${cover?.covers.length ? `<span class="prints n${Math.min(4, cover.covers.length)}" aria-hidden="true">${prints(cover.covers)}</span>` : ''}</header>
 ${facts.length ? `<div class="facts quietfacts">${facts.join('')}</div>` : ''}${shelf}</div>
-${kept ? '' : workSection(p.handle, p.work ?? [])}
+${showingRooms ? workSection(p.handle, p.work ?? []) : ''}
 ${tabs}${gardenIndex}
-${kept ? (kept.length ? `<div class="grid">${blocks}</div>` : empty('Nothing kept from anyone else is public here.')) : p.rooms.length ? `<div class="chans">${p.rooms.map(r => chan(r, false)).join('\n')}</div>${older(p.next)}` : empty('No public rooms yet.')}`);
+${bodyContent}`);
 }
 
 /** Follow, for someone signed in on the web who is looking at somebody else. One plain form: the page stays without scripts. */
@@ -325,17 +431,60 @@ export const hero = (r: { handle: string; slug: string }, words: string, files: 
 
 export function roomPage(s: Site, r: PublicRoom): string {
   const path = roomPath(r), list = r.blocks ?? [], cover = list.find(b => b.file);
+  const isSite = !!s.standalone, preview = !!s.sitePreview;
+  const link = (href: string) => withSiteQ(href, preview);
   const blocks = list.map(b => {
-    const to = blockPath(r, b.id), why = b.why.trim();
-    const small = [esc(day(b.madeAt)), b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '', b.connections ? `connected ${b.connections}×` : ''].filter(Boolean).join(' · ');
+    const to = link(blockPath(r, b.id)), why = b.why.trim();
+    const small = [b.stage ? esc(STAGE_LABEL[b.stage]) : '', esc(day(b.madeAt)), b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '', b.connections ? `connected ${b.connections}×` : ''].filter(Boolean).join(' · ');
     return `<figure class="blk" id="${esc(b.id)}"><a class="pic" href="${to}"${b.file ? '' : ` aria-label="${esc(b.title)}"`}>${thumb(b)}</a><figcaption class="cap"><b><a href="${to}">${esc(b.title)}</a></b>${why ? `<i>${esc(why)}</i>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
   }).join('\n');
-  return page(s, { title: `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'block')} kept by ${r.name}, with the reasons in their own words.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
+  return page(s, { title: isSite ? `${r.title} · ${r.name}` : `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'block')} kept by ${r.name}, with the reasons in their own words.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
     image: cover ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title } : undefined,
-    foot: `<li><a href="/report${path}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}` },
-    `<div class="top">${hero(r, `<span class="by"><a href="/${enc(r.handle)}">${esc(r.name)}</a> · room</span><h1>${esc(r.title)}</h1>`, list.filter(b => b.file).map(b => b.file))}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="facts"><div><span class="label">By</span><b><a href="/${enc(r.handle)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Blocks</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Follow</span><b><a href="${path}/feed.xml">RSS</a> <small>or</small> <a href="${path}/feed.json">JSON</a></b></div></div></div>
+    foot: `<li><a href="/report${path}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}`,
+    standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
+    `<div class="top">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · room</span><h1>${esc(r.title)}</h1>`, list.filter(b => b.file).map(b => b.file))}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
+<div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Blocks</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Follow</span><b><a href="${path}/feed.xml">RSS</a> <small>or</small> <a href="${path}/feed.json">JSON</a></b></div></div></div>
 ${list.length ? `<div class="grid">${blocks}</div>` : empty('Nothing in this room yet.')}`);
+}
+
+/**
+ * Drop-in room embed for Cargo, Framer, Webflow, or personal sites: zero scripts, may be framed anywhere,
+ * showing the room's title, owner, and a compact visual grid of its latest blocks linking back to the room.
+ */
+export function roomEmbedPage(s: Site, r: PublicRoom): string {
+  const path = roomPath(r), roomUrl = s.origin + path, list = (r.blocks ?? []).slice(0, 6);
+  const cells = list.map(b => {
+    const to = s.origin + blockPath(r, b.id), title = b.title || b.kind;
+    const media = b.file
+      ? `<img src="/files/${esc(b.file)}" alt="${esc(title)}"${b.w && b.h ? ` width="${b.w}" height="${b.h}"` : ''} loading="lazy" decoding="async">`
+      : `<span class="em-txt"><span class="em-k">${esc(b.kind)}</span>${esc(cut(b.body || b.why || b.title, 110))}</span>`;
+    return `<a class="em-blk" href="${esc(to)}" target="_blank" rel="noopener"><span class="em-pic">${media}</span><span class="em-t">${esc(cut(title, 44))}</span></a>`;
+  }).join('\n');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(r.title)} · ${esc(r.name)}</title><style>
+:root{color-scheme:light dark;--paper:#fbfbf9;--card:#fff;--ink:#121212;--ink2:color-mix(in srgb,var(--ink) 70%,transparent);--ink3:color-mix(in srgb,var(--ink) 60%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);--pill:color-mix(in srgb,var(--ink) 6%,transparent);--pill-hover:color-mix(in srgb,var(--ink) 11%,transparent);--serif:"Iowan Old Style",Georgia,serif;--t-quick:120ms;--ease:cubic-bezier(.2,.8,.2,1);--r:10px}
+@media(prefers-color-scheme:dark){:root{--paper:#0f0f0e;--card:#181817;--ink:#ededea;--ink3:color-mix(in srgb,var(--ink) 56%,transparent)}}
+*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;color:var(--ink);font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img{display:block}
+.em-card{display:grid;grid-template-rows:auto 1fr auto;gap:14px;min-height:100vh;padding:16px;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.em-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.em-head b{display:block;font:650 18px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.025em;overflow-wrap:anywhere}
+.em-head small{display:block;margin-top:3px;font:400 12.5px/1.3 system-ui,sans-serif;color:var(--ink3)}
+.em-go{flex:none;display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--pill);font:500 12.5px/1 system-ui,sans-serif;color:var(--ink);transition:background-color var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.em-go:hover{background:var(--pill-hover)}}
+.em-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}
+.em-blk{display:grid;gap:6px;min-width:0}
+.em-pic{position:relative;display:block;aspect-ratio:4/3;min-width:0}
+.em-pic img{position:absolute;left:0;bottom:0;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.em-txt{position:absolute;inset:0;display:block;padding:10px;border-radius:var(--r);background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:12px;line-height:1.38;color:var(--ink);overflow:hidden;transition:box-shadow var(--t-quick) var(--ease)}
+.em-k{display:block;margin-bottom:4px;font-size:11px;color:var(--ink3)}
+@media(hover:hover) and (pointer:fine){.em-blk:hover .em-pic img,.em-blk:hover .em-txt{box-shadow:0 0 0 1px var(--ink3)}}
+.em-t{font:500 12px/1.3 system-ui,sans-serif;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.em-empty{font:400 13px/1.4 system-ui,sans-serif;color:var(--ink3)}
+.em-foot{display:flex;justify-content:space-between;align-items:center;font:400 12px/1.3 system-ui,sans-serif;color:var(--ink3)}
+@media(max-width:420px){.em-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><section class="em-card"><header class="em-head"><div><b><a href="${esc(roomUrl)}" target="_blank" rel="noopener">${esc(cut(r.title, 70))}</a></b><small>${esc(r.name)} · @${esc(r.handle)} · ${count(r.count, 'block')}</small></div><a class="em-go" href="${esc(roomUrl)}" target="_blank" rel="noopener">Open room</a></header>
+${list.length ? `<div class="em-grid">${cells}</div>` : '<p class="em-empty">Nothing in this room yet.</p>'}
+<footer class="em-foot"><a href="${esc(roomUrl)}" target="_blank" rel="noopener">Tended with Ghast</a></footer></section></body></html>`;
 }
 
 /**
@@ -359,22 +508,40 @@ ${list.length ? `<div class="grid">${blocks}</div>` : empty(r.what === 'project'
 /** One block on its own page: the thing large, its facts and the owner's why beside it, and the way on through the room. */
 export function blockPage(s: Site, v: BlockView, kept = false): string {
   const { room: r, block: b } = v, path = blockPath(r, b.id), why = b.why.trim(), text = (b.body || '').trim();
+  const isSite = !!s.standalone, preview = !!s.sitePreview, isNote = b.kind === 'note' && !b.file;
+  const link = (href: string) => withSiteQ(href, preview);
+  const targets = v.mentions ?? [];
   const row = (k: string, val: string) => val ? `<div><dt>${k}</dt><dd>${val}</dd></div>` : '';
-  const step = (n: BlockView['prev'], d: 'l' | 'r') => n ? `<a class="pill round" href="${blockPath(r, n.id)}" rel="${d === 'l' ? 'prev' : 'next'}" aria-label="${d === 'l' ? 'Previous' : 'Next'}: ${esc(n.title)}">${ARROW(d)}</a>` : `<span class="pill round off">${ARROW(d)}</span>`;
+  const step = (n: BlockView['prev'], d: 'l' | 'r') => n ? `<a class="pill round" href="${link(blockPath(r, n.id))}" rel="${d === 'l' ? 'prev' : 'next'}" aria-label="${d === 'l' ? 'Previous' : 'Next'}: ${esc(n.title)}">${ARROW(d)}</a>` : `<span class="pill round off">${ARROW(d)}</span>`;
   // Keep, for someone signed in on the web: a copy in their own archive, marked with where it came from. Not offered on one's own block.
   const keep = s.me && s.me.handle !== r.handle ? `<form method="post" action="/web/keep"><input type="hidden" name="csrf" value="${esc(s.me.csrf)}"><input type="hidden" name="handle" value="${esc(r.handle)}"><input type="hidden" name="slug" value="${esc(r.slug)}"><input type="hidden" name="block" value="${esc(b.id)}"><input type="hidden" name="back" value="${esc(path)}"><button class="pill keep">Keep</button></form>` : '';
-  const turn = (n: BlockView['prev'], d: 'l' | 'r') => n ? `<a class="${d === 'l' ? 'prev' : 'next'}" href="${blockPath(r, n.id)}"><div class="pic">${thumb({ ...n, link: '' }, true, 60)}</div><div><span class="label">${d === 'l' ? 'Previous' : 'Next'}</span><b>${esc(n.title || 'Untitled')}</b></div></a>` : '<span></span>';
+  const turn = (n: BlockView['prev'], d: 'l' | 'r') => n ? `<a class="${d === 'l' ? 'prev' : 'next'}" href="${link(blockPath(r, n.id))}"><div class="pic">${thumb({ ...n, link: '' }, true, 60)}</div><div><span class="label">${d === 'l' ? 'Previous' : 'Next'}</span><b>${esc(n.title || 'Untitled')}</b></div></a>` : '<span></span>';
+  const stageRow = b.stage ? row('Stage', esc(STAGE_LABEL[b.stage])) : '';
+  const mentionsSection = v.mentions?.length
+    ? `<h2>Mentions <small>${v.mentions.length}</small></h2><div class="conn">${v.mentions.map(m => `<a href="${link(blockPath({ handle: r.handle, slug: m.slug }, m.id))}"><span>${esc(m.title || 'Untitled')}</span><small>${esc(cut(m.room, 28))}</small></a>`).join('')}</div>`
+    : '';
+  const backlinksSection = v.backlinks?.length
+    ? `<h2>Cited by <small>${v.backlinks.length}</small></h2><div class="conn">${v.backlinks.map(m => `<a href="${link(blockPath({ handle: r.handle, slug: m.slug }, m.id))}"><span>${esc(m.title || 'Untitled')}</span><small>${esc(cut(m.room, 28))}</small></a>`).join('')}</div>`
+    : '';
+  const mainShow = isNote
+    ? `<div class="show show-note"><div class="note-essay">${b.stage ? `<span class="stage-tag stage-${esc(b.stage)}">${esc(STAGE_LABEL[b.stage])}</span>` : ''}<h1 class="note-title">${esc(b.title || 'Untitled')}</h1>${why ? `<p class="note-why">${linkifyInline(why, r.handle, targets, preview)}</p>` : ''}${text || b.link ? `<div class="note-body">${linkifyParagraphs(text || b.link, r.handle, targets, preview)}</div>` : ''}</div></div>`
+    : `<div class="show">${b.file ? `<a href="/files/${esc(b.file)}">${thumb(b, false)}</a>` : `<div class="text k-${esc(b.kind)}"><span class="label">${esc(b.kind)}</span>${targets.length ? linkifyInline(text || b.link || b.title, r.handle, targets, preview) : esc(text || b.link || b.title)}</div>`}</div>`;
+  const sideHead = isNote
+    ? ''
+    : `<h1>${esc(b.title || 'Untitled')}</h1>${why ? `<p class="why">${targets.length ? linkifyInline(why, r.handle, targets, preview) : esc(why)}</p>` : ''}${b.file && text ? `<p class="body">${targets.length ? linkifyInline(cut(text, 1200), r.handle, targets, preview) : esc(cut(text, 1200))}</p>` : ''}`;
   return page(s, { title: `${b.title || 'A block'} · ${r.title} · ${r.name}`, desc: why || cut(text, 200) || `A block in ${r.title}, a room kept by ${r.name} with Ghast.`, path, type: 'article',
     image: b.file ? { src: `/files/${b.file}`, w: b.w, h: b.h, alt: b.title || r.title } : undefined,
-    foot: `<li><a href="/report${roomPath(r)}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}` },
-    `<div class="bar"><p class="crumb"><a href="/${enc(r.handle)}">${esc(r.name)}</a><span>/</span><a href="${roomPath(r)}#${esc(enc(b.id))}">${esc(r.title)}</a></p>
+    foot: `<li><a href="/report${roomPath(r)}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}`,
+    standalone: isSite ? { handle: r.handle, name: r.name, preview } : undefined },
+    `<div class="bar"><p class="crumb"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a><span>/</span><a href="${link(roomPath(r))}#${esc(enc(b.id))}">${esc(r.title)}</a></p>
 <div class="step"><span class="label">${v.index} of ${v.total}</span>${step(v.prev, 'l')}${step(v.next, 'r')}</div></div>
-<article class="one"><div class="show">${b.file ? `<a href="/files/${esc(b.file)}">${thumb(b, false)}</a>` : `<div class="text k-${esc(b.kind)}"><span class="label">${esc(b.kind)}</span>${esc(text || b.link || b.title)}</div>`}</div>
-<div class="side"><h1>${esc(b.title || 'Untitled')}</h1>${why ? `<p class="why">${esc(why)}</p>` : ''}${b.file && text ? `<p class="body">${esc(cut(text, 1200))}</p>` : ''}
-<dl class="rows">${row('Added', esc(day(b.madeAt)))}${row('Kind', esc(b.kind.charAt(0).toUpperCase() + b.kind.slice(1)))}${row('Project', esc(b.project))}${row('Kept by', `<a href="/${enc(r.handle)}">${esc(r.name)}</a>`)}${b.via ? row('First kept by', `<a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>`) : ''}${outside(b.link) ? row('Source', `<a href="${esc(b.link)}" rel="nofollow noopener">${esc(cut(host(b.link), 34))}</a>`) : ''}</dl>
+<article class="one">${mainShow}
+<div class="side">${sideHead}
+<dl class="rows">${stageRow}${row('Added', esc(day(b.madeAt)))}${row('Kind', esc(b.kind.charAt(0).toUpperCase() + b.kind.slice(1)))}${row('Project', esc(b.project))}${row('Kept by', `<a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a>`)}${b.via ? row('First kept by', `<a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>`) : ''}${outside(b.link) ? row('Source', `<a href="${esc(b.link)}" rel="nofollow noopener">${esc(cut(host(b.link), 34))}</a>`) : ''}</dl>
 ${outside(b.link) || b.file || keep ? `<div class="acts">${keep}${outside(b.link) ? `<a class="pill" href="${esc(b.link)}" rel="nofollow noopener">Open the real thing</a>` : ''}${b.file ? `<a class="pill" href="/files/${esc(b.file)}">Full size</a>` : ''}</div>` : ''}${kept && s.me ? '<p class="kept" role="status">Kept in your Inbox. It is in Ghast wherever you are signed in.</p>' : ''}
+${mentionsSection}${backlinksSection}
 <h2>Connections <small>${v.rooms.length + 1}</small></h2>
-<div class="conn"><a href="${roomPath(r)}"><span>${esc(r.title)}</span><small>${esc(r.name)}</small></a>${v.rooms.map(c => `<a href="${blockPath(c, c.id)}"><span>${esc(c.title)}</span><small>${esc(c.name)}</small></a>`).join('')}</div>
+<div class="conn"><a href="${link(roomPath(r))}"><span>${esc(r.title)}</span><small>${esc(r.name)}</small></a>${v.rooms.map(c => `<a href="${blockPath(c, c.id)}"><span>${esc(c.title)}</span><small>${esc(c.name)}</small></a>`).join('')}</div>
 ${v.rooms.length ? '' : '<p class="quiet">Nobody else has connected this to a room of their own yet.</p>'}</div></article>
 <nav class="turn" aria-label="More in this room">${turn(v.prev, 'l')}${turn(v.next, 'r')}</nav>`);
 }

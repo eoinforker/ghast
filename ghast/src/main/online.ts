@@ -264,6 +264,8 @@ export class Online {
       id: e.id, title: displayTitle(e), why: e.via ? '' : e.rationale, kind: KIND_LABEL[e.kind], body: e.kind === 'text' || e.kind === 'note' || e.kind === 'decision' ? e.body : '',
       link: e.via ? '' : e.link, project: e.via ? '' : e.project, madeAt: e.createdAt, file: files.get(e.id)?.hash ?? '', w: e.width, h: e.height, via: e.via,
       // What the keeper wrote on a block kept from someone else is not put on the page. In a public room it is told, once, to the person the block came from.
+      ...(e.stage ? { stage: e.stage } : {}),
+      ...(e.links?.length ? { links: e.links } : {}),
       ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
       ...(process ? { process: blockProcessOf(e) } : {}),
     }));
@@ -322,16 +324,17 @@ export class Online {
    * Changes what your own page says: your name, a line in your own words, where you are from, a link, and whether
    * the facts of your archive and your keepsakes are on it. The name is kept here too, so the window shows it at once.
    */
-  async saveProfile(name: string, bio: string, more: { place?: string; link?: string; showFacts?: boolean; showKeepsakes?: boolean } = {}): Promise<{ name: string; bio: string }> {
+  async saveProfile(name: string, bio: string, more: { place?: string; link?: string; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean } = {}): Promise<{ name: string; bio: string }> {
     const typed = typeof more.link === 'string' ? more.link.trim() : '', link = cleanLink(typed);
     if (typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
     // The switches are kept first: what is sent is read from them, so the page never says more than they allow.
     const was = this.archive.settings.profile, had = this.choice();
-    const next = { ...(was ?? {}), handle: this.account?.handle, showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts, showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes };
+    const siteMode = more.siteMode === undefined ? !!was?.siteMode : !!more.siteMode;
+    const next = { ...(was ?? {}), handle: this.account?.handle, showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts, showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes, siteMode };
     this.archive.saveSettings({ profile: next });
     const shown = this.shown();
     let r: { name: string; bio: string };
-    try { r = await this.req<{ name: string; bio: string }>(this.base(), 'PATCH', '/api/me', { name, bio, ...(more.place !== undefined ? { place: cleanPlace(more.place) } : {}), ...(more.link !== undefined ? { link } : {}), ...shown }); }
+    try { r = await this.req<{ name: string; bio: string }>(this.base(), 'PATCH', '/api/me', { name, bio, ...(more.place !== undefined ? { place: cleanPlace(more.place) } : {}), ...(more.link !== undefined ? { link } : {}), ...(more.siteMode !== undefined ? { siteMode } : {}), ...shown }); }
     catch (e) { this.archive.saveSettings({ profile: was }); throw e; }
     this.lastShown = JSON.stringify([this.account?.handle, shown]);
     const s = this.archive.settings.service;

@@ -509,6 +509,8 @@ async function share(title: string, note: string, all: Entry[], address: string,
   const blocks = entries.map(e => ({
     id: e.id, title: displayTitle(e), why: e.via ? '' : e.rationale, kind: KIND_LABEL[e.kind], body: e.kind === 'text' || e.kind === 'note' || e.kind === 'decision' ? e.body : '',
     link: e.via ? '' : e.link, project: e.via ? '' : e.project, madeAt: e.createdAt, file: files.get(e.id)?.hash ?? '', w: e.width, h: e.height, via: e.via,
+    ...(e.stage ? { stage: e.stage } : {}),
+    ...(e.links?.length ? { links: e.links } : {}),
     ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
     ...(process ? { process: blockProcessOf(e) } : {}),
   }));
@@ -816,11 +818,11 @@ const api: Record<string, Handler> = {
     return req('GET', pathname);
   }),
   follow: (handle: string, on: boolean) => guarded(() => req(on ? 'PUT' : 'DELETE', `/api/follow/${encodeURIComponent(handle)}`, on ? {} : undefined)),
-  saveProfile: (name: string, bio: string, more: { place?: string; link?: string } = {}) => guarded(async () => {
+  saveProfile: (name: string, bio: string, more: { place?: string; link?: string; siteMode?: boolean } = {}) => guarded(async () => {
     const typed = typeof more?.link === 'string' ? more.link.trim() : '';
     const link = !typed ? '' : webLink(/^https?:\/\//i.test(typed) ? typed : `https://${typed}`);
     if (typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
-    const r = await req<{ name: string; bio: string }>('PATCH', '/api/me', { name: String(name ?? ''), bio: String(bio ?? ''), ...(more?.place !== undefined ? { place: text(more.place, 60) } : {}), ...(more?.link !== undefined ? { link } : {}) });
+    const r = await req<{ name: string; bio: string }>('PATCH', '/api/me', { name: String(name ?? ''), bio: String(bio ?? ''), ...(more?.place !== undefined ? { place: text(more.place, 60) } : {}), ...(more?.link !== undefined ? { link } : {}), ...(more?.siteMode !== undefined ? { siteMode: !!more.siteMode } : {}) });
     if (account && r.name && r.name !== account.name) { account = { ...account, name: r.name }; store.set('account', account); emit('state', snapshot()); }
     return { name: r.name, bio: r.bio };
   }),
