@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { updateRow } from '../../core/update';
 import { ProjectMeta, Settings, validProjectName } from '../../core/types';
 import { AppState, call, onWeb } from '../api';
+import { AvatarPicker } from '../avatar';
 import { OnComputer } from '../web';
 import { useLayer, useLeave, useScrim } from '../dialog';
 import { frontSays } from '../../core/front';
@@ -180,7 +181,9 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             <Row label="Figma token" hint={`Only for pulling a file’s named versions into a project. A personal access token with file read access. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
           </> })}
 
-          {Section({ id: 'account', note: 'An account keeps a private copy of the archive, so it is there on every computer signed in to it, and it is where rooms are shared from. Only the account can read its copy. Nothing is public unless it is shared.', children: state.account
+          {Section({ id: 'account', note: 'An account keeps a private copy of the archive, so it is there on every computer signed in to it, and it is where rooms are shared from. Only the account can read its copy. Nothing is public unless it is shared.', children: <>
+            <Row label="Picture" hint="Shown on your You tile and your page. Upload a photo or pick a badge."><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
+            {state.account
             ? <>
               <Row label={`@${state.account.handle}`} hint={`Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
               {!onWeb && <Row label="Private copy" hint={s.sync === true
@@ -191,7 +194,8 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
               <Row label="Add storage" hint="Extra synced storage is billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
               <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
             </>
-            : <Row label="Not signed in" hint="Everything is on this computer, and nowhere else."><button className="btn" onClick={onAccount}>Sign in or create an account</button></Row> })}
+            : <Row label="Not signed in" hint="Everything is on this computer, and nowhere else."><button className="btn" onClick={onAccount}>Sign in or create an account</button></Row>}
+          </> })}
 
           {Section({ id: 'teams', note: 'Ghast is free, forever, for every individual. Teams are the only thing Ghast will charge for, and they are in free preview: nothing is charged, and nothing of yours is in a team until you share it.', children: <TeamsRows state={state} onTeam={id => onTeam?.(id)} toast={toast} /> })}
 

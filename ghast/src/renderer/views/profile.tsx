@@ -106,7 +106,6 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const tabs: [Tab, string][] = mine ? [['rooms', 'Rooms'], ['kept', 'Kept'], ['following', 'Following'], ['followers', 'Followers']] : [['rooms', 'Rooms'], ['kept', 'Kept']];
   const prof = mine ? state.settings.profile : undefined;
   const name = p?.name ?? (mine ? prof?.name : undefined) ?? state.account?.name ?? 'You';
-  const [pickingPic, setPickingPic] = useState(false);
 
   return <>
     <header className="room-head person pf-head">
@@ -117,6 +116,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
         {editing ? (
           <form className="me-edit" onSubmit={e => { e.preventDefault(); if (f.name.trim() && !busy) save(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}>
             <label><span>Name</span><input autoFocus value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></label>
+            <div className="me-pic"><span>Picture</span><AvatarPicker compact handle={handle} name={f.name || prof?.name || state.account?.name} picture={prof?.picture} preset={prof?.avatarPreset} onChange={patch => call('saveSettings', { profile: patch })} /></div>
             <label><span>In your own words <em>{f.bio.length}/400</em></span><textarea value={f.bio} maxLength={400} rows={3} placeholder="A line or two, in your own words. Optional." onChange={e => setF({ ...f, bio: e.target.value })} /></label>
             <div className="me-two">
               <label><span>Where you’re from</span><input className="plain" value={f.place} maxLength={60} placeholder="A city, a studio. Optional." onChange={e => setF({ ...f, place: e.target.value })} /></label>
@@ -137,15 +137,13 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             <h2>{name}{handle && <span>@{handle}</span>}</h2>
             {p?.bio ? <p className="g-note">{p.bio}</p> : mine && signedIn && p && <p className="g-note none">Nothing about you yet.</p>}
             {(p?.place || p?.link) && <p className="pf-from">{p.place && <span>{p.place}</span>}{p.link && <button className="link" onClick={() => call('openExternal', p.link)}>{linkLabel(p.link)}</button>}</p>}
-            {mine && !signedIn && <p className="quiet pf-local">This page is on this computer only. With an account it gets a handle, a ghost of its own and an address others can visit.</p>}
+            {mine && !signedIn && <p className="quiet pf-local">This page is on this computer only. With an account it gets a handle and an address others can visit. Change your picture anytime in Settings.</p>}
             <div className="row">
               {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>)
                 : <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>}
-              {mine && <button className="btn quiet" onClick={() => setPickingPic(v => !v)} aria-expanded={pickingPic}>Change picture</button>}
               {mine && signedIn && p && <button className="btn quiet" onClick={() => call('openExternal', `${state.account!.url}/${p.handle}`)}><Icon d={I.out} size={14} />Open on the web</button>}
               {mine && <span className="quiet small">This is you</span>}
             </div>
-            {mine && pickingPic && <AvatarPicker compact handle={handle} name={prof?.name ?? p?.name ?? state.account?.name} picture={prof?.picture} preset={prof?.avatarPreset} onChange={patch => call('saveSettings', { profile: patch })} />}
           </div>
         )}
       </div>

@@ -360,7 +360,7 @@ export function cleanProfile(patch: unknown, prev?: Settings['profile']): Settin
   }
   if ('avatarPreset' in p) {
     const k = typeof p.avatarPreset === 'string' ? p.avatarPreset.trim() : '';
-    if (/^(mono|ghost):[a-z]{2,16}$/.test(k)) next.avatarPreset = k;
+    if (/^(mono|mark):[a-z]{2,16}$/.test(k)) next.avatarPreset = k;
     else delete next.avatarPreset;
   }
   return Object.keys(next).length ? next : undefined;

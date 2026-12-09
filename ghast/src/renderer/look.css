@@ -441,7 +441,7 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .dock .tile.me .avatar, .you-who .avatar { border-radius: 50%; }
 .av-picker { display: grid; gap: var(--s3); margin-top: var(--s5); }
 .av-picker.compact { gap: var(--s2); margin-top: var(--s2); padding: var(--s2) var(--s3) var(--s3); }
-.pf-words .av-picker.compact { padding: var(--s3) 0 0; max-width: 340px; }
+.settings .av-picker.compact, .me-pic .av-picker.compact { padding: var(--s1) 0 0; margin-top: 0; max-width: 360px; }
 .av-top { display: flex; align-items: center; gap: var(--s3); }
 .av-preview { flex: none; padding: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: outline-color var(--t-quick) var(--ease); }
 .av-preview .avatar { display: block; border-radius: 50%; }

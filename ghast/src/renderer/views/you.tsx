@@ -3,7 +3,7 @@ import { ACCENT_SWATCHES, APPEARANCES, CustomTheme, DEFAULT_CUSTOM, PAPER_SWATCH
 import { DocMode } from '../../core/types';
 import { statusLine } from '../../core/syncstatus';
 import { AppState, call, downloadPage, onWeb } from '../api';
-import { Avatar, AvatarPicker } from '../avatar';
+import { Avatar } from '../avatar';
 import { Mascot, Pop, Seg } from '../parts';
 import { ConnectSheet } from './memory';
 
@@ -61,15 +61,14 @@ export function CustomThemeEditor({ value, active, onChange }: { value?: CustomT
 }
 
 /**
- * You: one short menu. Who you are, picture & badge, the theme (four presets, System, or a restrained custom theme),
- * your agents with the address they use, storage, and settings. Ghast's promise is said once at the foot, quietly.
+ * You: one short menu. Who you are, the theme (four presets, System, or a restrained custom theme), your agents with
+ * the address they use, storage, and settings. Ghast's promise is said once at the foot, quietly.
  */
 export function YouMenu({ state, web, mode, canFront, update, shelfNew, phone, onPage, onSettings, onAccount, onAgents, onTeams, onClose, toast }: {
   state: AppState; web: boolean; mode: DocMode; canFront: boolean; update: { text: string; button: string; action: string } | null; shelfNew: boolean; phone: boolean;
   onPage: () => void; onSettings: () => void; onAccount: () => void; onAgents: () => void; onTeams: () => void; onClose: () => void; toast: (t: string) => void;
 }) {
   const [more, setMore] = useState(false);
-  const [pickingPic, setPickingPic] = useState(false);
   const [tuning, setTuning] = useState(state.settings.appearance === 'custom');
   const store = useStorage(!!state.account);
   const mcp = state.account ? `${state.account.url.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/api/memory/mcp` : 'On this computer';
@@ -82,8 +81,6 @@ export function YouMenu({ state, web, mode, canFront, update, shelfNew, phone, o
   return (
     <Pop className="me-menu you-menu" label="You" onClose={onClose}>
       <button className="you-who pop-row" onClick={onPage}><Avatar handle={state.account?.handle ?? ''} kept={0} size={28} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} /><span><b>{name}</b><em>{shelfNew ? 'New on your shelf' : 'Your page'}</em></span></button>
-      <button className="pop-row" onClick={() => setPickingPic(p => !p)} aria-expanded={pickingPic}><span>Picture</span><em>{prof?.picture ? 'Photo' : 'Change…'}</em></button>
-      {pickingPic && <AvatarPicker compact handle={state.account?.handle ?? ''} name={displayName} picture={prof?.picture} preset={prof?.avatarPreset} onChange={patch => call('saveSettings', { profile: patch })} />}
       {update && <div className="pop-line update"><span>{update.text}</span><button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button></div>}
       <div className="pop-line theme-line"><span>Theme</span><Seg label="Theme" value={isCustom ? '' as any : (state.settings.appearance ?? 'system')} options={APPEARANCES} set={a => { setTuning(false); call('saveSettings', { appearance: a }); }} /></div>
       <button className="pop-row" onClick={() => setTuning(t => !t)} aria-expanded={tuning}><span>Custom theme</span><em className="ct-badge">{isCustom && <i className="ct-dot" style={{ background: preview.go }} />}{isCustom ? 'On' : 'Tune…'}</em></button>
