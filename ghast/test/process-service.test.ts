@@ -20,7 +20,7 @@ const sha = (b: Uint8Array | string) => createHash('sha256').update(b).digest('h
 
 describe('the verification script', () => {
   it('is served byte for byte as it is in the repository', () => {
-    expect(VERIFY_SCRIPT).toBe(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-ghast.mjs'), 'utf8'));
+    expect(VERIFY_SCRIPT).toBe(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'verify-ghast.mjs'), 'utf8').replace(/\r\n/g, '\n'));
     // It needs nothing but Node: no imports at all.
     expect(VERIFY_SCRIPT).not.toMatch(/\bimport\b|\brequire\(/);
   });

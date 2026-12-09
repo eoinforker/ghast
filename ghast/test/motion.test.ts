@@ -11,8 +11,8 @@ import { describe, expect, it } from 'vitest';
 const root = path.join(__dirname, '..');
 const site = path.join(root, '..', 'site', 'public', 'assets');
 const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-const rel = (f: string) => path.relative(path.join(root, '..'), f);
-const read = (f: string) => fs.readFileSync(f, 'utf8');
+const rel = (f: string) => path.relative(path.join(root, '..'), f).replace(/\\/g, '/');
+const read = (f: string) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const app = [...walk(path.join(root, 'src', 'renderer')), ...walk(path.join(root, 'src', 'web'))];
 const code = app.filter(f => /\.tsx?$/.test(f));
 

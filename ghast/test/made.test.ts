@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.join(__dirname, '..');
 const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-const rel = (f: string) => path.relative(root, f);
+const rel = (f: string) => path.relative(root, f).replace(/\\/g, '/');
 const sheets = [...walk(path.join(root, 'src', 'renderer')), ...walk(path.join(root, 'src', 'web'))].filter(f => f.endsWith('.css'));
 const code = [...walk(path.join(root, 'src', 'renderer')), ...walk(path.join(root, 'src', 'web'))].filter(f => /\.tsx?$/.test(f));
 // The public pages carry their styles inline, as strings.
