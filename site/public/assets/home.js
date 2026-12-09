@@ -1,5 +1,6 @@
 // Ghast, the home page's motion (site/STANDARD.md). Slow opacity reveals, a little drift tied to the scroll,
-// a grey line that settles into ink as it is read, a why typed once, and a search that types a reason.
+// a grey line that settles into ink as it is read, a why typed once, and a search that types a reason. Before any of
+// it, the one thing that answers everybody: "why" in the headline shows a why when pointed at, focused or tapped.
 // Nothing moves before you scroll, and nothing moves at all for people who ask for less: the page is whole without it.
 (function () {
   var doc = document, root = doc.documentElement, win = window;
@@ -14,9 +15,43 @@
     sh.addEventListener('close', function () { b.focus(); });
   });
 
+  // "why" in the headline: pointed at, focused or tapped, its block opens out and a why the example keeps comes up over
+  // it. This is a state, not a movement, so it works for everyone; with motion on, CSS fades it. A tap or Enter keeps it
+  // open; a tap elsewhere or Escape puts it away.
+  $$('[data-why]').forEach(function (w) {
+    var hero = w.closest('.s-hero'), note = doc.getElementById(w.getAttribute('aria-controls'));
+    if (!hero || !note) return;
+    var over = false, pinned = false;
+    var place = function () {
+      var h = hero.getBoundingClientRect(), r = w.getBoundingClientRect(), half = note.offsetWidth / 2, vw = root.clientWidth;
+      var x = Math.max(16 + half, Math.min(vw - 16 - half, r.left + r.width / 2)) - h.left;
+      // Over the word where there is room under the bar; on a phone, under the whole line, over the teapot.
+      var bar = doc.querySelector('.bar'), top = bar ? bar.getBoundingClientRect().bottom : 0;
+      var below = r.top + r.height * 0.08 - note.offsetHeight - 12 < top + 8, h1 = w.closest('h1').getBoundingClientRect();
+      note.classList.toggle('below', below);
+      note.style.setProperty('--nx', x.toFixed(1) + 'px');
+      note.style.setProperty('--ny', ((below ? h1.bottom : r.top + r.height * 0.08) - h.top).toFixed(1) + 'px');
+    };
+    var show = function () {
+      var on = over || pinned || w.matches(':focus-visible');
+      if (on) place();
+      hero.classList.toggle('why-on', on);
+      w.setAttribute('aria-expanded', on ? 'true' : 'false');
+    };
+    w.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; show(); } });
+    w.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { over = false; show(); } });
+    w.addEventListener('click', function () { pinned = !pinned; show(); });
+    w.addEventListener('focus', function () { setTimeout(show, 0); });
+    w.addEventListener('blur', function () { pinned = false; show(); });
+    w.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hero.classList.contains('why-on')) { pinned = over = false; hero.classList.remove('why-on'); w.setAttribute('aria-expanded', 'false'); } });
+    doc.addEventListener('pointerdown', function (e) { if (pinned && e.target !== w) { pinned = false; show(); } });
+    win.addEventListener('resize', function () { if (hero.classList.contains('why-on')) place(); });
+  });
+
   var calm = win.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   if (calm && calm.matches) return;
   root.classList.add('motion');
+
 
   // Pause motion: holds the drift and the search still until it is pressed again.
   var paused = false, pause = doc.querySelector('[data-pause]');

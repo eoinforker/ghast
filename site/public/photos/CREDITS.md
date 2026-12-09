@@ -73,13 +73,23 @@ Scholar's rocks were chosen by people for their shape and kept on a desk to thin
 - `students.jpg` (and `students.webp`, the same print made smaller for the pricing page): Alexandre-Marie Colin, *Girodet and His Students*, about 1817. The Met, The Elisha Whittelsey Collection, 1949. https://www.metmuseum.org/art/collection/search/771396
 - `academy.jpg` (and `academy.webp`, the same print made smaller for the comparison page): Thomas Rowlandson, *Drawing from Life at the Royal Academy, Somerset House*, 1808. The Met, The Elisha Whittelsey Collection, 1959. https://www.metmuseum.org/art/collection/search/812124
 
+## Modern works and pictures from orbit
+
+Added in December 2026, so the home page is not all nineteenth-century prints. Each licence was checked on the work's own page. The paintings and the poster are only made smaller (the Malevich has its frame trimmed away); NASA's photographs are made smaller, and the Blue Marble is trimmed closer to the Earth. Hilma af Klint was considered and left out: Commons marks her paintings public domain where she lived but warns they may not be in the United States.
+
+- `mondrian-gray-red.webp`: Piet Mondrian, *Composition (No. 1) Gray-Red*, 1935. Art Institute of Chicago, Gift of Mrs. Gilbert W. Chapman. CC0 (public domain). https://www.artic.edu/artworks/65821
+- `popova-pattern.webp`: Liubov Popova, *Design for a Geometric Pattern (likely for textile)*, 1923–24. The Metropolitan Museum of Art, Gift of Jacqueline Loewe Fowler, 2020. CC0 (Open Access, public domain). https://www.metmuseum.org/art/collection/search/753996
+- `lissitzky-wedge.webp`: El Lissitzky, *Beat the Whites with the Red Wedge*, 1919. Wikimedia Commons. Public domain (marked on Commons: PD-old-70-expired, PD-US-expired). https://commons.wikimedia.org/wiki/File:Beat_the_Whites_with_the_Red_Wedge.jpg
+- `malevich-suprematism.webp`: Kazimir Malevich, *Suprematist Composition*, 1916. Wikimedia Commons. Public domain (marked on Commons: PD-Art, PD-old-auto-expired, PD-US-expired). https://commons.wikimedia.org/wiki/File:Kazimir_malevich_suprematist_composition.jpg
+- `nasa-blue-marble.webp`: The Apollo 17 crew, *The Blue Marble* (AS17-148-22727), 7 December 1972. NASA. Public domain (NASA's pictures are not copyrighted). https://images.nasa.gov/details/as17-148-22727
+- `nasa-shark-bay.webp`: The STS-35 crew, *Algae Reefs in Shark Bay, Western Australia* (STS035-81-040), December 1990. NASA. Public domain. https://images.nasa.gov/details/s35-81-0040
+- `nasa-simpson-dunes.webp`: The STS-44 crew, *Linear Dunes and Playas, Simpson Desert, Australia*, December 1991. NASA. Public domain. https://images.nasa.gov/details/s44-81-055
+- `nasa-murzuk.webp`: The STS-54 crew, *Murzuk Sand Sea, Sahara Desert, Libya* (STS054-152-189), January 1993. NASA. Public domain. https://images.nasa.gov/details/sts054-152-189
+- `nasa-bahamas.webp`: Steve Swanson, Expedition 39, *The Bahamas from the International Space Station* (ISS039-E-012272), 15 April 2014. NASA. Public domain. https://images.nasa.gov/details/iss039e012272
+
 ## The big button
 
-Public domain, from the Art Institute of Chicago (CC0). Only a band of it is used, cropped and made smaller; nothing else is changed.
-
-- `hiroshige-naruto.webp`: Utagawa Hiroshige, *Awa Province: Naruto Whirlpools (Awa, Naruto no fūha), from the series Famous Places in the Sixty-Odd Provinces (Rokujūyoshū meisho zue)*, 1855. Color woodblock print; ōban. Art Institute of Chicago, Frederick W. Gookin Collection. CC0 (public domain). https://www.artic.edu/artworks/34350
-
-The whirlpool at the foot of the print fills the Get Ghast button when it is pointed at or pressed, and turns very slowly behind the word.
+The big Get Ghast button fills with Carlos Bocai's *12 Matcha* (`guests/bocai-12-matcha.mp4`, its still `guests/bocai-12-matcha.webp`), shown with his permission and credited in `guests/CREDITS.md`, under the home page's button and on the colophon. It used to be a band of Hiroshige's *Naruto Whirlpools*, which is no longer on the site.
 
 ## The objects
 

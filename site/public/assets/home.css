@@ -8,17 +8,18 @@ body.s-home {
   --s-grey: #737373;      /* the small grey words: 4.7:1 on white */
   --settle-from: #c9c9c9; /* where a line starts before it settles into ink */
   --tint-why: #c8efd9;    /* the one green block, behind "why" */
+  --tint-why-on: #a9e6c4; /* the block when "why" is pointed at, focused or tapped */
   --panel: #f3f3f2;
   --shadow: rgba(20, 21, 20, .22);
   --t-reveal-std: 1.4s; --ease-out-std: cubic-bezier(.16, 1, .3, 1);
   background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
+  :root:not([data-theme="light"]) body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --tint-why-on: #26704f; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .s-bleed { opacity: .42; } }
 :root[data-theme="dark"] .s-bleed { opacity: .42; }
-:root[data-theme="dark"] body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
+:root[data-theme="dark"] body.s-home { --bg: #121312; --h-grey: #8f918d; --s-grey: #9d9f9a; --settle-from: #4a4c49; --tint-why: #1f5a41; --tint-why-on: #26704f; --panel: #1c1d1c; --shadow: rgba(0, 0, 0, .6); }
 
 .s-home main { overflow-x: clip; }
 .s-home main section { text-align: center; }
@@ -34,8 +35,23 @@ body.s-home {
 .s-hero { position: relative; padding: clamp(36px, 9vh, 104px) 0 0; }
 .s-hero h1 { position: relative; z-index: 1; margin: 0 auto; color: var(--ink); font: 800 clamp(48px, 9.4vw, 176px)/.84 var(--say); letter-spacing: -.062em; font-optical-sizing: auto; white-space: nowrap; }
 .s-hero h1 > span { display: block; }
-.mark-why { position: relative; display: inline-block; }
+.mark-why { position: relative; display: inline-block; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mark-why::before { content: ""; position: absolute; z-index: -1; left: -.04em; right: .02em; top: .14em; bottom: .02em; background: var(--tint-why); }
+/* "why" answers the pointer, a focus or a tap: its green block opens out to hold the whole word, and a why the example
+   keeps comes up over it, small, with the work it was said on, the way a capture carries its reason. It stays while
+   pointed at, focused or tapped open; a tap anywhere else, or Escape, puts it away. Placed by home.js; without it,
+   it sits over the line's centre. */
+.mark-why:focus-visible { outline: 2px solid var(--ink); outline-offset: .12em; border-radius: .06em; }
+.s-hero.why-on .mark-why::before { left: -.1em; right: -.08em; top: .06em; bottom: -.07em; background: var(--tint-why-on); }
+.why-note { --nx: 50%; --ny: 0px; position: absolute; z-index: 4; left: var(--nx); top: var(--ny); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(21rem, calc(100vw - 32px)); margin: 0; padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--bg); box-shadow: 0 14px 34px -18px var(--shadow), 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent); text-align: left; translate: -50% calc(-100% - 12px); opacity: 0; visibility: hidden; pointer-events: none; }
+.why-note img { flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 3px; }
+.why-note .why { display: block; color: var(--ink); font-size: 16px; line-height: 1.3; }
+.why-note span { display: block; margin-top: 4px; color: var(--s-grey); font: 400 12px/1.2 var(--sans); }
+.why-note.below { translate: -50% 10px; }
+.s-hero.why-on .why-note { opacity: 1; visibility: visible; }
+.motion .mark-why::before { transition: left .26s var(--ease-out-std), right .26s var(--ease-out-std), top .26s var(--ease-out-std), bottom .26s var(--ease-out-std), background-color .26s var(--ease-out-std); }
+.motion .why-note { transition: opacity .3s var(--ease-out-std), visibility 0s linear .3s; }
+.motion .s-hero.why-on .why-note { transition: opacity .3s var(--ease-out-std) .06s, visibility 0s; }
 .s-obj { position: relative; z-index: 2; width: min(720px, 48vw, 66svh); margin: calc(-1 * clamp(24px, 4.2vw, 80px)) auto 0; }
 .s-lift { position: relative; }
 .s-lift::after { content: ""; position: absolute; z-index: -1; left: 14%; right: 18%; bottom: -1.5%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
@@ -155,13 +171,16 @@ body.s-home {
 .tile .cut { align-self: center; width: auto; max-width: 70%; height: 44%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(20, 21, 20, .16)); }
 .tile b { font: 700 clamp(26px, 2.3vw, 36px)/.95 var(--say); letter-spacing: -.05em; }
 .tile span { max-width: 15em; color: var(--s-grey); font: 400 14.5px/1.35 var(--sans); letter-spacing: -.015em; transition: color .2s var(--ease-out-std); }
-.t-keep { --world: #d6e7bd; --world-ink: #1c2a12; }
-.t-std { --world: #161716; --world-ink: #f4f4f1; }
+/* Each job's colour is strong enough to read as a change on the light panel and on the dark one alike: a pale moss,
+   a cobalt (once near-black, which vanished on the night page), a warm yellow and a lilac. Words on each stay over 4.5:1. */
+.t-keep { --world: #bfe39a; --world-ink: #16240b; }
+.t-std { --world: #3347d4; --world-ink: #ffffff; }
 .t-pub { --world: #f6cf45; --world-ink: #2a2206; }
-.t-agt { --world: #cdd5dc; --world-ink: #172028; }
+.t-agt { --world: #c3b6f2; --world-ink: #1d1640; }
 @media (hover: hover) and (pointer: fine) { .tile:hover { background: var(--world); color: var(--world-ink); } .tile:hover span { color: color-mix(in srgb, var(--world-ink) 78%, var(--world)); } }
 .tile:focus-visible { background: var(--world); color: var(--world-ink); }
-.tile:active { background: color-mix(in srgb, var(--world) 88%, #000); }
+.tile:active { background: color-mix(in srgb, var(--world) 88%, #000); color: var(--world-ink); }
+.tile:is(:focus-visible, :active) span { color: color-mix(in srgb, var(--world-ink) 78%, var(--world)); }
 .sheet { width: min(1120px, calc(100vw - 24px)); max-width: none; height: calc(100dvh - 24px); max-height: none; margin: 12px auto; padding: 0; border: 0; border-radius: 24px; background: var(--world); color: var(--world-ink); text-align: left; overflow: auto; overscroll-behavior: contain; }
 .sheet::backdrop { background: rgba(14, 15, 14, .55); }
 .sheet .round { position: sticky; top: 18px; left: 18px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; margin: 18px 0 0 18px; border: 0; border-radius: 999px; background: var(--world-ink); color: var(--world); font: 400 26px/1 var(--sans); cursor: pointer; }
@@ -191,10 +210,13 @@ html:has(.sheet[open]) { overflow: hidden; }
 .s-verse .ink { color: var(--ink); }
 
 /* The last call: the big button (site.css), set larger here in the headline's face. Ready at rest in malachite; pointed
-   at, pressed or focused, Hiroshige's whirlpool fills it from inside and turns very slowly behind the word. */
+   at, pressed or focused, Carlos Bocai's matcha pour fills it from inside, and a small grey line under it says whose it is. */
 .s-call { padding: 6vh 20px 18vh; }
 .s-call .soft { padding: .1em .62em .16em; border-radius: .3em; font: 700 clamp(48px, 5.4vw, 84px)/1.05 var(--say); letter-spacing: -.055em; }
 .s-call p { margin-top: 18px; color: var(--s-grey); font: 400 14.5px/1.3 var(--sans); }
+.s-call .s-credit { margin-top: 6px; color: var(--s-grey); font-size: 12px; }
+.s-credit .by { margin-left: 0; font-size: inherit; }
+.s-credit .by:not(:hover) { color: inherit; }
 
 /* The footer as a rounded grey panel, no lines. */
 .s-home .foot { max-width: 1120px; margin: 0 auto 20px; padding: 6px clamp(24px, 4vw, 56px) 28px; border: 0; border-radius: 28px; background: var(--panel); }

@@ -318,8 +318,9 @@ describe('website', () => {
     let ours = 0;
     for (const w of works) {
       const why = unesc(w.match(/<i class="why">([^<]+)<\/i>/)![1]);
-      // A guest's piece, or one of the owner's photographs (photos/forker-*): the line under it is ours.
-      if (/\/photos\/(guests\/|forker-)/.test(w)) { ours++; continue; }
+      // A guest's piece, one of the owner's photographs (photos/forker-*), or a modern work or a picture from orbit
+      // (photos/, credited in works.json): the line under it is ours.
+      if (/\/photos\//.test(w)) { ours++; continue; }
       expect(written.has(why), why).toBe(true);
     }
     if (ours) expect(home).toMatch(/the lines under their work are ours/);
@@ -361,7 +362,8 @@ describe('website', () => {
     expect(hjs).toMatch(/pause\.setAttribute\('aria-pressed', paused \? 'true' : 'false'\);/);
     expect(home).toMatch(/<div class="s-loop" data-loop tabindex="0" aria-label="[^"]+arrow keys[^"]*">/);
     // Films never start by themselves without the script, and are still under reduced motion: muted, with a poster.
-    for (const v of home.matchAll(/<video[^>]*>/g)) { expect(v[0]).not.toMatch(/autoplay/); expect(v[0]).toMatch(/\bmuted\b/); expect(v[0]).toMatch(/poster="/); expect(v[0]).toMatch(/aria-label="/); }
+    // (The pour inside the big button is decoration, hidden from screen readers; every other film is named.)
+    for (const v of home.matchAll(/<video[^>]*>/g)) { expect(v[0]).not.toMatch(/autoplay/); expect(v[0]).toMatch(/\bmuted\b/); expect(v[0]).toMatch(/poster="/); expect(v[0]).toMatch(/aria-label="|aria-hidden="true"/); }
     // Without the script the words that are typed are in the page already: the why and the search.
     expect(home).toMatch(/<i class="why" data-type-why>[^<]{20,}<\/i>/);
     expect(home).toMatch(/<span data-q>[^<]{10,}<\/span>/);
@@ -429,7 +431,7 @@ describe('website', () => {
     // A capture's or a cover's edge darkens when pointed at; accordion items answer the pointer.
     expect(css).toMatch(/\.blk:hover img \{ outline-color: var\(--ink-3\); \}/);
     expect(css).toMatch(/\.acc-list button\[aria-expanded="false"\]:hover \{ background: var\(--fill\);/);
-    // The big Get Ghast button rests in solid malachite; pointed at or pressed, a print fills it with its veil over
+    // The big Get Ghast button rests in solid malachite; pointed at or pressed, Carlos Bocai's pour fills it with its veil over
     // --t-fill (360ms), in and out alike, and its word changes colour with it. A press lands at once.
     expect(css).toMatch(/--t-fill: 360ms;/);
     expect(css).toMatch(/\.soft \{[^}]*background: var\(--go\); color: var\(--go-ink\);/);
@@ -447,8 +449,8 @@ describe('website', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, ''), js = read(path.join(pub, 'assets', 'site.js'));
     const home = read(path.join(pub, 'index.html'));
     expect(home + css + js).not.toMatch(/landing|landed/);
-    // The site's keyframes: fades, the ghost drawing and blinking, the stone tied to the scroll, the words filling, and the print drifting slowly inside the big button while it is pointed at.
-    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise', 'soft-drift']);
+    // The site's keyframes: fades, the ghost drawing and blinking, the stone tied to the scroll and the words filling. Nothing drifts inside the big button: its pour is a film.
+    expect([...css.matchAll(/@keyframes ([\w-]+)/g)].map(m => m[1]).sort()).toEqual(['blink', 'draw', 'fade-in', 'fade-out', 'fill', 'rise']);
     // The home page's own: a caret, a sheet fading in, a line settling into ink. Nothing that drops or springs.
     expect([...read(path.join(pub, 'assets', 'home.css')).matchAll(/@keyframes ([\w-]+)\s*\{([^}]*\}?)/g)].map(m => m[1]).sort()).toEqual(['caret', 'settle-in', 'sheet-in']);
     expect(read(path.join(pub, 'assets', 'home.css'))).not.toMatch(/cubic-bezier\([^)]*,\s*-|cubic-bezier\([^)]*,\s*1\.[1-9]|spring|bounce/);

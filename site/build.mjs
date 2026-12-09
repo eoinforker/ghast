@@ -157,6 +157,13 @@ const gwork = (f, why) => { const [w, h] = size(`photos/guests/${f}.webp`); retu
 const owork = (name, why) => { const w = WORKS[`forker-${name}`]; if (!w) throw new Error(`No photograph called forker-${name}`); return `<figure class="wk" style="--ar: ${(w.w / w.h).toFixed(3)}"><img src="/photos/forker-${name}.webp" width="${w.w}" height="${w.h}" alt="${esc(w.alt)}" loading="lazy" draggable="false"><figcaption><i class="why">${esc(why)}</i><span>${esc(w.title)}. ${esc(w.supplied)}.</span></figcaption></figure>`; };
 // One of them round the hero's line, kept like the example's works: the picture and a line of why.
 const okept = (name, why) => { const w = WORKS[`forker-${name}`]; if (!w) throw new Error(`No photograph called forker-${name}`); return `<figure class="hk"><img src="/photos/forker-${name}.webp" width="${w.w}" height="${w.h}" alt="${esc(w.alt)}" draggable="false"><i class="why">${esc(why)}</i></figure>`; };
+// A work from public/photos that the example does not keep (the modern works, NASA's pictures of the Earth): credited in
+// works.json and CREDITS.md, with a line of why that is ours, as under a guest's piece.
+const pw = (k) => { const w = WORKS[k]; if (!w || w.supplied) throw new Error(`No work called ${k} in works.json`); return w; };
+const pimg = (k, lazy = true) => { const w = pw(k), [x, y] = size(`photos/${k}.webp`); return `<img src="/photos/${k}.webp" width="${x}" height="${y}" alt="${esc(w.alt || `${w.title}, by ${w.maker}`)}"${lazy ? ' loading="lazy"' : ''} draggable="false">`; };
+const pcap = (k, label) => `<figure class="cap">${pimg(k)}<figcaption>(${esc(label)})</figcaption></figure>`;
+const pkept = (k, why) => `<figure class="hk">${pimg(k, false)}<i class="why">${esc(why)}</i></figure>`;
+const pwork = (k, why) => { const w = pw(k), [x, y] = size(`photos/${k}.webp`); return `<figure class="wk" style="--ar: ${(x / y).toFixed(3)}">${pimg(k)}<figcaption><i class="why">${esc(why)}</i><span>${esc(w.title.replace(/ \(.*\)$/, ''))}. ${esc(w.maker)}, ${esc(w.date)}.</span></figcaption></figure>`; };
 const cut = (name, alt, eager) => { const [w, h] = size(`photos/${name}.webp`); return `<img class="cut" src="/photos/${name}.webp" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} draggable="false">`; };
 
 const fill = (text, vars) => text
@@ -164,14 +171,19 @@ const fill = (text, vars) => text
   .replace(/\{\{cut:([\w-]+)\|([^}|]*)(\|eager)?\}\}/g, (_, n, a, e) => cut(n, a, !!e))
   .replace(/\{\{work:([\w-]+)\}\}/g, (_, n) => work(n))
   .replace(/\{\{gcap:([\w-]+)\|([^}]*)\}\}/g, (_, f, l) => gcap(f, l))
+  .replace(/\{\{pcap:([\w-]+)\|([^}]*)\}\}/g, (_, k, l) => pcap(k, l))
+  .replace(/\{\{pkept:([\w-]+)\|([^}]*)\}\}/g, (_, k, w) => pkept(k, w))
+  .replace(/\{\{pwork:([\w-]+)\|([^}]*)\}\}/g, (_, k, w) => pwork(k, w))
   .replace(/\{\{okept:([\w-]+)\|([^}]*)\}\}/g, (_, n, w) => okept(n, w))
   .replace(/\{\{owork:([\w-]+)\|([^}]*)\}\}/g, (_, n, w) => owork(n, w))
   .replace(/\{\{gwork:([\w-]+)\|([^}]*)\}\}/g, (_, f, w) => gwork(f, w))
   .replace(/\{\{gimg:([\w-]+)\|([^}]*)\}\}/g, (_, f, c) => gmedia(f, false).replace(/^<img /, `<img class="${c}" `).replace(`class="gv"`, `class="gv ${c}"`))
   .replace(/\{\{why:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).rationale))
   .replace(/\{\{name:([\w-]+)\}\}/g, (_, n) => esc(byPic(n).label))
-  // The big button: Hiroshige's whirlpool at Naruto fills it from inside where it is pointed at or pressed (AIC, CC0).
-  .replace(/<a class="soft" href="([^"]+)">([^<]+)<\/a>/g, (_, h, l) => `<a class="soft" href="${h}"><img class="soft-ph" src="/photos/hiroshige-naruto.webp" width="1200" height="308" alt="" loading="lazy" decoding="async"><span>${l}</span></a>`)
+  // The big button: Carlos Bocai's 12 Matcha, the pour seen from inside the cup, fills it where it is pointed at, focused
+  // or pressed (shown with his permission, credited under the home page's button and on the colophon). It plays only
+  // while it shows (site.js); for anyone who asked for less motion its still stands in, and it never plays.
+  .replace(/<a class="soft" href="([^"]+)">([^<]+)<\/a>/g, (_, h, l) => `<a class="soft" href="${h}"><video class="soft-ph" width="1082" height="864" muted loop playsinline preload="none" poster="/photos/guests/bocai-12-matcha.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/photos/guests/bocai-12-matcha.mp4" type="video/mp4"></video><span>${l}</span></a>`)
   .replace(/\[\[released: ([^\]]*?) \|\| ([^\]]*?)\]\]/g, (_, yes, no) => RELEASED ? yes : no)
   .replace(/\{\{blk:([\w-]+)\}\}/g, (_, n) => blk(n))
   .replace(/\{\{kept:([\w-]+)\}\}/g, (_, n) => kept(n))

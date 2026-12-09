@@ -1,6 +1,6 @@
 // Ghast, the website. Small and dependency-free. In order: the theme, the
 // menu on a phone, which computer you are on, whether there is a release, the
-// film, the fade, the manifesto's words, the hero's ghost and its file name,
+// film, the big button's pour, the fade, the manifesto's words, the hero's ghost and its file name,
 // the island, the search, the parts that swap a picture, and
 // the blank in the definition.
 // Everything here is a nicety over a page that reads without it. Movement is
@@ -136,6 +136,26 @@
     });
     film.addEventListener('close', function () { each('video', function (v) { v.pause(); }, film); });
     film.addEventListener('click', function (e) { if (e.target === film) film.close(); });
+  });
+
+  // The big button: the pour plays only while it shows (pointed at, focused or pressed) and stops once it has faded
+  // out, so it never runs unseen. For anyone who asked for less motion it never plays: its still fills the button.
+  each('.soft', function (btn) {
+    var v = $('video.soft-ph', btn), off = 0, over = false, held = false;
+    if (!v) return;
+    var lit = function () { return over || held || btn.matches(':focus-visible'); };
+    var sync = function () {
+      clearTimeout(off);
+      if (lit() && !still) { v.preload = 'auto'; var r = v.play(); if (r && r.catch) r.catch(function () {}); }
+      else off = setTimeout(function () { if (!lit()) v.pause(); }, 420);
+    };
+    btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; sync(); } });
+    btn.addEventListener('pointerleave', function () { over = false; held = false; sync(); });
+    btn.addEventListener('pointerdown', function () { held = true; sync(); });
+    btn.addEventListener('pointerup', function () { held = false; sync(); });
+    btn.addEventListener('pointercancel', function () { held = false; sync(); });
+    btn.addEventListener('focus', function () { setTimeout(sync, 0); });
+    btn.addEventListener('blur', sync);
   });
 
   // The manifesto's statements fill word by word with the scroll, where the browser can tie
