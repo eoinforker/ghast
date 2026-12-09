@@ -363,11 +363,11 @@ const PASSWORD = 'correct horse battery';
     await phone.pic('web-phone-block');
     await phone.page.locator('.focus-top .round').tap();
     // Three primary views in the row, the rest in the More menu.
-    assert.deepEqual(await phone.page.locator('.content > .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline'], 'the row keeps three primary views');
+    assert.deepEqual(await phone.page.locator('.content > .tabs > button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline'], 'the row keeps three primary views');
     await phone.page.locator('.tabs .views-more').tap(); await phone.page.waitForSelector('.views-menu');
     assert.deepEqual((await phone.page.locator('.views-menu .pop-row span').allInnerTexts()), ['Evolution', 'Decisions', 'Themes', 'Look back', 'Tell'], 'the rest of the views are in More');
     await phone.page.locator('.views-menu .pop-row', { hasText: 'Themes' }).tap();
-    assert.deepEqual(await phone.page.locator('.content > .tabs button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline', 'Themes'], 'the view open joins the row');
+    assert.deepEqual(await phone.page.locator('.content > .tabs > button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline', 'Themes'], 'the view open joins the row');
     await phone.page.waitForSelector('.map .map-world');
     await sleep(600);
     const where = () => phone.page.evaluate(() => getComputedStyle(document.querySelector('.map-world')).transform);
