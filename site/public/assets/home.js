@@ -25,7 +25,7 @@
     var place = function () {
       var h = hero.getBoundingClientRect(), r = w.getBoundingClientRect(), half = note.offsetWidth / 2, vw = root.clientWidth;
       var x = Math.max(16 + half, Math.min(vw - 16 - half, r.left + r.width / 2)) - h.left;
-      // Over the word where there is room under the bar; on a phone, under the whole line, over the teapot.
+      // Over the word where there is room under the bar; on a phone, under the whole line, over the scrapbook.
       var bar = doc.querySelector('.bar'), top = bar ? bar.getBoundingClientRect().bottom : 0;
       var below = r.top + r.height * 0.08 - note.offsetHeight - 12 < top + 8, h1 = w.closest('h1').getBoundingClientRect();
       note.classList.toggle('below', below);

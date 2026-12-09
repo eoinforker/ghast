@@ -29,13 +29,13 @@ grey words under them. Its own styles and script are `assets/home.css` and
 `assets/home.js`; the menu and footer are the shared ones.
 
 1. **Hero**: "keep why you designed it that way." in Bricolage Grotesque 800,
-   with a pale green block that settles once behind "why". Christopher
-   Dresser's silver teapot (The Met, cut out) stands in front of the second
-   line; the line-drawn ghost sits on its handle beside a small `why.txt`
-   chip. Under it, in grey: "your reasons add up to your own standards."
+   with a pale green block that settles once behind "why". William Ignatius
+   Blemly's scrapbook of clippings (The Met, cut out) stands in front of the
+   second line; the line-drawn ghost sits on its right-hand edge and a small
+   `why.txt` chip lies on its cover. Under it, in grey: "your reasons add up to your own standards."
    Four things kept with their line of why (three of the example's works
    and the owner's field of poppies, at no more than its own size) sit
-   round the teapot on a computer and drift a little as you scroll; on a
+   round the scrapbook on a computer and drift a little as you scroll; on a
    phone three of them stand in a row under the line, so the first screen
    says what Ghast keeps.
 2. **The why line**: one big line that settles from grey into ink as it is

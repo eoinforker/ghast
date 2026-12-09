@@ -694,18 +694,18 @@
   "w": 864,
   "h": 1400
  },
- "dresser-teapot": {
-  "title": "Teapot",
-  "maker": "Christopher Dresser",
-  "date": "ca. 1879",
-  "medium": "Silverplate, ebony",
-  "credit": "Gift of Lawrence A. and Janet Y. Larose, 2021",
+ "met-scrapbook": {
+  "title": "Scrapbook containing newspaper and magazine clippings, calling cards, sketches, photographs of paintings, and two sales catalogs of Harnett's (William Michael Harnett, 1848–1892) work",
+  "maker": "William Ignatius Blemly",
+  "date": "1848–1900",
+  "medium": "Scrapbook",
+  "credit": "Presented by James Maroney in friendship for H. Barbara Weinberg",
   "collection": "The Metropolitan Museum of Art",
   "licence": "CC0 (Open Access, public domain)",
-  "link": "https://www.metmuseum.org/art/collection/search/823191",
+  "link": "https://www.metmuseum.org/art/collection/search/591861",
   "kind": "object",
-  "w": 1600,
-  "h": 975
+  "w": 1200,
+  "h": 971
  },
  "ohr-vase": {
   "title": "Vase",

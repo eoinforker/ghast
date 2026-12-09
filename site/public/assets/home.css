@@ -52,19 +52,19 @@ body.s-home {
 .motion .mark-why::before { transition: left .26s var(--ease-out-std), right .26s var(--ease-out-std), top .26s var(--ease-out-std), bottom .26s var(--ease-out-std), background-color .26s var(--ease-out-std); }
 .motion .why-note { transition: opacity .3s var(--ease-out-std), visibility 0s linear .3s; }
 .motion .s-hero.why-on .why-note { transition: opacity .3s var(--ease-out-std) .06s, visibility 0s; }
-.s-obj { position: relative; z-index: 2; width: min(720px, 48vw, 66svh); margin: calc(-1 * clamp(24px, 4.2vw, 80px)) auto 0; }
+.s-obj { position: relative; z-index: 2; width: min(560px, 38vw, 54svh); margin: calc(-1 * clamp(10px, 1.6vw, 30px)) auto 0; }
 .s-lift { position: relative; }
-.s-lift::after { content: ""; position: absolute; z-index: -1; left: 14%; right: 18%; bottom: -1.5%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
+.s-lift::after { content: ""; position: absolute; z-index: -1; left: 18%; right: 18%; bottom: 3%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
 .cut { width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(20, 21, 20, .1)); }
-/* The ghost perches on the ebony grip, low enough that it never covers a letter: its feet on the grip's top edge,
-   which at 89.5% across the teapot stands near 40% of its height; the feet sink a little into it, so it sits. --gw is its width, and about its height. */
-.s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(91% - var(--gw) / 2); top: calc(40.5% - var(--gw)); width: var(--gw); }
+/* The ghost perches low on the scrapbook's right-hand edge, where it never covers a letter: its feet at 86% of the book's
+   height, sunk a little into the boards, so it sits. --gw is its width, and about its height. */
+.s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(95% - var(--gw) / 2); top: calc(86% - var(--gw)); width: var(--gw); }
 .s-perch .sketch { width: 100%; }
-.s-file { position: absolute; z-index: 3; left: 62%; top: 38%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
+.s-file { position: absolute; z-index: 3; left: 56%; top: 24%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
 .s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 600 clamp(22px, 1.75vw, 28px)/1 var(--say); letter-spacing: -.045em; }
 
 /* Round the line, a few things kept with their line of why, as the app keeps them: the example's works, and one of the
-   owner's photographs. Small, flat and still; on a computer they sit round the teapot and drift a little with the scroll,
+   owner's photographs. Small, flat and still; on a computer they sit round the scrapbook and drift a little with the scroll,
    on a phone they stand in a row under the line. */
 .s-kept { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .s-kept li { position: absolute; text-align: left; }
@@ -248,9 +248,9 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-hero h1 { font-size: 15.4vw; line-height: .86; }
   .s-hero h1 .l1 { display: contents; }
   .s-hero h1 .w { display: block; }
-  .s-obj { width: 84vw; margin-top: -7vw; }
+  .s-obj { width: 68vw; margin-top: -2vw; }
   .s-perch { --gw: 34px; }
-  .s-file { left: auto; right: 2%; top: auto; bottom: -10%; }
+  .s-file { left: 8%; right: auto; top: auto; bottom: 10%; }
   .s-sub { margin-top: 26px; font-size: 22px; }
   .s-kept { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; max-width: 30rem; margin: 30px auto 0; padding: 0 16px; }
   .s-kept li[class] { position: static; width: auto; translate: none !important; }

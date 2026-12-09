@@ -95,14 +95,14 @@ The big Get Ghast button fills with Carlos Bocai's *12 Matcha* (`guests/bocai-12
 
 Also public domain, from The Met's Open Access programme (CC0). Their backgrounds were removed for this site, as the stones' were; the objects are unaltered.
 
-- `dresser-teapot.webp`: Christopher Dresser, *Teapot*, ca. 1879. Silverplate, ebony. The Met, Gift of Lawrence A. and Janet Y. Larose, 2021. https://www.metmuseum.org/art/collection/search/823191
+- `met-scrapbook.webp`: William Ignatius Blemly, *Scrapbook containing newspaper and magazine clippings, calling cards, sketches, photographs of paintings, and two sales catalogs of Harnett's (William Michael Harnett, 1848–1892) work*, 1848–1900. Scrapbook. The Met (The Libraries, object 591861), Presented by James Maroney in friendship for H. Barbara Weinberg. CC0 (Open Access, public domain); its background removed and made smaller, nothing else changed. https://www.metmuseum.org/art/collection/search/591861
 - `dresser-horn-jug.webp`: Christopher Dresser, *Jug*, ca. 1892–96. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/706069
 - `dresser-bottle.webp`: Christopher Dresser, *Bottle vase*, ca. 1882. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670806
 - `dresser-pitcher.webp`: Christopher Dresser, *Pitcher*, ca. 1880. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670809
 - `dresser-jug.webp`: Christopher Dresser, *Jug*, ca. 1880. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670813
 - `ohr-vase.webp`: George E. Ohr, *Vase*, ca. 1897–1900. Earthenware. The Met, Gift of Robert A. Ellison Jr., 2018. https://www.metmuseum.org/art/collection/search/20357
 
-Dresser drew a teapot in which every part is where it is for a reason. Ohr pinched and folded each pot by hand, so no two are alike. That is why they are here.
+Blemly's scrapbook is a book of kept references, which is what Ghast keeps. Dresser drew pots in which every part is where it is for a reason. Ohr pinched and folded each pot by hand, so no two are alike. That is why they are here.
 
 ## Photographs from the owner
 
