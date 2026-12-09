@@ -38,8 +38,17 @@ export const onWeb = !!ghast?.web;
 /** True inside the Android app (android/), where the add button also offers the camera and the photos. */
 export const onPhone = !!ghast?.web?.phone;
 
+import { isThumbable, thumbBucket } from '../core/thumbs';
+
 /** One of the archive's own files, by name. */
 export const media = (file?: string | null) => !file ? '' : ghast.web ? ghast.web.media(file) : `ghast-media://m/${encodeURIComponent(file)}`;
+/** A DPR-aware cached thumbnail width bucket for grid cards on desktop; falls back to full media on web or GIF/SVG. */
+export const thumb = (file?: string | null, cssWidth = 280) => {
+  if (!file) return '';
+  if (ghast.web || !isThumbable(file)) return media(file);
+  const w = thumbBucket(cssWidth, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
+  return `ghast-media://m/${encodeURIComponent(file)}?w=${w}`;
+};
 /** A picture from someone's public room, by its hash. */
 export const picture = (hash: string) => ghast.web ? ghast.web.picture(hash) : `ghast-media://r/${hash}`;
 /** A picture in a team's space, fetched with the account's session: never a public address. */

@@ -33,7 +33,9 @@ import { READ_AGAIN_SYSTEM, cleanEdits, readAgainLines, readAgainPrompt, readSug
 import { AgentRead, READS_FILE, agentConfigs, callMemoryTool, narrow } from '../core/memorytools';
 import { validHex } from '../core/cover';
 import { commitTogether, decisionLog, directionOp, keepWhy, keptLine, logHTML, logMarkdown } from '../core/directions';
+import { createHash } from 'node:crypto';
 import { shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
+import { isThumbable, parseThumbBucket } from '../core/thumbs';
 
 const isMac = process.platform === 'darwin';
 const PICTURES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
@@ -138,8 +140,27 @@ app.whenReady().then(() => {
         return new Response(res.body, { headers: { 'content-type': type, 'x-content-type-options': 'nosniff', 'cache-control': 'private, max-age=3600' } });
       }).catch(() => new Response('', { status: 404 }));
     }
+    const wantW = parseThumbBucket(url.searchParams.get('w'));
+    const serveThumb = (file: string): string => {
+      if (!wantW || !isThumbable(file)) return file;
+      try {
+        const st = fs.statSync(file);
+        const key = createHash('sha1').update(`${file}:${st.mtimeMs}:${st.size}:${wantW}`).digest('hex').slice(0, 20);
+        const dir = path.join(app.getPath('userData'), 'thumbs', String(wantW));
+        const out = path.join(dir, `${key}.jpg`);
+        if (fs.existsSync(out)) return out;
+        const img = nativeImage.createFromPath(file);
+        if (img.isEmpty()) return file;
+        const sz = img.getSize();
+        if (sz.width <= wantW) return file;
+        const resized = img.resize({ width: wantW, quality: 'good' });
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(out, resized.toJPEG(86));
+        return out;
+      } catch { return file; }
+    };
     // Forwarding the headers keeps range requests working, so recordings can seek.
-    const serve = (file: string) => net.fetch(pathToFileURL(file).toString(), { headers: request.headers });
+    const serve = (file: string) => net.fetch(pathToFileURL(serveThumb(file)).toString(), { headers: request.headers });
     const file = archive.mediaPath(name);
     if (file) return serve(file);
     // Not on this computer yet: a picture made on another one is brought down from the account the first time it is looked at, and kept.

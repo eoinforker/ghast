@@ -152,21 +152,21 @@ hr { display: none; }
 
 /* ——— The dock, bottom left, over the work; and the green add beside it. Nothing is ever hidden under it: the page
    leaves room at its foot, and a soft fade of the paper sits behind it. ——— */
-.dock-wrap { position: fixed; left: var(--s5); bottom: var(--s5); z-index: 30; display: flex; align-items: center; gap: var(--s3); transition: opacity var(--t-gentle) var(--ease), translate var(--t-gentle) var(--ease); }
+.dock-wrap { position: fixed; left: var(--s5); bottom: var(--s5); z-index: 30; display: flex; align-items: center; gap: var(--s2); transition: opacity var(--t-gentle) var(--ease), translate var(--t-gentle) var(--ease); }
 body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0; translate: 0 calc(100% + var(--s5)); pointer-events: none; }
-.dock-wrap .dock { position: static; display: flex; gap: var(--s1); padding: 5px; border-radius: var(--r-float); background: var(--raised); box-shadow: var(--sh-3); }
-.dock-wrap .dock .tile { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 64px; max-width: 120px; height: 56px; padding: 0 var(--s3); border-radius: var(--r); color: var(--ink3); font: 500 11px/1 var(--sans); background: none; box-shadow: none; position: relative; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); --ghost: currentColor; --ghost-eye: var(--raised); }
-.dock-wrap .dock .tile svg { width: 20px; height: 20px; }
+.dock-wrap .dock { position: static; display: flex; gap: 2px; padding: 4px; border-radius: var(--r-float); background: var(--raised); box-shadow: var(--sh-3); }
+.dock-wrap .dock .tile { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 50px; max-width: 96px; height: 44px; padding: 0 var(--s2); border-radius: var(--r); color: var(--ink3); font: 500 10.5px/1 var(--sans); background: none; box-shadow: none; position: relative; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); --ghost: currentColor; --ghost-eye: var(--raised); }
+.dock-wrap .dock .tile svg { width: 18px; height: 18px; }
 .dock-wrap .dock .tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .dock-wrap .dock .tile:hover { color: var(--ink); background: var(--fill); } }
 .dock-wrap .dock .tile.on { background: var(--fill2); color: var(--ink); --ghost-eye: var(--raised); }
-.dock-wrap .dock .tile .avatar { width: 20px; height: 20px; border-radius: 50%; }
-.dock-wrap .dock .tile .dot { position: absolute; top: 9px; right: calc(50% - 16px); width: 7px; height: 7px; box-shadow: 0 0 0 2px var(--raised); }
-.app .fab { position: static; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--go); color: var(--on-accent); box-shadow: var(--sh-3); transition: background var(--t-quick) var(--ease); }
+.dock-wrap .dock .tile .avatar { width: 18px; height: 18px; border-radius: 50%; }
+.dock-wrap .dock .tile .dot { position: absolute; top: 6px; right: calc(50% - 14px); width: 6px; height: 6px; box-shadow: 0 0 0 2px var(--raised); }
+.app .fab { position: static; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--go); color: var(--on-accent); box-shadow: var(--sh-3); transition: background var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .app .fab:hover { background: var(--go-hover); } }
 .app .fab.on { transform: none; } .app .fab.on svg { rotate: 45deg; }
-.app:not(.fs) .main::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 112px; z-index: 20; pointer-events: none; background: linear-gradient(to top, var(--paper) 18%, color-mix(in srgb, var(--paper) 0%, transparent)); }
-.fab-wrap { position: fixed; left: var(--s5); right: auto; bottom: calc(56px + var(--s5) + var(--s4)); z-index: 31; display: block; }
+.app:not(.fs) .main::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 96px; z-index: 20; pointer-events: none; background: linear-gradient(to top, var(--paper) 18%, color-mix(in srgb, var(--paper) 0%, transparent)); }
+.fab-wrap { position: fixed; left: var(--s5); right: auto; bottom: calc(52px + var(--s5) + var(--s3)); z-index: 31; display: block; }
 .fab-wrap > .pop { position: relative; }
 
 /* ——— Menus and sheets: one kind everywhere. Near-square, one shadow, rows on the scale, no lines, no badges. ——— */
@@ -396,3 +396,73 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .ct-badge { display: inline-flex; align-items: center; gap: 6px; }
 .ct-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .ct-note { margin: 0; font-size: 12px; color: var(--ink3); line-height: 1.4; }
+
+/* ——— Optional right Inspector drawer (I / ⌘I) ——— */
+.app .topbar .inspect-btn.on { background: var(--fill2); color: var(--ink); }
+.app .main.with-inspector { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.inspector { height: 100%; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--paper); border-left: 1px solid var(--line); animation: fade-in var(--t-quick) var(--ease); }
+.ins-head { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4) var(--s1); }
+.ins-k { font: 500 12.5px/1 var(--sans); color: var(--ink3); }
+.ins-head-acts { display: flex; align-items: center; gap: var(--s2); }
+.ins-open { padding: 4px 10px; border-radius: var(--r); font: 500 12px/1.2 var(--sans); color: var(--ink); background: var(--fill); transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .ins-open:hover { background: var(--fill2); } }
+.ins-empty { display: grid; place-content: center; justify-items: center; gap: var(--s3); padding: var(--s7) var(--s5); text-align: center; color: var(--ink3); font-size: 13px; line-height: 1.5; }
+.ins-empty .gh .sk-body { stroke-dashoffset: 0; animation: none; }
+.ins-empty .gh .sk-eye { animation: none; }
+.ins-body { overflow-y: auto; padding: var(--s4); display: grid; align-content: start; gap: var(--s4); padding-bottom: 96px; }
+.ins-pic { aspect-ratio: 4 / 3; background: var(--fill); display: grid; place-items: center; overflow: hidden; }
+.ins-pic:has(.ins-words) { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.ins-pic img, .ins-pic video { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 0; }
+.ins-words { padding: var(--s4); font: 400 14px/1.45 var(--argue); color: var(--ink); }
+.ins-title { width: 100%; border: 0; padding: 0; background: none; font: 600 17px/1.25 var(--display); letter-spacing: -.015em; color: var(--ink); }
+input.ins-title:focus { outline: none; }
+.ins-why-wrap { display: grid; gap: 6px; }
+.ins-label { font: 500 12px/1 var(--sans); color: var(--ink3); }
+.ins-why { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: var(--r); padding: var(--s2) var(--s3); background: var(--paper); font: italic 400 16px/1.35 var(--argue); color: var(--ink); caret-color: var(--go); }
+textarea.ins-why:focus { outline: none; border-color: var(--ink); }
+.ins-sec { display: grid; gap: var(--s2); }
+.ins-agent-row { display: flex; gap: var(--s2); }
+.ins-agent-row .btn { flex: 1; justify-content: center; font-size: 12.5px; }
+.ins-share { background: var(--fill); color: var(--ink); }
+.ins-share.off { color: var(--ink); background: var(--fill2); box-shadow: inset 0 0 0 1px var(--line); }
+.ins-links { display: grid; gap: 4px; }
+.ins-link { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 6px var(--s2); border-radius: var(--r); text-align: left; font-size: 13px; color: var(--ink); transition: background var(--t-quick) var(--ease); }
+.ins-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ins-link em { font: 400 11.5px/1 var(--sans); color: var(--ink3); flex: none; }
+@media (hover: hover) and (pointer: fine) { .ins-link:hover { background: var(--fill); } }
+.ins-meta { margin: 0; }
+.ins-src { justify-content: center; width: 100%; }
+
+/* ——— Extracted colour swatches in Focus and Inspector ——— */
+.f-swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.f-swatch { width: 18px; height: 18px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); transition: outline-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .f-swatch:hover { outline: 1px solid var(--ink); outline-offset: 2px; } }
+
+/* ——— Keyboard-first "Add a why" review stage ——— */
+.why-stage { max-width: 600px; margin: var(--s5) auto 0; display: grid; gap: var(--s4); justify-items: center; }
+.ws-pic { width: 100%; max-height: 440px; display: grid; place-items: center; background: var(--fill); cursor: pointer; overflow: hidden; }
+.ws-pic img { max-width: 100%; max-height: 440px; object-fit: contain; display: block; border-radius: 0; }
+.ws-meta { width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); font-size: 13px; color: var(--ink3); }
+.ws-meta b { font: 500 14px/1.3 var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-input { width: 100%; display: flex; align-items: flex-start; gap: var(--s3); }
+.ws-input .gh { flex: none; }
+.ws-input .gh .sk-body { stroke-dashoffset: 0; animation: none; }
+.ws-input .gh .sk-eye { animation: none; }
+.ws-input textarea { flex: 1; resize: none; border: 1px solid var(--line); border-radius: var(--r); padding: var(--s2) var(--s3); background: var(--paper); font: italic 400 19px/1.35 var(--argue); color: var(--ink); caret-color: var(--go); }
+.ws-input textarea:focus { outline: none; border-color: var(--ink); }
+.ws-chips { width: 100%; }
+.ws-bar { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.ws-keys { margin-left: auto; font-size: 12px; color: var(--ink3); }
+
+/* ——— Quiet search filter chips and serif why match highlight ——— */
+.find-chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.find-chips button { padding: 5px 12px; border-radius: 999px; font: 500 12.5px/1.2 var(--sans); color: var(--ink3); background: var(--fill); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .find-chips button:hover { color: var(--ink); background: var(--fill2); } }
+.find-chips button.on { background: var(--ink); color: var(--paper); }
+.why-hit { background: color-mix(in srgb, var(--go) 18%, transparent); color: inherit; border-radius: 0; padding: 0 2px; }
+
+/* ——— Non-blocking activity pill beside the dock ——— */
+.activity-pill { display: inline-flex; align-items: center; gap: var(--s2); height: 36px; padding: 0 var(--s3); border-radius: 999px; background: var(--raised); color: var(--ink); font: 500 12.5px/1 var(--sans); box-shadow: var(--sh-3); animation: fade-in var(--t-quick) var(--ease); }
+.activity-pill button { font-weight: 600; color: var(--go-ink); }
+.activity-pill.err { color: var(--ink); }
+

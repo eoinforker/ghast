@@ -4,8 +4,10 @@ import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
 import { Thread, moveCard, relatedOrNear } from '../core/sense';
 import { playerOf } from '../core/embed';
+import { highlightParts } from '../core/find';
+import { findBacklinks, outgoingMentions } from '../core/links';
 import { Entry, KIND_LABEL, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
-import { ago, call, fmtDay, fmtTime, media, onWeb } from './api';
+import { ago, call, fmtDay, fmtTime, media, onWeb, thumb } from './api';
 import { OnComputer } from './web';
 import { layered, useLayer } from './dialog';
 import { marks, selection, useMarks } from './selection';
@@ -29,6 +31,7 @@ export const I = {
   people: 'M6 7.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6ZM1.8 13c.4-2.3 2.1-3.6 4.2-3.6s3.8 1.3 4.2 3.6M10.5 3.2a2.2 2.2 0 0 1 0 4.2M12 9.6c1.2.5 2 1.6 2.2 3.4',
   search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10Zm3.6-1.4L14 14',
   back: 'M13 8H3m4-4L3 8l4 4', more: 'M3.5 8h.01M8 8h.01M12.5 8h.01',
+  inspect: 'M2.5 3.5h11v9h-11ZM10 3.5v9',
   inbox: 'M2 9l2-5.5h8L14 9v3.5H2V9Zm0 0h3.5a2.5 2.5 0 0 0 5 0H14',
   note: 'M3 4h10M3 8h10M3 12h6',
   link: 'M6.6 9.4a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8M9.4 6.6a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8',
@@ -172,16 +175,20 @@ export function SkeletonApp() {
 }
 
 /** A block in a grid: every capture gets the same square of space, like a channel on Are.na. */
-export function Block({ entry, onClick, selected, why, count, small }: {
-  entry: Entry; onClick?: (e: React.MouseEvent) => void; selected?: boolean; why?: boolean; count?: number; small?: boolean;
+export function Block({ entry, onClick, selected, why, count, small, highlight }: {
+  entry: Entry; onClick?: (e: React.MouseEvent) => void; selected?: boolean; why?: boolean; count?: number; small?: boolean; highlight?: string;
 }) {
   const title = displayTitle(entry), mark = useMarks(entry.id), arrived = useArrived(entry.id), settling = useSettling(entry.rationale);
   const video = !entry.imageFile && isVideoFile(entry.mediaFile);
   const text = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
+  const whyText = entry.rationale.trim();
+  const renderWhy = (s: string) => highlight?.trim()
+    ? highlightParts(s, highlight).map((p, i) => p.hit ? <mark key={i} className="why-hit">{p.text}</mark> : p.text)
+    : s;
   return (
     <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${entry.imageFile || video ? 'print' : 'card'}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
       <div className="b-pic">
-        {entry.imageFile ? <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
+        {entry.imageFile ? <img src={thumb(entry.imageFile, small ? 120 : 280)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
           : video ? <HoverVideo file={entry.mediaFile!} />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
@@ -194,7 +201,7 @@ export function Block({ entry, onClick, selected, why, count, small }: {
         </span>}
       </div>
       {/* One caption everywhere: the why in the person's serif, then one small grey line (the title, or when it was decided). */}
-      {!small && <figcaption>{why && (entry.rationale.trim() ? <span className={`why ${settling ? 'settling' : ''}`}>{entry.rationale.trim()}</span> : projectWhy.has(entry.project) && entry.kind !== 'note' && entry.kind !== 'decision' ? <span className="why shared" title="The project’s why">{projectWhy.get(entry.project)}</span> : null)}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : title}</span></figcaption>}
+      {!small && <figcaption>{why && (whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : projectWhy.has(entry.project) && entry.kind !== 'note' && entry.kind !== 'decision' ? <span className="why shared" title="The project’s why">{projectWhy.get(entry.project)}</span> : null)}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : title}</span></figcaption>}
     </figure>
   );
 }
@@ -386,6 +393,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
             {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
             {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
+            {entry.colours?.length ? <><dt>Colours</dt><dd className="f-swatches">{entry.colours.slice(0, 6).map(hex => <button key={hex} type="button" className="f-swatch" style={{ background: hex }} title={`Copy ${hex}`} aria-label={`Copy colour ${hex}`} onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); toast(`Copied ${hex}`); }} />)}</dd></> : null}
             {entry.crop && <><dt>Cropped</dt><dd>The original is kept</dd></>}
             {entry.diffStat && <><dt>Change</dt><dd>{entry.diffStat}</dd></>}
             {entry.ai?.seen && <><dt>Ghast saw</dt><dd className="saw">{entry.ai.seen}</dd></>}
@@ -411,13 +419,20 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             )}
           </div>
 
-          <h3 className="f-head">Connections <em>{1 + mine.length + (group ? 1 : 0) + (thread ? 1 : 0)}</em></h3>
-          <div className="f-conns">
-            <button onClick={() => { onProject(entry.project); }}><span>{entry.project}</span><em>{inProject}</em><i>Project</i></button>
-            {mine.map(r => <button key={r.id} onClick={() => onRoom(r.id)}><span>{r.title}</span><em>{r.ids.length}</em><i>Room</i></button>)}
-            {group && <button onClick={onThemes}><span>{group.title}</span><em>{group.ids.length}</em><i>Theme</i></button>}
-            {thread && <button onClick={() => onEvolution(thread.id)}><span>{thread.title}</span><em>{thread.entries.length}</em><i>Evolution</i></button>}
-          </div>
+          {(() => {
+            const cited = findBacklinks(entry, all), refs = outgoingMentions(entry, all);
+            return <>
+              <h3 className="f-head">Connections <em>{1 + mine.length + (group ? 1 : 0) + (thread ? 1 : 0) + cited.length + refs.length}</em></h3>
+              <div className="f-conns">
+                <button onClick={() => { onProject(entry.project); }}><span>{entry.project}</span><em>{inProject}</em><i>Project</i></button>
+                {mine.map(r => <button key={r.id} onClick={() => onRoom(r.id)}><span>{r.title}</span><em>{r.ids.length}</em><i>Room</i></button>)}
+                {group && <button onClick={onThemes}><span>{group.title}</span><em>{group.ids.length}</em><i>Theme</i></button>}
+                {thread && <button onClick={() => onEvolution(thread.id)}><span>{thread.title}</span><em>{thread.entries.length}</em><i>Evolution</i></button>}
+                {refs.map(r => <button key={'m:' + r.id} onClick={() => onGo(r.id)}><span>{displayTitle(r)}</span><i>Mentions</i></button>)}
+                {cited.map(c => <button key={'c:' + c.id} onClick={() => onGo(c.id)}><span>{displayTitle(c)}</span><i>Cited by</i></button>)}
+              </div>
+            </>;
+          })()}
           {thread && (
             <div className="f-thread">
               <div className="strip">
@@ -615,15 +630,23 @@ function Player({ entry, image }: { entry: Entry; image?: string }) {
   );
 }
 
-/** A film in the grid: first frame still until pointed at for a moment, muted, and still under reduced motion. */
+/** A film in the grid: first frame still until pointed at for a moment, muted, paused off-screen, and still under reduced motion. */
 function HoverVideo({ file }: { file: string }) {
   const ref = useRef<HTMLVideoElement>(null), timer = useRef<number>(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const stop = () => { clearTimeout(timer.current); const v = ref.current; if (v && !v.paused) { v.pause(); try { v.currentTime = 0.1; } catch { /* not seekable */ } } };
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return () => clearTimeout(timer.current);
+    const io = new IntersectionObserver(entries => { if (!entries[0]?.isIntersecting) stop(); }, { rootMargin: '64px' });
+    io.observe(v);
+    const vis = () => { if (document.hidden) stop(); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { clearTimeout(timer.current); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
+  }, []);
   const enter = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => { ref.current?.play().catch(() => {}); }, 450);
   };
-  const leave = () => { clearTimeout(timer.current); const v = ref.current; if (v && !v.paused) { v.pause(); try { v.currentTime = 0.1; } catch { /* not seekable */ } } };
-  return <video ref={ref} src={media(file) + '#t=0.1'} preload="metadata" muted loop playsInline onPointerEnter={enter} onPointerLeave={leave} />;
+  return <video ref={ref} src={media(file) + '#t=0.1'} preload="metadata" muted loop playsInline onPointerEnter={enter} onPointerLeave={stop} />;
 }

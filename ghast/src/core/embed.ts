@@ -36,6 +36,20 @@ export const PROVIDERS: Provider[] = [
     player: u => /^\/[\w-]+\/[\w-]+/.test(u.pathname) ? `https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://soundcloud.com${u.pathname}`)}&auto_play=true` : null },
   { id: 'pinterest', name: 'Pinterest', match: /(^|\.)pinterest\.[a-z.]+$/, oembed: 'https://www.pinterest.com/oembed.json?url=' },
   { id: 'x', name: 'X', match: /(^|\.)(x\.com|twitter\.com)$/, oembed: 'https://publish.twitter.com/oembed?omit_script=1&url=' },
+  { id: 'bluesky', name: 'Bluesky', match: /(^|\.)bsky\.app$/, oembed: 'https://embed.bsky.app/oembed?url=' },
+  { id: 'reddit', name: 'Reddit', match: /(^|\.)reddit\.com$/, oembed: 'https://www.reddit.com/oembed?url=' },
+  { id: 'tumblr', name: 'Tumblr', match: /(^|\.)tumblr\.com$/, oembed: 'https://www.tumblr.com/oembed/1.0?url=' },
+  { id: 'instagram', name: 'Instagram', match: /(^|\.)instagram\.com$/ },
+  { id: 'threads', name: 'Threads', match: /(^|\.)threads\.(net|com)$/ },
+  { id: 'arena', name: 'Are.na', match: /(^|\.)are\.na$/ },
+  { id: 'cosmos', name: 'Cosmos', match: /(^|\.)cosmos\.so$/ },
+  { id: 'savee', name: 'Savee', match: /(^|\.)savee\.it$/ },
+  { id: 'dribbble', name: 'Dribbble', match: /(^|\.)dribbble\.com$/ },
+  { id: 'behance', name: 'Behance', match: /(^|\.)behance\.net$/ },
+  { id: 'substack', name: 'Substack', match: /(^|\.)substack\.com$/ },
+  { id: 'unsplash', name: 'Unsplash', match: /(^|\.)unsplash\.com$/ },
+  { id: 'github', name: 'GitHub', match: /(^|\.)github\.com$/ },
+  { id: 'linkedin', name: 'LinkedIn', match: /(^|\.)linkedin\.com$/ },
 ];
 /** The hosts a player may be framed from, and only after a click: the Content-Security-Policy's frame-src. */
 export const PLAYER_HOSTS = ['https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://www.tiktok.com', 'https://www.figma.com', 'https://www.loom.com', 'https://open.spotify.com', 'https://w.soundcloud.com'];
@@ -93,7 +107,7 @@ export function fromOEmbed(raw: unknown): EmbedFacts {
   const site = str(r.provider_name, 60); if (site) out.site = site;
   const date = str(r.upload_date, 40); if (date && Number.isFinite(Date.parse(date))) out.date = new Date(Date.parse(date)).toISOString();
   if (typeof r.duration === 'number' && r.duration > 0 && r.duration < 864000) out.duration = Math.round(r.duration);
-  // A post with no picture (X): its words, from inside the blockquote, without the "— name (@handle) date" line.
+  // A post with no picture (X, Bluesky): its words, from inside the blockquote, without the "— name (@handle) date" line.
   if (!thumb && typeof r.html === 'string' && /<blockquote/i.test(r.html)) {
     const p = r.html.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1];
     const text = p ? plain(p).slice(0, 2000) : '';
@@ -102,7 +116,34 @@ export function fromOEmbed(raw: unknown): EmbedFacts {
   return out;
 }
 
-/** A page's own tags: Open Graph, then the Twitter card, then its <title>. */
+/** Reads structured JSON-LD blocks (headline, author, image, datePublished) when Open Graph tags are sparse. */
+function fromJSONLD(head: string, base: string): EmbedFacts {
+  const out: EmbedFacts = {};
+  for (const m of head.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    let parsed: unknown;
+    try { parsed = JSON.parse(m[1].trim()); } catch { continue; }
+    const nodes = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === 'object' && Array.isArray((parsed as Record<string, unknown>)['@graph']) ? (parsed as Record<string, unknown>)['@graph'] as unknown[] : [parsed]);
+    for (const raw of nodes) {
+      if (!raw || typeof raw !== 'object') continue;
+      const n = raw as Record<string, unknown>;
+      if (!out.title) { const t = str(n.headline || n.name); if (t) out.title = t; }
+      if (!out.author) {
+        const a = Array.isArray(n.author) ? n.author[0] : n.author;
+        const name = typeof a === 'string' ? str(a, 120) : a && typeof a === 'object' ? str((a as Record<string, unknown>).name, 120) : '';
+        if (name && !/^https?:/.test(name)) out.author = name;
+      }
+      if (!out.date) { const d = str(n.datePublished || n.uploadDate, 40); if (d && Number.isFinite(Date.parse(d))) out.date = new Date(Date.parse(d)).toISOString(); }
+      if (!out.thumbnail) {
+        const rawImg = Array.isArray(n.image) ? n.image[0] : n.image;
+        const imgUrl = typeof rawImg === 'string' ? rawImg : rawImg && typeof rawImg === 'object' ? (rawImg as Record<string, unknown>).url : undefined;
+        if (typeof imgUrl === 'string') { try { const u = new URL(imgUrl, base); if (u.protocol === 'https:') out.thumbnail = u.toString(); } catch { /* ignore */ } }
+      }
+    }
+  }
+  return out;
+}
+
+/** A page's own tags: Open Graph, then Twitter card, then JSON-LD, then its <title>. */
 export function fromHTML(html: string, base: string): EmbedFacts {
   const head = html.slice(0, 400_000), out: EmbedFacts = {};
   const metas = new Map<string, string>();
@@ -118,7 +159,7 @@ export function fromHTML(html: string, base: string): EmbedFacts {
   const author = str(metas.get('author') || metas.get('article:author') || metas.get('twitter:creator'), 120); if (author && !/^https?:/.test(author)) out.author = author;
   const date = metas.get('article:published_time') || metas.get('og:published_time') || metas.get('date');
   if (date && Number.isFinite(Date.parse(date))) out.date = new Date(Date.parse(date)).toISOString();
-  return out;
+  return mergeFacts(out, fromJSONLD(head, base));
 }
 
 /** True for an address a relay or a computer may go and read: https or http to a named public host, never a bare IP or a local name. */

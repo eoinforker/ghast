@@ -76,7 +76,7 @@ describe('waiting', () => {
     // The window before the archive is read, in a browser and on a computer, is the skeleton, not a blank page.
     expect(read('src/web/main.tsx')).toMatch(/if \(phase === 'boot'\) return <SkeletonApp \/>;/);
     expect(app).toMatch(/if \(!state\) return <SkeletonApp \/>;/);
-    expect(read('src/renderer/parts.tsx')).toMatch(/<img src=\{media\(entry\.imageFile\)\} loading="lazy" decoding="async" alt=\{title\} draggable=\{false\} \{\.\.\.shaped\(entry, small \? 1 : 4 \/ 3\)\} \/>/);
+    expect(read('src/renderer/parts.tsx')).toMatch(/<img src=\{(?:media|thumb)\(entry\.imageFile[^)]*\)\} loading="lazy" decoding="async" alt=\{title\} draggable=\{false\} \{\.\.\.shaped\(entry, small \? 1 : 4 \/ 3\)\} \/>/);
   });
 });
 

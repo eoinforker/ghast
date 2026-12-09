@@ -34,37 +34,44 @@ function AgoCard({ ago, onOpen, onAway }: { ago: Ago; onOpen: (id: string) => vo
   );
 }
 
+import { Mascot } from '../ghost';
+
 /**
  * The look-back. Ghast asks about specific moments; the designer answers
- * in a line or two. A few minutes once a week instead of a prompt on
- * every capture. Ghast only asks: every answer is saved as yours.
+ * in a line or two. Includes an optional keyboard-first "Add a why" stage
+ * for captures waiting for a why. Ghast only asks: every answer is saved as yours.
  */
-export function LookBack(props: { entries: Entry[]; all?: Entry[]; example?: boolean; onOpen: (id: string) => void; toast: (t: string) => void; onBack?: () => void }) {
+export function LookBack(props: { entries: Entry[]; all?: Entry[]; projects?: string[]; example?: boolean; onOpen: (id: string) => void; toast: (t: string) => void; onBack?: () => void }) {
   // Only the person's own work is looked back on. In a project that came with Ghast there is nothing of theirs to ask about.
   const mine = useMemo(() => own(props.entries), [props.entries]);
   if (props.example && !mine.length) return <Empty plain title="Nothing to look back on here"><p className="quiet">This is an example project. The look-back asks about work that is yours, in a project of your own.</p></Empty>;
-  return <Asking entries={mine} all={props.all ?? props.entries} onOpen={props.onOpen} toast={props.toast} onBack={props.onBack} />;
+  return <Asking entries={mine} all={props.all ?? props.entries} projects={props.projects ?? []} onOpen={props.onOpen} toast={props.toast} onBack={props.onBack} />;
 }
 
-function Asking({ entries, all, onOpen, toast, onBack }: { entries: Entry[]; all: Entry[]; onOpen: (id: string) => void; toast: (t: string) => void; onBack?: () => void }) {
+function Asking({ entries, all, projects, onOpen, toast, onBack }: { entries: Entry[]; all: Entry[]; projects: string[]; onOpen: (id: string) => void; toast: (t: string) => void; onBack?: () => void }) {
   // Looked for across everything the person has kept, not only this project: the day is the whole archive's.
   const [away, setAway] = useState(agoAway);
   const found = useMemo(() => agoToday(all), [all]), ago = found && !away.includes(found.id) ? found : null;
   const putAway = () => { if (!found) return; const next = [...away, found.id].slice(-60); localStorage.setItem(AGO_KEY, JSON.stringify(next)); setAway(next); };
-  const [scope, setScope] = useState<'week' | 'all'>('week');
+  const [scope, setScope] = useState<'week' | 'all' | 'whys'>('week');
   const [skipped, setSkipped] = useState(loadSkipped);
+  const [skippedWhys, setSkippedWhys] = useState<Set<string>>(() => new Set());
   const [text, setText] = useState('');
   const [done, setDone] = useState(0);
+  const [smiling, setSmiling] = useState(false);
   // What was answered this sitting, for the keepsake at the end: the blocks, and the words.
   const [said, setSaid] = useState<{ ids: string[]; text: string }[]>([]);
   const box = useRef<HTMLTextAreaElement>(null);
 
+  const waiting = useMemo(() => entries.filter(e => !hasWhy(e) && !isAutomatic(e) && !skippedWhys.has(e.id)), [entries, skippedWhys]);
   const since = scope === 'week' ? latest(entries) - 7 * 86400_000 : undefined;
   const questions = useMemo(() => questionsFor(entries, { since, skipped, limit: 30 }), [entries, scope, skipped]);
   const q: Question | undefined = questions[0];
+  const curWhy: Entry | undefined = waiting[0];
   const byID = useMemo(() => new Map(entries.map(e => [e.id, e])), [entries]);
-  useEffect(() => { setText(''); box.current?.focus(); }, [q?.id]);
+  useEffect(() => { setText(''); box.current?.focus(); }, [scope === 'whys' ? curWhy?.id : q?.id, scope]);
 
+  const pulseSmile = () => { setSmiling(true); window.setTimeout(() => setSmiling(false), 1200); };
   const week = entries.filter(e => !since || Date.parse(e.createdAt) >= since);
   const stats = { n: week.length, hand: week.filter(e => !isAutomatic(e)).length, why: week.filter(hasWhy).length };
 
@@ -78,9 +85,22 @@ function Asking({ entries, all, onOpen, toast, onBack }: { entries: Entry[]; all
     if (!q || !text.trim()) return;
     await call('answer', q, text);
     setDone(d => d + 1); setSaid(l => [...l, { ids: q.entryIDs, text: text.trim() }]);
+    pulseSmile();
     toast('Saved in your words');
     // A saved answer removes the question on its own; a note answer needs marking.
     if (q.save.to === 'note') skip();
+  };
+  const saveWhyItem = async () => {
+    if (!curWhy || !text.trim()) return;
+    const line = text.trim();
+    await call('keepWhy', curWhy.id, line);
+    setDone(d => d + 1); setSaid(l => [...l, { ids: [curWhy.id], text: line }]);
+    pulseSmile();
+    toast('Why kept');
+  };
+  const skipWhyItem = () => {
+    if (!curWhy) return;
+    setSkippedWhys(s => { const n = new Set(s); n.add(curWhy.id); return n; });
   };
 
   return (
@@ -90,12 +110,57 @@ function Asking({ entries, all, onOpen, toast, onBack }: { entries: Entry[]; all
         <div className="seg">
           <button className={scope === 'week' ? 'on' : ''} onClick={() => setScope('week')}>The last week</button>
           <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>Whole project</button>
+          <button className={scope === 'whys' ? 'on' : ''} onClick={() => setScope('whys')}>Add a why{waiting.length ? ` (${waiting.length})` : ''}</button>
         </div>
         {/* What the stretch holds, while there are questions; once caught up, the keepsake says it without numbers. */}
-        {q && <p className="lb-stats">{stats.n} moments · {stats.hand} by you · {stats.why} with a why</p>}
+        {scope !== 'whys' && q && <p className="lb-stats">{stats.n} moments · {stats.hand} by you · {stats.why} with a why</p>}
+        {scope === 'whys' && curWhy && <p className="lb-stats">{waiting.length} waiting for a why</p>}
       </header>
 
-      {!q ? (
+      {scope === 'whys' ? (
+        !curWhy ? (
+          done > 0 ? (
+            <Keepsake entries={entries} said={said} byID={byID} toast={toast} onBack={onBack} />
+          ) : (
+            <Empty title="All caught up"><p className="quiet">Every capture here already has a why.</p></Empty>
+          )
+        ) : (
+          <article className="why-stage" key={curWhy.id}>
+            <div className="ws-pic" {...press(() => onOpen(curWhy.id), `Open ${displayTitle(curWhy)}`)}>
+              {curWhy.imageFile ? <img src={media(curWhy.imageFile)} alt={displayTitle(curWhy)} />
+                : <div className="q-words">{(curWhy.body || curWhy.prompt || curWhy.link || displayTitle(curWhy)).slice(0, 320)}</div>}
+            </div>
+            <div className="ws-meta">
+              <b>{displayTitle(curWhy)}</b>
+              <span>{fmtDay(curWhy.createdAt)} · {curWhy.project}</span>
+            </div>
+            <div className="ws-input">
+              <Mascot size={36} smile={smiling} />
+              <textarea ref={box} value={text} rows={2} aria-label="Why did you keep this?" placeholder="Why did you keep this?"
+                onChange={e => setText(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (text.trim()) saveWhyItem(); }
+                  else if (e.key === 'ArrowRight' && !text) { e.preventDefault(); skipWhyItem(); }
+                  else if (e.key === 'Escape' && onBack) { e.preventDefault(); onBack(); }
+                }} />
+            </div>
+            {projects.length > 1 && (
+              <div className="saved-chips ws-chips" role="radiogroup" aria-label="Move to project">
+                {[curWhy.project, ...projects.filter(p => p !== curWhy.project)].slice(0, 6).map(p => (
+                  <button key={p} role="radio" aria-checked={p === curWhy.project} className={p === curWhy.project ? 'on' : ''}
+                    onClick={async () => { if (p !== curWhy.project) { await call('move', [curWhy.id], p); toast(`Moved to ${p}`); } }}>{p}</button>
+                ))}
+              </div>
+            )}
+            <div className="ws-bar">
+              <button className="btn primary" disabled={!text.trim()} onClick={saveWhyItem}>Save &amp; next</button>
+              <button className="btn quiet" onClick={skipWhyItem}>Skip</button>
+              <button className="btn quiet" onClick={() => onOpen(curWhy.id)}>Open</button>
+              <span className="ws-keys">Enter save · → skip · Esc done</span>
+            </div>
+          </article>
+        )
+      ) : !q ? (
         done > 0 ? (
           <Keepsake entries={entries} said={said} byID={byID} toast={toast} onBack={onBack} />
         ) : (

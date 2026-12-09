@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { FIND_KINDS, FIND_WHEN, FindFilters, FindKind, FindWhen, Found, findEntries } from '../../core/find';
 import { Entry } from '../../core/types';
 import { layered } from '../dialog';
@@ -8,10 +8,9 @@ import './find.css';
 export interface FindState { q: string; scope: string | null; seq: number }
 
 /**
- * Search as a page (Are.na's search, GAPS-APP gap 20): the words at the top, large and still editable; plain columns
- * of filters at the side (what kind, which project, with a why or not, when), each with how many it holds; and every
- * capture that holds the words in the grid, a word's start first, with the reason it was found where that is not
- * the title. Escape goes back; nothing here moves but the words changing.
+ * Search as a page (Are.na's search, GAPS-APP gap 20): the words at the top, large and still editable; quiet chips
+ * for Ghast's own dimensions (No why yet, Decisions, Dead ends, Past week); results held smoothly between keystrokes
+ * with matched words marked right in the serif why.
  */
 export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, onQuery }: {
   find: FindState; entries: Entry[]; blocked: boolean;
@@ -19,18 +18,29 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
 }) {
   const [f, setF] = useState<FindFilters>({ project: find.scope, when: 'any' });
   const [q, setQ] = useState(find.q);
+  const dq = useDeferredValue(q);
   useEffect(() => { setQ(find.q); setF({ project: find.scope, when: 'any' }); }, [find.seq]);
   const mine = entries;
-  const found = useMemo(() => findEntries(mine, q, f), [mine, q, f]);
+  const found = useMemo(() => findEntries(mine, dq, f), [mine, dq, f]);
+  // Hold the last hits briefly while refining a query so the grid never blinks blank mid-word.
+  const held = useRef<{ q: string; list: Found[] }>({ q: '', list: [] });
+  const activeFilter = !!(f.kind || (f.why && f.why !== 'any') || f.deadEnd || f.source || (f.when && f.when !== 'any'));
+  const shown = useMemo(() => {
+    if (found.length) { held.current = { q: dq, list: found }; return found; }
+    if (dq !== q && dq.trim() && held.current.list.length) return held.current.list;
+    held.current = { q: dq, list: [] };
+    return found;
+  }, [found, dq, q]);
   // Each filter says how many it would hold with the others as they are.
-  const count = (o: FindFilters) => findEntries(mine, q, { ...f, ...o }).length;
-  const kinds = useMemo(() => FIND_KINDS.map(k => ({ ...k, n: count({ kind: k.id }) })), [mine, q, f.project, f.why, f.when]);
+  const count = (o: FindFilters) => findEntries(mine, dq, { ...f, ...o }).length;
+  const kinds = useMemo(() => FIND_KINDS.map(k => ({ ...k, n: count({ kind: k.id }) })), [mine, dq, f.project, f.why, f.deadEnd, f.when]);
   const projects = useMemo(() => {
     const by = new Map<string, number>();
-    for (const x of findEntries(mine, q, { ...f, project: null })) by.set(x.e.project, (by.get(x.e.project) ?? 0) + 1);
+    for (const x of findEntries(mine, dq, { ...f, project: null })) by.set(x.e.project, (by.get(x.e.project) ?? 0) + 1);
     return [...by].sort((a, b) => b[1] - a[1]);
-  }, [mine, q, f.kind, f.why, f.when]);
-  const whys = useMemo(() => count({ why: true }), [mine, q, f.kind, f.project, f.when]);
+  }, [mine, dq, f.kind, f.why, f.deadEnd, f.when]);
+  const whys = useMemo(() => count({ why: 'yes' }), [mine, dq, f.kind, f.project, f.deadEnd, f.when]);
+  const noWhys = useMemo(() => count({ why: 'no' }), [mine, dq, f.kind, f.project, f.deadEnd, f.when]);
   const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -45,18 +55,24 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   }, [blocked]);
 
   const set = (o: FindFilters) => setF(x => ({ ...x, ...o }));
-  const inProjects = new Set(found.map(x => x.e.project)).size;
-  const byWhy = found.filter(x => x.in === 'why').length;
+  const inProjects = new Set(shown.map(x => x.e.project)).size;
+  const byWhy = shown.filter(x => x.in === 'why').length;
   const opt = (on: boolean, label: string, n: number | null, pick: () => void, key?: string) => (
     <button key={key ?? label} className={`find-opt${on ? ' on' : ''}`} aria-pressed={on} disabled={!on && n === 0} onClick={pick}><span>{label}</span>{n !== null && <em>{n}</em>}</button>
   );
   return (
     <div className="find" key={find.seq}>
       <header className="find-head">
-        <label className="find-q"><Icon d={I.search} size={22} /><input ref={field} value={q} aria-label="Search" spellCheck={false} placeholder="Search titles and whys"
+        <label className="find-q"><Icon d={I.search} size={22} /><input ref={field} value={q} aria-label="Search" spellCheck={false} placeholder="Search titles and whys — or try “no why”, “last week”, “from are.na”"
           onChange={e => setQ(e.target.value)} onBlur={() => q.trim() && onQuery(q.trim())}
           onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (q) setQ(''); else onDismiss(); } if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></label>
-        <p className="find-count" role="status">{!q.trim() ? 'Type to search every title and why.' : found.length ? <><b>{found.length} capture{found.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} projects` : ''}{byWhy ? `, ${byWhy} found by their why` : ''}</> : <>Nothing holds “{q.trim()}”{Object.values({ ...f, when: f.when === 'any' ? undefined : f.when }).some(Boolean) ? ' with these filters' : ''}.</>}</p>
+        <div className="find-chips" role="group" aria-label="Quick filters">
+          <button className={f.why === 'no' ? 'on' : ''} aria-pressed={f.why === 'no'} onClick={() => set({ why: f.why === 'no' ? 'any' : 'no' })}>No why yet</button>
+          <button className={f.kind === 'decision' ? 'on' : ''} aria-pressed={f.kind === 'decision'} onClick={() => set({ kind: f.kind === 'decision' ? null : 'decision' })}>Decisions</button>
+          <button className={f.deadEnd ? 'on' : ''} aria-pressed={!!f.deadEnd} onClick={() => set({ deadEnd: !f.deadEnd })}>Dead ends</button>
+          <button className={f.when === 'week' ? 'on' : ''} aria-pressed={f.when === 'week'} onClick={() => set({ when: f.when === 'week' ? 'any' : 'week' })}>Past week</button>
+        </div>
+        <p className="find-count" role="status">{!q.trim() && !activeFilter ? 'Type to search every title and why, or pick a filter.' : shown.length ? <><b>{shown.length} capture{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} projects` : ''}{byWhy ? `, ${byWhy} found by their why` : ''}</> : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
       </header>
       <div className="find-body">
         <aside className="find-filters" aria-label="Filters">
@@ -70,16 +86,17 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             {f.project && !projects.some(([p]) => p === f.project) && opt(true, f.project, 0, () => set({ project: null }), 'p:' + f.project)}
           </div>}
           <div role="group" aria-label="Why"><h4>Why</h4>
-            {opt(!f.why, 'With or without', null, () => set({ why: false }))}
-            {opt(!!f.why, 'With a why', whys, () => set({ why: !f.why }))}
+            {opt(!f.why || f.why === 'any', 'With or without', null, () => set({ why: 'any' }))}
+            {opt(f.why === true || f.why === 'yes', 'With a why', whys, () => set({ why: (f.why === true || f.why === 'yes') ? 'any' : 'yes' }))}
+            {opt(f.why === 'no', 'Waiting for a why', noWhys, () => set({ why: f.why === 'no' ? 'any' : 'no' }))}
           </div>
           <div role="group" aria-label="When"><h4>When</h4>
             {FIND_WHEN.map(w => opt((f.when ?? 'any') === w.id, w.name, null, () => set({ when: w.id as FindWhen }), w.id))}
           </div>
         </aside>
-        {found.length ? <div className="blocks find-grid">
-          {found.map(x => <div key={x.e.id} className="find-cell" onContextMenu={ev => { ev.preventDefault(); onMenu(x.e.id, ev); }}>
-            <Block entry={x.e} why onClick={() => onOpen(x.e.id)} />
+        {shown.length ? <div className="blocks find-grid">
+          {shown.map(x => <div key={x.e.id} className="find-cell" onContextMenu={ev => { ev.preventDefault(); onMenu(x.e.id, ev); }}>
+            <Block entry={x.e} why highlight={dq} onClick={() => onOpen(x.e.id)} />
             <span className="find-why">{[where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ')}</span>
           </div>)}
         </div> : <div className="find-empty"><p>{q.trim() ? 'Try fewer words, or the start of one: “pop” finds popup.' : ''}</p></div>}

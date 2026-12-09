@@ -13,6 +13,9 @@ import { buildStandards } from '../src/core/standards';
 import { Archive } from '../src/core/store';
 import { Entry, newEntry } from '../src/core/types';
 import { OEMBED_HOSTS, PLAYER_HOSTS, entryFields, fetchable, fromHTML, fromOEmbed, mergeFacts, oembedURL, playerOf, providerOf } from '../src/core/embed';
+import { findEntries, highlightParts, parseFindQuery } from '../src/core/find';
+import { extractMentions, findBacklinks, outgoingMentions } from '../src/core/links';
+import { isThumbable, parseThumbBucket, thumbBucket } from '../src/core/thumbs';
 import { createApp } from '../service/src/app';
 import { localEnv } from '../service/src/local';
 import * as os from 'node:os';
@@ -322,3 +325,74 @@ describe('storage at cost, coming soon', () => {
     expect(you).not.toMatch(/checkout|stripe|credit card/i);
   });
 });
+
+describe('DPR-aware thumbnail buckets', () => {
+  it('picks the smallest sharp width bucket and skips GIF/SVG', () => {
+    expect(thumbBucket(120, 1)).toBe(256);
+    expect(thumbBucket(240, 2)).toBe(512);
+    expect(thumbBucket(400, 2)).toBe(1024);
+    expect(thumbBucket(800, 3)).toBe(1024);
+    expect(parseThumbBucket('512')).toBe(512);
+    expect(parseThumbBucket('999')).toBeNull();
+    expect(isThumbable('shot.png')).toBe(true);
+    expect(isThumbable('photo.webp')).toBe(true);
+    expect(isThumbable('loop.gif')).toBe(false);
+    expect(isThumbable('mark.svg')).toBe(false);
+  });
+});
+
+describe('cross-linked notes and decisions ([[mentions]] and backlinks)', () => {
+  it('resolves outgoing mentions and bidirectional backlinks by title or id', () => {
+    const poster = mk({ id: 'b1', title: 'Two inks study', rationale: 'Warm paper carries the third colour.' });
+    const note = mk({ id: 'b2', kind: 'note', title: 'Print spec', body: 'Use [[Two inks study]] as the reference, and compare with [[b1]].' });
+    const decision = mk({ id: 'b3', kind: 'decision', title: 'Paper stock', rationale: 'Matches [[Two inks study]] under daylight.' });
+    const all = [poster, note, decision];
+
+    expect(extractMentions(note.body)).toEqual(['Two inks study', 'b1']);
+    expect(outgoingMentions(note, all).map(e => e.id)).toEqual(['b1']);
+    expect(findBacklinks(poster, all).map(e => e.id).sort()).toEqual(['b2', 'b3']);
+    expect(findBacklinks(note, all)).toEqual([]);
+  });
+});
+
+describe('expanded creative site providers and JSON-LD fallback', () => {
+  it('recognizes all major creative sites and extracts JSON-LD metadata when OG tags are sparse', () => {
+    for (const [url, expected] of [
+      ['https://www.instagram.com/p/C8abc123/', 'Instagram'],
+      ['https://www.cosmos.so/e/123456', 'Cosmos'],
+      ['https://savee.it/i/abc123/', 'Savee'],
+      ['https://www.are.na/block/12345', 'Are.na'],
+      ['https://dribbble.com/shots/12345', 'Dribbble'],
+      ['https://www.behance.net/gallery/12345/Work', 'Behance'],
+      ['https://writer.substack.com/p/essay', 'Substack'],
+      ['https://bsky.app/profile/alice.bsky.social/post/3abc', 'Bluesky'],
+      ['https://www.reddit.com/r/design/comments/abc/title/', 'Reddit'],
+    ] as const) {
+      expect(providerOf(url)?.name, url).toBe(expected);
+    }
+    expect(oembedURL('https://bsky.app/profile/alice.bsky.social/post/3abc')).toContain('embed.bsky.app/oembed');
+    const html = `<script type="application/ld+json">{"@type":"Article","headline":"Brutalist Posters","author":{"name":"K. Sato"},"datePublished":"2026-06-01","image":"https://cdn.example/poster.jpg"}</script>`;
+    const parsed = fromHTML(html, 'https://studio.example/post');
+    expect(parsed).toMatchObject({ title: 'Brutalist Posters', author: 'K. Sato', thumbnail: 'https://cdn.example/poster.jpg', date: '2026-06-01T00:00:00.000Z' });
+  });
+});
+
+describe('deterministic search phrases and serif why highlighting', () => {
+  it('parses plain phrases into filters and supports filter-only queries', () => {
+    const p = parseFindQuery('poster no why last week from are.na');
+    expect(p.query).toBe('poster');
+    expect(p.filters).toEqual({ why: 'no', when: 'week', source: 'are.na' });
+
+    const now = Date.parse('2026-12-09T12:00:00.000Z');
+    const kept = mk({ id: 'k1', title: 'Warm paper', rationale: 'Warm paper carries the ink.', sourceApp: 'Are.na', createdAt: '2026-12-08T12:00:00.000Z' });
+    const bare = mk({ id: 'k2', title: 'Unexplained print', rationale: '', sourceApp: 'Are.na', createdAt: '2026-12-08T12:00:00.000Z' });
+    const old = mk({ id: 'k3', title: 'Old print', rationale: '', sourceApp: 'Pinterest', createdAt: '2025-01-01T12:00:00.000Z' });
+
+    expect(findEntries([kept, bare, old], 'no why last week from are.na', {}, now).map(x => x.e.id)).toEqual(['k2']);
+    expect(findEntries([kept, bare, old], '', { why: 'no' }, now).map(x => x.e.id).sort()).toEqual(['k2', 'k3']);
+
+    const parts = highlightParts('Warm paper carries the ink.', 'paper');
+    expect(parts).toEqual([{ text: 'Warm ', hit: false }, { text: 'paper', hit: true }, { text: ' carries the ink.', hit: false }]);
+  });
+});
+
