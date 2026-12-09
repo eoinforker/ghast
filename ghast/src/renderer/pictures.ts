@@ -57,8 +57,13 @@ function waiting(img: HTMLImageElement) {
   const tiny = !('tiny' in img.dataset) && bySrc.get(img.getAttribute('src') ?? '');
   if (tiny) { img.style.setProperty('--tiny', `url("${tiny}")`); img.dataset.tiny = ''; }
 }
+const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function arrived(img: HTMLImageElement) {
-  delete img.dataset.wait;
+  // Every picture that had to wait arrives the same way: a quiet fade over its mat, which goes once it is done.
+  if ('wait' in img.dataset && !calm() && typeof img.animate === 'function') {
+    const fade = img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    fade.onfinish = fade.oncancel = () => { delete img.dataset.wait; };
+  } else delete img.dataset.wait;
   const id = img.dataset.entry, file = img.dataset.file;
   if (!id || !file || 'tiny' in img.dataset || asked.has(id) || typeof OffscreenCanvas === 'undefined' || !document.querySelector('.app')) return;
   asked.add(id);

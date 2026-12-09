@@ -66,8 +66,8 @@ SITE_URL = "https://ghast-site.eoinfr7.workers.dev"
 # MAX_ACCOUNT_BYTES = "2147483648"
 # MAX_ROOM_BYTES = "524288000"
 # MAX_ROOMS = "200"
-# How much one account's private archive may hold. 10 GB unless set; it is
-# there to stop abuse, not to sell space.
+# How much one account's private archive may hold. 10 GB unless set: the free
+# amount. More will be sold at what it costs (coming), never marked up.
 # MAX_ARCHIVE_BYTES = "10737418240"
 
 # Secrets are not written here. Set them with:

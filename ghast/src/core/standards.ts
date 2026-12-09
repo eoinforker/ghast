@@ -15,7 +15,7 @@
 // agent's eyes: nothing struck out, no suggestion not accepted, no block
 // marked never share, nothing of a project kept on this computer only.
 
-import { Cite, MemoryInput, PrincipleFrom, buildMemory } from './memory';
+import { Cite, MemoryInput, PrincipleFrom, buildMemory, citeOf } from './memory';
 import { STANDARDS_CSS } from './standardslook';
 import { Room, addRoom } from './rooms';
 import { Entry, ProjectMeta } from './types';
@@ -86,6 +86,11 @@ export function buildStandards(input: MemoryInput): Standards {
     key: p.key, text: p.text, said: p.said, from: p.from, basis: p.basis, cites: p.cites.slice(0, MOST.cites),
     ...(p.pinned ? { pinned: true } : {}), ...(p.struck ? { struck: true } : {}), ...(p.edited ? { edited: true } : {}),
   }));
+  // A project's own why stands for the captures that have none of their own: it is one of its principles, in its words.
+  if (about && !principles.some(p => p.text.trim().toLowerCase() === about.toLowerCase())) {
+    const sharing = input.entries.filter(e => e.project === input.scope && !e.rationale?.trim() && !e.neverShare && e.origin !== 'auto' && e.kind !== 'note' && e.kind !== 'decision');
+    if (sharing.length) principles.push({ key: `about:${input.scope}`, text: /[.!?…]$/.test(about) ? about : `${about}.`, said: true, from: 'yours', basis: `The project’s why, shared by ${sharing.length} capture${sharing.length === 1 ? '' : 's'}`, cites: sharing.slice(-MOST.cites).reverse().map(citeOf) });
+  }
   const seen = new Set<string>();
   const deadEnds = m.rejected.slice().reverse().filter(r => { const k = `${r.cite.id}:${r.how}`; return !seen.has(k) && !!seen.add(k); })
     .slice(0, MOST.deadEnds).map(r => ({ what: r.what, why: r.why && r.why !== r.what ? r.why : '', how: r.how, cite: r.cite }));

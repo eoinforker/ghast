@@ -40,6 +40,8 @@ export interface Entry {
   link: string;
   imageFile?: string;
   sourceApp?: string;
+  /** A link read as the thing itself (core/embed.ts): who made it, when, and which provider. A player is built from the link, never kept. */
+  embed?: { provider: string; author?: string; authorLink?: string; date?: string; duration?: number };
   windowTitle?: string;
   tags: string[];
   changeScore?: number;
@@ -279,7 +281,8 @@ export interface Settings {
   reviewDay: number;
   reviewHour: number;
   lastReviewAt?: string;
-  appearance: 'system' | 'light' | 'dark';
+  /** Light, Dark, Dusk or Dawn, or System (core/look.ts). It travels. */
+  appearance: import('./look').Appearance;
   doubleTap: boolean;
   shortcut: string;
   ai: { provider: 'none' | 'anthropic' | 'gemini'; key?: string; model?: string };

@@ -25,6 +25,9 @@ import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, The
 import * as store from './store';
 import { onPhone, shell } from './shell';
 import { cleanEdits } from '../core/memory';
+import { applyLook, cleanAppearance } from '../core/look';
+import { groupFolder } from '../core/folders';
+import { EmbedFacts, entryFields, fetchable, fromOEmbed } from '../core/embed';
 import { callMemoryTool, narrow } from '../core/memorytools';
 import { validHex } from '../core/cover';
 import { commitTogether, decisionLog, directionOp, keepWhy, logHTML, logMarkdown, placeOnDirection } from '../core/directions';
@@ -110,8 +113,7 @@ function keep() {
   saving = store.set('archive', written()).finally(() => { saving = null; if (dirty) { dirty = false; keep(); } });
 }
 function look() {
-  const a = archive.settings.appearance;
-  if (a === 'light' || a === 'dark') document.documentElement.dataset.theme = a; else delete document.documentElement.dataset.theme;
+  applyLook(document.documentElement, archive.settings.appearance);
 }
 /** Something changed here: remember it, show it, and send it soon. */
 function changed(send = true) { tidy(); keep(); look(); emit('state', snapshot()); if (send) poke(); }
@@ -255,11 +257,45 @@ async function importAll(files: File[], project: string): Promise<number> {
   if (n) changed();
   return n;
 }
+/**
+ * A kept link, read as the thing itself through the service's narrow relay (service/src/embed.ts): its title, author,
+ * source and date on the block, its thumbnail kept with the archive's pictures. A moment later: the save never waits.
+ */
+async function enrich(id: string) {
+  const e = archive.entries.find(x => x.id === id);
+  if (!e || !e.link || !account || !fetchable(e.link)) return;
+  let f: EmbedFacts;
+  try { f = await req<EmbedFacts>('GET', `/api/embed?url=${encodeURIComponent(e.link)}`); } catch { return; }
+  const now = archive.entries.find(x => x.id === id);
+  if (!now || (!f.title && !f.thumbnail && !f.text)) return;
+  const fields = entryFields(now.link, fromOEmbedSafe(f));
+  now.embed = fields.embed;
+  if (fields.title && !now.title) now.title = fields.title;
+  if (fields.sourceApp && !now.sourceApp) now.sourceApp = fields.sourceApp;
+  if (fields.body && !now.body) now.body = fields.body;
+  if (f.thumbnail && !now.imageFile && fetchable(f.thumbnail)) {
+    try {
+      const res = await fetch(`/api/embed/picture?u=${encodeURIComponent(f.thumbnail)}`, { credentials: 'same-origin', cache: 'no-store' });
+      const type = (res.headers.get('content-type') ?? '').split(';')[0], ext = EXT[type];
+      if (res.ok && ext) {
+        const blob = await res.blob(), name = newName(ext, new Date(now.createdAt));
+        await keepFile(name, blob);
+        now.imageFile = name;
+        try { const bmp = await createImageBitmap(blob); now.width = bmp.width; now.height = bmp.height; bmp.close(); } catch { /* unread */ }
+      }
+    } catch { /* the link stays as it was kept */ }
+  }
+  changed();
+}
+/** What the relay said, kept only as core/embed.ts keeps an answer. */
+const fromOEmbedSafe = (f: EmbedFacts): EmbedFacts => ({ ...fromOEmbed({ title: f.title, author_name: f.author, author_url: f.authorLink, thumbnail_url: f.thumbnail, provider_name: f.site, upload_date: f.date, duration: f.duration }), ...(typeof f.text === 'string' ? { text: f.text.slice(0, 2000) } : {}) });
+
 /** The browser's own file chooser. It must be opened in the same breath as the click that asked for it. */
-function choose(accept = '', many = true, camera = false): Promise<File[]> {
+function choose(accept = '', many = true, camera = false, folder = false): Promise<File[]> {
   return new Promise(resolve => {
     const input = document.createElement('input');
     input.type = 'file'; input.multiple = many; if (accept) input.accept = accept;
+    if (folder) input.setAttribute('webkitdirectory', '');
     // On a phone, the camera itself rather than the library of what it already took.
     if (camera) input.setAttribute('capture', 'environment');
     input.style.display = 'none';
@@ -556,6 +592,7 @@ const api: Record<string, Handler> = {
     const e = newEntry(fields.kind ?? 'note', project);
     Object.assign(e, fields, { origin: 'manual' });
     archive.entries.push(placeOnDirection(e, archive.projects)); changed();
+    if (e.kind === 'link' && e.link) setTimeout(() => { enrich(e.id).catch(() => {}); }, 0);
     return structuredClone(e);
   },
   // Design version control: the same rules as on a computer (core/directions.ts).
@@ -644,11 +681,39 @@ const api: Record<string, Handler> = {
     const { service: _s, ai: _a, figmaToken: _f, sync: _y, onboarded: _o, agents: _g, ...rest } = patch;
     // A browser has no agent server: only the memory's edits come here, kept as edits may be.
     if ('memory' in rest) rest.memory = cleanEdits(rest.memory);
+    if ('appearance' in rest) rest.appearance = cleanAppearance(rest.appearance);
     Object.assign(archive.settings, rest); changed();
   },
 
   // Bringing things in
   // Files of any kind; on a phone also the camera, or the photo library (pictures and films only).
+  // A folder from the browser's own picker: each folder inside it a project (core/folders.ts); the files go up through sync.
+  importFolder: async () => {
+    const files = await choose('', true, false, true);
+    if (!files.length) return null;
+    const groups = groupFolder(files.map(f => (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name));
+    let n = 0;
+    for (const g of groups) {
+      if (!archive.projects.some(p => p.name === g.project)) archive.projects.push({ name: g.project });
+      for (const i of g.files) if (await importFile(files[i], g.project)) n++;
+    }
+    if (groups.length) archive.settings.currentProject = groups[0].project;
+    changed();
+    return { projects: groups.map(g => g.project), files: n };
+  },
+  // The first run's captures: a picture as bytes (a work picked from the example, or a file dropped or pasted), kept in
+  // a project with its why, as anything brought in is.
+  keepPicture: async (project: string, name: string, bytes: ArrayBuffer, type: string, why: string) => {
+    if (!validProjectName(String(project)) || !(bytes instanceof ArrayBuffer) || bytes.byteLength > FILE_MAX) return null;
+    if (!archive.projects.some(p => p.name === project)) archive.projects.push({ name: project });
+    const file = new File([bytes], String(name || 'Picture').slice(0, 120), { type: String(type || 'image/jpeg') });
+    const e = await importFile(file, project);
+    if (!e) return null;
+    e.origin = 'manual';
+    if (String(why ?? '').trim()) Object.assign(e, keepWhy({ rationale: '' }, String(why), Date.now()));
+    changed();
+    return structuredClone(e);
+  },
   pickFiles: async (project: string, from?: 'camera' | 'photos') => importAll(await (from === 'camera' ? choose('image/*', false, true) : from === 'photos' ? choose('image/*,video/*') : choose()), project),
   pickPhotos: async (project: string) => importAll(await choose('image/*'), project),
   // A voice note said into the add sheet: the sound kept as a file of the archive, its loudness for the waveform.
@@ -1001,6 +1066,7 @@ export async function keepShared(project: string, things: Shared1[], why: string
     if (!e) continue;
     Object.assign(e, said);
     ids.push(e.id);
+    if (e.kind === 'link') { const id = e.id; setTimeout(() => { enrich(id).catch(() => {}); }, 0); }
   }
   if (!ids.length) return [];
   changed();

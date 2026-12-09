@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 const BODY = 'M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2Z';
 
 export type Mood = 'happy' | 'curious' | 'proud' | 'sleepy' | 'wink';
@@ -34,4 +35,46 @@ export function Ghost({ size = 48, mood = 'happy' }: { size?: number; mood?: Moo
       {mood === 'sleepy' && <g className="g-zzz" fill="currentColor"><path d="M100 14h9l-9 10h9" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" /><path d="M113 0h6l-6 7h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></g>}
     </svg>
   );
+}
+
+/**
+ * The mascot, as on the site's hero: the same silhouette drawn as one line, with two ink eyes. It draws itself once and
+ * blinks as its eyes open; after that only its eyes move, a few pixels toward the pointer. Under reduced motion it is
+ * simply there, still. `smile` draws a small smile under the eyes (a why has landed).
+ */
+export function Mascot({ size, className = '', label, smile }: { size?: number; className?: string; label?: string; smile?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => follow(ref.current), []);
+  const box = size ? { width: size, height: size } : undefined;
+  const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };
+  return (
+    <span ref={ref} className={`gh ${smile ? 'smiling' : ''} ${className}`} style={box} {...a11y}>
+      <svg className="sketch" viewBox="8 4 104 108" focusable="false">
+        <path className="sk-body" pathLength={1} d={BODY} />
+        <ellipse className="sk-eye" cx="46" cy="54" rx="6" ry="8" /><ellipse className="sk-eye" cx="74" cy="54" rx="6" ry="8" />
+        <path className="sk-smile" pathLength={1} d="M51 70 Q60 78 69 70" />
+      </svg>
+    </span>
+  );
+}
+
+// One listener for every line ghost on the page: each one's eyes turn toward the pointer, at most a few pixels.
+const watching = new Set<HTMLElement>();
+let px = 0, py = 0, frame = 0;
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function look() {
+  frame = 0;
+  for (const el of watching) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+    const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .45), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+    el.style.setProperty('--ex', (dx / d * 3.5 * k).toFixed(2) + 'px'); el.style.setProperty('--ey', (dy / d * 3.5 * k).toFixed(2) + 'px');
+  }
+}
+const moved = (e: PointerEvent) => { px = e.clientX; py = e.clientY; if (!frame) frame = requestAnimationFrame(look); };
+function follow(el: HTMLElement | null) {
+  if (!el || still()) return;
+  if (!watching.size) document.addEventListener('pointermove', moved, { passive: true });
+  watching.add(el);
+  return () => { watching.delete(el); if (!watching.size) document.removeEventListener('pointermove', moved); };
 }

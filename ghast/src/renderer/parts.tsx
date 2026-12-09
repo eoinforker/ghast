@@ -3,6 +3,7 @@ import { sourceOf } from '../core/story';
 import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
 import { Thread, moveCard, relatedOrNear } from '../core/sense';
+import { playerOf } from '../core/embed';
 import { Entry, KIND_LABEL, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
 import { ago, call, fmtDay, fmtTime, media, onWeb } from './api';
 import { OnComputer } from './web';
@@ -57,9 +58,9 @@ export const I = {
 };
 
 /** Ghast's mark: a gleam across the corner, and the note beside it. */
-export { Ghost, Mark } from './ghost';
+export { Ghost, Mark, Mascot } from './ghost';
 export type { Mood } from './ghost';
-import { Ghost, Mood } from './ghost';
+import { Ghost, Mascot, Mood } from './ghost';
 
 /** Makes something that is clicked reachable by Tab and pressable with Enter or Space, and says what it is. */
 export const press = (run: (e: React.SyntheticEvent) => void, label?: string) => ({
@@ -81,6 +82,9 @@ const known = new Set<string>(); let primed = false;
 export function knowCaptures(ids: string[]) { if (primed) return; primed = true; for (const id of ids) known.add(id); }
 function arriving(id: string) { if (!primed || known.has(id)) { known.add(id); return false; } known.add(id); return true; }
 const useArrived = (id: string) => useState(() => arriving(id))[0];
+/** Each project's own why, for the captures in it that have none of their own (core/why.ts). */
+let projectWhy = new Map<string, string>();
+export function knowProjectWhys(m: Map<string, string>) { projectWhy = m; }
 /** A why that lands while its block is on screen settles from the quiet grey into ink, once (MOTION.md 5.5). */
 function useSettling(why: string) {
   const had = useRef(why.trim()), [on, setOn] = useState(false);
@@ -106,7 +110,6 @@ export function Thumb({ entry, height, onClick, selected, caption, why, draggabl
     const text = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
     body = (
       <div className={`words k-${entry.kind}`} style={{ height, width: Math.round(height * 1.35) }}>
-        <span className="k">{entry.kind === 'iteration' ? (entry.diffStat ?? 'Iteration') : KIND_LABEL[entry.kind]}</span>
         <p>{entry.kind === 'text' ? quoted(text.slice(0, 220)) : text.slice(0, 220)}</p>
       </div>
     );
@@ -163,10 +166,7 @@ export function Skeleton({ kind = 'grid', n = 8, label = 'Loading' }: { kind?: '
 export function SkeletonApp() {
   return (
     <div className="boot sk-app" role="status" aria-label="Opening your archive">
-      <div className="sk-bar" aria-hidden><i /><i /><i /><i /></div>
-      <div className="sk-head" aria-hidden><i /><i className="short" /></div>
-      <Skeleton n={8} label="" />
-      <div className="sk-dock" aria-hidden><i /><i /><i /><i /></div>
+      <Mascot size={72} className="boot-ghost" />
     </div>
   );
 }
@@ -184,15 +184,17 @@ export function Block({ entry, onClick, selected, why, count, small }: {
         {entry.imageFile ? <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
           : video ? <video src={media(entry.mediaFile) + '#t=0.1'} preload="metadata" muted />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
-          : <div className={`b-words k-${entry.kind}`}><span className="k">{entry.kind === 'iteration' ? (entry.diffStat ?? 'Iteration') : KIND_LABEL[entry.kind]}</span><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
+          : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits in one row at the foot of its picture, which is where the picture always is. */}
-        {((count ?? 0) > 1 || entry.pivot || entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-marks">
+        {((count ?? 0) > 1 || entry.pivot || entry.kind === 'recording' || isVideoFile(entry.mediaFile) || (!small && entry.embed && playerOf(entry.link))) && <span className="b-marks">
+          {!small && entry.embed && playerOf(entry.link) && <span className="b-tag"><Icon d={I.play} size={9} />{playerOf(entry.link)!.provider}</span>}
           {entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
           {(count ?? 0) > 1 && <span className="b-count" title={`${count} versions`}>{count}</span>}
           {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-tag"><Icon d={I.play} size={9} />{entry.duration ? `${Math.round(entry.duration)}s` : 'Film'}</span>}
         </span>}
       </div>
-      {!small && <figcaption><span className="t">{entry.favorite ? '★ ' : ''}{title}</span>{why && entry.rationale.trim() && <span className={`why ${settling ? 'settling' : ''}`}>{entry.rationale.trim()}</span>}</figcaption>}
+      {/* One caption everywhere: the why in the person's serif, then one small grey line (the title, or when it was decided). */}
+      {!small && <figcaption>{why && (entry.rationale.trim() ? <span className={`why ${settling ? 'settling' : ''}`}>{entry.rationale.trim()}</span> : projectWhy.has(entry.project) && entry.kind !== 'note' && entry.kind !== 'decision' ? <span className="why shared" title="The project’s why">{projectWhy.get(entry.project)}</span> : null)}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : title}</span></figcaption>}
     </figure>
   );
 }
@@ -214,7 +216,6 @@ export function LinkCard({ entry }: { entry: Entry }) {
     const rest = bare.slice(bare.indexOf('/') + 1 || bare.length);
     return (
       <div className="b-words k-link b-linkcard">
-        <span className="lc-domain">Link ↗</span>
         <p className="lc-title">{domain}</p>
         {rest && <span className="lc-path">/{rest.slice(0, 80)}</span>}
       </div>
@@ -223,8 +224,8 @@ export function LinkCard({ entry }: { entry: Entry }) {
   return (
     <div className="b-words k-link b-linkcard">
       {/* The address once: when there is no title but the address, the small line only says what it is. */}
-      <span className="lc-domain">{title === domain ? 'Website' : domain} ↗</span>
       <p className="lc-title">{title.slice(0, 120)}</p>
+      {title !== domain && <span className="lc-domain">{domain}</span>}
     </div>
   );
 }
@@ -351,6 +352,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             : cropping && croppable ? <CropStage key={entry.id} entry={entry} onKeep={keepCrop} onCancel={() => setCropping(false)} />
             : live && onWeb ? (image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} /> : <div className="focus-words"><OnComputer>This is a page that was kept whole. It opens in Ghast on a computer.</OnComputer></div>)
             : live ? <iframe key={live} src={media(live)} sandbox="allow-scripts" title={displayTitle(entry)} />
+            : entry.link && playerOf(entry.link) ? <Player key={entry.id} entry={entry} image={image} />
             : image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} />
             : <div className={`focus-words fw-${entry.kind}`}>
                 {entry.kind !== 'text' && entry.kind !== 'iteration' && <span className="fw-k">{KIND_LABEL[entry.kind]}</span>}
@@ -375,6 +377,8 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           </>}
 
           <dl className="meta">
+            {entry.embed?.author && <><dt>By</dt><dd>{entry.embed.author}</dd></>}
+            {entry.embed?.date && <><dt>Made</dt><dd>{fmtDay(entry.embed.date)}, {new Date(entry.embed.date).getFullYear()}</dd></>}
             <dt>Added</dt><dd title={new Date(entry.createdAt).toLocaleString()}>{fmtDay(entry.createdAt)}, {fmtTime(entry.createdAt)} · {ago(entry.createdAt)}</dd>
             <dt>Kind</dt><dd>{KIND_LABEL[entry.kind]}{entry.origin && entry.origin !== 'gesture' && entry.origin !== 'manual' ? ` · ${ORIGIN[entry.origin] ?? entry.origin}` : ''}</dd>
             {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
@@ -492,7 +496,7 @@ export function useToast(): [string | null, (t: string, action?: ToastAction) =>
  * the ghost appears only where the whole window has nothing else to show (`ghost`).
  */
 export function Empty({ title, children, ghost, plain }: { title: string; children?: React.ReactNode; ghost?: boolean; plain?: boolean }) {
-  return <div className={`empty ${plain ? 'plain' : ''}`}>{ghost && <Ghost size={48} mood="sleepy" />}<h2>{title}</h2><div>{children}</div></div>;
+  return <div className={`empty ${plain ? 'plain' : ''}`}>{ghost && <Mascot size={64} />}<h2>{title}</h2><div>{children}</div></div>;
 }
 
 /** One of a few, side by side. Arrow keys move between them, as radio buttons do. */
@@ -590,5 +594,21 @@ function ChooseList<T extends string | number>({ value, options, set, label, onC
       {options.map(([id, name]) => <button type="button" key={String(id)} role="option" aria-selected={value === id} className={`pop-row ${value === id ? 'on' : ''}`} onClick={() => set(id)}><span>{name}</span></button>)}
       {!options.length && <p className="pop-none">Nothing to choose from yet.</p>}
     </div>
+  );
+}
+
+/**
+ * A film or a song from a site, as its saved picture with a play mark and the provider's name. Nothing of the provider
+ * loads until Play is pressed; then its player is framed from the one host core/embed.ts built it for.
+ */
+function Player({ entry, image }: { entry: Entry; image?: string }) {
+  const [on, setOn] = useState(false);
+  const p = playerOf(entry.link)!;
+  if (on) return <iframe className="player" src={p.src} title={`${displayTitle(entry)}, on ${p.provider}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" referrerPolicy="strict-origin-when-cross-origin" />;
+  return (
+    <button className="player-still" onClick={() => setOn(true)} aria-label={`Play ${displayTitle(entry)} on ${p.provider}. It loads from ${p.provider}.`}>
+      {image ? <img src={media(image)} alt="" draggable={false} /> : <span className="player-blank" />}
+      <span className="player-play"><Icon d={I.play} size={18} /><span>Play on {p.provider}</span></span>
+    </button>
   );
 }

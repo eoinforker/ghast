@@ -1,0 +1,178 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { buildStandards } from '../../core/standards';
+import { Entry, newEntry, validProjectName } from '../../core/types';
+import { AppState, call, media, onWeb } from '../api';
+import { Mark, Mascot } from '../parts';
+
+/**
+ * The first run, in the site's own voice: one question, the act shown once, then your own first captures, each with a
+ * line of why, and the first standard they add up to, worked out by the same logic as the Standards page. Every step can
+ * be skipped (Skip, or Escape to leave), everything is a real button or field, nothing points at the interface, and
+ * under reduced motion each moment is simply finished. What is kept here is kept for real, at once.
+ */
+export type Step = 'welcome' | 'make' | 'demo' | 'capture' | 'standard';
+export const MAKES: [string, string][] = [['posters', 'Posters and print'], ['interfaces', 'Interfaces'], ['type', 'Type'], ['brand', 'A brand'], ['art', 'Art'], ['spaces', 'Spaces'], ['film', 'Film']];
+const DEMO_WHY = 'Yellow paper doing the work of light.';
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
+
+interface Work { src: string; title: string; why?: string; w?: number; h?: number }
+interface Kept { work: Work; why: string; id?: string }
+
+/** A few real works to pick from: the example's own pictures. In a browser, the small copies the page serves. */
+function usePool(state: AppState): Work[] {
+  const [web, setWeb] = useState<Work[]>([]);
+  useEffect(() => {
+    if (!onWeb) return;
+    fetch('example/glasshouse.json').then(r => r.ok ? r.json() : []).then((list: Entry[]) => setWeb(list.filter(e => e.imageFile).map(e => ({
+      src: `example/${e.imageFile!.replace(/^demo-/, '').replace(/\.\w+$/, '.webp')}`, title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height })))).catch(() => {});
+  }, []);
+  return useMemo(() => onWeb ? web : state.entries.filter(e => e.example && e.imageFile && /\.(jpe?g|png|webp)$/i.test(e.imageFile)).map(e => ({ src: media(e.imageFile!), title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height })), [web, state.entries]);
+}
+
+/** The first standard, from the whys kept: the Standards page's own logic over these captures, or none yet. */
+export function firstStandard(project: string, whys: string[]): { text: string; from: number } | null {
+  const now = Date.now();
+  const entries = whys.map((w, i) => { const e = newEntry('capture', project, new Date(now - (whys.length - i) * 60_000)); e.rationale = w; e.imageFile = `first-${i}.jpg`; e.origin = 'manual'; return e; });
+  const s = buildStandards({ entries, projects: [{ name: project }], scope: project, audience: 'self', now });
+  const p = s.principles.find(x => !x.struck && x.cites.length >= 2) ?? null;
+  return p ? { text: p.text, from: p.cites.length } : null;
+}
+
+export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppState; welcome: boolean; onAccount?: () => void; onDone: (project: string | null) => void }) {
+  const steps: Step[] = welcome ? ['welcome', 'make', 'demo', 'capture', 'standard'] : ['make', 'demo', 'capture', 'standard'];
+  const [step, setStep] = useState<Step>(steps[0]);
+  const [make, setMake] = useState<string | null>(null);
+  const [kept, setKept] = useState<Kept[]>([]);
+  const [cur, setCur] = useState<Kept | null>(null);
+  const [done, setDone] = useState(false);
+  const [why, setWhy] = useState('');
+  const [over, setOver] = useState(false);
+  const pool = usePool(state);
+  const box = useRef<HTMLDivElement>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const project = make ? MAKES.find(m => m[0] === make)![1] : 'First project';
+  const demo = pool.find(w => /champagne/i.test(w.title)) ?? pool[0];
+  const perch = onWeb ? { src: 'example.jpg', title: 'Ambassadeurs, Toulouse-Lautrec', why: 'One red scarf carries the whole poster from across the street.' } : pool.find(w => /bruant|ambassadeurs/i.test(w.title)) ?? pool[1] ?? pool[0];
+
+  const next = () => { const i = steps.indexOf(step); if (i < steps.length - 1) go(steps[i + 1]); else finish(); };
+  const go = (s: Step) => { setStep(s); setCur(null); setDone(false); setWhy(''); };
+  const finish = () => onDone(kept.length ? project : null);
+
+  // Focus goes to the step's heading (or its field), so a screen reader hears where it is and the keyboard starts there.
+  useEffect(() => { const el = box.current?.querySelector<HTMLElement>('#fr-why, h1'); el?.focus({ preventScroll: true }); box.current?.scrollTo(0, 0); }, [step, cur, done]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(); } };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  });
+
+  // Your own pictures: dropped, pasted or chosen.
+  const use = (f: File | null | undefined) => {
+    if (!f || !/^image\//.test(f.type)) return;
+    const src = URL.createObjectURL(f), img = new Image();
+    img.onload = () => { setCur({ work: { src, title: f.name.replace(/\.[^.]+$/, ''), w: img.naturalWidth, h: img.naturalHeight }, why: '' }); setDone(false); setWhy(''); fileOf.current.set(src, f); };
+    img.src = src;
+  };
+  const fileOf = useRef(new Map<string, File>());
+  useEffect(() => {
+    if (step !== 'capture') return;
+    const paste = (e: ClipboardEvent) => { const f = [...(e.clipboardData?.files ?? [])][0]; if (f) { e.preventDefault(); e.stopImmediatePropagation(); use(f); } };
+    window.addEventListener('paste', paste, true);
+    return () => window.removeEventListener('paste', paste, true);
+  }, [step]);
+
+  // Keep: saved at once, for real, with the why if there is one. An empty why still keeps it.
+  const keep = async () => {
+    if (!cur) return;
+    const w = why.trim(), work = cur.work;
+    const k: Kept = { work, why: w };
+    setKept(list => [...list, k]); setDone(true);
+    try {
+      if (!state.projects.some(p => p.name === project) && validProjectName(project)) await call('createProject', project);
+      const f = fileOf.current.get(work.src);
+      const blob = f ?? await (await fetch(work.src)).blob();
+      const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Picture'}.jpg`, await blob.arrayBuffer(), blob.type || 'image/jpeg', w);
+      if (made) k.id = made.id;
+    } catch { /* it is shown here all the same; the library says what was kept */ }
+  };
+  const whys = kept.map(k => k.why).filter(Boolean);
+  const standard = useMemo(() => step === 'standard' ? firstStandard(project, whys) : null, [step]);
+  const used = new Set(kept.map(k => k.work.src));
+  const picks = pool.filter(w => !used.has(w.src) && w.src !== demo?.src).slice(0, 6);
+  const n = kept.length;
+
+  return (
+    <div className={`fr ${over ? 'dropping' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome to Ghast" ref={box} data-step={step}
+      onDragOver={e => { if (step === 'capture' && e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
+      onDrop={e => { if (step !== 'capture') return; e.preventDefault(); e.stopPropagation(); setOver(false); use(e.dataTransfer.files[0]); }}>
+      <header className="fr-top"><span className="fr-brand"><Mark size={20} />Ghast</span><button className="fr-skip" onClick={step === 'standard' ? finish : next}>{step === 'standard' ? 'Done' : 'Skip'}</button></header>
+      <div className="fr-body" key={step + (cur ? 'c' : '') + (done ? 'd' : '')}>
+        {step === 'welcome' && perch && <section className="fr-si">
+          <figure className="fr-work"><img src={perch.src} alt={perch.title} /><span className="fr-perch"><Mascot /></span><figcaption><i className="why">{perch.why}</i><span>{perch.title}</span></figcaption></figure>
+          <div className="fr-form"><h1 tabIndex={-1}>keep why you made it that way.</h1>
+            <button className="fr-btn" onClick={next}>Start</button>
+            {onAccount && <p className="fr-alt"><button className="fr-link" onClick={() => { onAccount(); }}>I have an account</button></p>}</div>
+        </section>}
+        {step === 'welcome' && !perch && <section className="fr-q"><h1 tabIndex={-1}>keep why you made it that way.</h1><div className="fr-acts center"><button className="fr-btn" onClick={next}>Start</button></div></section>}
+
+        {step === 'make' && <section className="fr-q"><h1 tabIndex={-1}>what do you make?</h1>
+          <div className="fr-choices" role="group" aria-label="What do you make?">{MAKES.map(([id, name]) => <button key={id} className="fr-soft" onClick={() => { setMake(id); go('demo'); }}>{name}</button>)}
+            <button className="fr-link" onClick={next}>Skip</button></div></section>}
+
+        {step === 'demo' && <Demo work={demo} onNext={next} />}
+
+        {step === 'capture' && <section className="fr-capture">
+          <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'your turn.'}</h1>
+          {!cur ? <div className="fr-drop"><p>Drop a picture, paste one, or pick one.</p>
+              <div className="fr-pick" role="group" aria-label="Pick a work">{picks.map(w => <button key={w.src} onClick={() => { setCur({ work: w, why: '' }); setDone(false); setWhy(''); }} aria-label={w.title}><img src={w.src} alt="" /></button>)}</div>
+              <button className="fr-link" onClick={() => file.current?.click()}>Choose a file</button>
+              <input ref={file} type="file" accept="image/*" hidden onChange={e => use(e.target.files?.[0])} /></div>
+            : <div className="fr-cap"><figure className="fr-land"><img src={cur.work.src} alt={cur.work.title} /></figure><div className="fr-side">
+                {done ? <p className="fr-said inked">{kept[kept.length - 1]?.why || <span className="quiet">Kept, without a why.</span>}</p>
+                  : <><label className="sr" htmlFor="fr-why">Why this?</label><textarea id="fr-why" rows={2} placeholder="Why this?" spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} /></>}
+                <span className="fr-gh"><Mascot smile={done && !!kept[kept.length - 1]?.why} label={done ? 'The ghost smiles' : undefined} /></span>
+                {done ? <div className="fr-acts">{n < 3 && <button className={n >= 2 ? 'fr-soft' : 'fr-btn'} onClick={() => { setCur(null); setDone(false); }}>Keep another</button>}{n >= 2 && <button className="fr-btn" onClick={() => go('standard')}>See what they add up to</button>}{n < 2 && <button className="fr-link" onClick={() => go('standard')}>That’s enough</button>}</div>
+                  : <div className="fr-acts"><button className="fr-btn" onClick={keep}>Keep</button><button className="fr-link" onClick={() => setCur(null)}>Another picture</button></div>}
+              </div></div>}
+          {kept.length > (done ? 1 : 0) && <div className="fr-kept">{(done ? kept.slice(0, -1) : kept).map((k, i) => <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>)}</div>}
+        </section>}
+
+        {step === 'standard' && <section className="fr-std">
+          {standard ? <><p className="fr-lbl">Your first standard</p><h1 className="fr-line inked" tabIndex={-1}>{standard.text}</h1><p className="fr-from">from {standard.from} whys</p></>
+            : whys.length ? <><p className="fr-lbl">Said once</p><h1 className="fr-line inked" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Say it again in another why, and it becomes a standard.</p></>
+            : <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few things with a line each, and they add up here.</p></>}
+          {kept.length > 0 && <div className="fr-kept">{kept.map((k, i) => <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>)}</div>}
+          <div className="fr-acts"><button className="fr-btn" onClick={finish}>Open my library</button></div>
+        </section>}
+      </div>
+    </div>
+  );
+}
+
+/** The act, once: a picture lands, and its why is typed under it and settles into ink. */
+function Demo({ work, onNext }: { work?: Work; onNext: () => void }) {
+  const [typed, setTyped] = useState(still() ? DEMO_WHY : '');
+  const [inked, setInked] = useState(still());
+  const why = work?.why && work.why.length < 70 ? work.why : DEMO_WHY;
+  useEffect(() => {
+    if (still()) { setTyped(why); setInked(true); return; }
+    let live = true;
+    (async () => {
+      await wait(900);
+      for (let i = 1; i <= why.length && live; i++) { setTyped(why.slice(0, i)); await wait(/[,.]/.test(why[i - 1]) ? 180 : 28); }
+      await wait(300); if (live) setInked(true);
+    })();
+    return () => { live = false; };
+  }, []);
+  return (
+    <section className="fr-demo"><h1 tabIndex={-1}>keep a picture, and say why in one line.</h1>
+      <div className={`fr-stage ${typed ? 'typed' : ''} ${inked ? 'done' : ''}`} aria-hidden>
+        {work && <figure className="fr-land"><img src={work.src} alt="" /></figure>}
+        <p className="fr-field">{!typed && <span className="fr-ph">Why this?</span>}<span className={`fr-why ${inked ? 'inked' : ''}`}>{typed}</span><i className="fr-caret" /></p>
+      </div>
+      <p className="sr">A poster arrives, and its why is written under it: {why}</p>
+      <div className="fr-acts center"><button className="fr-btn" onClick={onNext}>Try it</button></div>
+    </section>
+  );
+}

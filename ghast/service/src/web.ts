@@ -1,3 +1,4 @@
+import { PLAYER_HOSTS } from '../../src/core/embed';
 // Ghast in a browser. This file wraps the service's one handler and adds
 // what only the web app needs:
 //
@@ -58,7 +59,9 @@ const go = (to: string, headers: Record<string, string> = {}) => new Response(nu
  */
 export const APP_POLICY = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "style-src-attr 'unsafe-inline'", "img-src 'self' blob: data:", "media-src 'self' blob:",
-  "font-src 'self'", "connect-src 'self'", "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+  "font-src 'self'", "connect-src 'self'",
+  // A player is framed only after a click, and only from the few hosts core/embed.ts builds players for.
+  `frame-src ${PLAYER_HOSTS.join(' ')}`, "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
 ].join('; ');
 const TYPES: Record<string, string> = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', map: 'application/json; charset=utf-8', json: 'application/json; charset=utf-8',

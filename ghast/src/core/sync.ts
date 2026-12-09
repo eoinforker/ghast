@@ -16,6 +16,7 @@ import { cropOf } from './crop';
 import { voiceOf } from './voice';
 import { themeOf } from './cover';
 import { cleanEdits } from './memory';
+import { cleanAppearance } from './look';
 import { cleanDirections, cleanVersioning } from './directions';
 
 export type Kind = 'entry' | 'project' | 'board' | 'room' | 'settings';
@@ -320,7 +321,7 @@ export function apply(state: SyncState, local: Local, incoming: Wire[], fileOf: 
     } else if (inc.kind === 'settings') {
       if (gone) continue;
       const s = local.settings as any;
-      for (const k of TRAVELLING) if (k in f && typeof f[k] === typeof (s[k] ?? f[k])) s[k] = k === 'memory' ? cleanEdits(f[k]) : f[k];
+      for (const k of TRAVELLING) if (k in f && typeof f[k] === typeof (s[k] ?? f[k])) s[k] = k === 'memory' ? cleanEdits(f[k]) : k === 'appearance' ? cleanAppearance(f[k]) : f[k];
       out.changed = true;
     } else continue;
     state.recs[key] = next;

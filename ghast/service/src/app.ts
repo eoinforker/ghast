@@ -24,6 +24,7 @@ import { Standards, cleanStandards } from '../../src/core/standards';
 import { contentHashes, receiptOut, signerFrom, verifyReceipt, whyText } from '../../src/core/attest';
 import { ProcessBlock, cleanBlockProcess, cleanProjectProcess, trailOf } from '../../src/core/process';
 import { arenaProxy } from './arena';
+import { embedRelay } from './embed';
 
 /** The subset of Cloudflare D1 this service uses. */
 export interface Stmt { bind(...values: unknown[]): Stmt; first<T = any>(): Promise<T | null>; all<T = any>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -47,7 +48,7 @@ export interface Env {
   /** "1": publishing needs a verified address. Ignored while no email sender is configured. */
   REQUIRE_VERIFIED_EMAIL?: string;
   MAX_ACCOUNT_BYTES?: string; MAX_ROOM_BYTES?: string; MAX_ROOMS?: string;
-  /** How much one account's private archive may hold, in bytes. 10 GB unless set. It is there to stop abuse, not to sell space. */
+  /** How much one account's private archive may hold, in bytes. 10 GB unless set: the free amount. More will be sold at what it costs (coming), never marked up. */
   MAX_ARCHIVE_BYTES?: string;
   /** The Ed25519 key the process record is signed with: PKCS#8, base64 (a secret). Without it nothing is attested. */
   ATTEST_KEY?: string;
@@ -123,6 +124,8 @@ export const RATES = {
   teamUser: [3000, 3600], teamInvite: [60, 3600], teamJoin: [60, 3600],
   // Are.na, passed through for the web app's import (arena.ts): its pages and pictures, per account and per caller.
   arenaUser: [3000, 3600], arenaIP: [6000, 3600],
+  // A pasted link read as the thing itself (embed.ts), per account and per caller.
+  embedUser: [600, 3600], embedIP: [1200, 3600],
 } satisfies Record<string, [number, number]>;
 export type RateName = keyof typeof RATES;
 export const REPORT_REASONS = ['spam', 'harassment', 'copyright', 'sexual', 'violence', 'illegal', 'other'] as const;
@@ -327,6 +330,7 @@ export function createApp(env: Env, opts: Options = {}) {
   }
   // Are.na for the web app's import: a narrow pass-through, GET only, to its API and picture host (arena.ts).
   const arena = arenaProxy({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
+  const embed = embedRelay({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
   const forgive = async (name: RateName, subject: string) => run('DELETE FROM rate_limits WHERE key = ?', `${name}:${(await sha256(subject)).slice(0, 24)}`);
 
   // Sessions last ninety days from when they were last used; the date moves at most once a day.
@@ -771,6 +775,7 @@ export function createApp(env: Env, opts: Options = {}) {
     if (a === 'plans' && !b && m === 'GET') return json({ plans: PLANS, billing: BILLING, limits: limitsForTeams });
     if (a === 'admin') return admin(req, parts.slice(1), url);
     if (a === 'arena') return arena(req, parts.slice(1), url);
+    if (a === 'embed') return embed(req, parts.slice(1), url);
 
     if (a === 'signup' && m === 'POST') {
       await hit(req, 'signupIP');

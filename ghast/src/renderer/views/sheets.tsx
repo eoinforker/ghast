@@ -1,3 +1,4 @@
+import { APPEARANCES } from '../../core/look';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { updateRow } from '../../core/update';
@@ -152,7 +153,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
           </> })}
 
           {Section({ id: 'appearance', children: <>
-            <Row label="Theme" hint="System follows the computer, day and night."><Seg label="Theme" value={s.appearance} options={[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']] as const} set={a => save({ appearance: a })} /></Row>
+            <Row label="Theme" hint="Light, Dark, Dusk or Dawn. System follows the computer."><Seg label="Theme" value={s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
           </> })}
 
           {!onWeb && Section({ id: 'intelligence', note: 'Optional. With a key of your own, Ghast adds a factual line to each capture (“Checkout screen with three plan cards”) so it is easier to find and group. It describes what it sees. It never writes a reason, and nothing in Ghast needs it. Ask also uses the key to plan a search: it sends the question with the titles and whys in reach, never pictures, and says so beside the answer.', children: <>

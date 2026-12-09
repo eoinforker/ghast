@@ -18,12 +18,11 @@ import { GridLayer, GridOpts, clickSelect, quickLook, useGrid } from './grid';
 import { layered } from './dialog';
 import { crossfading } from './motion';
 import { installFingers } from './fingers';
-import { Choose, ContextMenu, Focus, Ghost, Icon, I, MenuItem, Pop, Seg, SkeletonApp, knowCaptures, useToast } from './parts';
+import { Choose, ContextMenu, Focus, Ghost, Icon, I, Mark, MenuItem, Pop, Seg, SkeletonApp, knowCaptures, knowProjectWhys, useToast } from './parts';
 import { installPictures, knowTinies } from './pictures';
 import { Keys } from './keys';
 import { selection, useSelection } from './selection';
 import { AskState, AskView } from './views/ask';
-import { GettingStarted } from './views/start-web';
 import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
@@ -33,7 +32,7 @@ import { LookBack } from './views/lookback';
 import { Where } from './views/people';
 import { routeLink, updateRow } from '../core/update';
 import { statusLine } from '../core/syncstatus';
-import { Onboarding } from './views/onboarding';
+import { FirstRun } from './views/firstrun';
 import { OnComputer } from './web';
 import { useVoiceRecorder, Waveform } from './voice';
 import { voiceClock } from '../core/voice';
@@ -47,12 +46,20 @@ import { inviteToken } from '../core/teams';
 import { Themes } from './views/themes';
 import { Timeline } from './views/timeline';
 import { Standards } from './views/standards';
+import { DeadEnds, LibHead, MoreIcon, OnlyLine, ProjectHead, useStandards } from './views/head';
+import { StartRow, YouMenu } from './views/you';
+import { SORTS, TYPES, applyFilter, filterLabel, typeCounts } from '../core/filter';
+import { APPEARANCES, applyLook } from '../core/look';
+import { projectWhys, waitingForWhy } from '../core/why';
 
 type Tab = 'blocks' | 'timeline' | 'evolution' | 'decisions' | 'standards' | 'themes' | 'lookback' | 'tell';
 const TABS: { id: Tab; name: string }[] = [
   { id: 'blocks', name: 'Blocks' }, { id: 'timeline', name: 'Timeline' }, { id: 'evolution', name: 'Evolution' }, { id: 'decisions', name: 'Decisions' },
   { id: 'standards', name: 'Standards' }, { id: 'themes', name: 'Themes' }, { id: 'lookback', name: 'Look back' }, { id: 'tell', name: 'Tell' },
 ];
+/** A project shows three views in its row; the rest are one short menu away. */
+const PRIMARY: Tab[] = ['blocks', 'standards', 'timeline'];
+const LIB_PRIMARY: LibView[] = ['projects', 'blocks', 'standards'];
 const LIB: { id: LibView; name: string }[] = [{ id: 'projects', name: 'Projects' }, { id: 'rooms', name: 'Rooms' }, { id: 'people', name: 'People' }, { id: 'blocks', name: 'Everything' }, { id: 'lines', name: 'Throughlines' }, { id: 'standards', name: 'Standards' }, { id: 'seasons', name: 'Seasons' }];
 /** On a phone the top row keeps the view open and one or two key ones; the rest are in one Views menu (Sublime, Are.na). */
 const PHONE_TABS: Tab[] = ['blocks', 'standards'];
@@ -61,11 +68,15 @@ const PHONE_LIB: LibView[] = ['projects', 'blocks'];
 const few = <T extends string>(keys: T[], open: T) => keys.includes(open) ? keys : [keys[0], open];
 const CHEVRON = 'M4.5 6.5 8 10l3.5-3.5';
 const MODES: { id: DocMode; name: string }[] = [{ id: 'quiet', name: 'Quiet' }, { id: 'remind', name: 'Remind' }, { id: 'off', name: 'Off' }];
-type Pop = null | 'switch' | 'me' | 'add' | 'note' | 'link' | 'voice' | 'view' | 'views' | 'look' | 'teams';
+type Pop = null | 'switch' | 'me' | 'add' | 'note' | 'link' | 'voice' | 'view' | 'views' | 'teams' | 'project' | 'sources' | 'why';
 /** Two people: the dock's way to the teams. */
+/** A room: an arch, as a door into a place. */
+const ROOM_ICON = 'M3.5 14V7.5a4.5 4.5 0 0 1 9 0V14M2 14h12M6.5 14v-3.5h3V14';
 const TEAM_ICON = 'M6 7.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM1.8 13c.4-2.4 2-3.6 4.2-3.6s3.8 1.2 4.2 3.6M10.6 3.3a2.1 2.1 0 0 1 0 4M11.6 9.6c1.4.3 2.4 1.4 2.7 3.4';
 /** How many keepsakes were on the shelf when the person last opened their page. */
 const SHELF_SEEN = 'ghast.shelf.seen';
+/** Set when an account has just been made in a browser: the first run opens once. */
+export const WELCOME = 'ghast.welcome';
 
 export function App({ initialRoute }: { initialRoute: string }) {
   const state = useAppState();
@@ -98,14 +109,18 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [draft, setDraft] = useState('');
   // The why that goes with a note or a link, kept in the same breath (Things' quick entry: one card holds it all).
   const [draftWhy, setDraftWhy] = useState('');
+  // What was just brought in, waiting for its one line of why.
+  const [whyFor, setWhyFor] = useState<{ ids: string[]; into: string } | null>(null);
   const [opts, setOpts] = useState<ViewOptions>(DEFAULT_VIEW);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   // A block to open straight into the export studio, from its menu.
   const [frameFirst, setFrameFirst] = useState<string | null>(null);
   useEffect(() => { if (frameFirst && focus !== frameFirst) setFrameFirst(null); }, [focus]);
   const [dropping, setDropping] = useState(false);
+  // In a browser the first run follows making an account (the sign-in page is its first step); src/web/gate.tsx asks for it.
+  const [welcome, setWelcome] = useState(() => { try { return onWeb && localStorage.getItem(WELCOME) === '1'; } catch { return false; } });
   const [toastText, toast, toastAct, toastIs] = useToast();
-  if (state) { knowCaptures(state.entries.map(e => e.id)); knowTinies(state.entries); }
+  if (state) { knowCaptures(state.entries.map(e => e.id)); knowTinies(state.entries); knowProjectWhys(projectWhys(state.projects)); }
   // What was just deleted, moved or rearranged, and how to put it back.
   const undos = useRef(new History<() => Promise<string | void> | string | void>());
   const roomsNow = useRef<Room[]>([]);
@@ -220,6 +235,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const phone = usePhone(onWeb);
   useEffect(() => { installFingers(); installPictures(); }, []);
 
+  // The theme: the page carries it as attributes (core/look.ts); the style sheets do the rest.
+  useEffect(() => { if (state) applyLook(document.documentElement, state.settings.appearance); }, [state?.settings.appearance]);
+  const projectDoc = useStandards(state, view === 'project' ? (state?.projects.some(p => p.name === current) ? current : null) : null);
+  const byId = useMemo(() => new Map((state?.entries ?? []).map(e => [e.id, e])), [state?.entries]);
+  // A standard's captures belong to the project they came from: another project starts with everything.
+  useEffect(() => { setOpts(o => o.only ? { ...o, only: undefined } : o); }, [current]);
   if (!state) return <SkeletonApp />;
 
   const open = (name: string) => { setAsked(null); setFound(null); setProject(name); setView('project'); setTab('blocks'); setFocus(null); selection.clear(); setQuery(''); setPop(null); call('saveSettings', { currentProject: name }); };
@@ -291,8 +312,17 @@ export function App({ initialRoute }: { initialRoute: string }) {
     setDraft(''); setDraftWhy(''); setPop(null); toast(why.rationale ? `Kept in ${current}, with its why` : `Kept in ${current}`);
   };
   const compose = (w: 'note' | 'link') => { setDraft(''); setDraftWhy(''); setPop(w); };
-  const adding = pop === 'add' || pop === 'note' || pop === 'link' || pop === 'voice';
-  const bring = async (from?: 'camera' | 'photos') => { setPop(null); if (current) { const n = await call<number>('pickFiles', current, from); if (n) toast(`${n} brought into ${current}`); } };
+  const adding = pop === 'add' || pop === 'note' || pop === 'link' || pop === 'voice' || pop === 'sources' || pop === 'why';
+  const bring = async (from?: 'camera' | 'photos') => {
+    setPop(null);
+    if (!current) return;
+    const before = Date.now() - 2000, into = current;
+    const n = await call<number>('pickFiles', current, from);
+    if (!n) return;
+    // What just came in, newest first: the why is asked once, for all of it, and an empty one keeps them as they are.
+    const fresh = (await call<{ entries: Entry[] }>('state')).entries.filter(e => e.project === into && !hasWhy(e) && Date.parse(e.createdAt) >= before - 60_000).slice(-n);
+    if (fresh.length) { setDraftWhy(''); setWhyFor({ ids: fresh.map(e => e.id), into }); setPop('why'); } else toast(`${n} brought into ${into}`);
+  };
   // Deleting, moving and connecting are not asked about: each says what it did and can be taken back.
   // A step that says how to do it again can be redone (Ctrl/⌘ Shift Z) until something new is done.
   type Step = () => Promise<string | void> | string | void;
@@ -465,9 +495,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
       { id: 'do:arena', kind: 'action', title: 'Import from Are.na', icon: I.arena, words: 'arena are.na channel import bring in blocks', run: () => setSheet('arena') },
       { id: 'do:project', kind: 'action', title: 'New project', icon: I.plus, words: 'create add', run: () => { setFocus(null); setPop('switch'); setTimeout(() => (document.querySelector('.switcher .side-new') as HTMLElement | null)?.focus(), 60); } },
       { id: 'do:room', kind: 'action', title: 'New room', icon: I.plus, words: 'create add collection', run: () => { const made = addRoom(rooms, 'New room'); saveRooms(made.rooms); setRoom(made.room.id); setLib('rooms'); setView('home'); setFocus(null); } },
-      ...(['light', 'dark', 'system'] as const).map((a): Cmd => ({ id: 'do:theme-' + a, kind: 'action', title: a === 'system' ? 'Match the system theme' : `${a[0].toUpperCase() + a.slice(1)} theme`, sub: look === a ? 'On now' : undefined, words: 'appearance switch theme mode night day colour color', run: () => { call('saveSettings', { appearance: a }); } })),
+      ...APPEARANCES.map(([a, name]): Cmd => ({ id: 'do:theme-' + a, kind: 'action', title: a === 'system' ? 'Match the system theme' : `${name} theme`, sub: look === a ? 'On now' : undefined, words: 'appearance switch theme mode night day dusk dawn evening morning colour color', run: () => { call('saveSettings', { appearance: a }); } })),
       ...MODES.filter(() => canFront && !web).map((m): Cmd => ({ id: 'do:mode-' + m.id, kind: 'action', title: m.id === 'quiet' ? 'Document quietly' : m.id === 'remind' ? 'Document with reminders' : 'Turn automatic capture off', sub: mode === m.id ? 'On now' : undefined, words: `documenting mode ${m.name} automatic capture nudge`, run: () => { call('saveSettings', { mode: m.id }); toast(m.id === 'off' ? 'Automatic capture is off' : `Documenting: ${m.name.toLowerCase()}`); } })),
-      ...(['grid', 'mood', 'list'] as const).map((l): Cmd => ({ id: 'do:layout-' + l, kind: 'action', title: l === 'grid' ? 'Show as a grid' : l === 'mood' ? 'Show as a moodboard' : 'Show as a list', sub: opts.layout === l ? 'On now' : undefined, words: 'view layout', run: () => set({ layout: l }) })),
+      ...TYPES.map(([id, name]): Cmd => ({ id: 'do:type-' + id, kind: 'action', title: id === 'all' ? 'Show every kind' : `Show only ${name.toLowerCase()}`, sub: opts.type === id ? 'On now' : undefined, words: 'filter view type kind', run: () => set({ type: id }) })),
+      ...SORTS.map(([id, name]): Cmd => ({ id: 'do:sort-' + id, kind: 'action', title: `Sort: ${name}`, sub: opts.sort === id ? 'On now' : undefined, words: 'sort order view', run: () => set({ sort: id }) })),
       { id: 'do:settings', kind: 'action', title: 'Settings', icon: I.gear, hint: mac ? '⌘,' : 'Ctrl ,', words: 'preferences options shortcut key', run: () => setSettings(true) },
       ...(meta && !meta.example ? [{ id: 'do:share', kind: 'action' as const, title: `Share ${current}`, icon: I.out, words: 'share publish link public team who can see agents', run: () => setSheet('share') }] : []),
       ...(meta ? [{ id: 'do:sources', kind: 'action' as const, title: web ? `About ${current}` : `Sources for ${current}`, icon: I.git, words: 'git folder figma connect project settings', run: () => setSheet('project') }] : []),
@@ -484,38 +515,60 @@ export function App({ initialRoute }: { initialRoute: string }) {
 
   // The first run has the window to itself; it ends by opening the project it made. If all that came in
   // was a history, the view shows it, rather than the usual grid that waits for things to have words.
-  if (!state.settings.onboarded) return <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`}><Onboarding state={state} onDone={(name, everything) => { if (name) open(name); if (everything) setOpts({ ...opts, show: 'auto' }); }} /></div>;
+  const firstDone = (project: string | null, account = false) => {
+    try { localStorage.removeItem(WELCOME); localStorage.removeItem('ghast.start.closed'); } catch { /* private window */ }
+    setWelcome(false);
+    if (!onWeb) call('saveSettings', { onboarded: true, firstRun: undefined });
+    if (project) call('saveSettings', { currentProject: project });
+    setView('home'); setLib('projects'); setRoom(null);
+    if (account) setSheet('account');
+  };
+  if (!state.settings.onboarded) return <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`}><FirstRun state={state} welcome onAccount={() => firstDone(null, true)} onDone={p => firstDone(p)} /></div>;
 
   // The phone bar's places. Inbox is where things land when nothing else is said: the project called Inbox, or the one captures go to.
   const inbox = names.includes('Inbox') ? 'Inbox' : state.settings.currentProject;
   const waiting = own(state.entries.filter(e => e.project === inbox && !isAutomatic(e))).filter(e => !hasWhy(e)).length;
   const mine = view === 'home' && lib === 'people' && where.at === 'me';
-  const here = palette ? 'search' : pop === 'me' || mine ? 'you' : view === 'project' && current === inbox ? 'inbox' : 'library';
+  const here = palette ? 'search' : pop === 'me' || mine ? 'you' : view === 'home' && lib === 'rooms' ? 'rooms' : view === 'home' ? 'library' : 'project';
+  const toRooms = () => { setAsked(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setLib('rooms'); setView('home'); };
 
   const everything = lib !== 'blocks' ? '' : (() => {
     const mine = state.entries.filter(e => !e.example), all = mine.length ? mine : state.entries;
     const n = all.length, w = all.filter(hasWhy).length, p = new Set(all.map(e => e.project)).size;
     return n ? `${n.toLocaleString()} block${n === 1 ? '' : 's'} in ${p} project${p === 1 ? '' : 's'} · ${w.toLocaleString()} with a why` : 'Nothing kept yet';
   })();
-  // The cover band heads every page and scrolls away with it, so the work has the whole window once it is being read.
-  const band = (
-    <Band slim={!asked && view === 'home' && ((lib === 'rooms' && !!room) || lib === 'projects')} compact={!!asked || (view === 'home' ? lib !== 'projects' : tab !== 'blocks')} plain={!!asked || view === 'home'} seed={asked || view === 'home' || !current ? 'Ghast' : current} theme={asked || view === 'home' || !meta ? 'garden' : meta.look} files={asked || view === 'home' ? [] : bandFiles}
-      look={!asked && view === 'project' && meta ? { open: pop === 'look', toggle: () => setPop(pop === 'look' ? null : 'look') } : undefined}>
-      <h1>
-        {/* The trail names the place, not the app or the tab (the rail already says that): the way back to the library. */}
-        {/* One pattern on every page: "Library / where you are", small and above (or before, on one line, when the head is compact). */}
-        {(asked || view !== 'home' || lib !== 'projects') && <span className="trail"><button onClick={() => { setAsked(null); setFound(null); setView('home'); setLib('projects'); setRoom(null); }}>Library</button><i>/</i>
-          {asked && <span>Ask</span>}</span>}
-        <span className="title">
-          {asked ? <button onClick={() => setAsked(null)}>{asked.answer.scope ?? 'Library'}</button> : view === 'home' ? <span>{lib === 'projects' ? 'Library' : LIB.find(t => t.id === lib)?.name ?? 'Library'}</span>
-            : tab === 'blocks' ? <span>{current}</span> : <button onClick={() => setTab('blocks')}>{current}</button>}
-          {!asked && view === 'project' && meta?.example && <em className="ex-tag" title="This project came with Ghast, to look around in. It is not counted as your work.">Example</em>}
-        </span>
-      </h1>
-      {/* Everything says what it holds, as the project's head does. */}
-      {!asked && view === 'home' && lib === 'blocks' && <span className="sub">{everything}</span>}
-      {!asked && view === 'project' && <span className="sub">{entries.length ? `${entries.length} block${entries.length === 1 ? '' : 's'} · ${whys} with a why` : 'Empty'}</span>}
-    </Band>
+  // Projects by when something last went into them: the chips a saved thing can be moved to in one tap.
+  const recentNames = (() => { const at = new Map<string, string>(); for (const e of state.entries) if (!e.example && (at.get(e.project) ?? '') < e.createdAt) at.set(e.project, e.createdAt); return names.filter(n => !state.projects.find(p => p.name === n)?.example).sort((x, y) => (at.get(y) ?? '').localeCompare(at.get(x) ?? '')).slice(0, 6); })();
+  const toLibrary = () => { setAsked(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setLib('projects'); setView('home'); };
+  // What was kept lately without a why, across the person's own work: said on the library, never counted as a badge.
+  const waitingN = waitingForWhy(state.entries, state.projects).length;
+  // The grid's filter is there wherever the grid is.
+  const gridShown = !asked && !found && ((view === 'project' && tab === 'blocks') || (view === 'home' && lib === 'blocks'));
+  const shownCount = view === 'project' && tab === 'blocks' ? applyFilter(entries, opts, { board: state.themes[current ?? ''], only: opts.only?.ids }).length : 0;
+  // The head of every page: the place's name large and in lower case, one quiet line of facts. A project's adds its
+  // description and the standards its whys add up to; the band of covers is gone, so the work starts sooner.
+  const askHead = asked ? <LibHead title={asked.answer.scope ?? 'Library'} facts="Ask" /> : null;
+  const libFacts = (() => {
+    const mineE = state.entries.filter(e => !e.example), all = mineE.length ? mineE : state.entries;
+    const n = all.length, p = state.projects.filter(x => !x.archived && !x.example).length, w = waitingN;
+    return [`${p} project${p === 1 ? '' : 's'}`, `${n.toLocaleString()} block${n === 1 ? '' : 's'}`, ...(w ? [`${w} waiting for a why`] : [])].join(' · ');
+  })();
+  const libTitle = lib === 'projects' ? 'Library' : LIB.find(t => t.id === lib)?.name ?? 'Library';
+  const libHead = <LibHead title={libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : undefined} />;
+  const projectTabs = (
+    <nav className="tabs" aria-label="Project views">
+      {PRIMARY.map(id => { const t = TABS.find(x => x.id === id)!; return <button key={id} className={tab === id && !asked ? 'on' : ''} aria-current={tab === id && !asked ? 'page' : undefined} onClick={() => goTab(id)}>{t.name}</button>; })}
+      {!PRIMARY.includes(tab) && <button className="on" aria-current="page">{TABS.find(x => x.id === tab)!.name}</button>}
+      <button className={`views-more ${pop === 'views' ? 'on' : ''}`} onClick={() => setPop(pop === 'views' ? null : 'views')} aria-haspopup="menu" aria-expanded={pop === 'views'} aria-label={asks > 0 ? `More views, ${asks} question${asks === 1 ? '' : 's'} waiting in Look back` : 'More views'}><span>More</span><MoreIcon /></button>
+      {tab === 'blocks' && <span className="tabs-count">{shownCount.toLocaleString()} block{shownCount === 1 ? '' : 's'}</span>}
+    </nav>
+  );
+  const libTabs = (lib === 'projects' || lib === 'blocks' || lib === 'standards' || lib === 'lines' || lib === 'seasons') && (
+    <nav className="tabs" aria-label="Library views">
+      {LIB_PRIMARY.map(id => <button key={id} className={lib === id && !asked ? 'on' : ''} aria-current={lib === id && !asked ? 'page' : undefined} onClick={() => goLib(id)}>{LIB.find(t => t.id === id)!.name}</button>)}
+      {!LIB_PRIMARY.includes(lib) && <button className="on" aria-current="page">{LIB.find(t => t.id === lib)!.name}</button>}
+      <button className={`views-more ${pop === 'views' ? 'on' : ''}`} onClick={() => setPop(pop === 'views' ? null : 'views')} aria-haspopup="menu" aria-expanded={pop === 'views'} aria-label="More views"><span>More</span><MoreIcon /></button>
+    </nav>
   );
 
   const goLib = (id: LibView) => { setAsked(null); setFound(null); setLib(id); setRoom(null); if (id === 'people') setWhere({ at: 'explore' }); };
@@ -524,33 +577,35 @@ export function App({ initialRoute }: { initialRoute: string }) {
   return (
     <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`} onContextMenu={blockMenu} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(true); } }} onDragLeave={e => { if (e.currentTarget === e.target) setDropping(false); }} onDrop={onDrop}>
       <header className="topbar">
-        <nav className="tabs" ref={rail} aria-label={view === 'home' ? 'Library' : 'Project views'}>
-          {view === 'home'
-            ? LIB.filter(t => !phone || few(PHONE_LIB, lib).includes(t.id)).map(t => <button key={t.id} data-spring={t.id === 'projects' || t.id === 'rooms' ? '' : undefined} className={lib === t.id && !asked ? 'on' : ''} aria-current={lib === t.id && !asked ? 'page' : undefined} onClick={() => goLib(t.id)}>{t.name}</button>)
-            : TABS.filter(t => !phone || few(PHONE_TABS, tab).includes(t.id)).map(t => <button key={t.id} className={tab === t.id && !asked ? 'on' : ''} aria-current={tab === t.id && !asked ? 'page' : undefined} onClick={() => goTab(t.id)}>{t.name}{t.id === 'lookback' && asks > 0 && <em aria-label={`${asks} question${asks === 1 ? '' : 's'} waiting`}>{asks}</em>}</button>)}
-          {phone && <button className={`views-more ${pop === 'views' ? 'on' : ''}`} onClick={() => setPop(pop === 'views' ? null : 'views')} aria-haspopup="menu" aria-expanded={pop === 'views'} aria-label={view === 'project' && asks > 0 && tab !== 'lookback' ? `More views, ${asks} question${asks === 1 ? '' : 's'} waiting in Look back` : 'More views'}>
-            <span>Views</span>{view === 'project' && asks > 0 && tab !== 'lookback' ? <i className="dot" aria-hidden /> : <Icon d={CHEVRON} size={12} />}</button>}
+        {/* Where you are, small: the way back to the library and the place's name. Nothing else sits above the work. */}
+        <nav className="crumbs" aria-label="Where you are">
+          {phone
+            ? (view !== 'home' || lib !== 'projects' || asked) ? <button className="crumb-back" onClick={toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />Library</button> : <span className="crumb-here"><Mark size={16} />Ghast</span>
+            : <>{(view !== 'home' || lib !== 'projects' || asked) ? <button onClick={toLibrary}>Library</button> : <span className="crumb-here">Library</span>}
+              {(view !== 'home' || lib !== 'projects' || asked) && <><i aria-hidden>/</i><span className="crumb-here">{asked ? 'Ask' : view === 'project' ? current : LIB.find(t => t.id === lib)?.name}</span></>}</>}
         </nav>
         <div className="tools">
           <button className="jump" onClick={() => openPalette()} title="Go to, do, or ask" aria-label="Go to, do, or ask"><span>Go to or ask</span></button>
           <label className="search"><Icon d={I.search} size={15} /><input ref={search} value={query} aria-label={view === 'home' ? 'Search everything' : `Search ${current}`} placeholder={view === 'home' ? 'Search or ask everything' : `Search or ask ${current}`} onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) setQuery(''); else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); setQuery(''); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) openPalette('? ' + q); else { e.currentTarget.blur(); openFind(q, view === 'project' ? current : null); } } }} />{query ? <button className="icon" onClick={() => { setQuery(''); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>
             : null}</label>
-          <button className="icon" onClick={shuffle} title="Open something at random" aria-label="Random"><Icon d={I.shuffle} /></button>
-          <button className={`icon ${pop === 'view' ? 'on' : ''}`} onClick={() => setPop(pop === 'view' ? null : 'view')} title="View" aria-label="View options" aria-haspopup="dialog" aria-expanded={pop === 'view'}><Icon d="M2 4.500h12M4.500 8h7M6.500 11.500h3" /></button>
-          {view === 'project' && <button className="icon" onClick={() => setSheet('project')} title="Project settings and sources" aria-label="Project"><Icon d={I.more} /></button>}
+          {gridShown && <button className={`filter-btn ${pop === 'view' ? 'on' : ''}`} onClick={() => setPop(pop === 'view' ? null : 'view')} title="Filter and sort" aria-label={`Filter and sort: ${filterLabel(opts)}`} aria-haspopup="dialog" aria-expanded={pop === 'view'}><Icon d="M2 4.500h12M4.500 8h7M6.500 11.500h3" size={15} /><span>{filterLabel(opts)}</span></button>}
+          {view === 'project' && meta && <button className={`icon more ${pop === 'project' ? 'on' : ''}`} onClick={() => setPop(pop === 'project' ? null : 'project')} title="This project" aria-label={`${current}: share, about, more views`} aria-haspopup="menu" aria-expanded={pop === 'project'}><Icon d={I.more} /></button>}
         </div>
       </header>
 
       <main className="main" onPointerDown={gridDown}>
-        {asked ? <div className="content" key="ask">{band}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
+        {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => setFound(null)} onQuery={q => setFound(f => f && { ...f, q })} /></div>
-        : view === 'home' && lib === 'standards' ? <div className="content" key="lib-standards"><Standards state={state} scope={null} onOpen={id => setFocus(id)} onMemory={() => setMemory({ scope: null })} onAccount={() => setSheet('account')} toast={toast} /></div>
-        : view === 'home' ? <div className="content" key={'lib' + lib}>{band}{web && phone && lib === 'projects' && <GettingStarted inline state={state} onNote={() => compose('note')} onExample={openExample} onProject={newProject} />}<Home state={state} where={where} go={setWhere} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} /></div> : current && meta && (
+        : view === 'home' && lib === 'standards' ? <div className="content" key="lib-standards">{libHead}{libTabs}<Standards state={state} scope={null} onOpen={id => setFocus(id)} onMemory={() => setMemory({ scope: null })} onAccount={() => setSheet('account')} toast={toast} /></div>
+        : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && libHead}{libTabs}{lib === 'projects' && <StartRow state={state} onAgents={() => { setSettings(true); }} onArena={() => setSheet('arena')} />}<Home state={state} where={where} go={setWhere} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} /></div> : current && meta && (
           <div className="content" key={current + tab}>
-            {/* The standards are a document with their own title: the band would say the name twice. */}
-            {tab !== 'standards' && band}
+            <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
+              onStandard={(label, ids) => { setOpts(o => o.only?.label === label ? { ...o, only: undefined } : { ...o, only: { label, ids } }); setTab('blocks'); }} />
+            {projectTabs}
+            {tab === 'blocks' && opts.only && <OnlyLine label={opts.only.label} n={shownCount} onAll={() => setOpts(o => ({ ...o, only: undefined }))} />}
             {tab === 'blocks' && <Blocks meta={meta} entries={entries} threads={threads} saved={state.themes[current]} view={opts} query={query} onOpen={openEntry} onMenu={openMenu}
               onThemes={() => setTab('themes')} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
+            {tab === 'timeline' && <DeadEnds list={projectDoc?.deadEnds ?? []} byId={byId} onOpen={openEntry} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
             {tab === 'evolution' && <Evolution threads={threads} active={thread} setActive={setThread} onOpen={id => setFocus(id)} meta={meta} entries={entries} />}
             {tab === 'decisions' && <Decisions state={state} meta={meta} entries={entries} frame={state.settings.frame} onOpen={id => setFocus(id)} onCompare={(a, b) => { setThread(`dirs:${a}:${b}`); setTab('evolution'); }} toast={toast} />}
@@ -564,24 +619,27 @@ export function App({ initialRoute }: { initialRoute: string }) {
 
       {pop && <div className="pop-scrim" onMouseDown={() => setPop(null)} />}
 
+      {/* Places. On a computer: the floating dock, every place with its word under it and the one you are in on a soft
+          fill, and the green add beside it. On a phone: a flat bar of four labelled places and the add. */}
       {phone ? (
       <nav className="dock bar" aria-label="Places">
-        <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={() => { setAsked(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setLib('projects'); setView('home'); }}><Ghost size={22} /><span>Library</span></button>
-        <button className={`round find ${here === 'search' ? 'on' : ''}`} onClick={() => openPalette()} aria-label="Search" aria-haspopup="dialog"><Icon d={I.search} size={19} /><span className="lab" aria-hidden>Search</span></button>
-        <button className={`round inbox ${here === 'inbox' ? 'on' : ''}`} aria-current={here === 'inbox' ? 'page' : undefined} data-drop={inbox ? `project:${inbox}` : undefined} onClick={() => { if (inbox) open(inbox); }} aria-label={waiting ? `Inbox, ${waiting} without a why` : 'Inbox'}><Icon d={I.inbox} size={19} /><span className="lab" aria-hidden>Inbox</span>{waiting > 0 && <em aria-hidden>{waiting > 99 ? '99+' : waiting}</em>}</button>
-        <button className={`round me ${here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, teams, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} /><span className="lab" aria-hidden>You</span></button>
-        {/* Adding is one quiet round at the end of the same pill, not a loud button of its own. */}
-        <button className={`round add ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={19} /><span className="lab" aria-hidden>Add</span></button>
+        <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={22} /><span>Library</span></button>
+        <button className={`tile find ${here === 'search' ? 'on' : ''}`} onClick={() => openPalette()} aria-haspopup="dialog"><Icon d={I.search} size={21} /><span>Search</span></button>
+        <button className={`tile rooms ${here === 'rooms' ? 'on' : ''}`} aria-current={here === 'rooms' ? 'page' : undefined} onClick={toRooms}><Icon d={ROOM_ICON} size={21} /><span>Rooms</span></button>
+        <button className={`tile me ${here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, agents, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} /><span>You</span></button>
+        <button className={`round add fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={22} /></button>
       </nav>
       ) : (
-      <nav className={`dock ${away && !pop ? 'away' : ''}`} aria-label="Places">
-        <button className={`tile lib ${view === 'home' ? 'on' : ''}`} aria-current={view === 'home' ? 'page' : undefined} onClick={() => { setAsked(null); setFound(null); setView('home'); setPop(null); }}><Ghost size={22} /><span>Library</span></button>
-        <button className={`tile proj ${view === 'project' ? 'on' : ''}`} data-drop={current ? `project:${current}` : undefined} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}><Icon d={I.folder} size={20} /><span>{current ?? 'Project'}</span></button>
-        <i className="gap" />
-        <button className={`round team ${teamOpen || pop === 'teams' ? 'on' : ''}`} onClick={() => setPop(pop === 'teams' ? null : 'teams')} title="Teams" aria-label="Teams: just you, or a team" aria-haspopup="dialog" aria-expanded={pop === 'teams'}><Icon d={TEAM_ICON} size={18} /><span className="lab" aria-hidden>Teams</span></button>
-        <button className="round look-back" onClick={() => { setView('project'); setTab('lookback'); setPop(null); }} title="Look back" aria-label={asks > 0 ? `Look back, ${asks} question${asks === 1 ? '' : 's'} waiting` : 'Look back'}><Icon d={I.inbox} size={18} /><span className="lab" aria-hidden>Look back</span>{asks > 0 && <em aria-hidden>{asks}</em>}</button>
-        <button className={`round me ${pop === 'me' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} title="Ghast" aria-label="Ghast: documenting, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Icon d={I.gear} size={18} /><span className="lab" aria-hidden>Ghast</span>{!web && <i className={`dot ${mode}`} />}</button>
-      </nav>
+      <div className={`dock-wrap ${away && !pop ? 'away' : ''}`}>
+        <nav className="dock" aria-label="Places">
+          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={22} /><span>Library</span></button>
+          {current && <button className={`tile proj ${view === 'project' ? 'on' : ''}`} data-drop={`project:${current}`} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}><Icon d={I.folder} size={20} /><span>{current}</span></button>}
+          <button className={`tile team ${teamOpen || pop === 'teams' ? 'on' : ''}`} onClick={() => setPop(pop === 'teams' ? null : 'teams')} aria-label="Teams: just you, or a team" aria-haspopup="dialog" aria-expanded={pop === 'teams'}><Icon d={TEAM_ICON} size={20} /><span>Teams</span></button>
+          <button className={`tile rooms ${here === 'rooms' ? 'on' : ''}`} aria-current={here === 'rooms' ? 'page' : undefined} onClick={toRooms}><Icon d={ROOM_ICON} size={20} /><span>Rooms</span></button>
+          <button className={`tile me ${pop === 'me' || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, agents, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={20} /><span>You</span>{!web && <i className={`dot ${mode}`} />}</button>
+        </nav>
+        <button className={`fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={24} /></button>
+      </div>
       )}
       {pop === 'switch' && (
         <Pop className="switcher" label="Projects" onClose={() => setPop(null)}>
@@ -595,96 +653,71 @@ export function App({ initialRoute }: { initialRoute: string }) {
           <input className="side-new" aria-label="New project" placeholder="New project…" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); start((e.target as HTMLInputElement).value); } }} />
         </Pop>
       )}
-      {pop === 'me' && (
-        <Pop className="me-menu" label="Ghast" onClose={() => setPop(null)}>
-          <div className="me-card"><div><b>Ghast</b><span>{web ? 'Your archive, in this browser' : mode === 'quiet' ? 'Documenting quietly' : mode === 'remind' ? 'Documenting, with reminders' : 'Automatic capture is off'}</span></div></div>
-          {update && <div className="pop-line update"><span>{update.text}</span><button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button></div>}
-          {web ? null : canFront ? <div className="pop-line"><span>Documenting</span><Seg label="Documenting" value={mode} options={MODES.map(m => [m.id, m.name] as const)} set={m => call('saveSettings', { mode: m })} /></div>
-            : <div className="pop-line"><span>Quiet and Remind can’t run on this desktop</span><button className="btn" onClick={() => { setSettings(true); setPop(null); }}>Why</button></div>}
-          <div className="pop-line"><span>Theme</span><Seg label="Theme" value={state.settings.appearance} options={[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] as const} set={a => call('saveSettings', { appearance: a })} /></div>
-          <hr />
-          {/* Your page, with its shelf. A keepsake that has just come to be is said here, quietly, until the page has been seen: never anywhere that interrupts. */}
-          <button className="pop-row me-page" onClick={toMyPage}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} /><span>Your page</span><em>{shelfNew ? 'New on the shelf' : state.account ? `@${state.account.handle}` : ''}</em></button>
-          {state.account
-            ? <>
-                {/* How the private copy stands, in a few words. Quiet: it is something to glance at, never something to answer. */}
-                <div className="pop-line sync-line" role="status"><span>Private copy</span><em>{state.settings.sync === true ? statusLine(state.sync) || 'Starting' : 'Off'}</em></div>
-                <button className="pop-row" onClick={async () => { await call('signOut'); setPop(null); toast('Signed out'); }}><Icon d={I.close} size={14} /><span>Sign out</span></button></>
-            : <>{state.sessionEnded && <div className="pop-line sync-line" role="status"><span>The account was signed out elsewhere</span></div>}
-                <button className="pop-row" onClick={() => { setSheet('account'); setPop(null); }}><Icon d={I.out} size={14} /><span>Sign in to sync and share</span></button></>}
-          <hr />
-          <button className="pop-row" onClick={() => { setSettings(true); setPop(null); }}><Icon d={I.gear} size={14} /><span>Settings</span><kbd>{state.platform === 'darwin' ? '⌘,' : 'Ctrl ,'}</kbd></button>
-          {meta && <button className="pop-row" onClick={() => { setSheet('project'); setPop(null); }}><Icon d={I.git} size={14} /><span>{web ? `About ${current}` : `Sources for ${current}`}</span></button>}
-          <button className="pop-row" onClick={() => { setView('project'); setTab('tell'); setPop(null); }}><Icon d={I.agent} size={14} /><span>Hand off to your agent</span></button>
-          <button className="pop-row" onClick={() => { setMemory({ scope: null }); setPop(null); }}><Icon d={I.note} size={14} /><span>Design memory</span></button>
-          {phone && <button className="pop-row" onClick={() => setPop('teams')}><Icon d={TEAM_ICON} size={14} /><span>Teams</span></button>}
+      {pop === 'me' && <YouMenu state={state} web={web} mode={mode} canFront={canFront} update={update} shelfNew={shelfNew} onPage={toMyPage} onSettings={() => { setSettings(true); setPop(null); }}
+        onAccount={() => { setSheet('account'); setPop(null); }} onAgents={() => { setMemory({ scope: null }); setPop(null); }} onTeams={() => setPop('teams')} phone={phone} onClose={() => setPop(null)} toast={toast} />}
+      {pop === 'views' && (
+        <Pop className="view-menu views-menu" label="More views" onClose={() => setPop(null)}>
+          {view === 'home'
+            ? LIB.filter(t => !LIB_PRIMARY.includes(t.id) && t.id !== 'rooms').map(t => <button key={t.id} role="menuitemradio" aria-checked={lib === t.id && !asked} className={`pop-row radio ${lib === t.id && !asked ? 'on' : ''}`} onClick={() => { goLib(t.id); setPop(null); }}><span>{t.name}</span></button>)
+            : TABS.filter(t => !PRIMARY.includes(t.id)).map(t => <button key={t.id} role="menuitemradio" aria-checked={tab === t.id && !asked} className={`pop-row radio ${tab === t.id && !asked ? 'on' : ''}`} onClick={() => { goTab(t.id); setPop(null); }}><span>{t.name}</span>{t.id === 'lookback' && asks > 0 && <em>{asks} waiting</em>}</button>)}
+        </Pop>
+      )}
+      {pop === 'view' && (() => {
+        const counts = typeCounts(view === 'project' ? applyFilter(entries, { type: 'all', sort: 'new' }) : state.entries.filter(e => !isAutomatic(e)));
+        return (
+          <Pop className="view-menu filter-menu" label="Filter and sort" onClose={() => setPop(null)}>
+            <div role="radiogroup" aria-label="Type" className="fm-group">{TYPES.map(([id, name]) => <button key={id} role="radio" aria-checked={opts.type === id} className={`pop-row radio ${opts.type === id ? 'on' : ''}`} onClick={() => set({ type: id })}><span>{name}</span><em>{counts[id] || ''}</em></button>)}</div>
+            <div role="radiogroup" aria-label="Sort" className="fm-group fm-sort">{SORTS.map(([id, name]) => <button key={id} role="radio" aria-checked={opts.sort === id} className={`fm-sort-b ${opts.sort === id ? 'on' : ''}`} onClick={() => set({ sort: id })}>{name}</button>)}</div>
+          </Pop>
+        );
+      })()}
+      {pop === 'project' && meta && (
+        <Pop className="view-menu project-menu" label={current ?? 'Project'} onClose={() => setPop(null)}>
+          {!meta.example && <button className="pop-row" onClick={() => { setSheet('share'); setPop(null); }}><span>Share {current}</span></button>}
+          <button className="pop-row" onClick={() => { setSheet('project'); setPop(null); }}><span>{web ? `About ${current}` : `Sources and settings`}</span></button>
+          <button className="pop-row" onClick={() => { setMemory({ scope: current }); setPop(null); }}><span>What agents read</span></button>
+          <button className="pop-row" onClick={() => { setPop(null); shuffle(); }}><span>Open something at random</span></button>
         </Pop>
       )}
       {pop === 'teams' && <TeamsPop state={state} current={teamOpen} onOpen={id => { setPop(null); setTeamOpen(id); }} onClose={() => setPop(null)} onAccount={() => setSheet('account')} toast={toast} />}
-      {pop === 'views' && (
-        <Pop className="view-menu views-menu" label="Views" onClose={() => setPop(null)}>
-          {view === 'home'
-            ? LIB.map(t => <button key={t.id} role="menuitemradio" aria-checked={lib === t.id && !asked} className={`pop-row radio ${lib === t.id && !asked ? 'on' : ''}`} onClick={() => { goLib(t.id); setPop(null); }}><span>{t.name}</span></button>)
-            : TABS.map(t => <button key={t.id} role="menuitemradio" aria-checked={tab === t.id && !asked} className={`pop-row radio ${tab === t.id && !asked ? 'on' : ''}`} onClick={() => { goTab(t.id); setPop(null); }}><span>{t.name}</span>{t.id === 'lookback' && asks > 0 && <em>{asks} waiting</em>}</button>)}
-        </Pop>
-      )}
-      {pop === 'view' && (
-        <Pop className="view-menu" label="View options" onClose={() => setPop(null)}>
-          <span className="f-label">View</span>
-          <Seg wide label="Layout" value={opts.layout} options={[['grid', 'Grid'], ['mood', 'Moodboard'], ['list', 'List']] as const} set={l => set({ layout: l })} />
-          <span className="f-label" id="vm-sort">Sort by</span>
-          {([['new', 'Newest first'], ['old', 'Oldest first']] as const).map(([id, name]) => <button key={id} role="radio" aria-checked={opts.sort === id} className={`pop-row radio ${opts.sort === id ? 'on' : ''}`} onClick={() => set({ sort: id })}><span>{name}</span></button>)}
-          <span className="f-label" id="vm-show">Show</span>
-          {([['all', 'Everything you kept'], ['key', 'Key moments'], ['nowhy', 'No why yet'], ['fav', 'Favourites'], ['auto', 'Automatic captures too']] as const).map(([id, name]) => <button key={id} role="radio" aria-checked={opts.show === id} className={`pop-row radio ${opts.show === id ? 'on' : ''}`} onClick={() => set({ show: id })}><span>{name}</span></button>)}
-          <hr />
-          <button role="checkbox" aria-checked={opts.whys} className={`pop-row check ${opts.whys ? 'on' : ''}`} onClick={() => set({ whys: !opts.whys })}><span>Your whys under each block</span></button>
-        </Pop>
-      )}
-
-      {pop === 'look' && meta && (
-        <Pop className="looks" label="The cover’s colour" onClose={() => setPop(null)}>
-          <span className="f-label">The cover’s colour</span>
-          <div className="looks-grid">
-            {[undefined, ...THEMES.map(t => t.id)].map(id => (
-              <button key={id ?? 'auto'} className={`pop-row ${(meta.look ?? undefined) === id ? 'on' : ''}`} aria-pressed={(meta.look ?? undefined) === id} onClick={() => call('updateProject', meta.name, { look: id })}>
-                <Swatch seed={meta.name} theme={id} files={id ? [] : bandFiles} /><span>{id ? THEMES.find(t => t.id === id)!.name : 'Its pictures'}</span>
-              </button>))}
-          </div>
-        </Pop>
-      )}
       <div className="fab-wrap">
         {pop === 'add' && (
-          <Pop className="add" label="Add" onClose={() => setPop(null)}>
-            {!web && <><button className="pop-row" onClick={() => { setPop(null); call('shoot'); }}><Icon d={I.camera} size={15} /><span>Capture an area</span><kbd>{state.gesture}</kbd></button>
-            <button className="pop-row" onClick={() => { setPop(null); call('record'); }}><Icon d={I.rec} size={15} /><span>Record an area</span></button>
-            <hr /></>}
-            {/* On a phone the camera and the photo library are the main ways in, so they come first. The Android app asks
-                its own camera and library; a phone's browser asks through the file picker. */}
-            {onPhone ? <><button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', true); }}><Icon d={I.camera} size={15} /><span>Camera</span></button>
-            <button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', false); }}><Icon d={I.photo} size={15} /><span>Photos</span></button></>
-            : phone && <><button className="pop-row" onClick={() => bring('camera')}><Icon d={I.camera} size={15} /><span>Camera</span></button>
-            <button className="pop-row" onClick={() => bring('photos')}><Icon d={I.photo} size={15} /><span>Photos</span></button></>}
-            <button className="pop-row" onClick={() => bring()}><Icon d={I.clip} size={15} /><span>{phone ? 'Files' : 'Add files'}</span></button>
-            <button className="pop-row" onClick={() => compose('link')}><Icon d={I.link} size={15} /><span>Paste a link</span></button>
-            <button className="pop-row" onClick={() => compose('note')}><Icon d={I.note} size={15} /><span>Write a note</span></button>
-            {web && <button className="pop-row" onClick={() => setPop('voice')}><Icon d={I.mic} size={15} /><span>Say a voice note</span></button>}
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={15} /><span>Import from Are.na</span></button>
-            {web && !onPhone && !phone && <><hr /><OnComputer>Capturing and recording the screen happen in Ghast on a computer, and what is kept there appears here.</OnComputer></>}
+          // Every way in, in one short list (at most eight rows): the camera and the photo library first, where they are.
+          // On a computer the screen is the camera: capturing and recording an area take their places.
+          <Pop className="add add-sheet" label="Add" onClose={() => setPop(null)}>
+            {!web ? <><button className="pop-row" onClick={() => { setPop(null); call('shoot'); }}><Icon d={I.camera} size={18} /><span>Capture an area</span></button>
+              <button className="pop-row" onClick={() => { setPop(null); call('record'); }}><Icon d={I.rec} size={18} /><span>Record an area</span></button></>
+            : onPhone ? <><button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', true); }}><Icon d={I.camera} size={18} /><span>Camera</span></button>
+              <button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', false); }}><Icon d={I.photo} size={18} /><span>Photos</span></button></>
+            : <><button className="pop-row" onClick={() => bring('camera')}><Icon d={I.camera} size={18} /><span>Camera</span></button>
+              <button className="pop-row" onClick={() => bring('photos')}><Icon d={I.photo} size={18} /><span>Photos</span></button></>}
+            <button className="pop-row" onClick={() => bring()}><Icon d={I.clip} size={18} /><span>Files</span></button>
+            <button className="pop-row" onClick={() => compose('link')}><Icon d={I.link} size={18} /><span>Paste a link</span></button>
+            <button className="pop-row" onClick={() => compose('note')}><Icon d={I.note} size={18} /><span>Write a note</span></button>
+            <button className="pop-row" onClick={() => setPop('voice')}><Icon d={I.mic} size={18} /><span>Say a voice note</span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span>Import from Are.na</span></button>
+            <button className="pop-row" onClick={() => setPop('sources')} aria-haspopup="menu"><Icon d={I.more} size={18} /><span>More sources…</span></button>
           </Pop>
         )}
+        {pop === 'sources' && (
+          <Pop className="add add-sheet sources" label="More sources" onClose={() => setPop(null)}>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span>Are.na</span></button>
+            <button className="pop-row" onClick={async () => { setPop(null); const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) { toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); if (r.projects.length === 1) open(r.projects[0]); else toLibrary(); } }}><Icon d={I.folder} size={18} /><span>Import a folder</span></button>
+          </Pop>
+        )}
+        {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
+          onDone={async why => { const w = whyFor; setPop(null); setWhyFor(null); if (why.trim()) await call('updateMany', w.ids, keepWhy({ rationale: '' }, why, Date.now())); toast(why.trim() ? `Kept in ${w.into}, with its why` : `Kept in ${w.into}`, { label: 'Undo', run: async () => { await call('remove', w.ids); toast('Taken back'); } }); }} />}
         {(pop === 'note' || pop === 'link') && (
           <Pop className="add compose" label={pop === 'note' ? 'Write a note' : 'Paste a link'} onClose={() => setPop(null)}>
             {pop === 'note'
-              ? <textarea autoFocus className="cp-note" rows={3} aria-label="A note" placeholder="A note, in your words." value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
+              ? <textarea autoFocus className="cp-note" rows={3} aria-label="A note" placeholder="A note" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
               : <input autoFocus className="cp-link" aria-label="A link" placeholder="https://" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveDraft(); }} />}
             {/* The why, in the same card: optional, in the person's italic, kept with the note or the link by the same key. */}
-            <label className="cp-why"><span>Why</span><textarea rows={1} aria-label="Why keep it" placeholder="Why keep it? Optional." value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>
+            <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Why this?" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>
             <div className="row"><span className="quiet small">Into {current}</span><button className="btn primary" disabled={!draft.trim()} onClick={saveDraft}>Keep</button></div>
           </Pop>
         )}
         {pop === 'voice' && current && <VoiceCard into={current} onClose={() => setPop(null)} toast={toast} />}
-        {web && !phone && !pop && !focused && <GettingStarted state={state} onNote={() => compose('note')} onExample={openExample} onProject={newProject} />}
-        {!phone && <button className={`fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={22} /></button>}
       </div>
 
       {!focused && <SelBar current={current} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
@@ -711,6 +744,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}
       <GridLayer entries={state.entries} projects={names} rooms={rooms} current={current} onOpen={id => setFocus(id)} />
+      {welcome && <FirstRun state={state} welcome={false} onDone={p => firstDone(p)} />}
       {toastText && <div key={`toast-${toastIs.n}`} className={`toast ${toastAct ? 'act' : ''} ${toastIs.leaving ? 'leaving' : ''}`} role="status" tabIndex={-1} title={toastText} onClick={e => e.currentTarget.focus()}
         onPointerEnter={() => toastIs.hold(true)} onPointerLeave={() => toastIs.hold(false)} onFocus={() => toastIs.hold(true)} onBlur={() => toastIs.hold(false)}><span>{toastText}</span>{toastAct && <button onClick={toastAct.run}>{toastAct.label}{toastAct.label === 'Undo' ? <kbd>{state.platform === 'darwin' ? '⌘Z' : 'Ctrl Z'}</kbd> : toastAct.label === 'Redo' ? <kbd>{state.platform === 'darwin' ? '⇧⌘Z' : 'Ctrl Shift Z'}</kbd> : null}</button>}
         {toastAct && <button className="toast-x" onClick={() => toastIs.clear(true)} aria-label="Close" title="Close"><Icon d={I.close} size={11} /></button>}</div>}
@@ -796,6 +830,29 @@ function VoiceCard({ into, onClose, toast }: { into: string; onClose: () => void
       <div className="row"><span className="quiet small">Into {into}</span>
         <button className={`btn primary vc-hold ${on ? 'on' : ''}`} onPointerDown={hold} onPointerUp={() => voice.end()} onPointerCancel={() => voice.end()} onContextMenu={e => e.preventDefault()}
           onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); voice.start(); } }} onKeyUp={e => { if (e.key === ' ' || e.key === 'Enter') voice.end(); }}><Icon d={I.mic} size={15} />{on ? 'Let go to keep' : 'Hold to speak'}</button></div>
+    </Pop>
+  );
+}
+
+/**
+ * Saved: what was chosen is already kept. This says where it went, with recent projects as one-tap chips to move it, and
+ * one optional line of why. Nothing here holds the save up: left alone, it closes itself after a few seconds.
+ */
+function SavedSheet({ kept, projects, onMove, onDone }: { kept: { ids: string[]; into: string }; projects: string[]; onMove: (to: string) => void; onDone: (why: string) => void }) {
+  const [why, setWhy] = useState('');
+  const [touched, setTouched] = useState(false);
+  const done = useRef(onDone); done.current = onDone;
+  const text = useRef(why); text.current = why;
+  useEffect(() => { if (touched) return; const t = setTimeout(() => done.current(text.current), 4000); return () => clearTimeout(t); }, [touched]);
+  const chips = [kept.into, ...projects.filter(p => p !== kept.into)].slice(0, 6);
+  return (
+    <Pop className="add compose saved-sheet" label="Saved" onClose={() => onDone(why)}>
+      <p className="saved-where" role="status">{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></p>
+      <div className="saved-chips" role="radiogroup" aria-label="Move to">
+        {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}
+      </div>
+      <textarea rows={1} className="cp-why-line" aria-label="Why this? Optional" placeholder="Why this?" value={why} onFocus={() => setTouched(true)} onChange={e => { setWhy(e.target.value); setTouched(true); }} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onDone(why); } }} />
+      <div className="row"><span /><button className="btn primary" onClick={() => onDone(why)}>Done</button></div>
     </Pop>
   );
 }

@@ -55,7 +55,8 @@ export const blockPath = (r: { handle: string; slug: string }, id: string) => `$
 const BODY = 'M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2Z';
 export const mark = (size: number) => `<svg class="mark" width="${size}" height="${size}" viewBox="8 4 104 108" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${BODY}M46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z"/></svg>`;
 // Asleep, eyes shut, a small z: the one mood it has on an empty page.
-export const SLEEPY = `<svg class="ghost" width="120" height="120" viewBox="-4 -8 128 128" aria-hidden="true"><path d="${BODY}" fill="currentColor"/><g fill="none" stroke="var(--paper)" stroke-width="5.5" stroke-linecap="round"><path d="M38 55h16"/><path d="M66 55h16"/></g><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M100 14h9l-9 10h9" stroke-width="2.5"/><path d="M113 0h6l-6 7h6" stroke-width="2"/></g></svg>`;
+/** The mascot, as the site and the app draw it: the ghost in one line, two ink eyes. It draws itself once (still under reduced motion). */
+export const SLEEPY = `<svg class="ghost sketch" width="96" height="96" viewBox="8 4 104 108" aria-hidden="true"><path class="sk-body" pathLength="1" d="${BODY}" fill="var(--paper)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="46" cy="54" rx="6" ry="8" fill="currentColor"/><ellipse cx="74" cy="54" rx="6" ry="8" fill="currentColor"/></svg>`;
 const ARROW = (d: 'l' | 'r') => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d === 'l' ? 'M13 8H3m4-4L3 8l4 4' : 'M3 8h10M9 4l4 4-4 4'}"/></svg>`;
 
 export const FONTS = `
@@ -168,7 +169,7 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(40px,7vh,76px) clamp(16px
 .turn .pic{width:clamp(64px,7vw,96px);flex:none}.turn .pic img{max-width:100%;max-height:100%}.turn .text{padding:6px;font-size:7px;line-height:1.3}.turn div:last-child{min-width:0}.turn .label{display:block;margin-bottom:6px}
 .turn b{display:block;font:600 clamp(16px,1.4vw,19px)/1.2 var(--display);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.lost{min-height:62vh;display:grid;place-items:center;text-align:center;padding:24px 0 0}.lost .ghost{margin:0 auto 24px;color:var(--ink)}
+.lost{min-height:62vh;display:grid;place-items:center;text-align:center;padding:24px 0 0}.lost .ghost{margin:0 auto 24px;color:var(--ink);overflow:visible}@media (prefers-reduced-motion:no-preference){.lost .sk-body{stroke-dasharray:1;stroke-dashoffset:1;animation:gh-draw 1.4s cubic-bezier(.6,0,.3,1) .2s forwards}}@keyframes gh-draw{to{stroke-dashoffset:0}}
 .lost h1{font:700 clamp(40px,7.4vw,104px)/.95 var(--display);letter-spacing:-.05em;text-wrap:balance}.lost h1 em{color:var(--ink2);letter-spacing:-.01em}
 .lost p{margin:clamp(18px,2.2vw,28px) auto 0;max-width:24em;font:400 clamp(17px,1.6vw,20px)/1.35 var(--sans);color:var(--ink3);text-wrap:balance}
 .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
