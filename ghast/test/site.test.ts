@@ -560,6 +560,21 @@ describe('website', () => {
     }
   });
 
+  // And no work or photograph is shown on two pages either. Left out: the bar and footer (the logo and the ghost), the
+  // pictures of the app itself (shots/ but not shots/ex-), which illustrate what it does wherever that is said, the
+  // print that fills every big Get Ghast button (part of the button, not a work on the page), and the colophon's register.
+  it('shows each work or photograph on one page only', () => {
+    const norm = (u: string) => u.split(/[?#]/)[0].replace(/-(light|dark)(\.\w+)$/, '$2').replace(/\.(jpe?g|png|mp4)$/, '.webp').replace(/^.*?\/(photos|shots)\//, '/$1/').replace(/^\/shots\/ex-/, '/photos/');
+    const where = new Map<string, string[]>();
+    for (const f of pages.filter(f => !f.endsWith('404.html'))) {
+      const rel = path.relative(pub, f);
+      const html = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '').replace(/<footer[\s\S]*?<\/footer>/g, '').replace(/<ul class="works">[\s\S]*?<\/ul>/, '').replace(/<video class="soft-ph"[\s\S]*?<\/video>/g, '');
+      const urls = new Set([...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g), ...html.matchAll(/<video\b[^>]*?\sposter="([^"]+)"/g), ...html.matchAll(/<source\b[^>]*?\ssrcset="([^"]+)"/g), ...html.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)].map(m => norm(m[1])).filter(u => u.startsWith('/photos/')));
+      for (const u of urls) where.set(u, [...(where.get(u) || []), rel]);
+    }
+    expect([...where].filter(([, ps]) => ps.length > 1).map(([u, ps]) => `${u}: ${ps.join(', ')}`)).toEqual([]);
+  });
+
   // The same check as site/scripts/overflow.cjs, where a Chromium is to hand (it is skipped where none is).
   const { browser, check } = require(path.join(site, 'scripts', 'overflow.cjs'));
   // The home page says each idea once: one statement from the manifesto (the rest is on /manifesto/), the app shown

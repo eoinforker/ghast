@@ -95,25 +95,35 @@ The big Get Ghast button fills with Carlos Bocai's *12 Matcha* (`guests/bocai-12
 
 Also public domain, from The Met's Open Access programme (CC0). Their backgrounds were removed for this site, as the stones' were; the objects are unaltered.
 
-- `met-scrapbook.webp`: William Ignatius Blemly, *Scrapbook containing newspaper and magazine clippings, calling cards, sketches, photographs of paintings, and two sales catalogs of Harnett's (William Michael Harnett, 1848–1892) work*, 1848–1900. Scrapbook. The Met (The Libraries, object 591861), Presented by James Maroney in friendship for H. Barbara Weinberg. CC0 (Open Access, public domain); its background removed and made smaller, nothing else changed. https://www.metmuseum.org/art/collection/search/591861
+- `met-drawing-set.webp`: Peter Dollond, *Pocket set of drawing instruments*, ca. 1755–60. Case: shagreen with silver mounts; Instruments: brass, steel, ivory. The Met (object 41.160.67a–l), Bequest of W. Gedney Beatty, 1941. CC0 (Open Access, public domain); its background removed and made smaller, nothing else changed. https://www.metmuseum.org/art/collection/search/198857
 - `dresser-horn-jug.webp`: Christopher Dresser, *Jug*, ca. 1892–96. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/706069
 - `dresser-bottle.webp`: Christopher Dresser, *Bottle vase*, ca. 1882. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670806
 - `dresser-pitcher.webp`: Christopher Dresser, *Pitcher*, ca. 1880. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670809
 - `dresser-jug.webp`: Christopher Dresser, *Jug*, ca. 1880. Glazed earthenware. The Met, Gift of Florence and Herbert Irving, 2016. https://www.metmuseum.org/art/collection/search/670813
 - `ohr-vase.webp`: George E. Ohr, *Vase*, ca. 1897–1900. Earthenware. The Met, Gift of Robert A. Ellison Jr., 2018. https://www.metmuseum.org/art/collection/search/20357
 
-Blemly's scrapbook is a book of kept references, which is what Ghast keeps. Dresser drew pots in which every part is where it is for a reason. Ohr pinched and folded each pot by hand, so no two are alike. That is why they are here.
+Dollond's pocket set holds the tools a designer drew with, each in its own place in the case. Dresser drew pots in which every part is where it is for a reason. Ohr pinched and folded each pot by hand, so no two are alike. That is why they are here.
 
 ## Photographs from the owner
 
 Supplied by Eoin Forker for this site. They are not public domain: don't reuse them outside the Ghast site.
 
-- `forker-lens.webp`: a hand holding a camera lens over a bed of magenta pinks. Supplied by Eoin Forker. In the home page's row of captures, and on the colophon.
+- `forker-lens.webp`: a hand holding a camera lens over a bed of magenta pinks. Supplied by Eoin Forker. On the colophon.
 - `forker-palm.webp`: a palm seen through blurred leaves in the foreground. Supplied by Eoin Forker. In the home page's moving gallery.
 - `forker-summit.webp`: walkers on a rocky summit above pink and gold mist at sunrise, trimmed top and bottom. Supplied by Eoin Forker. Behind the home page's line about writing the reason down, faded into the page.
 - `forker-bird.webp`: a long-tailed bird in flight, cut out of its teal sky for this site. Supplied by Eoin Forker. Beside the home page's line about choosing one direction.
-- `forker-lake.webp`: lilac snow over a half-frozen lake, gold mist rising at one side. Supplied by Eoin Forker. In the home page's moving gallery, and on the manifesto.
+- `forker-lake.webp`: lilac snow over a half-frozen lake, gold mist rising at one side. Supplied by Eoin Forker. On the manifesto.
 - `forker-poppy.webp`: a field of orange poppies under a pale pink sky, kept at its own small size (512 by 366). Supplied by Eoin Forker. Among the things kept round the home page's headline.
+- `forker-cat-tabby.webp`: a tabby kitten looking out from between green leaves and grass. Supplied by Eoin Forker. In the home page's row of captures.
+- `forker-leaves.webp`: a bush of dark green leaves, each veined in pale silver-green. Supplied by Eoin Forker. In the home page's moving gallery.
+- `forker-cat-orange.webp`: an orange and white kitten half hidden among dark teal leaves. Supplied by Eoin Forker. On the page that answers when a page is not found.
+- `forker-birds.webp`: a loose line of small birds crossing an almost white sky. Supplied by Eoin Forker. On the privacy page.
+- `forker-moon.webp`: a full moon over a flat rooftop at dusk, two windows lit below it. Supplied by Eoin Forker. On the terms page.
+- `forker-crescent.webp`: a thin crescent moon in a deep blue evening sky beside a tree. Supplied by Eoin Forker. Not on a page yet.
+- `forker-flock.webp`: a flock of dark birds across a pale pink and grey sky. Supplied by Eoin Forker. Not on a page yet.
+- `forker-umbrella.webp`: a figure with an umbrella in rain and steam at night, orange and teal lights on the wet street. Supplied by Eoin Forker. Not on a page yet.
+- `forker-fog-walker.webp`: a single orange street lamp in fog over a dark road at night. Supplied by Eoin Forker. Not on a page yet.
+- `forker-fog-lamps.webp`: a row of yellow street lamps fading into fog along a wet road at night. Supplied by Eoin Forker. Not on a page yet.
 
 ## Guest work
 

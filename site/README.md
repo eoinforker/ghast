@@ -29,13 +29,13 @@ grey words under them. Its own styles and script are `assets/home.css` and
 `assets/home.js`; the menu and footer are the shared ones.
 
 1. **Hero**: "keep why you designed it that way." in Bricolage Grotesque 800,
-   with a pale green block that settles once behind "why". William Ignatius
-   Blemly's scrapbook of clippings (The Met, cut out) stands in front of the
-   second line; the line-drawn ghost sits on its right-hand edge and a small
-   `why.txt` chip lies on its cover. Under it, in grey: "your reasons add up to your own standards."
+   with a pale green block that settles once behind "why". Peter Dollond's
+   pocket set of drawing instruments (The Met, cut out) stands in front of the
+   second line; the line-drawn ghost sits on its open case and a small
+   `why.txt` chip lies on the instruments beside it. Under it, in grey: "your reasons add up to your own standards."
    Four things kept with their line of why (three of the example's works
    and the owner's field of poppies, at no more than its own size) sit
-   round the scrapbook on a computer and drift a little as you scroll; on a
+   round the drawing set on a computer and drift a little as you scroll; on a
    phone three of them stand in a row under the line, so the first screen
    says what Ghast keeps.
 2. **The why line**: one big line that settles from grey into ink as it is
@@ -54,7 +54,7 @@ grey words under them. Its own styles and script are `assets/home.css` and
    in a slow loop (transform only), holds while pointed at or focused, follows a
    finger or a drag, takes the arrow keys, and has a "pause motion" pill. Guest
    work by Carlos Bocai and Sofiia Matsiutsia (`photos/guests/`, with their
-   permission) beside the example's works, and the owner's frozen lake and palm; the
+   permission) beside the example's works, and the owner's leaves and palm; the
    lines under guest work and the photographs are ours.
 7. **Choose one direction. Keep the other.**: directions as fanned piles,
    with the owner's long-tailed bird, cut out of its sky, flying off from

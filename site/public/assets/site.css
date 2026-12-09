@@ -566,6 +566,9 @@ html:has(.menu[open]) { overflow: hidden; }
 .lost h1 { font-size: clamp(44px, 6.4vw, 88px); font-weight: 800; letter-spacing: -.05em; line-height: .95; }
 .lost .lede { margin-top: 16px; }
 .lost .pills { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
+.lost-pic { width: min(320px, 72vw); margin: 32px auto 0; }
+.lost-pic img { display: block; width: 100%; height: auto; border-radius: var(--r); }
+.lost-pic figcaption { max-width: 24em; margin: 12px auto 0; color: var(--ink-3); font-size: 14px; line-height: 1.4; }
 .ghost .e-arc, .ghost .e-shut, .ghost .g-zzz { display: none; }
 .ghost.sleepy .e-open { display: none; }
 .ghost.sleepy .e-shut, .ghost.sleepy .g-zzz { display: inline; }

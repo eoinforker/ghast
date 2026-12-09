@@ -52,19 +52,20 @@ body.s-home {
 .motion .mark-why::before { transition: left .26s var(--ease-out-std), right .26s var(--ease-out-std), top .26s var(--ease-out-std), bottom .26s var(--ease-out-std), background-color .26s var(--ease-out-std); }
 .motion .why-note { transition: opacity .3s var(--ease-out-std), visibility 0s linear .3s; }
 .motion .s-hero.why-on .why-note { transition: opacity .3s var(--ease-out-std) .06s, visibility 0s; }
-.s-obj { position: relative; z-index: 2; width: min(560px, 38vw, 54svh); margin: calc(-1 * clamp(10px, 1.6vw, 30px)) auto 0; }
+/* The drawing set stands about 430px tall at most; --ar is its width over its height, and a wide one is capped. */
+.s-obj { --ar: 1.2837; --H: min(430px, 30vw, 47svh); position: relative; z-index: 2; width: min(calc(var(--H) * var(--ar)), min(680px, 47vw)); margin: calc(-1 * clamp(4px, .55vw, 10px)) auto 0; }
 .s-lift { position: relative; }
-.s-lift::after { content: ""; position: absolute; z-index: -1; left: 18%; right: 18%; bottom: 3%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
+.s-lift::after { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: 2%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
 .cut { width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(20, 21, 20, .1)); }
-/* The ghost perches low on the scrapbook's right-hand edge, where it never covers a letter: its feet at 86% of the book's
-   height, sunk a little into the boards, so it sits. --gw is its width, and about its height. */
-.s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(95% - var(--gw) / 2); top: calc(86% - var(--gw)); width: var(--gw); }
+/* The ghost perches on the drawing set's open case, low enough that it never covers a letter: its feet at 66% of the
+   set's height, 38% across, sunk a little into the case, so it sits. --gw is its width, and about its height. */
+.s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(38% - var(--gw) / 2); top: calc(66% - var(--gw)); width: var(--gw); }
 .s-perch .sketch { width: 100%; }
-.s-file { position: absolute; z-index: 3; left: 56%; top: 24%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
+.s-file { position: absolute; z-index: 3; left: 62%; top: 46%; padding: 5px 11px; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 400 12.5px/1 var(--mono); white-space: nowrap; }
 .s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 600 clamp(22px, 1.75vw, 28px)/1 var(--say); letter-spacing: -.045em; }
 
 /* Round the line, a few things kept with their line of why, as the app keeps them: the example's works, and one of the
-   owner's photographs. Small, flat and still; on a computer they sit round the scrapbook and drift a little with the scroll,
+   owner's photographs. Small, flat and still; on a computer they sit round the drawing set and drift a little with the scroll,
    on a phone they stand in a row under the line. */
 .s-kept { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .s-kept li { position: absolute; text-align: left; }
@@ -248,9 +249,9 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-hero h1 { font-size: 15.4vw; line-height: .86; }
   .s-hero h1 .l1 { display: contents; }
   .s-hero h1 .w { display: block; }
-  .s-obj { width: 68vw; margin-top: -2vw; }
+  .s-obj { width: min(84vw, calc(52vw * var(--ar))); margin-top: 3vw; }
   .s-perch { --gw: 34px; }
-  .s-file { left: 8%; right: auto; top: auto; bottom: 10%; }
+  .s-file { left: 58%; top: 46%; right: auto; bottom: auto; }
   .s-sub { margin-top: 26px; font-size: 22px; }
   .s-kept { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; max-width: 30rem; margin: 30px auto 0; padding: 0 16px; }
   .s-kept li[class] { position: static; width: auto; translate: none !important; }

@@ -694,18 +694,18 @@
   "w": 864,
   "h": 1400
  },
- "met-scrapbook": {
-  "title": "Scrapbook containing newspaper and magazine clippings, calling cards, sketches, photographs of paintings, and two sales catalogs of Harnett's (William Michael Harnett, 1848–1892) work",
-  "maker": "William Ignatius Blemly",
-  "date": "1848–1900",
-  "medium": "Scrapbook",
-  "credit": "Presented by James Maroney in friendship for H. Barbara Weinberg",
+ "met-drawing-set": {
+  "title": "Pocket set of drawing instruments",
+  "maker": "Peter Dollond",
+  "date": "ca. 1755–60",
+  "medium": "Case: shagreen with silver mounts; Instruments: brass, steel, ivory",
+  "credit": "Bequest of W. Gedney Beatty, 1941",
   "collection": "The Metropolitan Museum of Art",
   "licence": "CC0 (Open Access, public domain)",
-  "link": "https://www.metmuseum.org/art/collection/search/591861",
+  "link": "https://www.metmuseum.org/art/collection/search/198857",
   "kind": "object",
   "w": 1200,
-  "h": 971
+  "h": 935
  },
  "ohr-vase": {
   "title": "Vase",
@@ -951,5 +951,95 @@
   "alt": "The Bahamas from orbit: turquoise shallows and white cloud on deep blue water.",
   "w": 1200,
   "h": 798
+ },
+ "forker-cat-tabby": {
+  "title": "A tabby cat in the grass",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A tabby kitten looking straight out from between green leaves and grass.",
+  "w": 1600,
+  "h": 1066
+ },
+ "forker-leaves": {
+  "title": "Variegated leaves",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A dense bush of dark green leaves, each veined in pale silver-green.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-cat-orange": {
+  "title": "An orange and white cat in the leaves",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "An orange and white kitten with a red collar, half hidden among dark teal leaves.",
+  "w": 1600,
+  "h": 1066
+ },
+ "forker-birds": {
+  "title": "Birds in a pale sky",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A loose line of small birds crossing an almost white sky.",
+  "w": 1060,
+  "h": 1600
+ },
+ "forker-moon": {
+  "title": "A full moon over a rooftop",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A full moon over a flat rooftop at dusk, two windows lit warm below it.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-crescent": {
+  "title": "A crescent moon and a tree",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A thin crescent moon in a deep blue evening sky beside the dark branches of a tree.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-flock": {
+  "title": "A flock against a pink sky",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A flock of dark birds wheeling across a pale pink and grey sky.",
+  "w": 1600,
+  "h": 1066
+ },
+ "forker-umbrella": {
+  "title": "Rain and steam at night",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A figure with an umbrella in rain and steam at night, orange and teal lights on the wet street.",
+  "w": 1066,
+  "h": 1600
+ },
+ "forker-fog-walker": {
+  "title": "A street lamp in fog",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A single orange street lamp glowing in fog over a dark road at night.",
+  "w": 1600,
+  "h": 1066
+ },
+ "forker-fog-lamps": {
+  "title": "Street lamps in fog",
+  "supplied": "Supplied by Eoin Forker",
+  "licence": "Used with permission, not public domain",
+  "kind": "photograph",
+  "alt": "A row of yellow street lamps fading into fog along a wet road at night.",
+  "w": 1600,
+  "h": 1066
  }
 }
