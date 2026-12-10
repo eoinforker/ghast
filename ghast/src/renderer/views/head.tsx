@@ -36,10 +36,12 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
   return (
     <header className="head proj-head">
       <div className="head-main">
-        <h1 className="head-name"><span>{meta.name}</span>{meta.example && <em className="ex-tag" title="This project came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
+        <div className="head-row">
+          <h1 className="head-name"><span>{meta.name}</span>{meta.example && <em className="ex-tag" title="This project came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
+          <p className="head-meta">{facts}</p>
+        </div>
         {meta.about ? <p className="head-about" {...press(onAbout, `About this project: ${meta.about}. Change it`)}>{meta.about}</p>
           : <p className="head-about none" {...press(onAbout, 'Say what this project is, in your words')}>What is it, in your words?</p>}
-        <p className="head-meta">{facts}</p>
         {showTaste && (
           <div className="taste-strip" role="group" aria-label="Project taste and garden">
             {swatches.length > 0 && (
@@ -48,10 +50,10 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
               </button>
             )}
             <button type="button" className="ts-pill" onClick={onStandards}>
-              {standards.length ? `${standards.length} principle${standards.length === 1 ? '' : 's'}` : whys ? 'View standards' : 'Add whys → standards'}
+              {standards.length ? `${standards.length} principle${standards.length === 1 ? '' : 's'}` : whys ? 'Standards' : 'Add whys → standards'}
             </button>
-            {onBoard && <button type="button" className="ts-pill" onClick={onBoard}>Arrange Board</button>}
-            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? <><i className="live-dot" aria-hidden />Live garden</> : 'Share garden'}</button>}
+            {onBoard && <button type="button" className="ts-pill" onClick={onBoard}>Board</button>}
+            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? <><i className="live-dot" aria-hidden />Live garden</> : 'Share'}</button>}
           </div>
         )}
       </div>

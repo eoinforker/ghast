@@ -72,6 +72,8 @@ export const mark = (size: number) => `<svg class="mark" width="${size}" height=
 /** The mascot, as the site and the app draw it: the ghost in one line, two ink eyes. It draws itself once (still under reduced motion). */
 export const SLEEPY = `<svg class="ghost sketch" width="96" height="96" viewBox="8 4 104 108" aria-hidden="true"><path class="sk-body" pathLength="1" d="${BODY}" fill="var(--paper)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="46" cy="54" rx="6" ry="8" fill="currentColor"/><ellipse cx="74" cy="54" rx="6" ry="8" fill="currentColor"/></svg>`;
 const ARROW = (d: 'l' | 'r') => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d === 'l' ? 'M13 8H3m4-4L3 8l4 4' : 'M3 8h10M9 4l4 4-4 4'}"/></svg>`;
+const EXPAND = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2l-4.5 4.5M2 14l4.5-4.5"/></svg>`;
+const CLOSE_X = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>`;
 
 export const FONTS = `
 @font-face{font-family:"Allo";src:url("/fonts/allo-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -108,65 +110,91 @@ em,i{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0
 .pill:active{background:var(--pill-press);transition-duration:var(--t-instant)}.pill.ink{background:var(--ink);color:var(--paper)}.pill.ink:active{background:color-mix(in srgb,var(--ink) 78%,var(--paper))}@media(hover:hover) and (pointer:fine){.pill:hover{background:var(--pill-hover)}.pill.ink:hover{background:color-mix(in srgb,var(--ink) 84%,var(--paper))}}
 .pill.big{height:52px;padding:0 24px;font-size:16px}.pill.round{width:40px;padding:0}.pill.off{opacity:.35;pointer-events:none}
 
-main{max-width:var(--page);margin:0 auto;padding:clamp(40px,7vh,76px) clamp(16px,4.4vw,64px) 0}
+main{max-width:var(--page);margin:0 auto;padding:clamp(36px,6.5vh,72px) clamp(16px,4.4vw,64px) 0}
 .top{padding-bottom:clamp(22px,3vw,36px)}
-.top h1{font:700 clamp(36px,5.6vw,76px)/.98 var(--display);letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}.top h1 a,.top h1 span{color:var(--ink3)}.top h1 span{padding:0 .2em;font-weight:500}@media(hover:hover) and (pointer:fine){.top h1 a:hover{color:var(--ink)}}
+.top.top-room{padding-bottom:clamp(24px,3.2vw,38px);box-shadow:inset 0 -1px 0 var(--line)}
+.top h1{font:700 clamp(38px,5.8vw,80px)/.96 var(--display);letter-spacing:-.048em;text-wrap:balance;overflow-wrap:anywhere}.top h1 a,.top h1 span{color:var(--ink3)}.top h1 span{padding:0 .2em;font-weight:500}@media(hover:hover) and (pointer:fine){.top h1 a:hover{color:var(--ink)}}
 .top .label{display:block;margin-bottom:14px}
-.words{margin-top:14px;max-width:34em;font:italic 400 clamp(20px,1.9vw,25px)/1.3 var(--serif);color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}
-.plain{margin-top:14px;max-width:34em;font-size:clamp(16px,1.4vw,18px);line-height:1.45;color:var(--ink2);text-wrap:pretty}
-/* The facts are one grey line of words, not a row of boxes. */
-.facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 0;margin-top:18px;font-size:14px;color:var(--ink3)}
-.facts>div{display:flex;align-items:baseline;gap:6px;min-width:0}.facts>div+div:before{content:"·";padding:0 12px 0 10px;color:var(--ink3)}
-.facts .label{font-size:14px}.facts b{font:500 14px/1.4 var(--sans);color:var(--ink);overflow-wrap:anywhere}
-.facts a{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}@media(hover:hover) and (pointer:fine){.facts a:hover{text-decoration-color:var(--ink)}}.facts small{color:var(--ink3);font:inherit;font-weight:400}
+.words{margin-top:14px;max-width:35em;font:italic 400 clamp(21px,2vw,27px)/1.32 var(--serif);color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}
+.plain{margin-top:14px;max-width:34em;font-size:clamp(16px,1.4vw,18px);line-height:1.48;color:var(--ink2);text-wrap:pretty}
+/* Archival metadata strip: tabular monospace figures, calm horizontal cadence. */
+.facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 0;margin-top:18px;font-size:13.5px;color:var(--ink3)}
+.facts>div{display:flex;align-items:baseline;gap:6px;min-width:0}.facts>div+div:before{content:"·";padding:0 12px 0 10px;color:var(--edge)}
+.facts .label{font:400 13px/1.4 var(--sans);color:var(--ink3)}.facts b{font:500 13.5px/1.4 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere;letter-spacing:-.01em}
+.facts a{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}@media(hover:hover) and (pointer:fine){.facts a:hover{text-decoration-color:var(--ink)}}.facts small{color:var(--ink3);font:400 12.5px/1.4 var(--mono)}
+.pub-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;margin-top:20px}
+.pub-bar .facts{margin-top:0}
+.pub-bar .pub-view{margin-top:0}
 
-/* True masonry grid: every picture fills its column at its natural aspect ratio with zero letterboxing; poems keep line breaks. */
-.grid{columns:3 240px;column-gap:clamp(14px,2vw,24px);margin-top:clamp(26px,3.6vw,44px)}
-.blk{break-inside:avoid;margin-bottom:clamp(22px,3vw,34px);min-width:0}
+/* True masonry exhibition grid: square-cornered hairline-framed plates at natural aspect ratios. */
+.grid{columns:3 260px;column-gap:clamp(18px,2.4vw,32px);margin-top:clamp(28px,3.8vw,48px)}
+.blk{position:relative;break-inside:avoid;margin-bottom:clamp(26px,3.4vw,42px);min-width:0}
 .pic{display:block;position:relative;min-width:0}
 .pic img,.pic video{display:block;width:100%;height:auto;max-width:100%}.pic img,.pic video,.pic .text{box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
 .pub-seq{position:relative;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pub-seq::-webkit-scrollbar{display:none}
 .pub-seq img{flex:none;width:100%;height:auto;scroll-snap-align:start}
-.pub-seq-badge{position:absolute;top:8px;right:8px;z-index:2;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 74%,transparent);color:var(--paper);font:500 11px/1.2 var(--sans);pointer-events:none}
-.text{display:block;width:100%;border-radius:var(--r);background:var(--card);padding:16px 18px;overflow:hidden;text-align:left;font-size:14.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.text .label{display:block;margin-bottom:10px}
-.text.k-decision{background:var(--decision);color:#fff;font:400 clamp(20px,1.8vw,24px)/1.18 var(--argue)}.text.k-decision .label{color:#fff;font-family:var(--sans)}
-@media(hover:hover) and (pointer:fine){.blk .pic:hover img,.blk .pic:hover video,.blk .pic:hover .text{box-shadow:0 0 0 1px var(--ink3)}}
-.cap{display:grid;gap:3px;padding-top:10px;text-align:left}.cap b{font:500 14px/1.35 var(--sans);color:var(--ink);overflow-wrap:anywhere}.cap i{font-size:17px;line-height:1.3;color:var(--ink2);overflow-wrap:anywhere}
-.cap .said{font:400 13px/1.45 var(--sans);color:var(--ink2);overflow-wrap:anywhere;white-space:pre-wrap}.cap small{font:400 12.5px/1.5 var(--sans);color:var(--ink3)}.cap small a{text-decoration:underline;text-underline-offset:2px}@media(hover:hover) and (pointer:fine){.cap small a:hover{color:var(--ink)}}
+.pub-seq-badge{position:absolute;top:8px;left:8px;z-index:2;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 78%,transparent);color:var(--paper);font:500 11px/1.2 var(--mono);font-variant-numeric:tabular-nums;pointer-events:none}
+.lb-open{position:absolute;top:8px;right:8px;z-index:3;width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 94%,transparent);box-shadow:0 0 0 1px var(--line);color:var(--ink);opacity:0;transition:opacity var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease)}
+.lb-open:focus-visible{opacity:1}
+@media(hover:hover) and (pointer:fine){.blk:hover .lb-open{opacity:1}.lb-open:hover{background:var(--ink);color:var(--paper);box-shadow:0 0 0 1px var(--ink)}}
+@media(hover:none){.lb-open{opacity:.92}}
+.text{display:block;width:100%;border-radius:var(--r);background:var(--card);padding:18px 20px;overflow:hidden;text-align:left;font-size:14.5px;line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word}.text .label{display:block;margin-bottom:10px;font:500 11.5px/1.2 var(--mono);color:var(--ink3)}
+.text.k-decision{background:var(--decision);color:#fff;font:400 clamp(20px,1.8vw,24px)/1.2 var(--argue)}.text.k-decision .label{color:rgba(255,255,255,.78);font:500 11.5px/1.2 var(--mono)}
+@media(hover:hover) and (pointer:fine){.blk .pic:hover img,.blk .pic:hover video,.blk .pic:hover .text{box-shadow:0 0 0 1px var(--ink2)}}
+.cap{display:grid;gap:4px;padding-top:11px;text-align:left}.cap b{font:500 14.5px/1.32 var(--display);letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}.cap i{font:italic 400 17.5px/1.36 var(--serif);color:var(--ink2);overflow-wrap:anywhere}
+.cap .said{font:400 13px/1.48 var(--sans);color:var(--ink2);overflow-wrap:anywhere;white-space:pre-wrap}.cap small{font:400 11.5px/1.45 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3)}.cap small a{text-decoration:underline;text-underline-offset:2px}@media(hover:hover) and (pointer:fine){.cap small a:hover{color:var(--ink)}}
 
-/* A head: the name large on the paper, and the latest prints small on the right, edge to edge with a hairline: no mat, no colour behind them. */
+/* Exhibition head: monumental display title, archival mono attribution, hairline-framed prints. */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(38%,440px));gap:clamp(20px,3vw,48px);align-items:end}.hero.bare{grid-template-columns:1fr}
-.hero>div{min-width:0}.hero h1{font:700 clamp(40px,6vw,84px)/.96 var(--display);letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
-.hero .by{display:block;margin-bottom:14px;font:400 14px/1.2 var(--sans);color:var(--ink3)}.hero .by a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}
+.hero>div{min-width:0}.hero h1{font:700 clamp(40px,6.2vw,86px)/.95 var(--display);letter-spacing:-.048em;text-wrap:balance;overflow-wrap:anywhere}
+.hero .by{display:inline-flex;align-items:center;gap:8px;margin-bottom:16px;font:400 13px/1.2 var(--mono);color:var(--ink3);letter-spacing:-.01em}.hero .by a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}@media(hover:hover) and (pointer:fine){.hero .by a:hover{text-decoration-color:var(--ink)}}
 .art,.prints{display:grid;gap:2px;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .hero .prints,.pf .prints{gap:2px;border-radius:0}.hero .prints img,.pf .prints img{box-shadow:0 0 0 1px var(--line)}
 .art img,.prints img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center;background:var(--card)}
 .n1 img{grid-area:1/1/3/3;object-fit:cover}.n2 img{grid-row:1/3}.n3 .p0{grid-row:1/3}
-/* On a shelf a cover is crisp and full-bleed (Cosmos / Are.na): rounded 4:3 collage with a 2px seam. */
-.chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:32px 22px;align-items:start;margin-top:clamp(30px,4vw,48px)}
-.cover-card{display:flex;flex-direction:column;gap:11px;min-width:0}.cover-card .art{gap:2px;overflow:hidden;border-radius:var(--r);background:var(--raised)!important;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}.cover-card .art img{width:100%;height:100%;object-fit:cover;background:var(--card);box-shadow:none}
+
+/* Editorial 4:3 visual shelves and rooms grid (Cosmos / Are.na cover discipline). */
+.chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:34px 24px;align-items:start;margin-top:clamp(28px,3.8vw,44px)}
+.shelves-sec{margin-top:clamp(28px,3.4vw,44px);padding-bottom:clamp(24px,3vw,36px);box-shadow:inset 0 -1px 0 var(--line)}
+.shelves-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.shelves-head h2{font:600 15px/1.2 var(--display);letter-spacing:-.018em;color:var(--ink);display:inline-flex;align-items:baseline;gap:8px}
+.shelves-head small{font:400 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3)}
+.shelves-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(284px,1fr));gap:28px 22px;align-items:start}
+.cover-card{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cover-card .art{position:relative;gap:2px;overflow:hidden;border-radius:var(--r);background:var(--raised)!important;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.cover-card .art img{width:100%;height:100%;object-fit:cover;background:var(--card);box-shadow:none}
 .cover-card .art.n0{display:grid;place-items:center;padding:18px;border:0;border-radius:var(--r);background:var(--raised)!important;box-shadow:0 0 0 1px var(--line)}.cover-card .art .empty{font:400 13px/1.4 var(--sans);color:var(--ink3);text-align:center}
-@media(hover:hover) and (pointer:fine){.cover-card:hover .art{box-shadow:0 0 0 1px var(--ink3)}}
-.cover-card .body{display:grid;gap:2px;min-width:0}.cover-card b{font:500 16px/1.24 var(--display);letter-spacing:-.018em;overflow-wrap:anywhere}.cover-card .body span{font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
+@media(hover:hover) and (pointer:fine){.cover-card:hover .art{box-shadow:0 0 0 1px var(--ink2)}}
+.cover-card .body{display:grid;gap:4px;min-width:0}
+.cover-card .body-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.cover-card b{font:550 16.5px/1.22 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.cover-card .body-meta{font:400 12px/1.3 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3);white-space:nowrap;flex:none}
+.cover-card .body-sub{font:400 12.5px/1.4 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3)}
+.cover-card .body-note{font:italic 400 15.5px/1.32 var(--serif);color:var(--ink2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cover-card .kind-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:var(--pill);font:500 11px/1 var(--sans);color:var(--ink2);vertical-align:1px;margin-left:6px}
 .none{margin-top:clamp(28px,4vw,48px);color:var(--ink2)}.none p{font-size:15px}
 .older{display:flex;justify-content:center;margin-top:clamp(40px,5vw,64px)}
 
-/* Someone's page: poised masthead, crisp display name, editorial italic bio, quiet metadata. */
-.pf{display:flex;align-items:flex-end;gap:clamp(20px,3vw,48px);padding-bottom:clamp(22px,3vw,34px);box-shadow:inset 0 -1px 0 var(--line)}.pf .who{display:flex;align-items:flex-start;gap:18px;flex:1;min-width:0}.pf .who>div{min-width:0}
-.pf .avatar{flex:none;width:56px;height:56px;margin-top:4px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
-.pf h1{font:500 clamp(34px,4.6vw,58px)/1.02 var(--display);letter-spacing:-.042em;overflow-wrap:anywhere}.pf .handle{display:block;margin-bottom:6px;font:400 13px/1 var(--mono);color:var(--ink3);letter-spacing:-.01em}
+/* Link-in-Bio Profile Masthead: avatar, monospace handle, italic serif note, compact pill links. */
+.pf{display:flex;align-items:flex-end;gap:clamp(20px,3vw,48px);padding-bottom:clamp(24px,3.2vw,38px);box-shadow:inset 0 -1px 0 var(--line)}.pf .who{display:flex;align-items:flex-start;gap:20px;flex:1;min-width:0}.pf .who>div{min-width:0}
+.pf .avatar{flex:none;width:64px;height:64px;margin-top:4px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.pf h1{font:600 clamp(34px,4.8vw,62px)/.98 var(--display);letter-spacing:-.045em;overflow-wrap:anywhere}.pf .handle{display:block;margin-bottom:7px;font:400 13px/1 var(--mono);color:var(--ink3);letter-spacing:-.01em}
 .pf .prints{flex:none;width:min(24%,280px)}
-.from{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;font:400 13.5px/1.4 var(--sans);color:var(--ink3)}.from a{color:var(--ink2);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}@media(hover:hover) and (pointer:fine){.from a:hover{color:var(--ink);text-decoration-color:var(--ink)}}
+.from{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font:400 13px/1.3 var(--sans);color:var(--ink3)}
+.from>span{display:inline-flex;align-items:center;height:30px;padding:0 2px;font:400 13px/1 var(--mono);color:var(--ink3)}
+.from a{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--line);font:500 13px/1 var(--sans);color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background-color var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease)}
+.from a::after{content:"↗";font:400 11.5px/1 var(--sans);color:var(--ink3)}
+@media(hover:hover) and (pointer:fine){.from a:hover{background:var(--pill-hover);box-shadow:inset 0 0 0 1px var(--edge)}}
 .shelf{margin-top:clamp(26px,3.4vw,44px)}.shelf ul{display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.6vw,36px);margin-top:12px}
 .shelf li{display:grid;justify-items:center;align-content:start;gap:3px;width:118px;padding:6px 0 12px;text-align:center}.keepsake-art{color:var(--ink);margin-bottom:6px}.keepsake-art .mk{fill:var(--mark)}
 .shelf b{font:500 13px/1.25 var(--sans)}.shelf small{font:400 12px/1.4 var(--sans);color:var(--ink3);overflow-wrap:anywhere}.shelf span{font:400 12px/1.3 var(--sans);color:var(--ink2);overflow-wrap:anywhere}
-.tabs{display:flex;gap:2px;margin-top:clamp(22px,2.8vw,34px)}.tabs a{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;font:500 14px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease-swap),color var(--t-quick) var(--ease-swap)}.tabs a[aria-current]{background:var(--pill);color:var(--ink)}@media(hover:hover) and (pointer:fine){.tabs a:hover{background:var(--pill);color:var(--ink)}}
-.garden-index{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:16px}.garden-index .label{margin-right:4px}.garden-index a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--pill);font:400 13px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}.garden-index a small{color:var(--ink3);font:inherit;font-variant-numeric:tabular-nums}@media(hover:hover) and (pointer:fine){.garden-index a:hover{background:var(--pill-hover);color:var(--ink)}}
+.tabs{display:flex;gap:4px;margin-top:clamp(22px,2.8vw,34px)}.tabs a{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;font:500 14px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease-swap),color var(--t-quick) var(--ease-swap)}.tabs a[aria-current]{background:var(--ink);color:var(--paper)}@media(hover:hover) and (pointer:fine){.tabs a:hover{background:var(--pill);color:var(--ink)}.tabs a[aria-current]:hover{background:var(--ink);color:var(--paper)}}
+.garden-index{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:16px}.garden-index .label{margin-right:4px}.garden-index a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}.garden-index a small{color:var(--ink3);font:400 11.5px/1 var(--mono);font-variant-numeric:tabular-nums}@media(hover:hover) and (pointer:fine){.garden-index a:hover{background:var(--pill-hover);color:var(--ink)}}
 .tabs+.chans,.tabs+.grid,.tabs+.none,.garden-index+.chans{margin-top:clamp(20px,2.6vw,30px)}
 
 /* One block: the thing large on the paper on the left, its words and facts on the right, as in the app. */
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px}.crumb{font:400 15px/1.3 var(--sans);color:var(--ink3);min-width:0;overflow-wrap:anywhere}.crumb a{color:var(--ink2)}@media(hover:hover) and (pointer:fine){.crumb a:hover{color:var(--ink)}}.crumb span{padding:0 .35em}
-.step{display:flex;align-items:center;gap:4px;flex:none}.step .label{margin-right:8px;white-space:nowrap;font-variant-numeric:tabular-nums}.step .pill{background:none}@media(hover:hover) and (pointer:fine){.step .pill:hover{background:var(--pill)}}
+.step{display:flex;align-items:center;gap:4px;flex:none}.step .label{margin-right:8px;white-space:nowrap;font:400 13px/1 var(--mono);font-variant-numeric:tabular-nums}.step .pill{background:none}@media(hover:hover) and (pointer:fine){.step .pill:hover{background:var(--pill)}}
 .one{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,380px);margin-top:18px}
 .show{display:grid;place-items:center;padding:clamp(22px,4vw,60px) clamp(0px,3vw,48px) clamp(22px,4vw,60px) 0;min-height:min(70vh,760px)}.show img{max-width:100%;max-height:min(76vh,900px);width:auto;height:auto;box-shadow:0 0 0 1px var(--line)}
 .show .text{max-width:38em;height:auto;padding:clamp(22px,3vw,40px);border-radius:var(--r);box-shadow:0 0 0 1px var(--line);font-size:clamp(17px,1.5vw,20px);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -176,7 +204,7 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(40px,7vh,76px) clamp(16px
 .rows{margin-top:22px;font-size:14px}.rows>div{display:flex;justify-content:space-between;gap:18px;padding:9px 0}.rows dt{color:var(--ink3);flex:none}.rows dd{text-align:right;min-width:0;overflow-wrap:anywhere}.rows a{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}@media(hover:hover) and (pointer:fine){.rows a:hover{text-decoration-color:var(--ink)}}
 .pill.keep{background:var(--accent);color:var(--on-accent)}@media(hover:hover) and (pointer:fine){.pill.keep:hover{background:color-mix(in srgb,var(--accent) 86%,var(--ink))}}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.acts form{display:contents}.acts form .pill{height:40px;padding:0 17px}.kept{margin-top:14px;font-size:14px;color:var(--ink2)}
-.side h2{margin-top:30px;padding-bottom:9px;font:600 15px/1 var(--display);letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline}.side h2 small{font:400 13px/1 var(--sans);color:var(--ink3)}
+.side h2{margin-top:30px;padding-bottom:9px;font:600 15px/1 var(--display);letter-spacing:-.01em;display:flex;gap:8px;align-items:baseline}.side h2 small{font:400 13px/1 var(--mono);color:var(--ink3)}
 /* Connections are ruled rows: the room's name, and whose it is in grey. */
 .conn{display:grid}.conn a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;font:500 15px/1.25 var(--sans);transition:color var(--t-quick) var(--ease)}@media(hover:hover) and (pointer:fine){.conn a:hover span{text-decoration:underline;text-underline-offset:3px}}
 .conn small{font:400 13px/1.2 var(--sans);color:var(--ink3);flex:none}.quiet{margin-top:10px;font-size:13.5px;color:var(--ink3)}
@@ -245,37 +273,77 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 @media(hover:hover) and (pointer:fine){.glink:hover{text-decoration-color:var(--g-deep)}}
 .glink-miss{color:var(--ink2)}
 
-/* Published Board: a shared project rendered as its owner's arranged digital garden, zero scripts. */
-.pub-view{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--pill);margin-top:clamp(18px,2.4vw,28px)}
-.pub-view a{display:inline-flex;align-items:center;height:28px;padding:0 13px;border-radius:999px;font:500 13px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
-.pub-view a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.pub-board{margin-top:clamp(22px,3vw,34px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:8px}
-.pub-board::-webkit-scrollbar{display:none}
-.pub-board-hint{display:none;margin:10px 0 0;font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
-.pub-board-stage{position:relative;width:100%;min-width:min(680px,100%);container-type:inline-size;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 2.5%,var(--paper));box-shadow:0 0 0 1px var(--line);overflow:hidden}
-.pb-item{position:absolute;box-sizing:border-box}
-.pb-ref{display:block;text-decoration:none}
-.pb-ref img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
-.pb-card{width:100%;height:100%;box-sizing:border-box;overflow:hidden;padding:clamp(10px,1.4cqw,18px);display:flex;flex-direction:column;gap:6px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:400 clamp(12px,1.25cqw,14.5px)/1.45 var(--sans);transition:box-shadow var(--t-quick) var(--ease)}
-.pb-card b{font-weight:600;font-size:clamp(13px,1.35cqw,15.5px);line-height:1.25}
-.pb-card span{color:var(--ink2);overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
-.pb-card i{font-family:var(--serif);font-style:italic;font-size:clamp(12.5px,1.35cqw,16px);line-height:1.3;color:var(--ink);margin-top:auto;padding-top:4px;overflow-wrap:anywhere}
-@media(hover:hover) and (pointer:fine){a.pb-ref:hover img,a.pb-ref:hover .pb-card{box-shadow:0 0 0 1px var(--ink3)}}
-.pb-text{font-family:var(--display);font-weight:500;line-height:1.12;letter-spacing:-.015em;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
-.pb-frame{border-radius:var(--r);background:color-mix(in srgb,var(--ink) 3.5%,var(--paper))}
-.pb-frame-t{position:absolute;left:0;bottom:calc(100% + 4px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 clamp(10px,1.05cqw,13px)/1.2 var(--sans);color:var(--ink3)}
-.pub-board-phone{display:none}
-.shelves-sec{margin-top:clamp(24px,3vw,36px)}.shelves-sec .label{display:block;margin-bottom:14px}.shelves-sec .chans{margin-top:0}
-@media(max-width:640px){.pub-board-stage{min-width:640px}.pub-board-hint{display:block}.pub-board-auto .pub-board-desktop{display:none}.pub-board-auto .pub-board-phone{display:block}}
+/* Published Board: monograph spatial canvas with pure-CSS scale controls, crisp typography, and zero scripts. */
+.pub-view{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);margin-top:clamp(18px,2.4vw,28px)}
+.pub-view a{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;font:500 13px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.pub-view a:hover{color:var(--ink)}}
+.pub-view a[aria-current]{background:var(--ink);color:var(--paper)}
+@media(hover:hover) and (pointer:fine){.pub-view a[aria-current]:hover{color:var(--paper)}}
+.pub-dock{position:sticky;bottom:max(16px,env(safe-area-inset-bottom));z-index:25;display:flex;justify-content:center;margin-top:34px;pointer-events:none}
+.pub-dock-in{pointer-events:auto;display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:var(--paper);box-shadow:var(--sh-3)}
+.pub-dock-in a{display:inline-flex;align-items:center;height:32px;padding:0 15px;border-radius:999px;font:500 13px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.pub-dock-in a:hover{background:var(--pill);color:var(--ink)}}
+.pub-dock-in a[aria-current]{background:var(--ink);color:var(--paper)}
+@media(hover:hover) and (pointer:fine){.pub-dock-in a[aria-current]:hover{background:var(--ink);color:var(--paper)}}
 
-@media(max-width:900px){.one{grid-template-columns:1fr}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}}
+.pb-wrap{margin-top:clamp(22px,3vw,34px);display:grid;gap:12px}
+.pbz-in{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.pb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.pb-bar-meta{font:400 12.5px/1.3 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3)}
+.pbz-group{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.pbz-group label{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink2);cursor:pointer;gap:0;transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.pbz-group label:hover{color:var(--ink)}}
+#pbz-fit:checked~.pb-bar label[for="pbz-fit"],#pbz-75:checked~.pb-bar label[for="pbz-75"],#pbz-100:checked~.pb-bar label[for="pbz-100"],#pbz-150:checked~.pb-bar label[for="pbz-150"],#pbz-200:checked~.pb-bar label[for="pbz-200"]{background:var(--ink);color:var(--paper)}
+.pub-board{overflow:auto;max-height:min(82vh,980px);border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);padding:clamp(14px,2.2vw,28px);-webkit-overflow-scrolling:touch}
+.pub-board-hint{display:none;margin:8px 0 0;font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
+.pub-board-stage{position:relative;width:100%;min-width:min(680px,100%);max-width:var(--fit-w);margin:0 auto;container-type:inline-size;border-radius:var(--r);background:var(--paper);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+#pbz-75:checked~.pub-board .pub-board-stage{width:calc(var(--bw) * .75);max-width:none;min-width:calc(var(--bw) * .75)}
+#pbz-100:checked~.pub-board .pub-board-stage{width:var(--bw);max-width:none;min-width:var(--bw)}
+#pbz-150:checked~.pub-board .pub-board-stage{width:calc(var(--bw) * 1.5);max-width:none;min-width:calc(var(--bw) * 1.5)}
+#pbz-200:checked~.pub-board .pub-board-stage{width:calc(var(--bw) * 2);max-width:none;min-width:calc(var(--bw) * 2)}
+.pb-item{position:absolute;box-sizing:border-box}
+.pb-ref{display:block;text-decoration:none;overflow:hidden}
+.pb-ref img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.pb-cap{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:color-mix(in srgb,var(--paper) 94%,transparent);box-shadow:inset 0 1px 0 var(--line);display:grid;gap:2px;opacity:0;transition:opacity var(--t-quick) var(--ease);pointer-events:none}
+.pb-cap b{font:500 12px/1.25 var(--display);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-cap i{font:italic 400 13px/1.25 var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-card{width:100%;height:100%;box-sizing:border-box;overflow:hidden;border-radius:var(--r);padding:clamp(10px,1.5cqw,20px);display:flex;flex-direction:column;gap:6px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:400 clamp(12px,1.25cqw,14.5px)/1.45 var(--sans);transition:box-shadow var(--t-quick) var(--ease)}
+.pb-card b{font-weight:600;font-size:clamp(13px,1.35cqw,15.5px);line-height:1.25;overflow-wrap:break-word}
+.pb-card span{color:var(--ink2);overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.pb-card i{font:italic 400 clamp(12.5px,1.35cqw,16px)/1.3 var(--serif);color:var(--ink);margin-top:auto;padding-top:4px;overflow-wrap:break-word}
+@media(hover:hover) and (pointer:fine){a.pb-ref:hover img,a.pb-ref:hover .pb-card{box-shadow:0 0 0 1px var(--ink2)}a.pb-ref:hover .pb-cap{opacity:1}}
+.pb-text{font-family:var(--display);font-weight:500;line-height:1.18;letter-spacing:-.02em;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;hyphens:none;padding:12px 14px;background:var(--paper);box-shadow:0 0 0 1px var(--line);border-radius:var(--r)}
+.pb-frame{border-radius:var(--r);background:color-mix(in srgb,var(--ink) 2.5%,var(--paper));box-shadow:inset 0 0 0 1px var(--line)}
+.pb-frame-t{position:absolute;left:0;bottom:calc(100% + 5px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 clamp(10.5px,1.05cqw,12.5px)/1.2 var(--mono);letter-spacing:-.01em;color:var(--ink3)}
+.pub-board-phone{display:none}
+
+/* Full-screen Exhibition Lightbox (pure-CSS :target, zero scripts). */
+.lb{display:none;position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--paper) 97%,transparent);padding:clamp(16px,2.8vw,34px);overflow-y:auto}
+.lb:target{display:grid;grid-template-rows:auto 1fr;gap:clamp(16px,2.4vw,28px);animation:lb-in var(--t-gentle) var(--ease)}
+@keyframes lb-in{from{opacity:0}}
+.lb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1360px;width:100%;margin:0 auto}
+.lb-count{font:500 13px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3)}
+.lb-nav{display:flex;align-items:center;gap:6px}
+.lb-main{max-width:1360px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,380px);gap:clamp(22px,3.6vw,52px);align-items:center}
+.lb-stage{display:grid;place-items:center;min-width:0}
+.lb-stage img,.lb-stage video{max-width:100%;max-height:min(78vh,860px);width:auto;height:auto;box-shadow:0 0 0 1px var(--line)}
+.lb-stage .text{max-width:34em;padding:clamp(20px,3vw,36px);font-size:clamp(17px,1.5vw,21px);line-height:1.55}
+.lb-info{display:grid;gap:14px;align-content:start;min-width:0;padding:12px 0}
+.lb-info h2{font:650 clamp(24px,2.2vw,32px)/1.08 var(--display);letter-spacing:-.032em;overflow-wrap:anywhere}
+.lb-why{font:italic 400 clamp(20px,1.8vw,25px)/1.34 var(--serif);color:var(--ink);text-wrap:pretty;overflow-wrap:anywhere}
+.lb-body{font:400 14.5px/1.55 var(--sans);color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere}
+.lb-meta{font:400 12.5px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3)}
+.lb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+
+@media(max-width:640px){.pub-board-stage{min-width:640px}.pub-board-hint{display:block}.pub-board-auto .pub-board-desktop{display:none}.pub-board-auto .pub-board-phone{display:block}.pb-bar{gap:8px}}
+@media(max-width:900px){.one,.lb-main{grid-template-columns:1fr}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}.lb-stage img,.lb-stage video{max-height:56vh}}
 @media(max-width:620px){.links .more{display:none}}
 @media(max-width:820px){.foot-main{grid-template-columns:1fr}.foot-cols{grid-template-columns:repeat(2,max-content)}}
-@media(max-width:620px){.grid{columns:2;column-gap:12px}.blk{margin-bottom:22px}.cap i{font-size:15.5px}.chans{grid-template-columns:1fr 1fr;gap:22px 12px}.gd-shelf{grid-template-columns:1fr}.gd-lrow{grid-template-columns:1fr;gap:8px;padding:16px 4px}
-.hero{grid-template-columns:1fr}.hero .prints{width:100%}.pf{flex-direction:column;align-items:stretch}.pf .prints{display:none}.pf .who{align-items:flex-start}
-.bar{flex-wrap:wrap}.step{margin-left:auto}.turn{grid-template-columns:1fr}.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.facts>div+div:before{content:none}}
+@media(max-width:620px){.grid{columns:2;column-gap:12px}.blk{margin-bottom:22px}.cap i{font-size:15.5px}.chans{grid-template-columns:1fr 1fr;gap:22px 12px}.shelves-grid{grid-template-columns:1fr;gap:22px}.gd-shelf{grid-template-columns:1fr}.gd-lrow{grid-template-columns:1fr;gap:8px;padding:16px 4px}
+.hero{grid-template-columns:1fr}.hero .prints{width:100%}.pf{flex-direction:column;align-items:stretch}.pf .prints{display:none}.pf .who{align-items:flex-start;gap:14px}.pf .avatar{width:52px;height:52px}
+.bar{flex-wrap:wrap}.step{margin-left:auto}.turn{grid-template-columns:1fr}.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.facts>div+div:before{content:none}.pub-bar{align-items:stretch}.pub-bar .pub-view{justify-self:start}.pbz-group label{padding:0 8px;font-size:11.5px}}
 /* These pages only fade and change colour, in the tokens above; nothing travels, so reduced motion has nothing to stop. */
-@media print{.nav,.foot-main,.step,.turn{display:none}}
+@media print{.nav,.foot-main,.step,.turn,.pub-dock,.pb-bar,.lb,.lb-open{display:none}}
 `;
 
 export function page(s: Site, h: Head, inner: string): string {
@@ -405,7 +473,11 @@ export const coverFor = (r: { handle: string; slug: string }) => coverOf({ seed:
 /** A cover's colour, kept on the page for what reads it (the embed card's head); a cover with no picture is the mat, and the prints sit on the paper. */
 export const coverAttr = (c: ReturnType<typeof coverOf>) => `style="${esc(`--cover:${c.fill}`)}"`;
 export const prints = (files: string[]) => files.slice(0, 4).map((f, i) => `<img class="p${i}" src="/files/${esc(f)}" alt="" loading="lazy" decoding="async">`).join('');
-const chan = (r: PublicRoom, withOwner: boolean, preview = false) => `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art n${Math.min(4, r.covers.length)}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers) : '<span class="empty">Nothing in it yet.</span>'}</span><span class="body"><b>${esc(r.title)}</b><span>${withOwner ? `${esc(r.name)} · ` : ''}${count(r.count, 'block')}</span></span></a>`;
+const chan = (r: PublicRoom, withOwner: boolean, preview = false) => {
+  const kind = r.what === 'standards' ? '<span class="kind-tag">Standards</span>' : r.what === 'project' ? '<span class="kind-tag">Garden</span>' : '';
+  const note = r.note?.trim() ? `<span class="body-note">${esc(cut(r.note, 96))}</span>` : '';
+  return `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art n${Math.min(4, r.covers.length)}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers) : '<span class="empty">Nothing in it yet.</span>'}</span><span class="body"><span class="body-top"><b>${esc(r.title)}${kind}</b><span class="body-meta">${count(r.count, 'block')}</span></span>${withOwner ? `<span class="body-sub">${esc(r.name)}</span>` : ''}${note}</span></a>`;
+};
 export const empty = (text: string) => `<div class="none"><p>${text}</p></div>`;
 // Lists come a page at a time; the link carries the marker for the next one.
 const older = (next?: string, preview = false) => next ? `<p class="older"><a class="pill" href="?cursor=${esc(enc(next))}${preview ? '&site=1' : ''}">Older rooms</a></p>` : '';
@@ -474,7 +546,9 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
   const pinnedSet = new Set(p.pinned ?? []);
   const pinnedRooms = showingRooms && pinnedSet.size ? p.rooms.filter(r => pinnedSet.has(r.slug)) : [];
   const otherRooms = pinnedRooms.length ? p.rooms.filter(r => !pinnedSet.has(r.slug)) : p.rooms;
-  const shelvesMarkup = pinnedRooms.length ? `<section class="shelves-sec" aria-label="Pinned shelves"><span class="label">Shelves</span><div class="chans">${pinnedRooms.map(r => chan(r, false, preview)).join('\n')}</div></section>` : '';
+  const shelvesMarkup = pinnedRooms.length
+    ? `<section class="shelves-sec" aria-label="Pinned shelves"><div class="shelves-head"><h2>Shelves <small>${pinnedRooms.length}</small></h2></div><div class="shelves-grid">${pinnedRooms.map(r => chan(r, false, preview)).join('\n')}</div></section>`
+    : '';
   // In Standalone Site Mode, the top navigation bar (Rooms · Garden · Feed) IS the navigation: no duplicate pill row.
   const tabs = isSite ? '' : `<nav class="tabs" aria-label="${esc(p.name)}"><a href="${link(path)}"${showingRooms ? ' aria-current="page"' : ''}>Rooms</a><a href="${link(`${path}?show=garden`)}"${garden ? ' aria-current="page"' : ''}>Garden</a><a href="${link(`${path}?show=kept`)}"${kept ? ' aria-current="page"' : ''} rel="nofollow">Kept</a></nav>`;
   const gardenIndex = showingRooms && p.rooms.length >= 2
@@ -502,35 +576,68 @@ const followForm = (s: Site, p: Profile, back: string) => !s.me || s.me.handle =
 /** A room's cover across the top of its page, its name set large on it and its latest pictures laid to one side. */
 export const hero = (r: { handle: string; slug: string }, words: string, files: string[]) => `<header class="hero${files.length ? '' : ' bare'}" ${coverAttr(coverFor(r))}><div>${words}</div>${files.length ? `<span class="prints n${Math.min(4, files.length)}" aria-hidden="true">${prints(files)}</span>` : ''}</header>`;
 
-/** Pure-HTML rendering of a shared project's Board arrangement: percentage coordinates so it scales cleanly at any width with zero scripts. */
-function boardMarkup(board: Canvas, list: PublicBlock[], hrefOf: (b: PublicBlock) => string | null): string {
-  const byId = new Map(list.map(b => [b.id, b]));
+/** Pure-CSS Exhibition Lightbox dialogs (#lb-1 .. #lb-N) with frame counter, stepping, italic why, and source link. */
+function lightboxMarkup(list: PublicBlock[], blockHref?: (b: PublicBlock) => string | null): string {
+  if (!list.length) return '';
+  const total = list.length;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  return list.map((b, i) => {
+    const n = i + 1;
+    const prev = n > 1 ? `<a class="pill round" href="#lb-${n - 1}" aria-label="Previous">${ARROW('l')}</a>` : `<span class="pill round off" aria-hidden="true">${ARROW('l')}</span>`;
+    const next = n < total ? `<a class="pill round" href="#lb-${n + 1}" aria-label="Next">${ARROW('r')}</a>` : `<span class="pill round off" aria-hidden="true">${ARROW('r')}</span>`;
+    const why = b.why.trim(), text = (b.body || '').trim();
+    const to = blockHref?.(b) ?? null;
+    const meta = [b.stage ? STAGE_LABEL[b.stage] : '', day(b.madeAt), b.kind].filter(Boolean).join(' · ');
+    const media = thumb(b, true, 1200);
+    const acts = [
+      to ? `<a class="pill ink" href="${esc(to)}">Open block page</a>` : '',
+      outside(b.link) ? `<a class="pill" href="${esc(b.link)}" rel="nofollow noopener noreferrer">${esc(cut(host(b.link), 28))} ↗</a>` : '',
+      b.file ? `<a class="pill" href="/files/${esc(b.file)}">Full size</a>` : '',
+    ].filter(Boolean).join('');
+    return `<section class="lb" id="lb-${n}" aria-label="${esc(b.title || `Item ${n}`)}"><div class="lb-top"><span class="lb-count">${pad2(n)} / ${pad2(total)}</span><div class="lb-nav">${prev}${next}<a class="pill round" href="#_" aria-label="Close lightbox">${CLOSE_X}</a></div></div><div class="lb-main"><div class="lb-stage">${media}</div><div class="lb-info"><h2>${esc(b.title || 'Untitled')}</h2>${why ? `<p class="lb-why">${esc(why)}</p>` : ''}${b.file && text ? `<p class="lb-body">${esc(cut(text, 600))}</p>` : ''}${meta ? `<p class="lb-meta">${esc(meta)}</p>` : ''}${acts ? `<div class="lb-acts">${acts}</div>` : ''}</div></div></section>`;
+  }).join('\n');
+}
+
+/** Pure-HTML rendering of a shared project's Board arrangement with CSS scale controls, non-clipping typography, and Exhibition Lightbox triggers. */
+function boardMarkup(board: Canvas, list: PublicBlock[], hrefOf: (b: PublicBlock, index: number) => string | null): string {
+  const byId = new Map(list.map((b, idx) => [b.id, { b, idx }]));
   const items = board.items.filter(i => i.kind !== 'ref' || (!!i.ref && byId.has(i.ref)));
   const box = boardBounds(items);
   if (!box) return '';
-  const pad = 48, x0 = box.x - pad, y0 = box.y - pad, bw = Math.max(320, box.w + pad * 2), bh = Math.max(240, box.h + pad * 2);
+  const pad = 56, x0 = box.x - pad, y0 = box.y - pad, bw = Math.max(360, box.w + pad * 2), bh = Math.max(260, box.h + pad * 2);
   const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
   const cells = [...items].sort((a, b) => a.z - b.z).map(it => {
-    const pos = `left:${pct(it.x - x0, bw)};top:${pct(it.y - y0, bh)};width:${pct(it.w, bw)};height:${pct(it.h, bh)};z-index:${it.z + (it.kind === 'frame' ? 0 : 100000)}`;
+    const basePos = `left:${pct(it.x - x0, bw)};top:${pct(it.y - y0, bh)};width:${pct(it.w, bw)};z-index:${it.z + (it.kind === 'frame' ? 0 : 100000)}`;
     if (it.kind === 'frame') {
-      return `<div class="pb-item pb-frame" style="${pos}">${it.title ? `<span class="pb-frame-t">${esc(it.title)}</span>` : ''}</div>`;
+      return `<div class="pb-item pb-frame" style="${basePos};height:${pct(it.h, bh)}">${it.title ? `<span class="pb-frame-t">${esc(it.title)}</span>` : ''}</div>`;
     }
     if (it.kind === 'text') {
       const px = pxOf(it.size), cqw = ((px / bw) * 100).toFixed(2);
-      return `<div class="pb-item pb-text" style="${pos};font-size:clamp(11px,${cqw}cqw,${px}px)">${esc(it.text ?? '')}</div>`;
+      return `<div class="pb-item pb-text" style="${basePos};min-height:${pct(it.h, bh)};font-size:clamp(12px,${cqw}cqw,${px}px)">${esc(it.text ?? '')}</div>`;
     }
-    const b = byId.get(it.ref!);
-    if (!b) return '';
-    const to = hrefOf(b);
+    const found = byId.get(it.ref!);
+    if (!found) return '';
+    const { b, idx } = found;
+    const to = hrefOf(b, idx);
+    const why = b.why.trim();
+    const cap = b.title || why ? `<span class="pb-cap">${b.title ? `<b>${esc(cut(b.title, 48))}</b>` : ''}${why ? `<i>${esc(cut(why, 72))}</i>` : ''}</span>` : '';
     const face = b.file
-      ? `<img src="/files/${esc(b.file)}" alt="${esc(b.title || 'Untitled')}" loading="lazy" decoding="async">`
-      : `<div class="pb-card"><b>${esc(b.title || 'Untitled')}</b>${b.body ? `<span>${esc(cut(b.body, 220))}</span>` : b.link ? `<span>${esc(cut(host(b.link), 48))}</span>` : ''}${b.why.trim() ? `<i>${esc(cut(b.why.trim(), 160))}</i>` : ''}</div>`;
+      ? `<img src="/files/${esc(b.file)}" alt="${esc(b.title || 'Untitled')}" loading="lazy" decoding="async">${cap}`
+      : `<div class="pb-card"><b>${esc(b.title || 'Untitled')}</b>${b.body ? `<span>${esc(cut(b.body, 220))}</span>` : b.link ? `<span>${esc(cut(host(b.link), 48))}</span>` : ''}${why ? `<i>${esc(cut(why, 160))}</i>` : ''}</div>`;
+    const pos = `${basePos};height:${pct(it.h, bh)}`;
     return to
       ? `<a class="pb-item pb-ref" style="${pos}" href="${esc(to)}" title="${esc(b.title || 'Untitled')}">${face}</a>`
       : `<div class="pb-item pb-ref" style="${pos}" title="${esc(b.title || 'Untitled')}">${face}</div>`;
   }).join('\n');
-  const maxW = Math.max(760, Math.min(1200, Math.round(bw * 1.15)));
-  return `<div class="pub-board"><div class="pub-board-stage" style="aspect-ratio:${Math.round(bw)}/${Math.round(bh)};max-width:${maxW}px">${cells}</div></div><p class="pub-board-hint">Swipe sideways to explore the Board, or switch to Grid above.</p>`;
+  const fitW = Math.max(780, Math.min(1320, Math.round(bw * 1.15)));
+  const natW = Math.round(bw);
+  const pieces = items.filter(i => i.kind === 'ref').length;
+  return `<div class="pb-wrap">
+<input class="pbz-in" type="radio" name="pbz" id="pbz-fit" checked><input class="pbz-in" type="radio" name="pbz" id="pbz-75"><input class="pbz-in" type="radio" name="pbz" id="pbz-100"><input class="pbz-in" type="radio" name="pbz" id="pbz-150"><input class="pbz-in" type="radio" name="pbz" id="pbz-200">
+<div class="pb-bar"><span class="pb-bar-meta">${count(pieces, 'piece')} arranged · Click any piece to inspect</span><div class="pbz-group" role="group" aria-label="Board zoom"><label for="pbz-fit">Fit</label><label for="pbz-75">75%</label><label for="pbz-100">100%</label><label for="pbz-150">150%</label><label for="pbz-200">200%</label></div></div>
+<div class="pub-board"><div class="pub-board-stage" style="aspect-ratio:${natW}/${Math.round(bh)};--bw:${natW}px;--fit-w:${fitW}px">${cells}</div></div>
+<p class="pub-board-hint">Scroll to explore the Board, use zoom above, or switch to Grid.</p>
+</div>`;
 }
 
 export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | boolean): string {
@@ -541,14 +648,17 @@ export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | b
   const forceGrid = viewMode === true || viewMode === 'grid';
   const forceBoard = viewMode === 'board';
   const showBoard = hasBoard && !forceGrid;
+  const whyCount = list.filter(b => b.why.trim()).length;
   const viewSwitch = hasBoard ? `<nav class="pub-view" aria-label="View"><a href="${link(path)}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${link(`${path}?view=grid`)}"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav>` : '';
-  const blocks = list.map(b => {
+  const dock = hasBoard ? `<div class="pub-dock"><nav class="pub-dock-in" aria-label="Switch exhibition view"><a href="${link(path)}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${link(`${path}?view=grid`)}"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav></div>` : '';
+  const blocks = list.map((b, i) => {
     const to = link(blockPath(r, b.id)), why = b.why.trim();
     const small = [b.stage ? esc(STAGE_LABEL[b.stage]) : '', esc(day(b.madeAt)), b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '', b.connections ? `connected ${b.connections}×` : ''].filter(Boolean).join(' · ');
-    return `<figure class="blk" id="${esc(b.id)}"><a class="pic" href="${to}"${b.file ? '' : ` aria-label="${esc(b.title)}"`}>${thumb(b)}</a><figcaption class="cap"><b><a href="${to}">${esc(b.title)}</a></b>${why ? `<i>${esc(why)}</i>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
+    return `<figure class="blk" id="${esc(b.id)}"><a class="pic" href="${to}"${b.file ? '' : ` aria-label="${esc(b.title)}"`}>${thumb(b)}</a><a class="lb-open" href="#lb-${i + 1}" aria-label="Inspect ${esc(b.title || 'item')}">${EXPAND}</a><figcaption class="cap"><b><a href="${to}">${esc(b.title)}</a></b>${why ? `<i>${esc(why)}</i>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
   }).join('\n');
   const gridHtml = list.length ? `<div class="grid">${blocks}</div>` : empty('Nothing in this room yet.');
-  const boardHtml = showBoard ? boardMarkup(r.board!, list, b => link(blockPath(r, b.id))) : '';
+  const boardHtml = showBoard ? boardMarkup(r.board!, list, (_b, idx) => `#lb-${idx + 1}`) : '';
+  const lightboxes = lightboxMarkup(list, b => link(blockPath(r, b.id)));
   const body = showBoard
     ? (forceBoard ? boardHtml : `<div class="pub-board-auto"><div class="pub-board-desktop">${boardHtml}</div><div class="pub-board-phone"><p class="pub-board-hint"><a href="${link(`${path}?view=board`)}">View arranged Board</a></p>${gridHtml}</div></div>`)
     : gridHtml;
@@ -556,9 +666,9 @@ export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | b
     image: cover ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title } : undefined,
     foot: `<li><a href="/report${path}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
-    `<div class="top">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'room'}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Follow</span><b><a href="${path}/feed.xml">RSS</a> <small>or</small> <a href="${path}/feed.json">JSON</a></b></div></div>${viewSwitch}</div>
-${body}`);
+    `<div class="top top-room">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'digital garden' : 'room'}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
+<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Whys</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Follow</span><b><a href="${path}/feed.xml">RSS</a> <small>or</small> <a href="${path}/feed.json">JSON</a></b></div></div>${viewSwitch}</div></div>
+${body}${dock}${lightboxes}`);
 }
 
 /**
@@ -612,22 +722,25 @@ export function linkPage(s: Site, r: PublicRoom, token: string, viewMode?: 'grid
   const forceBoard = viewMode === 'board';
   const showBoard = hasBoard && !forceGrid;
   const base = `/s/${enc(token)}`;
+  const whyCount = list.filter(b => b.why.trim()).length;
   const viewSwitch = hasBoard ? `<nav class="pub-view" aria-label="View"><a href="${base}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${base}?view=grid"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav>` : '';
-  const blocks = list.map(b => {
+  const dock = hasBoard ? `<div class="pub-dock"><nav class="pub-dock-in" aria-label="Switch exhibition view"><a href="${base}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${base}?view=grid"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav></div>` : '';
+  const blocks = list.map((b, i) => {
     const why = b.why.trim(), text = (b.body || '').trim();
     const small = [esc(day(b.madeAt)), esc(b.project), outside(b.link) ? `<a href="${esc(b.link)}" rel="nofollow noopener noreferrer">${esc(cut(host(b.link), 34))}</a>` : ''].filter(Boolean).join(' · ');
-    return `<figure class="blk" id="${esc(b.id)}">${b.file ? `<a class="pic" href="/files/${esc(b.file)}">${thumb(b)}</a>` : `<span class="pic">${thumb(b)}</span>`}<figcaption class="cap"><b>${esc(b.title)}</b>${why ? `<i>${esc(why)}</i>` : ''}${b.file && text ? `<span class="said">${esc(cut(text, 400))}</span>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
+    return `<figure class="blk" id="${esc(b.id)}">${b.file ? `<a class="pic" href="/files/${esc(b.file)}">${thumb(b)}</a>` : `<span class="pic">${thumb(b)}</span>`}<a class="lb-open" href="#lb-${i + 1}" aria-label="Inspect ${esc(b.title || 'item')}">${EXPAND}</a><figcaption class="cap"><b>${esc(b.title)}</b>${why ? `<i>${esc(why)}</i>` : ''}${b.file && text ? `<span class="said">${esc(cut(text, 400))}</span>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
   }).join('\n');
   const gridHtml = list.length ? `<div class="grid">${blocks}</div>` : empty(r.what === 'project' ? 'Nothing in this project yet.' : 'Nothing in this room yet.');
-  const boardHtml = showBoard ? boardMarkup(r.board!, list, b => b.file ? `/files/${b.file}` : null) : '';
+  const boardHtml = showBoard ? boardMarkup(r.board!, list, (_b, idx) => `#lb-${idx + 1}`) : '';
+  const lightboxes = lightboxMarkup(list);
   const body = showBoard
     ? (forceBoard ? boardHtml : `<div class="pub-board-auto"><div class="pub-board-desktop">${boardHtml}</div><div class="pub-board-phone"><p class="pub-board-hint"><a href="${base}?view=board">View arranged Board</a></p>${gridHtml}</div></div>`)
     : gridHtml;
   return page(s, { title: `${r.title} · ${r.name} · Ghast`, desc: `Shared with you by ${r.name}.`, noindex: true,
     foot: `<li><a href="/report/s/${esc(enc(token))}" rel="nofollow">Report this page</a></li>` },
-    `<div class="top">${hero(r, `<span class="by">${esc(r.name)} · shared by link, not public</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="facts"><div><span class="label">By</span><b>${esc(r.name)} <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Who can see this</span><b>Anyone with the link</b></div></div>${viewSwitch}</div>
-${body}`);
+    `<div class="top top-room">${hero(r, `<span class="by">${esc(r.name)} · shared by link, not public</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
+<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b>${esc(r.name)} <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Whys</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Who can see this</span><b>Anyone with the link</b></div></div>${viewSwitch}</div></div>
+${body}${dock}${lightboxes}`);
 }
 
 /** One block on its own page: the thing large, its facts and the owner's why beside it, and the way on through the room. */

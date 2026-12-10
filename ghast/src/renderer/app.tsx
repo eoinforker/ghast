@@ -16,7 +16,7 @@ import { coverStyle, useCover } from './cover';
 import { Avatar } from './avatar';
 import { GridLayer, GridOpts, clickSelect, quickLook, useGrid } from './grid';
 import { layered } from './dialog';
-import { crossfading } from './motion';
+import { crossfading, transitionFocus } from './motion';
 import { installFingers } from './fingers';
 import { Choose, ContextMenu, Focus, Ghost, Icon, I, Mark, MenuItem, Pop, Seg, SkeletonApp, knowCaptures, knowProjectWhys, useToast } from './parts';
 import { installPictures, knowTinies } from './pictures';
@@ -106,7 +106,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         if (first?.dataset.id) scrollAnchor.current = { id: first.dataset.id, top: first.getBoundingClientRect().top - sr.top };
       }
     }
-    setFocusNow(id);
+    transitionFocus(focus, id, () => setFocusNow(id));
   };
   useEffect(() => {
     if (focus || !scrollAnchor.current) return;
@@ -119,6 +119,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       if (Math.abs(delta) > 2) sc.scrollTop += delta;
     });
   }, [focus]);
+  useEffect(() => { document.querySelector<HTMLElement>('.content')?.scrollTo(0, 0); }, [view, tab, lib, project]);
   const [thread, setThread] = useState<string | null>(null);
   const [lens, setLens] = useState<LensID>('agent');
   const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'granola' | 'bookmarks' | 'csv' | 'markdown' | 'instagram' | 'pinterest' | 'newCollection' | 'extension' | null>(null);
@@ -849,8 +850,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
       <main className="main" onPointerDown={gridDown}>
         {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} /></div>
-        : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} /></div> : current && meta && (
-          <div className="content" key={current + tab}>
+        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} /></div> : current && meta && (
+          <div className="content" key={current}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
               onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onShare={() => setSheet('share')}
               onStandard={(label, ids) => { setOpts(o => o.only?.label === label ? { ...o, only: undefined } : { ...o, only: { label, ids } }); setTab('blocks'); }} />
@@ -1214,7 +1215,7 @@ function SavedSheet({ kept, items, projects, onMove, onNewProject, onDone, start
         {items.slice(0, 4).map(e => e.imageFile ? <img key={e.id} src={media(e.imageFile)} alt={displayTitle(e)} /> : <span key={e.id} className="saved-thing-word">{displayTitle(e)}</span>)}
         {items.length > 4 && <em>+{items.length - 4}</em>}
       </div>}
-      <p className="saved-where" role="status">{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></p>
+      <p className="saved-where" role="status"><i className="saved-dot" aria-hidden /><span>{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></span></p>
       <div className="saved-chips" role="radiogroup" aria-label="Move to">
         {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}
         {onNewProject && <NewProjectChip onTouch={() => setTouched(true)} onCreate={onNewProject} />}

@@ -1,4 +1,4 @@
-import { RefObject, useEffect, useLayoutEffect } from 'react';
+import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import { blend, tabNext } from '../core/chrome';
 import { call } from './api';
 
@@ -119,3 +119,98 @@ export function useLeave(ref: RefObject<HTMLElement | null>, ms = 120) {
     };
   }, []);
 }
+
+/**
+ * Finger-tracking drag-to-dismiss for mobile bottom sheets and popovers (<= 640px).
+ * Dragging downward from the top handle/header area tracks the finger with `translate`,
+ * dismissing past 80px or on a fast downward flick, and snapping smoothly back otherwise.
+ */
+export function useSheetDrag(ref: RefObject<HTMLElement | null>, onClose: () => void) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof matchMedia !== 'function') return;
+    let drag: { id: number; startX: number; startY: number; lastY: number; lastT: number; vy: number; active: boolean } | null = null;
+    let resetTimer = 0;
+
+    const clearInline = () => {
+      clearTimeout(resetTimer);
+      el.style.transition = '';
+      el.style.translate = '';
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (!matchMedia('(max-width: 640px)').matches) return;
+      if (e.button !== 0) return;
+      const t = e.target as HTMLElement | null;
+      if (!t || t.closest('input, textarea, select')) return;
+      const rect = el.getBoundingClientRect();
+      const inHandle = !!t.closest('.nc-grab, .nc-head, header') || (e.clientY - rect.top <= 56);
+      if (!inHandle) return;
+      clearTimeout(resetTimer);
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastY: e.clientY, lastT: performance.now(), vy: 0, active: false };
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      if (!drag.active) {
+        if (dy > 8 && dy > Math.abs(dx) * 1.2) {
+          drag.active = true;
+          try { el.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
+          el.style.transition = 'none';
+        } else if (Math.abs(dx) > 10 || dy < -8) {
+          drag = null;
+          return;
+        } else {
+          return;
+        }
+      }
+      e.preventDefault();
+      const now = performance.now(), dt = Math.max(1, now - drag.lastT);
+      drag.vy = (e.clientY - drag.lastY) / dt;
+      drag.lastY = e.clientY;
+      drag.lastT = now;
+      const offset = Math.max(0, dy);
+      el.style.translate = `0px ${offset}px`;
+    };
+
+    const finish = (e: PointerEvent, cancelled: boolean) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const was = drag;
+      drag = null;
+      if (!was.active) return;
+      const stopClick = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
+      el.addEventListener('click', stopClick, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', stopClick, true), 60);
+      const offset = Math.max(0, e.clientY - was.startY);
+      if (!cancelled && (offset > 80 || (offset > 24 && was.vy > 0.55))) {
+        closeRef.current();
+      } else {
+        el.style.transition = 'translate var(--t-quick) var(--ease)';
+        el.style.translate = '0px 0px';
+        const done = () => { el.removeEventListener('transitionend', done); clearInline(); };
+        el.addEventListener('transitionend', done, { once: true });
+        resetTimer = window.setTimeout(done, 240);
+      }
+    };
+
+    const onUp = (e: PointerEvent) => finish(e, false);
+    const onCancel = (e: PointerEvent) => finish(e, true);
+
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onCancel);
+    return () => {
+      clearTimeout(resetTimer);
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onCancel);
+      clearInline();
+    };
+  }, []);
+}
+

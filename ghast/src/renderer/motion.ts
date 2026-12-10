@@ -6,8 +6,110 @@
 // nowhere, and the change itself waits a frame for the transition to begin. The site's page changes use one, where
 // neither matters.) Several changes made in one go (a project, its tab, closing a block) share one fade.
 
+import { flushSync } from 'react-dom';
+
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let fading = false;
+
+type ViewTransitionDoc = Document & {
+  startViewTransition?: (update: () => void) => { finished: Promise<void> };
+};
+
+/**
+ * Runs a state change inside the View Transitions API when supported and motion is allowed,
+ * falling back cleanly to a synchronous call otherwise.
+ */
+export function withTransition(fn: () => void, onDone?: () => void, afterFlush?: () => void): void {
+  const doc = typeof document !== 'undefined' ? (document as ViewTransitionDoc) : null;
+  if (!doc?.startViewTransition || still()) {
+    fn();
+    onDone?.();
+    return;
+  }
+  try {
+    const vt = doc.startViewTransition(() => {
+      flushSync(fn);
+      afterFlush?.();
+    });
+    vt.finished.finally(() => onDone?.());
+  } catch {
+    fn();
+    onDone?.();
+  }
+}
+
+const HERO_NAME = 'ghast-hero';
+
+function clearHero() {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll<HTMLElement>('[data-vt-hero]').forEach(el => {
+    el.style.viewTransitionName = '';
+    delete el.dataset.vtHero;
+  });
+}
+
+function markHero(el: HTMLElement | null) {
+  if (!el) return;
+  el.style.viewTransitionName = HERO_NAME;
+  el.dataset.vtHero = '1';
+}
+
+function gridHero(id: string): HTMLElement | null {
+  if (typeof document === 'undefined' || typeof CSS === 'undefined') return null;
+  const esc = CSS.escape(id);
+  const el = document.querySelector<HTMLElement>(
+    `.content .block[data-id="${esc}"] .b-pic > img, .content .thumb[data-id="${esc}"] .pic > img`,
+  );
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > window.innerHeight) return null;
+  return el;
+}
+
+function stageHero(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  return document.querySelector<HTMLElement>(
+    '.focus-stage .zoomer > img, .focus-stage > img, .focus-stage .player-still > img',
+  );
+}
+
+/**
+ * Shared-element View Transition when opening a block into Focus (null -> id)
+ * or closing Focus back to the grid (id -> null). Guarantees only one element
+ * holds `view-transition-name: ghast-hero` per snapshot and cleans up immediately.
+ */
+export function transitionFocus(fromId: string | null, toId: string | null, apply: () => void): void {
+  const opening = !fromId && !!toId;
+  const closing = !!fromId && !toId;
+  const doc = typeof document !== 'undefined' ? (document as ViewTransitionDoc) : null;
+  if ((!opening && !closing) || !doc?.startViewTransition || still()) {
+    clearHero();
+    apply();
+    return;
+  }
+  clearHero();
+  if (opening && toId) {
+    const src = gridHero(toId);
+    if (!src) { apply(); return; }
+    markHero(src);
+    withTransition(() => {
+      clearHero();
+      apply();
+    }, clearHero, () => {
+      markHero(stageHero());
+    });
+  } else if (closing && fromId) {
+    const src = stageHero();
+    if (!src) { apply(); return; }
+    markHero(src);
+    withTransition(() => {
+      clearHero();
+      apply();
+    }, clearHero, () => {
+      markHero(gridHero(fromId));
+    });
+  }
+}
 
 /** The new view fades in, with nothing laid over it. */
 function fadeIn() {

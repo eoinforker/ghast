@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { sourceOf } from '../core/story';
 import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
@@ -9,7 +9,7 @@ import { findBacklinks, outgoingMentions, toggleLink } from '../core/links';
 import { ENTRY_STATUSES, Entry, EntryStatus, KIND_LABEL, STAGES, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
 import { ago, call, fmtDay, fmtTime, media, onWeb, thumb } from './api';
 import { OnComputer } from './web';
-import { layered, useLayer } from './dialog';
+import { layered, useLayer, useSheetDrag } from './dialog';
 import { Anchor, pointRect, useAnchored } from './anchor';
 import { marks, selection, useMarks } from './selection';
 import { Zoomable } from './zoomable';
@@ -141,10 +141,12 @@ export function Thumb({ entry, height, onClick, selected, caption, why, draggabl
  * that shape (pictures.ts puts a soft small version on it when there is one). `box` is the shape of the space it sits
  * in: a picture wider than that fills it across, a narrower one fills it down.
  */
-export function shaped(entry: Pick<Entry, 'id' | 'width' | 'height' | 'tiny' | 'imageFile'>, box?: number): Record<string, unknown> {
+export function shaped(entry: Pick<Entry, 'id' | 'width' | 'height' | 'tiny' | 'imageFile'> & { colours?: string[] }, box?: number): Record<string, unknown> {
   const tiny = validTiny(entry.tiny) ? entry.tiny : null;
   const out: Record<string, unknown> = { 'data-entry': entry.id, 'data-file': entry.imageFile, ...(tiny ? { 'data-tiny': '' } : {}) };
   const style: Record<string, string> = tiny ? { '--tiny': `url("${tiny}")` } : {};
+  const tone = entry.colours?.find(c => HEX6.test(c));
+  if (tone) style['--mat'] = `color-mix(in srgb, ${tone} 10%, var(--card-2))`;
   if (entry.width && entry.height) {
     style.aspectRatio = `${entry.width} / ${entry.height}`;
     if (box) out.className = entry.width / entry.height >= box ? 'fill-w' : 'fill-h';
@@ -174,6 +176,35 @@ export function SkeletonApp() {
   );
 }
 
+const loadedSrcs = new Set<string>();
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+/**
+ * Grid picture with calm warm-stone (or subtle dominant-colour) placeholder and smooth opacity reveal.
+ * Cached or already-complete images start loaded immediately so screenshots and returning views never flash blank.
+ */
+function BlockImage({ entry, title, small }: { entry: Entry; title: string; small?: boolean }) {
+  const src = thumb(entry.imageFile!, small ? 120 : 280);
+  const host = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const img = host.current?.querySelector('img');
+    if (!img) return;
+    const done = () => { loadedSrcs.add(src); img.classList.add('loaded'); };
+    if (loadedSrcs.has(src) || (img.complete && img.naturalWidth > 0)) { done(); return; }
+    img.classList.remove('loaded');
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+    return () => { img.removeEventListener('load', done); img.removeEventListener('error', done); };
+  }, [src]);
+
+  return (
+    <span ref={host} style={{ display: 'contents' }}>
+      <img src={thumb(entry.imageFile!, small ? 120 : 280)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
+    </span>
+  );
+}
+
 /** A block in a grid: every capture gets the same square of space, like a channel on Are.na. */
 export function Block({ entry, onClick, selected, why, count, small, highlight }: {
   entry: Entry; onClick?: (e: React.MouseEvent) => void; selected?: boolean; why?: boolean; count?: number; small?: boolean; highlight?: string;
@@ -187,13 +218,15 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
   // A link drawn as its words (no picture) already shows its title and its site: the line under it says only what it is.
   const linkSaid = entry.kind === 'link' && !entry.imageFile && !video && !!entry.title.trim() && title === entry.title;
   const line = said || linkSaid ? KIND_LABEL[entry.kind] : title;
+  const tone = entry.imageFile ? entry.colours?.find(c => HEX6.test(c)) : undefined;
+  const picStyle: React.CSSProperties | undefined = tone ? { ['--mat' as any]: `color-mix(in srgb, ${tone} 10%, var(--card-2))` } : undefined;
   const renderWhy = (s: string) => highlight?.trim()
     ? highlightParts(s, highlight).map((p, i) => p.hit ? <mark key={i} className="why-hit">{p.text}</mark> : p.text)
     : s;
   return (
     <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${entry.imageFile || video ? 'print' : 'card'}${entry.status ? ` st-${entry.status}` : ''}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
-      <div className="b-pic">
-        {entry.imageFile ? <img src={thumb(entry.imageFile, small ? 120 : 280)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
+      <div className="b-pic" style={picStyle}>
+        {entry.imageFile ? <BlockImage entry={entry} title={title} small={small} />
           : video ? <HoverVideo file={entry.mediaFile!} />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
@@ -362,6 +395,54 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   }, [prev?.id, next?.id, connecting, framing, cropping, more]);
 
   const frames = entry.frames?.length ? entry.frames : null;
+  const multiFrame = !!frames && frames.length > 1;
+  const [swipeX, setSwipeX] = useState(0);
+  const [swiping, setSwiping] = useState(false);
+  const swipeRef = useRef<{ id: number; startX: number; startY: number; locked: boolean } | null>(null);
+  const onFrameDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!multiFrame || e.button !== 0) return;
+    const t = e.target as HTMLElement | null;
+    if (t?.closest('.zoomer.in, .frame-nav, .zoom-tools')) return;
+    swipeRef.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, locked: false };
+  };
+  const onFrameMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipeRef.current;
+    if (!s || e.pointerId !== s.id || !frames) return;
+    const dx = e.clientX - s.startX, dy = e.clientY - s.startY;
+    if (!s.locked) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        s.locked = true;
+        setSwiping(true);
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+      } else if (Math.abs(dy) > 12) {
+        swipeRef.current = null;
+        return;
+      } else {
+        return;
+      }
+    }
+    const atEdge = (dx > 0 && frame === 0) || (dx < 0 && frame === frames.length - 1);
+    setSwipeX(atEdge ? dx * 0.18 : dx * 0.52);
+  };
+  const endFrameSwipe = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const s = swipeRef.current;
+    if (!s || e.pointerId !== s.id) return;
+    swipeRef.current = null;
+    if (s.locked && frames) {
+      const dx = e.clientX - s.startX;
+      const el = e.currentTarget;
+      const stopClick = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
+      el.addEventListener('click', stopClick, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', stopClick, true), 60);
+      if (!cancelled) {
+        if (dx < -44 && frame < frames.length - 1) setFrame(f => Math.min(frames.length - 1, f + 1));
+        else if (dx > 44 && frame > 0) setFrame(f => Math.max(0, f - 1));
+      }
+    }
+    setSwiping(false);
+    setSwipeX(0);
+  };
+
   const image = frames ? frames[frame]?.imageFile : entry.imageFile;
   const film = isVideoFile(entry.mediaFile) ? entry.mediaFile : null;
   const live = entry.kind === 'link' && entry.mediaFile && /\.html?$/i.test(entry.mediaFile) ? entry.mediaFile : null;
@@ -401,6 +482,22 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     </div>
   );
 
+  const stageMedia = film ? <FilmStage entry={entry} file={film} trim={trim} setTrim={setTrim} duration={duration} setDuration={setDuration} onKeep={keepTrim} />
+    : cropping && croppable ? <CropStage key={entry.id} entry={entry} onKeep={keepCrop} onCancel={() => setCropping(false)} />
+    : live && onWeb ? (image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} /> : <div className="focus-words"><OnComputer>This is a page that was kept whole. It opens in Ghast on a computer.</OnComputer></div>)
+    : live ? <iframe key={live} src={media(live)} sandbox="allow-scripts" title={displayTitle(entry)} />
+    : entry.link && playerOf(entry.link) ? <Player key={entry.id} entry={entry} image={image} />
+    : image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} />
+    : <div className={`focus-words fw-${entry.kind}`}>
+        {entry.kind !== 'text' && entry.kind !== 'iteration' && <span className="fw-k">{KIND_LABEL[entry.kind]}</span>}
+        {entry.kind === 'iteration' && entry.prompt ? <p className="quote">“{entry.prompt}”</p> : null}
+        {entry.kind === 'note' ? (
+          <textarea className="fw-edit" value={body} rows={10} placeholder="Write a note, project diary, or how-to. Use [[Title]] or Connect to link any block."
+            onChange={e => setBody(e.target.value)} onBlur={() => body !== entry.body && save({ body })} />
+        ) : entry.body.trim() ? <p className={entry.kind === 'text' ? 'quote' : ''}>{entry.kind === 'text' ? quoted(entry.body.trim()) : entry.body.trim()}</p> : null}
+        {entry.kind !== 'note' && !entry.body.trim() && !entry.prompt && <p className="quiet">{displayTitle(entry)}</p>}
+      </div>;
+
   return (
     <div className="focus" ref={page}>
       <div className="focus-top">
@@ -413,23 +510,30 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
         </div>
       </div>
       <div className="focus-sheet">
-        <div className="focus-stage">
-          {film ? <FilmStage entry={entry} file={film} trim={trim} setTrim={setTrim} duration={duration} setDuration={setDuration} onKeep={keepTrim} />
-            : cropping && croppable ? <CropStage key={entry.id} entry={entry} onKeep={keepCrop} onCancel={() => setCropping(false)} />
-            : live && onWeb ? (image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} /> : <div className="focus-words"><OnComputer>This is a page that was kept whole. It opens in Ghast on a computer.</OnComputer></div>)
-            : live ? <iframe key={live} src={media(live)} sandbox="allow-scripts" title={displayTitle(entry)} />
-            : entry.link && playerOf(entry.link) ? <Player key={entry.id} entry={entry} image={image} />
-            : image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} />
-            : <div className={`focus-words fw-${entry.kind}`}>
-                {entry.kind !== 'text' && entry.kind !== 'iteration' && <span className="fw-k">{KIND_LABEL[entry.kind]}</span>}
-                {entry.kind === 'iteration' && entry.prompt ? <p className="quote">“{entry.prompt}”</p> : null}
-                {entry.kind === 'note' ? (
-                  <textarea className="fw-edit" value={body} rows={10} placeholder="Write a note, project diary, or how-to. Use [[Title]] or Connect to link any block."
-                    onChange={e => setBody(e.target.value)} onBlur={() => body !== entry.body && save({ body })} />
-                ) : entry.body.trim() ? <p className={entry.kind === 'text' ? 'quote' : ''}>{entry.kind === 'text' ? quoted(entry.body.trim()) : entry.body.trim()}</p> : null}
-                {entry.kind !== 'note' && !entry.body.trim() && !entry.prompt && <p className="quiet">{displayTitle(entry)}</p>}
-              </div>}
-          {frames && <div className="frames">{frames.map((f, n) => <button key={n} className={n === frame ? 'on' : ''} onClick={() => setFrame(n)}><img src={media(f.imageFile)} alt={f.name ?? ''} /></button>)}</div>}
+        <div className={`focus-stage${multiFrame ? ' has-frames' : ''}`}>
+          {multiFrame && frames ? (
+            <>
+              <div className="frame-stage" onPointerDown={onFrameDown} onPointerMove={onFrameMove} onPointerUp={e => endFrameSwipe(e, false)} onPointerCancel={e => endFrameSwipe(e, true)}>
+                <div className="frame-track" style={{ translate: swipeX ? `${swipeX}px 0px` : undefined, transition: swiping ? 'none' : 'translate var(--t-quick) var(--ease)' }}>
+                  {stageMedia}
+                </div>
+                <span className="frame-pill" aria-live="polite">{frame + 1} / {frames.length}</span>
+                {frame > 0 && <button type="button" className="frame-nav prev" aria-label="Previous frame" onClick={() => setFrame(f => Math.max(0, f - 1))}><Icon d={I.left} size={15} /></button>}
+                {frame < frames.length - 1 && <button type="button" className="frame-nav next" aria-label="Next frame" onClick={() => setFrame(f => Math.min(frames.length - 1, f + 1))}><Icon d={I.right} size={15} /></button>}
+              </div>
+              <div className="frame-dots" role="tablist" aria-label="Sequence frames">
+                {frames.map((f, n) => (
+                  <button key={n} type="button" role="tab" aria-selected={n === frame} aria-label={f.name ? `Frame ${n + 1}: ${f.name}` : `Frame ${n + 1} of ${frames.length}`} className={n === frame ? 'on' : ''} onClick={() => setFrame(n)} />
+                ))}
+              </div>
+              <div className="frames">{frames.map((f, n) => <button key={n} type="button" className={n === frame ? 'on' : ''} onClick={() => setFrame(n)}><img src={media(f.imageFile)} alt={f.name ?? ''} /></button>)}</div>
+            </>
+          ) : (
+            <>
+              {stageMedia}
+              {frames && <div className="frames">{frames.map((f, n) => <button key={n} type="button" className={n === frame ? 'on' : ''} onClick={() => setFrame(n)}><img src={media(f.imageFile)} alt={f.name ?? ''} /></button>)}</div>}
+            </>
+          )}
         </div>
         <aside className="focus-side">
           <input className="f-title" value={title} placeholder={displayTitle(entry)} onChange={e => setTitle(e.target.value)} onBlur={() => title !== entry.title && save({ title })} />
@@ -618,6 +722,7 @@ export function Pop({ className, label, onClose, children, anchor }: { className
   const box = useRef<HTMLDivElement>(null);
   useLayer(box, onClose, { rows: '.pop-row' });
   useAnchored(box, anchor);
+  useSheetDrag(box, onClose);
   return <div ref={box} tabIndex={-1} role="dialog" aria-label={label} className={`pop ${className}`}>{children}</div>;
 }
 

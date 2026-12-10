@@ -1,7 +1,9 @@
-/* Ghast, the home page, to the standard in site/STANDARD.md.
-   Four things only: white, one huge tight headline per screen, real objects with their own soft shadows, and small
-   grey words under them. No lines, no boxes, no numbers. Colour comes from the works.
-   Motion is opacity and a little scroll-linked drift (home.js), slow and eased out, only under html.motion. */
+/* Ghast, the home page, to Brand v6 editorial standards.
+   Warm gallery paper, architectural ink, real museum and guest works, and the interactive Studio Specimen.
+   Motion uses only Ghast's CSS tokens (--t-quick, --t-gentle, --ease) and respects prefers-reduced-motion. */
+:root {
+  --t-caret: 1s;
+}
 body.s-home {
   --bg: #ffffff;
   --h-grey: #595957;      /* crisp editorial grey headings: 7.0:1 on white */
@@ -10,37 +12,36 @@ body.s-home {
   --tint-why: #c8efd9;    /* the one green block, behind "why" */
   --tint-why-on: #a9e6c4; /* the block when "why" is pointed at, focused or tapped */
   --panel: #f4f4f2;
+  --studio-bg: #fafaf8;
+  --studio-card: #ffffff;
+  --studio-well: #f2f1ed;
   --shadow: rgba(0, 0, 0, .22);
-  --t-reveal-std: 1.4s; --ease-out-std: cubic-bezier(.16, 1, .3, 1);
   background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body.s-home { --bg: #0a0a0a; --h-grey: #b0b0ae; --s-grey: #b8b8b6; --settle-from: #4a4a48; --tint-why: #145339; --tint-why-on: #1a6b4a; --panel: #161616; --shadow: rgba(0, 0, 0, .68); }
+  :root:not([data-theme="light"]) body.s-home { --bg: #0a0a0a; --h-grey: #b0b0ae; --s-grey: #b8b8b6; --settle-from: #4a4a48; --tint-why: #145339; --tint-why-on: #1a6b4a; --panel: #161616; --studio-bg: #111110; --studio-card: #181817; --studio-well: #20201e; --shadow: rgba(0, 0, 0, .68); }
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .s-bleed { opacity: .42; } }
 :root[data-theme="dark"] .s-bleed { opacity: .42; }
-:root[data-theme="dark"] body.s-home { --bg: #0a0a0a; --h-grey: #b0b0ae; --s-grey: #b8b8b6; --settle-from: #4a4a48; --tint-why: #145339; --tint-why-on: #1a6b4a; --panel: #161616; --shadow: rgba(0, 0, 0, .68); }
+:root[data-theme="dark"] body.s-home { --bg: #0a0a0a; --h-grey: #b0b0ae; --s-grey: #b8b8b6; --settle-from: #4a4a48; --tint-why: #145339; --tint-why-on: #1a6b4a; --panel: #161616; --studio-bg: #111110; --studio-card: #181817; --studio-well: #20201e; --shadow: rgba(0, 0, 0, .68); }
 
 .s-home main { overflow-x: clip; }
 .s-home main section { text-align: center; }
 .s-home h2 { font-family: var(--say); font-optical-sizing: auto; }
 
 /* The grey heading and its small grey line, as every feature screen has them. */
-.s-head { max-width: 26rem; margin: 0 auto; padding: 0 20px; }
-.s-home main h2 { color: var(--ink); font-size: clamp(26px, 2.3vw, 36px); font-weight: 400; line-height: 1.02; letter-spacing: -.034em; }
-.s-head p, .s-note { max-width: 18.5em; margin: 16px auto 0; color: var(--s-grey); font: 400 14.5px/1.38 var(--sans); letter-spacing: -.012em; }
-.s-note { max-width: none; margin-top: 24px; }
+.s-head { max-width: 28rem; margin: 0 auto; padding: 0 20px; }
+.s-home main h2 { color: var(--ink); font-size: clamp(26px, 2.4vw, 38px); font-weight: 400; line-height: 1.02; letter-spacing: -.034em; }
+.s-head p, .s-note { max-width: 22em; margin: 14px auto 0; color: var(--s-grey); font: 400 14.5px/1.4 var(--sans); letter-spacing: -.012em; }
+.s-note { max-width: none; margin-top: 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* The hero: the line, huge and tight, and a real object standing in front of its last words. */
-.s-hero { position: relative; padding: clamp(32px, 8vh, 92px) 0 0; }
+.s-hero { position: relative; padding: clamp(28px, 6.5vh, 76px) 0 0; }
 .s-hero h1 { position: relative; z-index: 1; margin: 0 auto; color: var(--ink); font: 400 clamp(44px, 8.2vw, 152px)/.88 var(--say); letter-spacing: -.036em; font-optical-sizing: auto; white-space: nowrap; }
 .s-hero h1 > span { display: block; }
 .mark-why { position: relative; display: inline-block; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mark-why::before { content: ""; position: absolute; z-index: -1; left: -.04em; right: .02em; top: .14em; bottom: .02em; background: var(--tint-why); }
-/* "why" answers the pointer, a focus or a tap: its green block opens out to hold the whole word, and a why the example
-   keeps comes up over it, small, with the work it was said on, the way a capture carries its reason. It stays while
-   pointed at, focused or tapped open; a tap anywhere else, or Escape, puts it away. Placed by home.js; without it,
-   it sits over the line's centre. */
 .mark-why:focus-visible { outline: 2px solid var(--ink); outline-offset: .12em; border-radius: .06em; }
 .s-hero.why-on .mark-why::before { left: -.1em; right: -.08em; top: .06em; bottom: -.07em; background: var(--tint-why-on); }
 .why-note { --nx: 50%; --ny: 0px; position: absolute; z-index: 4; left: var(--nx); top: var(--ny); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(21rem, calc(100vw - 32px)); margin: 0; padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--bg); box-shadow: 0 14px 34px -18px var(--shadow), 0 0 0 1px var(--line); text-align: left; translate: -50% calc(-100% - 12px); opacity: 0; visibility: hidden; pointer-events: none; }
@@ -49,23 +50,19 @@ body.s-home {
 .why-note span { display: block; margin-top: 4px; color: var(--s-grey); font: 400 12px/1.2 var(--sans); }
 .why-note.below { translate: -50% 10px; }
 .s-hero.why-on .why-note { opacity: 1; visibility: visible; }
-.motion .mark-why::before { transition: left .26s var(--ease-out-std), right .26s var(--ease-out-std), top .26s var(--ease-out-std), bottom .26s var(--ease-out-std), background-color .26s var(--ease-out-std); }
-.motion .why-note { transition: opacity .3s var(--ease-out-std), visibility 0s linear .3s; }
-.motion .s-hero.why-on .why-note { transition: opacity .3s var(--ease-out-std) .06s, visibility 0s; }
-/* The drawing set stands about 430px tall at most; --ar is its width over its height, and a wide one is capped. */
-.s-obj { --ar: 1.2837; --H: min(430px, 30vw, 47svh); position: relative; z-index: 2; width: min(calc(var(--H) * var(--ar)), min(680px, 47vw)); margin: calc(-1 * clamp(4px, .55vw, 10px)) auto 0; }
+.motion .mark-why::before { transition: left var(--t-gentle) var(--ease), right var(--t-gentle) var(--ease), top var(--t-gentle) var(--ease), bottom var(--t-gentle) var(--ease), background-color var(--t-gentle) var(--ease); }
+.motion .why-note { transition: opacity var(--t-gentle) var(--ease), visibility var(--t-instant) linear var(--t-gentle); }
+.motion .s-hero.why-on .why-note { transition: opacity var(--t-gentle) var(--ease), visibility var(--t-instant); }
+/* The drawing set stands about 420px tall at most; --ar is its width over its height, and a wide one is capped. */
+.s-obj { --ar: 1.2837; --H: min(410px, 29vw, 45svh); position: relative; z-index: 2; width: min(calc(var(--H) * var(--ar)), min(660px, 46vw)); margin: calc(-1 * clamp(4px, .55vw, 10px)) auto 0; }
 .s-lift { position: relative; }
 .s-lift::after { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: 2%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
 .cut { width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .12)); }
-/* The ghost perches on the drawing set's open case, low enough that it never covers a letter: its feet at 66% of the
-   set's height, 38% across, sunk a little into the case, so it sits. --gw is its width, and about its height. */
 .s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(38% - var(--gw) / 2); top: calc(66% - var(--gw)); width: var(--gw); }
 .s-perch .sketch { width: 100%; }
-.s-sub { margin-top: clamp(20px, 3vh, 36px); color: var(--h-grey); font: 400 clamp(22px, 1.85vw, 30px)/1.08 var(--say); letter-spacing: -.032em; }
+.s-sub { margin-top: clamp(18px, 2.8vh, 32px); color: var(--h-grey); font: 400 clamp(22px, 1.85vw, 30px)/1.08 var(--say); letter-spacing: -.032em; }
 
-/* Round the line, a few things kept with their line of why, as the app keeps them: the example's works, and one of the
-   owner's photographs. Small, flat and still; on a computer they sit round the drawing set and drift a little with the scroll,
-   on a phone they stand in a row under the line. */
+/* Round the line, a few things kept with their line of why, as the app keeps them. */
 .s-kept { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .s-kept li { position: absolute; text-align: left; }
 .hk { margin: 0; }
@@ -80,53 +77,221 @@ body.s-home {
 .s-sub { z-index: 1; }
 
 /* The why: one grey line that settles into ink as it is read. */
-.s-say { display: grid; place-items: center; min-height: 76vh; padding: 0 20px; }
-/* Behind it, walkers on a summit above the mist (supplied by Eoin Forker), faded into the page at top and bottom. */
-.s-say { position: relative; isolation: isolate; }
+.s-say { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 58vh; padding: 0 20px; }
 .s-bleed { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 60%, transparent 94%); mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 60%, transparent 94%); }
 .s-say p { max-width: 13.5em; color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); font: 400 clamp(36px, 4.5vw, 72px)/.98 var(--say); letter-spacing: -.036em; text-wrap: balance; }
 
 /* Captures at their own shapes, in a row wider than the screen, each with a small grey label. */
-.s-row { padding: 8vh 0 10vh; }
+.s-row { padding: 6vh 0 7vh; }
 .s-strip-move { width: 100%; }
-.s-strip { display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 3.6vw, 60px); width: max-content; margin: clamp(44px, 7vh, 72px) 0 0 50%; translate: -50% 0; }
+.s-strip { display: flex; align-items: flex-end; justify-content: center; gap: clamp(28px, 3.6vw, 60px); width: max-content; margin: clamp(36px, 5.5vh, 58px) 0 0 50%; translate: -50% 0; }
 .s-strip > div { flex: none; }
 .cap { margin: 0; }
 .cap img, .cap video { display: block; width: auto; max-width: none; border-radius: 2px; background: var(--panel); outline: 1px solid var(--line); outline-offset: -1px; }
-.by { margin-left: 4px; color: var(--h-grey); font: 400 12px/1 var(--sans); letter-spacing: -.01em; transition: color .15s; }
+.by { margin-left: 4px; color: var(--h-grey); font: 400 12px/1 var(--sans); letter-spacing: -.01em; transition: color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .by:hover { color: var(--ink); } }
 .wk .by { margin-left: 0; }
 .wk span .by::before { content: "\00b7  "; }
 .cap figcaption { margin-top: 12px; color: var(--s-grey); font: 400 13.5px/1 var(--argue); letter-spacing: 0; }
-.s-strip .h1 :is(img, video) { height: clamp(140px, 12.6vw, 196px); }
-.s-strip .h2 :is(img, video) { height: clamp(112px, 10vw, 156px); }
-.s-strip .h3 :is(img, video) { height: clamp(150px, 13.8vw, 214px); }
-.s-why { max-width: 30rem; margin: clamp(44px, 7vh, 72px) auto 0; padding: 0 20px; }
-.s-why .why { min-height: 2.6em; color: var(--ink); font-size: clamp(20px, 1.6vw, 24px); line-height: 1.3; }
-.s-why figcaption { margin-top: 10px; color: var(--s-grey); font: 400 12px/1 var(--mono); letter-spacing: -.01em; }
+.s-strip .h1 :is(img, video) { height: clamp(134px, 12vw, 186px); }
+.s-strip .h2 :is(img, video) { height: clamp(108px, 9.6vw, 148px); }
+.s-strip .h3 :is(img, video) { height: clamp(144px, 13.2vw, 204px); }
+.s-why { max-width: 30rem; margin: clamp(34px, 5vh, 54px) auto 0; padding: 0 20px; }
+.s-why .why { min-height: 2.2em; color: var(--ink); font-size: clamp(20px, 1.6vw, 24px); line-height: 1.3; }
+.s-why figcaption { margin-top: 8px; color: var(--s-grey); font: 400 12px/1 var(--mono); letter-spacing: -.01em; }
 
-/* Live why-to-standard vignette right below .s-why (JS-revealed, compact, zero bloat). */
-.s-try { max-width: 32rem; margin: 28px auto 0; padding: 0 20px; }
-.s-try-form { display: flex; gap: 6px; padding: 5px 5px 5px 14px; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
-.s-try-form input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: italic 15px/1.2 var(--argue); outline: none; }
-.s-try-form input::placeholder { color: var(--s-grey); font: 400 13.5px/1.2 var(--sans); font-style: normal; }
-.s-try-form button { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 13px/1 var(--sans); cursor: pointer; transition: opacity .15s; }
-@media (hover: hover) and (pointer: fine) { .s-try-form button:hover { opacity: .82; } }
-.s-try-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
-.s-try-chips button { height: 26px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: var(--s-grey); font: 400 12px/1 var(--mono); cursor: pointer; transition: background-color .15s, color .15s; }
-@media (hover: hover) and (pointer: fine) { .s-try-chips button:hover { background: var(--panel); color: var(--ink); } }
-.s-try-out { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px 10px; margin: 12px 0 0; min-height: 22px; }
-.s-try-tag { padding: 2px 8px; border-radius: 999px; background: var(--tint-why); color: var(--ink); font: 400 11px/1.4 var(--mono); letter-spacing: -.01em; }
-.s-try-line { color: var(--ink-2); font: 400 15px/1.3 var(--argue); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* ==========================================================================
+   Interactive Studio Specimen (Signature Centerpiece)
+   Tactile Grid <-> Board canvas + live Brand Standard, WCAG Contrast,
+   CSS/Figma Tokens, Digital Garden preview, and Floating Capsule Dock.
+   ========================================================================== */
+.s-studio { padding: 4vh 20px 8vh; }
+.s-studio-head { max-width: 34rem; }
+.s-studio-head p { max-width: 32em; }
+
+.st-frame { max-width: 1120px; margin: clamp(28px, 4vh, 42px) auto 0; border-radius: 20px; background: var(--studio-bg); border: 1px solid var(--line); text-align: left; overflow: hidden; }
+.st-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--studio-card); }
+.st-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 400 13px/1.2 var(--sans); color: var(--s-grey); }
+.st-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--go); flex: none; }
+.st-proj { color: var(--ink); font: 500 14.5px/1 var(--say); letter-spacing: -.02em; }
+.st-sep { opacity: .45; }
+.st-tally { padding: 3px 9px; border-radius: 999px; background: var(--studio-well); color: var(--ink-2); font: 400 11.5px/1.2 var(--mono); }
+
+.st-controls { display: flex; align-items: center; gap: 8px; }
+.st-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--studio-well); border: 1px solid var(--line); }
+.st-seg button { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--s-grey); font: 500 12.5px/1 var(--sans); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.st-seg button[aria-selected="true"] { background: var(--studio-card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+@media (hover: hover) and (pointer: fine) { .st-seg button[aria-selected="false"]:hover { color: var(--ink); } }
+.st-reset { height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--s-grey); font: 500 12px/1 var(--sans); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-reset:hover { background: var(--studio-well); color: var(--ink); border-color: var(--line-2); } }
+
+.st-body { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.st-left { padding: 18px; border-right: 1px solid var(--line); min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.st-right { padding: 16px 20px 18px; min-width: 0; display: flex; flex-direction: column; background: var(--studio-card); }
+
+/* Left: 3 curated 4:3 Cosmos-style reference cards */
+.st-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.st-card { display: flex; flex-direction: column; border-radius: 12px; background: var(--studio-card); border: 1px solid var(--line); overflow: hidden; cursor: pointer; transition: border-color var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-card:hover { border-color: var(--line-2); } }
+.st-card:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+.st-card.is-selected { border-color: var(--go); box-shadow: 0 0 0 1px var(--go); }
+.st-card.is-cited { background: var(--tint); border-color: var(--go); }
+.st-card[data-st-status="dropped"] .st-thumb img { opacity: .52; filter: grayscale(.65); }
+
+.st-thumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--studio-well); border-bottom: 1px solid var(--line); }
+.st-thumb img { width: 100%; height: 100%; object-fit: cover; transition: opacity var(--t-gentle) var(--ease); }
+.st-badge { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px; font: 500 11px/1 var(--sans); letter-spacing: -.01em; border: 1px solid var(--line); background: var(--studio-card); color: var(--ink-2); }
+.st-badge.is-chosen { background: var(--go); color: var(--go-ink); border-color: transparent; }
+.st-badge.is-exploring { background: var(--studio-card); color: var(--ink); }
+.st-badge.is-dropped { background: var(--studio-well); color: var(--s-grey); text-decoration: line-through; }
+
+.st-card-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.st-card-head { display: flex; flex-direction: column; gap: 2px; }
+.st-role { color: var(--s-grey); font: 400 10.5px/1.2 var(--mono); }
+.st-card-title { color: var(--ink); font: 500 12.5px/1.25 var(--sans); letter-spacing: -.015em; }
+.st-card-why { color: var(--ink-2); font-size: 13.5px; line-height: 1.34; }
+
+/* Inline Why Composer */
+.st-composer { margin-top: 2px; padding: 12px 14px; border-radius: 12px; background: var(--studio-card); border: 1px solid var(--line); display: grid; gap: 10px; }
+.st-composer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.st-composer-label { color: var(--s-grey); font: 400 12.5px/1.2 var(--sans); }
+.st-composer-label strong { color: var(--ink); font-weight: 500; }
+.st-status-row { display: inline-flex; gap: 4px; }
+.st-status-btn { height: 24px; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--s-grey); font: 500 11.5px/1 var(--sans); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-status-btn:hover { color: var(--ink); border-color: var(--line-2); } }
+.st-status-btn.is-on { background: var(--ink); color: var(--paper); border-color: transparent; }
+.st-status-btn.is-on[data-st-set-status="chosen"] { background: var(--go); color: var(--go-ink); }
+
+.st-input-wrap { display: flex; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--studio-well); border: 1px solid var(--line); transition: border-color var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
+.st-input-wrap:focus-within { border-color: var(--go); background: var(--studio-card); }
+.st-why-input { width: 100%; border: 0; background: transparent; color: var(--ink); font: italic 400 16px/1.3 var(--argue); outline: none; }
+.st-why-input::placeholder { color: var(--s-grey); font-style: normal; font-family: var(--sans); font-size: 13.5px; }
+
+.st-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.st-presets-label { color: var(--s-grey); font: 400 12px/1 var(--sans); margin-right: 2px; }
+.st-chip { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--s-grey); font: 500 12px/1 var(--sans); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-chip:hover { background: var(--studio-well); color: var(--ink); border-color: var(--line-2); } }
+.st-chip.is-on { background: var(--tint); color: var(--go); border-color: var(--go); }
+
+/* Left: Interactive Draggable Board View */
+.st-board-pane { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.st-board-head, .st-board-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font: 400 12px/1.2 var(--sans); color: var(--s-grey); }
+.st-board-reset, .st-board-add { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--studio-card); color: var(--ink-2); font: 500 12px/1 var(--sans); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-board-reset:hover, .st-board-add:hover { background: var(--studio-well); color: var(--ink); border-color: var(--line-2); } }
+
+.st-board-stage { position: relative; height: 392px; border-radius: 14px; background: var(--studio-well); border: 1px solid var(--line); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.st-board-grid { position: absolute; inset: 12px; border: 1px dashed var(--line); border-radius: 8px; pointer-events: none; opacity: .55; }
+.st-bcard { position: absolute; left: 0; top: 0; width: 176px; border-radius: 10px; background: var(--studio-card); border: 1px solid var(--line); box-shadow: 0 10px 24px -16px var(--shadow); cursor: grab; overflow: hidden; transition: border-color var(--t-quick) var(--ease); }
+.st-bcard.is-dragging { cursor: grabbing; border-color: var(--go); box-shadow: 0 18px 34px -16px var(--shadow), 0 0 0 1px var(--go); }
+.st-bcard.is-selected { border-color: var(--go); box-shadow: 0 12px 26px -16px var(--shadow), 0 0 0 1px var(--go); }
+.st-bcard:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+.st-bcard-img { display: block; width: 100%; height: 92px; object-fit: cover; border-bottom: 1px solid var(--line); pointer-events: none; }
+.st-bcard-in { padding: 8px 10px 9px; display: grid; gap: 3px; min-width: 0; }
+.st-bcard-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.st-bcard-title { min-width: 0; flex: 1; color: var(--ink); font: 500 11.5px/1.2 var(--sans); letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-bcard-tag { flex: none; padding: 2px 6px; border-radius: 999px; font: 500 10px/1.2 var(--sans); background: var(--studio-well); color: var(--s-grey); white-space: nowrap; }
+.st-bcard-tag.is-chosen { background: var(--tint); color: var(--go); }
+.st-bcard-tag.is-dropped { text-decoration: line-through; }
+.st-bcard .why { font-size: 12.5px; line-height: 1.3; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.st-bcard.is-note { width: 168px; background: var(--tint); border-color: var(--go); }
+.st-bcard.is-note .st-bcard-title { color: var(--go); }
+
+/* Right: Crisp Underline Tabs + Living Brand Standard / Tokens / Garden */
+.st-tabs { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.st-tabs button { position: relative; padding: 4px 0 11px; border: 0; background: none; color: var(--s-grey); font: 500 13.5px/1 var(--sans); letter-spacing: -.01em; cursor: pointer; transition: color var(--t-quick) var(--ease); }
+.st-tabs button[aria-selected="true"] { color: var(--ink); }
+.st-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .st-tabs button[aria-selected="false"]:hover { color: var(--ink); } }
+
+.st-out-pane { display: grid; gap: 14px; align-content: start; flex: 1; }
+.st-block { display: grid; gap: 8px; }
+.st-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.st-kicker { color: var(--ink); font: 500 13px/1.2 var(--sans); letter-spacing: -.01em; }
+.st-micro { color: var(--s-grey); font: 400 11.5px/1.2 var(--sans); }
+
+.st-principles { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.st-principles li { padding: 9px 11px; border-radius: 10px; background: var(--studio-bg); border: 1px solid var(--line); display: grid; gap: 5px; transition: border-color var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
+.st-principles li.is-active { border-color: var(--go); background: var(--tint); }
+.st-p-text { color: var(--ink); font: 400 15.5px/1.32 var(--argue); letter-spacing: -.008em; }
+.st-cite { justify-self: start; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--studio-card); color: var(--s-grey); font: 400 11px/1.35 var(--mono); cursor: pointer; transition: border-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-cite:hover { border-color: var(--go); color: var(--go); } }
+
+.st-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.st-wcag { padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--go); font: 500 11px/1.4 var(--mono); }
+.st-wcag.is-warn { background: var(--studio-well); color: var(--ink-2); }
+.st-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.st-sw-item { display: grid; gap: 4px; }
+.st-sw-chip { display: block; height: 38px; border-radius: 8px; border: 1px solid var(--line); background: var(--sw, var(--studio-well)); transition: background-color var(--t-gentle) var(--ease); }
+.st-sw-name { color: var(--ink); font: 500 11.5px/1.1 var(--sans); }
+.st-sw-val { color: var(--s-grey); font: 400 10.5px/1.1 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-contrast-bar { display: flex; gap: 6px; margin-top: 2px; }
+.st-pair-btn { height: 24px; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--s-grey); font: 400 11px/1 var(--mono); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease); }
+.st-pair-btn.is-on { background: var(--ink); color: var(--paper); border-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .st-pair-btn:not(.is-on):hover { color: var(--ink); border-color: var(--line-2); } }
+
+.st-type-sample { padding: 10px 12px; border-radius: 10px; background: var(--studio-bg); border: 1px solid var(--line); display: grid; gap: 5px; }
+.st-type-display { color: var(--ink); font: 400 22px/1.05 var(--say); letter-spacing: -.034em; }
+.st-type-why { font-size: 13.5px; line-height: 1.32; color: var(--ink-2); }
+.st-type-meta { color: var(--s-grey); font: 400 10.5px/1.3 var(--mono); }
+
+.st-dead-block { padding-top: 8px; border-top: 1px solid var(--line); }
+.st-dead-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font: 400 13px/1.35 var(--sans); color: var(--s-grey); }
+.st-dead-list s { color: var(--ink-2); text-decoration-thickness: 1px; }
+
+/* Tokens Pane */
+.st-tok-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.st-seg-sm button { height: 24px; padding: 0 10px; font-size: 12px; }
+.st-copy-btn { height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--studio-bg); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; transition: background-color var(--t-quick) var(--ease), border-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-copy-btn:hover { background: var(--studio-well); border-color: var(--line-2); } }
+.st-code { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--studio-bg); border: 1px solid var(--line); color: var(--ink); font: 400 12px/1.6 var(--mono); overflow-x: auto; white-space: pre; }
+.st-tok-note { color: var(--s-grey); font: 400 12.5px/1.4 var(--sans); }
+
+/* Digital Garden Pane */
+.st-garden { padding: 14px 16px; border-radius: 12px; background: var(--studio-bg); border: 1px solid var(--line); display: grid; gap: 12px; }
+.st-garden-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.st-garden-top .st-badge { position: static; }
+.st-garden-title { display: block; color: var(--ink); font: 400 22px/1.05 var(--say); letter-spacing: -.03em; }
+.st-garden-sub { display: block; margin-top: 3px; color: var(--s-grey); font: 400 12px/1.3 var(--sans); }
+.st-garden-stages { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-stage-pill { padding: 3px 9px; border-radius: 999px; background: var(--studio-card); border: 1px solid var(--line); color: var(--s-grey); font: 500 11px/1.2 var(--sans); }
+.st-stage-pill.is-evergreen { background: var(--tint); color: var(--go); border-color: transparent; }
+.st-garden-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.st-garden-list li { padding: 9px 11px; border-radius: 10px; background: var(--studio-card); border: 1px solid var(--line); display: grid; gap: 3px; }
+.st-garden-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.st-garden-item-head strong { color: var(--ink); font: 500 13px/1.2 var(--sans); }
+.st-garden-item-head span { color: var(--s-grey); font: 400 11px/1 var(--mono); }
+.st-garden-list .why { font-size: 13.5px; color: var(--ink-2); }
+.st-garden-foot { color: var(--s-grey); font: 400 11.5px/1.3 var(--mono); }
+
+/* Floating Capsule Dock + Detached Emerald + Orb */
+.st-dock-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 16px; border-top: 1px solid var(--line); background: var(--studio-bg); }
+.st-dock { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--studio-card); border: 1px solid var(--line); box-shadow: 0 10px 24px -18px var(--shadow); }
+.st-dock-btn { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--s-grey); font: 500 13px/1 var(--sans); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-dock-btn:not(.is-on):hover { background: var(--studio-well); color: var(--ink); } }
+.st-dock-btn.is-on { background: var(--ink); color: var(--paper); }
+.st-orb { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 999px; background: var(--go); color: var(--go-ink); font: 400 22px/1 var(--sans); cursor: pointer; box-shadow: 0 10px 24px -14px var(--shadow); transition: background-color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .st-orb:hover { background: var(--go-hover); } }
+.st-orb:active { background: var(--go-press); }
+
+/* Feature Detail Sheet architectural miniatures */
+.sh-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 52rem; margin-top: 24px; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, .06); }
+.sh-strip-brand { background: rgba(255, 255, 255, .14); }
+.sh-capsule { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .72); }
+.sh-capsule span { padding: 5px 11px; border-radius: 999px; font: 500 12px/1 var(--sans); color: #16240b; opacity: .72; }
+.sh-capsule span.is-on { background: #16240b; color: #ffffff; opacity: 1; }
+.sh-orb { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #0c7a57; color: #ffffff; font: 500 17px/1 var(--sans); }
+.sh-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font: 500 12px/1 var(--sans); background: rgba(255, 255, 255, .24); color: var(--world-ink); }
+.sh-badge.is-chosen { background: var(--world-ink); color: var(--world); }
+.sh-badge.is-dropped { text-decoration: line-through; opacity: .72; }
+.sh-note { font: 400 13px/1.3 var(--sans); opacity: .82; }
 
 /* The gallery: full-bleed pure #0a0a0a architectural band where references and their whys stand out sharply. */
-.s-gal { padding: clamp(72px, 10vh, 112px) 0 clamp(60px, 8vh, 92px); background: #0a0a0a; color: #ffffff; }
+.s-gal { padding: clamp(56px, 8vh, 92px) 0 clamp(48px, 6.5vh, 76px); background: #0a0a0a; color: #ffffff; }
 :root[data-theme="dark"] .s-gal { background: #0a0a0a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(255, 255, 255, .1); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .s-gal { background: #0a0a0a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(255, 255, 255, .1); } }
 .s-home .s-gal h2 { color: #ffffff; }
 .s-home .s-gal .s-head p { color: #c8c8c6; }
-.s-loop { --h: clamp(220px, 22vw, 340px); margin-top: clamp(40px, 6vh, 64px); padding: 0 0 8px; overflow-x: auto; scrollbar-width: none; outline-offset: 6px; }
+.s-loop { --h: clamp(210px, 21vw, 310px); margin-top: clamp(34px, 5vh, 52px); padding: 0 0 8px; overflow-x: auto; scrollbar-width: none; outline-offset: 6px; }
 .s-loop::-webkit-scrollbar { display: none; }
 .s-track { display: flex; align-items: flex-start; gap: clamp(22px, 2.4vw, 40px); width: max-content; margin: 0; padding: 0 clamp(20px, 3vw, 40px); list-style: none; }
 .wk { width: max(calc(var(--h) * var(--ar)), 13.5rem); margin: 0; text-align: left; }
@@ -147,10 +312,10 @@ body.s-home {
 .s-bird { position: absolute; z-index: 1; right: -26%; top: -58%; width: clamp(96px, 8.6vw, 148px); height: auto; pointer-events: none; }
 
 /* Related: one capture, opened, with the ones that sit near it scattered round a big grey line, some over it. */
-.s-rel { padding: 4vh 20px 8vh; }
-.s-field { position: relative; max-width: 1120px; aspect-ratio: 1120 / 700; margin: 0 auto; }
+.s-rel { padding: 3vh 20px 5vh; }
+.s-field { position: relative; max-width: 1060px; aspect-ratio: 1120 / 640; margin: 0 auto; }
 .s-field h2 { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; translate: 0 -50%; margin: 0 auto; max-width: 9em; }
-.s-home .s-field h2 { font-size: clamp(40px, 7vw, 112px); line-height: .94; letter-spacing: -.036em; font-weight: 400; color: color-mix(in srgb, var(--h-grey) 58%, var(--bg)); }
+.s-home .s-field h2 { font-size: clamp(40px, 6.8vw, 108px); line-height: .94; letter-spacing: -.036em; font-weight: 400; color: color-mix(in srgb, var(--h-grey) 58%, var(--bg)); }
 .s-c { position: absolute; }
 .s-c img { width: 100%; height: auto; }
 .s-c figcaption { color: var(--go); font-family: var(--mono); font-size: 11.5px; }
@@ -162,46 +327,45 @@ body.s-home {
 .c4 { z-index: 2; left: 15%; top: 68%; width: 13%; }
 .c5 { z-index: 0; left: 67%; top: 6%; width: 9.5%; }
 
-/* Find: a poster, and a frosted field across it that types a reason. */
-.s-find { padding: 8vh 20px 9vh; }
-.s-poster { position: relative; width: min(300px, 64vw); aspect-ratio: 843 / 1240; margin: clamp(28px, 4.5vh, 44px) auto 0; }
-.s-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+/* Find: a poster, and a crisp opaque architectural search pill across it that types a reason. */
+.s-find { padding: 5vh 20px 6vh; }
+.s-poster { position: relative; width: min(280px, 64vw); aspect-ratio: 843 / 1240; margin: clamp(24px, 3.8vh, 36px) auto 0; }
+.s-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; border-radius: 3px; }
 .s-poster img.on { opacity: 1; }
-.s-q { position: absolute; z-index: 2; left: 50%; top: 44%; display: flex; align-items: center; gap: 12px; width: min(560px, calc(100vw - 32px)); height: 58px; padding: 0 22px; translate: -50% 0; border-radius: 999px; background: color-mix(in srgb, var(--panel) 72%, transparent); box-shadow: inset 0 0 0 1px var(--line); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); color: var(--ink); font: 400 clamp(16px, 1.4vw, 19px)/1 var(--sans); letter-spacing: -.02em; text-align: left; white-space: nowrap; }
+.s-q { position: absolute; z-index: 2; left: 50%; top: 44%; display: flex; align-items: center; gap: 12px; width: min(560px, calc(100vw - 32px)); height: 56px; padding: 0 22px; translate: -50% 0; border-radius: 999px; background: var(--bg); box-shadow: 0 14px 32px -18px var(--shadow), 0 0 0 1px var(--line); color: var(--ink); font: 400 clamp(16px, 1.4vw, 19px)/1 var(--sans); letter-spacing: -.02em; text-align: left; white-space: nowrap; }
 .s-q svg { flex: none; color: var(--ink-3); }
 .s-q span { overflow: hidden; }
-.motion .s-q.typing span::after { content: ""; display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -.14em; background: var(--go); animation: caret 1s steps(1) infinite; }
+.motion .s-q.typing span::after { content: ""; display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -.14em; background: var(--go); animation: caret var(--t-caret) steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
-.s-find-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
-.s-find-picks button { height: 30px; padding: 0 13px; border: 0; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--s-grey); font: 400 12.5px/1 var(--mono); letter-spacing: -.01em; cursor: pointer; transition: background-color .15s, color .15s; }
+.s-find-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+.s-find-picks button { height: 30px; padding: 0 13px; border: 0; border-radius: 999px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--s-grey); font: 400 12.5px/1 var(--mono); letter-spacing: -.01em; cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 .s-find-picks button.on { background: var(--ink); color: var(--paper); box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .s-find-picks button:not(.on):hover { color: var(--ink); background: var(--fill-2); } }
 
-/* Directions as piles of the works in them, fanned a little, each with a name and a small grey word. */
-.s-piles { padding: 9vh 20px 12vh; }
-.s-pile-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(40px, 9vw, 150px); margin: clamp(48px, 7vh, 80px) 0 0; padding: 0; list-style: none; }
+/* Directions as piles of the works in them, fanned a little, each with Chosen / Exploring / Dropped status. */
+.s-piles { padding: 6vh 20px 8vh; }
+.s-pile-row { display: flex; justify-content: center; align-items: flex-end; gap: clamp(40px, 9vw, 140px); margin: clamp(40px, 5.5vh, 64px) 0 0; padding: 0; list-style: none; }
 .s-pile-row li { display: grid; justify-items: center; gap: 4px; cursor: pointer; }
-.pile { position: relative; width: clamp(150px, 14vw, 210px); aspect-ratio: 210 / 250; margin-bottom: 18px; }
-.pile img { position: absolute; left: 12%; top: 6%; width: 76%; height: 84%; object-fit: cover; border-radius: 3px; box-shadow: 0 14px 28px -18px var(--shadow); transition: rotate .28s var(--ease-out-std), translate .28s var(--ease-out-std); }
+.pile { position: relative; width: clamp(146px, 13.5vw, 198px); aspect-ratio: 210 / 250; margin-bottom: 16px; }
+.pile img { position: absolute; left: 12%; top: 6%; width: 76%; height: 84%; object-fit: cover; border-radius: 3px; box-shadow: 0 14px 28px -18px var(--shadow); transition: rotate var(--t-gentle) var(--ease), translate var(--t-gentle) var(--ease); }
 .pile img:nth-child(1) { rotate: -9deg; translate: -14% 2%; }
 .pile img:nth-child(2) { rotate: 6deg; translate: 13% -1%; }
 .pile img:nth-child(3) { rotate: -1.5deg; }
 .s-pile-row li.on .pile img:nth-child(1), .s-pile-row li:focus-visible .pile img:nth-child(1) { rotate: -14deg; translate: -22% 1%; }
 .s-pile-row li.on .pile img:nth-child(2), .s-pile-row li:focus-visible .pile img:nth-child(2) { rotate: 11deg; translate: 20% -2%; }
-.s-pile-row b { color: var(--ink-2); font: 450 15px/1.1 var(--sans); letter-spacing: -.02em; }
+.s-pile-row b { color: var(--ink-2); font: 500 15px/1.1 var(--sans); letter-spacing: -.02em; }
 .s-pile-row span { color: var(--h-grey); font: 400 13.5px/1.1 var(--argue); }
-.s-pile-read { max-width: 30rem; margin: 26px auto 0; min-height: 22px; color: var(--ink-2); font: italic 16px/1.35 var(--argue); }
+.s-pile-row .pile-status.is-chosen { color: var(--go); }
+.s-pile-row .pile-status.is-dropped { text-decoration: line-through; }
+.s-pile-read { max-width: 30rem; margin: 22px auto 0; min-height: 22px; color: var(--ink-2); font: italic 16px/1.35 var(--argue); }
 
-/* What it does: four quiet tiles; pointed at, each floods with its own colour. Opened, a sheet in that colour.
-   The heading and the tiles come up together, as one piece, so the heading never stands alone over a gap. */
-.s-does { padding: 6vh 20px 13vh; }
-.s-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1120px; margin: clamp(24px, 3.6vh, 40px) auto 0; padding: 0; list-style: none; }
-.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; width: 100%; aspect-ratio: 4 / 5; padding: 22px 22px 24px; border: 0; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; cursor: pointer; transition: background-color .2s var(--ease-out-std), color .2s var(--ease-out-std); }
+/* What it does: four quiet tiles; pointed at, each floods with its own colour. Opened, a sheet in that colour. */
+.s-does { padding: 5vh 20px 8vh; }
+.s-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1120px; margin: clamp(22px, 3vh, 34px) auto 0; padding: 0; list-style: none; }
+.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 34px; width: 100%; aspect-ratio: 4 / 5; padding: 22px 22px 24px; border: 0; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; cursor: pointer; transition: background-color var(--t-gentle) var(--ease), color var(--t-gentle) var(--ease); }
 .tile .cut { align-self: center; width: auto; max-width: 70%; height: 44%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .16)); }
 .tile b { font: 400 clamp(26px, 2.3vw, 36px)/.98 var(--say); letter-spacing: -.034em; }
-.tile span { max-width: 15em; color: var(--s-grey); font: 400 14.5px/1.36 var(--sans); letter-spacing: -.012em; transition: color .2s var(--ease-out-std); }
-/* Each job's colour is strong enough to read as a change on the light panel and on the dark one alike: a pale moss,
-   a cobalt (once near-black, which vanished on the night page), a warm yellow and a lilac. Words on each stay over 4.5:1. */
+.tile span { max-width: 15em; color: var(--s-grey); font: 400 14.5px/1.36 var(--sans); letter-spacing: -.012em; transition: color var(--t-gentle) var(--ease); }
 .t-keep { --world: #bfe39a; --world-ink: #16240b; }
 .t-std { --world: #3347d4; --world-ink: #ffffff; }
 .t-pub { --world: #f6cf45; --world-ink: #2a2206; }
@@ -217,47 +381,45 @@ body.s-home {
 .sheet-in { padding: clamp(20px, 4vw, 56px) clamp(22px, 6vw, 88px) clamp(40px, 6vw, 80px); }
 .sheet h3 { font: 400 clamp(48px, 7vw, 114px)/.9 var(--say); letter-spacing: -.036em; }
 .sheet-say { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(24px, 5vw, 72px); max-width: 52rem; margin-top: clamp(28px, 4vw, 48px); font: 400 17px/1.45 var(--sans); letter-spacing: -.015em; }
-.sheet figure { margin: clamp(32px, 4.5vw, 52px) 0 0; }
+.sheet figure { margin: clamp(28px, 4vw, 44px) 0 0; }
 .sheet figure img { width: 100%; border-radius: 12px; }
 .mcp-live { max-width: 52rem; margin-top: 28px; border-radius: 14px; background: rgba(29, 22, 64, .1); padding: 14px; }
 .mcp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
-.mcp-bar button { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(29, 22, 64, .08); color: var(--world-ink); font: 400 12.5px/1 var(--mono); cursor: pointer; transition: background-color .15s, color .15s; }
+.mcp-bar button { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(29, 22, 64, .08); color: var(--world-ink); font: 400 12.5px/1 var(--mono); cursor: pointer; transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 .mcp-bar button[aria-selected="true"] { background: var(--world-ink); color: var(--world); }
 .mcp-bar .mcp-copy { margin-left: auto; background: rgba(255, 255, 255, .42); }
 .mcp-out { margin: 0; padding: 14px 16px; border-radius: 10px; background: rgba(255, 255, 255, .52); color: var(--world-ink); font: 400 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-x: auto; }
-.motion .sheet[open] { animation: sheet-in .32s var(--ease-out-std); }
-.motion .sheet[open]::backdrop { animation: sheet-in .32s var(--ease-out-std); }
+.motion .sheet[open] { animation: sheet-in var(--t-gentle) var(--ease); }
+.motion .sheet[open]::backdrop { animation: sheet-in var(--t-gentle) var(--ease); }
 @keyframes sheet-in { from { opacity: 0; } }
 html:has(.sheet[open]) { overflow: hidden; }
 
 /* Pause motion: a small grey pill beside the moving gallery, for anyone who wants the page to hold still. */
-.s-pause-at { margin-top: 18px; padding: 0 clamp(20px, 3vw, 40px); text-align: right; }
-.s-pause { height: 30px; padding: 0 13px; border: 0; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 500 12.5px/1 var(--sans); letter-spacing: -.01em; cursor: pointer; transition: color .15s, background-color .15s; }
+.s-pause-at { margin-top: 16px; padding: 0 clamp(20px, 3vw, 40px); text-align: right; }
+.s-pause { height: 30px; padding: 0 13px; border: 0; border-radius: 999px; background: var(--panel); color: var(--s-grey); font: 500 12.5px/1 var(--sans); letter-spacing: -.01em; cursor: pointer; transition: color var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .s-pause:hover { color: var(--ink); background: var(--fill-2); } }
 .paused [data-drift-x], .paused [data-drift-y] { translate: none !important; }
 
-/* The owner's film, edge to edge before the last word: muted, playing only while on screen (site.js), and its still
-   for anyone who asks for less motion. One line of why under it, as under a work in the gallery. */
-.s-film { margin-top: -6vh; }
+/* The owner's film, edge to edge before the last word. */
+.s-film { margin-top: -3vh; }
 .s-film figure { margin: 0; }
-.s-film video { display: block; width: 100%; max-width: none; height: clamp(240px, 34vw, 500px); object-fit: cover; object-position: 50% 16%; background: var(--panel); }
-.s-film figcaption { max-width: 32rem; margin: 16px auto 0; padding: 0 20px; }
+.s-film video { display: block; width: 100%; max-width: none; height: clamp(220px, 30vw, 440px); object-fit: cover; object-position: 50% 16%; background: var(--panel); }
+.s-film figcaption { max-width: 32rem; margin: 14px auto 0; padding: 0 20px; }
 .s-film .why { color: var(--ink-2); font-size: 15px; line-height: 1.34; }
 .s-film span { display: block; margin-top: 6px; color: var(--s-grey); font: 400 11.5px/1.2 var(--mono); }
 
 /* The stanza: a vase pinched by hand, then a few grey verses, the last in ink. */
-.s-stanza { padding: 7vh 20px 10vh; }
-.s-vase { position: relative; width: min(280px, 56vw); margin: 0 auto; }
+.s-stanza { padding: 5vh 20px 7vh; }
+.s-vase { position: relative; width: min(260px, 54vw); margin: 0 auto; }
 .s-vase::after { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: -2%; height: 8%; border-radius: 50%; background: var(--shadow); filter: blur(14px); opacity: .5; }
-.s-verse { margin-top: clamp(44px, 7vh, 72px); color: var(--s-grey); font: 400 15px/1.38 var(--sans); letter-spacing: -.012em; }
-.s-verse p + p { margin-top: 18px; }
+.s-verse { margin-top: clamp(34px, 5.5vh, 56px); color: var(--s-grey); font: 400 15px/1.38 var(--sans); letter-spacing: -.012em; }
+.s-verse p + p { margin-top: 16px; }
 .s-verse .ink { color: var(--ink); }
 
-/* The last call: the big button (site.css), set larger here in the headline's face. Ready at rest in malachite; pointed
-   at, pressed or focused, Carlos Bocai's matcha pour fills it from inside, and a small grey line under it says whose it is. */
-.s-call { padding: 5vh 20px 14vh; }
+/* The last call: the big button (site.css), set larger here in the headline's face. */
+.s-call { padding: 3vh 20px 9vh; }
 .s-call .soft { padding: .12em .62em .18em; border-radius: .3em; font: 400 clamp(46px, 5.2vw, 82px)/1.05 var(--say); letter-spacing: -.036em; }
-.s-call p { margin-top: 18px; color: var(--s-grey); font: 400 14.5px/1.3 var(--sans); }
+.s-call p { margin-top: 16px; color: var(--s-grey); font: 400 14.5px/1.3 var(--sans); }
 .s-call .s-credit { margin-top: 6px; color: var(--s-grey); font-size: 12px; }
 .s-credit .by { margin-left: 0; font-size: inherit; }
 .s-credit .by:not(:hover) { color: inherit; }
@@ -267,23 +429,28 @@ html:has(.sheet[open]) { overflow: hidden; }
 .s-home .foot-main { padding-top: 40px; }
 .s-home .foot hr { display: none; }
 
-/* Motion: things come up slowly, in place; a little drift tied to the scroll. Nothing before you scroll. */
-.motion [data-r] { opacity: 0; transition: opacity var(--t-reveal-std) var(--ease-out-std); }
-.motion [data-r="2"] { transition-delay: .25s; }
+/* Motion: crisp, respectful opacity pacing using ONLY Ghast's CSS tokens (--t-quick, --t-gentle, --ease). */
+.motion [data-r] { opacity: 0; transition: opacity var(--t-gentle) var(--ease); }
+.motion [data-r="2"] { transition-delay: var(--t-quick); }
 .motion [data-r].in { opacity: 1; }
 .motion [data-r].now { transition: none; }
 .motion [data-drift-x], .motion [data-drift-y] { will-change: translate; }
-.motion .s-poster img { transition: opacity .45s var(--ease-out-std); }
-.motion .mark-why::before { opacity: 0; animation: settle-in 1.4s .7s var(--ease-out-std) forwards; }
+.motion .s-poster img { transition: opacity var(--t-gentle) var(--ease); }
+.motion .mark-why::before { opacity: 0; animation: settle-in var(--t-gentle) var(--ease) forwards; }
 @keyframes settle-in { to { opacity: 1; } }
 .motion .s-why .why { color: color-mix(in srgb, var(--ink) calc(var(--p, 1) * 100%), var(--settle-from)); }
 .motion .s-why .why.typing { --p: 0; }
 .s-why .why-rest { color: transparent; }
-.motion .s-why .why.typed { transition: color 1.4s var(--ease-out-std); }
+.motion .s-why .why.typed { transition: color var(--t-gentle) var(--ease); }
 
-/* A phone: the line in three, the captures in two staggered columns, the related works in a taller field. */
+@media (max-width: 960px) {
+  .st-body { grid-template-columns: 1fr; }
+  .st-left { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+
+/* A phone: clean single-column rhythm, zero overflow down to 320px. */
 @media (max-width: 700px) {
-  .s-hero { padding-top: 28px; }
+  .s-hero { padding-top: 24px; }
   .s-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
   .tile { aspect-ratio: 4 / 5.4; padding: 16px; gap: 16px; border-radius: 16px; }
   .tile span { font-size: 13px; }
@@ -294,16 +461,32 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-hero h1 .w { display: block; }
   .s-obj { width: min(84vw, calc(52vw * var(--ar))); margin-top: 3vw; }
   .s-perch { --gw: 34px; }
-  .s-sub { margin-top: 26px; font-size: 22px; }
-  .s-kept { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; max-width: 30rem; margin: 30px auto 0; padding: 0 16px; }
+  .s-sub { margin-top: 24px; font-size: 22px; }
+  .s-kept { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; max-width: 30rem; margin: 28px auto 0; padding: 0 16px; }
   .s-kept li[class] { position: static; width: auto; translate: none !important; }
   .s-kept .k2 { display: none; }
   .hk img, .s-kept .k3 img { max-height: 116px; }
   .hk .why { font-size: 11.5px; line-height: 1.3; margin-top: 7px; }
-  .s-say { min-height: 52vh; }
+  .s-say { min-height: 46vh; }
   .s-bleed { object-position: 78% 74%; }
+  .s-studio { padding: 3vh 12px 6vh; }
+  .st-frame { border-radius: 16px; }
+  .st-topbar { padding: 10px 12px; }
+  .st-sub, .st-sep { display: none; }
+  .st-left { padding: 12px; }
+  .st-right { padding: 14px 12px 16px; }
+  .st-cards { grid-template-columns: 1fr; gap: 10px; }
+  .st-card { flex-direction: row; }
+  .st-thumb { width: 108px; flex: none; aspect-ratio: 4 / 3; border-bottom: 0; border-right: 1px solid var(--line); }
+  .st-badge { top: 6px; left: 6px; font-size: 10px; height: 19px; padding: 0 6px; }
+  .st-split { grid-template-columns: 1fr; }
+  .st-board-stage { height: 340px; }
+  .st-bcard { width: 146px; }
+  .st-bcard.is-note { width: 142px; }
+  .st-bcard-img { height: 72px; }
+  .st-dock-btn { padding: 0 11px; font-size: 12.5px; }
   .s-bird { right: 8px; top: -64px; width: 80px; }
-  .s-strip { gap: 22px; margin-top: 40px; }
+  .s-strip { gap: 22px; margin-top: 36px; }
   .s-strip .h1 :is(img, video) { height: 132px; } .s-strip .h2 :is(img, video) { height: 104px; } .s-strip .h3 :is(img, video) { height: 146px; }
   .s-loop { --h: 210px; }
   .s-field { aspect-ratio: 390 / 720; }
@@ -322,5 +505,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mark-why::before { animation: none; opacity: 1; }
+  .motion [data-r] { opacity: 1; transition: none; }
 }
 .s-call .a2hs { margin-top: 12px; font-size: 13px; }

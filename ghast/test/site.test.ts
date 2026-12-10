@@ -156,7 +156,7 @@ describe('website', () => {
     const words = (h: string) => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     // The hero is one lower-case line, and the line under the object carries the outcome.
     const h1 = home.match(/<h1 id="hero-h">([\s\S]*?)<\/h1>/)![1];
-    expect(words(h1)).toBe('keep why you designed it that way.');
+    expect(words(h1)).toBe('keep what you love, and why.');
     expect(words(home.match(/<p class="s-sub"[^>]*>([\s\S]*?)<\/p>/)![1])).toBe('your reasons add up to your own standards.');
     // What it does: four tiles, in this order, each a button that opens its own sheet, which is on the page without the script.
     const tiles = [...home.matchAll(/<button type="button" class="tile (t-[a-z]+)" data-sheet="(sh-[a-z]+)"><b>([^<]+)<\/b>[\s\S]*?<span>([^<]+)<\/span><\/button>/g)];

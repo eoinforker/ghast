@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { StarterWork, startersFor } from '../../core/starters';
 import { Entry, ProjectMeta, byTime, displayTitle, isAutomatic, validProjectName } from '../../core/types';
 import { call, media } from '../api';
-import { useLayer, useLeave, useScrim } from '../dialog';
+import { useLayer, useLeave, useScrim, useSheetDrag } from '../dialog';
 import { Icon, I } from '../parts';
 import './collection.css';
 
@@ -38,6 +38,7 @@ export function NewCollectionSheet({ existing, canShare, onCreate, onClose }: {
   useLayer(box, onClose);
   useScrim(0.36);
   useLeave(scrim);
+  useSheetDrag(box, onClose);
 
   const clean = name.replace(/\s+/g, ' ').trim();
   const submit = async (e?: React.FormEvent) => {
@@ -201,6 +202,7 @@ export function AddToSheet({ ids, currentProject, projects, entries, onPick, onN
   useLayer(box, onClose);
   useScrim(0.36);
   useLeave(scrim);
+  useSheetDrag(box, onClose);
 
   const list = useMemo(() => {
     const active = projects.filter(p => !p.archived && !p.example);
@@ -258,6 +260,7 @@ export function ExtensionSheet({ onClose, toast }: { onClose: () => void; toast:
   useLayer(box, onClose);
   useScrim(0.36);
   useLeave(scrim);
+  useSheetDrag(box, onClose);
   const origin = typeof location !== 'undefined' ? location.origin : 'https://ghast.eoinfr7.workers.dev';
   const bookmarklet = `javascript:void(window.open('${origin}/app/share?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank'))`;
 

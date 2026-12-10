@@ -35,16 +35,38 @@ class: s-home
   <dialog class="sheet t-keep" id="sh-keep" aria-labelledby="sh-keep-h">
     <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
     <div class="sheet-in"><h3 id="sh-keep-h">keep the why</h3><div class="sheet-say"><p>double-tap command, draw round anything on your screen and type a sentence about why.</p><p>it works over figma, a browser, a deck or a chat, and versions from figma and commits from a repository come in too.</p></div>
+    <div class="sh-strip" aria-label="Floating capsule navigation and quick capture">
+      <div class="sh-capsule">
+        <span class="is-on">Library</span>
+        <span>Board</span>
+        <span>Brand</span>
+        <span>Garden</span>
+      </div>
+      <span class="sh-orb" aria-hidden="true">+</span>
+      <span class="sh-note">Floating capsule dock &middot; detached emerald quick-capture orb</span>
+    </div>
     <figure>{{shot:block|One block open in Ghast: Jane Avril by Toulouse-Lautrec, its why in italic, where it came from and what it connects to.}}</figure></div>
   </dialog>
   <dialog class="sheet t-std" id="sh-std" aria-labelledby="sh-std-h">
     <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
     <div class="sheet-in"><h3 id="sh-std-h">your standards</h3><div class="sheet-say"><p>ghast reads your captures and their reasons and writes your standards from them. every line points back to the work it came from.</p><p>correct a line, publish it as a room, or export it as markdown.</p></div>
+    <div class="sh-strip sh-strip-brand" aria-label="Brand decision statuses and WCAG contrast">
+      <span class="sh-badge is-chosen">Chosen</span>
+      <span class="sh-badge is-exploring">Exploring</span>
+      <span class="sh-badge is-dropped">Dropped</span>
+      <span class="sh-note">Cited principles, live WCAG contrast checks, CSS &amp; Figma tokens</span>
+    </div>
     <figure>{{shot:evolution|Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it.}}</figure></div>
   </dialog>
   <dialog class="sheet t-pub" id="sh-pub" aria-labelledby="sh-pub-h">
     <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
     <div class="sheet-in"><h3 id="sh-pub-h">publish</h3><div class="sheet-say"><p>a room is a page that looks like the work, with its reasons behind it if you choose.</p><p>everything is private until you publish it, and comes back when you say.</p></div>
+    <div class="sh-strip sh-strip-garden" aria-label="Digital garden stages">
+      <span class="sh-badge is-chosen">Evergreen</span>
+      <span class="sh-badge">Growing</span>
+      <span class="sh-badge">Seed</span>
+      <span class="sh-note">Full-bleed 4:3 collection frames &middot; standalone digital garden &middot; zero trackers</span>
+    </div>
     <figure>{{shot:web-room|A room from the example project, published and read in a browser: Glasshouse references, each with its why.}}</figure></div>
   </dialog>
   <dialog class="sheet t-agt" id="sh-agt" aria-labelledby="sh-agt-h">
@@ -102,18 +124,228 @@ direction: Cut paper (chosen) · Botanical line (let go)</pre>
     <i class="why" data-type-why>{{why:hiroshige-shower}}</i>
     <figcaption>kept with {{name:hiroshige-shower}}</figcaption>
   </figure>
-  <div class="s-try" data-try-why hidden>
-    <form class="s-try-form" data-try-form>
-      <label class="sr" for="try-why-in">Try typing a line of why</label>
-      <input id="try-why-in" type="text" placeholder="try a line of why, e.g. one flat colour does the work" maxlength="110" autocomplete="off">
-      <button type="submit">keep</button>
-    </form>
-    <div class="s-try-chips" aria-label="Example reasons">
-      <button type="button" data-try-sample="One colour does the work; leave the rest quiet.">colour</button>
-      <button type="button" data-try-sample="Give the picture room to breathe rather than boxing it in.">space</button>
-      <button type="button" data-try-sample="Set the display face light and close so it stays calm.">type</button>
+</section>
+
+<section class="s-studio" id="studio" aria-labelledby="studio-h">
+  <div class="s-head s-studio-head">
+    <h2 id="studio-h" data-r>write a why. watch it become a standard.</h2>
+    <p data-r="2">click a reference, rewrite its reason, or switch to the board and drag cards into place. the brand standard, contrast check, tokens and garden update live.</p>
+  </div>
+
+  <div class="st-frame" data-studio>
+    <div class="st-topbar">
+      <div class="st-meta">
+        <span class="st-dot" aria-hidden="true"></span>
+        <strong class="st-proj">Glasshouse</strong>
+        <span class="st-sep" aria-hidden="true">&middot;</span>
+        <span class="st-sub">Summer poster series</span>
+        <span class="st-tally" data-st-tally>2 Chosen &middot; 1 Exploring</span>
+      </div>
+      <div class="st-controls">
+        <div class="st-seg" role="tablist" aria-label="Workspace view">
+          <button type="button" role="tab" aria-selected="true" data-st-view="grid">Grid</button>
+          <button type="button" role="tab" aria-selected="false" data-st-view="board">Board</button>
+        </div>
+        <button type="button" class="st-reset" data-st-reset>Reset</button>
+      </div>
     </div>
-    <p class="s-try-out" data-try-out aria-live="polite"><span class="s-try-tag">standard · colour</span><span class="s-try-line">One red flower does more than a bed of them.</span></p>
+
+    <div class="st-body">
+      <div class="st-left">
+        <div class="st-grid-pane" data-st-pane="grid">
+          <div class="st-cards" role="list" aria-label="Curated visual references">
+            <article class="st-card is-selected" role="listitem" tabindex="0" data-st-card="colour" data-st-status="chosen">
+              <div class="st-thumb">
+                {{pic:harris-wheel}}
+                <span class="st-badge is-chosen" data-st-card-badge>Chosen</span>
+              </div>
+              <div class="st-card-body">
+                <div class="st-card-head">
+                  <span class="st-role">Colour</span>
+                  <strong class="st-card-title">{{name:harris-wheel}}</strong>
+                </div>
+                <i class="why st-card-why" data-st-card-why>{{why:harris-wheel}}</i>
+              </div>
+            </article>
+
+            <article class="st-card" role="listitem" tabindex="0" data-st-card="type" data-st-status="chosen">
+              <div class="st-thumb">
+                {{pic:caslon-specimen}}
+                <span class="st-badge is-chosen" data-st-card-badge>Chosen</span>
+              </div>
+              <div class="st-card-body">
+                <div class="st-card-head">
+                  <span class="st-role">Type</span>
+                  <strong class="st-card-title">{{name:caslon-specimen}}</strong>
+                </div>
+                <i class="why st-card-why" data-st-card-why>{{why:caslon-specimen}}</i>
+              </div>
+            </article>
+
+            <article class="st-card" role="listitem" tabindex="0" data-st-card="direction" data-st-status="exploring">
+              <div class="st-thumb">
+                {{pic:dow-sky-3}}
+                <span class="st-badge is-exploring" data-st-card-badge>Exploring</span>
+              </div>
+              <div class="st-card-body">
+                <div class="st-card-head">
+                  <span class="st-role">Direction</span>
+                  <strong class="st-card-title">{{name:dow-sky-3}}</strong>
+                </div>
+                <i class="why st-card-why" data-st-card-why>{{why:dow-sky-3}}</i>
+              </div>
+            </article>
+          </div>
+
+          <div class="st-composer" data-st-composer>
+            <div class="st-composer-top">
+              <span class="st-composer-label">Why for <strong data-st-active-name>{{name:harris-wheel}}</strong></span>
+              <div class="st-status-row" role="group" aria-label="Brand decision status">
+                <button type="button" class="st-status-btn is-on" data-st-set-status="chosen">Chosen</button>
+                <button type="button" class="st-status-btn" data-st-set-status="exploring">Exploring</button>
+                <button type="button" class="st-status-btn" data-st-set-status="dropped">Dropped</button>
+              </div>
+            </div>
+            <div class="st-input-wrap">
+              <label class="sr" for="st-why-input">Edit the why for the selected reference</label>
+              <input id="st-why-input" class="st-why-input" type="text" maxlength="120" autocomplete="off" data-st-input value="{{why:harris-wheel}}" placeholder="write why this reference belongs...">
+            </div>
+            <div class="st-presets" data-st-presets aria-label="Editorial preset reasons">
+              <span class="st-presets-label">Try a reason:</span>
+              <button type="button" class="st-chip is-on" data-st-preset="0">Red on green</button>
+              <button type="button" class="st-chip" data-st-preset="1">Quiet paper</button>
+              <button type="button" class="st-chip" data-st-preset="2">Evening slate</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-board-pane" data-st-pane="board" hidden>
+          <div class="st-board-head">
+            <span class="st-board-hint">Drag cards anywhere on the studio table &middot; click a card to edit its why</span>
+            <button type="button" class="st-board-reset" data-st-board-reset>Reset arrangement</button>
+          </div>
+          <div class="st-board-stage" data-st-board aria-label="Interactive spatial board. Drag cards or use arrow keys to arrange.">
+            <div class="st-board-grid" aria-hidden="true"></div>
+          </div>
+          <div class="st-board-foot">
+            <span class="st-board-selected" data-st-board-selected>Selected: Natural System of Colours, Harris</span>
+            <button type="button" class="st-board-add" data-st-add-note>+ Add note card</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-right">
+        <div class="st-tabs" role="tablist" aria-label="Living output">
+          <button type="button" role="tab" aria-selected="true" data-st-out-tab="standard">Brand Standard</button>
+          <button type="button" role="tab" aria-selected="false" data-st-out-tab="tokens">Tokens</button>
+          <button type="button" role="tab" aria-selected="false" data-st-out-tab="garden">Digital Garden</button>
+        </div>
+
+        <div class="st-out-pane" data-st-out-pane="standard">
+          <div class="st-block">
+            <div class="st-block-head">
+              <span class="st-kicker">Cited principles</span>
+              <span class="st-micro">click a citation to inspect</span>
+            </div>
+            <ul class="st-principles" data-st-principles>
+              <li>
+                <p class="st-p-text">Take the pairs from opposite sides of the wheel. Red on green for June.</p>
+                <button type="button" class="st-cite" data-st-cite="colour">&crarr; {{name:harris-wheel}}</button>
+              </li>
+              <li>
+                <p class="st-p-text">Caslon for the dates and the small print. It sets tight and still reads at night.</p>
+                <button type="button" class="st-cite" data-st-cite="type">&crarr; {{name:caslon-specimen}}</button>
+              </li>
+              <li>
+                <p class="st-p-text">The pale one is the evening. That&rsquo;s August.</p>
+                <button type="button" class="st-cite" data-st-cite="direction">&crarr; {{name:dow-sky-3}}</button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="st-split">
+            <div class="st-block">
+              <div class="st-block-head">
+                <span class="st-kicker">Colour &amp; contrast</span>
+                <span class="st-wcag" data-st-wcag>AAA &middot; 13.8:1</span>
+              </div>
+              <div class="st-swatches" data-st-swatches>
+                <div class="st-sw-item"><span class="st-sw-chip" data-st-sw="ground"></span><span class="st-sw-name">Ground</span><span class="st-sw-val" data-st-val="ground">warm paper</span></div>
+                <div class="st-sw-item"><span class="st-sw-chip" data-st-sw="ink"></span><span class="st-sw-name">Ink</span><span class="st-sw-val" data-st-val="ink">deep charcoal</span></div>
+                <div class="st-sw-item"><span class="st-sw-chip" data-st-sw="accent"></span><span class="st-sw-name">Accent</span><span class="st-sw-val" data-st-val="accent">malachite</span></div>
+              </div>
+              <div class="st-contrast-bar" data-st-contrast-bar>
+                <button type="button" class="st-pair-btn is-on" data-st-pair="ink">Ink / Ground</button>
+                <button type="button" class="st-pair-btn" data-st-pair="accent">Accent / Ground</button>
+              </div>
+            </div>
+
+            <div class="st-block">
+              <div class="st-block-head">
+                <span class="st-kicker">Type specimen</span>
+                <span class="st-micro" data-st-type-tag>Chosen</span>
+              </div>
+              <div class="st-type-sample" data-st-type-sample>
+                <div class="st-type-display">Glasshouse</div>
+                <i class="why st-type-why" data-st-type-why>{{why:caslon-specimen}}</i>
+                <span class="st-type-meta" data-st-type-meta>ABC Diatype display &middot; Gramercy Fine italic why</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="st-block st-dead-block" data-st-dead-wrap>
+            <div class="st-block-head">
+              <span class="st-kicker">Dead ends</span>
+              <span class="st-micro">kept so you don&rsquo;t repeat them</span>
+            </div>
+            <ul class="st-dead-list" data-st-dead-list>
+              <li><s>Bodoni hairlines</s> <span>&mdash; hairlines vanish at twenty metres.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="st-out-pane" data-st-out-pane="tokens" hidden>
+          <div class="st-tok-bar">
+            <div class="st-seg st-seg-sm" role="tablist" aria-label="Token format">
+              <button type="button" role="tab" aria-selected="true" data-st-tok-fmt="css">CSS Variables</button>
+              <button type="button" role="tab" aria-selected="false" data-st-tok-fmt="figma">Figma JSON</button>
+            </div>
+            <button type="button" class="st-copy-btn" data-st-copy>Copy tokens</button>
+          </div>
+          <pre class="st-code" data-st-code>/* Generated live from Glasshouse references and whys */</pre>
+          <p class="st-tok-note">Updates instantaneously as you change a reason, colour direction, or Chosen / Dropped status.</p>
+        </div>
+
+        <div class="st-out-pane" data-st-out-pane="garden" hidden>
+          <div class="st-garden" data-st-garden>
+            <div class="st-garden-top">
+              <div>
+                <strong class="st-garden-title">Glasshouse</strong>
+                <span class="st-garden-sub">Public room &middot; private until you publish it</span>
+              </div>
+              <span class="st-badge is-chosen">Live garden</span>
+            </div>
+            <div class="st-garden-stages">
+              <span class="st-stage-pill is-evergreen" data-st-stage-ev>Evergreen (2)</span>
+              <span class="st-stage-pill" data-st-stage-gr>Growing (1)</span>
+              <span class="st-stage-pill" data-st-stage-pr>Private dead ends (1)</span>
+            </div>
+            <ul class="st-garden-list" data-st-garden-list></ul>
+            <p class="st-garden-foot">Tended with Ghast &middot; zero trackers &middot; no vanity counts</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="st-dock-wrap" aria-label="Ghast floating navigation preview">
+      <div class="st-dock" role="toolbar" aria-label="Switch studio mode">
+        <button type="button" class="st-dock-btn is-on" data-st-dock="library">Library</button>
+        <button type="button" class="st-dock-btn" data-st-dock="board">Board</button>
+        <button type="button" class="st-dock-btn" data-st-dock="brand">Brand</button>
+        <button type="button" class="st-dock-btn" data-st-dock="garden">Garden</button>
+      </div>
+      <button type="button" class="st-orb" data-st-orb aria-label="Write a new why or add a board note" title="Quick add">+</button>
+    </div>
   </div>
 </section>
 
@@ -162,9 +394,9 @@ direction: Cut paper (chosen) · Botanical line (let go)</pre>
     <p data-r="2">both keep the reasons they were given, and the one you let go stops you walking back into it.</p>
   </div>
   <ul class="s-pile-row" data-piles>
-    <li data-r data-drift-y="-20" data-pile-note="Cut paper — chosen: every leaf is one flat shape, with no line round it."><div class="pile"><img src="/shots/ex-kirchner-brucke.webp" width="842" height="1169" alt="" loading="lazy"><img src="/shots/ex-stencil-mallows.webp" width="1400" height="1029" alt="" loading="lazy"><img src="/photos/stencil-matsukaze.webp" width="1400" height="955" alt="Stencil with Theme from Matsukaze, Japan" loading="lazy"></div><b>cut paper</b><span>(chosen)</span></li>
-    <li data-r="2" data-drift-y="14" data-pile-note="Glasshouse — six posters sharing one flat palette and a single focal mark."><div class="pile"><img src="/shots/ex-lautrec-goulue.webp" width="843" height="1379" alt="" loading="lazy"><img src="/shots/ex-hokusai-summit.webp" width="1400" height="954" alt="" loading="lazy"><img src="/shots/ex-wight-dome.webp" width="1400" height="1369" alt="{{name:wight-dome}}" loading="lazy"></div><b>glasshouse</b><span>(six posters)</span></li>
-    <li data-r="2" data-drift-y="-8" data-pile-note="Botanical line — let go: too much fine hatching vanished from across the room."><div class="pile"><img src="/photos/morris-tulip.webp" width="864" height="1400" alt="" loading="lazy"><img src="/photos/morris-cray.webp" width="499" height="1400" alt="" loading="lazy"><img src="/shots/ex-toorop-shipwreck.webp" width="843" height="720" alt="{{name:toorop-shipwreck}}" loading="lazy"></div><b>botanical line</b><span>(let go)</span></li>
+    <li data-r data-drift-y="-20" data-pile-note="Cut paper — chosen: every leaf is one flat shape, with no line round it."><div class="pile"><img src="/shots/ex-kirchner-brucke.webp" width="842" height="1169" alt="" loading="lazy"><img src="/shots/ex-stencil-mallows.webp" width="1400" height="1029" alt="" loading="lazy"><img src="/photos/stencil-matsukaze.webp" width="1400" height="955" alt="Stencil with Theme from Matsukaze, Japan" loading="lazy"></div><b>cut paper</b><span class="pile-status is-chosen">(chosen)</span></li>
+    <li data-r="2" data-drift-y="14" data-pile-note="Glasshouse — exploring: six posters sharing one flat palette and a single focal mark."><div class="pile"><img src="/shots/ex-lautrec-goulue.webp" width="843" height="1379" alt="" loading="lazy"><img src="/shots/ex-hokusai-summit.webp" width="1400" height="954" alt="" loading="lazy"><img src="/shots/ex-wight-dome.webp" width="1400" height="1369" alt="{{name:wight-dome}}" loading="lazy"></div><b>glasshouse</b><span class="pile-status is-exploring">(exploring)</span></li>
+    <li data-r="2" data-drift-y="-8" data-pile-note="Botanical line — dropped: too much fine hatching vanished from across the room."><div class="pile"><img src="/photos/morris-tulip.webp" width="864" height="1400" alt="" loading="lazy"><img src="/photos/morris-cray.webp" width="499" height="1400" alt="" loading="lazy"><img src="/shots/ex-toorop-shipwreck.webp" width="843" height="720" alt="{{name:toorop-shipwreck}}" loading="lazy"></div><b>botanical line</b><span class="pile-status is-dropped">(dropped)</span></li>
   </ul>
   <p class="s-pile-read" data-pile-read aria-live="polite" hidden></p>
 </section>

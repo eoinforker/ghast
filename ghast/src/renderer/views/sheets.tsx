@@ -6,7 +6,7 @@ import { ProjectMeta, Settings, validProjectName } from '../../core/types';
 import { AppState, call, onWeb } from '../api';
 import { AvatarPicker } from '../avatar';
 import { OnComputer } from '../web';
-import { useLayer, useLeave, useScrim } from '../dialog';
+import { useLayer, useLeave, useScrim, useSheetDrag } from '../dialog';
 import { frontSays } from '../../core/front';
 import { statusLine } from '../../core/syncstatus';
 import { Choose, Icon, I, Mark, Seg } from '../parts';
@@ -19,9 +19,11 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
   useLayer(box, onClose);
   useScrim(.46);
   useLeave(scrim);
+  useSheetDrag(box, onClose);
   return (
     <div className="scrim" ref={scrim} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} tabIndex={-1} className={`sheet ${wide ? 'wide' : ''}`} role="dialog" aria-modal aria-label={title}>
+        <div className="sheet-grab" aria-hidden />
         <header><h2>{title}</h2><button className="icon" onClick={onClose} aria-label="Close"><Icon d={I.close} /></button></header>
         <div className="sheet-body">{children}</div>
       </div>

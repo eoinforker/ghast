@@ -81,11 +81,23 @@ export function coverItems(list: { imageFile?: string; kind?: string; title?: st
 }
 
 
+/** Four quiet 1px corner registration ticks for architectural empty and new-collection museum tiles. */
+export function TileTicks() {
+  return (
+    <span className="cc-ticks" aria-hidden>
+      <svg className="cc-tk tl" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M.5 7.5V.5h7" stroke="currentColor" strokeWidth="1" /></svg>
+      <svg className="cc-tk tr" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M7.5 7.5V.5h-7" stroke="currentColor" strokeWidth="1" /></svg>
+      <svg className="cc-tk bl" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M.5.5v7h7" stroke="currentColor" strokeWidth="1" /></svg>
+      <svg className="cc-tk br" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M7.5.5v7h-7" stroke="currentColor" strokeWidth="1" /></svg>
+    </span>
+  );
+}
+
 /**
  * A cover as it is drawn: the work itself. On a shelf (pick 1) it is the latest four captures at their real shapes,
  * each with a hairline, on the paper: no mat, no colour field. A picture chosen as the cover fills it instead. With
- * nothing in it yet it is a quiet dashed tile with one line that says what to do (`empty`). Away from a shelf (a
- * room's header, a profile) the colour the pictures give is kept for where there is no work to show.
+ * nothing in it yet it is a quiet architectural museum tile with corner registration ticks (`empty`). Away from a shelf
+ * (a room's header, a profile) the colour the pictures give is kept for where there is no work to show.
  */
 export function CoverArt({ seed, files, items, theme, picture, src = media, className = '', say, empty, children }: {
   seed: string; files: string[]; theme?: string | null; picture?: string | null; className?: string; children?: React.ReactNode;
@@ -93,7 +105,7 @@ export function CoverArt({ seed, files, items, theme, picture, src = media, clas
   items?: CoverItem[];
   /** With no pictures yet, the cover is its colour with this set on it (a project's name). */
   say?: string;
-  /** On a shelf: with nothing in it yet, the one line a dashed tile says. */
+  /** On a shelf: with nothing in it yet, the one line a quiet architectural tile says. */
   empty?: string;
   /** Where a picture is drawn from: this archive's own, or another person's public room. */
   src?: (file: string) => string;
@@ -108,7 +120,13 @@ export function CoverArt({ seed, files, items, theme, picture, src = media, clas
         : shown.length ? <span className="cc-stack" aria-hidden>{shown.map((it, i) => it.file
           ? <img key={it.file + i} className={`p${i}`} data-file={it.file} src={src(it.file)} alt="" loading="lazy" decoding="async" draggable={false} />
           : <span key={'w' + i} className={`p${i} cc-word k-${it.kind ?? 'note'}`}><span>{it.text}</span></span>)}</span>
-        : empty !== undefined ? <span className="cc-empty">{empty}</span>
+        : empty !== undefined ? (
+          <span className="cc-vacant-in">
+            <TileTicks />
+            <span className="cc-mini" aria-hidden><i className="m1" /><i className="m2" /><i className="m3" /></span>
+            <span className="cc-empty">{empty}</span>
+          </span>
+        )
         : say ? <span className="cc-say" aria-hidden>{say}</span> : null}
       {children}
     </span>
