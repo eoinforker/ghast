@@ -8,6 +8,18 @@
 .find-scope-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); font: 500 13.5px/1 var(--sans); color: var(--ink); flex: none; transition: background var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .find-scope-chip:hover { background: var(--fill2); } }
 .find-scope-chip svg { color: var(--ink3); }
+.find-color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px var(--line); }
+.find-color-chip span { font-variant-numeric: tabular-nums; }
+.find-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 4px 0 4px 38px; }
+.find-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; flex: none; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-quick) var(--ease), background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .find-swatch:hover:not(.on) { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 2px var(--paper), 0 0 0 3px var(--edge); }
+  .find-swatch-custom:hover { background: var(--fill2); color: var(--ink); }
+}
+.find-swatch.on { box-shadow: inset 0 0 0 1px var(--line), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+.find-swatch-custom { background: var(--fill); color: var(--ink3); overflow: hidden; }
+.find-swatch-custom:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.find-swatch-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .find-q input { flex: 1; min-width: 160px; padding: 0; border: 0; background: none; outline: none; font: 650 clamp(40px, 5.4vw, 72px)/1.02 var(--display); letter-spacing: -.04em; color: var(--ink); }
 .find-q input::placeholder { color: var(--ink3); }
 .find-q:focus-within svg { color: var(--ink); }
@@ -36,6 +48,8 @@
   .find-head { padding: 4px 0 16px; gap: 8px; }
   .find-q { gap: 8px 10px; } .find-q svg { width: 18px; height: 18px; }
   .find-q input { font-size: clamp(20px, 5.6vw, 28px); line-height: 1.2; min-width: 110px; }
+  .find-colors { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 5px var(--gutter); gap: 9px; }
+  .find-colors::-webkit-scrollbar { display: none; }
   .find-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 2px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter); }
   .find-chips::-webkit-scrollbar { display: none; }
   .find-chips button { flex: none; white-space: nowrap; }

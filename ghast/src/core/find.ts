@@ -14,6 +14,21 @@ export const FIND_WHEN: { id: FindWhen; name: string; days: number }[] = [
   { id: 'any', name: 'Any time', days: 0 }, { id: 'week', name: 'Past week', days: 7 }, { id: 'month', name: 'Past month', days: 31 }, { id: 'year', name: 'Past year', days: 366 },
 ];
 
+export const COLOR_MATCH_THRESHOLD = 34;
+
+export const FIND_COLORS: readonly { hex: string; name: string }[] = [
+  { hex: '#161616', name: 'Ink' },
+  { hex: '#ece7de', name: 'Bone' },
+  { hex: '#c45335', name: 'Terracotta' },
+  { hex: '#d69b3a', name: 'Ochre' },
+  { hex: '#1d6f52', name: 'Forest' },
+  { hex: '#2553a8', name: 'Cobalt' },
+  { hex: '#4b3cc4', name: 'Ultramarine' },
+  { hex: '#cf6a87', name: 'Rose' },
+  { hex: '#7d9986', name: 'Sage' },
+  { hex: '#5e6977', name: 'Slate' },
+];
+
 export type FindWhy = 'any' | 'yes' | 'no';
 export interface FindFilters {
   kind?: FindKind | null; project?: string | null;
@@ -22,8 +37,48 @@ export interface FindFilters {
   deadEnd?: boolean;
   source?: string | null;
   when?: FindWhen;
+  color?: string | null;
 }
-export interface Found { e: Entry; score: number; /** Where the best of it was found: the title, the person's reason, or other words. */ in: 'title' | 'why' | 'words' }
+export interface Found {
+  e: Entry; score: number;
+  /** Where the best of it was found: the title, the person's reason, or other words. */
+  in: 'title' | 'why' | 'words';
+  /** Closest perceptual CIE Lab ΔE76 distance when filtering by colour. */
+  colorDist?: number;
+}
+
+const HEX6 = /^#([0-9a-f]{6})$/i;
+
+/** Parses a `#RRGGBB` hex string into `[r, g, b]` (0–255), or `null` when invalid. */
+export function parseHex(hex: string): [number, number, number] | null {
+  if (typeof hex !== 'string') return null;
+  const m = HEX6.exec(hex.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function rgbToLab([r, g, b]: [number, number, number]): [number, number, number] {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const R = lin(r), G = lin(g), B = lin(b);
+  const x = (R * 0.4124564 + G * 0.3575761 + B * 0.1804375) / 0.95047;
+  const y = R * 0.2126729 + G * 0.7151522 + B * 0.0721750;
+  const z = (R * 0.0193339 + G * 0.1191920 + B * 0.9503041) / 1.08883;
+  const f = (t: number) => t > 0.008856451679035631 ? Math.cbrt(t) : 7.787037037037037 * t + 16 / 116;
+  const fx = f(x), fy = f(y), fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+/** Perceptual CIE Lab ΔE76 distance between two `#RRGGBB` hex strings (`Infinity` if either is invalid). */
+export function colorDistance(a: string, b: string): number {
+  const ra = parseHex(a), rb = parseHex(b);
+  if (!ra || !rb) return Infinity;
+  const [l1, a1, b1] = rgbToLab(ra), [l2, a2, b2] = rgbToLab(rb);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
 
 export function kindOfEntry(e: Entry): FindKind {
   if (e.kind === 'decision') return 'decision';
@@ -81,6 +136,8 @@ const whyModeOf = (w?: boolean | FindWhy): FindWhy => w === true ? 'yes' : w ===
  */
 export function findEntries(entries: Entry[], query: string, f: FindFilters = {}, now = Date.now()): Found[] {
   const parsed = parseFindQuery(query);
+  const targetRgb = f.color ? parseHex(f.color) : null;
+  const targetLab = targetRgb ? rgbToLab(targetRgb) : null;
   const eff: FindFilters = {
     kind: f.kind ?? parsed.filters.kind ?? null,
     project: f.project ?? null,
@@ -88,10 +145,11 @@ export function findEntries(entries: Entry[], query: string, f: FindFilters = {}
     deadEnd: f.deadEnd ?? parsed.filters.deadEnd ?? false,
     source: f.source ?? parsed.filters.source ?? null,
     when: (f.when && f.when !== 'any') ? f.when : (parsed.filters.when ?? 'any'),
+    color: targetRgb ? f.color!.trim() : null,
   };
   const whyMode = whyModeOf(eff.why);
   const tokens = parsed.query.toLowerCase().split(/\s+/).filter(Boolean);
-  const hasFilter = !!(eff.kind || whyMode !== 'any' || eff.deadEnd || eff.source || (eff.when && eff.when !== 'any'));
+  const hasFilter = !!(eff.kind || whyMode !== 'any' || eff.deadEnd || eff.source || (eff.when && eff.when !== 'any') || targetLab);
   if (!tokens.length && !hasFilter) return [];
   const days = FIND_WHEN.find(w => w.id === (eff.when ?? 'any'))?.days ?? 0, since = days ? now - days * 864e5 : 0;
   const out: Found[] = [];
@@ -106,7 +164,23 @@ export function findEntries(entries: Entry[], query: string, f: FindFilters = {}
       if (!src.includes(eff.source)) continue;
     }
     if (since && (Date.parse(e.createdAt) || 0) < since) continue;
-    if (!tokens.length) { out.push({ e, score: 10, in: 'title' }); continue; }
+    let minDist = Infinity;
+    if (targetLab) {
+      if (!e.colours?.length) continue;
+      for (const c of e.colours) {
+        const rgb = parseHex(c);
+        if (!rgb) continue;
+        const [l, a, b] = rgbToLab(rgb);
+        const d = Math.hypot(targetLab[0] - l, targetLab[1] - a, targetLab[2] - b);
+        if (d < minDist) minDist = d;
+      }
+      if (minDist > COLOR_MATCH_THRESHOLD) continue;
+    }
+    if (!tokens.length) {
+      const score = targetLab ? 10 + (COLOR_MATCH_THRESHOLD - minDist) : 10;
+      out.push(targetLab ? { e, score, in: 'title', colorDist: minDist } : { e, score, in: 'title' });
+      continue;
+    }
     const title = displayTitle(e).toLowerCase(), why = [e.rationale, e.alternatives].filter(Boolean).join(' ').toLowerCase();
     const words = [e.body, e.link, e.label, e.tab, e.summary, e.ai?.seen, e.ai?.topic, ...(e.ai?.tags ?? []), ...(e.tags ?? [])].filter(Boolean).join(' ').toLowerCase();
     let score = 0, best = 0, where: Found['in'] = 'words', ok = true;
@@ -124,7 +198,11 @@ export function findEntries(entries: Entry[], query: string, f: FindFilters = {}
       if (!loose) { ok = false; break; }
       score += 4; if (!best) where = 'title';
     }
-    if (ok) out.push({ e, score: score / tokens.length + (title.startsWith(tokens[0]) ? 1 : 0), in: where });
+    if (ok) {
+      const colorBoost = targetLab ? ((COLOR_MATCH_THRESHOLD - minDist) / COLOR_MATCH_THRESHOLD) * 4 : 0;
+      const total = score / tokens.length + (title.startsWith(tokens[0]) ? 1 : 0) + colorBoost;
+      out.push(targetLab ? { e, score: total, in: where, colorDist: minDist } : { e, score: total, in: where });
+    }
   }
   return out.sort((a, b) => b.score - a.score || (a.e.createdAt < b.e.createdAt ? 1 : -1));
 }

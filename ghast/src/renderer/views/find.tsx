@@ -1,8 +1,9 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { FIND_KINDS, FIND_WHEN, FindFilters, FindKind, FindWhen, Found, findEntries } from '../../core/find';
-import { Entry } from '../../core/types';
+import { FIND_COLORS, FIND_KINDS, FIND_WHEN, FindFilters, FindKind, FindWhen, Found, findEntries } from '../../core/find';
+import { Entry, isImageFile } from '../../core/types';
 import { layered } from '../dialog';
 import { Block, Icon, I } from '../parts';
+import { useColours } from './memory';
 import './find.css';
 
 export interface FindState { q: string; scope: string | null; seq: number }
@@ -22,7 +23,11 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   useEffect(() => { setQ(find.q); setF({ project: find.scope, when: 'any' }); }, [find.seq]);
   useEffect(() => { setQ(find.q); }, [find.q]);
   const mine = entries;
-  const activeFilter = !!(f.kind || (f.why && f.why !== 'any') || f.deadEnd || f.source || (f.when && f.when !== 'any'));
+  useColours(mine);
+  const readingColours = useMemo(() => mine.some(e => isImageFile(e.imageFile) && !e.colours && !/\.(heic|avif|bmp)$/i.test(e.imageFile!)), [mine]);
+  const activeColor = f.color?.toLowerCase() ?? null;
+  const isCustomColor = !!activeColor && !FIND_COLORS.some(sw => sw.hex === activeColor);
+  const activeFilter = !!(f.kind || (f.why && f.why !== 'any') || f.deadEnd || f.source || (f.when && f.when !== 'any') || activeColor);
   const found = useMemo(() => {
     const hits = findEntries(mine, dq, f);
     if (hits.length || dq.trim() || activeFilter) return hits;
@@ -43,14 +48,14 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   }, [found, dq, q]);
   // Each filter says how many it would hold with the others as they are.
   const count = (o: FindFilters) => findEntries(mine, dq, { ...f, ...o }).length;
-  const kinds = useMemo(() => FIND_KINDS.map(k => ({ ...k, n: count({ kind: k.id }) })), [mine, dq, f.project, f.why, f.deadEnd, f.when]);
+  const kinds = useMemo(() => FIND_KINDS.map(k => ({ ...k, n: count({ kind: k.id }) })), [mine, dq, f.project, f.why, f.deadEnd, f.when, f.source, f.color]);
   const projects = useMemo(() => {
     const by = new Map<string, number>();
     for (const x of findEntries(mine, dq, { ...f, project: null })) by.set(x.e.project, (by.get(x.e.project) ?? 0) + 1);
     return [...by].sort((a, b) => b[1] - a[1]);
-  }, [mine, dq, f.kind, f.why, f.deadEnd, f.when]);
-  const whys = useMemo(() => count({ why: 'yes' }), [mine, dq, f.kind, f.project, f.deadEnd, f.when]);
-  const noWhys = useMemo(() => count({ why: 'no' }), [mine, dq, f.kind, f.project, f.deadEnd, f.when]);
+  }, [mine, dq, f.kind, f.why, f.deadEnd, f.when, f.source, f.color]);
+  const whys = useMemo(() => count({ why: 'yes' }), [mine, dq, f.kind, f.project, f.deadEnd, f.when, f.source, f.color]);
+  const noWhys = useMemo(() => count({ why: 'no' }), [mine, dq, f.kind, f.project, f.deadEnd, f.when, f.source, f.color]);
   const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -75,10 +80,45 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
       <header className="find-head">
         <label className="find-q"><Icon d={I.search} size={22} />
           {f.project && <button type="button" className="find-scope-chip" onClick={e => { e.preventDefault(); set({ project: null }); }} aria-label={`Remove ${f.project} filter and search everything`}><span>{f.project}</span><Icon d={I.close} size={11} /></button>}
+          {f.color && <button type="button" className="find-scope-chip find-color-chip" onClick={e => { e.preventDefault(); set({ color: null }); }} aria-label={`Remove ${f.color.toUpperCase()} colour filter`}><i className="find-color-dot" style={{ background: f.color }} /><span>{f.color.toUpperCase()}</span><Icon d={I.close} size={11} /></button>}
           <input ref={field} value={q} aria-label="Search" spellCheck={false} placeholder={f.project ? 'Search…' : 'Search everything…'}
             onChange={e => setQ(e.target.value)} onBlur={() => q.trim() && onQuery(q.trim())}
-            onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (q) setQ(''); else onDismiss(); } if (e.key === 'Backspace' && !q && f.project) set({ project: null }); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+            onKeyDown={e => {
+              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (q) setQ(''); else onDismiss(); }
+              if (e.key === 'Backspace' && !q) { if (f.color) set({ color: null }); else if (f.project) set({ project: null }); }
+              if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+            }} />
         </label>
+        <div className="find-colors" role="group" aria-label="Search by colour">
+          {FIND_COLORS.map(sw => {
+            const on = activeColor === sw.hex;
+            return (
+              <button
+                key={sw.hex}
+                type="button"
+                className={`find-swatch${on ? ' on' : ''}`}
+                style={{ background: sw.hex }}
+                title={`${sw.name} (${sw.hex.toUpperCase()})`}
+                aria-label={`Search by ${sw.name}`}
+                aria-pressed={on}
+                onClick={() => set({ color: on ? null : sw.hex })}
+              />
+            );
+          })}
+          <label
+            className={`find-swatch find-swatch-custom${isCustomColor ? ' on' : ''}`}
+            style={isCustomColor && activeColor ? { background: activeColor } : undefined}
+            title={isCustomColor && activeColor ? `Custom colour (${activeColor.toUpperCase()})` : 'Pick any colour'}
+          >
+            <input
+              type="color"
+              value={activeColor ?? '#c45335'}
+              aria-label="Pick any colour"
+              onChange={e => set({ color: e.target.value.toLowerCase() })}
+            />
+            {!isCustomColor && <Icon d={I.plus} size={11} />}
+          </label>
+        </div>
         <div className="find-chips" role="group" aria-label="Quick filters">
           <button className={f.why === 'no' ? 'on' : ''} aria-pressed={f.why === 'no'} onClick={() => set({ why: f.why === 'no' ? 'any' : 'no' })}>Missing reasons</button>
           <button className={f.kind === 'decision' ? 'on' : ''} aria-pressed={f.kind === 'decision'} onClick={() => set({ kind: f.kind === 'decision' ? null : 'decision' })}>Decisions</button>
@@ -112,7 +152,7 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             <Block entry={x.e} why highlight={dq} onClick={() => onOpen(x.e.id)} />
             <span className="find-why">{[where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ')}</span>
           </div>)}
-        </div> : <div className="find-empty"><p>{q.trim() ? 'Try fewer words, or the start of one: “pop” finds popup.' : ''}</p></div>}
+        </div> : <div className="find-empty"><p>{f.color && readingColours ? 'Reading the colours of your kept pictures…' : q.trim() ? 'Try fewer words, or the start of one: “pop” finds popup.' : f.color ? 'No kept pictures match that colour closely yet.' : ''}</p></div>}
       </div>
     </div>
   );

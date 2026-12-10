@@ -118,7 +118,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable || e.metaKey || e.ctrlKey || e.altKey || layered() || document.querySelector('.focus, .palette, .scrim')) return;
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable || e.metaKey || e.ctrlKey || e.altKey || layered() || document.querySelector('.focus, .palette, .scrim, .quick')) return;
       const k = e.key.toLowerCase();
       if (k === 'v') setTool('select');
       else if (k === 't') setTool('text');
@@ -244,7 +244,8 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
         <div className={`board-world ${smooth ? 'smooth' : ''}`} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k || 1})` }}>
           {[...items].sort((a, b) => a.z - b.z).map(raw => {
             const it = live(raw), on = sel.has(it.id), e = it.ref ? byID.get(it.ref) : undefined;
-            const style = { left: it.x, top: it.y, width: it.w, height: it.h, zIndex: it.z + (it.kind === 'frame' ? 0 : 1e5) } as React.CSSProperties;
+            const minTextH = it.kind === 'text' ? Math.ceil(pxOf(it.size) * 1.35 + 28) : 0;
+            const style = { left: it.x, top: it.y, width: it.w, height: it.kind === 'text' ? Math.max(it.h, minTextH) : it.h, zIndex: it.z + (it.kind === 'frame' ? 0 : 1e5) } as React.CSSProperties;
             return (
               <div key={it.id} data-item={it.id} data-id={e?.id} className={`b-item b-${it.kind} ${on ? 'on' : ''} ${editing === it.id ? 'editing' : ''}`} style={style}
                 onPointerDown={ev => onItemDown(ev, it)} onContextMenu={ev => { if (e) { ev.preventDefault(); ev.stopPropagation(); onMenu(e.id, ev); } }}
@@ -270,9 +271,9 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
       </div>
       {offOpen && hiddenRefs.length > 0 && (
         <div className="b-off-tray" role="dialog" aria-label="Off the board">
-          <span className="b-off-h">Off the board — click to place back</span>
+          <span className="b-off-h">Off the board</span>
           {hiddenRefs.map(e => (
-            <button key={e.id} onClick={() => putBack(e)}>
+            <button type="button" key={e.id} onClick={() => putBack(e)}>
               {e.imageFile && <img src={media(e.imageFile)} alt="" />}
               <span>{displayTitle(e)}</span>
             </button>
@@ -281,18 +282,18 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
       )}
       {/* One small bar, floating: the tools and the zoom, and for a text block its sizes. */}
       <div className="board-bar" role="toolbar" aria-label="Board">
-        <button className={tool === 'select' ? 'on' : ''} aria-pressed={tool === 'select'} onClick={() => setTool('select')} title="Select (V)"><Icon d="M4 2.5 12.5 8 8.3 9 6 13.5Z" size={15} /><span>Select</span></button>
-        <button className={tool === 'text' ? 'on' : ''} aria-pressed={tool === 'text'} onClick={() => setTool(tool === 'text' ? 'select' : 'text')} title="Text (T): click where it goes"><Icon d="M3 3.5h10M8 3.5v9.5M6 13h4" size={15} /><span>Text</span></button>
-        <button className={tool === 'frame' ? 'on' : ''} aria-pressed={tool === 'frame'} onClick={() => setTool(tool === 'frame' ? 'select' : 'frame')} title="Frame (F): draw it around things"><Icon d="M2.5 4.5h11v9h-11ZM2.5 2.5h5" size={15} /><span>Frame</span></button>
+        <button type="button" className={tool === 'select' ? 'on' : ''} aria-pressed={tool === 'select'} onClick={() => setTool('select')} title="Select (V)"><Icon d="M4 2.5 12.5 8 8.3 9 6 13.5Z" size={15} /><span>Select</span></button>
+        <button type="button" className={tool === 'text' ? 'on' : ''} aria-pressed={tool === 'text'} onClick={() => setTool(tool === 'text' ? 'select' : 'text')} title="Text (T): click where it goes"><Icon d="M3 3.5h10M8 3.5v9.5M6 13h4" size={15} /><span>Text</span></button>
+        <button type="button" className={tool === 'frame' ? 'on' : ''} aria-pressed={tool === 'frame'} onClick={() => setTool(tool === 'frame' ? 'select' : 'frame')} title="Frame (F): draw it around things"><Icon d="M2.5 4.5h11v9h-11ZM2.5 2.5h5" size={15} /><span>Frame</span></button>
         <i className="sep" aria-hidden />
-        {oneText ? <span className="b-sizes" role="radiogroup" aria-label="Text size">{TEXT_SIZES.map(t => <button key={t.id} role="radio" aria-checked={oneText.size === t.id} className={oneText.size === t.id ? 'on' : ''} title={t.name} onClick={() => setSize(oneText, t.id)}>{t.name[0]}</button>)}</span>
+        {oneText ? <span className="b-sizes" role="radiogroup" aria-label="Text size">{TEXT_SIZES.map(t => <button type="button" key={t.id} role="radio" aria-checked={oneText.size === t.id} className={oneText.size === t.id ? 'on' : ''} title={t.name} onClick={() => setSize(oneText, t.id)}>{t.name[0]}</button>)}</span>
           : <span className="b-zoom" role="group" aria-label="Zoom">
-            <button onClick={() => zoomBy(0.8)} aria-label="Zoom out" title="Zoom out (-)"><Icon d="M3.5 8h9" size={14} /></button>
-            <button className="b-pct" onClick={() => fit()} title="Fit everything (0)" aria-label={`Zoom ${Math.round((view.k || 1) * 100)}%. Fit everything`}>{Math.round((view.k || 1) * 100)}%</button>
-            <button onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in (+)"><Icon d="M3.5 8h9M8 3.5v9" size={14} /></button>
+            <button type="button" onClick={() => zoomBy(0.8)} aria-label="Zoom out" title="Zoom out (-)"><Icon d="M3.5 8h9" size={14} /></button>
+            <button type="button" className="b-pct" onClick={() => fit()} title="Reset view (0)" aria-label={`Zoom ${Math.round((view.k || 1) * 100)}%. Reset view`}>{Math.round((view.k || 1) * 100)}%</button>
+            <button type="button" onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in (+)"><Icon d="M3.5 8h9M8 3.5v9" size={14} /></button>
           </span>}
-        {hiddenRefs.length > 0 && <><i className="sep" aria-hidden /><button className={offOpen ? 'on' : ''} aria-expanded={offOpen} onClick={() => setOffOpen(v => !v)} title="Items taken off the board"><Icon d={I.plus} size={13} /><span>Off ({hiddenRefs.length})</span></button></>}
-        {selected.length > 0 && !phone && <><i className="sep" aria-hidden /><button onClick={() => takeOff([...sel])} title="Take off the board (Delete)" aria-label="Take off the board"><Icon d={I.close} size={13} /></button></>}
+        {hiddenRefs.length > 0 && <><i className="sep" aria-hidden /><button type="button" className={offOpen ? 'on' : ''} aria-expanded={offOpen} onClick={() => setOffOpen(v => !v)} title="Items taken off the board"><Icon d={I.plus} size={13} /><span>Off ({hiddenRefs.length})</span></button></>}
+        {selected.length > 0 && !phone && <><i className="sep" aria-hidden /><button type="button" onClick={() => takeOff([...sel])} title="Take off the board (Delete)" aria-label="Take off the board"><Icon d={I.close} size={13} /></button></>}
       </div>
     </div>
   );
@@ -301,8 +302,9 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     setEditing(null);
     const text = value.replace(/\s+$/, '');
     if (!text.trim()) { save(removeItems(now.current, [it.id]), 'Empty text removed'); return; }
-    // The block grows to hold its words.
-    const h = Math.max(it.h, Math.ceil(el.scrollHeight));
+    // The block grows to hold its words and generous padding.
+    const minH = Math.ceil(pxOf(it.size) * 1.35 + 28);
+    const h = Math.max(it.h, minH, Math.ceil(el.scrollHeight));
     if (text !== it.text || h !== it.h) save(patchItem(now.current, it.id, { text, h }), 'Text changed');
   }
   function setSize(it: BoardItem, size: TextSize) {
@@ -316,5 +318,5 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
 function RefFace({ e }: { e: Entry }) {
   if (e.imageFile) return <img src={media(e.imageFile)} alt="" draggable={false} decoding="async" />;
   const words = (e.kind === 'link' ? e.link?.replace(/^https?:\/\/(www\.)?/, '') : e.body)?.slice(0, 280);
-  return <div className="b-card"><b>{displayTitle(e)}</b>{words && <span>{words}</span>}{e.rationale?.trim() && <i>{e.rationale.trim().slice(0, 200)}</i>}</div>;
+  return <div className="b-card"><b>{displayTitle(e)}</b>{words && <span>{words}</span>}{e.rationale?.trim() && <p className="b-why">{e.rationale.trim().slice(0, 200)}</p>}</div>;
 }

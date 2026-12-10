@@ -179,21 +179,9 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
       if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); o.undo(); return; }
       if (mod && ((e.shiftKey && e.key.toLowerCase() === 'z') || (!e.shiftKey && e.key.toLowerCase() === 'y'))) { e.preventDefault(); o.redo(); return; }
       const sel = selection.get(), cur = selection.cursor();
-      // Quick Look handles its own keyboard before layered() — otherwise its role="dialog" would block Space, Escape and arrows.
+      // Quick Look handles its own keyboard in its dedicated capture-phase listener.
       if (ui.quick) {
-        if (e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setQuick(false); return; }
-        if (e.key === 'Enter' && cur) { e.preventDefault(); e.stopPropagation(); setQuick(false); o.open(cur); return; }
-        if ((e.key === 'w' || e.key === 'W') && cur && o.openWhy) { e.preventDefault(); e.stopPropagation(); setQuick(false); o.openWhy(cur); return; }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-          const all = orderNow();
-          if (all.length && cur) {
-            const idx = all.indexOf(cur);
-            const delta = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
-            const next = idx >= 0 ? all[idx + delta] : all[0];
-            if (next) { e.preventDefault(); e.stopPropagation(); selection.setCursor(next); reveal(next); }
-          }
-          return;
-        }
+        if ((e.key === 'w' || e.key === 'W') && !mod && !e.altKey && cur && o.openWhy) { e.preventDefault(); e.stopPropagation(); setQuick(false); o.openWhy(cur); }
         return;
       }
       // A menu open over the grid (the selection bar's own) has the keys until it is let go.
@@ -266,7 +254,18 @@ export function GridLayer({ entries, projects, rooms, current, onOpen }: { entri
   const look = quick && cur ? by?.get(cur) : null;
   useEffect(() => { if (quick && !look) setQuick(false); }, [quick, !!look]);
   const top = carry ? carry.ids.slice(0, 3).map(id => by?.get(id)).filter((e): e is Entry => !!e) : [];
-  const list = quick ? orderNow() : [];
+  const list = (() => {
+    if (!quick || !look) return [];
+    const ordered = orderNow();
+    if (ordered.includes(look.id)) return ordered;
+    const scoped = entries.filter(e => !e.example && (!current || e.project === current)).map(e => e.id);
+    if (scoped.includes(look.id)) return scoped;
+    if (current) {
+      const inProject = entries.filter(e => e.project === current).map(e => e.id);
+      if (inProject.includes(look.id)) return inProject;
+    }
+    return entries.map(e => e.id);
+  })();
   const idx = look ? list.indexOf(look.id) : -1;
   const go = (to?: string) => { if (to) { selection.setCursor(to); reveal(to); } };
   return <>
@@ -300,19 +299,61 @@ export function GridLayer({ entries, projects, rooms, current, onOpen }: { entri
   </>;
 }
 
-/** A closer look without leaving the grid. Space or Escape closes; arrows or buttons walk the grid; Enter opens Focus. */
+/** A closer look without leaving the grid. Space or Escape closes; arrows, j/k, swipe or buttons walk the list; Enter opens Focus. */
 function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen }: {
   entry: Entry; pos: number; total: number; onPrev: (() => void) | null; onNext: (() => void) | null; onClose: () => void; onOpen: () => void;
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
+  const actionsRef = useRef({ onPrev, onNext, onClose, onOpen });
+  actionsRef.current = { onPrev, onNext, onClose, onOpen };
+
+  useEffect(() => {
+    const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    rootRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const { onPrev: prev, onNext: next, onClose: close, onOpen: open } = actionsRef.current;
+      if (e.key === 'Escape' || e.key === ' ') {
+        e.preventDefault(); e.stopPropagation(); close();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'k' || e.key === 'K') {
+        e.preventDefault(); e.stopPropagation(); prev?.();
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'j' || e.key === 'J') {
+        e.preventDefault(); e.stopPropagation(); next?.();
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); e.stopPropagation(); open();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      if (prevFocus && prevFocus.isConnected && prevFocus !== document.body && rootRef.current?.contains(document.activeElement)) {
+        prevFocus.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
   const title = displayTitle(entry), film = isVideoFile(entry.mediaFile) ? entry.mediaFile : null;
   const words = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
   return (
-    <div className="quick" onClick={e => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label={`Quick look: ${title}`}>
+    <div ref={rootRef} tabIndex={-1} className="quick" onClick={e => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label={`Quick look: ${title}`}>
       <div className="quick-top">
         {pos > 0 && total > 0 ? <span className="quick-pos">{pos} of {total}</span> : <span />}
         <button type="button" className="quick-close" onClick={onClose} aria-label="Close Quick Look" title="Close (Esc)">×</button>
       </div>
-      <div className="quick-stage" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="quick-stage"
+        onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+        onTouchStart={e => { swipeRef.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
+        onTouchCancel={() => { swipeRef.current = null; }}
+        onTouchEnd={e => {
+          const start = swipeRef.current;
+          swipeRef.current = null;
+          if (!start || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0) onNext?.(); else onPrev?.();
+          }
+        }}>
         <button type="button" className="quick-nav prev" disabled={!onPrev} onClick={() => onPrev?.()} aria-label="Previous reference" title="Previous (←)">‹</button>
         <figure onDoubleClick={onOpen}>
           {film ? <video key={film} src={media(film)} poster={media(entry.imageFile) || undefined} controls autoPlay muted loop />
