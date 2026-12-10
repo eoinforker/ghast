@@ -360,7 +360,7 @@ const PASSWORD = 'correct horse battery';
     const bar = await phone.page.locator('.dock.bar').boundingBox();
     assert.ok(Math.round(bar.x) === 0 && Math.round(bar.width) === 390 && Math.round(bar.y + bar.height) === 844 && bar.height <= 70, `the phone bar is flat across the bottom (${JSON.stringify(bar)})`);
     // Four places, each with a small word, and the round add button.
-    assert.deepEqual(await phone.page.locator('.dock.bar .tile span').allInnerTexts(), ['Library', 'Search', 'Rooms', 'You'], 'four labelled places in the flat bar');
+    assert.deepEqual(await phone.page.locator('.dock.bar .tile span').allInnerTexts(), ['Library', 'Search', 'Shared', 'You'], 'four labelled places in the flat bar');
     assert.equal(await phone.page.locator('.dock.bar .round.add').count(), 1, 'round add button in the flat bar');
     for (const b of await phone.page.locator('.dock.bar button').evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return [r.width, r.height]; }))) assert.ok(b[0] >= 44 && b[1] >= 44, 'every place is a 44px target: ' + b);
     await phone.pic('web-phone-channel');
@@ -372,47 +372,24 @@ const PASSWORD = 'correct horse battery';
     assert.ok(await fits(), 'nothing on the block page is wider than the phone');
     await phone.pic('web-phone-block');
     await phone.page.locator('.focus-top .round').tap();
-    // Three primary views in the row, the rest in the More menu.
-    assert.deepEqual(await phone.page.locator('.content > .tabs > button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline'], 'the row keeps three primary views');
-    await phone.page.locator('.tabs .views-more').tap(); await phone.page.waitForSelector('.views-menu');
-    assert.deepEqual((await phone.page.locator('.views-menu .pop-row span').allInnerTexts()), ['Evolution', 'Decisions', 'Themes', 'Look back', 'Tell'], 'the rest of the views are in More');
-    await phone.page.locator('.views-menu .pop-row', { hasText: 'Themes' }).tap();
-    assert.deepEqual(await phone.page.locator('.content > .tabs > button:not(.views-more)').allInnerTexts(), ['Blocks', 'Standards', 'Timeline', 'Themes'], 'the view open joins the row');
-    await phone.page.waitForSelector('.map .map-world');
-    await sleep(600);
-    const where = () => phone.page.evaluate(() => getComputedStyle(document.querySelector('.map-world')).transform);
-    const before = await where(), box = await phone.page.locator('.map').boundingBox();
-    const cdp = await phone.ctx.newCDPSession(phone.page);
-    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
-    // From empty ground: the groups start at the top of the map on a phone, so a finger goes down below them, above the tools.
-    const [x0, y0] = await phone.page.evaluate(() => { const m = document.querySelector('.map').getBoundingClientRect(), t = document.querySelector('.map-tools').getBoundingClientRect();
-      for (let y = t.top - 24; y > m.top + 20; y -= 16) for (const x of [m.left + 14, m.right - 120]) { const el = document.elementFromPoint(x, y); if (el && (el.classList.contains('map') || el.classList.contains('map-world'))) return [x, y]; }
-      return [m.left + 14, t.top - 140]; });
-    await touch('touchStart', x0, y0); for (let i = 1; i <= 8; i++) await touch('touchMove', x0 + i * 12, y0 + i * 9); await touch('touchEnd', 0, 0);
-    await until('the map moved under the finger', async () => (await where()) !== before);
-    const m = t => t.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
-    assert.ok(Math.abs(m(await where())[4] - m(before)[4]) > 60, 'the map pans by touch');
-    // Two fingers drawn apart: the map grows around the point between them.
-    const wide = m(await where())[0], cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-    const pinch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }] });
-    await pinch('touchStart', 40); for (let i = 1; i <= 8; i++) await pinch('touchMove', 40 + i * 10); await pinch('touchEnd', 0);
-    await until('the map grew under two fingers', async () => m(await where())[0] > wide * 1.5);
-    // The map's tools sit above the bar, never under or over it.
-    const tools = await phone.page.locator('.map-tools').boundingBox(), pill = await phone.page.locator('.dock.bar').boundingBox();
-    assert.ok(tools.y + tools.height <= pill.y && tools.x >= 0 && tools.x + tools.width <= 390, 'the map tools sit clear above the dock');
-    await phone.pic('web-phone-map');
+    // Three project tabs in the row, plus the Grid / Board toggle beside References.
+    assert.deepEqual(await phone.page.locator('.content > .tabs > button').allInnerTexts(), ['References', 'Standards', 'Timeline'], 'the row keeps three project tabs');
+    await phone.page.locator('.content > .tabs .ref-mode button', { hasText: 'Board' }).tap();
+    await phone.page.waitForSelector('.board .board-world');
+    await sleep(400);
+    await phone.pic('web-phone-board');
     await phone.page.locator('.dock.bar .me').tap(); await phone.page.waitForSelector('.pop.me-menu');
     const menu = await phone.page.locator('.pop.me-menu').boundingBox();
     assert.ok(menu.x >= 0 && menu.x + menu.width <= 390 && menu.y + menu.height <= bar.y, 'the menu comes up from the bar, inside the screen');
     await phone.pic('web-phone-menu');
     await phone.page.locator('.pop-scrim').tap({ position: { x: 20, y: 120 } }); await until('the menu is gone', async () => (await phone.page.locator('.pop.me-menu').count()) === 0);
     // A tapped tab keeps no ring.
-    await phone.page.locator('.tabs button', { hasText: 'Blocks' }).tap();
-    assert.equal(await phone.page.locator('.tabs button', { hasText: 'Blocks' }).evaluate(el => getComputedStyle(el).outlineStyle === 'none' || getComputedStyle(el).outlineWidth === '0px'), true, 'no ring on a tapped tab');
-    // The add sheet: the camera and the photo library first, then files, a link, a note, a voice note, Are.na, and More sources.
+    await phone.page.locator('.tabs > button', { hasText: 'References' }).tap();
+    assert.equal(await phone.page.locator('.tabs > button', { hasText: 'References' }).evaluate(el => getComputedStyle(el).outlineStyle === 'none' || getComputedStyle(el).outlineWidth === '0px'), true, 'no ring on a tapped tab');
+    // The add sheet: Camera, Photos, Files, Paste a link, Write a note, Voice note, and one Import row.
     await phone.page.locator('.dock.bar .add').tap(); await phone.page.waitForSelector('.pop.add');
     for (const h of await phone.page.locator('.pop.add .pop-row').evaluateAll(els => els.map(el => el.offsetHeight))) assert.ok(h >= 48, 'each row of the add sheet is a 48px target: ' + h);
-    assert.deepEqual(await phone.page.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na', 'More sources…']);
+    assert.deepEqual(await phone.page.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Voice note', 'Import…']);
     const camera = phone.page.waitForEvent('filechooser');
     await phone.page.locator('.pop.add .pop-row', { hasText: 'Camera' }).tap();
     const chosen = await camera;

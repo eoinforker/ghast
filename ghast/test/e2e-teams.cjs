@@ -64,13 +64,13 @@ const step = s => console.log('ok  ' + s);
       if (both) { await page.emulateMedia({ colorScheme: 'dark' }); await sleep(400); await page.screenshot({ path: path.join(shots, n + '-dark.png') }); await page.emulateMedia({ colorScheme: null }); }
     };
 
-    const openTeams = async (p = win) => { await p.locator('.dock .me').click(); await p.locator('.me-menu .pop-row', { hasText: 'Teams' }).click(); };
-    // 1. Without an account, Teams in You says what a team needs, and that one person needs nothing.
+    const openTeams = async (p = win) => { await p.locator('.dock .shared').click(); await p.waitForSelector('.shared-teams .teams-btn'); await p.locator('.shared-teams .teams-btn').click(); };
+    // 1. Without an account, Teams in Shared says what a team needs, and that one person needs nothing.
     await openTeams();
     await win.waitForSelector('.teams-pop');
     assert.match(await win.locator('.teams-pop').innerText(), /Just you[\s\S]*Free, forever[\s\S]*Sign in to make or join a team/);
     await win.keyboard.press('Escape');
-    step('Teams in You: just you, free forever, and a team needs an account');
+    step('Teams in Shared: just you, free forever, and a team needs an account');
 
     // 2. Mira signs up; her private copy catches up.
     await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
@@ -201,8 +201,8 @@ const step = s => console.log('ok  ' + s);
       await p.goto(base + '/app/'); await p.waitForSelector('.gate'); if (await p.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await p.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
       await p.locator('.gate .acct input').nth(0).fill('mira'); await p.locator('.gate .acct input').nth(1).fill('correct horse battery'); await p.locator('.gate .acct .btn.primary').click();
       await p.waitForSelector('.app .topbar', { timeout: 20000 });
-      // On a phone the teams are under You, in a bar of four places.
-      await p.locator('.dock .me').click(); await p.locator('.me-menu .pop-row', { hasText: 'Teams' }).click(); await p.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
+      // On a phone the teams are under Shared, in a bar of four places.
+      await p.locator('.dock .shared').click(); await p.waitForSelector('.shared-teams .teams-btn'); await p.locator('.shared-teams .teams-btn').click(); await p.locator('.teams-pop .pop-row', { hasText: 'Studio North' }).click();
       await p.waitForSelector('.team-page .space-card', { timeout: 20000 });
       const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(wide <= 1, `nothing runs off a phone (${wide}px)`);

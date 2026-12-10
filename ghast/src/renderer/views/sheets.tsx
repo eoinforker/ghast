@@ -59,12 +59,12 @@ export function ModePicker({ mode, set, only }: { mode: Settings['mode']; set: (
   return <div className="modes" role="radiogroup" aria-label="Documenting">{MODES.map((m, i) => <button key={m.id} role="radio" aria-checked={mode === m.id} tabIndex={mode === m.id ? 0 : -1} className={mode === m.id ? 'on' : ''} onClick={() => set(m.id)} onKeyDown={e => move(e, i)}><i /><b>{m.name}</b><span>{m.text}</span></button>)}</div>;
 }
 
-const ALL_SECTIONS = [['general', 'General'], ['capture', 'Capture'], ['agents', 'Agents & AI'], ['archive', 'Archive'], ['about', 'About']] as const;
+const ALL_SECTIONS = [['general', 'General'], ['capture', 'Capture'], ['agents', 'AI tools'], ['archive', 'Archive'], ['about', 'About']] as const;
 type SectionID = typeof ALL_SECTIONS[number][0];
-const SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : ALL_SECTIONS;
+const BASE_SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : ALL_SECTIONS;
 
 /**
- * Settings: a calm, Notion/Are.na-clear page of five focused sections. Every change saves at once.
+ * Settings: a calm, Notion/Are.na-clear page of focused sections. Every change saves at once.
  */
 export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void }) {
   const s = state.settings;
@@ -73,8 +73,9 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const [figma, setFigma] = useState(s.figmaToken ?? '');
   const [apps, setApps] = useState(s.workApps.join(', '));
   const [customOpen, setCustomOpen] = useState(s.appearance === 'custom');
-  const [at, setAt] = useState<SectionID>(SECTIONS[0][0]);
   const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 600px)').matches);
+  const SECTIONS = onWeb && narrow ? BASE_SECTIONS.filter(([id]) => id !== 'agents') : BASE_SECTIONS;
+  const [at, setAt] = useState<SectionID>(SECTIONS[0][0]);
   const [sub, setSub] = useState<SectionID | null>(null);
   useEffect(() => { const m = matchMedia('(max-width: 600px)'), f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const page = useRef<HTMLDivElement>(null), main = useRef<HTMLDivElement>(null);
@@ -101,7 +102,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   };
   const Section = ({ id, note, children }: { id: SectionID; note?: React.ReactNode; children: React.ReactNode }) => (
     <section id={`set-${id}`} tabIndex={-1} aria-labelledby={`set-${id}-h`} className={narrow && sub === id ? 'shown' : undefined}>
-      <h2 id={`set-${id}-h`}>{SECTIONS.find(x => x[0] === id)![1]}</h2>
+      <h2 id={`set-${id}-h`}>{ALL_SECTIONS.find(x => x[0] === id)![1]}</h2>
       {note && <p className="set-note">{note}</p>}
       <div className="set-rows">{children}</div>
     </section>
@@ -111,7 +112,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
     <div className={`settings${narrow ? (sub ? ' phone-sub' : ' phone-index') : ''}`} ref={page} tabIndex={-1} role="dialog" aria-modal aria-label="Settings">
       <div className="focus-top">
         <button className="round" onClick={() => narrow && sub ? (setSub(null), main.current?.scrollTo(0, 0)) : onClose()} aria-label="Back" title="Back"><Icon d={I.back} /></button>
-        <span className="where"><button onClick={onClose}>Ghast</button> / {narrow && sub ? <><button onClick={() => setSub(null)}>Settings</button> / {SECTIONS.find(x => x[0] === sub)![1]}</> : 'Settings'}</span>
+        <span className="where"><button onClick={onClose}>Ghast</button> / {narrow && sub ? <><button onClick={() => setSub(null)}>Settings</button> / {ALL_SECTIONS.find(x => x[0] === sub)![1]}</> : 'Settings'}</span>
         <span className="set-kept">Saved automatically</span>
       </div>
       <div className="set-page" ref={main} onScroll={onScroll}>
@@ -152,7 +153,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             {!cant && s.mode === 'remind' && <Row label="Daily reminder cap" hint="Each dismissed prompt doubles the wait before the next.">
               <Choose label="Reminders a day, at most" value={s.nudgeDailyLimit} options={[1, 2, 3].map(n => [n, String(n)] as const)} set={n => save({ nudgeDailyLimit: n })} />
             </Row>}
-            <Row label="Weekly look-back" hint="Quiet weekly prompt to review captures and add whys.">
+            <Row label="Weekly look-back" hint="Quiet weekly prompt to review references and add whys.">
               {s.weeklyReview && <><Choose label="Day of the look-back" value={s.reviewDay} options={days.map((d, i) => [i, d] as const)} set={d => save({ reviewDay: d })} />
                 <Choose label="Hour of the look-back" value={s.reviewHour} options={[9, 12, 15, 16, 17, 18].map(h => [h, `${h}:00`] as const)} set={h => save({ reviewHour: h })} /></>}
               <Toggle label="Weekly look-back" on={s.weeklyReview} set={v => save({ weeklyReview: v })} />
@@ -160,10 +161,10 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             {mac && !state.screenAccess && <Row label="Screen Recording" hint="Required for area capture and recordings."><button className="btn" onClick={() => call('openScreenSettings')}>Open System Settings</button></Row>}
           </> })}
 
-          {Section({ id: 'agents', note: 'Connect AI tools to your design standards via MCP, or enable optional capture descriptions.', children: <>
+          {!(onWeb && narrow) && Section({ id: 'agents', note: 'Connect AI tools to your design standards via MCP, or enable optional reference descriptions.', children: <>
             <AgentAccess state={state} toast={toast} />
             {!onWeb && <>
-              <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off. Nothing leaves your computer.' : 'Uses your own key to describe captures and answer Ask queries.'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
+              <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off. Nothing leaves your computer.' : 'Uses your own key to describe references and answer Ask queries.'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
               {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
             </>}
           </> })}
@@ -174,12 +175,12 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             <Row label="Import folder" hint="Subfolders become projects, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
             {onArena && <Row label="Are.na" hint="Import any public channel into a project."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
           </> })}
-          {!onWeb && Section({ id: 'archive', note: 'Plain files on disk — back up, move, or export anytime.', children: <>
+          {!onWeb && Section({ id: 'archive', note: 'Plain files on disk. Back up, move, or export anytime.', children: <>
             <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open folder</button></Row>
             <Row label="Contents" hint={inIt(state)} />
             <Row label="Import folder" hint="Subfolders become projects, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
             {onArena && <Row label="Are.na" hint="Import any public channel into a project."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
-            <Row label="Margin archive" hint="Bring over an existing Margin folder without modifying it."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} moments brought over`); }}>Import…</button></Row>
+            <Row label="Margin archive" hint="Bring over an existing Margin folder without modifying it."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} references brought over`); }}>Import…</button></Row>
             <Row label="Figma token" hint={`Optional personal read token for pulling named versions. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
           </> })}
 
@@ -224,34 +225,38 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
     if (!r) return 'That didn’t go through. Try again.';
     if (r.error) return r.error as string;
     if (how === 'link' && was !== 'link') call('copy', r.url);
-    toast(r.dropped ? `Shared, with its newest ${r.count} blocks. A shared page holds no more.` : was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'This project is public');
+    toast(r.dropped ? `Shared, with its newest ${r.count} references. A shared page holds no more.` : was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'This project is public');
   };
   // Its process on its page and under Work on the person's page: off until chosen, asked first, in words that say what goes.
   const showWork = async (on: boolean) => {
-    if (on && !confirm(`Show how “${project.name}” was made?\n\nIts directions, the ones chosen and the ones let go, go on its public page with your reasons, and it is listed under Work on your page. Each picture and why carries a mark anyone can check: that Ghast saw it in your account by that time. Blocks marked never share stay off it.`)) return;
+    if (on && !confirm(`Show how “${project.name}” was made?\n\nIts directions, the ones chosen and the ones let go, go on its public page with your reasons, and it is listed under Work on your page. Each picture and why carries a mark anyone can check: that Ghast saw it in your account by that time. References marked never share stay off it.`)) return;
     setBusy('work'); const r = await call('shareProject', project.name, 'public', on); setBusy('');
     toast(r?.error ?? (on ? 'Its process is on your page, under Work' : 'Its process is off your page'));
   };
   const report = (r: any, what: string) => { setBusy(''); if (!r) return; toast(r.error ? r.error : r.added ? `${r.added} ${what} brought in` : 'Nothing new'); };
 
   const how: How = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private';
-  // Sharing is the one sheet a room and the standards use too: it takes this sheet's place, and Done comes back here.
+  const hasBoard = !!(state.themes[project.name]?.canvas?.items?.length);
+  // Sharing is the one sheet a collection and the standards use too: it takes this sheet's place, and Done comes back here.
   if (sharing) return (
     <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share' || busy === 'work'} setHow={share} count={count}
       blocked={project.localOnly ? 'Kept on this computer only: nothing of it is sent, so it has no page.' : count ? undefined : 'An empty project has no page to give. Keep something in it first.'}
       team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in first: a shared page lives on the service.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
-      extra={project.pub && project.pub.how !== 'link' ? <Row label="Show the process" hint={project.pub.work ? 'Its directions and your reasons are on its page, each picture and why with a mark anyone can check.' : 'Off. On, its directions, decisions and dead ends go on its page with your reasons.'}>
-        {project.pub.work && <button className="btn quiet" onClick={() => call('openExternal', `${project.pub!.url}/process`)}>Open</button>}
-        <Toggle label="Show the process" on={!!project.pub.work} set={v => { if (!busy) showWork(v); }} />
-      </Row> : undefined}
-      agents={<div className="sh-agents"><p className="sh-note">{project.localOnly ? 'An agent on this computer reads it through your design memory. Nothing is sent.' : 'Any agent you connect reads this project by name through your design memory: its whys, directions and decisions. Captures marked never share stay out.'}</p>
-        <div className="row"><button className="btn" onClick={async () => { const n = await call<number>('copyContext', project.name, state.entries.filter(e => e.project === project.name).map(e => e.id)); toast(`${n ?? 0} copied for your agent`); }}><Icon d={I.agent} size={13} />Copy for an agent</button></div></div>} />
+      extra={<>
+        {hasBoard && <p className="sh-note">Your Board arrangement becomes the page visitors see, with a grid view beside it.</p>}
+        {project.pub && project.pub.how !== 'link' && <Row label="Show the process" hint={project.pub.work ? 'Its directions and your reasons are on its page, each picture and why with a mark anyone can check.' : 'Off. On, its directions, decisions and what was tried and dropped go on its page with your reasons.'}>
+          {project.pub.work && <button className="btn quiet" onClick={() => call('openExternal', `${project.pub!.url}/process`)}>Open</button>}
+          <Toggle label="Show the process" on={!!project.pub.work} set={v => { if (!busy) showWork(v); }} />
+        </Row>}
+      </>}
+      agents={<div className="sh-agents"><p className="sh-note">{project.localOnly ? 'An AI tool on this computer reads it through your design memory. Nothing is sent.' : 'Any AI tool you connect reads this project by name through your design memory: its whys, directions and decisions. References marked never share stay out.'}</p>
+        <div className="row"><button className="btn" onClick={async () => { const n = await call<number>('copyContext', project.name, state.entries.filter(e => e.project === project.name).map(e => e.id)); toast(`${n ?? 0} copied for your AI tool`); }}><Icon d={I.agent} size={13} />Copy for AI tool</button></div></div>} />
   );
 
   return (
     <Sheet title="Project" onClose={onClose} wide>
       <input className="p-title" aria-label="Project name" value={name} onChange={e => setName(e.target.value)} maxLength={60} onBlur={rename} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-      <textarea className="p-about" aria-label="About this project" rows={3} placeholder="What is this project, in your words? Goes to your agent with every handoff." value={about} onChange={e => setAbout(e.target.value)} onBlur={() => about !== (project.about ?? '') && up({ about })} />
+      <textarea className="p-about" aria-label="About this project" rows={3} placeholder="What is this project, in your words? Shared with your AI tool on every handoff." value={about} onChange={e => setAbout(e.target.value)} onBlur={() => about !== (project.about ?? '') && up({ about })} />
 
       {onWeb ? <>
         <h3>Bring things in</h3>

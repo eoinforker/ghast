@@ -63,16 +63,16 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   return (
     <div className="find" key={find.seq}>
       <header className="find-head">
-        <label className="find-q"><Icon d={I.search} size={22} /><input ref={field} value={q} aria-label="Search" spellCheck={false} placeholder="Search titles and whys — or try “no why”, “last week”, “from are.na”"
+        <label className="find-q"><Icon d={I.search} size={22} /><input ref={field} value={q} aria-label="Search" spellCheck={false} placeholder="Search titles and whys, or try “no why”, “last week”, “from are.na”"
           onChange={e => setQ(e.target.value)} onBlur={() => q.trim() && onQuery(q.trim())}
           onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (q) setQ(''); else onDismiss(); } if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} /></label>
         <div className="find-chips" role="group" aria-label="Quick filters">
-          <button className={f.why === 'no' ? 'on' : ''} aria-pressed={f.why === 'no'} onClick={() => set({ why: f.why === 'no' ? 'any' : 'no' })}>No why yet</button>
+          <button className={f.why === 'no' ? 'on' : ''} aria-pressed={f.why === 'no'} onClick={() => set({ why: f.why === 'no' ? 'any' : 'no' })}>Missing reasons</button>
           <button className={f.kind === 'decision' ? 'on' : ''} aria-pressed={f.kind === 'decision'} onClick={() => set({ kind: f.kind === 'decision' ? null : 'decision' })}>Decisions</button>
-          <button className={f.deadEnd ? 'on' : ''} aria-pressed={!!f.deadEnd} onClick={() => set({ deadEnd: !f.deadEnd })}>Dead ends</button>
+          <button className={f.deadEnd ? 'on' : ''} aria-pressed={!!f.deadEnd} onClick={() => set({ deadEnd: !f.deadEnd })}>Tried and dropped</button>
           <button className={f.when === 'week' ? 'on' : ''} aria-pressed={f.when === 'week'} onClick={() => set({ when: f.when === 'week' ? 'any' : 'week' })}>Past week</button>
         </div>
-        <p className="find-count" role="status">{!q.trim() && !activeFilter ? 'Type to search every title and why, or pick a filter.' : shown.length ? <><b>{shown.length} capture{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} projects` : ''}{byWhy ? `, ${byWhy} found by their why` : ''}</> : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
+        <p className="find-count" role="status">{!q.trim() && !activeFilter ? 'Type to search every title and why, or pick a filter.' : shown.length ? <><b>{shown.length} reference{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} projects` : ''}{byWhy ? `, ${byWhy} found by their why` : ''}</> : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
       </header>
       <div className="find-body">
         <aside className="find-filters" aria-label="Filters">

@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS rooms (
   id TEXT PRIMARY KEY, user_id TEXT NOT NULL, slug TEXT NOT NULL, title TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL, taken_down_at TEXT, taken_down_reason TEXT NOT NULL DEFAULT '',
   visibility TEXT NOT NULL DEFAULT 'public', link TEXT NOT NULL DEFAULT '', what TEXT NOT NULL DEFAULT 'room',
-  work INTEGER NOT NULL DEFAULT 0, process TEXT NOT NULL DEFAULT '', standards TEXT NOT NULL DEFAULT '', UNIQUE (user_id, slug)
+  work INTEGER NOT NULL DEFAULT 0, process TEXT NOT NULL DEFAULT '', standards TEXT NOT NULL DEFAULT '', board TEXT NOT NULL DEFAULT '', UNIQUE (user_id, slug)
 );
 CREATE INDEX IF NOT EXISTS rooms_link ON rooms (link);
 CREATE INDEX IF NOT EXISTS rooms_recent ON rooms (updated_at DESC);
@@ -128,4 +128,4 @@ CREATE TABLE IF NOT EXISTS team_sso_links (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS team_sso_subject ON team_sso_links (team_id, subject);
 CREATE TABLE IF NOT EXISTS _migrations (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL);
-INSERT OR IGNORE INTO _migrations (id, applied_at) VALUES ('0001_init', 'schema.sql'), ('0002_hardening', 'schema.sql'), ('0003_gone', 'schema.sql'), ('0004_sync', 'schema.sql'), ('0005_profiles', 'schema.sql'), ('0006_memory', 'schema.sql'), ('0007_process', 'schema.sql'), ('0008_teams', 'schema.sql'), ('0009_standards', 'schema.sql');
+INSERT OR IGNORE INTO _migrations (id, applied_at) VALUES ('0001_init', 'schema.sql'), ('0002_hardening', 'schema.sql'), ('0003_gone', 'schema.sql'), ('0004_sync', 'schema.sql'), ('0005_profiles', 'schema.sql'), ('0006_memory', 'schema.sql'), ('0007_process', 'schema.sql'), ('0008_teams', 'schema.sql'), ('0009_standards', 'schema.sql'), ('0010_board', 'schema.sql');

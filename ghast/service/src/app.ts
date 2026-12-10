@@ -24,6 +24,7 @@ import { Standards, cleanStandards } from '../../src/core/standards';
 import { contentHashes, receiptOut, signerFrom, verifyReceipt, whyText } from '../../src/core/attest';
 import { ProcessBlock, cleanBlockProcess, cleanProjectProcess, trailOf } from '../../src/core/process';
 import { GrowthStage, validStage } from '../../src/core/types';
+import { Canvas, cleanCanvas, shareableCanvas } from '../../src/core/board';
 import { arenaProxy } from './arena';
 import { embedRelay } from './embed';
 
@@ -74,6 +75,8 @@ export interface PublicRoom {
   what?: 'room' | 'project' | 'standards';
   /** A public project whose process its owner chose to show, under Work on their page. */
   work?: boolean;
+  /** A shared project's Board arrangement, rendered as their public garden. */
+  board?: Canvas;
 }
 /** As much of a block as a link to it shows. */
 export interface BlockRef { id: string; title: string; kind: string; body: string; file: string; w?: number; h?: number }
@@ -333,6 +336,7 @@ export function createApp(env: Env, opts: Options = {}) {
   const ensureGardenCols = () => gardenCols ??= (async () => {
     try { await run("ALTER TABLE blocks ADD COLUMN stage TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
     try { await run("ALTER TABLE blocks ADD COLUMN links TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+    try { await run("ALTER TABLE rooms ADD COLUMN board TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
   })();
 
   // What the log line for a request may say about who made it. Never the token, never the address itself.
@@ -622,6 +626,12 @@ export function createApp(env: Env, opts: Options = {}) {
     if (more) rows.pop();
     r.blocks = rows.map(b => ({ id: b.id, title: b.title, why: b.why, kind: b.kind, body: b.body, link: b.link, project: b.project, madeAt: b.made_at, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined,
       via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, connections: b.connections, ...blockGarden(b) }));
+    if (r.what === 'project') {
+      await ensureGardenCols();
+      const bRow = await one<{ board: string }>('SELECT board FROM rooms WHERE id = ?', rid);
+      const canvas = bRow?.board ? cleanCanvas(parsed(bRow.board)) : undefined;
+      if (canvas?.items.length) r.board = canvas;
+    }
     if (more) r.next = String(rows[rows.length - 1].pos);
     return r;
   }
@@ -1031,10 +1041,11 @@ export function createApp(env: Env, opts: Options = {}) {
         const stage = validStage(k.stage) ? k.stage : '', links = cleanLinks(k.links);
         return { k, bid, file, why, stage, links: links.length ? JSON.stringify(links) : '', ...(await contentHashes({ block: bid, file: HASH.test(file) ? file : '', why })), process: bp ? JSON.stringify(bp) : '' };
       }));
+      const board = what === 'project' && p.board ? shareableCanvas(p.board, new Set(rows.map(r => r.bid))) : undefined;
       await ensureGardenCols();
       await db.batch([
-        db.prepare('INSERT INTO rooms (id, user_id, slug, title, note, created_at, updated_at, visibility, link, what, work, process, standards) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title, note = excluded.note, updated_at = excluded.updated_at, visibility = excluded.visibility, link = excluded.link, what = excluded.what, work = excluded.work, process = excluded.process, standards = excluded.standards')
-          .bind(roomID, user.id, b, title, clip(p.note), existing?.created_at ?? at, at, visibility, link, what, work ? 1 : 0, work ? JSON.stringify(cleanProjectProcess(p.process)) : '', standards ? JSON.stringify(standards) : ''),
+        db.prepare('INSERT INTO rooms (id, user_id, slug, title, note, created_at, updated_at, visibility, link, what, work, process, standards, board) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title, note = excluded.note, updated_at = excluded.updated_at, visibility = excluded.visibility, link = excluded.link, what = excluded.what, work = excluded.work, process = excluded.process, standards = excluded.standards, board = excluded.board')
+          .bind(roomID, user.id, b, title, clip(p.note), existing?.created_at ?? at, at, visibility, link, what, work ? 1 : 0, work ? JSON.stringify(cleanProjectProcess(p.process)) : '', standards ? JSON.stringify(standards) : '', board ? JSON.stringify(board) : ''),
         db.prepare('DELETE FROM blocks WHERE room_id = ?').bind(roomID),
         // A public room that becomes link-only leaves its public address saying it is gone; public again, the address is good again.
         visibility === 'public' ? db.prepare('DELETE FROM gone WHERE handle = ? AND slug = ?').bind(user.handle, b)
@@ -1123,7 +1134,7 @@ export function createApp(env: Env, opts: Options = {}) {
     if (parts[0] === 's' && parts.length === 2 && (m === 'GET' || m === 'HEAD')) {
       const r = await roomByLink(parts[1]);
       if (r?.room.what === 'standards') { const doc = await standardsOf(r.rid); if (doc) return html(standardsPage(s, r.room, doc, parts[1]), 200, true); }
-      return r ? html(linkPage(s, r.room, parts[1]), 200, true) : html(notFoundPage(s), 404);
+      return r ? html(linkPage(s, r.room, parts[1], url.searchParams.get('view') === 'grid'), 200, true) : html(notFoundPage(s), 404);
     }
     if (parts[0] === 'report' && parts[1] === 's' && parts.length === 3 && (m === 'GET' || m === 'POST')) {
       const r = await roomByLink(parts[2]), at = `/s/${parts[2]}`;
@@ -1208,7 +1219,7 @@ export function createApp(env: Env, opts: Options = {}) {
       if (r?.what === 'standards') { const doc = await standardsByAddress(parts[0], parts[1]); if (doc) return html(standardsPage(s, r, doc)); }
       if (!r) return missing(parts[0], parts[1]);
       const owner = sitePreview ? null : await one<User>('SELECT * FROM users WHERE handle = ?', r.handle);
-      return html(roomPage(siteFor(s, !!owner?.site_mode), r));
+      return html(roomPage(siteFor(s, !!owner?.site_mode), r, url.searchParams.get('view') === 'grid'));
     }
     // Drop-in room embed: zero scripts, frame-ancestors *, links back to the room.
     if (parts[2] === 'embed' && parts.length === 3) {

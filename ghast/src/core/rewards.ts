@@ -235,6 +235,27 @@ export function letterFor(entries: Entry[], id: string, now = Date.now()): Lette
   const hand = list.filter(e => !isAutomatic(e)), ends = hand.length ? hand : list, ref = (e: Entry) => ({ id: e.id, title: displayTitle(e), at: e.createdAt });
   return { season, opening, figures, whys, pictures, first: ref(ends[0]), last: ends.length > 1 ? ref(ends[ends.length - 1]) : undefined };
 }
+/** A live preview of the month still running, so Monthly recap is useful before the first month ends. */
+export function currentMonthLetter(entries: Entry[], now = Date.now()): Letter | null {
+  const d = new Date(now);
+  const id = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const season = seasonOf(id);
+  if (!season) return null;
+  const list = mine(entries, now).filter(e => inSeason(season, e));
+  if (!worth(list)) return null;
+  const said = list.filter(wroteWhy), chosen = said.slice(-6).sort(byTime);
+  const words = (e: Entry) => (e.rationale.trim() || e.body.trim()).replace(/\s*\n\s*/g, ' ');
+  const whys: LetterWhy[] = chosen.map(e => ({ id: e.id, at: e.createdAt, title: displayTitle(e), words: words(e), project: e.project, ...(e.imageFile ? { imageFile: e.imageFile } : {}), ...(e.pivot ? { pivot: true } : {}) }));
+  const beside = new Set(chosen.map(e => e.id));
+  const pictures = list.filter(e => e.imageFile && !e.via && !isAutomatic(e) && !beside.has(e.id)).slice(-8)
+    .map(e => ({ id: e.id, imageFile: e.imageFile!, title: displayTitle(e), at: e.createdAt }));
+  const projects = [...new Set(list.map(e => e.project))], days = new Set(list.map(e => day(new Date(t(e.createdAt))))).size;
+  const figures = { kept: list.length, whys: said.length, days, projects, turns: list.filter(e => e.pivot).length };
+  const where = projects.length === 1 ? `in ${projects[0]}` : `across ${projects.length} projects`;
+  const opening = `${count(list.length, 'reference')} kept so far ${where}, on ${count(days, 'day')}. ${said.length ? `${count(said.length, 'has', 'have')} a why in your words.` : 'None has a why yet.'}`;
+  const hand = list.filter(e => !isAutomatic(e)), ends = hand.length ? hand : list, ref = (e: Entry) => ({ id: e.id, title: displayTitle(e), at: e.createdAt });
+  return { season, opening, figures, whys, pictures, first: ref(ends[0]), last: ends.length > 1 ? ref(ends[ends.length - 1]) : undefined };
+}
 /** A file name for a letter framed in the export studio. */
 export const letterName = (s: Season) => `Ghast, ${s.title} looked back on`;
 

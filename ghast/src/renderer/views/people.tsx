@@ -179,7 +179,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast }: { 
   const items = (b: RBlock): (MenuItem | null)[] => [
     { label: 'Open', icon: I.out, run: () => open(b) },
     ...(mine ? [] : [null, { label: `Keep in ${state.settings.currentProject}`, icon: I.plus, run: () => { keep(b, r); } },
-      ...rooms.map(room => ({ label: `Connect to ${room.title}`, icon: I.arrow, run: () => { keep(b, r, room.id); } }))]),
+      ...rooms.map(room => ({ label: `Add to ${room.title}`, icon: I.arrow, run: () => { keep(b, r, room.id); } }))]),
     ...(b.link ? [null, { label: 'Open the link', icon: I.out, run: () => call('openExternal', b.link) }] : []),
   ];
   return <>

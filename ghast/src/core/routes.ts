@@ -1,12 +1,15 @@
 // Where the web app is, as its address says it. Every place has an address under /app/, so the browser's Back and
 // Forward walk the app, a reload opens where you were, and a place can be bookmarked or sent:
 //
-//   /app/library                    the library (its projects)
-//   /app/library/everything         a library view (everything, rooms, people, garden, throughlines, standards, seasons)
-//   /app/rooms/<room id>            one room
-//   /app/p/<project>                a project's blocks
-//   /app/p/<project>/<view>         one of its views (standards, timeline, …; any word, so a view added later, such as
-//                                   a free-arrange board at /board, needs no change here)
+//   /app/library                    the library: Inbox first, then the projects
+//   /app/library/everything         every reference, as a filter of the library
+//   /app/search                     search, across everything (?q= holds the words)
+//   /app/shared                     shared collections, people you follow, and teams
+//   /app/shared/people              someone's page, or your own
+//   /app/rooms/<room id>            one shared collection
+//   /app/p/<project>                a project's references
+//   /app/p/<project>/<view>         one of its views (board, standards, timeline, versions, decisions, dropped, missing;
+//                                   any word, so a view added later needs no change here)
 //   /app/i/<item id>                one item, wherever it lives
 //   /app/settings                   settings
 //
@@ -14,6 +17,8 @@
 
 export type Route =
   | { at: 'library'; lib: string }
+  | { at: 'shared'; people?: boolean }
+  | { at: 'search' }
   | { at: 'room'; room: string }
   | { at: 'project'; project: string; view: string }
   | { at: 'item'; id: string }
@@ -34,6 +39,8 @@ const word = (s: string) => /^[a-z][a-z0-9-]{0,30}$/.test(s);
 export function pathOf(r: Route): string {
   switch (r.at) {
     case 'library': { const s = r.lib in LIB_SLUG ? LIB_SLUG[r.lib] : r.lib; return `${APP_BASE}library${s ? '/' + enc(s) : ''}`; }
+    case 'shared': return `${APP_BASE}shared${r.people ? '/people' : ''}`;
+    case 'search': return `${APP_BASE}search`;
     case 'room': return `${APP_BASE}rooms/${enc(r.room)}`;
     case 'project': return `${APP_BASE}p/${enc(r.project)}${r.view && r.view !== 'blocks' ? '/' + enc(r.view) : ''}`;
     case 'item': return `${APP_BASE}i/${enc(r.id)}`;
@@ -47,6 +54,10 @@ export function routeOf(pathname: string): Route {
   if (!pathname.startsWith(APP_BASE)) return { at: 'none' };
   const parts = pathname.slice(APP_BASE.length).split('/').filter(Boolean);
   const [head, a, b] = parts;
+  // What were library views of their own: rooms and people are Shared now, and the views that went open the library.
+  if (head === 'library' && (a === 'rooms' || a === 'people') && parts.length === 2) return { at: 'shared', ...(a === 'people' ? { people: true } : {}) };
+  if (head === 'shared' && (!a || (a === 'people' && parts.length === 2))) return { at: 'shared', ...(a ? { people: true } : {}) };
+  if (head === 'search' && parts.length === 1) return { at: 'search' };
   if (head === 'library') {
     if (!a) return { at: 'library', lib: 'projects' };
     const s = dec(a);

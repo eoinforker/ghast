@@ -4,7 +4,7 @@ import { roomsOf } from '../../core/rooms';
 import { StdDeadEnd, Standards as Doc, buildStandards, deadEndKind } from '../../core/standards';
 import { Entry, ProjectMeta, hasWhy } from '../../core/types';
 import { AppState } from '../api';
-import { Block, Icon, press } from '../parts';
+import { Block, Empty, Icon, press } from '../parts';
 
 /** A name as the head sets it: lower case, as the site sets its headlines. The real name stays everywhere else. */
 export const lower = (name: string) => name.toLocaleLowerCase();
@@ -28,7 +28,7 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout }: {
 }) {
   const kept = entries.length, whys = entries.filter(hasWhy).length;
   const first = entries[0];
-  const facts = [kept ? `${kept.toLocaleString()} block${kept === 1 ? '' : 's'}` : 'Empty', ...(kept ? [`${whys.toLocaleString()} with a why`] : []), ...(first ? [`since ${day(first.createdAt)}`] : [])].join(' · ');
+  const facts = [kept ? `${kept.toLocaleString()} reference${kept === 1 ? '' : 's'}` : 'Empty', ...(kept ? [`${whys.toLocaleString()} with a why`] : []), ...(first ? [`since ${day(first.createdAt)}`] : [])].join(' · ');
   const standards = doc.principles.filter(p => !p.struck && p.cites.length).slice(0, 3);
   return (
     <header className="head proj-head">
@@ -62,18 +62,18 @@ export function LibHead({ title, facts, children }: { title: string; facts?: str
 /** "Showing the captures behind a standard", with the way back to all of them. */
 export function OnlyLine({ label, n, onAll }: { label: string; n: number; onAll: () => void }) {
   return (
-    <p className="only-line" role="status"><span>{n} capture{n === 1 ? '' : 's'} behind <i>{label}</i></span><button onClick={onAll}>Show all</button></p>
+    <p className="only-line" role="status"><span>{n} reference{n === 1 ? '' : 's'} behind <i>{label}</i></span><button onClick={onAll}>Show all</button></p>
   );
 }
 
-/** What was tried and let go, at the top of the Timeline, so nobody walks back into it. */
-export function DeadEnds({ list, byId, onOpen }: { list: StdDeadEnd[]; byId: Map<string, Entry>; onOpen: (id: string, e: React.MouseEvent) => void }) {
-  if (!list.length) return null;
+/** What was tried and let go: the Timeline's "Tried and dropped", so nobody walks back into it. */
+export function DeadEnds({ list, byId, onOpen, all }: { list: StdDeadEnd[]; byId: Map<string, Entry>; onOpen: (id: string, e: React.MouseEvent) => void; /** Every one, as a page of its own. */ all?: boolean }) {
+  if (!list.length) return all ? <Empty title="Nothing tried and dropped yet"><p className="quiet">When a reason says something was dropped, or a decision names what wasn’t chosen, it shows here.</p></Empty> : null;
   return (
     <section className="dead-ends" aria-labelledby="dead-h">
-      <h2 id="dead-h" className="sec-h">Dead ends</h2>
+      <h2 id="dead-h" className="sec-h">Tried and dropped</h2>
       <div className="blocks grid">
-        {list.slice(0, 12).map(d => {
+        {list.slice(0, all ? 200 : 12).map(d => {
           const e = byId.get(d.cite.id);
           return <div key={d.cite.id + d.how} title={deadEndKind(d.how)}>{e ? <Block entry={e} why onClick={ev => onOpen(e.id, ev)} /> : null}</div>;
         })}
@@ -82,6 +82,6 @@ export function DeadEnds({ list, byId, onOpen }: { list: StdDeadEnd[]; byId: Map
   );
 }
 
-/** The few words a tab row needs: Blocks, Standards, Timeline, and one short menu for the rest. */
+/** The small chevron beside a name that opens a menu. */
 export const CHEV = 'M4.5 6.5 8 10l3.5-3.5';
 export const MoreIcon = () => <Icon d={CHEV} size={12} />;

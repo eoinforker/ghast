@@ -37,9 +37,38 @@ self.addEventListener('message', e => {
   })());
 });
 
+const SHARE_CACHE = 'ghast-share-v1';
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith('/app/')) return;
+  if (url.origin !== location.origin) return;
+  // Android / PWA share sheet: stash any shared image/video files briefly, then redirect to /app/share so the app opens the Saved sheet.
+  if (e.request.method === 'POST' && url.pathname === '/app/share') {
+    e.respondWith((async () => {
+      const target = new URL('/app/share', location.origin);
+      target.searchParams.set('shared', '1');
+      try {
+        const form = await e.request.formData();
+        for (const k of ['title', 'text', 'url']) {
+          const v = form.get(k);
+          if (typeof v === 'string' && v.trim()) target.searchParams.set(k, v.trim().slice(0, 2000));
+        }
+        const files = form.getAll('media').filter(x => typeof File !== 'undefined' && x instanceof File && x.size > 0).slice(0, 8);
+        if (files.length) {
+          await caches.delete(SHARE_CACHE);
+          const sc = await caches.open(SHARE_CACHE);
+          let n = 0;
+          for (const f of files) {
+            await sc.put(`/app/__share/${n++}`, new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream', 'x-ghast-name': encodeURIComponent(f.name || 'shared.jpg') } }));
+          }
+          target.searchParams.set('files', String(n));
+        }
+      } catch { /* fall through to redirect */ }
+      return Response.redirect(target.toString(), 303);
+    })());
+    return;
+  }
+  if (e.request.method !== 'GET' || !url.pathname.startsWith('/app/')) return;
   const page = e.request.mode === 'navigate' || url.pathname === '/app/';
   const key = page ? '/app/' : url.pathname;
   e.respondWith((async () => {

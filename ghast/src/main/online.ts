@@ -15,6 +15,7 @@ import { ProjectProcess, blockProcessOf, projectProcessOf } from '../core/proces
 import { opened, sealed } from './vault';
 import { teamPathOK } from '../core/teams';
 import { Standards, scopeOfRoom, shareableStandards } from '../core/standards';
+import { Canvas, shareableCanvas } from '../core/board';
 
 export interface Account { url: string; handle: string; name: string }
 export interface RemoteBlock { id: string; title: string; why: string; kind: string; body: string; link: string; project: string; madeAt: string; file: string; w?: number; h?: number; via?: { handle: string; slug: string; id: string } }
@@ -227,7 +228,8 @@ export class Online {
     const visibility = how ?? (p.pub?.how === 'link' ? 'link' : 'public');
     // Its process goes on its page only while the person shows it, and only on a public page: by link, or made private, it stops.
     const shown = visibility === 'public' && (work ?? !!p.pub?.work);
-    const r = await this.send(name, p.about ?? '', entries, p.pub?.slug ?? `p-${slug(name)}`.slice(0, 60), visibility, 'project', shown ? projectProcessOf(p) : undefined);
+    const board = shareableCanvas(this.archive.themes[name]?.canvas, new Set(entries.filter(e => !e.neverShare).map(e => e.id)));
+    const r = await this.send(name, p.about ?? '', entries, p.pub?.slug ?? `p-${slug(name)}`.slice(0, 60), visibility, 'project', shown ? projectProcessOf(p) : undefined, undefined, board);
     this.archive.updateProject(name, { pub: r.pub }); this.changed();
     return r;
   }
@@ -237,7 +239,7 @@ export class Online {
     if (p) { this.archive.updateProject(name, { pub: undefined }); this.changed(); }
   }
 
-  private async send(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project' | 'standards', process?: ProjectProcess, standards?: Standards) {
+  private async send(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project' | 'standards', process?: ProjectProcess, standards?: Standards, board?: Canvas) {
     const base = this.base();
     // A block marked never share is never on a shared page.
     const entries = all.filter(e => !e.neverShare);
@@ -269,7 +271,7 @@ export class Online {
       ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
       ...(process ? { process: blockProcessOf(e) } : {}),
     }));
-    const r = await this.req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>(base, 'PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}) });
+    const r = await this.req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>(base, 'PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}), ...(board ? { board } : {}) });
     // A service from before links existed answers as if it were public, because there it is. Better to say so than to hand over a link that isn't one.
     if (how === 'link' && r.visibility !== 'link') {
       await this.req(base, 'DELETE', `/api/rooms/${address}`).catch(() => {});

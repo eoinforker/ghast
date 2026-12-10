@@ -36,7 +36,7 @@ describe('the Standards view', () => {
     const std = read('src/renderer/views/standards.tsx'), body = read('src/core/standards.ts'), look = read('src/core/standardslook.ts');
     expect(std).not.toMatch(/std-kicker/); expect(body).not.toMatch(/std-kicker/); expect(look).not.toMatch(/std-kicker/);
     expect(read('src/renderer/look.css')).toMatch(/\.head \+ \.tabs \+ \.standards \.std-head h1, \.head \+ \.tabs \+ \.standards \.std-lede \{ display: none; \}/);
-    expect(read('src/renderer/app.tsx')).toMatch(/key="lib-standards">\{libHead\}\{libTabs\}<Standards/);
+    expect(read('src/renderer/app.tsx')).toMatch(/tab === 'standards' && <Standards /);
   });
 
   it('keeps Copy, Markdown and Page as quiet words, and Publish as its one button, in the accent', () => {
@@ -115,7 +115,7 @@ describe('search, as a page of results', () => {
     expect(pal).toMatch(/const lead = all && found\[0\]\?\.label === 'Blocks' && !named;/);
     expect(pal).toMatch(/else if \(e\.key === 'Escape'\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); onClose\(\); \}/);
     expect(pal).not.toMatch(/onKeyDown=\{key\} \/>\s*<kbd>/);
-    expect(app).toMatch(/openFind\(q, view === 'project' \? current : null\)/);
+    expect(app).toMatch(/onFind=\{q => openFind\(q, null\)\}/);
   });
 });
 
@@ -132,9 +132,9 @@ describe('the merely correct screens, raised', () => {
     expect(read('src/renderer/directions.css')).toMatch(/\.dl-dirs\.none \.dir-card\.new \.dir-state, \.dl-dirs\.none \.dir-card\.new \.dir-meta \{ display: none; \}/);
   });
 
-  it('the Library says what waits for a why, and Everything says what it holds', () => {
+  it('the Library says what waits for a why, and All references says what it holds', () => {
     expect(read('src/renderer/views/home.tsx')).toMatch(/className="waiting" aria-label="Waiting for a why"/);
-    expect(read('src/renderer/app.tsx')).toMatch(/<LibHead title=\{libTitle\} facts=\{lib === 'blocks' \? everything : lib === 'projects' \? libFacts : undefined\} \/>/);
+    expect(read('src/renderer/app.tsx')).toMatch(/<LibHead title=\{lib === 'blocks' \|\| lib === 'recap' \? 'Library' : libTitle\} facts=\{lib === 'blocks' \? everything : lib === 'projects' \? libFacts :/);
   });
 
   it('Settings chooses how much Ghast does the way the sharing sheet chooses a reach, and on a phone is rows that open pages', () => {

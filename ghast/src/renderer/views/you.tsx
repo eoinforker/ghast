@@ -4,7 +4,6 @@ import { DocMode } from '../../core/types';
 import { AppState, call, downloadPage, onWeb } from '../api';
 import { Avatar } from '../avatar';
 import { Pop, Seg } from '../parts';
-import { ConnectSheet } from './memory';
 
 const GB = 1024 ** 3, MB = 1024 ** 2;
 /** Bytes as a person says them: 1.2 GB, 340 MB. */
@@ -60,10 +59,9 @@ export function CustomThemeEditor({ value, active, onChange }: { value?: CustomT
 }
 
 /**
- * You: a calm, Notion/Are.na-simple menu. Your page, Theme, Settings (where Agents, Capture, Custom theme,
- * and Teams live cleanly), and your account. Zero clutter.
+ * You: your page, the theme, your AI tools, storage, settings and signing out. Teams are under Shared.
  */
-export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount, onClose, toast }: {
+export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount, onAgents, phone, onClose, toast }: {
   state: AppState; web?: boolean; mode?: DocMode; canFront?: boolean; update: { text: string; button: string; action: string } | null; shelfNew: boolean; phone?: boolean;
   onPage: () => void; onSettings: () => void; onAccount: () => void; onAgents?: () => void; onTeams?: () => void; onClose: () => void; toast: (t: string) => void;
 }) {
@@ -84,32 +82,14 @@ export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount
         <Seg label="Theme" value={isCustom ? '' as any : (state.settings.appearance ?? 'system')} options={APPEARANCES} set={a => call('saveSettings', { appearance: a })} />
       </div>
       {state.account && store && <div className="pop-line storage-line"><span>Storage</span><em>{size(store.used)} of {size(store.included)}</em></div>}
-      <button className="pop-row" onClick={onSettings}><span>Settings</span><em>Capture, agents &amp; theme</em></button>
+      {/* AI tools are for a computer: on a phone there is nothing to connect them to. */}
+      {!phone && onAgents && <button className="pop-row you-ai" onClick={onAgents}><span>AI tools</span><em>What Claude or Cursor reads</em></button>}
+      {/* In a browser on a computer, the app that captures the screen is one link away; a phone has no use for it. */}
+      {onWeb && !phone && downloadPage() && <a className="pop-row you-get" href={downloadPage()!} target="_blank" rel="noopener noreferrer"><span>Get the desktop app</span></a>}
+      <button className="pop-row" onClick={onSettings}><span>Settings</span><em>{phone ? 'Account and archive' : 'Capture, archive and account'}</em></button>
       {state.account
         ? <button className="pop-row" onClick={async () => { await call('signOut'); onClose(); toast('Signed out'); }}><span>Sign out</span></button>
         : <button className="pop-row" onClick={onAccount}><span>{state.sessionEnded ? 'Signed out elsewhere. Sign in' : 'Sign in to sync and share'}</span></button>}
     </Pop>
-  );
-}
-
-const CLOSED = 'ghast.start.closed';
-const shut = () => { try { return localStorage.getItem(CLOSED) === '1'; } catch { return false; } };
-
-/** Getting started: one row at the top of the library, closed for good with its ×. Three ways further in, no more. */
-export function StartRow({ state, onArena }: { state: AppState; onAgents?: () => void; onArena: () => void }) {
-  const [closed, setClosed] = useState(shut);
-  const [connect, setConnect] = useState(false);
-  if (closed) return null;
-  const get = downloadPage();
-  const close = () => { try { localStorage.setItem(CLOSED, '1'); } catch { /* private window: closed for now */ } setClosed(true); };
-  return (
-    <div className="start-row" role="region" aria-label="Getting started">
-      <b>Getting started</b>
-      <button onClick={() => setConnect(true)}>Connect an AI tool</button>
-      <button onClick={onArena}>Import from Are.na</button>
-      {onWeb ? get && <a href={get} target="_blank" rel="noopener noreferrer">Get the desktop app</a> : <button onClick={() => call('shoot')}>Capture an area</button>}
-      <button className="x" onClick={close} aria-label="Close Getting started">×</button>
-      {connect && <ConnectSheet state={state} scope={null} onClose={() => setConnect(false)} toast={() => {}} />}
-    </div>
   );
 }

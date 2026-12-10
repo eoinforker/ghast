@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --paper: #fbfbf9; --fill: #f1f0ec; --ink: #141413; --ink2: #52514d; --ink3: #787670;
+    --line: rgba(20, 20, 19, .1); --accent: #0c7a57; --on-accent: #ffffff; --r: 10px;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #111110; --fill: #1b1b19; --ink: #f0f0ec; --ink2: #b5b4ae; --ink3: #8a8882; --line: rgba(255,255,255,.12); --accent: #34c58a; --on-accent: #071b13; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--paper); color: var(--ink); font: 400 13px/1.45 var(--sans); }
+  h1 { margin: 0 0 12px; font: 600 15px/1.2 var(--sans); letter-spacing: -.02em; display: flex; justify-content: space-between; align-items: center; }
+  .sub { color: var(--ink3); font-size: 12px; margin: 0 0 12px; }
+  .preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .preview img { width: 100%; height: 112px; object-fit: cover; border: 1px solid var(--line); background: var(--fill); display: block; }
+  .empty { padding: 28px 14px; text-align: center; background: var(--fill); border-radius: var(--r); color: var(--ink2); margin-bottom: 12px; }
+  label { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink3); margin: 10px 0 4px; }
+  input, textarea, select { width: 100%; border: 0; border-radius: var(--r); background: var(--fill); color: var(--ink); padding: 9px 11px; font: 400 13px/1.4 var(--sans); outline: none; }
+  textarea { font: italic 400 16px/1.35 var(--serif); resize: vertical; min-height: 68px; }
+  input:focus, textarea:focus, select:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 14px; }
+  button { border: 0; border-radius: 999px; padding: 8px 15px; font: 500 13px/1 var(--sans); cursor: pointer; background: var(--fill); color: var(--ink); }
+  button.primary { background: var(--accent); color: var(--on-accent); }
+  button.primary:disabled { opacity: .45; cursor: default; }
+  button.quiet { background: transparent; color: var(--ink3); padding: 4px 8px; font-size: 12px; }
+  .status { margin-top: 10px; font-size: 12px; color: var(--ink2); min-height: 18px; }
+  .status.err { color: #c2410c; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <h1>
+    <span>Ghast</span>
+    <button id="signout" class="quiet hidden">Sign out</button>
+  </h1>
+
+  <section id="auth" class="hidden">
+    <p class="sub">Sign in to keep selected Figma frames privately in your Ghast archive.</p>
+    <label for="host">Ghast server</label>
+    <input id="host" type="url" value="https://ghast.eoinfr7.workers.dev" />
+    <label for="email">Email or handle</label>
+    <input id="email" type="text" placeholder="you@example.com" />
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Password" />
+    <div class="row">
+      <button id="signin" class="primary">Sign in</button>
+    </div>
+    <p id="auth-err" class="status err"></p>
+  </section>
+
+  <section id="capture" class="hidden">
+    <div id="preview" class="preview"></div>
+    <div id="empty" class="empty">Select one or more frames in Figma to keep them in Ghast.</div>
+
+    <label for="project">Project</label>
+    <input id="project" type="text" value="Inbox" placeholder="Project name" />
+
+    <label for="why">Why this? (optional)</label>
+    <textarea id="why" placeholder="One line about what works or why you chose it…"></textarea>
+
+    <div class="row">
+      <button id="keep" class="primary" disabled>Keep in Ghast</button>
+    </div>
+    <p id="status" class="status"></p>
+  </section>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let prefs = { host: 'https://ghast.eoinfr7.workers.dev', token: '', handle: '', project: 'Inbox' };
+  let items = [];
+  const device = Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+
+  async function sha256Hex(bytes) {
+    const buf = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes;
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function uuid() {
+    if (crypto.randomUUID) return crypto.randomUUID().toUpperCase();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16).toUpperCase();
+    });
+  }
+
+  function renderView() {
+    const signed = !!prefs.token;
+    $('auth').classList.toggle('hidden', signed);
+    $('capture').classList.toggle('hidden', !signed);
+    $('signout').classList.toggle('hidden', !signed);
+    $('host').value = prefs.host;
+    $('project').value = prefs.project || 'Inbox';
+  }
+
+  function renderSelection() {
+    const wrap = $('preview');
+    wrap.innerHTML = '';
+    $('empty').classList.toggle('hidden', items.length > 0);
+    $('keep').disabled = items.length === 0;
+    for (const it of items) {
+      const blob = new Blob([new Uint8Array(it.bytes)], { type: 'image/png' });
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(blob);
+      img.alt = it.name;
+      img.title = it.name;
+      wrap.appendChild(img);
+    }
+  }
+
+  $('signin').onclick = async () => {
+    const host = $('host').value.trim().replace(/\/+$/, '');
+    const who = $('email').value.trim();
+    const password = $('password').value;
+    $('auth-err').textContent = '';
+    if (!who || !password) { $('auth-err').textContent = 'Enter your email or handle and password.'; return; }
+    $('signin').disabled = true;
+    try {
+      const r = await fetch(host + '/api/signin', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(who.includes('@') ? { email: who, password } : { handle: who, password }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.token) { $('auth-err').textContent = data.error || 'Could not sign in.'; return; }
+      prefs = { ...prefs, host, token: data.token, handle: data.user?.handle || who };
+      parent.postMessage({ pluginMessage: { type: 'savePrefs', ...prefs } }, '*');
+      renderView();
+    } catch (e) {
+      $('auth-err').textContent = 'Could not reach Ghast server.';
+    } finally {
+      $('signin').disabled = false;
+    }
+  };
+
+  $('signout').onclick = () => {
+    prefs = { ...prefs, token: '', handle: '' };
+    parent.postMessage({ pluginMessage: { type: 'savePrefs', token: '', handle: '' } }, '*');
+    renderView();
+  };
+
+  async function keepSelected() {
+    if (!items.length || !prefs.token) return;
+    const project = ($('project').value || 'Inbox').trim() || 'Inbox';
+    const rationale = $('why').value.trim();
+    prefs.project = project;
+    parent.postMessage({ pluginMessage: { type: 'savePrefs', project } }, '*');
+    $('keep').disabled = true;
+    $('status').className = 'status';
+    $('status').textContent = 'Sending to Ghast…';
+    try {
+      const stamp = String(Date.now()).padStart(13, '0') + '-' + device;
+      const projId = (await sha256Hex('project\n' + project)).slice(0, 32);
+      const records = [{
+        kind: 'project',
+        id: projId,
+        project,
+        fields: { name: project },
+        stamps: { name: stamp },
+      }];
+      for (const it of items) {
+        const bytes = new Uint8Array(it.bytes);
+        const hash = await sha256Hex(bytes);
+        const up = await fetch(`${prefs.host}/api/sync/blobs/${hash}/0?size=${bytes.byteLength}&parts=1&type=image/png`, {
+          method: 'PUT',
+          headers: { authorization: 'Bearer ' + prefs.token, 'content-type': 'application/octet-stream' },
+          body: bytes,
+        });
+        if (!up.ok) throw new Error('Image upload failed (' + up.status + ')');
+        const id = uuid();
+        const fileName = `figma-${id.slice(0, 8).toLowerCase()}.png`;
+        const fields = {
+          kind: 'figma',
+          project,
+          createdAt: new Date().toISOString(),
+          title: it.name,
+          body: it.file ? `${it.file}${it.page ? ' / ' + it.page : ''}` : it.page || '',
+          rationale,
+          imageFile: fileName,
+          width: it.width,
+          height: it.height,
+          app: 'Figma',
+          origin: 'manual',
+          tags: ['figma'],
+          _files: { [fileName]: { hash, size: bytes.byteLength } },
+        };
+        const stamps = {};
+        for (const k of Object.keys(fields)) stamps[k] = stamp;
+        records.push({ kind: 'entry', id, project, fields, stamps });
+      }
+      const res = await fetch(`${prefs.host}/api/sync/push`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + prefs.token, 'content-type': 'application/json' },
+        body: JSON.stringify({ records }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Sync push failed (' + res.status + ')');
+      }
+      $('why').value = '';
+      $('status').textContent = `Kept ${items.length} ${items.length === 1 ? 'frame' : 'frames'} in ${project}.`;
+      parent.postMessage({ pluginMessage: { type: 'notify', text: `Kept in ${project}` } }, '*');
+    } catch (e) {
+      $('status').className = 'status err';
+      $('status').textContent = e.message || 'Could not keep frame.';
+    } finally {
+      $('keep').disabled = items.length === 0;
+    }
+  }
+
+  $('keep').onclick = keepSelected;
+  $('why').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keepSelected(); }
+  });
+
+  window.onmessage = e => {
+    const msg = e.data && e.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'prefs') { prefs = { ...prefs, ...msg.saved }; renderView(); }
+    if (msg.type === 'selection') { items = msg.items || []; renderSelection(); }
+  };
+
+  parent.postMessage({ pluginMessage: { type: 'init' } }, '*');
+</script>
+</body>
+</html>

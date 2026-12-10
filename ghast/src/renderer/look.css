@@ -275,6 +275,9 @@ body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0;
 .saved-chips, .ps-into { display: flex; flex-wrap: wrap; gap: var(--s2); padding: 0 var(--s2); }
 .saved-chips button { min-height: 36px; padding: 0 var(--s3); border-radius: 999px; background: var(--fill); color: var(--ink); font-size: 13.5px; transition: background var(--t-quick) var(--ease); }
 .saved-chips button.on { background: var(--ink); color: var(--paper); }
+.saved-chips button.chip-new { background: transparent; color: var(--ink2); box-shadow: inset 0 0 0 1px var(--edge); }
+@media (hover: hover) and (pointer: fine) { .saved-chips button.chip-new:hover { color: var(--ink); background: var(--fill); } }
+.saved-chips .chip-new-in { min-height: 36px; width: 132px; padding: 0 var(--s3); border-radius: 999px; background: var(--fill); color: var(--ink); border: 0; font: 400 13.5px var(--sans); box-shadow: inset 0 0 0 1px var(--g-deep); }
 .island .chips { display: flex; flex-wrap: nowrap; gap: var(--s1); overflow-x: auto; scrollbar-width: none; }
 .island .chips button { flex: none; height: 24px; padding: 0 var(--s2); border-radius: 999px; background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .72); font-size: 11.5px; white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 .island .chips button.on { background: #fff; color: #0a0a0a; font-weight: 500; }
@@ -647,3 +650,39 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 /* The dock floats on its own strip of paper at the foot: the page scrolls above it, so no card or caption sits under it. */
 .app:has(> .dock-wrap) > .main { padding-bottom: 84px; }
 .app:has(> .dock-wrap) .content { padding-bottom: 48px; }
+
+/* Phase 2: four places, three tabs. */
+/* References as a grid or the Board: a small toggle beside the tabs, in the quiet grey of a segmented control. */
+.app .content > .tabs .ref-mode { align-self: center; display: inline-flex; gap: 0; }
+.app .content > .tabs .ref-mode button { padding: 3px 11px; font-size: 12.5px; line-height: 1.4; border-radius: var(--r); color: var(--ink3); }
+.app .content > .tabs .ref-mode button.on { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+/* The Timeline's filters, under its tab: words, not boxes. */
+.app .content > .tl-filters { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin: calc(-1 * var(--s3)) var(--gutter) var(--s5); }
+.app .content > .tl-filters button { height: 28px; padding: 0 12px; border-radius: 999px; background: none; color: var(--ink3); font: 500 13px/1 var(--sans); box-shadow: none; display: inline-flex; align-items: center; gap: 6px; }
+@media (hover: hover) and (pointer: fine) { .app .content > .tl-filters button:hover { color: var(--ink); background: var(--fill); } }
+.app .content > .tl-filters button.on { background: var(--fill2); color: var(--ink); }
+.app .content > .tl-filters button em { font-style: normal; font-size: 11px; color: var(--go); font-variant-numeric: tabular-nums; }
+/* The crumb that is the project's name switches project. */
+.topbar .crumbs .proj-switch { display: inline-flex; align-items: center; gap: 4px; background: none; box-shadow: none; padding: 0; color: var(--ink); font: inherit; }
+.topbar .crumbs .proj-switch svg { color: var(--ink3); }
+/* The library: Inbox first, and a New project tile at the end of the projects. */
+.chan-card.new-project .cc-body b, .chan-card.naming .cc-body b { font-weight: 500; }
+.chan-card.naming { display: grid; gap: var(--s2); align-content: start; }
+.chan-card.naming .cc-new-name { width: 100%; box-sizing: border-box; height: 34px; padding: 0 10px; border-radius: var(--r); border: 0; background: var(--fill); color: var(--ink); font: 500 14px/1 var(--sans); outline: none; box-shadow: inset 0 0 0 1px var(--line); }
+.home .lib-foot { margin: var(--s6) 0 0; }
+.home .lib-foot .link, .shared-sec .shelf-h .link { background: none; box-shadow: none; padding: 0; color: var(--ink3); font: 500 13px/1.4 var(--sans); }
+@media (hover: hover) and (pointer: fine) { .home .lib-foot .link:hover, .shared-sec .shelf-h .link:hover { color: var(--ink); } }
+/* Shared: shared collections, teams and people, one after the other, separated by space alone. */
+.shared-sec { margin: 0 0 var(--s8); }
+.shared-sec > .shelf-h { display: flex; align-items: baseline; gap: var(--s3); margin: 0 0 var(--s4); font: 600 15px/1.3 var(--sans); color: var(--ink); }
+.shared-sec.shared-teams > .chans:empty { display: none; }
+.shared-sec.shared-teams > p { margin: 0; }
+/* The Import sheet says what each source brings, quietly, under its name. */
+.add-sheet.sources .pop-row { flex-wrap: wrap; row-gap: 0; }
+.add-sheet.sources .pop-row em { flex-basis: 100%; padding-left: 30px; font-style: normal; font-size: 12px; color: var(--ink3); }
+:root .chan-card.cover-card .cc-art.new-art.new-art { display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: var(--r); color: var(--ink3); }
+@media (hover: hover) and (pointer: fine) { :root .chan-card.cover-card.new:hover .cc-art.new-art.new-art { border-color: var(--ink3); color: var(--ink); } }
+/* Quiet one-line hint on mobile web to add Ghast to the home screen. */
+.a2hs-hint { display: flex; align-items: center; gap: var(--s2); margin: var(--s5) 0 0; padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--fill); color: var(--ink2); font: 400 13px/1.4 var(--sans); }
+.a2hs-hint span { flex: 1; min-width: 0; }
+.a2hs-hint .icon { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); }

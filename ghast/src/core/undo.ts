@@ -60,12 +60,12 @@ export function placesOf(entries: Entry[], ids: string[]): { id: string; project
 /** Of these blocks, the ones a move to `project` would actually move. */
 export const movable = (entries: Entry[], ids: string[], project: string): string[] => placesOf(entries, ids).filter(p => p.project !== project).map(p => p.id);
 
-const n = (count: number) => count === 1 ? '1 block' : `${count} blocks`;
+const n = (count: number) => count === 1 ? '1 reference' : `${count} references`;
 /** The line said after something is done. Plain, in the third person. */
 export const said = {
   deleted: (count: number) => `${n(count)} deleted`,
   moved: (count: number, to: string) => `${n(count)} moved to ${to}`,
-  connected: (count: number, room: string) => `${n(count)} connected to ${room}`,
+  connected: (count: number, room: string) => `${n(count)} added to ${room}`,
   removed: (count: number, room: string) => `${n(count)} taken out of ${room}`,
   reordered: (room: string) => `${room} rearranged`,
 };

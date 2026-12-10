@@ -80,7 +80,7 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
       const [kind, ...rest] = (el as HTMLElement).dataset.drop!.split(':'), key = rest.join(':'), now = opts.current!;
       if (kind === 'project') return ids.some(i => from.get(i) !== key) ? { t: { kind, id: key, label: `Move to ${key}` }, el } : { t: null, el: null };
       const room = now.rooms.find(r => r.id === key);
-      return room && room.id !== now.room?.id ? { t: { kind: 'room', id: key, label: `Connect to ${room.title}` }, el } : { t: null, el: null };
+      return room && room.id !== now.room?.id ? { t: { kind: 'room', id: key, label: `Add to ${room.title}` }, el } : { t: null, el: null };
     };
     const light = (el: Element | null) => { if (el === over) return; over?.classList.remove('drop-over'); el?.classList.add('drop-over'); over = el; };
 
@@ -259,7 +259,7 @@ export function GridLayer({ entries, projects, rooms, current, onOpen }: { entri
       <div className="pop switcher shelf">
         <label className="f-label">Move to</label>
         <div className="side-list">{projects.map(p => <div key={p} className={`side-item pop-row ${p === current ? 'on' : ''}`} data-drop={`project:${p}`}><span>{p}</span></div>)}</div>
-        {rooms.length > 0 && <><label className="f-label">Connect to</label>
+        {rooms.length > 0 && <><label className="f-label">Add to</label>
           <div className="side-list">{rooms.map(r => <div key={r.id} className="side-item pop-row" data-drop={`room:${r.id}`}><span>{r.title}</span><em>{r.ids.length || ''}</em></div>)}</div></>}
       </div>
     )}

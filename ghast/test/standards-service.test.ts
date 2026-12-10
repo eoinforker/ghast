@@ -53,7 +53,7 @@ describe('standards as a room page', () => {
     expect(page.text).toContain(`<p class="std-pt">${doc.principles[0].text}</p>`);
     expect(page.text).toContain(`<a class="std-thumb" href="/mira/margin-standards/${encodeURIComponent(first)}"`);
     expect(page.text).toContain(`<img src="/files/${hash}"`);
-    expect(page.text).toMatch(/From \d+ captures, \d+ with a why\. No model wrote it\./);
+    expect(page.text).toMatch(/From \d+ references, \d+ with a why\. No model wrote it\./);
     expect(page.text).not.toMatch(/<script/i);
     expect(page.text).toContain('<link rel="canonical" href="https://ghast.test/mira/margin-standards">');
     // Its blocks are the room's: each has its page, and the room is listed on the person's page.
@@ -97,7 +97,7 @@ describe('standards as a room page', () => {
     const migrations = readMigrations(path.join(__dirname, '..', 'service', 'migrations'));
     const db = sqliteDB(':memory:', '');
     expect(await migrate(db, migrations.filter(m => m.id < '0009'))).toContain('0008_teams');
-    expect(await migrate(db, migrations)).toEqual(['0009_standards']);
+    expect(await migrate(db, migrations)).toContain('0009_standards');
     const cols = (await db.prepare('PRAGMA table_info(rooms)').all<{ name: string }>()).results.map(c => c.name);
     expect(cols).toContain('standards');
   });

@@ -1,4 +1,5 @@
-import { Entry, ProjectMeta, hasWhy, isAutomatic, validProjectName } from './types';
+import { buildStandards, offerPrinciples } from './standards';
+import { Entry, ProjectMeta, hasWhy, isAutomatic, newEntry, validProjectName } from './types';
 
 /**
  * The first run, as a sequence. It is something the person does rather
@@ -124,4 +125,22 @@ export function tally(list: Entry[]): string {
 export function standing(list: Entry[]): string {
   if (!list.length) return 'Empty';
   return `${list.length} ${list.length === 1 ? 'block' : 'blocks'} · ${list.filter(hasWhy).length} with a why`;
+}
+
+/**
+ * The first principle, from the whys kept in onboarding: first runs Standards' built-in concept detector; if two or
+ * more whys repeat a concrete idea outside the built-in list, offers that principle right away.
+ */
+export function firstStandard(project: string, whys: string[]): { text: string; from: number; offered?: boolean } | null {
+  const now = Date.now();
+  const entries = whys.map((w, i) => {
+    const e = newEntry('capture', project, new Date(now - (whys.length - i) * 60_000));
+    e.rationale = w; e.imageFile = `first-${i}.jpg`; e.origin = 'manual';
+    return e;
+  });
+  const s = buildStandards({ entries, projects: [{ name: project }], scope: project, audience: 'self', now });
+  const p = s.principles.find(x => !x.struck && x.cites.length >= 2) ?? null;
+  if (p) return { text: p.text, from: p.cites.length };
+  const offer = offerPrinciples(entries, s.principles, new Set(), 2)[0] ?? null;
+  return offer ? { text: offer.text, from: offer.cites.length, offered: true } : null;
 }

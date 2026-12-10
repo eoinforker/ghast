@@ -100,10 +100,10 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
           <p className="sh-note">A team reads it from your private copy. It stays yours.</p>
         </section>}
 
-        <section className="sh-sec" aria-labelledby="sh-agents">
-          <h4 id="sh-agents">Your agents</h4>
+        {!(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <section className="sh-sec" aria-labelledby="sh-agents">
+          <h4 id="sh-agents">AI tools</h4>
           {agents}
-        </section>
+        </section>}
       </div>
     </Sheet>, document.querySelector('.app') ?? document.body);
 }

@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { firstStandard } from '../../core/firstrun';
 import { Appearance } from '../../core/look';
-import { buildStandards } from '../../core/standards';
-import { Entry, newEntry, validProjectName } from '../../core/types';
+import { addOwn, cleanEdits } from '../../core/memory';
+import { startersFor } from '../../core/starters';
+import { Entry, iso, validProjectName } from '../../core/types';
 import { AppState, call, media, onWeb } from '../api';
-import { Avatar, AvatarPicker } from '../avatar';
-import { I, Icon, Mark, Mascot } from '../parts';
+import { Icon, Mark, Mascot } from '../parts';
+
+export { firstStandard };
 
 /**
- * The first run, in Ghast's own editorial voice: welcome, making it yours (badge/photo + visual paper swatches
- * with a live studio sheet preview), what you make (crisp hairline tiles), the act shown once, your own first
- * captures from a paper contact sheet, and the first standard they add up to.
- * Every step can be skipped (Skip, or Escape to leave), works cleanly by keyboard on desktop and by thumb on phones,
- * and respects reduced motion.
+ * The first run, in three focused steps: what you make (with a quiet paper swatch picker),
+ * keeping 1-3 craft-matched references with one line of why each, and the first principle they
+ * add up to — then landing directly inside your new project with + pointed at it.
+ * Every step can be skipped (Skip, or Escape to leave), resumes across reloads, and works
+ * cleanly by keyboard on desktop and by thumb on phones.
  */
-export type Step = 'welcome' | 'you' | 'make' | 'demo' | 'capture' | 'standard';
+export type Step = 'welcome' | 'make' | 'capture' | 'standard';
 export interface MakeItem { id: string; name: string; note: string; color: string; tint: string; icon: string }
 export const MAKES: MakeItem[] = [
   { id: 'posters', name: 'Posters and print', note: 'Layout, ink & paper', color: '#c2410c', tint: 'rgba(194, 65, 12, .11)', icon: 'M3 2.5h10v11H3ZM5.5 5.5h5M5.5 8h5M5.5 10.5h3' },
@@ -31,16 +34,12 @@ const PAPER_SWATCHES: { id: Exclude<Appearance, 'system' | 'custom'>; name: stri
   { id: 'dusk', name: 'Dusk', bg: '#161b26', ink: '#edf0f7', accent: '#e6a253' },
   { id: 'dawn', name: 'Dawn', bg: '#f4ede1', ink: '#221c16', accent: '#a63e1e' },
 ];
-const DEMO_WHY = 'Red, yellow, blue and black, used as information. Every colour has a job.';
-const PREFERRED_PICKS = /byrne|dow-lily|hokusai-summit|delany|dow-sky-1|beardsley|aubin|harris/i;
-const ROOM_ICON = 'M3.5 14V7.5a4.5 4.5 0 0 1 9 0V14M2 14h12M6.5 14v-3.5h3V14';
-const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
+const PREFERRED_ART = /hokusai-summit|dow-lily|delany|dow-sky-1|beardsley|byrne|aubin|harris/i;
 
-interface Work { src: string; title: string; why?: string; w?: number; h?: number; file?: string }
+interface Work { src: string; title: string; why?: string; hint?: string; w?: number; h?: number; file?: string; svg?: string }
 interface Kept { work: Work; why: string; id?: string }
 
-/** A few real works to pick from: the example's own pictures. In a browser, the small copies the page serves. */
+/** Real curated prints from the example project (blended in for Art and welcome preview). */
 function usePool(state: AppState): Work[] {
   const [web, setWeb] = useState<Work[]>([]);
   useEffect(() => {
@@ -51,36 +50,53 @@ function usePool(state: AppState): Work[] {
   return useMemo(() => onWeb ? web : state.entries.filter(e => e.example && e.imageFile && /\.(jpe?g|png|webp)$/i.test(e.imageFile)).map(e => ({ src: media(e.imageFile!), title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height, file: e.imageFile })), [web, state.entries]);
 }
 
-/** The first standard, from the whys kept: the Standards page's own logic over these captures, or none yet. */
-export function firstStandard(project: string, whys: string[]): { text: string; from: number } | null {
-  const now = Date.now();
-  const entries = whys.map((w, i) => { const e = newEntry('capture', project, new Date(now - (whys.length - i) * 60_000)); e.rationale = w; e.imageFile = `first-${i}.jpg`; e.origin = 'manual'; return e; });
-  const s = buildStandards({ entries, projects: [{ name: project }], scope: project, audience: 'self', now });
-  const p = s.principles.find(x => !x.struck && x.cites.length >= 2) ?? null;
-  return p ? { text: p.text, from: p.cites.length } : null;
+/** Rasterizes a self-contained starter SVG to PNG bytes so it saves as a real image with extracted palette colours. */
+async function svgToPng(src: string, w: number, h: number): Promise<ArrayBuffer | null> {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return null;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = src;
+    });
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>(res => c.toBlob(res, 'image/png'));
+    return blob ? await blob.arrayBuffer() : null;
+  } catch { return null; }
+}
+
+/** Normalizes any step persisted before onboarding was simplified to 3 steps. */
+function normalizeStep(step: string | undefined, steps: Step[]): Step {
+  if (step === 'you') return steps.includes('make') ? 'make' : steps[0];
+  if (step === 'demo') return steps.includes('capture') ? 'capture' : steps[0];
+  return step && steps.includes(step as Step) ? step as Step : steps[0];
 }
 
 export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppState; welcome: boolean; onAccount?: () => void; onDone: (project: string | null) => void }) {
-  const steps: Step[] = welcome ? ['welcome', 'you', 'make', 'demo', 'capture', 'standard'] : ['you', 'make', 'demo', 'capture', 'standard'];
+  const steps: Step[] = welcome ? ['welcome', 'make', 'capture', 'standard'] : ['make', 'capture', 'standard'];
   // Each step and each thing kept is written down as it happens, so a reload (a phone on a bus) picks up where it was.
   const saved = useMemo(() => loadRun(state.account?.handle), []);
-  const [step, setStep] = useState<Step>(saved && steps.includes(saved.step) ? saved.step : steps[0]);
+  const [step, setStep] = useState<Step>(() => normalizeStep(saved?.step, steps));
   const [make, setMake] = useState<string | null>(saved?.make ?? null);
   const [kept, setKept] = useState<Kept[]>(() => (saved?.kept ?? []).map(k => {
-    // A picture of the person's own was only on the page; once kept, it is drawn from the archive.
     const e = k.id ? state.entries.find(x => x.id === k.id) : null;
     return { ...k, work: { ...k.work, src: k.work.src.startsWith('blob:') && e?.imageFile ? media(e.imageFile) : k.work.src } };
   }).filter(k => !k.work.src.startsWith('blob:')));
-  useEffect(() => { saveRun(state.account?.handle, { step, make, kept: kept.map(k => ({ work: k.work, why: k.why, id: k.id })) }); }, [step, make, kept]);
+  useEffect(() => { saveRun(state.account?.handle, { step, make, kept: kept.map(k => ({ work: { ...k.work, svg: undefined }, why: k.why, id: k.id })) }); }, [step, make, kept]);
   const [cur, setCur] = useState<Kept | null>(null);
   const [done, setDone] = useState(false);
   const [why, setWhy] = useState('');
   const [over, setOver] = useState(false);
+  const [offerKept, setOfferKept] = useState(false);
   const pool = usePool(state);
   const box = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const project = make ? MAKES.find(m => m.id === make)!.name : 'First project';
-  const demo = pool.find(w => /euclid|byrne/i.test(w.title) || /byrne/i.test(w.file || '')) ?? pool[0];
   const perch = onWeb
     ? { src: '/app/example.jpg', title: 'Lozenge Composition, Mondrian', why: 'Four colours and a lot of white, and none of it is decoration.' }
     : pool.find(w => /mondrian|lozenge/i.test(w.title) || /mondrian/i.test(w.file || '')) ?? pool[0];
@@ -89,14 +105,25 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const next = () => { if (stepIndex < steps.length - 1) go(steps[stepIndex + 1]); else finish(); };
   const back = () => { if (stepIndex > 0) go(steps[stepIndex - 1]); };
   const go = (s: Step) => { setStep(s); setCur(null); setDone(false); setWhy(''); };
-  const finish = () => { forgetRun(state.account?.handle); onDone(kept.length ? project : null); };
+  const ensureProject = async (name: string) => {
+    if (!state.projects.some(p => p.name === name) && validProjectName(name)) await call('createProject', name);
+  };
+  const pickCraft = async (id: string) => {
+    const name = MAKES.find(m => m.id === id)!.name;
+    setMake(id);
+    ensureProject(name).catch(() => {});
+    go('capture');
+  };
+  const finish = async () => {
+    forgetRun(state.account?.handle);
+    const target = make || kept.length ? project : null;
+    if (target) await ensureProject(target).catch(() => {});
+    onDone(target);
+  };
 
-  // Focus goes to the step's field (on desktop) or heading, so a screen reader hears where it is and the keyboard starts there.
+  // Focus goes to the step's field or heading, so a screen reader hears where it is and the keyboard starts there.
   useEffect(() => {
-    const fine = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const el = box.current?.querySelector<HTMLElement>('#fr-why')
-      ?? (fine ? box.current?.querySelector<HTMLElement>('.fr-you .av-name') : null)
-      ?? box.current?.querySelector<HTMLElement>('h1');
+    const el = box.current?.querySelector<HTMLElement>('#fr-why') ?? box.current?.querySelector<HTMLElement>('h1');
     el?.focus({ preventScroll: true });
     box.current?.scrollTo(0, 0);
   }, [step, cur, done]);
@@ -128,30 +155,54 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
     const k: Kept = { work, why: w };
     setKept(list => [...list, k]); setDone(true);
     try {
-      if (!state.projects.some(p => p.name === project) && validProjectName(project)) await call('createProject', project);
+      await ensureProject(project);
       const f = fileOf.current.get(work.src);
-      let bytes: ArrayBuffer | Uint8Array | null = null, type = f?.type || 'image/jpeg';
-      if (f) { bytes = await f.arrayBuffer(); }
-      else if (!onWeb && work.file) {
+      let bytes: ArrayBuffer | Uint8Array | null = null, type = f?.type || 'image/png', ext = 'png';
+      if (f) { bytes = await f.arrayBuffer(); ext = f.name.split('.').pop() || 'jpg'; }
+      else if (work.svg || work.src.startsWith('data:image/svg+xml')) {
+        bytes = await svgToPng(work.src, work.w ?? 800, work.h ?? 620);
+        if (!bytes) {
+          bytes = new TextEncoder().encode(work.svg ?? decodeURIComponent(work.src.replace(/^data:image\/svg\+xml;charset=utf-8,/, '')));
+          type = 'image/svg+xml'; ext = 'svg';
+        }
+      } else if (!onWeb && work.file) {
         bytes = await call<Uint8Array | null>('readMedia', work.file);
-        if (/\.png$/i.test(work.file)) type = 'image/png'; else if (/\.webp$/i.test(work.file)) type = 'image/webp';
+        if (/\.png$/i.test(work.file)) { type = 'image/png'; ext = 'png'; }
+        else if (/\.webp$/i.test(work.file)) { type = 'image/webp'; ext = 'webp'; }
+        else { type = 'image/jpeg'; ext = 'jpg'; }
       } else {
         const blob = await (await fetch(work.src)).blob();
-        bytes = await blob.arrayBuffer(); type = blob.type || type;
+        bytes = await blob.arrayBuffer(); type = blob.type || 'image/jpeg'; ext = type.includes('webp') ? 'webp' : type.includes('png') ? 'png' : 'jpg';
       }
       if (!bytes) return;
-      const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Picture'}.jpg`, bytes, type, w);
+      const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Reference'}.${ext}`, bytes, type, w);
       if (made) { k.id = made.id; setKept(list => list.map(x => x === k ? { ...k } : x)); }
-    } catch { /* it is shown here all the same; the library says what was kept */ }
+    } catch { /* it is shown here all the same; the project says what was kept */ }
   };
+
   const whys = kept.map(k => k.why).filter(Boolean);
-  const standard = useMemo(() => step === 'standard' ? firstStandard(project, whys) : null, [step]);
+  const standard = useMemo(() => step === 'standard' ? firstStandard(project, whys) : null, [step, project, whys.join('\n')]);
+  const [offerText, setOfferText] = useState('');
+  useEffect(() => { if (standard?.offered) { setOfferText(standard.text); setOfferKept(false); } }, [standard?.text, standard?.offered]);
+  const keepOffered = async () => {
+    const clean = (offerText || standard?.text || '').trim();
+    if (!clean) return;
+    await call('saveSettings', { memory: addOwn(cleanEdits(state.settings.memory), clean, iso(new Date()), project) });
+    setOfferKept(true);
+  };
+
+  // Craft-matched starters: Art blends curated classic prints from the example pool; every other craft gets bespoke studies.
+  const craftStarters: Work[] = useMemo(() => {
+    const bespoke: Work[] = startersFor(make).map(s => ({ src: s.src, title: s.title, hint: s.hint, w: s.w, h: s.h, svg: s.svg }));
+    if (make === 'art' && pool.length) {
+      const curated = [...pool.filter(w => PREFERRED_ART.test(w.file || w.src)), ...pool.filter(w => !PREFERRED_ART.test(w.file || w.src))];
+      return [...curated.slice(0, 4), ...bespoke.slice(0, 2)];
+    }
+    return bespoke;
+  }, [make, pool]);
   const used = new Set(kept.map(k => k.work.src));
-  const avail = pool.filter(w => !used.has(w.src) && w.src !== demo?.src && w.src !== perch?.src);
-  const picks = [...avail.filter(w => PREFERRED_PICKS.test(w.file || w.src)), ...avail.filter(w => !PREFERRED_PICKS.test(w.file || w.src))].slice(0, 6);
+  const picks = craftStarters.filter(w => !used.has(w.src)).slice(0, 6);
   const n = kept.length;
-  const prof = state.settings.profile;
-  const displayName = prof?.name || state.account?.name || '';
   const appearance = state.settings.appearance ?? 'system';
 
   return (
@@ -196,91 +247,13 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
           </section>
         )}
 
-        {step === 'you' && (
-          <section className="fr-you" onKeyDown={e => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229 && e.target instanceof HTMLInputElement && e.target.classList.contains('av-name')) {
-              e.preventDefault();
-              next();
-            }
-          }}>
-            <div className="fr-you-ctrl">
-              <h1 tabIndex={-1}>make it yours.</h1>
-              <p className="fr-sub">Choose a badge or photo, and pick the paper you like working on.</p>
-
-              <AvatarPicker handle={state.account?.handle ?? ''} name={displayName} picture={prof?.picture} preset={prof?.avatarPreset}
-                onChange={patch => call('saveSettings', { profile: patch })} />
-
-              <div className="fr-look">
-                <div className="fr-look-head">
-                  <span className="fr-look-lbl">Paper</span>
-                  <button type="button" className={`fr-sys ${appearance === 'system' ? 'on' : ''}`}
-                    aria-pressed={appearance === 'system'}
-                    onClick={() => call('saveSettings', { appearance: 'system' })}>Match system</button>
-                </div>
-                <div className="fr-papers" role="radiogroup" aria-label="Appearance">
-                  {PAPER_SWATCHES.map(sw => (
-                    <button key={sw.id} type="button" role="radio" aria-checked={appearance === sw.id}
-                      className={`fr-paper ${appearance === sw.id ? 'on' : ''}`}
-                      onClick={() => call('saveSettings', { appearance: sw.id })}>
-                      <span className="fr-sw" style={{ background: sw.bg }}>
-                        <i className="fr-sw-bar" style={{ background: sw.ink }} />
-                        <i className="fr-sw-dot" style={{ background: sw.accent }} />
-                      </span>
-                      <span className="fr-sw-name">{sw.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="fr-acts fr-pin-bottom">
-                <span className="fr-go-wrap">
-                  <button className="fr-btn" onClick={next}>Continue</button>
-                  <kbd className="fr-kbd" aria-hidden="true">Enter ↵</kbd>
-                </span>
-                <button className="fr-link" onClick={next}>Skip for now</button>
-              </div>
-              <p className="fr-pledge">Local-first. No feeds, no follower counts, no ads. Export everything anytime.</p>
-            </div>
-
-            <div className="fr-you-stage" aria-hidden>
-              <div className="fr-sheet">
-                <div className="fr-sheet-head">
-                  <Avatar handle={state.account?.handle ?? ''} kept={0} size={44} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} />
-                  <div>
-                    <b>{displayName || (state.account ? `@${state.account.handle}` : 'You')}</b>
-                    <span>Personal archive · On this device</span>
-                  </div>
-                </div>
-                <div className="fr-sheet-grid">
-                  {perch && (
-                    <figure className="fr-sheet-print">
-                      <img src={perch.src} alt="" />
-                      <figcaption className="why">{perch.why}</figcaption>
-                    </figure>
-                  )}
-                  <div className="fr-sheet-note">
-                    <p>Keep the turns, not every step. What still feels right a week later becomes a standard.</p>
-                    <span className="why">Why I keep a studio log.</span>
-                  </div>
-                </div>
-                <div className="fr-dock-prev">
-                  <span className="fr-dp on"><Mark size={16} /><em>Library</em></span>
-                  <span className="fr-dp"><Icon d={I.folder} size={16} /><em>Glasshouse</em></span>
-                  <span className="fr-dp"><Icon d={ROOM_ICON} size={16} /><em>Rooms</em></span>
-                  <span className="fr-dp me"><Avatar handle={state.account?.handle ?? ''} kept={0} size={16} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} /><em>You</em></span>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
         {step === 'make' && (
           <section className="fr-q">
             <h1 tabIndex={-1}>what do you make?</h1>
-            <p className="fr-sub center">We’ll start your first project with it — you can rename or add more anytime.</p>
+            <p className="fr-sub center">We’ll start your first project with matching references. You can rename it or add more anytime.</p>
             <div className="fr-choices" role="group" aria-label="What do you make?">
               {MAKES.map(m => (
-                <button key={m.id} className="fr-soft" onClick={() => { setMake(m.id); go('demo'); }}>
+                <button key={m.id} className={`fr-soft${make === m.id ? ' on' : ''}`} onClick={() => pickCraft(m.id)}>
                   <span className="fr-craft-ico" style={{ background: m.tint, color: m.color }} aria-hidden="true">
                     <Icon d={m.icon} size={16} />
                   </span>
@@ -291,19 +264,27 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                 </button>
               ))}
             </div>
+            <div className="fr-paper-strip" role="radiogroup" aria-label="Paper theme">
+              <span className="fr-paper-lbl">Paper</span>
+              {PAPER_SWATCHES.map(sw => (
+                <button key={sw.id} type="button" role="radio" aria-checked={appearance === sw.id} className={`fr-chip-sw${appearance === sw.id ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: sw.id })}>
+                  <i style={{ background: sw.bg, boxShadow: `inset 0 0 0 1px ${sw.ink}26` }} /><span>{sw.name}</span>
+                </button>
+              ))}
+              <button type="button" role="radio" aria-checked={appearance === 'system'} className={`fr-chip-sw${appearance === 'system' ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: 'system' })}><span>System</span></button>
+            </div>
             <div className="fr-acts center"><button className="fr-link" onClick={next}>Skip</button></div>
+            <p className="fr-pledge center">Local-first. No feeds, no follower counts, no ads. Export everything anytime.</p>
           </section>
         )}
-
-        {step === 'demo' && <Demo work={demo} onNext={next} />}
 
         {step === 'capture' && (
           <section className="fr-capture">
             <div className="fr-cap-head">
-              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'your turn.'}</h1>
+              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'keep a reference, and say why.'}</h1>
               {!cur && (
                 <p className="fr-sub">
-                  Pick a reference below, drop a picture, paste one, or{' '}
+                  Pick a starter for <b>{project}</b>, drop a picture, paste one, or{' '}
                   <button type="button" className="fr-inline-link" onClick={() => file.current?.click()}>choose a file</button>.
                 </p>
               )}
@@ -311,10 +292,10 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
             </div>
             {!cur ? (
               <div className="fr-drop">
-                <div className="fr-pick" role="group" aria-label="Pick a work">
+                <div className="fr-pick" role="group" aria-label={`Starters for ${project}`}>
                   {picks.map(w => (
                     <button key={w.src} onClick={() => { setCur({ work: w, why: '' }); setDone(false); setWhy(''); }} aria-label={w.title}>
-                      <img src={w.src} alt="" />
+                      <img src={w.src} alt={w.title} />
                     </button>
                   ))}
                 </div>
@@ -328,7 +309,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                 <figure className="fr-land"><img src={cur.work.src} alt={cur.work.title} /></figure>
                 <div className="fr-side">
                   {done ? <p className="fr-said inked">{kept[kept.length - 1]?.why || <span className="quiet">Kept, without a why.</span>}</p>
-                    : <><label className="sr" htmlFor="fr-why">Why this?</label><textarea id="fr-why" rows={2} placeholder="Why this?" spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} /></>}
+                    : <><label className="sr" htmlFor="fr-why">Why this?</label><textarea id="fr-why" rows={2} placeholder={cur.work.hint ? `Why this? e.g. ${cur.work.hint}` : 'Why this?'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} /></>}
                   <span className="fr-gh"><Mascot smile={done && !!kept[kept.length - 1]?.why} label={done ? 'The ghost smiles' : undefined} /></span>
                   {done ? (
                     <div className="fr-acts fr-pin-bottom">
@@ -339,7 +320,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                   ) : (
                     <div className="fr-acts fr-pin-bottom">
                       <button className="fr-btn" onClick={keep}>Keep</button>
-                      <button className="fr-link" onClick={() => setCur(null)}>Another picture</button>
+                      <button className="fr-link" onClick={() => setCur(null)}>Another reference</button>
                     </div>
                   )}
                 </div>
@@ -357,15 +338,32 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
 
         {step === 'standard' && (
           <section className="fr-std">
-            {standard ? <><p className="fr-lbl">Your first standard</p><h1 className="fr-line inked" tabIndex={-1}>{standard.text}</h1><p className="fr-from">from {standard.from} whys</p></>
-              : whys.length ? <><p className="fr-lbl">Said once</p><h1 className="fr-line inked" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Say it again in another why, and it becomes a standard.</p></>
-              : <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few things with a line each, and they add up here.</p></>}
+            {standard && !standard.offered ? (
+              <><p className="fr-lbl">Your first principle</p><h1 className="fr-line inked" tabIndex={-1}>{standard.text}</h1><p className="fr-from">from {standard.from} whys</p></>
+            ) : standard?.offered ? (
+              <>
+                <p className="fr-lbl">These {standard.from} whys say much the same thing. Make it a principle?</p>
+                {offerKept
+                  ? <><h1 className="fr-line inked" tabIndex={-1}>{offerText || standard.text}</h1><p className="fr-from">Kept in {project}’s Standards</p></>
+                  : <>
+                    <h1 className="sr" tabIndex={-1}>Make it a principle</h1>
+                    <textarea className="fr-offer-edit" rows={2} aria-label="Principle wording" value={offerText} onChange={e => setOfferText(e.target.value)} />
+                    <div className="fr-acts center"><button className="fr-soft-pill" disabled={!offerText.trim()} onClick={keepOffered}>Make it a principle</button></div>
+                  </>}
+              </>
+            ) : whys.length ? (
+              <><p className="fr-lbl">Said once</p><h1 className="fr-line inked" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Say it again in another why, and it becomes a principle.</p></>
+            ) : (
+              <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few references with a line each, and principles appear here.</p></>
+            )}
             {kept.length > 0 && (
               <div className="fr-kept">
                 {kept.map((k, i) => <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>)}
               </div>
             )}
-            <div className="fr-acts fr-pin-bottom"><button className="fr-btn" onClick={finish}>Open my library</button></div>
+            <div className="fr-acts fr-pin-bottom">
+              <button className="fr-btn" onClick={finish}>{make || kept.length ? `Open ${project}` : 'Open my library'}</button>
+            </div>
           </section>
         )}
       </div>
@@ -381,31 +379,3 @@ export function loadRun(handle?: string): Run | null {
 }
 function saveRun(handle: string | undefined, r: Run) { try { localStorage.setItem(runKey(handle), JSON.stringify(r)); } catch { /* not kept: it starts again */ } }
 function forgetRun(handle?: string) { try { localStorage.removeItem(runKey(handle)); } catch { /* nothing kept */ } }
-
-/** The act, once: a picture lands, and its why is typed under it and settles into ink. */
-function Demo({ work, onNext }: { work?: Work; onNext: () => void }) {
-  const [typed, setTyped] = useState(still() ? DEMO_WHY : '');
-  const [inked, setInked] = useState(still());
-  const why = work?.why && work.why.length < 70 ? work.why : DEMO_WHY;
-  useEffect(() => {
-    if (still()) { setTyped(why); setInked(true); return; }
-    let live = true;
-    (async () => {
-      await wait(900);
-      for (let i = 1; i <= why.length && live; i++) { setTyped(why.slice(0, i)); await wait(/[,.]/.test(why[i - 1]) ? 180 : 28); }
-      await wait(300); if (live) setInked(true);
-    })();
-    return () => { live = false; };
-  }, []);
-  return (
-    <section className="fr-demo">
-      <h1 tabIndex={-1}>keep a picture, and say why in one line.</h1>
-      <div className={`fr-stage ${typed ? 'typed' : ''} ${inked ? 'done' : ''}`} aria-hidden>
-        {work && <figure className="fr-land"><img src={work.src} alt="" /></figure>}
-        <p className="fr-field">{!typed && <span className="fr-ph">Why this?</span>}<span className={`fr-why ${inked ? 'inked' : ''}`}>{typed}</span><i className="fr-caret" /></p>
-      </div>
-      <p className="sr">A poster arrives, and its why is written under it: {why}</p>
-      <div className="fr-acts center fr-pin-bottom"><button className="fr-btn" onClick={onNext}>Try it</button></div>
-    </section>
-  );
-}

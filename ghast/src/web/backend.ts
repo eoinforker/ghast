@@ -22,6 +22,7 @@ import { statusLine } from '../core/syncstatus';
 import { frameName } from '../core/frame';
 import { EXAMPLE_PROJECTS } from '../core/examples';
 import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, cleanProfile, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
+import { Canvas, shareableCanvas } from '../core/board';
 import * as store from './store';
 import { onPhone, shell } from './shell';
 import { cleanEdits } from '../core/memory';
@@ -490,7 +491,7 @@ function saveRoom(id: string, patch: Partial<Room>) {
   changed();
 }
 /** Puts a room or project on its page: the pictures the service lacks first, then the blocks as one document. */
-async function share(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project' | 'standards', process?: ProjectProcess, standards?: Standards) {
+async function share(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project' | 'standards', process?: ProjectProcess, standards?: Standards, board?: Canvas) {
   // A block marked never share is never on a shared page.
   const entries = all.filter(e => !e.neverShare);
   await hashFiles(st!);
@@ -519,7 +520,7 @@ async function share(title: string, note: string, all: Entry[], address: string,
     ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
     ...(process ? { process: blockProcessOf(e) } : {}),
   }));
-  const r = await req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>('PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}) });
+  const r = await req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>('PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}), ...(board ? { board } : {}) });
   // A service from before standards would show only their blocks, as a room. Better to take it down and say so.
   if (standards && !r.standards) {
     await req('DELETE', `/api/rooms/${address}`).catch(() => {});
@@ -888,7 +889,8 @@ const api: Record<string, Handler> = {
     const visibility = how === 'link' || how === 'public' ? how : p.pub?.how === 'link' ? 'link' : 'public';
     // Its process goes on its page only while the person shows it, and only on a public page.
     const shown = visibility === 'public' && (typeof work === 'boolean' ? work : !!p.pub?.work);
-    const r = await share(name, p.about ?? '', entries, p.pub?.slug ?? `p-${slug(name)}`.slice(0, 60), visibility, 'project', shown ? projectProcessOf(p) : undefined);
+    const board = shareableCanvas(archive.themes[name]?.canvas, new Set(entries.filter(e => !e.neverShare).map(e => e.id)));
+    const r = await share(name, p.about ?? '', entries, p.pub?.slug ?? `p-${slug(name)}`.slice(0, 60), visibility, 'project', shown ? projectProcessOf(p) : undefined, undefined, board);
     p.pub = r.pub; changed();
     return r;
   }),

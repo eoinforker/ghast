@@ -151,8 +151,8 @@ describe('undo', () => {
     expect(movable([a, b, c], [a.id, b.id, c.id], 'One')).toEqual([b.id]);
   });
   it('says what happened plainly', () => {
-    expect(said.deleted(1)).toBe('1 block deleted');
-    expect(said.moved(3, 'Thesis')).toBe('3 blocks moved to Thesis');
+    expect(said.deleted(1)).toBe('1 reference deleted');
+    expect(said.moved(3, 'Thesis')).toBe('3 references moved to Thesis');
   });
 });
 

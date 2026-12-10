@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FrameStyle, wrapLines } from '../../core/frame';
-import { Letter, letterFor, letterName, seasons } from '../../core/rewards';
+import { Letter, currentMonthLetter, letterFor, letterName, seasons } from '../../core/rewards';
 import { Entry } from '../../core/types';
 import { call, fmtDay, media } from '../api';
 import { Empty, Icon, I, press } from '../parts';
@@ -14,7 +14,7 @@ async function bitmapOf(file: string): Promise<ImageBitmap | null> {
 }
 
 /**
- * A letter as one page: paper, the season's name, its figures in a sentence, then each why in the serif beside the
+ * A letter as one page: paper, the month's name, its figures in a sentence, then each why in the serif beside the
  * picture it was written on. This is what the export studio frames. The words are the same ones as on the page.
  */
 async function letterPage(l: Letter): Promise<ImageBitmap> {
@@ -29,7 +29,7 @@ async function letterPage(l: Letter): Promise<ImageBitmap> {
   type Op = (ctx: OffscreenCanvasRenderingContext2D, y: number) => void;
   const ops: { h: number; draw: Op }[] = [];
   const text = (rows: string[], font: string, color: string, size: number, lead: number, after: number) => ops.push({ h: rows.length * lead + after, draw: (ctx, y) => { ctx.font = font; ctx.fillStyle = color; rows.forEach((t, i) => ctx.fillText(t, PAD, y + i * lead + size * 0.9)); } });
-  text(['A LOOK BACK'], `400 15px ${MONO}`, INK3, 15, 20, 18);
+  text(['MONTHLY RECAP'], `400 15px ${MONO}`, INK3, 15, 20, 18);
   text(lines(l.season.title, `500 60px ${SERIF}`, 2), `500 60px ${SERIF}`, INK, 60, 66, 20);
   text(lines(l.opening, `400 24px ${SANS}`, 3), `400 24px ${SANS}`, INK2, 24, 34, 54);
   for (const w of whys) {
@@ -54,14 +54,14 @@ async function letterPage(l: Letter): Promise<ImageBitmap> {
 }
 
 /**
- * Seasons. When a month ends, and when a year does, there is a letter here: what was kept, in figures, and then the
- * person's own whys beside their own pictures. Nothing in it is written for them, nothing is sent anywhere to make
- * it, and it is worked out again each time from the archive, so a why added later is in it.
+ * Monthly recap. Each month and year that ends gets a quiet letter made from your own whys and pictures,
+ * plus a live look at the month still running. Nothing is written for you and nothing leaves your device.
  */
 export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; frame?: FrameStyle; onOpen: (id: string) => void; toast: (t: string) => void }) {
   const list = useMemo(() => seasons(entries), [entries]);
+  const live = useMemo(() => currentMonthLetter(entries), [entries]);
   const [open, setOpen] = useState<string | null>(null);
-  const letter = useMemo(() => open ? letterFor(entries, open) : null, [entries, open]);
+  const letter = useMemo(() => open === 'now' ? live : open ? letterFor(entries, open) : null, [entries, open, live]);
   const [page, setPage] = useState<{ bitmap: ImageBitmap; title: string } | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open && !letter) setOpen(null); }, [open, letter]);
@@ -70,8 +70,8 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
   if (page) return (
     <div className="focus framing">
       <div className="focus-top">
-        <button className="round" onClick={() => setPage(null)} aria-label="Back to the letter"><Icon d={I.back} /></button>
-        <span className="where"><button onClick={() => { setPage(null); setOpen(null); }}>Seasons</button> / <button onClick={() => setPage(null)}>{letter?.season.title}</button> / Frame</span>
+        <button className="round" onClick={() => setPage(null)} aria-label="Back to the recap"><Icon d={I.back} /></button>
+        <span className="where"><button onClick={() => { setPage(null); setOpen(null); }}>Monthly recap</button> / <button onClick={() => setPage(null)}>{letter?.season.title}</button> / Frame</span>
       </div>
       <Studio page={page} saved={frame} toast={toast} onClose={() => setPage(null)} />
     </div>
@@ -80,13 +80,13 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
   if (letter) {
     const s = letter.season;
     return (
-      <article className="letter" aria-label={`${s.title}, looked back on`}>
-        <button className="link" onClick={() => setOpen(null)}>All seasons</button>
+      <article className="letter" aria-label={`${s.title}, monthly recap`}>
+        <button className="link" onClick={() => setOpen(null)}>All recaps</button>
         <header>
-          <span className="f-label">A look back · the {s.kind}</span>
+          <span className="f-label">{open === 'now' ? 'This month so far' : `Monthly recap · the ${s.kind}`}</span>
           <h2>{s.title}</h2>
           <p className="lt-open">{letter.opening}</p>
-          <div className="row"><button className="btn lt-frame" disabled={busy} onClick={async () => { setBusy(true); try { setPage({ bitmap: await letterPage(letter), title: letterName(s) }); } catch { toast('The letter couldn’t be drawn.'); } setBusy(false); }}><Icon d={I.frame} size={14} />{busy ? 'Drawing…' : 'Frame for sharing'}</button></div>
+          <div className="row"><button className="btn lt-frame" disabled={busy} onClick={async () => { setBusy(true); try { setPage({ bitmap: await letterPage(letter), title: letterName(s) }); } catch { toast('The recap couldn’t be drawn.'); } setBusy(false); }}><Icon d={I.frame} size={14} />{busy ? 'Drawing…' : 'Frame for sharing'}</button></div>
         </header>
         {letter.whys.map(w => (
           <section className="lt-why" key={w.id}>
@@ -102,20 +102,27 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
           {letter.last && <><dt>The last thing kept</dt><dd><button onClick={() => onOpen(letter.last!.id)}>{letter.last.title}</button><small>{fmtDay(letter.last.at)}</small></dd></>}
           {letter.figures.turns > 0 && <><dt>Turning points</dt><dd>{letter.figures.turns}</dd></>}
         </dl>
-        <footer><p className="quiet small">Put together on this computer from your own whys and pictures. Nothing in it was written for you, and nothing was sent anywhere to make it.</p></footer>
+        <footer><p className="quiet small">Put together locally from your own whys and pictures. Nothing in it was written for you, and nothing was sent anywhere to make it.</p></footer>
       </article>
     );
   }
 
-  if (!list.length) return (
-    <Empty title="No season has ended yet">
-      <p className="quiet">When a month ends, and when a year does, a letter is put together here from your own whys and pictures. There is nothing to do to earn it, and it does not come looking for you.</p>
+  if (!list.length && !live) return (
+    <Empty title="No monthly recap yet">
+      <p className="quiet">Keep a few references with a line of why each, and your monthly recap gathers them here — what you kept, and what you kept saying.</p>
     </Empty>
   );
   return (
     <div className="seasons">
-      <p className="quiet">A letter for each month and each year that has ended, made of your own whys and pictures. They wait here; none of them is ever sent to you.</p>
+      <p className="quiet">A quiet recap for each month and year, made from your own whys and pictures. Nothing is written for you.</p>
       <div className="season-list">
+        {live && (
+          <button key="now" className="season-row month" onClick={() => setOpen('now')}>
+            <span><span className="f-label">This month so far</span><b>{live.season.title}</b></span>
+            <p>{live.opening}</p>
+            <span className="season-pics">{[...live.whys.filter(w => w.imageFile).map(w => w.imageFile!), ...live.pictures.map(p => p.imageFile)].slice(0, 4).map(f => <img key={f} src={media(f)} loading="lazy" alt="" />)}</span>
+          </button>
+        )}
         {list.map(s => {
           const l = firsts.get(s.id), pics = l ? [...l.whys.filter(w => w.imageFile).map(w => w.imageFile!), ...l.pictures.map(p => p.imageFile)].slice(0, 4) : [];
           return (
