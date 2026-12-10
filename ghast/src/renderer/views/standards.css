@@ -51,6 +51,15 @@ button.std-thumb { padding: 0; cursor: pointer; transition: box-shadow var(--t-q
 
 .std-add { display: flex; gap: 8px; margin-top: 22px; }
 .std-add input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: var(--r); background: var(--fill); border: 0; font: 400 14px var(--sans); }
+.std-offers { display: grid; gap: 14px; margin-bottom: 28px; }
+.std-offer { display: grid; gap: 12px; padding: 16px 18px; border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.std-offer-k { font: 500 12.5px/1.4 var(--sans); color: var(--g-deep); }
+.std-offer-in { width: 100%; border: 0; padding: 6px 0; background: transparent; font: italic 400 22px/1.28 var(--serif); color: var(--ink); resize: none; field-sizing: content; }
+.std-offer-in:focus-visible { outline: 2px solid var(--g-deep); outline-offset: 2px; border-radius: var(--r); }
+.std-offer-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.std-offer-thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+.std-offer-thumbs .std-thumb { width: 36px; height: 36px; }
+.std-offer-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 .std-struck { margin-top: 40px; }
 .std-struck .std-p:first-child { padding-top: 14px; }
 
@@ -60,4 +69,5 @@ button.std-thumb { padding: 0; cursor: pointer; transition: box-shadow var(--t-q
   .std-out-acts { width: 100%; margin-left: -10px; }
   .std-publish { margin-left: auto; }
   .std-edit { font-size: 22px; }
+  .std-offer-in { font-size: 19px; }
 }

@@ -13,8 +13,8 @@ const css = ['styles.css', 'ghast.css', 'chrome.css', 'cover.css', 'occasion.css
 describe('the web composer', () => {
   it('has a why under a link (a note is its own words), kept with it in the same call, into the project chosen, and starts empty each time', () => {
     expect(app).toMatch(/\{pop === 'link' && <label className="cp-why"><textarea[^>]*aria-label="Why this\?"/);
-    expect(app).toMatch(/call\('addNote', into, \{ kind: 'note',[^\n]*body: text,[^\n]*\}\)/);
-    expect(app).toMatch(/call\('addNote', into, \{ kind: 'link', link, label: [^}]*\.\.\.why \}\)/);
+    expect(app).toMatch(/call(?:<[^>]+>)?\('addNote', into, \{ kind: 'note',[^\n]*body: text,?\s*\}\)/);
+    expect(app).toMatch(/call(?:<[^>]+>)?\('addNote', into, \{ kind: 'link', link, label: [^}]*\.\.\.why \}\)/);
     expect(app).toMatch(/className="saved-chips cp-into" role="radiogroup" aria-label="Into project"/);
     expect(app).toMatch(/const compose = \(w: 'note' \| 'link'\) => \{ setDraft\(''\);[^\n]*setDraftWhy\(''\);[^\n]*setPop\(w\); \}/);
   });
@@ -39,17 +39,17 @@ describe('a phone', () => {
 
   it('has one flat labelled bar of four places, with adding as its round button', () => {
     const bar = app.slice(app.indexOf('<nav className="dock bar"'), app.indexOf('</nav>', app.indexOf('<nav className="dock bar"')));
-    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Rooms', 'You']);
+    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Shared', 'You']);
     expect(bar).toMatch(/className=\{`round add fab /);
     const look = read('src/renderer/look.css');
     expect(look).toMatch(/\.app\.web \.dock\.bar \{ left: 0; right: 0; bottom: 0; translate: none;/);
   });
 
-  it('offers the camera and the photo library first in the add sheet, and a voice note', () => {
+  it('offers the camera and the photo library first in the add sheet, a voice note, and one Import row', () => {
     const sheet = app.slice(app.indexOf('<Pop className="add add-sheet" label="Add"'), app.indexOf('</Pop>', app.indexOf('<Pop className="add add-sheet" label="Add"')));
     const rows = [...sheet.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
     // The Android app and a phone's browser each offer Camera and Photos, in their own way.
-    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Say a voice note', 'Import from Are.na', 'More sources…']);
+    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Voice note', 'Import…']);
     expect(read('src/web/backend.ts')).toMatch(/from === 'camera' \? choose\('image\/\*', false, true\)/);
   });
 });

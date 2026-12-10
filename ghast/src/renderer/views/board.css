@@ -21,7 +21,7 @@
 .b-text-edit { display: block; height: 100%; border: 0; padding: 0; margin: 0; resize: none; background: none; outline: none; cursor: text; }
 .b-ph { color: var(--ink3); }
 
-.b-frame { border-radius: 10px; background: color-mix(in srgb, var(--ink) 3.5%, var(--paper)); cursor: grab; }
+.b-frame { border-radius: var(--r); background: color-mix(in srgb, var(--ink) 3.5%, var(--paper)); cursor: grab; }
 .b-frame.draft { background: color-mix(in srgb, var(--go) 6%, transparent); box-shadow: 0 0 0 1px var(--go); pointer-events: none; z-index: 2000000 !important; }
 .b-frame-title { position: absolute; left: 0; bottom: calc(100% + 6px); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px/1.2 var(--sans); color: var(--ink3); background: none; border: 0; padding: 0; }
 input.b-frame-title { color: var(--ink); outline: none; min-width: 200px; }
@@ -43,6 +43,12 @@ input.b-frame-title { color: var(--ink); outline: none; min-width: 200px; }
 .board-bar .b-pct { min-width: 52px; justify-content: center; font-variant-numeric: tabular-nums; }
 .board-bar .b-zoom button:not(.b-pct) { padding: 0 8px; }
 .board-bar .b-sizes button { min-width: 30px; justify-content: center; padding: 0 8px; }
+.b-off-tray { position: absolute; left: 50%; bottom: calc(var(--s4) + 48px); translate: -50% 0; z-index: 6; width: min(320px, calc(100% - 24px)); max-height: 220px; overflow-y: auto; padding: 8px; border-radius: var(--r-float); background: var(--raised); box-shadow: var(--sh-3); display: grid; gap: 2px; }
+.b-off-tray .b-off-h { padding: 4px 8px 6px; font: 500 12px/1.2 var(--sans); color: var(--ink3); }
+.b-off-tray button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border-radius: var(--r); background: none; color: var(--ink); font: 400 13px/1.3 var(--sans); text-align: left; }
+@media (hover: hover) and (pointer: fine) { .b-off-tray button:hover { background: var(--fill); } }
+.b-off-tray img { width: 28px; height: 28px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px var(--line); }
+.b-off-tray span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) {
   .board { margin: 0; }
   .board-stage { border-radius: 0; height: calc(100dvh - 250px); }

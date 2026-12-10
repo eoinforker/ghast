@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BoardItem, Canvas, TEXT_SIZES, TextSize, addFrame, addText, bounds, canvasFor, inFrame, moveItems, patchItem, pxOf, removeItems, resizeItem, toBack, toFront } from '../../core/board';
+import { BoardItem, Canvas, TEXT_SIZES, TextSize, addFrame, addText, bounds, canvasFor, inFrame, moveItems, patchItem, placeRef, pxOf, removeItems, resizeItem, toBack, toFront } from '../../core/board';
 import { Entry, ThemeBoard, displayTitle } from '../../core/types';
 import { call, media } from '../api';
 import { layered } from '../dialog';
@@ -43,6 +43,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [drag, setDrag] = useState<Drag | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const [offOpen, setOffOpen] = useState(false);
 
   // Kept as the person left it, on this computer: where they were looking is theirs, not the project's.
   useEffect(() => { if (view.k) { const t = setTimeout(() => { try { localStorage.setItem(VIEW_KEY(project), JSON.stringify(view)); } catch { /* full */ } }, 300); return () => clearTimeout(t); } }, [view, project]);
@@ -146,8 +147,8 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     if (e.button !== 0 && e.button !== 1) return;
     const bare = e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('board-world');
     if (!bare) return;
-    setEditing(null);
-    if (tool === 'text' && e.button === 0) {
+    setEditing(null); setOffOpen(false);
+    if ((tool === 'text' || (tool === 'select' && e.detail >= 2)) && e.button === 0) {
       const p = world(e), made = addText(now.current, p.x, p.y - pxOf('l') * 0.75, 'l');
       save(made.canvas, 'Text added'); setSel(new Set([made.id])); setEditing(made.id); setTool('select');
       return;
@@ -219,9 +220,19 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     return it;
   };
   const items = canvas.items;
+  const hiddenRefs = (canvas.hidden ?? []).map(id => byID.get(id)).filter((e): e is Entry => !!e);
   const selected = items.filter(i => sel.has(i.id));
   const oneText = selected.length === 1 && selected[0].kind === 'text' ? selected[0] : null;
   const draft = drag?.kind === 'draw' ? { x: Math.min(drag.sx, drag.x), y: Math.min(drag.sy, drag.y), w: Math.abs(drag.x - drag.sx), h: Math.abs(drag.y - drag.sy) } : null;
+  const putBack = (e: Entry) => {
+    const el = stage.current, v = viewNow.current;
+    const cx = el ? (el.clientWidth / 2 - v.x) / (v.k || 1) - 120 : 0;
+    const cy = el ? (el.clientHeight / 2 - v.y) / (v.k || 1) - 90 : 0;
+    const next = placeRef(now.current, e, cx, cy);
+    save(next, 'Put back on the board');
+    setSel(new Set([`r-${e.id}`]));
+    if (hiddenRefs.length <= 1) setOffOpen(false);
+  };
 
   if (!entries.length && !items.length) return <Empty title="Nothing to arrange yet"><p className="quiet">Add a reference and it appears here, ready to place.</p></Empty>;
 
@@ -256,6 +267,17 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
           {draft && <div className="b-item b-frame draft" style={{ left: draft.x, top: draft.y, width: draft.w, height: draft.h }} />}
         </div>
       </div>
+      {offOpen && hiddenRefs.length > 0 && (
+        <div className="b-off-tray" role="dialog" aria-label="Off the board">
+          <span className="b-off-h">Off the board — click to place back</span>
+          {hiddenRefs.map(e => (
+            <button key={e.id} onClick={() => putBack(e)}>
+              {e.imageFile && <img src={media(e.imageFile)} alt="" />}
+              <span>{displayTitle(e)}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {/* One small bar, floating: the tools and the zoom, and for a text block its sizes. */}
       <div className="board-bar" role="toolbar" aria-label="Board">
         <button className={tool === 'select' ? 'on' : ''} aria-pressed={tool === 'select'} onClick={() => setTool('select')} title="Select (V)"><Icon d="M4 2.5 12.5 8 8.3 9 6 13.5Z" size={15} /><span>Select</span></button>
@@ -268,6 +290,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
             <button className="b-pct" onClick={() => fit()} title="Fit everything (0)" aria-label={`Zoom ${Math.round((view.k || 1) * 100)}%. Fit everything`}>{Math.round((view.k || 1) * 100)}%</button>
             <button onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in (+)"><Icon d="M3.5 8h9M8 3.5v9" size={14} /></button>
           </span>}
+        {hiddenRefs.length > 0 && <><i className="sep" aria-hidden /><button className={offOpen ? 'on' : ''} aria-expanded={offOpen} onClick={() => setOffOpen(v => !v)} title="References taken off the board"><Icon d={I.plus} size={13} /><span>Off ({hiddenRefs.length})</span></button></>}
         {selected.length > 0 && !phone && <><i className="sep" aria-hidden /><button onClick={() => takeOff([...sel])} title="Take off the board (Delete)" aria-label="Take off the board"><Icon d={I.close} size={13} /></button></>}
       </div>
     </div>

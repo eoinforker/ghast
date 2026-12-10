@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Cite, MemoryEdits, addOwn, cleanEdits, pin, removeOwn, reword, strike } from '../../core/memory';
 import { ROOMS_KEY, roomsOf } from '../../core/rooms';
 import {
-  EMPTY, SECTIONS, SectionID, StdPrinciple, Standards as Doc, basisOf, buildStandards, deadEndKind, ensureStandardsRoom, howMade, nextStep, shareableStandards, standardsMarkdown,
+  EMPTY, PrincipleOffer, SECTIONS, SectionID, StdPrinciple, Standards as Doc, basisOf, buildStandards, deadEndKind, ensureStandardsRoom, howMade, nextStep, offerPrinciples, shareableStandards, standardsMarkdown,
   standardsRoomOf, titleOf,
 } from '../../core/standards';
 import { STANDARDS_CSS } from '../../core/standardslook';
@@ -12,6 +12,10 @@ import { Icon, I } from '../parts';
 import { ShareSheet, whoCanSee } from './share';
 import { useColours } from './memory';
 import './standards.css';
+
+const DISMISSED_KEY = 'ghast.dismissedOffers';
+const readDismissed = (): string[] => { try { const v = JSON.parse(localStorage.getItem(DISMISSED_KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string') : []; } catch { return []; } };
+const writeDismissed = (keys: string[]) => { try { localStorage.setItem(DISMISSED_KEY, JSON.stringify(keys.slice(-60))); } catch {} };
 
 /**
  * The one sheet the standards are drawn in, shared with the published and printable pages, adopted once. Not a <style>
@@ -37,14 +41,23 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
   state: AppState; scope: string | null; onOpen: (id: string) => void; onMemory: () => void; onAccount: () => void; toast: (t: string) => void;
 }) {
   adoptLook();
+  const [dismissed, setDismissed] = useState<string[]>(readDismissed);
   const edits = useMemo(() => cleanEdits(state.settings.memory), [state.settings.memory]);
   const rooms = useMemo(() => roomsOf(state.themes), [state.themes]);
   const s = useMemo(() => buildStandards({ entries: state.entries, projects: state.projects, rooms, edits, scope, audience: 'self' }), [state.entries, state.projects, rooms, edits, scope]);
   const inScope = useMemo(() => scope === null ? state.entries.filter(e => !e.example) : state.entries.filter(e => e.project === scope), [state.entries, scope]);
   useColours(inScope);
   const byId = useMemo(() => new Map(state.entries.map(e => [e.id, e])), [state.entries]);
+  const offers = useMemo(() => offerPrinciples(inScope, s.principles, new Set(dismissed)), [inScope, s.principles, dismissed]);
   const save = (next: MemoryEdits) => call('saveSettings', { memory: next });
-  const never = (id: string, on: boolean) => { call('updateMany', [id], { neverShare: on }); toast(on ? 'Never shared: not on a page, not with an agent' : 'Can be shared again'); };
+  const dismissOffer = (key: string) => { const next = [...new Set([...dismissed, key])]; setDismissed(next); writeDismissed(next); };
+  const acceptOffer = (offer: PrincipleOffer, text: string) => {
+    const clean = text.trim() || offer.text;
+    save(addOwn(edits, clean, iso(new Date()), scope));
+    dismissOffer(offer.key);
+    toast('Added to your principles, and pinned');
+  };
+  const never = (id: string, on: boolean) => { call('updateMany', [id], { neverShare: on }); toast(on ? 'Never shared: not on a page, not with an AI tool' : 'Can be shared again'); };
   const live = s.principles.filter(p => !p.struck), struck = s.principles.filter(p => p.struck);
   const next = nextStep(s);
   const cite = (c: Cite) => <CiteRow key={c.id} c={c} e={byId.get(c.id)} all={scope === null} onOpen={onOpen} onNever={never} />;
@@ -63,7 +76,7 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
         <Out s={s} scope={scope} state={state} rooms={rooms} onAccount={onAccount} onMemory={onMemory} toast={toast} />
         <header className="std-head">
           <h1>{titleOf(s)}</h1>
-          {s.about ? <p className="std-lede said">{s.about}</p> : <p className="std-lede">How {scope ? 'this project is' : 'your work is'} designed, from your own captures and reasons.</p>}
+          {s.about ? <p className="std-lede said">{s.about}</p> : <p className="std-lede">Principles drawn from your whys, and the references behind them.</p>}
           <Strip s={s} />
           <p className="std-made">{howMade(s)}{s.example ? ' An example that came with Ghast.' : ''}</p>
           <nav className="std-toc" aria-label="Sections">{SECTIONS.map(x => <a key={x.id} href={`#std-${x.id}`} onClick={e => { e.preventDefault(); go(x.id); }}>{x.name}</a>)}</nav>
@@ -71,9 +84,10 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
         </header>
 
         {Sec({ i: 0, children: <>
-          {live.length ? <ol className="std-ps">{live.map((p, i) => <Principle key={p.key} n={i + 1} p={p} edits={edits} save={save} cite={cite} />)}</ol> : none('principles')}
+          {offers.length > 0 && <div className="std-offers">{offers.map(o => <OfferCard key={o.key} offer={o} thumb={thumb} onKeep={t => acceptOffer(o, t)} onSkip={() => dismissOffer(o.key)} />)}</div>}
+          {live.length ? <ol className="std-ps">{live.map((p, i) => <Principle key={p.key} n={i + 1} p={p} edits={edits} save={save} cite={cite} />)}</ol> : !offers.length && none('principles')}
           <AddOwn scope={scope} onAdd={text => { save(addOwn(edits, text, iso(new Date()), scope)); toast('Added to your principles, and pinned'); }} />
-          {struck.length > 0 && <div className="std-struck"><p className="std-basis">Struck out: kept here for you, never on a page or given to an agent.</p>
+          {struck.length > 0 && <div className="std-struck"><p className="std-basis">Struck out: kept here for you, never on a page or given to an AI tool.</p>
             <ol className="std-ps">{struck.map(p => <Principle key={p.key} n={0} p={p} edits={edits} save={save} cite={cite} />)}</ol></div>}
         </> })}
 
@@ -86,18 +100,22 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
           <li key={t.name} className={`std-face${t.liked ? '' : ' not'}`}><div className="std-face-n"><b>{t.name}</b><span>{t.liked ? `Named in ${t.cites.length} reason${t.cites.length === 1 ? '' : 's'}` : 'Spoken of as not right'}</span></div><ul className="std-cites">{t.cites.map(cite)}</ul></li>))}</ul>
           : none('type') })}
 
-        {Sec({ i: 3, children: s.decisions.length ? <ol className="std-rows">{s.decisions.map(d => (
+        {Sec({ i: 3, children: s.themes?.length ? <ul className="std-faces">{s.themes.map(t => (
+          <li key={t.name} className="std-face"><div className="std-face-n"><b>{t.name}</b><span>{t.cites.length} reference{t.cites.length === 1 ? '' : 's'}</span></div><ul className="std-cites">{t.cites.map(cite)}</ul></li>))}</ul>
+          : none('themes') })}
+
+        {Sec({ i: 4, children: s.decisions.length ? <ol className="std-rows">{s.decisions.map(d => (
           <li key={d.cite.id} className="std-row"><span className="std-date">{d.cite.at}</span><div className="std-rb">{d.pivot && <span className="std-tag">Turning point</span>}
             <h3><button className="std-open" onClick={() => onOpen(d.cite.id)}>{d.title}</button></h3>{d.why && <p className="std-why">{d.why}</p>}
             {d.alternatives && <p className="std-alt">Not chosen: <i>{d.alternatives}</i></p>}<span className="std-from">{hasPic(d.cite) && thumb(d.cite)}<Never c={d.cite} onNever={never} /></span></div></li>))}</ol>
           : none('decisions') })}
 
-        {Sec({ i: 4, children: s.deadEnds.length ? <ol className="std-rows">{s.deadEnds.map(d => (
+        {Sec({ i: 5, children: s.deadEnds.length ? <ol className="std-rows">{s.deadEnds.map(d => (
           <li key={d.cite.id + d.how} className="std-row dead"><span className="std-date">{d.cite.at}</span><div className="std-rb"><span className="std-kind">{deadEndKind(d.how)}</span>
             <h3><button className="std-open" onClick={() => onOpen(d.cite.id)}>{d.what}</button></h3>{d.why && <p className="std-why">{d.why}</p>}<span className="std-from">{hasPic(d.cite) && thumb(d.cite)}<Never c={d.cite} onNever={never} /></span></div></li>))}</ol>
           : none('dead-ends') })}
 
-        <footer className="std-foot"><p><b>How this was made.</b> {howMade(s)} Worked out on this {onWeb ? 'page' : 'computer'} from what you wrote; every principle is one of your own sentences, and every line cites the captures it stands on.</p><p>Words in italics are your own. Pinned, struck out and reworded here is the same as on the <button className="std-inline" onClick={onMemory}>Memory page</button>.</p></footer>
+        <footer className="std-foot"><p><b>How this was made.</b> {howMade(s)} Worked out on this {onWeb ? 'page' : 'computer'} from what you wrote; every principle is one of your own sentences, and every line cites the references it stands on.</p><p>Words in italics are your own. Pinned, struck out and reworded here is the same as on the <button className="std-inline" onClick={onMemory}>Memory page</button>.</p></footer>
       </article>
     </div>
   );
@@ -117,8 +135,30 @@ function CiteRow({ c, e, all, onOpen, onNever }: { c: Cite; e?: Entry; all: bool
 }
 
 const Never = ({ c, onNever }: { c: Cite; onNever: (id: string, on: boolean) => void }) => (
-  <button className={`std-never${c.never ? ' on' : ''}`} aria-pressed={!!c.never} onClick={() => onNever(c.id, !c.never)} title={c.never ? 'Never shared. Click to share again.' : 'Never share this capture: not on a page, not with an agent'}>{c.never ? 'Never shared' : 'Never share'}</button>
+  <button className={`std-never${c.never ? ' on' : ''}`} aria-pressed={!!c.never} onClick={() => onNever(c.id, !c.never)} title={c.never ? 'Never shared. Click to share again.' : 'Never share this reference: not on a page, not with an AI tool'}>{c.never ? 'Never shared' : 'Never share'}</button>
 );
+
+/** A candidate principle surfaced from matching whys: editable, one click to keep, one click to pass. */
+function OfferCard({ offer, thumb, onKeep, onSkip }: {
+  offer: PrincipleOffer; thumb: (c: Cite) => React.ReactNode; onKeep: (text: string) => void; onSkip: () => void;
+}) {
+  const [text, setText] = useState(offer.text);
+  const count = offer.cites.length;
+  return (
+    <div className="std-offer" role="region" aria-label="Suggested principle">
+      <span className="std-offer-k">These {count} whys say much the same thing. Make it a principle?</span>
+      <textarea className="std-offer-in" rows={2} aria-label="Principle wording" value={text} onChange={e => setText(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onKeep(text); } }} />
+      <div className="std-offer-foot">
+        <span className="std-offer-thumbs">{offer.cites.map(thumb)}</span>
+        <div className="std-offer-acts">
+          <button className="btn quiet" onClick={onSkip}>Not this one</button>
+          <button className="btn primary" disabled={!text.trim()} onClick={() => onKeep(text)}>Make it a principle</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** One principle: the sentence, how Ghast came to it, the captures it stands on, and the person's hand on it. */
 function Principle({ n, p, edits, save, cite }: { n: number; p: StdPrinciple; edits: MemoryEdits; save: (e: MemoryEdits) => void; cite: (c: Cite) => React.ReactNode }) {
@@ -207,9 +247,9 @@ function Out({ s, scope, state, rooms, onAccount, onMemory, toast }: { s: Doc; s
       </div>
       {open && <ShareSheet state={state} what="standards" title={titleOf(s)} how={how} url={pub?.url} busy={busy} setHow={h => h === 'private' ? unpublish() : publish(h)}
         team={room ? { what: 'room', refName: room.id } : undefined} onAccount={onAccount} onClose={() => setOpen(false)} toast={toast}
-        extra={<p className="sh-note">One page, read-only, as you see it here. Struck principles and captures marked never share stay off it; it is worked out again each time it is updated.</p>}
-        agents={<div className="sh-agents"><p className="sh-note">Any agent you connect reads these standards as they stand, with get_standards. What you struck out and what is never shared stays out.</p>
-          <div className="row"><button className="btn" onClick={copy}><Icon d={I.copy} size={13} />Copy for an agent</button><button className="btn quiet" onClick={() => { setOpen(false); onMemory(); }}>Connect an agent</button></div></div>} />}
+        extra={<p className="sh-note">One page, read-only, as you see it here. Struck principles and references marked never share stay off it; it is worked out again each time it is updated.</p>}
+        agents={<div className="sh-agents"><p className="sh-note">Any AI tool you connect reads these standards as they stand, with get_standards. What you struck out and what is never shared stays out.</p>
+          <div className="row"><button className="btn" onClick={copy}><Icon d={I.copy} size={13} />Copy for AI tool</button><button className="btn quiet" onClick={() => { setOpen(false); onMemory(); }}>Connect an AI tool</button></div></div>} />}
     </div>
   );
 }

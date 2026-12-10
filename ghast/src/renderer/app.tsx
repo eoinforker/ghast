@@ -344,6 +344,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
     if (ids?.length) { setPop(null); await moveIDs(ids, n); return; }
     open(n); if (!had) toast(`Started ${n}`);
   };
+  const makeProject = async (name: string): Promise<string | null> => {
+    const n = name.replace(/\s+/g, ' ').trim();
+    if (!n) return null;
+    if (!validProjectName(n)) { toast(`A project can’t be called “${n}”. Try another name.`); return null; }
+    await call('createProject', n);
+    return n;
+  };
   const rename = async (from: string, to: string) => { moved.current = { from, to }; await call('updateProject', from, { name: to }); if (project === from) setProject(to); };
   const openEntry = (id: string, e?: React.MouseEvent) => {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) { clickSelect(id, e); return; }
@@ -710,7 +717,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
                   : <span className="crumb-here">{libTitle}</span>}</>}</>}
         </nav>
         <div className="tools">
-          <label className="search"><Icon d={I.search} size={15} /><input ref={search} value={query} aria-label={view === 'home' ? 'Search everything' : `Search ${current}`} aria-keyshortcuts="/" placeholder={view === 'home' ? 'Search everything   /' : `Search ${current}   /`} onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) setQuery(''); else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); setQuery(''); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) openPalette('? ' + q); else { e.currentTarget.blur(); openFind(q, null); } } }} />{query ? <button className="icon" onClick={() => { setQuery(''); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>
+          <label className="search"><Icon d={I.search} size={15} /><input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) setQuery(''); else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); setQuery(''); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) openPalette('? ' + q); else { e.currentTarget.blur(); openFind(q, null); } } }} />{query ? <button className="icon" onClick={() => { setQuery(''); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>
             : null}</label>
           {gridShown && <button className={`filter-btn ${pop === 'view' ? 'on' : ''}`} onClick={() => setPop(pop === 'view' ? null : 'view')} title="Filter and sort" aria-label={`Filter and sort: ${filterLabel(opts)}`} aria-haspopup="dialog" aria-expanded={pop === 'view'}><Icon d="M2 4.500h12M4.500 8h7M6.500 11.500h3" size={15} /><span>{filterLabel(opts)}</span></button>}
           {view === 'project' && meta && <button className={`icon more ${pop === 'project' ? 'on' : ''}`} onClick={() => setPop(pop === 'project' ? null : 'project')} title="This project" aria-label={`${current}: share, about, export`} aria-haspopup="menu" aria-expanded={pop === 'project'}><Icon d={I.more} /></button>}
@@ -847,6 +854,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           </Pop>
         )}
         {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} start={whyFor.why ?? ''} noWhy={!!whyFor.note} items={whyFor.ids.map(id => byId.get(id)).filter((e): e is Entry => !!e)} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
+          onNewProject={async name => { const created = await makeProject(name); if (created) { await call('move', whyFor.ids, created); setWhyFor({ ...whyFor, into: created }); } }}
           onDone={async why => { const w = whyFor; setPop(null); setWhyFor(null); if (why.trim() && why.trim() !== (w.why ?? '').trim()) await call('updateMany', w.ids, keepWhy({ rationale: '' }, why, Date.now())); toast(why.trim() ? `Kept in ${w.into}, with its why` : `Kept in ${w.into}`, { label: 'Undo', run: async () => { await call('remove', w.ids); toast('Taken back'); } }); }} />}
         {(pop === 'note' || pop === 'link') && (
           <Pop className={`add compose ${pop === 'note' ? 'compose-note' : ''}`} label={pop === 'note' ? 'Write a note' : 'Paste a link'} onClose={() => setPop(null)}>
@@ -860,9 +868,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
             )}
             {/* The why, in the same card: optional, in the person's italic, kept with the note or the link by the same key. */}
             {pop === 'link' && <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Why this?" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>}
-            {/* Where it goes is a choice, not a label: the project on screen first, then the ones used lately. */}
+            {/* Where it goes is a choice, not a label: the project on screen first, then the ones used lately, plus + New project. */}
             {current && <div className="saved-chips cp-into" role="radiogroup" aria-label="Into project">
-              {[current, ...recentNames.filter(p => p !== current)].slice(0, 6).map(p => { const on = (draftInto ?? current) === p; return <button key={p} type="button" role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => setDraftInto(p)}>{p}</button>; })}
+              {[draftInto ?? current, current, ...recentNames].filter((p, i, a) => p && a.indexOf(p) === i).slice(0, 6).map(p => { const on = (draftInto ?? current) === p; return <button key={p} type="button" role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => setDraftInto(p)}>{p}</button>; })}
+              <NewProjectChip onCreate={async name => { const created = await makeProject(name); if (created) setDraftInto(created); }} />
             </div>}
             <div className="row"><span /><button className="btn primary" disabled={!draft.trim() && !(pop === 'note' && draftTitle.trim())} onClick={saveDraft}>Keep</button></div>
           </Pop>
@@ -870,7 +879,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {pop === 'voice' && current && <VoiceCard into={current} onClose={() => setPop(null)} toast={toast} onKept={id => { setWhyFor({ ids: [id], into: current }); setPop('why'); }} />}
       </div>
 
-      {!focused && <SelBar current={current} entries={state.entries} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
+      {!focused && <SelBar phone={onPhone} current={current} entries={state.entries} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
 
       {focused && <Focus entry={focused} list={focusList} thread={focusThread} all={state.entries} board={reconcileBoard(state.themes[focused.project], focusEntries)} projects={names} rooms={rooms} saveRooms={saveRooms}
         onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
@@ -881,8 +890,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
         onThemes={() => { if (focused.project !== current) open(focused.project); setTab('board'); setView('project'); setFocus(null); }}
         onEvolution={id => { if (focused.project !== current) open(focused.project); setThread(id); setTab('versions'); setView('project'); setFocus(null); }} />}
       {palette && <Palette key={palette.n} cmds={commands()} scope={view === 'project' ? current : null} names={state.projects.map(p => p.name)} rooms={rooms.map(r => r.title)} model={model} mac={state.platform === 'darwin'} start={palette.start}
-        onAsk={runAsk} onNew={(what, name) => { if (what === 'project') start(name); else { const made = addRoom(rooms, name); saveRooms(made.rooms); setRoom(made.room.id); setLib('rooms'); setView('home'); setFocus(null); toast(`Made a room: ${made.room.title}`); } }}
-        onFind={q => openFind(q, view === 'project' ? current : null)} onClose={() => setPalette(null)} />}
+        onAsk={runAsk} onNew={(what, name) => { if (what === 'project') start(name); else { const made = addRoom(rooms, name); saveRooms(made.rooms); setRoom(made.room.id); setLib('rooms'); setView('home'); setFocus(null); toast(`Made a shared collection: ${made.room.title}`); } }}
+        onFind={q => openFind(q, null)} onClose={() => setPalette(null)} />}
       {keys && <Keys mac={state.platform === 'darwin'} web={onWeb} onClose={() => setKeys(false)} />}
       {menu && menuEntry && <ContextMenu at={menu} items={menuFor(menuEntry)} onClose={() => setMenu(null)} />}
       {memory && <MemoryPage state={state} scope={memory.scope} onClose={() => setMemory(null)} onOpen={id => { setMemory(null); setFocus(id); }} toast={toast} />}
@@ -903,8 +912,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
 }
 
 /** What can be done to a selection, in the dark of the dock. It listens for the selection itself, so the page behind it doesn't redraw. */
-function SelBar({ current, entries, projects, rooms, room, toast, onMove, onConnect, onTakeOut, onDelete }: {
-  current: string | null; entries: Entry[]; projects: string[]; rooms: Room[]; room: Room | null; toast: (t: string) => void;
+function SelBar({ phone, current, entries, projects, rooms, room, toast, onMove, onConnect, onTakeOut, onDelete }: {
+  phone?: boolean; current: string | null; entries: Entry[]; projects: string[]; rooms: Room[]; room: Room | null; toast: (t: string) => void;
   onMove: (ids: string[], to: string) => void; onConnect: (ids: string[], roomID: string) => void; onTakeOut: (ids: string[], roomID: string) => void; onDelete: (ids: string[]) => void;
 }) {
   const sel = useSelection();
@@ -914,13 +923,13 @@ function SelBar({ current, entries, projects, rooms, room, toast, onMove, onConn
   return (
     <div className="selbar" role="toolbar" aria-label="Selection">
       <b aria-live="polite">{ids.length} selected</b>
-      <button title="Copy for agent" onClick={async () => { await call('copyContext', current, ids); toast(`${ids.length} copied for your agent`); }}><Icon d={I.agent} /><span>Copy for agent</span></button>
-      <button title={allHidden ? 'Share with agents again' : 'Never share with agents'} onClick={async () => { await call('updateMany', ids, { neverShare: !allHidden }); selection.clear(); toast(!allHidden ? 'Hidden from agents and exports' : 'Available to agents'); }}><Icon d={I.lock} /><span>{allHidden ? 'Share with agents' : 'Never share'}</span></button>
+      {!phone && <button title="Copy for AI tool" onClick={async () => { await call('copyContext', current, ids); toast(`${ids.length} copied for your AI tool`); }}><Icon d={I.agent} /><span>Copy for AI tool</span></button>}
+      <button title={allHidden ? 'Allow sharing again' : 'Never share'} onClick={async () => { await call('updateMany', ids, { neverShare: !allHidden }); selection.clear(); toast(!allHidden ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} /><span>{allHidden ? 'Allow sharing' : 'Never share'}</span></button>
       <CommitButton ids={ids} toast={toast} />
       <button title="Favourite" onClick={() => { call('updateMany', ids, { favorite: true }); selection.clear(); }}><Icon d={I.star} /><span>Favourite</span></button>
       <Choose up icon={I.folder} label="Move to a project" title="Move to…" options={projects.map(n => [n, n] as const)} set={n => onMove(ids, n)} />
-      {rooms.some(r => r.id !== room?.id) && <Choose up icon={I.arrow} label="Connect to a room" title="Connect to…" options={rooms.filter(r => r.id !== room?.id).map(r => [r.id, r.title] as const)} set={id => { onConnect(ids, id); selection.clear(); }} />}
-      {room && <button title="Take out of this room" onClick={() => onTakeOut(ids, room.id)}><Icon d={I.close} /><span>Take out</span></button>}
+      {rooms.some(r => r.id !== room?.id) && <Choose up icon={I.arrow} label="Add to a collection" title="Add to…" options={rooms.filter(r => r.id !== room?.id).map(r => [r.id, r.title] as const)} set={id => { onConnect(ids, id); selection.clear(); }} />}
+      {room && <button title="Take out of this collection" onClick={() => onTakeOut(ids, room.id)}><Icon d={I.close} /><span>Take out</span></button>}
       <button title="Delete" onClick={() => onDelete(ids)}><Icon d={I.trash} /><span>Delete</span></button>
       <button className="icon" onClick={() => selection.clear()} aria-label="Clear the selection" title="Clear the selection"><Icon d={I.close} /></button>
     </div>
@@ -986,11 +995,34 @@ function VoiceCard({ into, onClose, toast, onKept }: { into: string; onClose: ()
   );
 }
 
+/** One-tap "+ New project" chip inside save/compose sheets: expands inline so destination + creation happen in one step. */
+function NewProjectChip({ onCreate, onTouch }: { onCreate: (name: string) => Promise<void> | void; onTouch?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const go = async () => {
+    const v = name.trim();
+    if (!v) return setOpen(false);
+    setOpen(false); setName('');
+    await onCreate(v);
+  };
+  if (!open) return <button type="button" className="chip-new" onClick={() => { onTouch?.(); setOpen(true); }}>+ New project</button>;
+  return <input autoFocus className="chip-new-in" aria-label="New project name" placeholder="Project name" value={name} maxLength={60}
+    onChange={e => { onTouch?.(); setName(e.target.value); }}
+    onBlur={() => { if (!name.trim()) setOpen(false); }}
+    onKeyDown={e => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setName(''); setOpen(false); }
+    }} />;
+}
+
 /**
- * Saved: what was chosen is already kept. This says where it went, with recent projects as one-tap chips to move it, and
- * one optional line of why. Nothing here holds the save up: left alone, it closes itself after a few seconds.
+ * Saved: what was chosen is already kept. This says where it went, with recent projects as one-tap chips to move it,
+ * a "+ New project" chip always in reach, and one optional line of why. Nothing here holds the save up: left alone, it closes itself.
  */
-function SavedSheet({ kept, items, projects, onMove, onDone, start = '', noWhy }: { kept: { ids: string[]; into: string }; items: Entry[]; projects: string[]; onMove: (to: string) => void; onDone: (why: string) => void; start?: string; noWhy?: boolean }) {
+function SavedSheet({ kept, items, projects, onMove, onNewProject, onDone, start = '', noWhy }: {
+  kept: { ids: string[]; into: string }; items: Entry[]; projects: string[];
+  onMove: (to: string) => void; onNewProject?: (name: string) => Promise<void> | void; onDone: (why: string) => void; start?: string; noWhy?: boolean;
+}) {
   const [why, setWhy] = useState(start);
   const [touched, setTouched] = useState(false);
   const done = useRef(onDone); done.current = onDone;
@@ -1007,6 +1039,7 @@ function SavedSheet({ kept, items, projects, onMove, onDone, start = '', noWhy }
       <p className="saved-where" role="status">{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></p>
       <div className="saved-chips" role="radiogroup" aria-label="Move to">
         {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}
+        {onNewProject && <NewProjectChip onTouch={() => setTouched(true)} onCreate={onNewProject} />}
       </div>
       {!noWhy && <textarea rows={1} className="cp-why-line" aria-label="Why this? Optional" placeholder="Why this?" value={why} onFocus={() => setTouched(true)} onChange={e => { setWhy(e.target.value); setTouched(true); }} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onDone(why); } }} />}
       <div className="row"><span /><button className="btn primary" onClick={() => onDone(why)}>Done</button></div>

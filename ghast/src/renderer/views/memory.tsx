@@ -18,7 +18,7 @@ import './memory.css';
 // from the state the window already has (src/core/memory.ts): nothing is
 // sent anywhere to make it.
 
-const SECTIONS = [['principles', 'Principles'], ['decisions', 'Decisions'], ['dropped', 'Dead ends'], ['themes', 'Themes'], ['look', 'Colour and type'], ['references', 'References'], ['never', 'Never share'], ['agents', 'Agents']] as const;
+const SECTIONS = [['principles', 'Principles'], ['decisions', 'Decisions'], ['dropped', 'Tried and dropped'], ['themes', 'Themes'], ['look', 'Colour and type'], ['references', 'References'], ['never', 'Never share'], ['agents', 'AI tools']] as const;
 type SectionID = typeof SECTIONS[number][0];
 
 /** Reads the colours of kept pictures that have none yet, a few at a time, and keeps them on their blocks (facts about the picture, like what a model saw). */

@@ -42,7 +42,7 @@ describe('standards: built from the memory, every claim citing its blocks', () =
 
   it('counts what it was made from, and says no model wrote it', () => {
     expect(s.captures).toBe(m.blocks); expect(s.worded).toBe(m.worded);
-    expect(howMade(s)).toBe(`From ${m.blocks} captures, ${m.worded} with a why. No model wrote it.`);
+    expect(howMade(s)).toBe(`From ${m.blocks} references, ${m.worded} with a why. No model wrote it.`);
     expect(s.example).toBe(false);
   });
 
@@ -113,10 +113,10 @@ describe('standards: the person’s edits are the memory’s', () => {
 describe('standards: empty and thin say what to do next, in one line', () => {
   it('for nothing, no reasons, no principle, and a few reasons', () => {
     const none = buildStandards({ entries: [], scope: 'New', audience: 'self', now: NOW });
-    expect(nextStep(none)).toBe('Nothing kept in New yet. Capture something, and add one line about why.');
+    expect(nextStep(none)).toBe('Nothing kept in New yet. Add a reference, and write one line about why.');
     expect(nextStep(buildStandards({ entries: [], scope: null, audience: 'self', now: NOW }))).toMatch(/^Nothing of your own yet\./);
     const quiet = buildStandards({ entries: [block({ imageFile: 'x.png', favorite: true }, 'New')], scope: 'New', audience: 'self', now: NOW });
-    expect(nextStep(quiet)).toBe('No reasons yet. Add one line of why to a capture, and the standards begin.');
+    expect(nextStep(quiet)).toBe('No reasons yet. Add one line of why to a reference, and your standards begin.');
     const one = buildStandards({ entries: [block({ rationale: 'The grid is tighter now.' }, 'New')], scope: 'New', audience: 'self', now: NOW });
     expect(nextStep(one)).toMatch(/^Thin so far: 1 reason, and no principle yet\./);
     const few = buildStandards({ entries: [block({ rationale: 'Never a spinner here.', tags: ['principle'] }, 'New'), block({ rationale: 'calm' }, 'New')], scope: 'New', audience: 'self', now: NOW });
@@ -204,13 +204,13 @@ describe('standards: what leaves the computer', () => {
 describe('standards: the same document as Markdown, a printable page and an agent’s tool', () => {
   const s = buildStandards({ entries: mine, scope: 'Ghast', projects: [{ name: 'Ghast', about: 'A Mac app that keeps a <designer’s> process.' }], audience: 'agent', now: NOW });
 
-  it('as Markdown: the five sections, the person’s words in quotes, each line citing its blocks, and how it was made', () => {
+  it('as Markdown: the six sections, the person’s words in quotes, each line citing its blocks, and how it was made', () => {
     const md = standardsMarkdown(s);
     expect(md.split('\n')[0]).toBe('# Ghast: standards');
-    for (const h of ['## Principles', '## Palette', '## Type', '## Decisions', '## Dead ends']) expect(md).toContain(h);
+    for (const h of ['## Principles', '## Palette', '## Type', '## Recurring themes', '## Decisions', '## Tried and dropped']) expect(md).toContain(h);
     expect(md).toContain('1. “Page stays light until you click the video.”');
     expect(md).toMatch(/\[[0-9A-F]{8} · 2026-\d\d-\d\d\] /);
-    expect(md).toMatch(/How this was made: From \d+ captures, \d+ with a why\. No model wrote it\./);
+    expect(md).toMatch(/How this was made: From \d+ references, \d+ with a why\. No model wrote it\./);
     const withPics = standardsMarkdown(s, { media: id => `captures/${id}.png` });
     expect(withPics).toMatch(/!\[\]\(captures\/[0-9A-F-]+\.png\)/);
   });

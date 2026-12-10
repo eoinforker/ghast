@@ -62,7 +62,7 @@ export function LibHead({ title, facts, children }: { title: string; facts?: str
 /** "Showing the captures behind a standard", with the way back to all of them. */
 export function OnlyLine({ label, n, onAll }: { label: string; n: number; onAll: () => void }) {
   return (
-    <p className="only-line" role="status"><span>{n} capture{n === 1 ? '' : 's'} behind <i>{label}</i></span><button onClick={onAll}>Show all</button></p>
+    <p className="only-line" role="status"><span>{n} reference{n === 1 ? '' : 's'} behind <i>{label}</i></span><button onClick={onAll}>Show all</button></p>
   );
 }
 

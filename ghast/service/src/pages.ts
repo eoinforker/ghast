@@ -9,6 +9,7 @@ import { avatarSVG } from '../../src/core/avatar';
 import { coverOf } from '../../src/core/cover';
 import { keepsakeSVG } from '../../src/core/keepsakeart';
 import { KEEPSAKES, KeepsakeKind } from '../../src/core/rewards';
+import { Canvas, bounds as boardBounds, pxOf } from '../../src/core/board';
 import type { GrowthStage } from '../../src/core/types';
 import type { BlockView, GardenBlock, GardenRef, KeptBlock, Profile, PublicBlock, PublicRoom } from './app';
 import { WORK_CSS, workSection } from './process';
@@ -242,6 +243,24 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 @media(hover:hover) and (pointer:fine){.glink:hover{text-decoration-color:var(--g-deep)}}
 .glink-miss{color:var(--ink2)}
 
+/* Published Board: a shared project rendered as its owner's arranged digital garden, zero scripts. */
+.pub-view{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--pill);margin-top:clamp(18px,2.4vw,28px)}
+.pub-view a{display:inline-flex;align-items:center;height:28px;padding:0 13px;border-radius:999px;font:500 13px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
+.pub-view a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pub-board{margin-top:clamp(22px,3vw,34px);overflow-x:auto;padding-bottom:8px}
+.pub-board-stage{position:relative;width:100%;min-width:min(680px,100%);container-type:inline-size;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 2.5%,var(--paper));box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.pb-item{position:absolute;box-sizing:border-box}
+.pb-ref{display:block;text-decoration:none}
+.pb-ref img{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.pb-card{width:100%;height:100%;box-sizing:border-box;overflow:hidden;padding:clamp(8px,1.2cqw,16px);display:flex;flex-direction:column;gap:4px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:400 clamp(10px,1.05cqw,13.5px)/1.4 var(--sans);transition:box-shadow var(--t-quick) var(--ease)}
+.pb-card b{font-weight:600;font-size:clamp(11px,1.15cqw,14.5px)}
+.pb-card span{color:var(--ink3);overflow:hidden}
+.pb-card i{font-family:var(--serif);font-style:italic;font-size:clamp(11px,1.25cqw,15.5px);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){a.pb-ref:hover img,a.pb-ref:hover .pb-card{box-shadow:0 0 0 1px var(--ink3)}}
+.pb-text{font-family:var(--display);font-weight:500;line-height:1.12;letter-spacing:-.015em;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.pb-frame{border-radius:var(--r);background:color-mix(in srgb,var(--ink) 3.5%,var(--paper))}
+.pb-frame-t{position:absolute;left:0;bottom:calc(100% + 4px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 clamp(10px,1.05cqw,13px)/1.2 var(--sans);color:var(--ink3)}
+
 @media(max-width:900px){.one{grid-template-columns:1fr}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}}
 @media(max-width:620px){.links .more{display:none}}
 @media(max-width:820px){.foot-main{grid-template-columns:1fr}.foot-cols{grid-template-columns:repeat(2,max-content)}}
@@ -461,22 +480,58 @@ const followForm = (s: Site, p: Profile, back: string) => !s.me || s.me.handle =
 /** A room's cover across the top of its page, its name set large on it and its latest pictures laid to one side. */
 export const hero = (r: { handle: string; slug: string }, words: string, files: string[]) => `<header class="hero${files.length ? '' : ' bare'}" ${coverAttr(coverFor(r))}><div>${words}</div>${files.length ? `<span class="prints n${Math.min(4, files.length)}" aria-hidden="true">${prints(files)}</span>` : ''}</header>`;
 
-export function roomPage(s: Site, r: PublicRoom): string {
+/** Pure-HTML rendering of a shared project's Board arrangement: percentage coordinates so it scales cleanly at any width with zero scripts. */
+function boardMarkup(board: Canvas, list: PublicBlock[], hrefOf: (b: PublicBlock) => string | null): string {
+  const byId = new Map(list.map(b => [b.id, b]));
+  const items = board.items.filter(i => i.kind !== 'ref' || (!!i.ref && byId.has(i.ref)));
+  const box = boardBounds(items);
+  if (!box) return '';
+  const pad = 48, x0 = box.x - pad, y0 = box.y - pad, bw = Math.max(320, box.w + pad * 2), bh = Math.max(240, box.h + pad * 2);
+  const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
+  const cells = [...items].sort((a, b) => a.z - b.z).map(it => {
+    const pos = `left:${pct(it.x - x0, bw)};top:${pct(it.y - y0, bh)};width:${pct(it.w, bw)};height:${pct(it.h, bh)};z-index:${it.z + (it.kind === 'frame' ? 0 : 100000)}`;
+    if (it.kind === 'frame') {
+      return `<div class="pb-item pb-frame" style="${pos}">${it.title ? `<span class="pb-frame-t">${esc(it.title)}</span>` : ''}</div>`;
+    }
+    if (it.kind === 'text') {
+      const px = pxOf(it.size), cqw = ((px / bw) * 100).toFixed(2);
+      return `<div class="pb-item pb-text" style="${pos};font-size:clamp(11px,${cqw}cqw,${px}px)">${esc(it.text ?? '')}</div>`;
+    }
+    const b = byId.get(it.ref!);
+    if (!b) return '';
+    const to = hrefOf(b);
+    const face = b.file
+      ? `<img src="/files/${esc(b.file)}" alt="${esc(b.title || 'Untitled')}" loading="lazy" decoding="async">`
+      : `<div class="pb-card"><b>${esc(b.title || 'Untitled')}</b>${b.body ? `<span>${esc(cut(b.body, 220))}</span>` : b.link ? `<span>${esc(cut(host(b.link), 48))}</span>` : ''}${b.why.trim() ? `<i>${esc(cut(b.why.trim(), 160))}</i>` : ''}</div>`;
+    return to
+      ? `<a class="pb-item pb-ref" style="${pos}" href="${esc(to)}" title="${esc(b.title || 'Untitled')}">${face}</a>`
+      : `<div class="pb-item pb-ref" style="${pos}" title="${esc(b.title || 'Untitled')}">${face}</div>`;
+  }).join('\n');
+  return `<div class="pub-board"><div class="pub-board-stage" style="aspect-ratio:${Math.round(bw)}/${Math.round(bh)}">${cells}</div></div>`;
+}
+
+export function roomPage(s: Site, r: PublicRoom, gridView = false): string {
   const path = roomPath(r), list = r.blocks ?? [], cover = list.find(b => b.file);
   const isSite = !!s.standalone, preview = !!s.sitePreview;
   const link = (href: string) => withSiteQ(href, preview);
+  const hasBoard = !!r.board?.items.length;
+  const showBoard = hasBoard && !gridView;
+  const viewSwitch = hasBoard ? `<nav class="pub-view" aria-label="View"><a href="${link(path)}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${link(`${path}?view=grid`)}"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav>` : '';
   const blocks = list.map(b => {
     const to = link(blockPath(r, b.id)), why = b.why.trim();
     const small = [b.stage ? esc(STAGE_LABEL[b.stage]) : '', esc(day(b.madeAt)), b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '', b.connections ? `connected ${b.connections}×` : ''].filter(Boolean).join(' · ');
     return `<figure class="blk" id="${esc(b.id)}"><a class="pic" href="${to}"${b.file ? '' : ` aria-label="${esc(b.title)}"`}>${thumb(b)}</a><figcaption class="cap"><b><a href="${to}">${esc(b.title)}</a></b>${why ? `<i>${esc(why)}</i>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
   }).join('\n');
+  const body = showBoard
+    ? boardMarkup(r.board!, list, b => link(blockPath(r, b.id)))
+    : list.length ? `<div class="grid">${blocks}</div>` : empty('Nothing in this room yet.');
   return page(s, { title: isSite ? `${r.title} · ${r.name}` : `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'block')} kept by ${r.name}, with the reasons in their own words.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
     image: cover ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title } : undefined,
     foot: `<li><a href="/report${path}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
-    `<div class="top">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · room</span><h1>${esc(r.title)}</h1>`, list.filter(b => b.file).map(b => b.file))}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Blocks</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Follow</span><b><a href="${path}/feed.xml">RSS</a> <small>or</small> <a href="${path}/feed.json">JSON</a></b></div></div></div>
-${list.length ? `<div class="grid">${blocks}</div>` : empty('Nothing in this room yet.')}`);
+    `<div class="top">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'room'}</span><h1>${esc(r.title)}</h1>`, list.filter(b => b.file).map(b => b.file))}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
+<div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Follow</span><b><a href="${path}/feed.xml">RSS</a> <small>or</small> <a href="${path}/feed.json">JSON</a></b></div></div>${viewSwitch}</div>
+${body}`);
 }
 
 /**
@@ -523,18 +578,25 @@ ${list.length ? `<div class="em-grid">${cells}</div>` : '<p class="em-empty">Not
  * A room or project shared by a link: the same blocks, read-only, at an address nobody could guess. It is in no list
  * and no feed, tells search engines to stay away, and links to nothing that would give the address to another site.
  */
-export function linkPage(s: Site, r: PublicRoom, token: string): string {
+export function linkPage(s: Site, r: PublicRoom, token: string, gridView = false): string {
   const list = r.blocks ?? [];
+  const hasBoard = !!r.board?.items.length;
+  const showBoard = hasBoard && !gridView;
+  const base = `/s/${enc(token)}`;
+  const viewSwitch = hasBoard ? `<nav class="pub-view" aria-label="View"><a href="${base}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${base}?view=grid"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav>` : '';
   const blocks = list.map(b => {
     const why = b.why.trim(), text = (b.body || '').trim();
     const small = [esc(day(b.madeAt)), esc(b.project), outside(b.link) ? `<a href="${esc(b.link)}" rel="nofollow noopener noreferrer">${esc(cut(host(b.link), 34))}</a>` : ''].filter(Boolean).join(' · ');
     return `<figure class="blk" id="${esc(b.id)}">${b.file ? `<a class="pic" href="/files/${esc(b.file)}">${thumb(b)}</a>` : `<span class="pic">${thumb(b)}</span>`}<figcaption class="cap"><b>${esc(b.title)}</b>${why ? `<i>${esc(why)}</i>` : ''}${b.file && text ? `<span class="said">${esc(cut(text, 400))}</span>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
   }).join('\n');
+  const body = showBoard
+    ? boardMarkup(r.board!, list, b => b.file ? `/files/${b.file}` : null)
+    : list.length ? `<div class="grid">${blocks}</div>` : empty(r.what === 'project' ? 'Nothing in this project yet.' : 'Nothing in this room yet.');
   return page(s, { title: `${r.title} · ${r.name} · Ghast`, desc: `Shared with you by ${r.name}.`, noindex: true,
     foot: `<li><a href="/report/s/${esc(enc(token))}" rel="nofollow">Report this page</a></li>` },
     `<div class="top">${hero(r, `<span class="by">${esc(r.name)} · shared by link, not public</span><h1>${esc(r.title)}</h1>`, list.filter(b => b.file).map(b => b.file))}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="facts"><div><span class="label">By</span><b>${esc(r.name)} <small>@${esc(r.handle)}</small></b></div><div><span class="label">Blocks</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Who can see this</span><b>Anyone with the link</b></div></div></div>
-${list.length ? `<div class="grid">${blocks}</div>` : empty(r.what === 'project' ? 'Nothing in this project yet.' : 'Nothing in this room yet.')}`);
+<div class="facts"><div><span class="label">By</span><b>${esc(r.name)} <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Who can see this</span><b>Anyone with the link</b></div></div>${viewSwitch}</div>
+${body}`);
 }
 
 /** One block on its own page: the thing large, its facts and the owner's why beside it, and the way on through the room. */

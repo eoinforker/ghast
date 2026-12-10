@@ -16,6 +16,7 @@
 // marked never share, nothing of a project kept on this computer only.
 
 import { Cite, MemoryInput, PrincipleFrom, buildMemory, citeOf } from './memory';
+import { FILLER, STOP } from './sense';
 import { STANDARDS_CSS } from './standardslook';
 import { Room, addRoom } from './rooms';
 import { Entry, ProjectMeta } from './types';
@@ -34,8 +35,11 @@ export interface StdPrinciple {
 }
 export interface StdSwatch { hex: string; cites: Cite[] }
 export interface StdFace { name: string; liked: boolean; cites: Cite[] }
+export interface StdTheme { name: string; cites: Cite[] }
 export interface StdDecision { title: string; why: string; alternatives: string; pivot: boolean; cite: Cite }
 export interface StdDeadEnd { what: string; why: string; how: 'considered' | 'dropped' | 'abandoned'; cite: Cite }
+/** A candidate principle surfaced when several whys say much the same thing without a principle yet. */
+export interface PrincipleOffer { key: string; word: string; text: string; cites: Cite[] }
 
 export interface Standards {
   v: 1;
@@ -53,26 +57,29 @@ export interface Standards {
   principles: StdPrinciple[];
   palette: StdSwatch[];
   type: StdFace[];
+  themes?: StdTheme[];
   decisions: StdDecision[];
   deadEnds: StdDeadEnd[];
 }
 
 export const SECTIONS = [
-  { id: 'principles', name: 'Principles', note: 'How the work is meant to be, in the designer’s own sentences, each with the captures that show it.' },
+  { id: 'principles', name: 'Principles', note: 'Principles drawn from your whys, in your own sentences, each with the references behind it.' },
   { id: 'palette', name: 'Palette', note: 'The colours of the pictures kept with a why or a mark, and where each was seen.' },
-  { id: 'type', name: 'Type', note: 'Typefaces named in the reasons, with the captures they were named on.' },
+  { id: 'type', name: 'Type', note: 'Typefaces named in the reasons, with the references they were named on.' },
+  { id: 'themes', name: 'Recurring themes', note: 'Subjects and tags that keep returning across your references.' },
   { id: 'decisions', name: 'Decisions', note: 'What was chosen, newest first, and why, with what else was on the table.' },
-  { id: 'dead-ends', name: 'Dead ends', note: 'What was tried and let go, so nobody walks back into it.' },
+  { id: 'dead-ends', name: 'Tried and dropped', note: 'What was tried and let go, so nobody walks back into it.' },
 ] as const;
 export type SectionID = typeof SECTIONS[number]['id'];
 
 /** What each section says when it has nothing yet: one line, and what to do next. */
 export const EMPTY: Record<SectionID, string> = {
-  principles: 'None yet. A principle comes from the same idea said in two reasons or more, from a capture tagged principle, or from one written here.',
+  principles: 'None yet. A principle comes from the same idea said in two reasons or more, from a reference tagged principle, or from one written here.',
   palette: 'No colours yet. They come from pictures kept with a why or a mark.',
   type: 'No typefaces named yet. Name one in a why, like “Inter is too cold here”, and it is listed here.',
-  decisions: 'No decisions yet. Mark a capture as a decision, or choose a direction with a reason.',
-  'dead-ends': 'No dead ends yet. Say “dropped” or “too busy” in a why, or let a direction go, and it is kept here.',
+  themes: 'No recurring themes yet. When two or more references share a subject or tag, it shows here.',
+  decisions: 'No decisions yet. Mark a reference as a decision, or choose an alternative with a reason.',
+  'dead-ends': 'Nothing tried and dropped yet. Say “dropped” or “too busy” in a why, or let an alternative go, and it is kept here.',
 };
 
 const MOST = { cites: 4, decisions: 24, deadEnds: 24 };
@@ -89,20 +96,83 @@ export function buildStandards(input: MemoryInput): Standards {
   // A project's own why stands for the captures that have none of their own: it is one of its principles, in its words.
   if (about && !principles.some(p => p.text.trim().toLowerCase() === about.toLowerCase())) {
     const sharing = input.entries.filter(e => e.project === input.scope && !e.rationale?.trim() && !e.neverShare && e.origin !== 'auto' && e.kind !== 'note' && e.kind !== 'decision');
-    if (sharing.length) principles.push({ key: `about:${input.scope}`, text: /[.!?…]$/.test(about) ? about : `${about}.`, said: true, from: 'yours', basis: `The project’s why, shared by ${sharing.length} capture${sharing.length === 1 ? '' : 's'}`, cites: sharing.slice(-MOST.cites).reverse().map(citeOf) });
+    if (sharing.length) principles.push({ key: `about:${input.scope}`, text: /[.!?…]$/.test(about) ? about : `${about}.`, said: true, from: 'yours', basis: `The project’s why, shared by ${sharing.length} reference${sharing.length === 1 ? '' : 's'}`, cites: sharing.slice(-MOST.cites).reverse().map(citeOf) });
   }
   const seen = new Set<string>();
   const deadEnds = m.rejected.slice().reverse().filter(r => { const k = `${r.cite.id}:${r.how}`; return !seen.has(k) && !!seen.add(k); })
     .slice(0, MOST.deadEnds).map(r => ({ what: r.what, why: r.why && r.why !== r.what ? r.why : '', how: r.how, cite: r.cite }));
+  const themes: StdTheme[] = m.themes.slice(0, 10).map(t => ({ name: t.term, cites: t.cites.slice(0, MOST.cites) }));
   return {
     v: 1, scope: input.scope, ...(about ? { about } : {}), example: m.example, built: m.built, captures: m.blocks, worded: m.worded,
     suggested: principles.filter(p => p.from === 'suggested' && !p.struck).length,
     principles,
     palette: m.palette.map(s => ({ hex: s.hex, cites: s.cites.slice(0, MOST.cites) })),
     type: m.type.map(t => ({ name: t.name, liked: t.liked, cites: t.cites.slice(0, MOST.cites) })),
+    themes,
     decisions: m.decisions.slice().reverse().slice(0, MOST.decisions).map(d => ({ title: d.title, why: d.why, alternatives: d.alternatives, pivot: d.pivot, cite: d.cite })),
     deadEnds,
   };
+}
+
+const OFFER_STOP = new Set([...STOP, ...FILLER, 'really', 'feels', 'feeling', 'looks', 'looking', 'makes', 'making', 'thing', 'things', 'stuff', 'piece', 'work', 'works', 'working', 'reference', 'design', 'image', 'photo', 'picture', 'style', 'great', 'nice', 'good', 'love', 'loved', 'want', 'wanted', 'using', 'used', 'keep', 'kept', 'more', 'very', 'much', 'just', 'here', 'there', 'this', 'that', 'with', 'from', 'into', 'about', 'would', 'could', 'should', 'because', 'maybe', 'almost', 'still', 'also']);
+const stem = (w: string) => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w.length > 4 && w.endsWith('ed') ? w.slice(0, -2) : w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+const whyTerms = (text: string): { stem: string; raw: string }[] => {
+  const out = new Map<string, string>();
+  for (const raw of text.toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').split(/\s+/)) {
+    if (raw.length < 4 || OFFER_STOP.has(raw) || /^\d+$/.test(raw)) continue;
+    const s = stem(raw);
+    if (s.length < 3 || OFFER_STOP.has(s)) continue;
+    if (!out.has(s)) out.set(s, raw);
+  }
+  return [...out].map(([s, raw]) => ({ stem: s, raw }));
+};
+
+/**
+ * Surfaces candidate principles when two or three whys say much the same thing (sharing concrete words outside the
+ * built-in concepts list) so a person is offered their first principle rather than left waiting on "no principle yet".
+ */
+export function offerPrinciples(entries: Entry[], existing: StdPrinciple[], dismissed: Set<string> = new Set(), minCount?: number): PrincipleOffer[] {
+  const liveCount = existing.filter(p => !p.struck).length;
+  const need = minCount ?? (liveCount === 0 ? 2 : 3);
+  const covered = new Set<string>();
+  const existingWords = new Set<string>();
+  for (const p of existing) {
+    for (const c of p.cites) covered.add(c.id);
+    for (const t of whyTerms(p.text)) existingWords.add(t.stem);
+  }
+  const worded = entries.filter(e => !e.neverShare && e.origin !== 'auto' && e.rationale?.trim().length >= 8);
+  const byStem = new Map<string, { raw: string; list: Entry[] }>();
+  for (const e of worded) {
+    for (const { stem: s, raw } of whyTerms(e.rationale)) {
+      const g = byStem.get(s) ?? { raw, list: [] };
+      g.list.push(e);
+      byStem.set(s, g);
+    }
+  }
+  const ranked = [...byStem.entries()]
+    .filter(([s, g]) => g.list.length >= need && !existingWords.has(s) && !dismissed.has(`offer:${s}`))
+    .filter(([, g]) => g.list.filter(e => !covered.has(e.id)).length >= Math.min(2, need))
+    .sort((a, b) => b[1].list.length - a[1].list.length || a[0].localeCompare(b[0]));
+
+  const out: PrincipleOffer[] = [];
+  const usedEntries = new Set<string>();
+  for (const [s, g] of ranked) {
+    if (out.length >= 2) break;
+    const fresh = g.list.filter(e => !usedEntries.has(e.id));
+    if (fresh.length < Math.min(2, need)) continue;
+    const best = [...g.list].sort((a, b) => {
+      const score = (x: Entry) => {
+        const len = x.rationale.trim().length;
+        return (len >= 18 && len <= 130 ? 20 : 0) - Math.abs(len - 64) * 0.1;
+      };
+      return score(b) - score(a) || b.createdAt.localeCompare(a.createdAt);
+    })[0];
+    const line = best.rationale.trim().split(/(?<=[.!?])\s+/)[0].trim();
+    const text = /[.!?…]$/.test(line) ? line : `${line}.`;
+    out.push({ key: `offer:${s}`, word: g.raw, text, cites: g.list.slice(-MOST.cites).reverse().map(citeOf) });
+    for (const e of g.list) usedEntries.add(e.id);
+  }
+  return out;
 }
 
 /** Every block the standards cite, once, in the order they are first cited. */
@@ -111,6 +181,7 @@ export function citedBy(s: Standards): string[] {
   for (const p of s.principles) if (!p.struck) for (const c of p.cites) out.add(c.id);
   for (const x of s.palette) for (const c of x.cites) out.add(c.id);
   for (const x of s.type) for (const c of x.cites) out.add(c.id);
+  for (const x of s.themes ?? []) for (const c of x.cites) out.add(c.id);
   for (const d of s.decisions) out.add(d.cite.id);
   for (const d of s.deadEnds) out.add(d.cite.id);
   return [...out];
@@ -125,13 +196,13 @@ const long = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime(
 export function howMade(s: Standards, who: 'you' | 'designer' = 'you'): string {
   const by = who === 'you' ? 'you' : 'the designer';
   const model = s.suggested ? `No model wrote it, except ${plural(s.suggested, 'principle')} a model suggested and ${by} accepted.` : 'No model wrote it.';
-  return `From ${plural(s.captures, 'capture')}, ${s.worded} with a why. ${model}`;
+  return `From ${plural(s.captures, 'reference')}, ${s.worded} with a why. ${model}`;
 }
 
 /** When there is little or nothing to go on: what to do next, in one line. Empty when the page stands on its own. */
 export function nextStep(s: Pick<Standards, 'scope' | 'captures' | 'worded' | 'principles'>): string {
-  if (!s.captures) return s.scope ? `Nothing kept in ${s.scope} yet. Capture something, and add one line about why.` : 'Nothing of your own yet. Capture something, and add one line about why.';
-  if (!s.worded) return 'No reasons yet. Add one line of why to a capture, and the standards begin.';
+  if (!s.captures) return s.scope ? `Nothing kept in ${s.scope} yet. Add a reference, and write one line about why.` : 'Nothing of your own yet. Add a reference, and write one line about why.';
+  if (!s.worded) return 'No reasons yet. Add one line of why to a reference, and your standards begin.';
   const live = s.principles.filter(p => !p.struck).length;
   if (!live) return `Thin so far: ${plural(s.worded, 'reason')}, and no principle yet. Write one of your own, or say the same thing in two whys.`;
   if (s.worded < 6) return `Thin so far: ${plural(s.worded, 'reason')}. A few more whys will fill this in.`;
@@ -144,6 +215,7 @@ export function has(s: Standards, id: SectionID): boolean {
     case 'principles': return s.principles.length > 0;
     case 'palette': return s.palette.length > 0;
     case 'type': return s.type.length > 0;
+    case 'themes': return (s.themes?.length ?? 0) > 0;
     case 'decisions': return s.decisions.length > 0;
     case 'dead-ends': return s.deadEnds.length > 0;
   }
@@ -175,9 +247,11 @@ export function standardsMarkdown(s: Standards, o: { media?: (id: string) => str
   out.push(s.palette.length ? s.palette.map(x => `- \`${x.hex}\`, from ${x.cites.map(c => `${c.title} ${ref(c)}`).join(', ')}`).join('\n') : EMPTY.palette);
   out.push('## Type');
   out.push(s.type.length ? s.type.map(t => `- **${t.name}**${t.liked ? '' : ' (spoken of as not right)'}${t.cites.map(c => `\n  - ${ref(c)} ${c.title}${quoted(c)}`).join('')}`).join('\n') : EMPTY.type);
+  out.push('## Recurring themes');
+  out.push(s.themes?.length ? s.themes.map(t => `- **${t.name}**${t.cites.map(c => `\n  - ${ref(c)} ${c.title}${quoted(c)}`).join('')}`).join('\n') : EMPTY.themes);
   out.push('## Decisions');
   out.push(s.decisions.length ? s.decisions.map(d => `- ${d.cite.at} **${d.title}**${d.pivot ? ' (turning point)' : ''}${d.why ? `: “${one(d.why)}”` : ''}${d.alternatives ? ` Not chosen: “${one(d.alternatives)}”` : ''} [${d.cite.id.slice(0, 8)}]`).join('\n') : EMPTY.decisions);
-  out.push('## Dead ends');
+  out.push('## Tried and dropped');
   out.push(s.deadEnds.length ? s.deadEnds.map(d => `- ${d.cite.at} ${DEAD[d.how]}: ${d.how === 'considered' ? `“${one(d.what)}”` : d.what}${d.why ? `, because “${one(d.why)}”` : ''} [${d.cite.id.slice(0, 8)}]`).join('\n') : EMPTY['dead-ends']);
   out.push(`---\nHow this was made: ${howMade(s, 'designer')} Kept with Ghast as the work happened.`);
   return out.join('\n\n') + '\n';
@@ -213,18 +287,20 @@ export function standardsBody(s: Standards, o: PageLinks & { who?: 'you' | 'desi
   const principles = live.length ? `<ol class="std-ps">${live.map((p, i) => `<li class="std-p${p.pinned ? ' pinned' : ''}"><span class="std-pn">${i + 1}</span><div class="std-pb"><p class="std-pt${p.said ? '' : ' ghast'}">${esc(p.text)}</p><span class="std-basis">${esc(basisOf(p, who))}</span>${p.cites.length ? `<ul class="std-cites">${p.cites.map(cite).join('')}</ul>` : ''}</div></li>`).join('')}</ol>` : none('principles');
   const palette = s.palette.length ? `<ul class="std-sws">${s.palette.map(x => `<li class="std-sw"><span class="std-chip" style="background:${esc(x.hex)}" aria-hidden="true"></span><span class="std-hex">${esc(x.hex)}</span><small>Seen in ${esc(x.cites.map(c => c.title).slice(0, 2).join(', '))}${x.cites.length > 2 ? ` and ${x.cites.length - 2} more` : ''}</small><span class="std-from">${x.cites.map(thumb).join('')}</span></li>`).join('')}</ul>` : none('palette');
   const type = s.type.length ? `<ul class="std-faces">${s.type.map(t => `<li class="std-face${t.liked ? '' : ' not'}"><div class="std-face-n"><b>${esc(t.name)}</b><span>${t.liked ? `Named in ${plural(t.cites.length, 'reason')}` : 'Spoken of as not right'}</span></div><ul class="std-cites">${t.cites.map(cite).join('')}</ul></li>`).join('')}</ul>` : none('type');
+  const themes = s.themes?.length ? `<ul class="std-faces">${s.themes.map(t => `<li class="std-face"><div class="std-face-n"><b>${esc(t.name)}</b><span>${plural(t.cites.length, 'reference')}</span></div><ul class="std-cites">${t.cites.map(cite).join('')}</ul></li>`).join('')}</ul>` : none('themes');
   const decisions = s.decisions.length ? `<ol class="std-rows">${s.decisions.map(d => `<li class="std-row"><span class="std-date">${esc(d.cite.at)}</span><div class="std-rb">${d.pivot ? '<span class="std-tag">Turning point</span>' : ''}<h3>${esc(d.title)}</h3>${d.why ? `<p class="std-why">${esc(d.why)}</p>` : ''}${d.alternatives ? `<p class="std-alt">Not chosen: <i>${esc(d.alternatives)}</i></p>` : ''}${o.pic?.(d.cite.id) ? `<span class="std-from">${thumb(d.cite)}</span>` : ''}</div></li>`).join('')}</ol>` : none('decisions');
   const dead = s.deadEnds.length ? `<ol class="std-rows">${s.deadEnds.map(d => `<li class="std-row dead"><span class="std-date">${esc(d.cite.at)}</span><div class="std-rb"><span class="std-kind">${DEAD[d.how]}</span><h3>${esc(d.what)}</h3>${d.why ? `<p class="std-why">${esc(d.why)}</p>` : ''}${o.pic?.(d.cite.id) ? `<span class="std-from">${thumb(d.cite)}</span>` : ''}</div></li>`).join('')}</ol>` : none('dead-ends');
 
   return `<article class="std">
-<header class="std-head"><h1>${esc(titleOf(s))}</h1>${o.by ? `<p class="std-by">Standards ${esc(o.by)}</p>` : ''}${s.about ? `<p class="std-lede said">${esc(s.about)}</p>` : `<p class="std-lede">How ${s.scope ? 'this project is' : 'the work is'} designed, from the designer’s own captures and reasons.</p>`}${strip(s)}<p class="std-made">${esc(howMade(s, who))}${o.at ? ` Updated ${esc(long(o.at))}.` : ''}${s.example ? ' An example that came with Ghast.' : ''}</p>
+<header class="std-head"><h1>${esc(titleOf(s))}</h1>${o.by ? `<p class="std-by">Standards ${esc(o.by)}</p>` : ''}${s.about ? `<p class="std-lede said">${esc(s.about)}</p>` : `<p class="std-lede">How ${s.scope ? 'this project is' : 'the work is'} designed, from the designer’s own references and reasons.</p>`}${strip(s)}<p class="std-made">${esc(howMade(s, who))}${o.at ? ` Updated ${esc(long(o.at))}.` : ''}${s.example ? ' An example that came with Ghast.' : ''}</p>
 <nav class="std-toc" aria-label="Sections">${SECTIONS.map(x => `<a href="#std-${x.id}">${x.name}</a>`).join('')}</nav>${next ? `<p class="std-next">${esc(next)}</p>` : ''}</header>
 ${sec(0, principles)}
 ${sec(1, palette)}
 ${sec(2, type)}
-${sec(3, decisions)}
-${sec(4, dead)}
-<footer class="std-foot"><p><b>How this was made.</b> ${esc(howMade(s, who))} Ghast read the captures and their reasons on ${esc(long(s.built))}; every principle is one of the designer’s own sentences, and every line cites the captures it stands on.</p><p>Words in italics are the designer’s own.</p></footer>
+${sec(3, themes)}
+${sec(4, decisions)}
+${sec(5, dead)}
+<footer class="std-foot"><p><b>How this was made.</b> ${esc(howMade(s, who))} Ghast read the references and their reasons on ${esc(long(s.built))}; every principle is one of the designer’s own sentences, and every line cites the references it stands on.</p><p>Words in italics are the designer’s own.</p></footer>
 </article>`;
 }
 
@@ -277,7 +353,7 @@ export const standardsRoomOf = (rooms: Room[], scope: string | null) => rooms.fi
 export function ensureStandardsRoom(rooms: Room[], scope: string | null): { rooms: Room[]; room: Room } {
   const had = standardsRoomOf(rooms, scope);
   if (had) return { rooms, room: had };
-  const made = addRoom(rooms, scope ? `${scope} standards` : 'My standards', scope ? `The standards of ${scope}, from its captures and reasons.` : 'My standards across every project, from my captures and reasons.', 'guidelines');
+  const made = addRoom(rooms, scope ? `${scope} standards` : 'My standards', scope ? `The standards of ${scope}, from its references and reasons.` : 'My standards across every project, from my references and reasons.', 'guidelines');
   const room = { ...made.room, standards: standardsKey(scope) };
   return { rooms: made.rooms.map(r => r.id === room.id ? room : r), room };
 }
@@ -318,6 +394,7 @@ export function cleanStandards(raw: unknown): Standards | null {
     }),
     palette: (Array.isArray(r.palette) ? r.palette : []).slice(0, 8).flatMap((x: any) => HEX.test(x?.hex) ? [{ hex: String(x.hex).toLowerCase(), cites: cites(x.cites) }] : []),
     type: (Array.isArray(r.type) ? r.type : []).slice(0, 10).flatMap((t: any) => { const name = s_(t?.name, 60); return name ? [{ name, liked: t.liked !== false, cites: cites(t.cites) }] : []; }),
+    themes: (Array.isArray(r.themes) ? r.themes : []).slice(0, 10).flatMap((t: any) => { const name = s_(t?.name, 60); return name ? [{ name, cites: cites(t.cites) }] : []; }),
     decisions: (Array.isArray(r.decisions) ? r.decisions : []).slice(0, MOST.decisions).flatMap((d: any) => { const c = cleanCite(d?.cite); const title = s_(d?.title, 300); return c && title ? [{ title, why: s_(d.why, 600), alternatives: s_(d.alternatives, 400), pivot: d.pivot === true, cite: c }] : []; }),
     deadEnds: (Array.isArray(r.deadEnds) ? r.deadEnds : []).slice(0, MOST.deadEnds).flatMap((d: any) => { const c = cleanCite(d?.cite); const what = s_(d?.what, 300); return c && what ? [{ what, why: s_(d.why, 600), how: (['considered', 'dropped', 'abandoned'] as const).includes(d.how) ? d.how : 'dropped', cite: c }] : []; }),
   };

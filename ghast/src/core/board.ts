@@ -211,3 +211,12 @@ export function cleanCanvas(raw: unknown): Canvas | undefined {
   const hidden = Array.isArray((raw as any).hidden) ? [...new Set(((raw as any).hidden as unknown[]).filter((x): x is string => typeof x === 'string' && x.length <= 80))].slice(0, LIMITS.items) : [];
   return { items, ...(hidden.length ? { hidden } : {}) };
 }
+
+/** A canvas prepared to leave the archive: only references present in allowedIds remain, and hidden ids are stripped. */
+export function shareableCanvas(raw: Canvas | undefined, allowedIds: Set<string>): Canvas | undefined {
+  const c = cleanCanvas(raw);
+  if (!c) return undefined;
+  const items = c.items.filter(i => i.kind !== 'ref' || (!!i.ref && allowedIds.has(i.ref)));
+  return items.length ? { items } : undefined;
+}
+
