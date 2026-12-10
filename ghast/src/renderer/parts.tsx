@@ -843,23 +843,26 @@ function Player({ entry, image }: { entry: Entry; image?: string }) {
   );
 }
 
-/** A film in the grid: first frame still until pointed at for a moment, muted, paused off-screen, and still under reduced motion. */
+/** A film in the grid: moves silently while on screen (paused off-screen, in background tabs, and under reduced motion). */
 function HoverVideo({ file }: { file: string }) {
-  const ref = useRef<HTMLVideoElement>(null), timer = useRef<number>(0);
-  const stop = () => { clearTimeout(timer.current); const v = ref.current; if (v && !v.paused) { v.pause(); try { v.currentTime = 0.1; } catch { /* not seekable */ } } };
+  const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
-    if (!v || typeof IntersectionObserver === 'undefined') return () => clearTimeout(timer.current);
-    const io = new IntersectionObserver(entries => { if (!entries[0]?.isIntersecting) stop(); }, { rootMargin: '64px' });
-    io.observe(v);
-    const vis = () => { if (document.hidden) stop(); };
+    if (!v) return;
+    const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const syncPlay = (visible: boolean) => {
+      if (visible && !document.hidden && !reduced()) v.play().catch(() => {});
+      else if (!v.paused) v.pause();
+    };
+    let inView = true;
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(entries => { inView = !!entries[0]?.isIntersecting; syncPlay(inView); }, { rootMargin: '64px' })
+      : null;
+    if (io) io.observe(v);
+    else syncPlay(true);
+    const vis = () => syncPlay(inView);
     document.addEventListener('visibilitychange', vis);
-    return () => { clearTimeout(timer.current); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
-  }, []);
-  const enter = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => { ref.current?.play().catch(() => {}); }, 450);
-  };
-  return <video ref={ref} src={media(file) + '#t=0.1'} preload="metadata" muted loop playsInline onPointerEnter={enter} onPointerLeave={stop} />;
+    return () => { io?.disconnect(); document.removeEventListener('visibilitychange', vis); };
+  }, [file]);
+  return <video ref={ref} src={media(file)} preload="metadata" autoPlay muted loop playsInline />;
 }

@@ -5,7 +5,7 @@ import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace
 import { AppState, call, fmtDay, media, onWeb } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
 import { Block, Empty, Icon, I, Pop, Thumb, press } from '../parts';
-import { CoverArt, TileTicks, coverItems } from '../cover';
+import { CoverArt, coverItems } from '../cover';
 import { waitingForWhy } from '../../core/why';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
@@ -186,10 +186,10 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   const newTile = (onNewSheet || onNew) && (
     <div className="chan" key="+new">
       {!onNewSheet && naming && onNew
-        ? <div className="chan-card cover-card new naming"><span className="cc-art new-art"><TileTicks /><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span>
+        ? <div className="chan-card cover-card new naming"><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span>
             <input autoFocus className="cc-new-name" aria-label="Name the new project" placeholder="Name it" onBlur={e => { if (!e.target.value.trim()) setNaming(false); }}
               onKeyDown={e => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value; if (v.trim()) { setNaming(false); onNew(v); } } else if (e.key === 'Escape') { e.stopPropagation(); setNaming(false); } }} /></div>
-        : <button className="chan-card cover-card new new-project" onClick={() => onNewSheet ? onNewSheet() : setNaming(true)}><span className="cc-art new-art"><TileTicks /><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Give it a name</span></span></button>}
+        : <button className="chan-card cover-card new new-project" onClick={() => onNewSheet ? onNewSheet() : setNaming(true)}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Give it a name</span></span></button>}
     </div>
   );
 
@@ -339,7 +339,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
               <textarea className="g-note" rows={1} placeholder="What is this collection for?" defaultValue={room.note ?? ''} onBlur={e => e.target.value !== (room.note ?? '') && patch({ note: e.target.value })} />
             </div>
             </CoverArt>
-            {room.pub && <span className="pub-pill"><i className="live" />{linked ? 'By link' : 'Public'} · {room.pub.url.replace(/^https?:\/\//, '')}</span>}
+            {room.pub && <span className="pub-pill">{linked ? 'By link' : 'Public'} · {room.pub.url.replace(/^https?:\/\//, '')}</span>}
           </div>
           <div className="row room-acts">
             {/* One Share: who can see it, its page, its teams and what AI tools are handed, in one sheet. The rest is one menu. */}
@@ -390,7 +390,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
   return (
     <section className="chans">
       {rooms.map(r => roomCard(r, entries, () => setOpen(r.id)))}
-      <div className="chan"><button className="chan-card cover-card new" onClick={() => make('New collection')}><span className="cc-art new-art"><TileTicks /><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Gather references to share</span></span></button></div>
+      <div className="chan"><button className="chan-card cover-card new" onClick={() => make('New collection')}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Gather references to share</span></span></button></div>
     </section>
   );
 }

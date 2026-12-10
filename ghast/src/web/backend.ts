@@ -21,7 +21,7 @@ import type { SyncStatus } from '../core/syncstatus';
 import { statusLine } from '../core/syncstatus';
 import { frameName } from '../core/frame';
 import { EXAMPLE_PROJECTS } from '../core/examples';
-import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, cleanProfile, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProjectName, validTiny } from '../core/types';
+import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProfileFont, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, cleanProfile, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProfileBanner, validProfileFont, validProfilePicture, validProjectName, validTiny } from '../core/types';
 import { Canvas, shareableCanvas } from '../core/board';
 import * as store from './store';
 import { onPhone, shell } from './shell';
@@ -922,7 +922,7 @@ const api: Record<string, Handler> = {
     return req('GET', pathname);
   }),
   follow: (handle: string, on: boolean) => guarded(() => req(on ? 'PUT' : 'DELETE', `/api/follow/${encodeURIComponent(handle)}`, on ? {} : undefined)),
-  saveProfile: (name: string, bio: string, more: { place?: string; link?: string; links?: string[]; pinned?: string[]; siteMode?: boolean } = {}) => guarded(async () => {
+  saveProfile: (name: string, bio: string, more: { place?: string; link?: string; links?: string[]; pinned?: string[]; siteMode?: boolean; font?: ProfileFont; picture?: string; banner?: string; avatarPreset?: string } = {}) => guarded(async () => {
     const normUrl = (raw: string) => {
       const typed = raw.trim();
       if (!typed) return '';
@@ -932,6 +932,9 @@ const api: Record<string, Handler> = {
     };
     const links = Array.isArray(more?.links) ? more.links.map(x => normUrl(String(x ?? ''))).filter(Boolean).slice(0, 5) : undefined;
     const link = more?.link !== undefined ? normUrl(String(more.link ?? '')) : links ? (links[0] ?? '') : undefined;
+    const font = more?.font !== undefined ? (validProfileFont(more.font) ? more.font : 'diatype') : undefined;
+    const picture = more?.picture !== undefined ? (more.picture === '' ? '' : validProfilePicture(more.picture) ? more.picture : undefined) : undefined;
+    const banner = more?.banner !== undefined ? (more.banner === '' ? '' : validProfileBanner(more.banner) ? more.banner : undefined) : undefined;
     const r = await req<{ name: string; bio: string }>('PATCH', '/api/me', {
       name: String(name ?? ''), bio: String(bio ?? ''),
       ...(more?.place !== undefined ? { place: text(more.place, 60) } : {}),
@@ -939,8 +942,23 @@ const api: Record<string, Handler> = {
       ...(links !== undefined ? { links } : {}),
       ...(Array.isArray(more?.pinned) ? { pinned: more.pinned.slice(0, 8) } : {}),
       ...(more?.siteMode !== undefined ? { siteMode: !!more.siteMode } : {}),
+      ...(font !== undefined ? { font } : {}),
+      ...(picture !== undefined ? { picture } : {}),
+      ...(banner !== undefined ? { banner } : {}),
     });
-    if (account && r.name && r.name !== account.name) { account = { ...account, name: r.name }; store.set('account', account); emit('state', snapshot()); }
+    const localPatch: Record<string, unknown> = {
+      handle: account?.handle, name: r.name, note: r.bio,
+      ...(links !== undefined ? { links } : {}),
+      ...(Array.isArray(more?.pinned) ? { shelves: more.pinned.slice(0, 8) } : {}),
+      ...(more?.siteMode !== undefined ? { siteMode: !!more.siteMode } : {}),
+      ...(font !== undefined ? { font } : {}),
+      ...(picture !== undefined ? { picture } : {}),
+      ...(banner !== undefined ? { banner } : {}),
+      ...(more?.avatarPreset !== undefined ? { avatarPreset: more.avatarPreset } : {}),
+    };
+    archive.settings.profile = cleanProfile(localPatch, archive.settings.profile);
+    if (account && r.name && r.name !== account.name) { account = { ...account, name: r.name }; store.set('account', account); }
+    changed();
     return { name: r.name, bio: r.bio };
   }),
   refreshProfile: () => ({ ok: true }),

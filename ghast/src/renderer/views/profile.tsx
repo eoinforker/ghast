@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { KEEPSAKES, Keepsake, KeepsakeKind, Connected, connectedLine, factsOf, keepsakesFrom, linkLabel, weeksEver } from '../../core/rewards';
 import { Room } from '../../core/rooms';
 import { buildStaticGarden } from '../../core/staticgarden';
-import { Entry, byTime } from '../../core/types';
+import { Entry, PROFILE_FONTS, ProfileFont, byTime, validProfileBanner, validProfileFont, validProfilePicture } from '../../core/types';
 import { AppState, call, fmtDay, picture } from '../api';
-import { Avatar, AvatarPicker, KeepsakeArt } from '../avatar';
+import { AVATAR_PRESETS, Avatar, KeepsakeArt, cropAvatarFile } from '../avatar';
 import { Block, Empty, Icon, I } from '../parts';
 import { CoverArt } from '../cover';
 import { PWork, WorkCards } from './process';
@@ -16,6 +16,7 @@ export interface PProfile {
   handle: string; name: string; bio: string; joined: string; followers?: number; following?: number; followed?: boolean; rooms: PRoom[];
   place?: string; link?: string; links?: string[]; pinned?: string[]; siteMode?: boolean; open?: { blocks: number; whys: number }; roomCount?: number;
   facts?: { kept: number; whys: number; rooms: number; since: string }; keepsakes?: { kind: string; at: string; title?: string }[];
+  font?: ProfileFont; picture?: string; banner?: string;
   /** Public projects shown with their process, under Work. */
   work?: PWork[];
 }
@@ -24,8 +25,41 @@ export type PWhere = { at: 'person'; handle: string } | { at: 'room'; handle: st
 type Tab = 'rooms' | 'kept' | 'following' | 'followers';
 
 const pic = picture;
+const HASH_RE = /^[a-f0-9]{64}$/;
 const month = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }); };
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+/** Center-crops and compresses any chosen banner/cover image file to 1200×380 JPEG (<= 280 KB). */
+function cropBannerFile(file: File): Promise<string | null> {
+  return new Promise(resolve => {
+    if (!file || (file.type && !/^image\//.test(file.type))) return resolve(null);
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const W = 1200, H = 380, c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d');
+        if (!ctx) { URL.revokeObjectURL(url); return resolve(null); }
+        const iw = img.naturalWidth || W, ih = img.naturalHeight || H;
+        const scale = Math.max(W / iw, H / ih);
+        const sw = W / scale, sh = H / scale;
+        const sx = (iw - sw) / 2, sy = (ih - sh) / 2;
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+        let data = c.toDataURL('image/jpeg', 0.84);
+        if (data.length > 265_000) data = c.toDataURL('image/jpeg', 0.72);
+        if (data.length > 265_000) data = c.toDataURL('image/jpeg', 0.58);
+        URL.revokeObjectURL(url);
+        resolve(validProfileBanner(data) ? data : null);
+      } catch {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
 
 /** Reads one address from the service, for a tab that was opened. */
 function useList<T>(path: string | null, tick = 0): { data: T | null; error: string | null } {
@@ -63,7 +97,7 @@ export function Shelf({ keepsakes, entries, onOpen, note }: { keepsakes: { kind:
 }
 
 /**
- * Someone's page, yours or another person's: their avatar, name, handle, bio, up to 5 links, and pinned Shelves.
+ * Someone's page, yours or another person's: their banner, avatar, typeface voice, name, handle, bio, up to 5 links, and pinned Shelves.
  */
 export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, again }: {
   p: PProfile | null; mine: boolean; state: AppState; rooms: Room[]; go: (w: PWhere) => void; onAccount: () => void; onOpen: (id: string) => void; toast: (t: string) => void; again: () => void;
@@ -72,15 +106,47 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const [tab, setTab] = useState<Tab>('rooms');
   const [editing, setEditing] = useState(false);
   // What this account chose to show. A choice made for another account on this computer is not this one's.
-  const chose = state.settings.profile, shown = chose && chose.handle === state.account?.handle ? chose : {} as { showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; links?: string[] };
+  const chose = state.settings.profile, shown = chose && (!signedIn || !chose.handle || chose.handle === state.account?.handle) ? chose : {} as NonNullable<AppState['settings']['profile']>;
+  const prof = mine ? state.settings.profile : undefined;
+  const resolvedFont = (): ProfileFont => {
+    if (p?.font && validProfileFont(p.font)) return p.font;
+    if (mine && shown.font && validProfileFont(shown.font)) return shown.font;
+    return 'diatype';
+  };
+  const resolvedPicSrc = () => {
+    if (mine && prof?.picture && validProfilePicture(prof.picture)) return prof.picture;
+    if (p?.picture && HASH_RE.test(p.picture)) return pic(p.picture);
+    return '';
+  };
+  const resolvedBannerSrc = () => {
+    if (mine && prof?.banner && validProfileBanner(prof.banner)) return prof.banner;
+    if (p?.banner && HASH_RE.test(p.banner)) return pic(p.banner);
+    return '';
+  };
   const initialLinks = () => {
-    const raw = [...(p?.links ?? []), ...(p?.link ? [p.link] : [])].filter((u, i, a) => u && a.indexOf(u) === i).slice(0, 5);
+    const raw = [...(p?.links ?? []), ...(p?.link ? [p.link] : []), ...(!p && mine ? (shown.links ?? []) : [])].filter((u, i, a) => u && a.indexOf(u) === i).slice(0, 5);
     return raw.length ? raw : [''];
   };
-  const [f, setF] = useState({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', links: initialLinks(), pinned: p?.pinned ?? [], showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
+  const makeDraft = () => ({
+    name: p?.name ?? (mine ? prof?.name : undefined) ?? state.account?.name ?? '',
+    bio: p?.bio ?? (mine ? shown.note : undefined) ?? '',
+    place: p?.place ?? '',
+    links: initialLinks(),
+    pinned: p?.pinned ?? (mine ? (shown.shelves ?? []) : []),
+    showFacts: !!shown.showFacts,
+    showKeepsakes: !!shown.showKeepsakes,
+    siteMode: !!(p?.siteMode ?? shown.siteMode),
+    font: resolvedFont(),
+    bannerPreview: resolvedBannerSrc(),
+    bannerPatch: undefined as string | undefined,
+    picturePreview: resolvedPicSrc(),
+    picturePatch: undefined as string | undefined,
+    avatarPreset: prof?.avatarPreset ?? '',
+  });
+  const [f, setF] = useState(makeDraft);
   const [busy, setBusy] = useState(false);
-  const reset = () => setF({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', links: initialLinks(), pinned: p?.pinned ?? [], showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
-  useEffect(() => { if (!editing) reset(); }, [p?.name, p?.bio, p?.place, p?.link, JSON.stringify(p?.links ?? []), JSON.stringify(p?.pinned ?? []), p?.siteMode, shown.showFacts, shown.showKeepsakes, shown.siteMode]);
+  const reset = () => setF(makeDraft());
+  useEffect(() => { if (!editing) reset(); }, [p?.name, p?.bio, p?.place, p?.link, p?.font, p?.picture, p?.banner, JSON.stringify(p?.links ?? []), JSON.stringify(p?.pinned ?? []), p?.siteMode, shown.showFacts, shown.showKeepsakes, shown.siteMode, shown.font, shown.note, prof?.picture, prof?.banner, prof?.avatarPreset]);
 
   // Your own facts are read from the archive here. Someone else's are what they chose to show, or else what their public rooms show.
   const own = useMemo(() => mine ? { ...factsOf(state.entries, rooms), weeks: weeksEver(state.entries, state.settings.tended) } : null, [mine, state.entries, rooms, state.settings.tended]);
@@ -92,13 +158,45 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
     : p?.facts ? [['Blocks kept', p.facts.kept.toLocaleString()], ['Whys written', p.facts.whys.toLocaleString()], ['Rooms open', p.facts.rooms.toLocaleString()], ['Since', month(p.facts.since) || month(p.joined)]]
     : [['Public blocks', (p?.open?.blocks ?? 0).toLocaleString()], ['With a why', (p?.open?.whys ?? 0).toLocaleString()], ['Public rooms', String(p?.roomCount ?? p?.rooms.length ?? 0)], ['Here since', month(p?.joined ?? '')]];
 
+  const pickBanner = async (file?: File) => {
+    if (!file) return;
+    const data = await cropBannerFile(file);
+    if (!data) return toast('Couldn’t read that image. Try a JPEG, PNG, or WebP.');
+    setF(cur => ({ ...cur, bannerPreview: data, bannerPatch: data }));
+  };
+  const pickAvatar = async (file?: File) => {
+    if (!file) return;
+    const data = await cropAvatarFile(file);
+    if (!data) return toast('Couldn’t read that photo. Try a JPEG, PNG, or WebP.');
+    setF(cur => ({ ...cur, picturePreview: data, picturePatch: data, avatarPreset: '' }));
+  };
+
   const save = async () => {
     setBusy(true);
     const cleanLinks = f.links.map(x => x.trim()).filter(Boolean).slice(0, 5);
-    const r = await call('saveProfile', f.name.trim(), f.bio.trim(), { place: f.place, link: cleanLinks[0] ?? '', links: cleanLinks, pinned: f.pinned, showFacts: f.showFacts, showKeepsakes: f.showKeepsakes, siteMode: f.siteMode });
+    if (signedIn && p) {
+      const r = await call('saveProfile', f.name.trim(), f.bio.trim(), {
+        place: f.place, link: cleanLinks[0] ?? '', links: cleanLinks, pinned: f.pinned,
+        showFacts: f.showFacts, showKeepsakes: f.showKeepsakes, siteMode: f.siteMode,
+        font: f.font, avatarPreset: f.avatarPreset,
+        ...(f.picturePatch !== undefined ? { picture: f.picturePatch } : {}),
+        ...(f.bannerPatch !== undefined ? { banner: f.bannerPatch } : {}),
+      });
+      setBusy(false);
+      if (r?.error) return toast(r.error);
+      setEditing(false); toast('Your page is updated'); again();
+      return;
+    }
+    await call('saveSettings', {
+      profile: {
+        name: f.name.trim(), note: f.bio.trim(), links: cleanLinks, font: f.font,
+        avatarPreset: f.avatarPreset,
+        ...(f.picturePatch !== undefined ? { picture: f.picturePatch } : {}),
+        ...(f.bannerPatch !== undefined ? { banner: f.bannerPatch } : {}),
+      },
+    });
     setBusy(false);
-    if (r?.error) return toast(r.error);
-    setEditing(false); toast('Your page is updated'); again();
+    setEditing(false); toast('Profile updated');
   };
   const cancel = () => { setEditing(false); reset(); };
   const exportGarden = (label: string) => {
@@ -117,28 +215,97 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const following = useList<{ people: Fan[] }>(mine && signedIn && tab === 'following' ? '/api/following' : null);
   const fans = useList<{ people: Fan[] }>(mine && signedIn && tab === 'followers' ? '/api/followers' : null);
   const tabs: [Tab, string][] = mine ? [['rooms', 'Rooms'], ['kept', 'Kept'], ['following', 'Following'], ['followers', 'Followers']] : [['rooms', 'Rooms'], ['kept', 'Kept']];
-  const prof = mine ? state.settings.profile : undefined;
   const name = p?.name ?? (mine ? prof?.name : undefined) ?? state.account?.name ?? 'You';
-  const shownLinks = [...(p?.links ?? []), ...(p?.link ? [p.link] : [])].filter((u, i, a) => u && a.indexOf(u) === i).slice(0, 5);
+  const bio = p?.bio ?? (mine ? shown.note : undefined) ?? '';
+  const shownLinks = [...(p?.links ?? []), ...(p?.link ? [p.link] : []), ...(!p && mine ? (shown.links ?? []) : [])].filter((u, i, a) => u && a.indexOf(u) === i).slice(0, 5);
+  const activeFont: ProfileFont = editing ? f.font : resolvedFont();
+  const bannerSrc = editing ? f.bannerPreview : resolvedBannerSrc();
+  const avatarSrc = editing ? f.picturePreview : resolvedPicSrc();
+  const avatarPreset = editing ? f.avatarPreset : prof?.avatarPreset;
+  const activePreset = avatarSrc ? '' : (avatarPreset || (handle ? '' : 'mono:paper'));
   const togglePin = (slug: string) => setF(cur => ({ ...cur, pinned: cur.pinned.includes(slug) ? cur.pinned.filter(x => x !== slug) : [...cur.pinned, slug].slice(0, 8) }));
 
+  const renderAvatar = (size: number) => avatarSrc && !validProfilePicture(avatarSrc)
+    ? <img className="avatar avatar-photo" src={avatarSrc} width={size} height={size} alt={`${name}’s picture`} draggable={false} />
+    : <Avatar handle={handle} kept={kept} size={size} picture={avatarSrc || undefined} preset={avatarPreset} name={mine ? (f.name || prof?.name || p?.name || state.account?.name) : p?.name} />;
+
   return <>
-    <header className="room-head person pf-head">
+    <header className="room-head person pf-head" data-font={activeFont}>
       {!mine && <button className="link pf-back" onClick={() => go({ at: 'explore' })}>Explore</button>}
+      {!editing && bannerSrc && (
+        <div className="pf-banner">
+          <img src={bannerSrc} alt="" draggable={false} />
+        </div>
+      )}
       <div className="pf-who">
-        <Avatar handle={handle} kept={kept} size={76} picture={prof?.picture} preset={prof?.avatarPreset} name={mine ? (prof?.name ?? p?.name ?? state.account?.name) : p?.name} />
+        {!editing && renderAvatar(76)}
         {editing ? (
-          <form className="me-edit" onSubmit={e => { e.preventDefault(); if (f.name.trim() && !busy) save(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}>
+          <form className="me-edit" onSubmit={e => { e.preventDefault(); if ((f.name.trim() || !signedIn) && !busy) save(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}>
+            <div className="pf-banner-sec">
+              <div className="pf-field-head"><span>Cover image</span><em>16:5 banner</em></div>
+              <div className={`pf-banner-pick ${f.bannerPreview ? 'has-img' : ''}`}>
+                {f.bannerPreview ? <img src={f.bannerPreview} alt="Cover preview" draggable={false} /> : <span className="pf-banner-empty">Optional editorial cover above your profile</span>}
+              </div>
+              <div className="pf-file-row">
+                <label className="btn pf-file-btn">
+                  {f.bannerPreview ? 'Replace banner' : 'Upload banner'}
+                  <input type="file" accept="image/*" className="pf-file-in" onChange={e => { pickBanner(e.target.files?.[0]); e.target.value = ''; }} />
+                </label>
+                {f.bannerPreview && <button type="button" className="btn quiet pf-touch" onClick={() => setF(cur => ({ ...cur, bannerPreview: '', bannerPatch: '' }))}>Remove banner</button>}
+              </div>
+            </div>
+
+            <div className="pf-av-sec">
+              <div className="pf-field-head"><span>Picture</span><em>Photo or monogram</em></div>
+              <div className="pf-av-row">
+                <div className="pf-av-prev">{renderAvatar(64)}</div>
+                <div className="pf-av-ctrls">
+                  <div className="pf-file-row">
+                    <label className="btn pf-file-btn">
+                      {f.picturePreview ? 'Replace photo' : 'Upload photo'}
+                      <input type="file" accept="image/*" className="pf-file-in" onChange={e => { pickAvatar(e.target.files?.[0]); e.target.value = ''; }} />
+                    </label>
+                    {f.picturePreview && <button type="button" className="btn quiet pf-touch" onClick={() => setF(cur => ({ ...cur, picturePreview: '', picturePatch: '' }))}>Remove</button>}
+                  </div>
+                  <div className="pf-av-presets" role="group" aria-label="Monogram tones">
+                    {AVATAR_PRESETS.map(opt => (
+                      <button key={opt.id} type="button" className={`pf-av-opt ${activePreset === opt.id ? 'on' : ''}`}
+                        aria-label={opt.label} aria-pressed={activePreset === opt.id} title={opt.label}
+                        onClick={() => setF(cur => ({ ...cur, picturePreview: '', picturePatch: '', avatarPreset: opt.id }))}>
+                        <Avatar handle="" kept={0} size={30} preset={opt.id} name={f.name || handle} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="pf-font-sec">
+              <div className="pf-field-head"><span>Typeface</span><em>Headline &amp; bio voice</em></div>
+              <div className="pf-font-grid" role="group" aria-label="Profile typeface">
+                {PROFILE_FONTS.map(opt => {
+                  const on = f.font === opt.id;
+                  return (
+                    <button key={opt.id} type="button" className={`pf-font-opt ${on ? 'on' : ''}`} data-font={opt.id} aria-pressed={on}
+                      onClick={() => setF(cur => ({ ...cur, font: opt.id }))}>
+                      <span className="pf-font-aa" aria-hidden="true">Aa</span>
+                      <strong>{opt.name}</strong>
+                      <small>{opt.note}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <label><span>Name</span><input autoFocus value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></label>
-            <div className="me-pic"><span>Picture</span><AvatarPicker compact handle={handle} name={f.name || prof?.name || state.account?.name} picture={prof?.picture} preset={prof?.avatarPreset} onChange={patch => call('saveSettings', { profile: patch })} /></div>
             <label><span>In your own words <em>{f.bio.length}/400</em></span><textarea value={f.bio} maxLength={400} rows={3} placeholder="A line or two, in your own words. Optional." onChange={e => setF({ ...f, bio: e.target.value })} /></label>
-            <label><span>Where you’re from</span><input className="plain" value={f.place} maxLength={60} placeholder="A city, a studio. Optional." onChange={e => setF({ ...f, place: e.target.value })} /></label>
+            {signedIn && <label><span>Where you’re from</span><input className="plain" value={f.place} maxLength={60} placeholder="A city, a studio. Optional." onChange={e => setF({ ...f, place: e.target.value })} /></label>}
             <div className="me-links">
               <span>Links <em>up to 5</em></span>
               {f.links.map((u, idx) => (
                 <div key={idx} className="me-link-row">
                   <input className="plain" value={u} maxLength={200} spellCheck={false} placeholder="example.com" onChange={e => setF(cur => ({ ...cur, links: cur.links.map((x, i) => i === idx ? e.target.value : x) }))} />
-                  {f.links.length > 1 && <button type="button" className="icon" aria-label="Remove link" onClick={() => setF(cur => ({ ...cur, links: cur.links.filter((_, i) => i !== idx) }))}><Icon d={I.close} size={12} /></button>}
+                  {f.links.length > 1 && <button type="button" className="icon pf-link-del" aria-label="Remove link" onClick={() => setF(cur => ({ ...cur, links: cur.links.filter((_, i) => i !== idx) }))}><Icon d={I.close} size={12} /></button>}
                 </div>
               ))}
               {f.links.length < 5 && <button type="button" className="link me-add-link" onClick={() => setF(cur => ({ ...cur, links: [...cur.links, ''] }))}>+ Add another link</button>}
@@ -154,15 +321,17 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
                 </div>
               </div>
             )}
-            <div className="me-show">
-              <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show the plain facts of your archive<small>{f.showFacts ? 'Blocks kept, whys written, rooms open and since when are on your page. Nothing else of the archive is.' : 'Off: your page counts only what is in your public rooms.'}</small></span><i /></button>
-              <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the block it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
-              <button type="button" role="switch" aria-checked={f.siteMode} className={`st-switch ${f.siteMode ? 'on' : ''}`} onClick={() => setF({ ...f, siteMode: !f.siteMode })}><span>Show as a standalone site<small>{f.siteMode ? 'Hides Ghast’s Explore bar so your address reads as your own digital garden.' : 'Off: shown with Ghast’s Explore navigation.'}</small></span><i /></button>
-            </div>
-            <div className="row">
-              <button className="btn primary" disabled={!f.name.trim() || busy}>{busy ? 'Saving…' : 'Save'}</button>
-              <button type="button" className="btn quiet" onClick={cancel}>Cancel</button>
-              <span className="quiet small">Shown on your public page. Your handle, @{handle}, is your address and stays as it is.</span>
+            {signedIn && (
+              <div className="me-show">
+                <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show the plain facts of your archive<small>{f.showFacts ? 'Blocks kept, whys written, rooms open and since when are on your page. Nothing else of the archive is.' : 'Off: your page counts only what is in your public rooms.'}</small></span><i /></button>
+                <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the block it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
+                <button type="button" role="switch" aria-checked={f.siteMode} className={`st-switch ${f.siteMode ? 'on' : ''}`} onClick={() => setF({ ...f, siteMode: !f.siteMode })}><span>Show as a standalone site<small>{f.siteMode ? 'Hides Ghast’s Explore bar so your address reads as your own digital garden.' : 'Off: shown with Ghast’s Explore navigation.'}</small></span><i /></button>
+              </div>
+            )}
+            <div className="row pf-save-row">
+              <button className="btn primary pf-touch" disabled={(signedIn && !f.name.trim()) || busy}>{busy ? 'Saving…' : 'Save'}</button>
+              <button type="button" className="btn quiet pf-touch" onClick={cancel}>Cancel</button>
+              {signedIn && <span className="quiet small">Shown on your public page. Your handle, @{handle}, is your address and stays as it is.</span>}
             </div>
           </form>
         ) : (
@@ -171,11 +340,11 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
               <h2>{name}</h2>
               {handle && <span className="pf-handle">@{handle}</span>}
             </div>
-            {p?.bio ? <p className="g-note">{p.bio}</p> : mine && signedIn && p && <p className="g-note none">Add a short line about your work.</p>}
-            {(p?.place || shownLinks.length > 0) && <p className="pf-from">{p?.place && <span>{p.place}</span>}{shownLinks.map(u => <button key={u} className="link" onClick={() => call('openExternal', u)}>{linkLabel(u)}</button>)}</p>}
-            {mine && !signedIn && <p className="quiet pf-local">This page is on this computer only. With an account it gets a handle and an address others can visit. Change your picture anytime in Settings.</p>}
+            {bio ? <p className="g-note">{bio}</p> : mine && signedIn && p && <p className="g-note none">Add a short line about your work.</p>}
+            {(p?.place || shownLinks.length > 0) && <p className="pf-from">{p?.place && <span>{p.place}</span>}{shownLinks.map(u => <button key={u} className="link" onClick={() => call('openExternal', /^https?:\/\//i.test(u) ? u : `https://${u}`)}>{linkLabel(u)}</button>)}</p>}
+            {mine && !signedIn && <p className="quiet pf-local">This page is on this computer only. With an account it gets a handle and an address others can visit.</p>}
             <div className="row pf-acts">
-              {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>)
+              {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <><button className="btn primary" onClick={onAccount}>Sign in or create an account</button><button className="btn" onClick={() => setEditing(true)}>Edit profile</button></>)
                 : <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>}
               {mine && signedIn && p && <button className="btn" onClick={() => call('openExternal', `${state.account!.url}/${p.handle}`)}><Icon d={I.out} size={14} />Open on the web</button>}
               {mine && <button className="btn quiet pf-export" onClick={() => exportGarden(name)}>Export static garden</button>}

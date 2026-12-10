@@ -23,7 +23,7 @@ import { standardsPage } from './standards';
 import { Standards, cleanStandards } from '../../src/core/standards';
 import { contentHashes, receiptOut, signerFrom, verifyReceipt, whyText } from '../../src/core/attest';
 import { ProcessBlock, cleanBlockProcess, cleanProjectProcess, trailOf } from '../../src/core/process';
-import { GrowthStage, validStage } from '../../src/core/types';
+import { GrowthStage, ProfileFont, validProfileBanner, validProfileFont, validProfilePicture, validStage } from '../../src/core/types';
 import { Canvas, cleanCanvas, shareableCanvas } from '../../src/core/board';
 import { arenaProxy } from './arena';
 import { embedRelay } from './embed';
@@ -113,6 +113,8 @@ export interface Profile {
   work: WorkItem[];
   /** When true, public pages render as a quiet standalone personal site rather than inside Ghast's social chrome. */
   siteMode?: boolean;
+  /** Optional profile customizations: typeface voice and uploaded avatar/banner file hashes. */
+  font?: ProfileFont; picture?: string; banner?: string;
 }
 /** A block someone kept from another person, in one of their public rooms. */
 export interface KeptBlock extends PublicBlock { slug: string; room: string }
@@ -324,7 +326,7 @@ async function body<T = any>(req: Request): Promise<T> {
   return (v && typeof v === 'object' && !Array.isArray(v) ? v : fail(400, 'That was not valid JSON.')) as T;
 }
 
-interface User { id: string; handle: string; email: string; name: string; bio: string; place: string; link: string; facts: string; keepsakes: string; pass: string; created_at: string; email_verified_at: string | null; suspended_at: string | null; suspended_reason: string; site_mode?: number; links?: string; pinned?: string }
+interface User { id: string; handle: string; email: string; name: string; bio: string; place: string; link: string; facts: string; keepsakes: string; pass: string; created_at: string; email_verified_at: string | null; suspended_at: string | null; suspended_reason: string; site_mode?: number; links?: string; pinned?: string; font?: string; picture?: string; banner?: string }
 interface Page { limit: number; cursor?: string }
 type MailState = 'sent' | 'off' | 'failed';
 
@@ -341,12 +343,15 @@ export function createApp(env: Env, opts: Options = {}) {
   const one = <T = any>(sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v).first<T>();
   const many = async <T = any>(sql: string, ...v: unknown[]) => (await db.prepare(sql).bind(...v).all<T>()).results;
   const run = (sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v).run();
-  // Safe lazy column additions for databases created before standalone site mode / link-in-bio / garden stages existed.
+  // Safe lazy column additions for databases created before standalone site mode / link-in-bio / profile customization existed.
   let siteModeCol: Promise<void> | null = null;
   const ensureSiteModeCol = () => siteModeCol ??= (async () => {
     try { await run('ALTER TABLE users ADD COLUMN site_mode INTEGER NOT NULL DEFAULT 0'); } catch { /* already present */ }
     try { await run("ALTER TABLE users ADD COLUMN links TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
     try { await run("ALTER TABLE users ADD COLUMN pinned TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+    try { await run("ALTER TABLE users ADD COLUMN font TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+    try { await run("ALTER TABLE users ADD COLUMN picture TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+    try { await run("ALTER TABLE users ADD COLUMN banner TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
   })();
   let gardenCols: Promise<void> | null = null;
   const ensureGardenCols = () => gardenCols ??= (async () => {
@@ -562,8 +567,11 @@ export function createApp(env: Env, opts: Options = {}) {
     const links = Array.isArray(rawLinks) ? rawLinks.map(x => webLink(x)).filter(Boolean).slice(0, 5) : [];
     const rawPinned = u.pinned ? parsed(u.pinned) : null;
     const pinned = Array.isArray(rawPinned) ? rawPinned.map(x => clip(x, 60)).filter(Boolean).slice(0, 8) : [];
+    const font: ProfileFont | undefined = validProfileFont(u.font) ? u.font : undefined;
+    const picture = typeof u.picture === 'string' && HASH.test(u.picture) ? u.picture : undefined;
+    const banner = typeof u.banner === 'string' && HASH.test(u.banner) ? u.banner : undefined;
     return { handle: u.handle, name: u.name, bio: u.bio, place: u.place ?? '', link: u.link ?? '', ...(links.length ? { links } : {}), ...(pinned.length ? { pinned } : {}), joined: u.created_at, ...(own ? { followers: n.followers, following: n.following } : {}), followed, rooms: list.rooms, roomCount: n.rooms, next: list.next,
-      open: { blocks: open.blocks ?? 0, whys: open.whys ?? 0 }, ...(facts ? { facts } : {}), ...(keepsakes ? { keepsakes } : {}), ...(u.site_mode ? { siteMode: true } : {}), work: u.suspended_at ? [] : await workOf(u.handle) };
+      open: { blocks: open.blocks ?? 0, whys: open.whys ?? 0 }, ...(facts ? { facts } : {}), ...(keepsakes ? { keepsakes } : {}), ...(u.site_mode ? { siteMode: true } : {}), ...(font ? { font } : {}), ...(picture ? { picture } : {}), ...(banner ? { banner } : {}), work: u.suspended_at ? [] : await workOf(u.handle) };
   }
   /** What someone kept from other people, as far as it is public: the blocks in their public rooms that came from someone else. Each once, the newest room first. */
   async function keptBy(handle: string): Promise<KeptBlock[] | null> {
@@ -803,11 +811,37 @@ export function createApp(env: Env, opts: Options = {}) {
    */
   async function sweep(userID: string, olderThan = 3_600_000, most = 40): Promise<number> {
     if (!env.FILES.delete) return 0;
+    await ensureSiteModeCol();
     const rows = await many<{ hash: string }>(`SELECT hash FROM files WHERE (user_id = ? OR user_id = '') AND blocked_at IS NULL AND created_at <= ?
-      AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.file = files.hash) LIMIT ?`, userID, iso(clock() - olderThan), most);
+      AND NOT EXISTS (SELECT 1 FROM blocks b WHERE b.file = files.hash)
+      AND NOT EXISTS (SELECT 1 FROM users u WHERE u.picture = files.hash OR u.banner = files.hash) LIMIT ?`, userID, iso(clock() - olderThan), most);
     const gone = (await Promise.allSettled(rows.map(r => env.FILES.delete!(r.hash)))).flatMap((r, i) => r.status === 'fulfilled' ? [rows[i].hash] : []);
     for (const part of chunks(gone, 90)) await run(`DELETE FROM files WHERE hash IN (${marks(part.length)})`, ...part);
     return gone.length;
+  }
+
+  /** Stores a strictly validated raster profile image (avatar or banner) in FILES by its SHA-256 hash so public pages keep strict img-src 'self'. */
+  async function storeProfileImage(user: User, raw: unknown, kind: 'picture' | 'banner'): Promise<string> {
+    if (raw === '' || raw === null) return '';
+    if (typeof raw === 'string' && HASH.test(raw)) {
+      const f = await one<{ blocked_at: string | null }>('SELECT blocked_at FROM files WHERE hash = ?', raw);
+      return f && !f.blocked_at ? raw : '';
+    }
+    const valid = kind === 'picture' ? validProfilePicture(raw) : validProfileBanner(raw);
+    if (!valid) return '';
+    let bytes: Uint8Array;
+    try { bytes = unb64((raw as string).slice((raw as string).indexOf(',') + 1)); } catch { return ''; }
+    const type = pictureType(bytes);
+    if (!type || (type !== 'image/jpeg' && type !== 'image/png' && type !== 'image/webp')) return '';
+    const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    const h = await sha256(buf);
+    const existing = await one<{ blocked_at: string | null }>('SELECT blocked_at FROM files WHERE hash = ?', h);
+    if (existing?.blocked_at) return '';
+    if (!existing) {
+      await env.FILES.put(h, buf, { httpMetadata: { contentType: type } });
+      await run('INSERT OR IGNORE INTO files (hash, user_id, type, size, created_at) VALUES (?, ?, ?, ?, ?)', h, user.id, type, buf.byteLength, iso());
+    }
+    return h;
   }
 
   const notifyReport = (req: Request, info: { id: string; handle: string; slug: string; reason: string; details: string; reporter: string; at: string }) => {
@@ -1089,25 +1123,39 @@ export function createApp(env: Env, opts: Options = {}) {
       await db.batch([db.prepare('UPDATE users SET pass = ? WHERE id = ?').bind(await hashPassword(password(p.password)), user.id), db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id), memory.revokeAll(user.id, iso()), teams.revokeAll(user.id, iso())]);
       return json(await session(user));
     }
-    if (a === 'me' && !b) {
+    if ((a === 'me' || (a === 'profile' && (m === 'GET' || m === 'PATCH' || m === 'PUT'))) && !b) {
       const user = await need(req);
-      if (m === 'PATCH') {
+      if (m === 'PATCH' || m === 'PUT') {
         const p = await body(req);
         // Only what was sent changes. The facts and the keepsakes are there only while their owner shows them: null takes them off the page.
         const facts = 'facts' in p ? (cleanFacts(p.facts) ? JSON.stringify(cleanFacts(p.facts)) : '') : user.facts ?? '';
         const keepsakes = 'keepsakes' in p ? (cleanKeepsakes(p.keepsakes) ? JSON.stringify(cleanKeepsakes(p.keepsakes)) : '') : user.keepsakes ?? '';
-        await run('UPDATE users SET name = ?, bio = ?, place = ?, link = ?, facts = ?, keepsakes = ? WHERE id = ?', clip(p.name ?? user.name, 80).trim() || user.handle, clip(p.bio ?? user.bio, 400),
+        const bioIn = 'bio' in p ? p.bio : 'note' in p ? p.note : user.bio;
+        await run('UPDATE users SET name = ?, bio = ?, place = ?, link = ?, facts = ?, keepsakes = ? WHERE id = ?', clip(p.name ?? user.name, 80).trim() || user.handle, clip(bioIn, 400),
           'place' in p ? clip(p.place, 60).replace(/\s+/g, ' ').trim() : user.place ?? '', 'link' in p ? webLink(p.link) : user.link ?? '', facts, keepsakes, user.id);
-        if ('siteMode' in p || 'links' in p || 'pinned' in p) {
+        if ('siteMode' in p || 'links' in p || 'pinned' in p || 'shelves' in p || 'font' in p || 'picture' in p || 'banner' in p) {
           await ensureSiteModeCol();
           if ('siteMode' in p) await run('UPDATE users SET site_mode = ? WHERE id = ?', p.siteMode === true ? 1 : 0, user.id);
           if ('links' in p) {
             const list = Array.isArray(p.links) ? p.links.map((x: unknown) => webLink(x)).filter(Boolean).slice(0, 5) : [];
             await run('UPDATE users SET links = ? WHERE id = ?', list.length ? JSON.stringify(list) : '', user.id);
           }
-          if ('pinned' in p) {
-            const list = Array.isArray(p.pinned) ? p.pinned.map((x: unknown) => clip(x, 60)).filter(Boolean).slice(0, 8) : [];
+          if ('pinned' in p || 'shelves' in p) {
+            const raw = 'pinned' in p ? p.pinned : p.shelves;
+            const list = Array.isArray(raw) ? raw.map((x: unknown) => clip(x, 60)).filter(Boolean).slice(0, 8) : [];
             await run('UPDATE users SET pinned = ? WHERE id = ?', list.length ? JSON.stringify(list) : '', user.id);
+          }
+          if ('font' in p) {
+            const f = validProfileFont(p.font) ? p.font : 'diatype';
+            await run('UPDATE users SET font = ? WHERE id = ?', f === 'diatype' ? '' : f, user.id);
+          }
+          if ('picture' in p) {
+            const picHash = await storeProfileImage(user, p.picture, 'picture');
+            await run('UPDATE users SET picture = ? WHERE id = ?', picHash, user.id);
+          }
+          if ('banner' in p) {
+            const banHash = await storeProfileImage(user, p.banner, 'banner');
+            await run('UPDATE users SET banner = ? WHERE id = ?', banHash, user.id);
           }
         }
       }

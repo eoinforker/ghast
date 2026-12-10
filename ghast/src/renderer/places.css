@@ -90,3 +90,83 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .acct textarea.wide:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .acct .row { display: flex; align-items: center; gap: 10px; }
 .acct .acct-forgot { margin-left: auto; font-size: 12.5px; } .acct .acct-forgot:disabled { opacity: .5; }
+
+/* Public profile customization: editorial banner plate, avatar photo & monogram presets, 4-typeface specimen selector, and live font voices. */
+.pf-banner { width: 100%; max-height: 280px; aspect-ratio: 16 / 5; overflow: hidden; border-radius: var(--r); margin-bottom: 20px; background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
+.pf-banner img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.pf-who .avatar-photo { object-fit: cover; object-position: center; border-radius: 50%; background: var(--raised); }
+
+.pf-head[data-font="allo"] { --display: var(--sans); }
+.pf-head[data-font="gramercy"] { --display: var(--argue); }
+.pf-head[data-font="mono"] { --display: var(--mono); }
+.pf-head[data-font="allo"] .pf-id h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; }
+.pf-head[data-font="gramercy"] .pf-id h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.02em; }
+.pf-head[data-font="mono"] .pf-id h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.025em; }
+.pf-head[data-font="allo"] .pf-words .g-note { font-family: var(--display); font-style: normal; font-size: 15.5px; line-height: 1.45; }
+.pf-head[data-font="mono"] .pf-words .g-note { font-family: var(--display); font-style: normal; font-size: 14px; line-height: 1.5; }
+.pf-head[data-font="mono"] .pf-handle { font-family: var(--display); font-size: 13px; }
+.pf-head[data-font="allo"] .me-edit input:not(.plain):not(.pf-file-in),
+.pf-head[data-font="gramercy"] .me-edit input:not(.plain):not(.pf-file-in),
+.pf-head[data-font="mono"] .me-edit input:not(.plain):not(.pf-file-in) { font-family: var(--display); }
+.pf-head[data-font="allo"] .me-edit textarea,
+.pf-head[data-font="mono"] .me-edit textarea { font-family: var(--display); font-style: normal; font-size: 15px; }
+
+.pf-banner-sec, .pf-av-sec, .pf-font-sec { display: grid; gap: 8px; min-width: 0; }
+.pf-field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 500 12.5px/1.2 var(--sans); color: var(--ink2); }
+.pf-field-head em { font-style: normal; font-weight: 400; color: var(--ink3); }
+
+.pf-banner-pick { position: relative; width: 100%; aspect-ratio: 16 / 5; min-height: 92px; max-height: 200px; border-radius: var(--r); overflow: hidden; background: var(--raised); box-shadow: inset 0 0 0 1px var(--edge); display: grid; place-items: center; }
+.pf-banner-pick.has-img { box-shadow: 0 0 0 1px var(--line); }
+.pf-banner-pick img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.pf-banner-empty { padding: 12px 16px; text-align: center; font: 400 13px/1.35 var(--sans); color: var(--ink3); }
+
+.pf-file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.me-edit label.pf-file-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); font: 500 13px/1 var(--sans); color: var(--ink); cursor: pointer; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .me-edit label.pf-file-btn:hover { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); } }
+.me-edit label.pf-file-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
+.me-edit label.pf-file-btn:focus-within { outline: 2px solid var(--g-deep); outline-offset: 2px; }
+.me-edit label.pf-file-btn input.pf-file-in { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; margin: 0; opacity: 0; pointer-events: none; box-shadow: none; }
+
+.pf-av-row { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.pf-av-prev { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.pf-av-prev .avatar { display: block; width: 64px; height: 64px; }
+.pf-av-ctrls { flex: 1; min-width: 200px; display: grid; gap: 10px; }
+.pf-av-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pf-av-opt { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; padding: 3px; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-quick) var(--ease); }
+.pf-av-opt .avatar { border-radius: 50%; }
+@media (hover: hover) and (pointer: fine) { .pf-av-opt:hover { box-shadow: inset 0 0 0 1.5px var(--ink2); } }
+.pf-av-opt.on { box-shadow: inset 0 0 0 2px var(--ink); }
+
+.pf-font-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pf-font-opt { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 76px; padding: 10px 12px; border-radius: var(--r); background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+.pf-font-opt[data-font="diatype"] { --display: "Ghast Display", system-ui, sans-serif; }
+.pf-font-opt[data-font="allo"] { --display: var(--sans); }
+.pf-font-opt[data-font="gramercy"] { --display: var(--argue); }
+.pf-font-opt[data-font="mono"] { --display: var(--mono); }
+@media (hover: hover) and (pointer: fine) { .pf-font-opt:hover { background: var(--fill); box-shadow: inset 0 0 0 1px var(--ink2); } }
+.pf-font-opt:active { background: var(--fill2); transition-duration: var(--t-instant); }
+.pf-font-opt.on { background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pf-font-aa { font: 500 22px/1.1 var(--display); letter-spacing: -.03em; color: var(--ink); }
+.pf-font-opt[data-font="gramercy"] .pf-font-aa { font-weight: 400; letter-spacing: -.02em; }
+.pf-font-opt strong { font: 500 13px/1.25 var(--display); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-font-opt small { font: 400 11.5px/1.25 var(--sans); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pf-link-del { flex: none; width: 36px; height: 36px; border-radius: var(--r); display: inline-grid; place-items: center; }
+.pf-save-row { padding-top: 4px; gap: 10px; }
+
+@media (max-width: 640px) {
+  .pf-banner { max-height: 160px; aspect-ratio: 16 / 6; margin-bottom: 16px; }
+  .pf-who .me-edit { width: 100%; max-width: 100%; min-width: 0; gap: 16px; }
+  .pf-banner-pick { aspect-ratio: 16 / 6; min-height: 104px; }
+  .me-edit label.pf-file-btn, .pf-touch { min-height: 44px; padding: 0 16px; font-size: 14px; }
+  .pf-av-opt { width: 44px; height: 44px; }
+  .pf-font-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-font-opt { min-height: 82px; padding: 12px; }
+  .me-edit input.plain, .me-edit textarea { font-size: 16px; min-height: 44px; }
+  .me-edit input:not(.plain):not(.pf-file-in) { font-size: 22px; min-height: 44px; }
+  .pf-link-del { width: 44px; height: 44px; }
+  .me-add-link { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
+  .me-shelf-chips .chip { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; }
+  .pf-save-row { align-items: stretch; }
+  .pf-save-row .btn { flex: 1 1 120px; justify-content: center; }
+}

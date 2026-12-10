@@ -67,7 +67,7 @@ const BASE_SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : 
 /**
  * Settings: one clean window with a short left list. Every change saves at once.
  */
-export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImportKind }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImportKind?: (kind: 'bookmarks' | 'csv' | 'markdown' | 'granola' | 'instagram' | 'pinterest') => void }) {
+export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImport }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImport?: () => void }) {
   const s = state.settings;
   const save = (patch: Partial<Settings>) => call('saveSettings', patch);
   const [key, setKey] = useState(s.ai.key ?? '');
@@ -138,15 +138,10 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             </> : <Row label="Account" hint="Optional. Everything stays local until you sign in to sync or share."><button className="btn" onClick={onAccount}>Sign in or create account</button></Row>}
           </> })}
 
-          {Section({ id: 'import', note: 'Bring over what you already keep — one source at a time. Everything stays private unless you share it.', children: <>
-            {onArena && <Row label="Are.na" hint="Import any public channel with its pictures, GIFs, and descriptions as whys."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
-            {onImportKind && <Row label="Instagram archive" hint="Bring over your posts and saved collections from Meta’s Download Your Information export (.json). Never trained on."><button className="btn" onClick={() => onImportKind('instagram')}>Import archive…</button></Row>}
-            {onImportKind && <Row label="Pinterest" hint="Import exported Pinterest boards and pins (.json, .csv, or .html)."><button className="btn" onClick={() => onImportKind('pinterest')}>Import Pinterest…</button></Row>}
-            {onImportKind && <Row label="Raindrop, Readwise & Pocket" hint="Import exported CSV bookmark files into a collection."><button className="btn" onClick={() => onImportKind('csv')}>Import CSV…</button></Row>}
-            {onImportKind && <Row label="Browser bookmarks" hint="Chrome, Safari, Arc, or Firefox bookmark exports (.html)."><button className="btn" onClick={() => onImportKind('bookmarks')}>Import HTML…</button></Row>}
-            {onImportKind && <Row label="Markdown, Notion & Obsidian" hint="Bring in notes, quotes, and diary entries (.md, .txt)."><button className="btn" onClick={() => onImportKind('markdown')}>Import notes…</button></Row>}
-            {onImportKind && <Row label="Granola" hint="Turn meeting notes into decisions and reasons."><button className="btn" onClick={() => onImportKind('granola')}>Paste notes…</button></Row>}
-            <Row label="Folder of images & files" hint="Each subfolder becomes a collection, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
+          {Section({ id: 'import', note: 'Bring over what you already keep. Everything stays private unless you share it.', children: <>
+            {onImport && <Row label="Import a file or notes" hint="Instagram, Pinterest, Raindrop, Readwise, Pocket, Chrome/Safari/Arc/Firefox bookmarks, Notion, Obsidian, or Granola (.json, .csv, .html, .md, .txt)."><button className="btn" onClick={onImport}>Import…</button></Row>}
+            {onArena && <Row label="Are.na channel" hint="Import any public channel with its pictures, GIFs, and descriptions as whys."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
+            <Row label="Import a folder" hint="Images and files — each subfolder becomes a collection, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
           </> })}
 
           {!onWeb && Section({ id: 'capture', note: 'How Ghast captures work on this computer.', children: <>

@@ -347,10 +347,15 @@ export interface Settings {
   /** Firsts that happened, each kept once. Absent until the first look for them; nothing is ever taken off. */
   keepsakes?: import('./rewards').Keepsake[];
   /**
-   * What the person chose for themselves and their public page: display name, picture or avatar preset, up to 5 links,
-   * and whether their public page shows the plain facts of their archive and their keepsakes.
+   * What the person chose for themselves and their public page: display name, bio note, picture or avatar preset,
+   * banner cover image, typeface voice, up to 5 links, pinned shelves, and whether their public page shows
+   * the plain facts of their archive and their keepsakes.
    */
-  profile?: { handle?: string; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; name?: string; picture?: string; avatarPreset?: string; links?: string[] };
+  profile?: {
+    handle?: string; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean;
+    name?: string; note?: string; picture?: string; banner?: string; font?: ProfileFont;
+    avatarPreset?: string; links?: string[]; shelves?: string[];
+  };
   /** What the person changed in their design memory: pinned, struck out, reworded, written (core/memory.ts). It travels. */
   memory?: import('./memory').MemoryEdits;
   /** Agents on this computer (the stdio server) may read the design memory. Off until the person connects one; for this computer only. */
@@ -379,6 +384,17 @@ export const DEFAULT_SETTINGS: Settings = {
   examples: true,
 };
 
+/** Typeface voice for a person's profile and public page. */
+export type ProfileFont = 'diatype' | 'allo' | 'gramercy' | 'mono';
+export const PROFILE_FONTS: readonly { id: ProfileFont; name: string; note: string }[] = [
+  { id: 'diatype', name: 'Diatype', note: 'Swiss grotesk' },
+  { id: 'allo', name: 'Allo', note: 'Humanist sans' },
+  { id: 'gramercy', name: 'Gramercy', note: 'Editorial serif' },
+  { id: 'mono', name: 'Mono', note: 'Archival mono' },
+];
+export const validProfileFont = (v: unknown): v is ProfileFont =>
+  v === 'diatype' || v === 'allo' || v === 'gramercy' || v === 'mono';
+
 /** A capture's soft small picture: only a JPEG data address, only small. Anything else is not drawn and not kept. */
 export const validTiny = (s: unknown): s is string => typeof s === 'string' && s.length <= 6000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
 
@@ -386,18 +402,41 @@ export const validTiny = (s: unknown): s is string => typeof s === 'string' && s
 export const validProfilePicture = (s: unknown): s is string =>
   typeof s === 'string' && s.length <= 140_000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
 
+/** A profile banner/cover image: a cropped raster data URL (<= 280 KB). Anything else is ignored. */
+export const validProfileBanner = (s: unknown): s is string =>
+  typeof s === 'string' && s.length <= 280_000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+
 /** Merges a window's profile patch safely over the existing profile settings. */
 export function cleanProfile(patch: unknown, prev?: Settings['profile']): Settings['profile'] | undefined {
   if (!patch || typeof patch !== 'object') return prev;
   const p = patch as Record<string, unknown>;
   const next: NonNullable<Settings['profile']> = { ...(prev ?? {}) };
+  if ('handle' in p) {
+    const h = typeof p.handle === 'string' ? p.handle.trim().toLowerCase().slice(0, 40) : '';
+    if (h) next.handle = h; else delete next.handle;
+  }
+  if ('showFacts' in p && typeof p.showFacts === 'boolean') next.showFacts = p.showFacts;
+  if ('showKeepsakes' in p && typeof p.showKeepsakes === 'boolean') next.showKeepsakes = p.showKeepsakes;
+  if ('siteMode' in p && typeof p.siteMode === 'boolean') next.siteMode = p.siteMode;
   if ('name' in p) {
     const n = typeof p.name === 'string' ? p.name.trim().slice(0, 80) : '';
     if (n) next.name = n; else delete next.name;
   }
+  if ('note' in p) {
+    const b = typeof p.note === 'string' ? p.note.trim().slice(0, 400) : '';
+    if (b) next.note = b; else delete next.note;
+  }
   if ('picture' in p) {
     if (validProfilePicture(p.picture)) next.picture = p.picture;
     else delete next.picture;
+  }
+  if ('banner' in p) {
+    if (validProfileBanner(p.banner)) next.banner = p.banner;
+    else delete next.banner;
+  }
+  if ('font' in p) {
+    if (validProfileFont(p.font)) next.font = p.font;
+    else delete next.font;
   }
   if ('avatarPreset' in p) {
     const k = typeof p.avatarPreset === 'string' ? p.avatarPreset.trim() : '';
@@ -407,6 +446,10 @@ export function cleanProfile(patch: unknown, prev?: Settings['profile']): Settin
   if ('links' in p) {
     const list = Array.isArray(p.links) ? p.links.map(x => typeof x === 'string' ? x.trim().slice(0, 200) : '').filter(Boolean).slice(0, 5) : [];
     if (list.length) next.links = list; else delete next.links;
+  }
+  if ('shelves' in p) {
+    const list = Array.isArray(p.shelves) ? p.shelves.map(x => typeof x === 'string' ? x.trim().slice(0, 60) : '').filter(Boolean).slice(0, 8) : [];
+    if (list.length) next.shelves = list; else delete next.shelves;
   }
   return Object.keys(next).length ? next : undefined;
 }

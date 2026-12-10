@@ -41,8 +41,7 @@ import { Cmd, Palette, rememberAsked } from './views/palette';
 import { AccountSheet, ProjectSheet, SettingsPage } from './views/sheets';
 import { AddToSheet, ExtensionSheet, NewCollectionSheet } from './views/collection';
 import { ArenaSheet } from './views/arena';
-import { GranolaSheet } from './views/granola';
-import { UniversalImportSheet } from './views/import';
+import { ImportSheet } from './views/import';
 import { Tell } from './views/tell';
 import { MemoryPage } from './views/memory';
 import { JoinSheet, TeamPage, TeamsPop } from './views/team';
@@ -122,7 +121,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   useEffect(() => { document.querySelector<HTMLElement>('.content')?.scrollTo(0, 0); }, [view, tab, lib, project]);
   const [thread, setThread] = useState<string | null>(null);
   const [lens, setLens] = useState<LensID>('agent');
-  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'granola' | 'bookmarks' | 'csv' | 'markdown' | 'instagram' | 'pinterest' | 'newCollection' | 'extension' | null>(null);
+  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'import' | 'newCollection' | 'extension' | null>(null);
   const [addToIds, setAddToIds] = useState<string[] | null>(null);
   const [pubSyncing, setPubSyncing] = useState(false);
   const [keys, setKeys] = useState(false);
@@ -809,7 +808,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   );
   const syncBusy = pubSyncing || state.sync?.state === 'sending' || state.sync?.state === 'receiving';
   const syncOff = state.sync?.state === 'offline';
-  const showSync = !!state.account && (syncBusy || syncOff || (state.sync && state.sync.state !== 'off'));
+  const showSync = !!state.account && (syncBusy || syncOff);
 
   return (
     <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`} onContextMenu={blockMenu} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(true); } }} onDragLeave={e => { if (e.currentTarget === e.target) setDropping(false); }} onDrop={onDrop}>
@@ -818,17 +817,19 @@ export function App({ initialRoute }: { initialRoute: string }) {
         <nav className="crumbs" aria-label="Where you are">
           {phone
             ? (view === 'home' && (lib === 'projects' || lib === 'blocks') && !asked && !found)
-              ? <span className="crumb-here"><Mark size={16} />Ghast</span>
+              ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
               : (view === 'home' && lib === 'shared' && !asked && !found)
-                ? <span className="crumb-here"><Mark size={16} />Ghast</span>
+                ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
                 : found
                   ? <span className="crumb-here">Search</span>
                   : <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') ? 'Shared' : 'Library'}</button>
             : found ? <span className="crumb-here">Search</span>
+            : view === 'home' && !asked && !openRoom && (lib === 'projects' || lib === 'blocks' || lib === 'shared')
+              ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
             : view === 'home' && (lib === 'shared' || lib === 'rooms' || lib === 'people')
-              ? <>{lib === 'shared' && !asked ? <span className="crumb-here">Shared</span> : <button onClick={toShared}>Shared</button>}
+              ? <>{lib === 'shared' && !asked ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span> : <button onClick={toShared}>Shared</button>}
                 {openRoom && !asked && <><i aria-hidden>/</i><span className="crumb-here">{openRoom.title}</span></>}</>
-              : <>{(view !== 'home' || lib !== 'projects' || asked) ? <button onClick={toLibrary}>Library</button> : <span className="crumb-here">Library</span>}
+              : <>{(view !== 'home' || lib !== 'projects' || asked) ? <button onClick={toLibrary}>Library</button> : <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>}
                 {(view !== 'home' || lib !== 'projects' || asked) && <><i aria-hidden>/</i>{asked ? <span className="crumb-here">Ask</span> : view === 'project'
                   ? <button className={`crumb-here proj-switch ${pop === 'switch' ? 'on' : ''}`} data-drop={`project:${current}`} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}>{current}<MoreIcon /></button>
                   : <span className="crumb-here">{libTitle}</span>}</>}</>}
@@ -839,7 +840,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           </button>
         )}
         <div className="tools">
-          {showSync && <span className={`sync-pill${syncBusy ? ' busy' : syncOff ? ' off' : ''}`} title={statusLine(state.sync) || 'Synced'} role="status" aria-live="polite"><i aria-hidden /><span>{syncBusy ? 'Syncing' : syncOff ? 'Offline' : 'Synced'}</span></span>}
+          {showSync && <span className={`sync-pill${syncBusy ? ' busy' : ' off'}`} title={statusLine(state.sync) || (syncBusy ? 'Syncing' : 'Offline')} role="status" aria-live="polite"><span>{syncBusy ? 'Syncing…' : 'Offline'}</span></span>}
           <label className="search"><Icon d={I.search} size={15} /><input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) { setQuery(''); openPalette('? ' + q); } else { e.currentTarget.blur(); openFind(q, null); } } }} />{query ? <button className="icon" onClick={() => { setQuery(''); setFound(null); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>
             : null}</label>
           {gridShown && <button className={`filter-btn ${pop === 'view' ? 'on' : ''}`} onClick={() => setPop(pop === 'view' ? null : 'view')} title="Filter and sort" aria-label={`Filter and sort: ${filterLabel(opts)}`} aria-haspopup="dialog" aria-expanded={pop === 'view'}><Icon d="M2 4.500h12M4.500 8h7M6.500 11.500h3" size={15} /><span>{filterLabel(opts)}</span></button>}
@@ -892,7 +893,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring data-drop={inbox ? `project:${inbox}` : undefined} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={18} /><span>Library</span></button>
           <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog" title="Search everything (/ or Ctrl K)"><Icon d={I.search} size={18} /><span>Search</span></button>
           <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} data-spring aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={SHARED_ICON} size={18} /><span>Shared</span></button>
-          <button className={`tile me ${pop === 'me' || pop === 'teams' || teamOpen || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, AI tools, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span>{!web && <i className={`dot ${mode}`} />}</button>
+          <button className={`tile me ${pop === 'me' || pop === 'teams' || teamOpen || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, AI tools, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
         </nav>
         <button className={`fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={20} /></button>
         {activity && (
@@ -910,7 +911,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           {!movingInto.current && <div className="side-list">
             {state.projects.filter(p => !p.archived).map(p => {
               const n = state.entries.reduce((c, e) => c + (e.project === p.name ? 1 : 0), 0);
-              return <button key={p.name} className={`side-item pop-row ${p.name === current ? 'on' : ''}`} onClick={() => open(p.name)}><span>{p.name}</span>{p.example && <i className="ex-tag">Example</i>}{p.name === state.settings.currentProject && <i className="live" title="New captures land here" />}<em>{n || ''}</em></button>;
+              return <button key={p.name} className={`side-item pop-row ${p.name === current ? 'on' : ''}`} onClick={() => open(p.name)}><span>{p.name}</span>{p.example && <i className="ex-tag">Example</i>}<em>{n || ''}</em></button>;
             })}
           </div>}
           <input className="side-new" aria-label="New project" placeholder="New project…" autoFocus={!!movingInto.current} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); start((e.target as HTMLInputElement).value); } }} />
@@ -967,15 +968,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
           </Pop>
         )}
         {pop === 'sources' && (
-          // Import: what is brought in from elsewhere, all in one place.
+          // Import: one smart file/notes importer, Are.na channels, and folders.
           <Pop className="add add-sheet sources" label="Import" onClose={() => setPop(null)}>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na</b><em>A channel, with pictures and descriptions as whys</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('instagram'); }}><Icon d={I.photo} size={18} /><span className="src-copy"><b>Instagram archive</b><em>Posts and saved collections (.json)</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('pinterest'); }}><Icon d={I.folder} size={18} /><span className="src-copy"><b>Pinterest</b><em>Boards and pins (.json, .csv, .html)</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('bookmarks'); }}><Icon d={I.link} size={18} /><span className="src-copy"><b>Browser bookmarks</b><em>Chrome, Safari, Arc, or Firefox (.html)</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('csv'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>CSV bookmarks</b><em>Raindrop, Readwise, or Pocket (.csv)</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('markdown'); }}><Icon d={I.note} size={18} /><span className="src-copy"><b>Markdown &amp; notes</b><em>Notion, Obsidian, or plain text (.md, .txt)</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('granola'); }}><Icon d={I.note} size={18} /><span className="src-copy"><b>Granola</b><em>Meeting notes, decisions and reasons</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('import'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>Import a file or notes</b><em>Instagram, Pinterest, bookmarks, CSV, Markdown, or Granola</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na channel</b><em>Any public channel, with pictures and descriptions as whys</em></span></button>
             {!(phone || onPhone) && <button className="pop-row" onClick={() => {
               setPop(null);
               const runImport = async () => {
@@ -989,7 +985,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 }
               };
               runImport();
-            }}><Icon d={I.folder} size={18} /><span className="src-copy"><b>Import a folder</b><em>Each folder in it becomes a project</em></span></button>}
+            }}><Icon d={I.folder} size={18} /><span className="src-copy"><b>Import a folder</b><em>Images and files — each subfolder becomes a collection</em></span></button>}
           </Pop>
         )}
         {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} start={whyFor.why ?? ''} noWhy={!!whyFor.note} items={whyFor.ids.map(id => byId.get(id)).filter((e): e is Entry => !!e)} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
@@ -1038,7 +1034,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {keys && <Keys mac={state.platform === 'darwin'} web={onWeb} onClose={() => setKeys(false)} />}
       {menu && menuEntry && <ContextMenu at={menu} items={menuFor(menuEntry)} onClose={() => setMenu(null)} />}
       {memory && <MemoryPage state={state} scope={memory.scope} onClose={() => setMemory(null)} onOpen={id => { setMemory(null); setFocus(id); }} toast={toast} />}
-      {settings && <SettingsPage state={state} onClose={() => setSettings(false)} toast={toast} onAccount={() => setSheet('account')} onArena={() => { setSettings(false); setSheet('arena'); }} onImportKind={kind => { setSettings(false); setSheet(kind); }} onProfile={toMyPage} onTeam={id => { setSettings(false); setTeamOpen(id); }} />}
+      {settings && <SettingsPage state={state} onClose={() => setSettings(false)} toast={toast} onAccount={() => setSheet('account')} onArena={() => { setSettings(false); setSheet('arena'); }} onImport={() => { setSettings(false); setSheet('import'); }} onProfile={toMyPage} onTeam={id => { setSettings(false); setTeamOpen(id); }} />}
       {teamOpen && <TeamPage key={teamOpen} state={state} id={teamOpen} onClose={() => setTeamOpen(null)} onSwitch={setTeamOpen} toast={toast} />}
       {joinLink && state.account && <JoinSheet state={state} link={joinLink} onClose={() => { setJoinLink(null); history.replaceState(null, '', location.pathname + location.search); }} onJoined={id => { setJoinLink(null); history.replaceState(null, '', location.pathname + location.search); setTeamOpen(id); }} toast={toast} />}
       {sheet === 'newCollection' && (
@@ -1076,8 +1072,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {sheet === 'extension' && <ExtensionSheet onClose={() => setSheet(null)} toast={toast} />}
       {sheet === 'account' && <AccountSheet state={state} onClose={() => setSheet(null)} toast={toast} />}
       {sheet === 'arena' && <ArenaSheet state={state} project={view === 'project' ? current : null} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
-      {sheet === 'granola' && <GranolaSheet state={state} current={current} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
-      {(sheet === 'bookmarks' || sheet === 'csv' || sheet === 'markdown' || sheet === 'instagram' || sheet === 'pinterest') && <UniversalImportSheet kind={sheet} project={view === 'project' && current ? current : inbox ?? 'Inbox'} onDone={name => open(name)} onClose={() => setSheet(null)} toast={toast} />}
+      {sheet === 'import' && <ImportSheet project={view === 'project' && current ? current : inbox ?? 'Inbox'} projects={state.projects.filter(p => !p.archived && !p.example).map(p => p.name)} onDone={name => open(name)} onClose={() => setSheet(null)} toast={toast} />}
       {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}
       <GridLayer entries={state.entries} projects={names} rooms={rooms} current={current} onOpen={id => setFocus(id)} />
@@ -1215,7 +1210,7 @@ function SavedSheet({ kept, items, projects, onMove, onNewProject, onDone, start
         {items.slice(0, 4).map(e => e.imageFile ? <img key={e.id} src={media(e.imageFile)} alt={displayTitle(e)} /> : <span key={e.id} className="saved-thing-word">{displayTitle(e)}</span>)}
         {items.length > 4 && <em>+{items.length - 4}</em>}
       </div>}
-      <p className="saved-where" role="status"><i className="saved-dot" aria-hidden /><span>{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></span></p>
+      <p className="saved-where" role="status"><span>{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></span></p>
       <div className="saved-chips" role="radiogroup" aria-label="Move to">
         {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}
         {onNewProject && <NewProjectChip onTouch={() => setTouched(true)} onCreate={onNewProject} />}

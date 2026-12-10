@@ -72,32 +72,26 @@ export const fromWork = (c: Cover, theme?: string | null) => c.from === 'picture
 /** A cover's style where it stands alone: its colour if the work gave one, the mat if not. */
 export const workStyle = (c: Cover, theme?: string | null): React.CSSProperties => fromWork(c, theme) ? coverStyle(c) : MAT_STYLE;
 
-/** One capture on a cover: a picture, or the first words of a capture that has none. */
-export interface CoverItem { file?: string; text?: string; kind?: string }
+/** One capture on a cover: a picture, a moving film, or the first words of a capture that has none. */
+export interface CoverItem { file?: string; video?: string; text?: string; kind?: string }
 
-/** The latest captures to put on a shelf cover, newest first: pictures at their shape, words as a small card. */
-export function coverItems(list: { imageFile?: string; kind?: string; title?: string; body?: string; label?: string; link?: string }[], most = 4): CoverItem[] {
-  return list.slice(0, most).map(e => e.imageFile ? { file: e.imageFile } : { text: firstWords(e.body || e.title || e.label || e.link || ''), kind: e.kind });
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv)(\?|$)/i;
+
+/** The latest captures to put on a shelf cover, newest first: pictures and moving films at their shape, words as a small card. */
+export function coverItems(list: { imageFile?: string; mediaFile?: string; kind?: string; title?: string; body?: string; label?: string; link?: string }[], most = 4): CoverItem[] {
+  return list.slice(0, most).map(e => {
+    if (e.mediaFile && VIDEO_EXT.test(e.mediaFile)) return { video: e.mediaFile, file: e.imageFile };
+    if (e.imageFile) return { file: e.imageFile };
+    return { text: firstWords(e.body || e.title || e.label || e.link || ''), kind: e.kind };
+  });
 }
 
-
-/** Four quiet 1px corner registration ticks for architectural empty and new-collection museum tiles. */
-export function TileTicks() {
-  return (
-    <span className="cc-ticks" aria-hidden>
-      <svg className="cc-tk tl" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M.5 7.5V.5h7" stroke="currentColor" strokeWidth="1" /></svg>
-      <svg className="cc-tk tr" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M7.5 7.5V.5h-7" stroke="currentColor" strokeWidth="1" /></svg>
-      <svg className="cc-tk bl" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M.5.5v7h7" stroke="currentColor" strokeWidth="1" /></svg>
-      <svg className="cc-tk br" width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M7.5.5v7h-7" stroke="currentColor" strokeWidth="1" /></svg>
-    </span>
-  );
-}
 
 /**
  * A cover as it is drawn: the work itself. On a shelf (pick 1) it is the latest four captures at their real shapes,
  * each with a hairline, on the paper: no mat, no colour field. A picture chosen as the cover fills it instead. With
- * nothing in it yet it is a quiet architectural museum tile with corner registration ticks (`empty`). Away from a shelf
- * (a room's header, a profile) the colour the pictures give is kept for where there is no work to show.
+ * nothing in it yet it is a quiet unadorned matte tile (`empty`). Away from a shelf (a room's header, a profile)
+ * the colour the pictures give is kept for where there is no work to show.
  */
 export function CoverArt({ seed, files, items, theme, picture, src = media, className = '', say, empty, children }: {
   seed: string; files: string[]; theme?: string | null; picture?: string | null; className?: string; children?: React.ReactNode;
@@ -105,28 +99,24 @@ export function CoverArt({ seed, files, items, theme, picture, src = media, clas
   items?: CoverItem[];
   /** With no pictures yet, the cover is its colour with this set on it (a project's name). */
   say?: string;
-  /** On a shelf: with nothing in it yet, the one line a quiet architectural tile says. */
+  /** On a shelf: with nothing in it yet, the one line a quiet matte tile says. */
   empty?: string;
   /** Where a picture is drawn from: this archive's own, or another person's public room. */
   src?: (file: string) => string;
 }) {
   const cover = useCover(seed, picture ? [picture, ...files] : files, theme);
   const shown: CoverItem[] = (items ?? files.map(file => ({ file }))).slice(0, 4);
-  const pics = shown.filter(i => i.file);
+  const pics = shown.filter(i => i.file || i.video);
   const none = !shown.length && !picture;
   return (
     <span className={`cc-art ${picture ? 'has-picture' : ''} ${shown.length ? `n${shown.length}` : 'none'} ${none && empty !== undefined ? 'vacant' : ''} ${none && !fromWork(cover, theme) ? 'mat' : ''} ${className}`} style={pics.length || picture ? coverStyle(cover) : workStyle(cover, theme)} data-from={cover.from}>
       {picture ? <span className="chan-cover" title="The cover, framed in the export studio"><img className="cc-picture" src={src(picture)} alt="" loading="lazy" decoding="async" draggable={false} /></span>
-        : shown.length ? <span className="cc-stack" aria-hidden>{shown.map((it, i) => it.file
+        : shown.length ? <span className="cc-stack" aria-hidden>{shown.map((it, i) => it.video
+          ? <video key={it.video + i} className={`p${i}`} src={src(it.video)} poster={it.file ? src(it.file) : undefined} autoPlay muted loop playsInline preload="metadata" />
+          : it.file
           ? <img key={it.file + i} className={`p${i}`} data-file={it.file} src={src(it.file)} alt="" loading="lazy" decoding="async" draggable={false} />
           : <span key={'w' + i} className={`p${i} cc-word k-${it.kind ?? 'note'}`}><span>{it.text}</span></span>)}</span>
-        : empty !== undefined ? (
-          <span className="cc-vacant-in">
-            <TileTicks />
-            <span className="cc-mini" aria-hidden><i className="m1" /><i className="m2" /><i className="m3" /></span>
-            <span className="cc-empty">{empty}</span>
-          </span>
-        )
+        : empty !== undefined ? <span className="cc-empty">{empty}</span>
         : say ? <span className="cc-say" aria-hidden>{say}</span> : null}
       {children}
     </span>

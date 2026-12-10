@@ -732,7 +732,7 @@ function wireIPC() {
     unpublish: (roomID: string) => online.unpublish(roomID).catch(fault),
     remote: (pathname: string) => Promise.resolve().then(() => online.get(pathname)).catch(fault),
     follow: (handle: string, on: boolean) => online.follow(handle, on).catch(fault),
-    saveProfile: (name: string, bio: string, more?: { place?: string; link?: string; links?: string[]; pinned?: string[]; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean }) => Promise.resolve().then(() => online.saveProfile(String(name ?? ''), String(bio ?? ''), more && typeof more === 'object' ? more : {})).catch(fault),
+    saveProfile: (name: string, bio: string, more?: { place?: string; link?: string; links?: string[]; pinned?: string[]; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; font?: import('../core/types').ProfileFont; picture?: string; banner?: string; avatarPreset?: string }) => Promise.resolve().then(() => online.saveProfile(String(name ?? ''), String(bio ?? ''), more && typeof more === 'object' ? more : {})).catch(fault),
     // Your own page is about to be read: if it shows the archive's facts, they go up as they now stand first.
     refreshProfile: () => online.pushShown().then(() => ({ ok: true })).catch(fault),
     connectionsSeen: (until: string) => Promise.resolve().then(() => online.connectionsSeen(until)).catch(fault),

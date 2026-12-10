@@ -10,7 +10,7 @@ import { coverOf } from '../../src/core/cover';
 import { keepsakeSVG } from '../../src/core/keepsakeart';
 import { KEEPSAKES, KeepsakeKind } from '../../src/core/rewards';
 import { Canvas, bounds as boardBounds, pxOf } from '../../src/core/board';
-import type { GrowthStage } from '../../src/core/types';
+import type { GrowthStage, ProfileFont } from '../../src/core/types';
 import type { BlockView, GardenBlock, GardenRef, KeptBlock, Profile, PublicBlock, PublicRoom } from './app';
 import { WORK_CSS, workSection } from './process';
 
@@ -55,6 +55,8 @@ export interface Head {
   css?: string;
   /** When set, replaces Ghast's social chrome with a quiet personal site header and colophon. */
   standalone?: StandaloneHead;
+  /** Optional profile typeface voice applied via data-font on the page container. */
+  font?: ProfileFont;
 }
 
 export const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -175,11 +177,24 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(36px,6.5vh,72px) clamp(16
 .none{margin-top:clamp(28px,4vw,48px);color:var(--ink2)}.none p{font-size:15px}
 .older{display:flex;justify-content:center;margin-top:clamp(40px,5vw,64px)}
 
-/* Link-in-Bio Profile Masthead: avatar, monospace handle, italic serif note, compact pill links. */
+/* Link-in-Bio Profile Masthead: optional editorial banner plate, avatar, understated handle, serif note, compact pill links, and typeface voices. */
+.pf-banner{width:100%;max-height:280px;aspect-ratio:16/5;overflow:hidden;border-radius:var(--r);margin-bottom:clamp(18px,2.4vw,28px);background:var(--raised);box-shadow:0 0 0 1px var(--line)}
+.pf-banner img{width:100%;height:100%;object-fit:cover;object-position:center}
 .pf{display:flex;align-items:flex-end;gap:clamp(20px,3vw,48px);padding-bottom:clamp(24px,3.2vw,38px);box-shadow:inset 0 -1px 0 var(--line)}.pf .who{display:flex;align-items:flex-start;gap:20px;flex:1;min-width:0}.pf .who>div{min-width:0}
 .pf .avatar{flex:none;width:64px;height:64px;margin-top:4px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
-.pf h1{font:600 clamp(34px,4.8vw,62px)/.98 var(--display);letter-spacing:-.045em;overflow-wrap:anywhere}.pf .handle{display:block;margin-bottom:7px;font:400 13px/1 var(--mono);color:var(--ink3);letter-spacing:-.01em}
+.pf .avatar-photo{object-fit:cover;object-position:center;background:var(--raised)}
+.pf h1{font:600 clamp(34px,4.8vw,62px)/.98 var(--display);letter-spacing:-.045em;overflow-wrap:anywhere}.pf .handle{display:block;margin-bottom:7px;font:400 13.5px/1.2 var(--sans);color:var(--ink3);letter-spacing:-.005em}
 .pf .prints{flex:none;width:min(24%,280px)}
+[data-font="diatype"] .pf h1{font-family:var(--display);font-weight:600;letter-spacing:-.045em}
+[data-font="allo"] .pf h1{font-family:var(--sans);font-weight:500;letter-spacing:-.03em}
+[data-font="allo"] .words{font-family:var(--sans);font-style:normal;font-size:clamp(18px,1.7vw,22px);line-height:1.42}
+[data-font="allo"] .shelves-head h2,[data-font="allo"] .cover-card b{font-family:var(--sans);font-weight:500}
+[data-font="gramercy"] .pf h1{font-family:var(--argue);font-weight:400;letter-spacing:-.025em}
+[data-font="gramercy"] .shelves-head h2,[data-font="gramercy"] .cover-card b{font-family:var(--argue);font-weight:400}
+[data-font="mono"] .pf h1{font-family:var(--mono);font-weight:500;letter-spacing:-.035em}
+[data-font="mono"] .pf .handle{font-family:var(--mono);font-size:13px;letter-spacing:-.01em}
+[data-font="mono"] .words{font-family:var(--mono);font-style:normal;font-size:clamp(15.5px,1.45vw,18px);line-height:1.5;letter-spacing:-.01em}
+[data-font="mono"] .shelves-head h2,[data-font="mono"] .cover-card b{font-family:var(--mono);font-weight:500}
 .from{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font:400 13px/1.3 var(--sans);color:var(--ink3)}
 .from>span{display:inline-flex;align-items:center;height:30px;padding:0 2px;font:400 13px/1 var(--mono);color:var(--ink3)}
 .from a{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--line);font:500 13px/1 var(--sans);color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background-color var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease)}
@@ -340,7 +355,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 @media(max-width:620px){.links .more{display:none}}
 @media(max-width:820px){.foot-main{grid-template-columns:1fr}.foot-cols{grid-template-columns:repeat(2,max-content)}}
 @media(max-width:620px){.grid{columns:2;column-gap:12px}.blk{margin-bottom:22px}.cap i{font-size:15.5px}.chans{grid-template-columns:1fr 1fr;gap:22px 12px}.shelves-grid{grid-template-columns:1fr;gap:22px}.gd-shelf{grid-template-columns:1fr}.gd-lrow{grid-template-columns:1fr;gap:8px;padding:16px 4px}
-.hero{grid-template-columns:1fr}.hero .prints{width:100%}.pf{flex-direction:column;align-items:stretch}.pf .prints{display:none}.pf .who{align-items:flex-start;gap:14px}.pf .avatar{width:52px;height:52px}
+.hero{grid-template-columns:1fr}.hero .prints{width:100%}.pf-banner{max-height:160px;aspect-ratio:16/6;margin-bottom:16px}.pf{flex-direction:column;align-items:stretch}.pf .prints{display:none}.pf .who{align-items:flex-start;gap:14px}.pf .avatar{width:52px;height:52px}
 .bar{flex-wrap:wrap}.step{margin-left:auto}.turn{grid-template-columns:1fr}.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.facts>div+div:before{content:none}.pub-bar{align-items:stretch}.pub-bar .pub-view{justify-self:start}.pbz-group label{padding:0 8px;font-size:11.5px}}
 /* These pages only fade and change colour, in the tokens above; nothing travels, so reduced motion has nothing to stop. */
 @media print{.nav,.foot-main,.step,.turn,.pub-dock,.pb-bar,.lb,.lb-open{display:none}}
@@ -417,7 +432,7 @@ ${h.feed ? `<link rel="alternate" type="application/rss+xml" title="${esc(h.feed
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 ${header}
-<main id="main">
+<main id="main"${h.font ? ` data-font="${esc(h.font)}"` : ''}>
 ${inner}
 </main>
 ${footer}
@@ -432,7 +447,7 @@ export const thumb = (b: Pick<PublicBlock, 'file' | 'title' | 'kind' | 'body' | 
     return `<span class="pub-seq-badge">${b.frames.length} frames</span><span class="pub-seq">${imgs}</span>`;
   }
   if (b.file && b.mediaType?.startsWith('video/')) {
-    return `<video src="/files/${esc(b.file)}" controls playsinline muted loop preload="metadata" aria-label="${esc(b.title)}"></video>`;
+    return `<video src="/files/${esc(b.file)}" autoplay playsinline muted loop preload="metadata" aria-label="${esc(b.title)}"></video>`;
   }
   return b.file
     ? `<img src="/files/${esc(b.file)}" alt="${esc(b.title)}"${b.w && b.h ? ` width="${b.w}" height="${b.h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : ''}>`
@@ -559,10 +574,19 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
     : garden
       ? gardenMarkup
       : otherRooms.length ? `<div class="chans">${otherRooms.map(r => chan(r, false, preview)).join('\n')}</div>${older(p.next, preview)}` : pinnedRooms.length ? older(p.next, preview) : empty('No public rooms yet.');
+  const font: ProfileFont = p.font ?? 'diatype';
+  const picHash = p.picture && /^[a-f0-9]{64}$/.test(p.picture) ? p.picture : '';
+  const banHash = p.banner && /^[a-f0-9]{64}$/.test(p.banner) ? p.banner : '';
+  const avatar = picHash
+    ? `<img class="avatar avatar-photo" src="/files/${esc(picHash)}" width="112" height="112" alt="${esc(p.name)}’s picture" decoding="async">`
+    : avatarSVG(p.handle, f ? f.kept : p.open.blocks, 112);
+  const banner = banHash
+    ? `<div class="pf-banner"><img src="/files/${esc(banHash)}" alt="" decoding="async"></div>`
+    : '';
   return page(s, { title: isSite ? p.name : `${p.name} (@${p.handle}) · Ghast`, desc: p.bio || `${count(p.roomCount, 'public room')} kept by ${p.name} with Ghast.`, path, type: 'profile', noindex: paged || !!kept, feed: { base: `${path}/feed`, title: isSite ? p.name : `${p.name} on Ghast` },
-    image: cover ? { src: `/files/${cover.covers[0]}`, alt: `${cover.title}, a room by ${p.name}` } : undefined, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}),
+    image: banHash ? { src: `/files/${banHash}`, w: 1200, h: 380, alt: p.name } : cover ? { src: `/files/${cover.covers[0]}`, alt: `${cover.title}, a room by ${p.name}` } : undefined, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}), font,
     standalone: isSite ? { handle: p.handle, name: p.name, preview, here: garden ? 'garden' : showingRooms ? 'rooms' : undefined } : undefined },
-    `<div class="top"><header class="pf" ${coverAttr(coverOf({ seed: `@${p.handle}` }))}><div class="who">${avatarSVG(p.handle, f ? f.kept : p.open.blocks, 112)}<div><span class="handle">@${esc(p.handle)}</span><h1>${esc(p.name)}</h1>${p.bio ? `<p class="words">${esc(p.bio)}</p>` : ''}${from ? `<p class="from">${from}</p>` : ''}${followForm(s, p, kept ? `${path}?show=kept` : garden ? `${path}?show=garden` : path)}</div></div>${cover?.covers.length ? `<span class="prints n${Math.min(4, cover.covers.length)}" aria-hidden="true">${prints(cover.covers)}</span>` : ''}</header>
+    `<div class="top" data-font="${esc(font)}">${banner}<header class="pf" ${coverAttr(coverOf({ seed: `@${p.handle}` }))}><div class="who">${avatar}<div><span class="handle">@${esc(p.handle)}</span><h1>${esc(p.name)}</h1>${p.bio ? `<p class="words">${esc(p.bio)}</p>` : ''}${from ? `<p class="from">${from}</p>` : ''}${followForm(s, p, kept ? `${path}?show=kept` : garden ? `${path}?show=garden` : path)}</div></div>${cover?.covers.length ? `<span class="prints n${Math.min(4, cover.covers.length)}" aria-hidden="true">${prints(cover.covers)}</span>` : ''}</header>
 ${facts.length ? `<div class="facts quietfacts">${facts.join('')}</div>` : ''}${shelf}</div>
 ${shelvesMarkup}
 ${showingRooms ? workSection(p.handle, p.work ?? []) : ''}

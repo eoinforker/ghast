@@ -10,7 +10,7 @@ import { net } from 'electron';
 import { cleanLink, cleanPlace, factsOf, keepsakesFrom, shownKeepsake } from '../core/rewards';
 import { ROOMS_KEY, Room, roomEntries } from '../core/rooms';
 import { Archive } from '../core/store';
-import { Entry, KIND_LABEL, Shared, byTime, displayTitle, newEntry } from '../core/types';
+import { Entry, KIND_LABEL, ProfileFont, Shared, byTime, displayTitle, newEntry, validProfileBanner, validProfileFont, validProfilePicture } from '../core/types';
 import { ProjectProcess, blockProcessOf, projectProcessOf } from '../core/process';
 import { opened, sealed } from './vault';
 import { teamPathOK } from '../core/teams';
@@ -326,7 +326,7 @@ export class Online {
    * Changes what your own page says: your name, a line in your own words, where you are from, a link, and whether
    * the facts of your archive and your keepsakes are on it. The name is kept here too, so the window shows it at once.
    */
-  async saveProfile(name: string, bio: string, more: { place?: string; link?: string; links?: string[]; pinned?: string[]; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean } = {}): Promise<{ name: string; bio: string }> {
+  async saveProfile(name: string, bio: string, more: { place?: string; link?: string; links?: string[]; pinned?: string[]; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; font?: ProfileFont; picture?: string; banner?: string; avatarPreset?: string } = {}): Promise<{ name: string; bio: string }> {
     const rawLinks = Array.isArray(more.links) ? more.links.map(l => String(l ?? '').trim()).filter(Boolean).slice(0, 5) : undefined;
     const links: string[] | undefined = rawLinks ? rawLinks.map(raw => {
       const c = cleanLink(raw);
@@ -336,14 +336,27 @@ export class Online {
     const typed = typeof more.link === 'string' ? more.link.trim() : '', link = links ? (links[0] ?? '') : cleanLink(typed);
     if (!links && typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
     const pinned = Array.isArray(more.pinned) ? [...new Set(more.pinned.map(s => String(s ?? '').trim()).filter(s => /^[\w-]{1,60}$/.test(s)))].slice(0, 8) : undefined;
+    const font = more.font !== undefined ? (validProfileFont(more.font) ? more.font : 'diatype') : undefined;
+    const picture = more.picture !== undefined ? (more.picture === '' ? '' : validProfilePicture(more.picture) ? more.picture : undefined) : undefined;
+    const banner = more.banner !== undefined ? (more.banner === '' ? '' : validProfileBanner(more.banner) ? more.banner : undefined) : undefined;
     // The switches are kept first: what is sent is read from them, so the page never says more than they allow.
     const was = this.archive.settings.profile, had = this.choice();
     const siteMode = more.siteMode === undefined ? !!was?.siteMode : !!more.siteMode;
-    const next = { ...(was ?? {}), handle: this.account?.handle, showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts, showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes, siteMode, ...(links !== undefined ? { links } : {}) };
+    const next = {
+      ...(was ?? {}), handle: this.account?.handle, name: name.trim() || was?.name, note: bio.trim() || undefined,
+      showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts,
+      showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes, siteMode,
+      ...(links !== undefined ? { links } : {}),
+      ...(pinned !== undefined ? { shelves: pinned } : {}),
+      ...(font !== undefined ? { font } : {}),
+      ...(picture !== undefined ? { picture: picture || undefined } : {}),
+      ...(banner !== undefined ? { banner: banner || undefined } : {}),
+      ...(more.avatarPreset !== undefined ? { avatarPreset: more.avatarPreset || undefined } : {}),
+    };
     this.archive.saveSettings({ profile: next });
     const shown = this.shown();
     let r: { name: string; bio: string };
-    try { r = await this.req<{ name: string; bio: string }>(this.base(), 'PATCH', '/api/me', { name, bio, ...(more.place !== undefined ? { place: cleanPlace(more.place) } : {}), ...(more.link !== undefined || links !== undefined ? { link } : {}), ...(links !== undefined ? { links } : {}), ...(pinned !== undefined ? { pinned } : {}), ...(more.siteMode !== undefined ? { siteMode } : {}), ...shown }); }
+    try { r = await this.req<{ name: string; bio: string }>(this.base(), 'PATCH', '/api/me', { name, bio, ...(more.place !== undefined ? { place: cleanPlace(more.place) } : {}), ...(more.link !== undefined || links !== undefined ? { link } : {}), ...(links !== undefined ? { links } : {}), ...(pinned !== undefined ? { pinned } : {}), ...(more.siteMode !== undefined ? { siteMode } : {}), ...(font !== undefined ? { font } : {}), ...(picture !== undefined ? { picture } : {}), ...(banner !== undefined ? { banner } : {}), ...shown }); }
     catch (e) { this.archive.saveSettings({ profile: was }); throw e; }
     this.lastShown = JSON.stringify([this.account?.handle, shown]);
     const s = this.archive.settings.service;

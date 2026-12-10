@@ -41,7 +41,7 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
           <p className="head-meta">{facts}</p>
         </div>
         {meta.about ? <p className="head-about" {...press(onAbout, `About this project: ${meta.about}. Change it`)}>{meta.about}</p>
-          : <p className="head-about none" {...press(onAbout, 'Say what this project is, in your words')}>What is it, in your words?</p>}
+          : <p className="head-about none" {...press(onAbout, 'Add a project description')}>Add a description…</p>}
         {showTaste && (
           <div className="taste-strip" role="group" aria-label="Project taste and garden">
             {swatches.length > 0 && (
@@ -53,7 +53,7 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
               {standards.length ? `${standards.length} principle${standards.length === 1 ? '' : 's'}` : whys ? 'Standards' : 'Add whys → standards'}
             </button>
             {onBoard && <button type="button" className="ts-pill" onClick={onBoard}>Board</button>}
-            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? <><i className="live-dot" aria-hidden />Live garden</> : 'Share'}</button>}
+            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? 'Live garden' : 'Share'}</button>}
           </div>
         )}
       </div>
