@@ -209,7 +209,7 @@ function arena(rewrite = true) {
     page.on('pageerror', e => webErrors.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) webErrors.push(m.text()); });
     await page.goto(base + '/app/'); await page.waitForSelector('.gate');
-    await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).click();
+    if (await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).count()) await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).click();
     const f = page.locator('.gate .acct input');
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
     await page.locator('.gate .btn.primary').click();

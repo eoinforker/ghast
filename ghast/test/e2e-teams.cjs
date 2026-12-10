@@ -123,7 +123,7 @@ const step = s => console.log('ok  ' + s);
     const page = await ctx.newPage();
     const webErrors = []; page.on('pageerror', e => webErrors.push(e.message)); page.on('dialog', d => d.accept());
     await page.goto(base + '/app/');
-    await page.waitForSelector('.gate');
+    await page.waitForSelector('.gate'); if (await page.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await page.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
     await page.locator('.gate .acct input').nth(0).fill('jun'); await page.locator('.gate .acct input').nth(1).fill('correct horse battery'); await page.locator('.gate .acct .btn.primary').click();
     await page.waitForSelector('.app .topbar', { timeout: 20000 });
     await page.goto(link); await page.reload();
@@ -198,7 +198,7 @@ const step = s => console.log('ok  ' + s);
     for (const scheme of ['light', 'dark']) {
       const c = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
       const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-      await p.goto(base + '/app/'); await p.waitForSelector('.gate');
+      await p.goto(base + '/app/'); await p.waitForSelector('.gate'); if (await p.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await p.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
       await p.locator('.gate .acct input').nth(0).fill('mira'); await p.locator('.gate .acct input').nth(1).fill('correct horse battery'); await p.locator('.gate .acct .btn.primary').click();
       await p.waitForSelector('.app .topbar', { timeout: 20000 });
       // On a phone the teams are under You, in a bar of four places.

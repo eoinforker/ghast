@@ -226,7 +226,7 @@ function stdio(root, archive, messages) {
       const p = await ctx.newPage();
       const webErrors = []; p.on('pageerror', e => webErrors.push(e.message));
       await p.goto(base + '/app/');
-      await p.waitForSelector('.gate');
+      await p.waitForSelector('.gate'); if (await p.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await p.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
       await p.locator('.gate .acct input').nth(0).fill('mira'); await p.locator('.gate .acct input').nth(1).fill('correct horse battery'); await p.locator('.gate .acct .btn.primary').click();
       await p.waitForSelector('.app .topbar', { timeout: 20000 });
       await until('the archive in the browser', async () => (await p.evaluate(() => window.ghast.call('state'))).entries.length > 100, 30000);

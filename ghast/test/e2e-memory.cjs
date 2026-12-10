@@ -213,7 +213,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
       const page = await ctx.newPage();
       const webErrors = []; page.on('pageerror', e => webErrors.push(e.message));
       await page.goto(base + '/app/');
-      await page.waitForSelector('.gate');
+      await page.waitForSelector('.gate'); if (await page.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await page.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
       const field = n => page.locator('.gate .acct input').nth(n);
       await field(0).fill('mira'); await field(1).fill('correct horse battery'); await page.locator('.gate .acct .btn.primary').click();
       await page.waitForSelector('.app .topbar', { timeout: 20000 });

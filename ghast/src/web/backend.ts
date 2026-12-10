@@ -180,7 +180,8 @@ async function forget() {
   held = false; dirty = false; clearTimeout(timer); clearInterval(every);
   await saving?.catch(() => {});
   await store.wipe();
-  try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghast.')) localStorage.removeItem(k); } catch { /* none kept */ }
+  // Only one thing stays: that this browser has been signed in before (no name, no handle), so it is welcomed back.
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghast.') && k !== RETURNING) localStorage.removeItem(k); } catch { /* none kept */ }
   // The worker goes first, so nothing it would keep on the way out comes back: it is registered again on signing in.
   // A worker still installing finishes first (or it would keep the page after the cache was emptied); the one in
   // charge is told to let go, and is waited for until it says its cache is gone.
@@ -950,6 +951,8 @@ export function on(channel: string, fn: (...args: any[]) => void): () => void {
   set.add(fn);
   return () => { set!.delete(fn); };
 }
+/** Set once this browser has been signed in: the sign-in page then welcomes it back rather than asking for a new account. Signing out keeps it. */
+export const RETURNING = 'ghast.returning';
 /** A few words for the window to say, where it says such things. */
 export const tell = (words: string) => emit('said', words);
 
@@ -968,6 +971,7 @@ async function begin(who: Account, cached?: { archive?: any; sync?: SyncState })
   for (const [name, blob] of await store.allFiles()) { blobs.set(name, blob); urls.set(name, URL.createObjectURL(blob)); }
   tidy(); look();
   store.set('account', who);
+  try { localStorage.setItem(RETURNING, '1'); } catch { /* private window: a new visitor each time */ }
   status = { state: 'receiving' };
   setPhase('app');
   emit('state', snapshot());

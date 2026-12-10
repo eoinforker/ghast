@@ -48,7 +48,7 @@ const PASSWORD = 'correct horse battery';
       toast: text => until(`toast: ${text}`, async () => (await page.locator('.toast').innerText().catch(() => '')).includes(text)),
       signUp: async (handle, full) => {
         await page.goto(base + '/app/'); await page.waitForSelector('.gate');
-        await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).click();
+        if (await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).count()) await page.locator('.gate .gate-switch', { hasText: 'Create an account' }).click();
         const f = page.locator('.gate .acct input');
         await f.nth(0).fill(full); await f.nth(1).fill(handle); await f.nth(2).fill(`${handle}@example.com`); await f.nth(3).fill(PASSWORD);
         await page.locator('.gate .btn.primary').click();
@@ -56,7 +56,7 @@ const PASSWORD = 'correct horse battery';
         if (await page.locator('.fr').count()) { await page.keyboard.press('Escape'); await until('first run closes', async () => !(await page.locator('.fr').count())); }
       },
       signIn: async handle => {
-        await page.waitForSelector('.gate');
+        await page.waitForSelector('.gate'); if (await page.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await page.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
         const f = page.locator('.gate .acct input');
         await f.nth(0).fill(handle); await f.nth(1).fill(PASSWORD);
         await page.locator('.gate .btn.primary').click();
@@ -88,7 +88,10 @@ const PASSWORD = 'correct horse battery';
 
     const mira = await visitor('mira');
     await mira.page.goto(base + '/app/'); await mira.page.waitForSelector('.gate');
-    assert.match(await mira.page.locator('.gate h1').innerText(), /welcome back\./);
+    // Someone new is asked to make an account; signing in is the quiet link.
+    assert.match(await mira.page.locator('.gate h1').innerText(), /make your account\./);
+    await mira.page.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
+    assert.match(await mira.page.locator('.gate h1').innerText(), /sign in\./);
     assert.equal(await mira.page.locator('.gate-top a').getAttribute('href'), 'https://ghast.example/download/');
     // One real work from the example, and its why; the button is ready before anything is typed, and says what is missing.
     assert.match(await mira.page.locator('.gate-work .why').innerText(), /Four colours and a lot of white/);
@@ -259,10 +262,12 @@ const PASSWORD = 'correct horse battery';
     await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
     await mira.page.locator('.dock .me').click();
     await mira.page.locator('.pop.me-menu .pop-row', { hasText: 'Sign out' }).click();
-    await mira.page.waitForSelector('.gate');
+    await mira.page.waitForSelector('.gate'); if (await mira.page.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await mira.page.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
     assert.deepEqual(await mira.ctx.cookies(), [], 'the cookie is gone');
     const left = await mira.page.evaluate(async () => ({ dbs: (await indexedDB.databases()).map(d => d.name), caches: await caches.keys(), local: Object.keys(localStorage).filter(k => k.startsWith('ghast.')) }));
-    assert.deepEqual(left.local, []);
+    // All that is left is that this browser has been signed in before (no name, no handle): the sign-in page welcomes it back.
+    assert.deepEqual(left.local, ['ghast.returning']);
+    assert.match(await mira.page.locator('.gate h1').innerText(), /welcome back\./);
     assert.deepEqual(left.caches, [], 'not even the app’s own files are kept');
     // The sign-in page opens the database again to ask whose it is; there must be nothing in it.
     const stored = !left.dbs.includes('ghast') ? 0 : await mira.page.evaluate(() => new Promise(res => { const r = indexedDB.open('ghast'); r.onsuccess = () => { const db = r.result, names = [...db.objectStoreNames]; if (!names.length) { db.close(); return res(0); } const tx = db.transaction(names), counts = names.map(n => tx.objectStore(n).count()); tx.oncomplete = () => { db.close(); res(counts.reduce((a, c) => a + c.result, 0)); }; }; r.onerror = () => res(0); }));

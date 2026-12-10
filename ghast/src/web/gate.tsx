@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThemeID } from '../core/look';
 import { Mark, Mascot } from '../renderer/ghost';
-import { canMail, forgotPassword, signIn, signUp, web } from './backend';
+import { RETURNING, canMail, forgotPassword, signIn, signUp, web } from './backend';
+
+/** Whether this browser has been signed in before. */
+const returning = () => { try { return localStorage.getItem(RETURNING) === '1'; } catch { return false; } };
 
 /** The why written on that block in the example project (Resources/Demo), word for word; test/web.test.ts holds it to the file. */
 export const EXAMPLE_WHY = 'Four colours and a lot of white, and none of it is decoration.';
@@ -29,7 +32,9 @@ function applyGateTheme(id: ThemeID) {
  */
 export function Gate() {
   // A new visitor arrives from the website to make an account; one who has one says so with a link.
-  const [mode, setMode] = useState<'in' | 'new'>(() => /[?&#](new|signup)\b/.test(location.search + location.hash) ? 'new' : 'in');
+  // A browser that has never been signed in is someone new: they are asked to make an account, and signing in is the
+  // quiet link. A browser that has been signed in before is welcomed back (RETURNING, set by backend.ts).
+  const [mode, setMode] = useState<'in' | 'new'>(() => /[?&#](new|signup)\b/.test(location.search + location.hash) ? 'new' : /[?&#](signin|login)\b/.test(location.search + location.hash) ? 'in' : returning() ? 'in' : 'new');
   const [theme, setTheme] = useState<ThemeID>(() => {
     try {
       const saved = localStorage.getItem(THEME_KEY);
@@ -95,7 +100,7 @@ export function Gate() {
     </div>
   );
   const host = location.host;
-  const title = forgot ? 'a new password.' : mode === 'new' ? 'keep why you made it that way.' : 'welcome back.';
+  const title = forgot ? 'a new password.' : mode === 'new' ? 'make your account.' : returning() ? 'welcome back.' : 'sign in.';
   const line = forgot === 'off' ? `${host} can’t send email, so a password can’t be reset here. Whoever runs it can help.`
     : forgot === 'sent' ? `${said} The link opens a page to choose a new password, once, for a short while.`
     : forgot === 'ask' ? 'We’ll email you a link to choose a new one.'
