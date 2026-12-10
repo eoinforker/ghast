@@ -166,7 +166,8 @@
   .app.web .focus-side { display: flex; flex-direction: column; }
   .app.web .focus-side > .f-title, .app.web .focus-side > .f-why-wrap, .app.web .focus-side > .f-kept { order: -3; }
   .app.web .focus-side > .f-connect, .app.web .focus-side > .f-actions { order: -2; }
-  .app.web .focus-side > .f-actions { margin-top: 6px; }
+  .app.web .focus-side > .f-actions { margin-top: 8px; }
+  .app.web .f-actions > button.f-more { background: var(--fill); }
   .app.web .f-actions .pop.f-menu { top: 46px; bottom: auto; --from: 0 0; }
   .app.web .focus-side > .f-connect { margin-top: 10px; }
   .app.web .focus .related { padding: 8px 16px 140px; }

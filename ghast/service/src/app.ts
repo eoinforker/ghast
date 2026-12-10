@@ -47,6 +47,8 @@ export interface Env {
   /** The website's address, e.g. https://ghast.example. The public pages link to its download, manifesto, privacy and terms; without it those links are left out. */
   SITE_URL?: string;
   RESEND_API_KEY?: string; MAIL_FROM?: string;
+  /** Optional moderation alert destination: sends an email (via Resend) and/or JSON webhook POST whenever a public room is reported. */
+  REPORT_EMAIL?: string; REPORT_WEBHOOK?: string;
   /** "1": publishing needs a verified address. Ignored while no email sender is configured. */
   REQUIRE_VERIFIED_EMAIL?: string;
   MAX_ACCOUNT_BYTES?: string; MAX_ROOM_BYTES?: string; MAX_ROOMS?: string;
@@ -263,7 +265,9 @@ const json = (data: unknown, status = 200, headers: Record<string, string> = {})
 // taken down is gone from every browser within minutes. Anything that isn't a 200 is asked for again each time.
 const CACHE = { page: 'public, max-age=60, stale-while-revalidate=300', feed: 'public, max-age=300, stale-while-revalidate=3600', map: 'public, max-age=3600', forever: 'public, max-age=31536000, immutable', never: 'no-store', error: 'no-cache' };
 const html = (body: string, status = 200, form = false) => new Response(body, { status, headers: {
-  'content-type': 'text/html; charset=utf-8', vary: 'Cookie', 'cache-control': form ? CACHE.never : status === 200 ? CACHE.page : CACHE.error, 'x-content-type-options': 'nosniff', 'referrer-policy': form ? 'no-referrer' : 'strict-origin-when-cross-origin',
+  'content-type': 'text/html; charset=utf-8', vary: 'Cookie', 'cache-control': form ? CACHE.never : status === 200 ? CACHE.page : CACHE.error,
+  ...(status === 200 && !form ? { 'cdn-cache-control': CACHE.page } : {}),
+  'x-content-type-options': 'nosniff', 'referrer-policy': form ? 'no-referrer' : 'strict-origin-when-cross-origin',
   'content-security-policy': `default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action ${form ? "'self'" : "'none'"}; frame-ancestors 'none'`,
   ...(status === 200 && !form ? {} : { 'x-robots-tag': 'noindex' }),
 } });
@@ -322,6 +326,7 @@ export function createApp(env: Env, opts: Options = {}) {
   const clock = opts.now ?? Date.now;
   const iso = (ms = clock()) => new Date(ms).toISOString();
   const mail = opts.mail ?? mailerFrom(env, opts.fetch);
+  const fetcher = opts.fetch ?? fetch;
   const log = opts.log ?? ((line: string) => console.log(line));
   const rates: Record<RateName, [number, number]> = { ...RATES, ...opts.rates };
   const max = { accountBytes: Number(env.MAX_ACCOUNT_BYTES) || LIMITS.accountBytes, roomBytes: Number(env.MAX_ROOM_BYTES) || LIMITS.roomBytes, rooms: Number(env.MAX_ROOMS) || LIMITS.rooms, archiveBytes: Number(env.MAX_ARCHIVE_BYTES) || LIMITS.archiveBytes };
@@ -785,6 +790,30 @@ export function createApp(env: Env, opts: Options = {}) {
     return gone.length;
   }
 
+  const notifyReport = (req: Request, info: { id: string; handle: string; slug: string; reason: string; details: string; reporter: string; at: string }) => {
+    const base = where(req).origin, target = `${base}/${info.handle}/${info.slug}`, triage = `${base}/admin`;
+    const summary = `[Ghast report] ${info.reason}: ${target}${info.details ? ` — ${info.details.slice(0, 240)}` : ''} (triage: ${triage})`;
+    const tasks: Promise<unknown>[] = [];
+    if (env.REPORT_EMAIL && mail.configured) {
+      tasks.push(mail.send({
+        to: env.REPORT_EMAIL,
+        subject: `Ghast report (${info.reason}): @${info.handle}/${info.slug}`,
+        text: `A public page was reported on Ghast.\n\nPage: ${target}\nReason: ${info.reason}\nDetails: ${info.details || '(none)'}\nReporter: ${info.reporter || 'anonymous'}\nTime: ${info.at}\n\nReview and act: ${triage}\n`,
+      }).catch(e => log(JSON.stringify({ t: iso(), level: 'error', what: 'report_mail', error: String(e) }))));
+    }
+    if (env.REPORT_WEBHOOK && /^https?:\/\//i.test(env.REPORT_WEBHOOK)) {
+      tasks.push(fetcher(env.REPORT_WEBHOOK, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: summary, content: summary, report: { ...info, url: target, triage } }),
+      }).catch(e => log(JSON.stringify({ t: iso(), level: 'error', what: 'report_webhook', error: String(e) }))));
+    }
+    if (tasks.length) {
+      const work = Promise.allSettled(tasks);
+      if (opts.defer) opts.defer(work);
+    }
+  };
+
   async function report(req: Request, p: any, reporter: User | null): Promise<string> {
     await hit(req, 'reportIP');
     const handle = clip(p.handle, 40).toLowerCase(), slug = clip(p.slug, 60), reason = clip(p.reason, 30);
@@ -793,20 +822,117 @@ export function createApp(env: Env, opts: Options = {}) {
     const linked = typeof p.link === 'string' ? await roomByLink(p.link) : null;
     const rid = linked ? linked.rid : (await roomsOf(['u.handle = ?', 'r.slug = ?'], [handle, slug], { limit: 1 })).ids[0];
     if (!rid) fail(404, 'That room isn’t public.');
-    if (linked) { await run('INSERT INTO reports (id, room_id, handle, slug, block, reason, details, reporter, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', id(), rid, linked.room.handle, linked.room.slug, clip(p.block, 80), reason, clip(p.details, 2000), reporter?.handle ?? '', iso()); return 'sent'; }
-    const rep = id();
-    await run('INSERT INTO reports (id, room_id, handle, slug, block, reason, details, reporter, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', rep, rid, handle, slug, clip(p.block, 80), reason, clip(p.details, 2000), reporter?.handle ?? '', iso());
-    return rep;
+    const rep = id(), at = iso(), details = clip(p.details, 2000), h = linked ? linked.room.handle : handle, sl = linked ? linked.room.slug : slug;
+    await run('INSERT INTO reports (id, room_id, handle, slug, block, reason, details, reporter, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', rep, rid, h, sl, clip(p.block, 80), reason, details, reporter?.handle ?? '', at);
+    notifyReport(req, { id: rep, handle: h, slug: sl, reason, details, reporter: reporter?.handle ?? '', at });
+    return linked ? 'sent' : rep;
+  }
+
+  /** Extracts an admin secret from Authorization: Bearer <secret> or HTTP Basic Auth (password = secret). */
+  function adminAuthSecret(req: Request): string {
+    const b = bearer(req);
+    if (b) return b;
+    const basic = /^Basic (.+)$/i.exec(req.headers.get('authorization') ?? '')?.[1];
+    if (!basic) return '';
+    try { const dec = atob(basic); const i = dec.indexOf(':'); return i >= 0 ? dec.slice(i + 1) : dec; } catch { return ''; }
+  }
+
+  async function requireAdmin(req: Request, challenge = false): Promise<void> {
+    if (!env.ADMIN_SECRET) fail(404, 'There is nothing at that address.');
+    await shut(req, 'adminIP');
+    if ((await sha256(adminAuthSecret(req))) !== (await sha256(env.ADMIN_SECRET!))) {
+      await hit(req, 'adminIP');
+      throw new Fail(401, 'That isn’t the admin secret.', challenge ? { 'www-authenticate': 'Basic realm="Ghast Admin", charset="UTF-8"' } : {});
+    }
+    seen.get(req)!.user = 'admin';
+  }
+
+  const escH = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+
+  async function adminScreen(req: Request, url: URL): Promise<Response> {
+    await requireAdmin(req, true);
+    let notice = '';
+    if (req.method === 'POST') {
+      const f = Object.fromEntries(new URLSearchParams(await text(req)));
+      const action = f.action ?? '';
+      if (action === 'dismiss' && f.id) {
+        await run("UPDATE reports SET status = 'dismissed' WHERE id = ?", f.id);
+        notice = 'Report dismissed.';
+      } else if ((action === 'takedown' || action === 'takedown_files') && f.handle && f.slug) {
+        const r = await one<{ id: string }>('SELECT r.id FROM rooms r JOIN users u ON u.id = r.user_id WHERE u.handle = ? AND r.slug = ?', f.handle, f.slug);
+        if (r) {
+          const at = iso();
+          await db.batch([
+            db.prepare('UPDATE rooms SET taken_down_at = ?, taken_down_reason = ? WHERE id = ?').bind(at, clip(f.reason || 'Removed by moderation', 300), r.id),
+            db.prepare("UPDATE reports SET status = 'actioned' WHERE room_id = ? AND status = 'open'").bind(r.id),
+          ]);
+          if (action === 'takedown_files') {
+            const hashes = (await many<{ file: string }>("SELECT DISTINCT file FROM blocks WHERE room_id = ? AND file != ''", r.id)).map(x => x.file);
+            for (const part of chunks(hashes, 90)) await run(`UPDATE files SET blocked_at = COALESCE(blocked_at, ?) WHERE hash IN (${marks(part.length)})`, at, ...part);
+            if (env.FILES.delete) await Promise.allSettled(hashes.map(h => env.FILES.delete!(h)));
+          }
+          notice = `Took down @${f.handle}/${f.slug}${action === 'takedown_files' ? ' and blocked its files' : ''}.`;
+        }
+      } else if (action === 'suspend' && f.handle) {
+        const u = await one<User>('SELECT * FROM users WHERE handle = ?', f.handle);
+        if (u) {
+          await db.batch([db.prepare('UPDATE users SET suspended_at = ?, suspended_reason = ? WHERE id = ?').bind(iso(), clip(f.reason || 'Suspended by moderation', 300), u.id), db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id)]);
+          if (f.id) await run("UPDATE reports SET status = 'actioned' WHERE id = ?", f.id);
+          notice = `Suspended @${u.handle}.`;
+        }
+      } else if (action === 'sweep') {
+        const d = await sweep('', 0), af = await sync.sweep(40);
+        notice = `Swept ${d} public files and ${af} private archive chunks.`;
+      }
+    }
+    const status = ['open', 'dismissed', 'actioned'].includes(url.searchParams.get('status') ?? '') ? url.searchParams.get('status')! : 'open';
+    const rows = await many<any>('SELECT * FROM reports WHERE status = ? ORDER BY created_at DESC, id DESC LIMIT 100', status);
+    const counts = await many<{ status: string; n: number }>('SELECT status, COUNT(*) AS n FROM reports GROUP BY status');
+    const cOf = (k: string) => counts.find(x => x.status === k)?.n ?? 0;
+    const cards = rows.length ? rows.map(r => `
+      <article class="card">
+        <div class="meta"><b>${escH(r.reason)}</b> · <a href="/${escH(r.handle)}/${escH(r.slug)}" target="_blank" rel="noopener">@${escH(r.handle)}/${escH(r.slug)}</a> · <span>${escH(r.created_at.slice(0, 16).replace('T', ' '))}</span>${r.reporter ? ` · by @${escH(r.reporter)}` : ''}</div>
+        ${r.details ? `<p class="det">${escH(r.details)}</p>` : ''}
+        <div class="acts">
+          <form method="POST" action="/admin?status=${escH(status)}"><input type="hidden" name="id" value="${escH(r.id)}"><input type="hidden" name="action" value="dismiss"><button>Dismiss</button></form>
+          <form method="POST" action="/admin?status=${escH(status)}"><input type="hidden" name="id" value="${escH(r.id)}"><input type="hidden" name="handle" value="${escH(r.handle)}"><input type="hidden" name="slug" value="${escH(r.slug)}"><input type="hidden" name="reason" value="${escH(r.reason)}"><input type="hidden" name="action" value="takedown"><button class="warn">Take down room</button></form>
+          <form method="POST" action="/admin?status=${escH(status)}"><input type="hidden" name="id" value="${escH(r.id)}"><input type="hidden" name="handle" value="${escH(r.handle)}"><input type="hidden" name="slug" value="${escH(r.slug)}"><input type="hidden" name="reason" value="${escH(r.reason)}"><input type="hidden" name="action" value="takedown_files"><button class="danger">Take down + block files</button></form>
+          <form method="POST" action="/admin?status=${escH(status)}"><input type="hidden" name="id" value="${escH(r.id)}"><input type="hidden" name="handle" value="${escH(r.handle)}"><input type="hidden" name="reason" value="${escH(r.reason)}"><input type="hidden" name="action" value="suspend"><button class="danger">Suspend @${escH(r.handle)}</button></form>
+        </div>
+      </article>`).join('') : `<p class="empty">No ${escH(status)} reports.</p>`;
+    const docHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ghast Moderation</title><style>
+      body{margin:0;padding:24px 16px 64px;font:14px/1.45 system-ui,sans-serif;background:#fff;color:#111;max-width:780px;margin-inline:auto}
+      h1{font:600 24px/1.2 system-ui,sans-serif;margin:0 0 12px}
+      nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;align-items:center}
+      nav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:#444;background:#f4f4f2;font-weight:500}
+      nav a.on{background:#111;color:#fff}
+      .notice{padding:10px 14px;background:#e6f2ec;color:#0c7a57;border-radius:2px;margin:0 0 16px;font-weight:500}
+      .card{border:1px solid #e5e5e2;border-radius:2px;padding:14px;margin:0 0 12px;display:grid;gap:10px}
+      .meta{font-size:13px;color:#555} .meta b{color:#111;text-transform:capitalize} .meta a{color:#0c7a57;font-weight:500}
+      .det{margin:0;white-space:pre-wrap;color:#222}
+      .acts{display:flex;flex-wrap:wrap;gap:8px} .acts form{margin:0}
+      button{font:500 13px/1 system-ui,sans-serif;padding:8px 12px;border-radius:2px;border:1px solid #d4d4d0;background:#fff;color:#111;cursor:pointer}
+      button.warn{border-color:#c27803;color:#8a5200} button.danger{border-color:#b3261e;color:#b3261e}
+      .empty{color:#666;padding:24px 0}
+      .sweep{margin-left:auto}
+    </style></head><body>
+      <h1>Ghast Moderation</h1>
+      <nav>
+        <a href="/admin?status=open" class="${status === 'open' ? 'on' : ''}">Open (${cOf('open')})</a>
+        <a href="/admin?status=actioned" class="${status === 'actioned' ? 'on' : ''}">Actioned (${cOf('actioned')})</a>
+        <a href="/admin?status=dismissed" class="${status === 'dismissed' ? 'on' : ''}">Dismissed (${cOf('dismissed')})</a>
+        <form class="sweep" method="POST" action="/admin?status=${escH(status)}"><input type="hidden" name="action" value="sweep"><button>Sweep freed storage</button></form>
+      </nav>
+      ${notice ? `<p class="notice">${escH(notice)}</p>` : ''}
+      ${cards}
+    </body></html>`;
+    return html(docHtml, 200, true);
   }
 
   // Moderation. One shared secret from the environment; without it these addresses don't exist.
   async function admin(req: Request, parts: string[], url: URL): Promise<Response> {
     const m = req.method, [b, c] = parts;
-    if (!env.ADMIN_SECRET) fail(404, 'There is nothing at that address.');
-    // Compared as hashes, so the time it takes says nothing about how close a guess was.
-    await shut(req, 'adminIP');
-    if ((await sha256(bearer(req) ?? '')) !== (await sha256(env.ADMIN_SECRET!))) { await hit(req, 'adminIP'); fail(401, 'That isn’t the admin secret.'); }
-    seen.get(req)!.user = 'admin';
+    await requireAdmin(req);
     const findRoom = async (p: any) => (await one<{ id: string; handle: string; slug: string }>('SELECT r.id, u.handle, r.slug FROM rooms r JOIN users u ON u.id = r.user_id WHERE u.handle = ? AND r.slug = ?', clip(p.handle, 40), clip(p.slug, 60))) ?? fail(404, 'There is no such room.');
     const findUser = async (p: any) => (await one<User>('SELECT * FROM users WHERE handle = ?', clip(p.handle, 40))) ?? fail(404, 'Nobody has that handle.');
 
@@ -1123,6 +1249,7 @@ export function createApp(env: Env, opts: Options = {}) {
     const m = req.method, form = async () => Object.fromEntries(new URLSearchParams(await text(req))), s = where(req);
     // 404 when nothing was ever public here, 410 when something was and no longer is.
     const missing = async (handle?: string, slug?: string) => handle && await wasHere(handle, slug) ? html(gonePage(s), 410) : html(notFoundPage(s), 404);
+    if (parts[0] === 'admin' && parts.length === 1 && (m === 'GET' || m === 'POST')) return adminScreen(req, url);
     if (parts[0] === 'reset' && parts.length === 1 && (m === 'GET' || m === 'POST')) {
       if (m === 'GET') return html(resetPage(s, url.searchParams.get('token') ?? ''), 200, true);
       const f = await form();
@@ -1162,7 +1289,7 @@ export function createApp(env: Env, opts: Options = {}) {
       // The address is the hash of the bytes, so a browser that has them never needs them again.
       const blocked = (await one<{ blocked_at: string | null }>('SELECT blocked_at FROM files WHERE hash = ?', parts[1]))?.blocked_at, etag = `"${parts[1]}"`;
       // Sandboxed and never sniffed: whatever the bytes are, opened on their own they can run nothing with this address's standing.
-      const head = { 'cache-control': CACHE.forever, etag, 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*', 'content-security-policy': "default-src 'none'; sandbox" };
+      const head = { 'cache-control': CACHE.forever, 'cdn-cache-control': CACHE.forever, etag, 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*', 'content-security-policy': "default-src 'none'; sandbox" };
       if (!blocked && matches(req, etag)) return new Response(null, { status: 304, headers: head });
       const f = blocked ? null : await env.FILES.get(parts[1]);
       if (!f) return fail(404, 'No such picture.');

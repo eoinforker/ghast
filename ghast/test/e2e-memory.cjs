@@ -154,7 +154,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     await win.locator('.sheet .seg button', { hasText: 'From anywhere' }).click();
     await win.locator('.mem-form input[aria-label="What the token is for"]').fill('Claude in the cloud');
     await win.locator('.mem-scope label', { hasText: 'Only these' }).click();
-    await win.locator('.mem-projects label', { hasText: 'Ghast' }).click();
+    await win.locator('.mem-projects label', { hasText: 'Ghast' }).locator('input').check();
     await win.locator('.mem-form .btn.primary').click();
     const token = (await win.locator('.mem-token').innerText()).trim();
     assert.match(token, /^gmem_[\w-]{43}$/);

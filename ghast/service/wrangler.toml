@@ -11,12 +11,15 @@ binding = "DB"
 database_name = "ghast"
 database_id = "a7b6d212-8dfd-45c2-99eb-851b703f6568"
 
-# Pictures. This account does not have R2 switched on yet, so they live in
-# Workers KV. To move to R2 later: create the bucket, replace this block with
-#   [[r2_buckets]]
-#   binding = "FILES"
-#   bucket_name = "ghast-files"
-# and copy the existing pictures across. The code accepts either.
+# Pictures. While R2 is off, they live in Workers KV.
+# Zero-downtime switch to R2 once enabled in Cloudflare Dashboard:
+#   1. npx wrangler r2 bucket create ghast-files
+#   2. Uncomment the [[r2_buckets]] block below and deploy (new writes go to R2; reads fall back to KV + backfill):
+#        [[r2_buckets]]
+#        binding = "FILES_R2"
+#        bucket_name = "ghast-files"
+#   3. Run: node scripts/migrate-kv-to-r2.mjs
+#   4. Rename binding to "FILES" and remove [[kv_namespaces]].
 [[kv_namespaces]]
 binding = "FILES"
 id = "63367268c29d4b5e9594dd3bc1c1d9ce"
@@ -59,6 +62,8 @@ SITE_URL = "https://ghast-site.eoinfr7.workers.dev"
 # The address email comes from, on a domain verified with Resend. Email stays
 # off until this and the RESEND_API_KEY secret are both set.
 # MAIL_FROM = "Ghast <hello@your-domain>"
+# Where moderation report alerts go (optional; uses Resend when email is on).
+# REPORT_EMAIL = "you@your-domain"
 # "1": nothing can be published from an address that hasn't been confirmed.
 # Only takes effect once email is on.
 # REQUIRE_VERIFIED_EMAIL = "1"
@@ -71,5 +76,6 @@ SITE_URL = "https://ghast-site.eoinfr7.workers.dev"
 # MAX_ARCHIVE_BYTES = "10737418240"
 
 # Secrets are not written here. Set them with:
-#   npx wrangler secret put ADMIN_SECRET      (opens /api/admin; use a long random value, e.g. openssl rand -hex 32)
+#   npx wrangler secret put ADMIN_SECRET      (opens /admin and /api/admin; e.g. openssl rand -hex 32)
 #   npx wrangler secret put RESEND_API_KEY    (from resend.com, with permission to send only)
+#   npx wrangler secret put REPORT_WEBHOOK    (optional Slack/Discord webhook URL for instant report alerts)

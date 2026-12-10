@@ -31,29 +31,23 @@ const ASSETS: Record<string, Asset> = {
   '/og.png': { body: card, type: 'image/png' }, '/favicon.svg': { body: icon, type: 'image/svg+xml' },
 };
 
-interface KV {
-  put(key: string, value: ArrayBuffer, opts?: { metadata?: unknown }): Promise<void>;
-  getWithMetadata(key: string, type: 'arrayBuffer'): Promise<{ value: ArrayBuffer | null; metadata: { type?: string } | null }>;
-  delete(key: string): Promise<void>;
-}
-const fromKV = (kv: KV): Bucket => ({
-  put: (key, body, opts) => kv.put(key, body, { metadata: { type: opts?.httpMetadata?.contentType } }),
-  get: async key => { const r = await kv.getWithMetadata(key, 'arrayBuffer'); return r.value ? { arrayBuffer: async () => r.value!, httpMetadata: { contentType: r.metadata?.type } } : null; },
-  delete: key => kv.delete(key),
-});
+import { KVStore, asBucket, dualBucket } from './storage';
+export { dualBucket };
 
 // Checked once each time a Worker starts (one small query when there is nothing to do), then remembered.
 let ready: Promise<unknown> | undefined;
 
 export default {
-  async fetch(req: Request, env: Omit<Env, 'FILES'> & { FILES: Bucket | KV; ASSETS?: { fetch(req: Request): Promise<Response> } }, ctx?: { waitUntil(work: Promise<unknown>): void }): Promise<Response> {
+  async fetch(req: Request, env: Omit<Env, 'FILES'> & { FILES: Bucket | KVStore; FILES_R2?: Bucket; ASSETS?: { fetch(req: Request): Promise<Response> } }, ctx?: { waitUntil(work: Promise<unknown>): void }): Promise<Response> {
     try { await (ready ??= migrate(env.DB, MIGRATIONS)); }
     catch (e) {
       ready = undefined;
       console.error(JSON.stringify({ level: 'error', what: 'migrate', error: e instanceof Error ? e.message : String(e) }));
       return new Response(JSON.stringify({ error: 'The service is being updated. Try again in a moment.' }), { status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'retry-after': '10' } });
     }
-    return createApp({ ...env, FILES: 'getWithMetadata' in env.FILES ? fromKV(env.FILES as KV) : env.FILES as Bucket }, { assets: ASSETS, defer: ctx ? work => ctx.waitUntil(work) : undefined,
+    const defer = ctx ? (work: Promise<unknown>) => ctx.waitUntil(work) : undefined;
+    const files = env.FILES_R2 ? dualBucket(env.FILES_R2, asBucket(env.FILES), defer) : asBucket(env.FILES);
+    return createApp({ ...env, FILES: files }, { assets: ASSETS, defer,
       // Ghast for the browser: its built files (dist/web) are uploaded with the Worker as static assets. They are only ever read here, so every one leaves with the app's own headers.
       webApp: env.ASSETS ? async p => { const r = await env.ASSETS!.fetch(new Request(new URL(p, req.url).toString())); return r.status === 200 ? { body: await r.arrayBuffer(), type: r.headers.get('content-type') ?? '' } : null; } : undefined })(req);
   },

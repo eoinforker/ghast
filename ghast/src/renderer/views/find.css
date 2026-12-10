@@ -29,14 +29,21 @@
 .find-empty p { margin: 0; font: 400 15px/1.5 var(--sans); color: var(--ink2); max-width: 46ch; }
 
 @media (max-width: 860px) {
-  .content > .find { padding: 4px 18px calc(var(--bar, 0px) + 120px); }
-  .find-head { padding-bottom: 18px; gap: 6px; }
+  .content > .find { padding: 8px var(--gutter) calc(var(--bar, 0px) + 120px); }
+  .find-head { padding: 4px 0 16px; gap: 8px; }
   .find-q { gap: 10px; } .find-q svg { width: 18px; height: 18px; }
-  .find-count { padding-left: 28px; }
+  .find-q input { font-size: clamp(26px, 7.2vw, 38px); line-height: 1.12; }
+  .find-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 2px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter); }
+  .find-chips::-webkit-scrollbar { display: none; }
+  .find-chips button { flex: none; white-space: nowrap; }
+  .find-count { padding-left: 0; font-size: 13px; }
   .find-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  /* The filters become one row of words that scrolls sideways and fades at its edge. */
-  .find-filters { position: static; display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 0 18px; mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .find-filters > div { display: flex; gap: 2px; flex: none; align-items: center; }
+  /* The filters become one clean row of pills that scrolls sideways. */
+  .find-filters { position: static; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .find-filters::-webkit-scrollbar { display: none; }
+  .find-filters > div { display: flex; gap: 6px; flex: none; align-items: center; }
   .find-filters h4 { display: none; }
-  .find-opt { width: auto; margin: 0; white-space: nowrap; }
+  .find-opt { width: auto; margin: 0; padding: 6px 12px; border-radius: 999px; background: var(--fill); white-space: nowrap; font-size: 13px; }
+  .find-opt.on { background: var(--ink); color: var(--paper); }
+  .find-opt.on em { color: color-mix(in srgb, var(--paper) 72%, transparent); }
 }

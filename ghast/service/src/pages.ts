@@ -247,7 +247,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .pub-view{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--pill);margin-top:clamp(18px,2.4vw,28px)}
 .pub-view a{display:inline-flex;align-items:center;height:28px;padding:0 13px;border-radius:999px;font:500 13px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}
 .pub-view a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
-.pub-board{margin-top:clamp(22px,3vw,34px);overflow-x:auto;padding-bottom:8px}
+.pub-board{margin-top:clamp(22px,3vw,34px);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:8px}
+.pub-board::-webkit-scrollbar{display:none}
+.pub-board-hint{display:none;margin:10px 0 0;font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
 .pub-board-stage{position:relative;width:100%;min-width:min(680px,100%);container-type:inline-size;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 2.5%,var(--paper));box-shadow:0 0 0 1px var(--line);overflow:hidden}
 .pb-item{position:absolute;box-sizing:border-box}
 .pb-ref{display:block;text-decoration:none}
@@ -260,6 +262,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .pb-text{font-family:var(--display);font-weight:500;line-height:1.12;letter-spacing:-.015em;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 .pb-frame{border-radius:var(--r);background:color-mix(in srgb,var(--ink) 3.5%,var(--paper))}
 .pb-frame-t{position:absolute;left:0;bottom:calc(100% + 4px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 clamp(10px,1.05cqw,13px)/1.2 var(--sans);color:var(--ink3)}
+@media(max-width:640px){.pub-board-stage{min-width:640px}.pub-board-hint{display:block}}
 
 @media(max-width:900px){.one{grid-template-columns:1fr}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}}
 @media(max-width:620px){.links .more{display:none}}
@@ -507,7 +510,8 @@ function boardMarkup(board: Canvas, list: PublicBlock[], hrefOf: (b: PublicBlock
       ? `<a class="pb-item pb-ref" style="${pos}" href="${esc(to)}" title="${esc(b.title || 'Untitled')}">${face}</a>`
       : `<div class="pb-item pb-ref" style="${pos}" title="${esc(b.title || 'Untitled')}">${face}</div>`;
   }).join('\n');
-  return `<div class="pub-board"><div class="pub-board-stage" style="aspect-ratio:${Math.round(bw)}/${Math.round(bh)}">${cells}</div></div>`;
+  const maxW = Math.max(760, Math.min(1200, Math.round(bw * 1.15)));
+  return `<div class="pub-board"><div class="pub-board-stage" style="aspect-ratio:${Math.round(bw)}/${Math.round(bh)};max-width:${maxW}px">${cells}</div></div><p class="pub-board-hint">Swipe sideways to explore the Board, or switch to Grid above.</p>`;
 }
 
 export function roomPage(s: Site, r: PublicRoom, gridView = false): string {
@@ -529,7 +533,7 @@ export function roomPage(s: Site, r: PublicRoom, gridView = false): string {
     image: cover ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title } : undefined,
     foot: `<li><a href="/report${path}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
-    `<div class="top">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'room'}</span><h1>${esc(r.title)}</h1>`, list.filter(b => b.file).map(b => b.file))}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
+    `<div class="top">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'room'}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
 <div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Follow</span><b><a href="${path}/feed.xml">RSS</a> <small>or</small> <a href="${path}/feed.json">JSON</a></b></div></div>${viewSwitch}</div>
 ${body}`);
 }
@@ -594,7 +598,7 @@ export function linkPage(s: Site, r: PublicRoom, token: string, gridView = false
     : list.length ? `<div class="grid">${blocks}</div>` : empty(r.what === 'project' ? 'Nothing in this project yet.' : 'Nothing in this room yet.');
   return page(s, { title: `${r.title} · ${r.name} · Ghast`, desc: `Shared with you by ${r.name}.`, noindex: true,
     foot: `<li><a href="/report/s/${esc(enc(token))}" rel="nofollow">Report this page</a></li>` },
-    `<div class="top">${hero(r, `<span class="by">${esc(r.name)} · shared by link, not public</span><h1>${esc(r.title)}</h1>`, list.filter(b => b.file).map(b => b.file))}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
+    `<div class="top">${hero(r, `<span class="by">${esc(r.name)} · shared by link, not public</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
 <div class="facts"><div><span class="label">By</span><b>${esc(r.name)} <small>@${esc(r.handle)}</small></b></div><div><span class="label">References</span><b>${r.count}</b></div><div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Who can see this</span><b>Anyone with the link</b></div></div>${viewSwitch}</div>
 ${body}`);
 }

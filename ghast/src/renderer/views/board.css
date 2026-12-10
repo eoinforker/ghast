@@ -51,7 +51,9 @@ input.b-frame-title { color: var(--ink); outline: none; min-width: 200px; }
 .b-off-tray span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) {
   .board { margin: 0; }
-  .board-stage { border-radius: 0; height: calc(100dvh - 250px); }
+  .board-stage { border-radius: 0; height: calc(100dvh - 260px); min-height: 360px; }
+  .board-bar { max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; bottom: var(--s3); }
+  .board-bar::-webkit-scrollbar { display: none; }
+  .board-bar button { height: 36px; padding: 0 10px; flex: none; }
   .board-bar button span { display: none; }
-  .board-bar button { padding: 0 9px; }
 }
