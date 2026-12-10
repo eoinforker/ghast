@@ -45,8 +45,8 @@ function usePool(state: AppState): Work[] {
   const [web, setWeb] = useState<Work[]>([]);
   useEffect(() => {
     if (!onWeb) return;
-    fetch('example/glasshouse.json').then(r => r.ok ? r.json() : []).then((list: Entry[]) => setWeb(list.filter(e => e.imageFile).map(e => ({
-      src: `example/${e.imageFile!.replace(/^demo-/, '').replace(/\.\w+$/, '.webp')}`, title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height, file: e.imageFile })))).catch(() => {});
+    fetch('/app/example/glasshouse.json').then(r => r.ok ? r.json() : []).then((list: Entry[]) => setWeb(list.filter(e => e.imageFile).map(e => ({
+      src: `/app/example/${e.imageFile!.replace(/^demo-/, '').replace(/\.\w+$/, '.webp')}`, title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height, file: e.imageFile })))).catch(() => {});
   }, []);
   return useMemo(() => onWeb ? web : state.entries.filter(e => e.example && e.imageFile && /\.(jpe?g|png|webp)$/i.test(e.imageFile)).map(e => ({ src: media(e.imageFile!), title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height, file: e.imageFile })), [web, state.entries]);
 }
@@ -62,9 +62,16 @@ export function firstStandard(project: string, whys: string[]): { text: string; 
 
 export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppState; welcome: boolean; onAccount?: () => void; onDone: (project: string | null) => void }) {
   const steps: Step[] = welcome ? ['welcome', 'you', 'make', 'demo', 'capture', 'standard'] : ['you', 'make', 'demo', 'capture', 'standard'];
-  const [step, setStep] = useState<Step>(steps[0]);
-  const [make, setMake] = useState<string | null>(null);
-  const [kept, setKept] = useState<Kept[]>([]);
+  // Each step and each thing kept is written down as it happens, so a reload (a phone on a bus) picks up where it was.
+  const saved = useMemo(() => loadRun(state.account?.handle), []);
+  const [step, setStep] = useState<Step>(saved && steps.includes(saved.step) ? saved.step : steps[0]);
+  const [make, setMake] = useState<string | null>(saved?.make ?? null);
+  const [kept, setKept] = useState<Kept[]>(() => (saved?.kept ?? []).map(k => {
+    // A picture of the person's own was only on the page; once kept, it is drawn from the archive.
+    const e = k.id ? state.entries.find(x => x.id === k.id) : null;
+    return { ...k, work: { ...k.work, src: k.work.src.startsWith('blob:') && e?.imageFile ? media(e.imageFile) : k.work.src } };
+  }).filter(k => !k.work.src.startsWith('blob:')));
+  useEffect(() => { saveRun(state.account?.handle, { step, make, kept: kept.map(k => ({ work: k.work, why: k.why, id: k.id })) }); }, [step, make, kept]);
   const [cur, setCur] = useState<Kept | null>(null);
   const [done, setDone] = useState(false);
   const [why, setWhy] = useState('');
@@ -75,14 +82,14 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const project = make ? MAKES.find(m => m.id === make)!.name : 'First project';
   const demo = pool.find(w => /euclid|byrne/i.test(w.title) || /byrne/i.test(w.file || '')) ?? pool[0];
   const perch = onWeb
-    ? { src: 'example.jpg', title: 'Lozenge Composition, Mondrian', why: 'Four colours and a lot of white, and none of it is decoration.' }
+    ? { src: '/app/example.jpg', title: 'Lozenge Composition, Mondrian', why: 'Four colours and a lot of white, and none of it is decoration.' }
     : pool.find(w => /mondrian|lozenge/i.test(w.title) || /mondrian/i.test(w.file || '')) ?? pool[0];
 
   const stepIndex = steps.indexOf(step);
   const next = () => { if (stepIndex < steps.length - 1) go(steps[stepIndex + 1]); else finish(); };
   const back = () => { if (stepIndex > 0) go(steps[stepIndex - 1]); };
   const go = (s: Step) => { setStep(s); setCur(null); setDone(false); setWhy(''); };
-  const finish = () => onDone(kept.length ? project : null);
+  const finish = () => { forgetRun(state.account?.handle); onDone(kept.length ? project : null); };
 
   // Focus goes to the step's field (on desktop) or heading, so a screen reader hears where it is and the keyboard starts there.
   useEffect(() => {
@@ -134,7 +141,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
       }
       if (!bytes) return;
       const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Picture'}.jpg`, bytes, type, w);
-      if (made) k.id = made.id;
+      if (made) { k.id = made.id; setKept(list => list.map(x => x === k ? { ...k } : x)); }
     } catch { /* it is shown here all the same; the library says what was kept */ }
   };
   const whys = kept.map(k => k.why).filter(Boolean);
@@ -311,6 +318,10 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                     </button>
                   ))}
                 </div>
+                {/* Once something is kept there is always a way on, whether or not another is picked. */}
+                {n > 0 && <div className="fr-acts fr-enough">
+                  {n >= 2 ? <button className="fr-btn" onClick={() => go('standard')}>See what they add up to</button> : <button className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
+                </div>}
               </div>
             ) : (
               <div className="fr-cap">
@@ -361,6 +372,15 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
     </div>
   );
 }
+
+/** Where an unfinished first run stood: its step, what was made, and what was kept. One per account, in this browser. */
+interface Run { step: Step; make: string | null; kept: Kept[] }
+const runKey = (handle?: string) => `ghast.firstrun.${handle || 'here'}`;
+export function loadRun(handle?: string): Run | null {
+  try { const r = JSON.parse(localStorage.getItem(runKey(handle)) ?? 'null'); return r && typeof r.step === 'string' && Array.isArray(r.kept) ? r : null; } catch { return null; }
+}
+function saveRun(handle: string | undefined, r: Run) { try { localStorage.setItem(runKey(handle), JSON.stringify(r)); } catch { /* not kept: it starts again */ } }
+function forgetRun(handle?: string) { try { localStorage.removeItem(runKey(handle)); } catch { /* nothing kept */ } }
 
 /** The act, once: a picture lands, and its why is typed under it and settles into ink. */
 function Demo({ work, onNext }: { work?: Work; onNext: () => void }) {

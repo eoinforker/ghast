@@ -127,3 +127,4 @@ textarea.ob-line { font-size: 24px; resize: none; display: block; } .ob-line:foc
   .starter-title { font-size: 14.5px; }
   .starter-desc { font-size: 12.5px; }
 }
+.fr-drop .fr-enough { margin-top: 18px; justify-content: flex-start; }

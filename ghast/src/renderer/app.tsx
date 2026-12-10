@@ -32,6 +32,7 @@ import { Home, LibView } from './views/home';
 import { LookBack } from './views/lookback';
 import { Where } from './views/people';
 import { routeLink, updateRow } from '../core/update';
+import { Route, pathOf, routeOf, stepKind } from '../core/routes';
 import { statusLine } from '../core/syncstatus';
 import { FirstRun } from './views/firstrun';
 import { OnComputer } from './web';
@@ -182,6 +183,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // A project with nothing in it yet opens on the library rather than a blank page.
   useEffect(() => {
     if (!state || project !== null) return;
+    if (onWeb && routeOf(location.pathname).at !== 'none') return; // the address says where to open
     if (!state.entries.some(e => e.project === state.settings.currentProject) && state.entries.length) setView('home');
   }, [!!state]);
 
@@ -270,6 +272,55 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const byId = useMemo(() => new Map((state?.entries ?? []).map(e => [e.id, e])), [state?.entries]);
   // A standard's captures belong to the project they came from: another project starts with everything.
   useEffect(() => { setOpts(o => o.only ? { ...o, only: undefined } : o); }, [current]);
+  // In a browser every place has an address (core/routes.ts): Back and Forward walk the app, and a reload opens where
+  // you were. The address follows what is on screen; going Back or opening an address puts that on screen.
+  const routeNow: Route = !state ? { at: 'none' } : settings ? { at: 'settings' } : focus ? { at: 'item', id: focus }
+    : view === 'home' ? (lib === 'rooms' && room ? { at: 'room', room } : { at: 'library', lib })
+    : current ? { at: 'project', project: current, view: tab } : { at: 'none' };
+  const routePath = pathOf(routeNow);
+  const stateNow = useRef(state); stateNow.current = state;
+  const [routeGen, setRouteGen] = useState(0);
+  const settling = useRef<number | null>(null), routed = useRef(false);
+  const goRoute = (r: Route) => {
+    const s = stateNow.current;
+    if (!s || r.at === 'none') return;
+    const gen = (settling.current ?? routeGen) + 1;
+    settling.current = gen; setRouteGen(gen);
+    setPalette(null); setPop(null); setMenu(null); setSheet(null); setAsked(null); setFound(null);
+    setSettings(r.at === 'settings');
+    if (r.at === 'settings') return;
+    if (r.at === 'item') { if (s.entries.some(e => e.id === r.id)) setFocusNow(r.id); else setFocusNow(null); return; }
+    setFocusNow(null); selection.clear();
+    if (r.at === 'library') { setRoom(null); setLibNow(LIB.some(l => l.id === r.lib) ? r.lib as LibView : 'projects'); setViewNow('home'); if (r.lib === 'people') setWhere({ at: 'explore' }); }
+    else if (r.at === 'room') { setRoom(r.room); setLibNow('rooms'); setViewNow('home'); }
+    else if (r.at === 'project') {
+      if (!s.projects.some(p => p.name === r.project)) { setRoom(null); setLibNow('projects'); setViewNow('home'); return; }
+      setProjectNow(r.project); setViewNow('project'); setTabNow(TABS.some(t => t.id === r.view) ? r.view as Tab : 'blocks');
+    }
+  };
+  useEffect(() => {
+    if (!onWeb || !state || routed.current) return;
+    routed.current = true;
+    goRoute(routeOf(location.pathname));
+  }, [!!state]);
+  useEffect(() => {
+    if (!onWeb || !state || !routed.current) return;
+    if (settling.current !== null) {
+      if (routeGen !== settling.current) return; // what the address asked for isn't on screen yet
+      settling.current = null;
+      if (location.pathname !== routePath) history.replaceState(history.state, '', routePath + location.search + location.hash);
+      return;
+    }
+    const k = stepKind(location.pathname, routePath);
+    if (k === 'push') history.pushState({ ghast: routePath }, '', routePath);
+    else if (k === 'replace') history.replaceState(history.state, '', routePath + location.search + location.hash);
+  }, [routePath, routeGen, !!state]);
+  useEffect(() => {
+    if (!onWeb) return;
+    const back = () => goRoute(routeOf(location.pathname));
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  });
   if (!state) return <SkeletonApp />;
 
   const open = (name: string) => { setAsked(null); setFound(null); setProject(name); setView('project'); setTab('blocks'); setFocus(null); selection.clear(); setQuery(''); setPop(null); call('saveSettings', { currentProject: name }); };

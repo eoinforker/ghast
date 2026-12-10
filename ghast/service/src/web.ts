@@ -71,6 +71,13 @@ const TYPES: Record<string, string> = {
 const cacheFor = (path: string) => /-[A-Z0-9]{8}\.(js|css)$/.test(path) || path.startsWith('/app/fonts/') ? 'public, max-age=31536000, immutable'
   : /\.(png|jpg|webp|svg|ico)$/.test(path) ? 'public, max-age=86400' : 'no-cache';
 
+/**
+ * A place inside the app, as its address bar names it (src/web/routes.ts): the library, a room, a project and its
+ * views, an item, settings. Each is answered with the app's page, which then reads where it is. Nothing that climbs
+ * out (.., //, an encoded dot or slash) is one.
+ */
+export const appPlace = (path: string) => /^\/app\/(library|rooms|p|i|settings)(\/[^/]+)*\/?$/.test(path) && !/\.\.|\/\/|%2e|%2f|%5c/i.test(path);
+
 /** A path on this address to go back to after a form, or the front page: never another site. */
 const back = (v: unknown) => typeof v === 'string' && /^\/(?!\/)[\w\-./%~]*(\?[\w=&%-]*)?$/.test(v) && !v.startsWith('/api/') ? v : '/';
 
@@ -107,8 +114,11 @@ export function withWeb(inner: (req: Request) => Promise<Response>, o: WebOption
   async function app(req: Request, path: string): Promise<Response> {
     if (req.method !== 'GET' && req.method !== 'HEAD') return no(405, 'Not here.');
     if (path === '/app') return new Response(null, { status: 308, headers: { location: '/app/' } });
-    const file = path === '/app/' ? '/app/index.html' : path;
-    const asset = o.files && /^\/app\/[\w./-]+$/.test(file) && !file.includes('..') ? await o.files(file) : null;
+    let file = path === '/app/' ? '/app/index.html' : path;
+    let asset = o.files && /^\/app\/[\w./-]+$/.test(file) && !file.includes('..') ? await o.files(file) : null;
+    // A place in the app (/app/p/Posters/timeline, /app/i/…) is the page itself: the app reads where it is from the address.
+    // Only an address that isn't a file of the app is answered so; a missing script or picture is still a 404.
+    if (!asset && o.files && appPlace(path)) { file = '/app/index.html'; asset = await o.files(file); }
     if (!asset) return new Response('Nothing here.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' } });
     const bytes = asset.body instanceof Uint8Array ? asset.body : new Uint8Array(asset.body);
     const ext = file.slice(file.lastIndexOf('.') + 1), page = ext === 'html';
