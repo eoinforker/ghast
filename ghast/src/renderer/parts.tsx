@@ -206,11 +206,13 @@ function BlockImage({ entry, title, small }: { entry: Entry; title: string; smal
 }
 
 /** A block in a grid: every capture gets the same square of space, like a channel on Are.na. */
-export function Block({ entry, onClick, selected, why, count, small, highlight }: {
-  entry: Entry; onClick?: (e: React.MouseEvent) => void; selected?: boolean; why?: boolean; count?: number; small?: boolean; highlight?: string;
+export function Block({ entry, onClick, selected, why, pure, count, small, highlight }: {
+  entry: Entry; onClick?: (e: React.MouseEvent) => void; selected?: boolean; why?: boolean; pure?: boolean; count?: number; small?: boolean; highlight?: string;
 }) {
   const title = displayTitle(entry), mark = useMarks(entry.id), arrived = useArrived(entry.id), settling = useSettling(entry.rationale);
   const video = !entry.imageFile && isVideoFile(entry.mediaFile);
+  const isPrint = !!(entry.imageFile || video);
+  const purePrint = !!pure && isPrint && !small;
   const text = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
   const whyText = entry.rationale.trim();
   // A note's or a quote's words are its picture: the grey line under it doesn't say them a second time.
@@ -224,7 +226,7 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
     ? highlightParts(s, highlight).map((p, i) => p.hit ? <mark key={i} className="why-hit">{p.text}</mark> : p.text)
     : s;
   return (
-    <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${entry.imageFile || video ? 'print' : 'card'}${entry.status ? ` st-${entry.status}` : ''}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
+    <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${isPrint ? 'print' : 'card'}${purePrint ? ' pure' : ''}${entry.status ? ` st-${entry.status}` : ''}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
       <div className="b-pic" style={picStyle}>
         {entry.imageFile ? <BlockImage entry={entry} title={title} small={small} />
           : video ? <HoverVideo file={entry.mediaFile!} />
@@ -239,9 +241,14 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
           {entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
           {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-tag"><Icon d={I.play} size={9} />{entry.duration ? `${Math.round(entry.duration)}s` : 'Film'}</span>}
         </span>}
+        {purePrint && (whyText || title) && (
+          <span className="b-veil" aria-hidden="true">
+            <span className="b-veil-t">{whyText || title}</span>
+          </span>
+        )}
       </div>
       {/* One caption everywhere: the why in the person's serif, then one small grey line (the title, or when it was decided). */}
-      {!small && <figcaption>{why && whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : null}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : line}</span></figcaption>}
+      {!small && !purePrint && <figcaption>{why && whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : null}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : line}</span></figcaption>}
     </figure>
   );
 }

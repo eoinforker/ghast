@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Seeds Ghast's six openly curated editorial gardens using real credited
-// public-domain museum works, owner photography/films, and permitted guest
-// pieces from site/public/{photos,shots}.
+// Seeds Ghast's eight openly curated editorial gardens using real credited
+// public-domain museum works, NASA orbital photography, owner photography/films,
+// and permitted guest pieces from site/public/{photos,shots}.
 //
 // Usage:
 //   BASE_URL=http://localhost:8787 node scripts/seed-curated.mjs
 //   BASE_URL=https://ghast.example SEED_PASSWORD='...' node scripts/seed-curated.mjs
+//   BASE_URL=https://ghast.example SEED_PASSWORD='...' node scripts/seed-curated.mjs --only=light,earth
 //
 // Idempotent: safe to run repeatedly. Existing accounts sign in instead of
 // re-signing up, already-uploaded content-addressed files are skipped via
@@ -195,9 +196,10 @@ function buildBoard({ intro, frames, extraNote }) {
 }
 
 /**
- * Six openly curated editorial gardens. Ordered so that after sequential
- * publishing (Explore sorts newest-updated first), Print / Type / Color
- * lead the top row, followed by Spaces / Film / Pattern.
+ * Eight openly curated editorial gardens. Ordered so that after sequential
+ * publishing (Explore sorts newest-updated first), Light & Atmosphere and
+ * Surfaces & Aerials lead the top row, followed by Print / Type / Color /
+ * Spaces / Film / Pattern.
  */
 const GARDENS = [
   {
@@ -763,6 +765,335 @@ const GARDENS = [
       ],
     },
   },
+  {
+    handle: 'earth',
+    name: 'Ghast Earth',
+    font: 'mono',
+    bio: 'Planetary surfaces, mineral forms, and modernist geometry. Curated by Ghast from NASA and open archives.',
+    avatar: 'photos/nasa-bahamas.webp',
+    banner: 'photos/nasa-shark-bay.webp',
+    room: {
+      slug: 'surfaces-and-aerials',
+      title: 'Surfaces & Aerials',
+      note: 'Orbital coastlines, desert dunes, desk stones, and modernist planes. Natural palettes set beside constructed geometry.',
+      boardIntro: 'Start with aerial coastlines and mineral grain, then watch the same colour tension tighten into pure geometric planes.',
+      frameTitles: ['From orbit', 'Planet & stone', 'Modernist geometry'],
+      frameCounts: [4, 3, 3],
+      boardExtraNote: 'Pairing note:\nPut an orbital photograph next to a Suprematist painting and the same rules appear: one anchor colour, wide quiet ground, and a clear diagonal.',
+      blocks: [
+        {
+          id: 'earth-nasa-bahamas',
+          file: 'photos/nasa-bahamas.webp',
+          w: 1200,
+          h: 798,
+          kind: 'capture',
+          title: 'The Bahamas from the ISS, NASA Expedition 39 (2014)',
+          why: 'Shallow sandbars turn deep navy water into electric cyan. A natural two-colour palette.',
+          body: 'Steve Swanson, Expedition 39, The Bahamas from the International Space Station (ISS039-E-012272), 15 April 2014. NASA. Public domain.',
+          link: 'https://images.nasa.gov/details/iss039e012272',
+          madeAt: '2026-12-07T10:00:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'earth-nasa-murzuk',
+          file: 'photos/nasa-murzuk.webp',
+          w: 937,
+          h: 1200,
+          kind: 'capture',
+          title: 'Murzuk Sand Sea, Sahara Desert, NASA STS-54 (1993)',
+          why: 'Warm peach dunes pressed hard against dark basalt rock. Soft grain meeting a sharp edge.',
+          body: 'The STS-54 crew, Murzuk Sand Sea, Sahara Desert, Libya (STS054-152-189), January 1993. NASA. Public domain.',
+          link: 'https://images.nasa.gov/details/sts054-152-189',
+          madeAt: '2026-12-07T10:15:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'earth-nasa-shark-bay',
+          file: 'photos/nasa-shark-bay.webp',
+          w: 1184,
+          h: 1200,
+          kind: 'capture',
+          title: 'Algae Reefs in Shark Bay, NASA STS-35 (1990)',
+          why: 'Diagonal barrier islands cut straight across the frame, separating rust earth from salt lagoons.',
+          body: 'The STS-35 crew, Algae Reefs in Shark Bay, Western Australia (STS035-81-040), December 1990. NASA. Public domain.',
+          link: 'https://images.nasa.gov/details/s35-81-0040',
+          madeAt: '2026-12-07T10:30:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'earth-nasa-simpson-dunes',
+          file: 'photos/nasa-simpson-dunes.webp',
+          w: 1200,
+          h: 1191,
+          kind: 'capture',
+          title: 'Linear Dunes and Playas, Simpson Desert, NASA STS-44 (1991)',
+          why: 'Parallel wind ridges running clear across the print like ruled lines on terracotta paper.',
+          body: 'The STS-44 crew, Linear Dunes and Playas, Simpson Desert, Australia (STS044-81-055), December 1991. NASA. Public domain.',
+          link: 'https://images.nasa.gov/details/s44-81-055',
+          madeAt: '2026-12-07T10:45:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'earth-nasa-blue-marble',
+          file: 'photos/nasa-blue-marble.webp',
+          w: 948,
+          h: 948,
+          kind: 'capture',
+          title: 'The Blue Marble, Apollo 17 (1972)',
+          why: 'One lit sphere in absolute black. No horizon, no frame, only atmosphere and ocean.',
+          body: 'The Apollo 17 crew, The Blue Marble (AS17-148-22727), 7 December 1972. NASA. Public domain.',
+          link: 'https://images.nasa.gov/details/as17-148-22727',
+          madeAt: '2026-12-07T11:00:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'earth-malachite',
+          file: 'photos/malachite.webp',
+          w: 1354,
+          h: 922,
+          kind: 'capture',
+          title: 'Malachite Scholar’s Rock, China (19th–20th c.)',
+          why: 'Concentric copper-green rings stacked like a topographic map you can hold on a desk.',
+          body: 'Scholar’s Rock in the Form of a Fantastic Mountain, China, 19th–20th century. Malachite. The Metropolitan Museum of Art, Gift of Robert D. Mowry and Arthur W. Asbury, in memory of Carol Stephens, 2021. Public domain (CC0).',
+          link: 'https://www.metmuseum.org/art/collection/search/849481',
+          madeAt: '2026-12-07T11:15:00Z',
+          stage: 'growing',
+        },
+        {
+          id: 'earth-taihu',
+          file: 'photos/taihu.webp',
+          w: 1100,
+          h: 1498,
+          kind: 'capture',
+          title: 'Taihu Limestone Scholar’s Rock, China (c. 17th c.)',
+          why: 'Water hollowed the stone until the negative space weighs as much as the rock itself.',
+          body: 'Scholar’s rock, China, probably 17th century. White Taihu limestone on wood stand. The Metropolitan Museum of Art, Rosenblum Family Collection, Gift of Anna Rosenblum Palmer, 2011. Public domain (CC0).',
+          link: 'https://www.metmuseum.org/art/collection/search/53128',
+          madeAt: '2026-12-07T11:30:00Z',
+          stage: 'growing',
+        },
+        {
+          id: 'earth-malevich-suprematism',
+          file: 'photos/malevich-suprematism.webp',
+          w: 961,
+          h: 1200,
+          kind: 'capture',
+          title: 'Suprematist Composition, Kazimir Malevich (1916)',
+          why: 'Planes floating on a tilted axis. All motion comes from weight and angle, nothing else.',
+          body: 'Kazimir Malevich, Suprematist Composition, 1916. Wikimedia Commons. Public domain.',
+          link: 'https://commons.wikimedia.org/wiki/File:Kazimir_malevich_suprematist_composition.jpg',
+          madeAt: '2026-12-07T11:45:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'earth-mondrian-gray-red',
+          file: 'photos/mondrian-gray-red.webp',
+          w: 1164,
+          h: 1200,
+          kind: 'capture',
+          title: 'Composition (No. 1) Gray-Red, Piet Mondrian (1935)',
+          why: 'Almost the whole canvas is quiet grey and white, so one small bar of red holds the entire grid.',
+          body: 'Piet Mondrian, Composition (No. 1) Gray-Red, 1935. Art Institute of Chicago, Gift of Mrs. Gilbert W. Chapman. Public domain (CC0).',
+          link: 'https://www.artic.edu/artworks/65821',
+          madeAt: '2026-12-07T12:00:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'earth-lissitzky-wedge',
+          file: 'photos/lissitzky-wedge.webp',
+          w: 1200,
+          h: 983,
+          kind: 'capture',
+          title: 'Beat the Whites with the Red Wedge, El Lissitzky (1919)',
+          why: 'Sharp red triangle driving into a pale circle. Graphic force reduced to three shapes.',
+          body: 'El Lissitzky, Beat the Whites with the Red Wedge, 1919. Wikimedia Commons. Public domain.',
+          link: 'https://commons.wikimedia.org/wiki/File:Beat_the_Whites_with_the_Red_Wedge.jpg',
+          madeAt: '2026-12-07T12:15:00Z',
+          stage: 'growing',
+        },
+      ],
+    },
+  },
+  {
+    handle: 'light',
+    name: 'Ghast Light',
+    font: 'allo',
+    bio: 'Contemporary 35mm street frames, reflections, dusk light, and quiet moving loops. Curated by Ghast.',
+    avatar: 'photos/forker-bookshop-door.webp',
+    banner: 'photos/forker-lake.webp',
+    room: {
+      slug: 'light-and-atmosphere',
+      title: 'Light & Atmosphere',
+      note: 'Wet streets, shop glass, open doorways to the sea, dusk skylines, and silent loops cut to breathe like still frames.',
+      boardIntro: 'Contemporary street photographs and window reflections arranged by mood. Three silent motion loops live in Grid & Lightbox.',
+      frameTitles: ['Street & windows', 'Water & reflections', 'Mist, dusk & glass'],
+      frameCounts: [3, 3, 3],
+      boardExtraNote: 'Moving loops in this room:\n• Gulls Over Grey Waves (9s loop)\n• Low Sun Over Still Water (9s loop)\n• Olla by Carlos Bocai\nSwitch to Grid view to watch all three play.',
+      // First 9 blocks are crisp WebP stills so Explore's 4-up cover grid and Board <img> tiles never receive an MP4.
+      // Blocks 10-12 are real H.264 MP4 loops rendered as <video autoplay playsinline muted loop>.
+      blocks: [
+        {
+          id: 'light-rain-crowd',
+          file: 'photos/forker-rain-crowd.webp',
+          w: 1600,
+          h: 1066,
+          kind: 'capture',
+          title: 'Wet Square in Rain, Eoin Forker',
+          why: 'Wet cobblestones bounce just enough sky to separate every dark coat from the ground.',
+          body: 'People crossing a wet square in the rain, black and white. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T16:00:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'light-bookshop-window',
+          file: 'photos/forker-bookshop-window.webp',
+          w: 1066,
+          h: 1600,
+          kind: 'capture',
+          title: 'Bookshop Window and Trees, Eoin Forker',
+          why: 'Glass holds two worlds at once: warm paper spines inside and bare branches passing over them.',
+          body: 'Shelves of old books behind a shop window, trees and sky reflected across the glass. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T16:15:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'light-bookshop-door',
+          file: 'photos/forker-bookshop-door.webp',
+          w: 1066,
+          h: 1600,
+          kind: 'capture',
+          title: 'Bookshop Door Open to the Sea, Eoin Forker',
+          why: 'Two dark walls of shelving act like a camera baffle, turning an open doorway into a bright screen.',
+          body: 'A dark bookshop with shelves on both sides, its far door open onto the sea. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T16:30:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'light-puddle',
+          file: 'photos/forker-puddle.webp',
+          w: 1500,
+          h: 1000,
+          kind: 'capture',
+          title: 'Autumn Leaves on a Puddle, Eoin Forker',
+          why: 'Two focal planes in one flat surface: leaves resting on top, bare branches and blue sky underneath.',
+          body: 'Pale autumn leaves floating on a puddle reflecting dark branches and a grey-blue sky. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T16:45:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'light-cafe-window',
+          file: 'photos/forker-cafe-window.webp',
+          w: 1280,
+          h: 1600,
+          kind: 'capture',
+          title: 'Open Café Window at Dusk, Eoin Forker',
+          why: 'Warm interior shadow framing cool ferry water outside. Temperature contrast does all the depth work.',
+          body: 'Two people at an open café window looking over the Bosphorus at dusk. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T17:00:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'light-mirror-reed',
+          file: 'photos/forker-mirror-reed.webp',
+          w: 1066,
+          h: 1600,
+          kind: 'capture',
+          title: 'Mirror and Reed in Dry Grass, Eoin Forker',
+          why: 'One small mirror pulls overcast sky down into dry earth and turns a single stem into a portrait.',
+          body: 'An oval gilt mirror lying in dry grass, holding one reed against a pale sky. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T17:15:00Z',
+          stage: 'growing',
+        },
+        {
+          id: 'light-fog-walker',
+          file: 'photos/forker-fog-walker.webp',
+          w: 1600,
+          h: 1066,
+          kind: 'capture',
+          title: 'Single Street Lamp in Fog, Eoin Forker',
+          why: 'One amber bulb lights the mist cloud so a silhouette forty feet away still reads clearly.',
+          body: 'A single orange street lamp in fog over a dark road at night. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T17:30:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'light-skyline',
+          file: 'photos/forker-skyline.webp',
+          w: 1068,
+          h: 1600,
+          kind: 'capture',
+          title: 'City Skyline at Orange Dusk, Eoin Forker',
+          why: 'Soft foreground branches frame a razor-sharp skyline against peach evening light.',
+          body: 'A city skyline dark against an orange dusk, seen past foreground leaves. Photograph by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T17:45:00Z',
+          stage: 'growing',
+        },
+        {
+          id: 'light-matsiutsia-glass',
+          file: 'photos/guests/matsiutsia-women-at-work.webp',
+          w: 700,
+          h: 700,
+          kind: 'capture',
+          title: 'Women at Work in the Age of AI, Sofiia Matsiutsia',
+          why: 'Fluted glass softens silhouettes into vertical light bars so small serif type sits quietly underneath.',
+          body: 'Sofiia Matsiutsia, Women at Work in the Age of AI, event poster, London. Shown with permission of the designer.',
+          link: 'https://www.matsiutsia.com',
+          madeAt: '2026-12-08T18:00:00Z',
+          stage: 'evergreen',
+        },
+        {
+          id: 'light-gulls-loop',
+          file: 'photos/forker-gulls.mp4',
+          w: 720,
+          h: 1280,
+          kind: 'recording',
+          title: 'Gulls Over Grey Waves, Eoin Forker',
+          why: 'Nine seconds of swell against dark rock while gulls drift across the far shore.',
+          body: 'Grey waves on dark rocks with gulls over a city on the far shore (720×1280, 9-second silent loop). Film by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T18:15:00Z',
+          stage: 'evergreen',
+          boardSkip: true,
+        },
+        {
+          id: 'light-sunset-loop',
+          file: 'photos/forker-sunset.mp4',
+          w: 720,
+          h: 1280,
+          kind: 'recording',
+          title: 'Low Sun Over Still Water, Eoin Forker',
+          why: 'A vertical column of gold light broken into slow horizontal ripples, cut to loop without a seam.',
+          body: 'The sun going down over still water (720×1280, 9-second silent loop). Film by Eoin Forker, supplied for Ghast.',
+          link: '',
+          madeAt: '2026-12-08T18:30:00Z',
+          stage: 'evergreen',
+          boardSkip: true,
+        },
+        {
+          id: 'light-bocai-olla-loop',
+          file: 'photos/guests/bocai-olla.mp4',
+          w: 1200,
+          h: 708,
+          kind: 'recording',
+          title: 'Olla (Motion Study), Carlos Bocai',
+          why: 'Editorial serif letters cut straight into dark moving seawater. Type and footage sharing one frame.',
+          body: 'Carlos Bocai, Olla, Brooklyn. Shown with permission of the designer.',
+          link: 'https://carlosbocai.works',
+          madeAt: '2026-12-08T18:45:00Z',
+          stage: 'evergreen',
+          boardSkip: true,
+        },
+      ],
+    },
+  },
 ];
 
 async function apiJson(method, urlPath, { token, body } = {}) {
@@ -886,15 +1217,33 @@ async function seedGarden(garden, password) {
     stage: b.stage,
   }));
 
-  // Arrange spatial board (2 curatorial frames, non-overlapping)
+  // Arrange spatial board (2 or more curatorial frames, non-overlapping)
   const boardBlocks = garden.room.blocks.filter((b) => !b.boardSkip);
-  const splitAt = Math.ceil(boardBlocks.length / 2);
-  const board = buildBoard({
-    intro: garden.room.boardIntro,
-    frames: [
+  let frames;
+  if (Array.isArray(garden.room.frameCounts)) {
+    const counts = garden.room.frameCounts;
+    const total = counts.reduce((acc, n) => acc + n, 0);
+    if (counts.length !== garden.room.frameTitles.length || total !== boardBlocks.length) {
+      throw new Error(
+        `Invalid frameCounts for @${garden.handle}: expected ${boardBlocks.length} board blocks across ${garden.room.frameTitles.length} frames, got ${JSON.stringify(counts)}`
+      );
+    }
+    let offset = 0;
+    frames = counts.map((count, idx) => {
+      const slice = boardBlocks.slice(offset, offset + count);
+      offset += count;
+      return { title: garden.room.frameTitles[idx], blocks: slice };
+    });
+  } else {
+    const splitAt = Math.ceil(boardBlocks.length / 2);
+    frames = [
       { title: garden.room.frameTitles[0], blocks: boardBlocks.slice(0, splitAt) },
       { title: garden.room.frameTitles[1], blocks: boardBlocks.slice(splitAt) },
-    ],
+    ];
+  }
+  const board = buildBoard({
+    intro: garden.room.boardIntro,
+    frames,
     extraNote: garden.room.boardExtraNote,
   });
 
@@ -925,12 +1274,57 @@ async function seedGarden(garden, password) {
   };
 }
 
+function parseCliArgs(argv) {
+  let only = null;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--help' || arg === '-h') {
+      const handles = GARDENS.map((g) => g.handle).join(', ');
+      console.log('Usage: BASE_URL=<url> [SEED_PASSWORD=<pass>] node scripts/seed-curated.mjs [--only=handle1,handle2]');
+      console.log(`Available handles: ${handles}`);
+      process.exit(0);
+    }
+    if (arg.startsWith('--only=')) {
+      only = arg.slice('--only='.length);
+      continue;
+    }
+    if (arg === '--only') {
+      if (i + 1 >= argv.length) throw new Error('Missing value for --only (expected comma-separated handles).');
+      only = argv[++i];
+      continue;
+    }
+    throw new Error(`Unknown argument: ${arg}`);
+  }
+
+  if (only === null) return GARDENS;
+
+  const requested = only
+    .split(',')
+    .map((s) => s.trim().replace(/^@/, '').toLowerCase())
+    .filter(Boolean);
+  if (requested.length === 0) {
+    throw new Error('--only requires at least one handle (for example: --only=light,earth).');
+  }
+
+  const known = new Set(GARDENS.map((g) => g.handle));
+  const unknown = requested.filter((h) => !known.has(h));
+  if (unknown.length > 0) {
+    throw new Error(`Unknown handle(s) in --only: ${unknown.join(', ')}. Valid handles: ${[...known].join(', ')}`);
+  }
+
+  const wanted = new Set(requested);
+  // Preserve GARDENS publishing order so Explore's newest-first ordering stays canonical
+  return GARDENS.filter((g) => wanted.has(g.handle));
+}
+
 async function main() {
+  const targets = parseCliArgs(process.argv.slice(2));
   const password = resolvePassword();
-  console.log(`Seeding ${GARDENS.length} curated Ghast editorial gardens against ${BASE_URL}...`);
+  const scope = targets.length === GARDENS.length ? `${targets.length}` : `${targets.length} of ${GARDENS.length} (${targets.map((g) => `@${g.handle}`).join(', ')})`;
+  console.log(`Seeding ${scope} curated Ghast editorial gardens against ${BASE_URL}...`);
 
   const results = [];
-  for (const garden of GARDENS) {
+  for (const garden of targets) {
     const r = await seedGarden(garden, password);
     results.push(r);
     console.log(

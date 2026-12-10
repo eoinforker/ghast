@@ -77,6 +77,8 @@ const SHARED_ICON = 'M5.5 4.5V3.2c0-.4.3-.7.7-.7h6.6c.4 0 .7.3.7.7v6.6c0 .4-.3.7
 const touchFirst = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 /** How many keepsakes were on the shelf when the person last opened their page. */
 const SHELF_SEEN = 'ghast.shelf.seen';
+/** Pure visual masonry grid by default (false); toggle on to show stacked captions & whys under prints. */
+const GRID_WHYS_KEY = 'ghast.gridWhys';
 /** Set when an account has just been made in a browser: the first run opens once. */
 export const WELCOME = 'ghast.welcome';
 
@@ -144,6 +146,14 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // What was just brought in, waiting for its one line of why.
   const [whyFor, setWhyFor] = useState<{ ids: string[]; into: string; why?: string; note?: boolean } | null>(null);
   const [opts, setOpts] = useState<ViewOptions>(DEFAULT_VIEW);
+  const [showWhys, setShowWhys] = useState<boolean>(() => {
+    try { return localStorage.getItem(GRID_WHYS_KEY) === '1'; } catch { return false; }
+  });
+  const toggleWhys = () => setShowWhys(prev => {
+    const next = !prev;
+    try { localStorage.setItem(GRID_WHYS_KEY, next ? '1' : '0'); } catch { /* private window */ }
+    return next;
+  });
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   // A block to open straight into the export studio, from its menu, or straight into its why field (W).
   const [frameFirst, setFrameFirst] = useState<string | null>(null);
@@ -713,6 +723,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       ...MODES.filter(() => canFront && !web).map((m): Cmd => ({ id: 'do:mode-' + m.id, kind: 'action', title: m.id === 'quiet' ? 'Document quietly' : m.id === 'remind' ? 'Document with reminders' : 'Turn automatic capture off', sub: mode === m.id ? 'On now' : undefined, words: `documenting mode ${m.name} automatic capture nudge`, run: () => { call('saveSettings', { mode: m.id }); toast(m.id === 'off' ? 'Automatic capture is off' : `Documenting: ${m.name.toLowerCase()}`); } })),
       ...TYPES.map(([id, name]): Cmd => ({ id: 'do:type-' + id, kind: 'action', title: id === 'all' ? 'Show every kind' : `Show only ${name.toLowerCase()}`, sub: opts.type === id ? 'On now' : undefined, words: 'filter view type kind', run: () => set({ type: id }) })),
       ...SORTS.map(([id, name]): Cmd => ({ id: 'do:sort-' + id, kind: 'action', title: `Sort: ${name}`, sub: opts.sort === id ? 'On now' : undefined, words: 'sort order view', run: () => set({ sort: id }) })),
+      { id: 'do:grid-whys', kind: 'action', title: showWhys ? 'Hide whys on grid' : 'Show whys on grid', sub: showWhys ? 'Captions shown' : 'Pure visual grid', words: 'captions whys pure grid photography layout', run: toggleWhys },
       { id: 'do:settings', kind: 'action', title: 'Settings', icon: I.gear, hint: mac ? '⌘,' : 'Ctrl ,', words: 'preferences options shortcut key', run: () => setSettings(true) },
       ...(meta && !meta.example ? [{ id: 'do:share', kind: 'action' as const, title: `Share ${current}`, icon: I.out, words: 'share publish link public team who can see agents', run: () => setSheet('share') }] : []),
       ...(meta ? [{ id: 'do:sources', kind: 'action' as const, title: web ? `About ${current}` : `Sources for ${current}`, icon: I.git, words: 'git folder figma connect project settings', run: () => setSheet('project') }] : []),
@@ -788,6 +799,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
         <button role="radio" aria-checked={tab === 'blocks'} className={tab === 'blocks' ? 'on' : ''} onClick={() => goTab('blocks')}>Grid</button>
         <button role="radio" aria-checked={tab === 'board'} className={tab === 'board' ? 'on' : ''} onClick={() => goTab('board')}>Board</button>
       </div>}
+      {tab === 'blocks' && (
+        <span className="tabs-tools">
+          <button type="button" className={`whys-chip${showWhys ? ' on' : ''}`} aria-pressed={showWhys} onClick={toggleWhys}>Show whys</button>
+        </span>
+      )}
       {tab === 'blocks' && <span className="tabs-count">{shownCount.toLocaleString()} item{shownCount === 1 ? '' : 's'}</span>}
       {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} />}
     </nav>
@@ -804,6 +820,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
       <button className={lib === 'projects' && !asked ? 'on' : ''} aria-current={lib === 'projects' && !asked ? 'page' : undefined} onClick={() => goLib('projects')}>Collections</button>
       <button className={lib === 'blocks' && !asked ? 'on' : ''} aria-current={lib === 'blocks' && !asked ? 'page' : undefined} onClick={() => goLib('blocks')}>Everything</button>
       {lib === 'recap' && <button className="on" aria-current="page">Monthly recap</button>}
+      {lib === 'blocks' && !asked && (
+        <span className="tabs-tools">
+          <button type="button" className={`whys-chip${showWhys ? ' on' : ''}`} aria-pressed={showWhys} onClick={toggleWhys}>Show whys</button>
+        </span>
+      )}
     </nav>
   );
   const syncBusy = pubSyncing || state.sync?.state === 'sending' || state.sync?.state === 'receiving';
@@ -881,7 +902,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       <main className="main" onPointerDown={gridDown}>
         {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} /></div>
-        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
+        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} showWhys={showWhys} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
           <div className="content" key={current}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
               onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onShare={() => setSheet('share')}
@@ -889,7 +910,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             {projectTabs}
             {timelineFilters}
             {tab === 'blocks' && opts.only && <OnlyLine label={opts.only.label} n={shownCount} onAll={() => setOpts(o => ({ ...o, only: undefined }))} />}
-            {tab === 'blocks' && <Blocks meta={meta} entries={entries} allEntries={state.entries} threads={threads} saved={state.themes[current]} view={opts} query={query} onOpen={openEntry} onMenu={openMenu}
+            {tab === 'blocks' && <Blocks meta={meta} entries={entries} allEntries={state.entries} threads={threads} saved={state.themes[current]} view={opts} showWhys={showWhys} query={query} onOpen={openEntry} onMenu={openMenu}
               onThemes={() => setTab('board')} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} onSuggestAdd={id => moveIDs([id], current)} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'board' && <Board project={current} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} saved={state.themes[current]} onOpen={openEntry} onMenu={openMenu} did={did} toast={toast} phone={phone} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
@@ -955,6 +976,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
           <Pop className="view-menu filter-menu" label="Filter and sort" anchor=".topbar .filter-btn" onClose={() => setPop(null)}>
             <div role="radiogroup" aria-label="Type" className="fm-group">{TYPES.map(([id, name]) => <button key={id} role="radio" aria-checked={opts.type === id} className={`pop-row radio ${opts.type === id ? 'on' : ''}`} onClick={() => set({ type: id })}><span>{name}</span><em>{counts[id] || ''}</em></button>)}</div>
             <div role="radiogroup" aria-label="Sort" className="fm-group fm-sort">{SORTS.map(([id, name]) => <button key={id} role="radio" aria-checked={opts.sort === id} className={`fm-sort-b ${opts.sort === id ? 'on' : ''}`} onClick={() => set({ sort: id })}>{name}</button>)}</div>
+            <div className="fm-group fm-whys">
+              <button type="button" role="switch" aria-checked={showWhys} className="pop-row fm-toggle" onClick={toggleWhys}>
+                <span>Show whys</span>
+                <span className={`toggle ${showWhys ? 'on' : ''}`} aria-hidden="true"><i /></span>
+              </button>
+            </div>
           </Pop>
         );
       })()}

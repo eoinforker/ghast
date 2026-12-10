@@ -45,9 +45,9 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onSaveOpenWork }: {
+export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, showWhys = false, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onSaveOpenWork }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
-  view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions;
+  view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions; showWhys?: boolean;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
   /** Opens a team's page, from its card among the team spaces; and the list of teams, to start or join one. */
   onTeam?: (id: string) => void; onTeams?: () => void;
@@ -197,28 +197,32 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
     </div>
   );
 
+  const goalTile = ownWhys < 5 && (
+    <div className="chan goal-tile" key="+goal">
+      <button
+        type="button"
+        className="goal-card"
+        aria-label={`Add 5 whys to shape your space, ${ownWhys} of 5 written`}
+        onClick={ev => waiting.length ? onOpen(waiting[0].id, ev) : onAddFirst?.()}
+      >
+        <span className="goal-art">
+          <span className="goal-top">
+            <span className="goal-count">{ownWhys} / 5</span>
+            <span className="goal-steps" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map(n => <span key={n} className={n < ownWhys ? 'on' : ''} />)}
+            </span>
+          </span>
+          <span className="goal-copy">
+            <b>Add 5 whys to shape your space</b>
+            <span>{waiting.length ? 'Add a line to your next item' : 'Save something with a one-line why'}</span>
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+
   return (
     <div className="home">
-      {view === 'projects' && ownWhys < 5 && (
-        <section className="goal-tile" aria-label="First whys goal">
-          <button
-            type="button"
-            className="goal-card"
-            onClick={ev => waiting.length ? onOpen(waiting[0].id, ev) : onAddFirst?.()}
-          >
-            <span className="goal-copy">
-              <b>Add 5 whys to shape your space</b>
-              <span>{waiting.length ? 'Add a line to your next item' : 'Save something with a one-line why'}</span>
-            </span>
-            <span className="goal-prog" aria-label={`${ownWhys} of 5 whys written`}>
-              <em>{ownWhys} / 5</em>
-              <i className="goal-steps" aria-hidden>
-                {[0, 1, 2, 3, 4].map(n => <span key={n} className={n < ownWhys ? 'on' : ''} />)}
-              </i>
-            </span>
-          </button>
-        </section>
-      )}
       {view === 'projects' && ownWhys >= 5 && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
         <button type="button" className="waiting-bar" onClick={ev => onOpen(waiting[0].id, ev)}>
           <span className="waiting-thumbs" aria-hidden>
@@ -237,6 +241,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
         <section className="chans" aria-label="Collections">
           {inboxStat && chan(inboxStat, true)}
           {rest.map(s => chan(s))}
+          {goalTile}
           {newTile}
           {shipped.length > 0 && <div className="ex-band" role="group" aria-label="Example projects">
             <span className="f-label">Examples</span>
@@ -252,7 +257,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       {/* Shared: what you share, who you follow, and (once established or on desktop) your teams. */}
       {view === 'shared' && <>
         <section className="shared-sec" aria-labelledby="sh-colls"><h2 id="sh-colls" className="shelf-h">Shared collections</h2>
-          <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />
+          <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />
         </section>
         {!phoneNewcomer && <section className="shared-sec shared-teams" aria-labelledby="sh-teams"><h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}</h2>
           <div className="chans">{onTeam && <TeamSpaces state={state} onOpen={onTeam} />}</div>
@@ -269,9 +274,9 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
           ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
           : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
       </section>}
-      {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
+      {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
 
-      {view === 'blocks' && (all.length ? <BlockList list={all} view={opts} onOpen={onOpen} onMenu={onMenu} />
+      {view === 'blocks' && (all.length ? <BlockList list={all} view={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} />
         : <Empty title="Nothing matches"><p className="quiet">Try fewer words, or change what the view shows.</p></Empty>)}
 
       {view === 'recap' && <Seasons entries={mine} frame={frame} onOpen={id => onOpen(id)} toast={toast} />}
@@ -284,10 +289,10 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
  * guidelines, the context every agent should have, references. A room
  * can be copied as context or published as a page.
  */
-function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, onOpen, onMenu, toast, state }: {
+function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, showWhys = false, onOpen, onMenu, toast, state }: {
   /** For sharing a room with a team. */
   state?: AppState;
-  account: AppState['account']; onAccount: () => void; rooms: Room[]; save: (r: Room[]) => void; open: string | null; setOpen: (id: string | null) => void; entries: Entry[]; opts: ViewOptions;
+  account: AppState['account']; onAccount: () => void; rooms: Room[]; save: (r: Room[]) => void; open: string | null; setOpen: (id: string | null) => void; entries: Entry[]; opts: ViewOptions; showWhys?: boolean;
   onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; toast: (t: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -374,7 +379,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
             </Pop>}
           </div>
         </header>
-        {list.length ? <BlockList list={list} view={opts} onOpen={onOpen} onMenu={onMenu} />
+        {list.length ? <BlockList list={list} view={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} />
           : <Empty title="An empty collection"><p className="quiet">Right-click any item and choose Add to collection, or open it and tick this collection. An item can sit in as many collections as you like.</p></Empty>}
         {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
           blocked={list.length || room.pub ? undefined : 'An empty collection has no page to give. Put something in it first.'}
@@ -607,9 +612,9 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
         <button className="on" onClick={() => go({ at: 'explore' })}>Explore</button>
         <button onClick={() => go({ at: 'following' })}>Following</button>
       </div>}
-      {offline ? <span className="people-state"><i className="off" />Offline</span>
-        : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{exploreHost(me.url)}</span>}</button>
-        : <span className="people-state"><i />{onWeb ? 'Browsing without an account' : `Looking around ${exploreHost(base)} without an account`}<button className="link" onClick={onAccount}>Sign in</button></span>}
+      {offline ? <span className="people-state">Offline</span>
+        : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page">@{me.handle}{!onWeb && <span>{exploreHost(me.url)}</span>}</button>
+        : <span className="people-state">{onWeb ? 'Browsing without an account' : `Looking around ${exploreHost(base)} without an account`}<button className="link" onClick={onAccount}>Sign in</button></span>}
     </div>
   );
 

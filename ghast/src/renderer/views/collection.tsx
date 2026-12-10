@@ -275,8 +275,12 @@ export function ExtensionSheet({ onClose, toast }: { onClose: () => void; toast:
         </header>
         <div className="ext-body">
           <div className="ext-item">
-            <b>Browser extension (Chrome, Arc, Brave, Edge)</b>
-            <p>One-click save of any page or image with a why, straight into any collection. Load the ready-to-use Manifest V3 extension from the <code>extension/</code> folder in Ghast’s repo.</p>
+            <b>Browser extension (Chrome, Arc, Brave, Edge &amp; Firefox)</b>
+            <p>Right-click any image, quote, or link anywhere on the web to save it straight into your collections, or click the toolbar icon to add a one-line why.</p>
+            <div className="ext-acts">
+              <a className="btn primary" href="https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip" download="ghast-extension.zip">Download extension (.zip)</a>
+            </div>
+            <p>1. Unzip <code>ghast-extension.zip</code>. 2. Open <code>chrome://extensions</code> and turn on Developer mode. 3. Click Load unpacked and select the folder (in Firefox, use <code>about:debugging</code>).</p>
           </div>
           <div className="ext-item">
             <b>One-click bookmarklet</b>

@@ -54,7 +54,7 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 /* People: where you are and whether you're connected, your own page, and a block from someone else's room. */
 .people-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; } .people-bar .people-seg { margin-bottom: 0; }
 .people-state { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink2); } button.people-state { padding: 5px 10px; border-radius: var(--r); } @media (hover: hover) and (pointer: fine) { button.people-state:hover { background: var(--fill); color: var(--ink); } }
-.people-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink3); opacity: .6; flex: none; } .people-state i.on { background: var(--g); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 22%, transparent); } .people-state i.off { background: none; opacity: 1; box-shadow: inset 0 0 0 1.5px var(--ink3); }
+.people-state i { display: none; }
 .people-state span { font: 11.5px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums } .people-state .link { margin-left: 4px; font-size: 12.5px; }
 .room-head .g-note.none { color: var(--ink3); }
 .me-edit { display: grid; gap: 14px; max-width: 600px; margin-top: 8px; } .me-edit label { display: grid; gap: 6px; }

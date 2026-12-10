@@ -9,8 +9,6 @@ import { Block, Empty, Icon, press } from '../parts';
 /** Keeps the person's own capitalisation intact across project and library headings. */
 export const lower = (name: string) => name;
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
-
 /** A project's standards, worked out once per change from the window's state (the same document as the Standards view). */
 export function useStandards(state: AppState | null, scope: string | null): Doc | null {
   return useMemo(() => state && scope ? buildStandards({ entries: state.entries, projects: state.projects, rooms: roomsOf(state.themes), edits: cleanEdits(state.settings.memory), scope, audience: 'self' }) : null,
@@ -28,20 +26,21 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
   onStandards?: () => void; onBoard?: () => void; onShare?: () => void;
 }) {
   const kept = entries.length, whys = entries.filter(hasWhy).length;
-  const first = entries[0];
-  const facts = [kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty', ...(kept ? [`${whys.toLocaleString()} with a why`] : []), ...(first ? [`since ${day(first.createdAt)}`] : [])].join(' · ');
+  const facts = [kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty', ...(kept && whys ? [`${whys.toLocaleString()} with a why`] : [])].join(' · ');
   const standards = doc.principles.filter(p => !p.struck && p.cites.length).slice(0, 3);
   const swatches = doc.palette.slice(0, 5);
-  const showTaste = kept >= 2 && (swatches.length > 0 || standards.length > 0 || whys > 0 || !meta.example);
+  const showTaste = kept >= 2 && (swatches.length > 0 || standards.length > 0 || (!meta.example && !!onShare));
   return (
     <header className="head proj-head">
       <div className="head-main">
         <div className="head-row">
           <h1 className="head-name"><span>{meta.name}</span>{meta.example && <em className="ex-tag" title="This project came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
           <p className="head-meta">{facts}</p>
+          {!meta.about && (
+            <button type="button" className="head-about none" aria-label="Add a project description" onClick={onAbout}>Add description</button>
+          )}
         </div>
-        {meta.about ? <p className="head-about" {...press(onAbout, `About this project: ${meta.about}. Change it`)}>{meta.about}</p>
-          : <p className="head-about none" {...press(onAbout, 'Add a project description')}>Add a description…</p>}
+        {meta.about && <p className="head-about" {...press(onAbout, `About this project: ${meta.about}. Change it`)}>{meta.about}</p>}
         {showTaste && (
           <div className="taste-strip" role="group" aria-label="Project taste and garden">
             {swatches.length > 0 && (
@@ -49,10 +48,11 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
                 {swatches.map(s => <i key={s.hex} style={{ background: s.hex }} />)}
               </button>
             )}
-            <button type="button" className="ts-pill" onClick={onStandards}>
-              {standards.length ? `${standards.length} principle${standards.length === 1 ? '' : 's'}` : whys ? 'Standards' : 'Add whys → standards'}
-            </button>
-            {onBoard && <button type="button" className="ts-pill" onClick={onBoard}>Board</button>}
+            {standards.length > 0 && (
+              <button type="button" className="ts-pill" onClick={onStandards}>
+                {`${standards.length} principle${standards.length === 1 ? '' : 's'}`}
+              </button>
+            )}
             {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? 'Live garden' : 'Share'}</button>}
           </div>
         )}
@@ -70,8 +70,10 @@ export function LibHead({ title, facts, children }: { title: string; facts?: str
   return (
     <header className="head lib-head">
       <div className="head-main">
-        <h1 className="head-name"><span>{title}</span></h1>
-        {facts && <p className="head-meta">{facts}</p>}
+        <div className="head-row">
+          <h1 className="head-name"><span>{title}</span></h1>
+          {facts && <p className="head-meta">{facts}</p>}
+        </div>
       </div>
       {children}
     </header>

@@ -1,12 +1,42 @@
 {
   "manifest_version": 3,
   "name": "Ghast — Keep what you love, and why",
-  "version": "1.0.0",
-  "description": "Save any page, link, or image with a one-line why directly into your private Ghast collections.",
-  "permissions": ["activeTab", "storage", "contextMenus"],
-  "host_permissions": ["https://ghast.eoinfr7.workers.dev/*"],
+  "version": "1.1.0",
+  "description": "Right-click any image, quote, or link anywhere on the web to save it straight into your private Ghast collections.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://ghast.eoinfr7.workers.dev/*",
+    "https://*/*",
+    "http://*/*"
+  ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Save to Ghast"
+    "default_title": "Save to Ghast",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ghast-clipper@eoinforker.dev",
+      "strict_min_version": "121.0"
+    }
   }
 }

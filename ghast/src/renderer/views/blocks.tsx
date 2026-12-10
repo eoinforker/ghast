@@ -22,14 +22,14 @@ export function applyView(entries: Entry[], v: ViewOptions, query: string, board
 const WINDOW_FROM = 160;
 interface Geo { cols: number; cell: number; pitch: number; win: Win }
 /** The grid's measures, from the strict scale in look.css: the smallest cell, the gaps, and the caption under each. */
-export const GRID = { min: 196, gapX: 32, gapY: 40, caption: 74, phone: { gapX: 16, gapY: 28 } };
+export const GRID = { min: 196, gapX: 32, gapY: 40, pureGapY: 20, caption: 74, phone: { gapX: 16, gapY: 28, pureGapY: 12 } };
 
 /**
  * Blocks in the one grid: every capture gets the same square, its caption under it at the same height, as on Are.na.
  * A long grid keeps every row the same height and draws only the rows near the screen.
  */
-export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
-  list: Entry[]; view?: ViewOptions; threadSize?: Map<string, number>; selected?: Set<string>;
+export function BlockList({ list, view, showWhys = false, threadSize, onOpen, onMenu }: {
+  list: Entry[]; view?: ViewOptions; showWhys?: boolean; threadSize?: Map<string, number>; selected?: Set<string>;
   onOpen: (id: string, e: React.MouseEvent) => void; onMenu?: (id: string, e: React.MouseEvent) => void;
 }) {
   const ids = useMemo(() => list.map(e => e.id), [list]);
@@ -47,9 +47,12 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
       raf = 0;
       const width = el.clientWidth;
       if (!width) return;
-      const narrow = width < 600, gx = narrow ? GRID.phone.gapX : GRID.gapX, gy = narrow ? GRID.phone.gapY : GRID.gapY;
+      const narrow = width < 600;
+      const gx = narrow ? GRID.phone.gapX : GRID.gapX;
+      const gy = narrow ? (showWhys ? GRID.phone.gapY : GRID.phone.pureGapY) : (showWhys ? GRID.gapY : GRID.pureGapY);
+      const cap = showWhys ? GRID.caption : 0;
       const cols = narrow ? 2 : gridCols(width, GRID.min, gx);
-      const cell = Math.round((width - (cols - 1) * gx) / cols) + GRID.caption, pitch = cell + gy;
+      const cell = Math.round((width - (cols - 1) * gx) / cols) + cap, pitch = cell + gy;
       const win = windowOf(list.length, cols, pitch, sc.getBoundingClientRect().top - el.getBoundingClientRect().top, sc.clientHeight, 2);
       setGeo(g => g && g.cols === cols && g.cell === cell && g.win.first === win.first && g.win.last === win.last && g.win.after === win.after ? g : { cols, cell, pitch, win });
     };
@@ -58,7 +61,7 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
     sc.addEventListener('scroll', later, { passive: true });
     const ro = new ResizeObserver(later); ro.observe(el); ro.observe(sc);
     return () => { sc.removeEventListener('scroll', later); ro.disconnect(); cancelAnimationFrame(raf); };
-  }, [windowed, list.length]);
+  }, [windowed, list.length, showWhys]);
 
   // The keyboard can go to a block that isn't drawn: scroll to where its row is.
   useShown(ids, id => {
@@ -70,9 +73,9 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
 
   const shown = !windowed ? list : geo ? list.slice(geo.win.first, geo.win.last) : list.slice(0, 24);
   const space = windowed && geo ? { paddingTop: geo.win.before, paddingBottom: geo.win.after } : undefined;
-  const cell = (e: Entry) => <div key={e.id} onContextMenu={ev => { ev.preventDefault(); onMenu?.(e.id, ev); }}><Block entry={e} why count={threadSize?.get(e.id)} onClick={ev => onOpen(e.id, ev)} /></div>;
+  const cell = (e: Entry) => <div key={e.id} onContextMenu={ev => { ev.preventDefault(); onMenu?.(e.id, ev); }}><Block entry={e} why pure={!showWhys} count={threadSize?.get(e.id)} onClick={ev => onOpen(e.id, ev)} /></div>;
   return (
-    <div className={`blocks grid ${space ? 'win' : ''}`} ref={box} style={space && geo ? { ...space, gridTemplateColumns: `repeat(${geo.cols}, minmax(0, 1fr))`, gridAutoRows: geo.cell } : undefined}>
+    <div className={`blocks grid ${!showWhys ? 'pure' : ''} ${space ? 'win' : ''}`} ref={box} style={space && geo ? { ...space, gridTemplateColumns: `repeat(${geo.cols}, minmax(0, 1fr))`, gridAutoRows: geo.cell } : undefined}>
       {shown.map(cell)}
     </div>
   );
@@ -85,8 +88,8 @@ import { SuggestedFill } from './collection';
  * A project's front page, set out like a channel: what it is, where it
  * comes from, what it connects to, then every block in a natural masonry grid.
  */
-export function Blocks({ meta, entries, allEntries, threads, saved, view, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, gesture, fresh, onExample }: {
-  meta: ProjectMeta; entries: Entry[]; allEntries?: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; query: string;
+export function Blocks({ meta, entries, allEntries, threads, saved, view, showWhys = false, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, gesture, fresh, onExample }: {
+  meta: ProjectMeta; entries: Entry[]; allEntries?: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; showWhys?: boolean; query: string;
   onOpen: (id: string, e: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
   onThemes: () => void; onDecisions?: () => void; toast?: (t: string) => void; onSources: () => void; onAdd: (what: 'note' | 'link') => void;
   onPhoto?: () => void; onImport?: () => void; onSuggestAdd?: (id: string) => Promise<void> | void; phone?: boolean; gesture: string;
@@ -112,7 +115,7 @@ export function Blocks({ meta, entries, allEntries, threads, saved, view, query,
   return (
     <div className="channel">
       {query.trim() && <p className="tl-count">{list.length} of {entries.length} match “{query.trim()}”</p>}
-      {list.length ? <BlockList list={list} view={view} threadSize={threadSize} onOpen={onOpen} onMenu={onMenu} />
+      {list.length ? <BlockList list={list} view={view} showWhys={showWhys} threadSize={threadSize} onOpen={onOpen} onMenu={onMenu} />
         : <Empty title="Nothing matches"><p className="quiet">Try fewer words, or another kind.</p></Empty>}
     </div>
   );

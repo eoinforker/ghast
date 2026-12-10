@@ -6,69 +6,332 @@
 <title>Save to Ghast</title>
 <style>
   :root {
-    --paper: #fbfbf9; --fill: #f1f0ec; --ink: #141413; --ink2: #52514d; --ink3: #787670;
-    --line: rgba(20,20,19,.1); --accent: #0c7a57; --on-accent: #ffffff; --r: 10px;
-    --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --serif: Georgia, "Times New Roman", serif;
+    --paper: #fbfbf9;
+    --surface: #f1f0ec;
+    --surface-2: #e6e4de;
+    --ink: #141413;
+    --ink2: #52514d;
+    --ink3: #787670;
+    --line: rgba(20, 20, 19, .1);
+    --accent: #0c7a57;
+    --accent-hover: #096346;
+    --on-accent: #ffffff;
+    --err: #b93815;
+    --r: 10px;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", system-ui, sans-serif;
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --paper: #111110; --fill: #1b1b19; --ink: #f0f0ec; --ink2: #b5b4ae; --ink3: #8a8882; --line: rgba(255,255,255,.12); --accent: #34c58a; --on-accent: #071b13; }
+    :root {
+      --paper: #111110;
+      --surface: #1b1b19;
+      --surface-2: #252522;
+      --ink: #f0f0ec;
+      --ink2: #b5b4ae;
+      --ink3: #8a8882;
+      --line: rgba(255, 255, 255, .12);
+      --accent: #34c58a;
+      --accent-hover: #29b37a;
+      --on-accent: #071b13;
+      --err: #f97352;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 14px; width: 320px; background: var(--paper); color: var(--ink); font: 400 13px/1.45 var(--sans); }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  h1 { margin: 0; font: 500 15px/1.2 var(--sans); letter-spacing: -.02em; }
-  .preview { padding: 10px 12px; border-radius: var(--r); background: var(--fill); margin-bottom: 10px; }
-  .preview b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .preview span { display: block; font-size: 11.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  label { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink3); margin: 8px 0 4px; }
-  input, textarea { width: 100%; border: 0; border-radius: var(--r); background: var(--fill); color: var(--ink); padding: 8px 10px; font: 400 13px/1.4 var(--sans); outline: none; }
-  textarea { font: italic 400 15px/1.35 var(--serif); min-height: 60px; resize: vertical; }
-  input:focus, textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
-  button { border: 0; border-radius: 999px; padding: 8px 14px; font: 500 12.5px/1 var(--sans); cursor: pointer; background: var(--fill); color: var(--ink); }
-  button.primary { background: var(--accent); color: var(--on-accent); }
-  button.quiet { background: transparent; color: var(--ink3); padding: 4px 6px; font-size: 11.5px; }
-  .status { margin: 8px 0 0; font-size: 12px; color: var(--ink2); min-height: 16px; }
-  .status.err { color: #c2410c; }
-  .hidden { display: none; }
+  body {
+    margin: 0;
+    padding: 16px;
+    width: 348px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 13px/1.45 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand svg {
+    display: block;
+    color: var(--ink);
+  }
+  h1 {
+    margin: 0;
+    font: 500 15px/1 var(--sans);
+    letter-spacing: -.025em;
+  }
+  .acct {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .handle {
+    font-size: 12px;
+    color: var(--ink3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 132px;
+  }
+  .preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--r);
+    background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .preview.has-thumb {
+    grid-template-columns: 60px minmax(0, 1fr);
+    align-items: center;
+  }
+  .thumb-wrap {
+    width: 60px;
+    height: 60px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .thumb-wrap img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .preview-meta {
+    min-width: 0;
+  }
+  .preview-meta b {
+    display: block;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .preview-meta span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .img-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink2);
+    font: 500 11.5px/1 var(--sans);
+    cursor: pointer;
+  }
+  .img-toggle:hover { color: var(--ink); }
+  .img-toggle input {
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  label.field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink3);
+    margin: 10px 0 5px;
+    letter-spacing: -.005em;
+  }
+  .col-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="url"],
+  select,
+  textarea {
+    width: 100%;
+    border: 0;
+    border-radius: var(--r);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 9px 11px;
+    font: 400 13px/1.35 var(--sans);
+    outline: none;
+    transition: box-shadow 140ms ease, background-color 140ms ease;
+  }
+  select {
+    appearance: none;
+    padding-right: 28px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23787670' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  textarea {
+    font: 400 13.5px/1.45 var(--sans);
+    min-height: 66px;
+    resize: vertical;
+  }
+  input:focus, select:focus, textarea:focus {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .btn-sub {
+    height: 36px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--r);
+    background: var(--surface);
+    color: var(--ink2);
+    font: 500 12px/1 var(--sans);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-sub:hover { background: var(--surface-2); color: var(--ink); }
+  details.server-opt {
+    margin-top: 10px;
+  }
+  details.server-opt summary {
+    font-size: 11.5px;
+    color: var(--ink3);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+  }
+  details.server-opt summary::-webkit-details-marker { display: none; }
+  details.server-opt summary:hover { color: var(--ink2); }
+  details.server-opt input { margin-top: 6px; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  button.primary {
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 16px;
+    font: 500 12.5px/1 var(--sans);
+    letter-spacing: -.01em;
+    cursor: pointer;
+    background: var(--accent);
+    color: var(--on-accent);
+    transition: background-color 140ms ease, opacity 140ms ease;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:disabled { opacity: .55; cursor: default; }
+  button.quiet {
+    border: 0;
+    background: transparent;
+    color: var(--ink3);
+    padding: 4px 2px;
+    font: 500 12px/1 var(--sans);
+    cursor: pointer;
+  }
+  button.quiet:hover { color: var(--ink); }
+  .hint {
+    margin: 10px 0 0;
+    font-size: 11.5px;
+    color: var(--ink3);
+    line-height: 1.4;
+  }
+  .status {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--ink2);
+    min-height: 16px;
+  }
+  .status.ok { color: var(--accent); font-weight: 500; }
+  .status.err { color: var(--err); }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
   <header>
-    <h1>Ghast</h1>
-    <button id="signout" class="quiet hidden">Sign out</button>
+    <div class="brand">
+      <svg width="17" height="17" viewBox="8 4 104 108" aria-hidden="true">
+        <path fill="currentColor" fill-rule="evenodd" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2ZM46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z"/>
+      </svg>
+      <h1>Ghast</h1>
+    </div>
+    <div id="acct" class="acct hidden">
+      <span id="handle" class="handle"></span>
+      <button id="signout" type="button" class="quiet">Sign out</button>
+    </div>
   </header>
 
   <section id="auth" class="hidden">
-    <label for="host">Ghast server</label>
-    <input id="host" type="url" value="https://ghast.eoinfr7.workers.dev" />
-    <label for="who">Email or handle</label>
-    <input id="who" type="text" placeholder="you@example.com" />
-    <label for="pass">Password</label>
-    <input id="pass" type="password" placeholder="Password" />
+    <label class="field-label" for="who">Email or handle</label>
+    <input id="who" type="text" autocomplete="username" placeholder="you@example.com" />
+    <label class="field-label" for="pass">Password</label>
+    <input id="pass" type="password" autocomplete="current-password" placeholder="Password" />
+    <details class="server-opt">
+      <summary>Custom server</summary>
+      <input id="host" type="url" value="https://ghast.eoinfr7.workers.dev" />
+    </details>
     <div class="row">
-      <button id="open-share" class="quiet">Open in tab instead</button>
-      <button id="signin" class="primary">Sign in</button>
+      <button id="open-share" type="button" class="quiet">Open in tab</button>
+      <button id="signin" type="button" class="primary">Sign in</button>
     </div>
     <p id="auth-err" class="status err"></p>
   </section>
 
   <section id="save" class="hidden">
-    <div class="preview">
-      <b id="tab-title">Current page</b>
-      <span id="tab-url"></span>
+    <div id="preview" class="preview">
+      <div id="thumb-wrap" class="thumb-wrap hidden">
+        <img id="thumb" alt="" />
+      </div>
+      <div class="preview-meta">
+        <b id="tab-title">Current page</b>
+        <span id="tab-url"></span>
+        <label id="img-toggle-wrap" class="img-toggle hidden">
+          <input id="include-image" type="checkbox" checked />
+          <span>Keep page image</span>
+        </label>
+      </div>
     </div>
-    <label for="project">Collection</label>
-    <input id="project" type="text" value="Inbox" placeholder="Collection name" />
-    <label for="why">Why this? (optional)</label>
+
+    <label class="field-label" for="project-select">Collection</label>
+    <div id="col-select-row" class="col-row">
+      <select id="project-select" aria-label="Collection"></select>
+      <button id="new-col-btn" type="button" class="btn-sub">+ New</button>
+    </div>
+    <div id="col-new-row" class="col-row hidden">
+      <input id="project-new" type="text" placeholder="New collection name" maxlength="80" />
+      <button id="cancel-new-btn" type="button" class="btn-sub">Cancel</button>
+    </div>
+
+    <label class="field-label" for="why">Why this? (optional)</label>
     <textarea id="why" placeholder="One line about what caught your eye…"></textarea>
+
     <div class="row">
-      <button id="open-app" class="quiet">Open Ghast</button>
-      <button id="keep" class="primary">Keep in Ghast</button>
+      <button id="open-app" type="button" class="quiet">Open Ghast</button>
+      <button id="keep" type="button" class="primary">Keep in Ghast</button>
     </div>
     <p id="status" class="status"></p>
+    <p class="hint">Tip: right-click any image, quote, or link on a page to save it directly.</p>
   </section>
+
   <script src="popup.js"></script>
 </body>
 </html>
