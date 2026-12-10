@@ -27,6 +27,7 @@ import { GrowthStage, ProfileFont, validProfileBanner, validProfileFont, validPr
 import { Canvas, cleanCanvas, shareableCanvas } from '../../src/core/board';
 import { arenaProxy } from './arena';
 import { embedRelay } from './embed';
+import { openArchiveProxy } from './openarchive';
 
 /** The subset of Cloudflare D1 this service uses. */
 export interface Stmt { bind(...values: unknown[]): Stmt; first<T = any>(): Promise<T | null>; all<T = any>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -398,6 +399,7 @@ export function createApp(env: Env, opts: Options = {}) {
   // Are.na for the web app's import: a narrow pass-through, GET only, to its API and picture host (arena.ts).
   const arena = arenaProxy({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
   const embed = embedRelay({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
+  const openArchive = openArchiveProxy({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
   const forgive = async (name: RateName, subject: string) => run('DELETE FROM rate_limits WHERE key = ?', `${name}:${(await sha256(subject)).slice(0, 24)}`);
 
   // Sessions last ninety days from when they were last used; the date moves at most once a day.
@@ -1060,6 +1062,7 @@ export function createApp(env: Env, opts: Options = {}) {
     if (a === 'admin') return admin(req, parts.slice(1), url);
     if (a === 'arena') return arena(req, parts.slice(1), url);
     if (a === 'embed') return embed(req, parts.slice(1), url);
+    if (a === 'open') return openArchive(req, parts.slice(1), url);
 
     if (a === 'signup' && m === 'POST') {
       await hit(req, 'signupIP');

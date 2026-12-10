@@ -240,64 +240,6 @@
     rs.forEach(function (el) { if (!el.classList.contains('in')) io.observe(el); });
   } else rs.forEach(function (el) { el.classList.add('in'); });
 
-  // Hero constellation: staggered arrival, scroll-coupled parting, and subtle damped pointer parallax.
-  var heroStage = doc.querySelector('[data-hero-stage]');
-  var orbits = $$('[data-constellation] [data-orbit-x]');
-  var ptrTargetX = 0, ptrTargetY = 0, ptrX = 0, ptrY = 0, ptrLoop = false;
-  var finePointer = win.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  orbits.forEach(function (el, idx) {
-    setTimeout(function () { el.classList.add('is-in'); }, 60 + idx * 55);
-  });
-
-  var paintOrbits = function () {
-    if (!heroStage || !orbits.length || paused) return;
-    if (win.innerWidth <= 980) {
-      orbits.forEach(function (el) { el.style.translate = ''; });
-      return;
-    }
-    var r = heroStage.getBoundingClientRect();
-    var h = vh();
-    if (r.bottom < -200 || r.top > h + 200) return;
-    // Scroll progress from 0 (rest at top) to 1 (hero scrolled up out of view).
-    var s = clamp((-r.top) / Math.max(260, r.height * 0.85), -0.15, 1.15);
-    orbits.forEach(function (el) {
-      var ox = +(el.getAttribute('data-orbit-x') || 0);
-      var oy = +(el.getAttribute('data-orbit-y') || 0);
-      var depth = +(el.getAttribute('data-depth') || 1);
-      var x = ox * s + ptrX * 14 * depth;
-      var y = oy * s + ptrY * 10 * depth;
-      el.style.translate = x.toFixed(1) + 'px ' + y.toFixed(1) + 'px';
-    });
-  };
-
-  var tickPtr = function () {
-    ptrLoop = false;
-    if (paused) return;
-    ptrX += (ptrTargetX - ptrX) * 0.1;
-    ptrY += (ptrTargetY - ptrY) * 0.1;
-    paintOrbits();
-    if (Math.abs(ptrTargetX - ptrX) > 0.004 || Math.abs(ptrTargetY - ptrY) > 0.004) {
-      ptrLoop = true;
-      requestAnimationFrame(tickPtr);
-    }
-  };
-  var askPtr = function () { if (!ptrLoop && !paused) { ptrLoop = true; requestAnimationFrame(tickPtr); } };
-
-  if (heroStage && finePointer && orbits.length) {
-    heroStage.addEventListener('pointermove', function (e) {
-      if (paused || win.innerWidth <= 980) return;
-      var r = heroStage.getBoundingClientRect();
-      ptrTargetX = clamp(((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2, -1, 1);
-      ptrTargetY = clamp(((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2, -1, 1);
-      askPtr();
-    }, { passive: true });
-    heroStage.addEventListener('pointerleave', function () {
-      ptrTargetX = 0; ptrTargetY = 0;
-      askPtr();
-    });
-  }
-
   // Drift, settle, scroll-progressive word illumination, and exhibition reel progression.
   var drifts = $$('[data-drift-x], [data-drift-y]'), settles = $$('[data-settle]'), queued = false;
   var spreads = $$('[data-spread]');
@@ -308,7 +250,6 @@
     queued = false;
     if (paused) return;
     var h = vh();
-    paintOrbits();
     drifts.forEach(function (el) {
       var r = (el.closest('section') || el).getBoundingClientRect();
       if (r.bottom < -200 || r.top > h + 200) return;

@@ -45,7 +45,7 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onImportArena }: {
+export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onSaveOpenWork }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
@@ -66,8 +66,8 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   onRenameProject?: (from: string, to: string) => Promise<void> | void;
   onDeleteProject?: (name: string) => Promise<void> | void;
   onShareProject?: (name: string) => void;
-  /** Opens the Are.na import sheet, optionally pre-filled with a public channel URL. */
-  onImportArena?: (url?: string) => void;
+  /** Saves a CC0 open museum archive artwork directly into Ghast. */
+  onSaveOpenWork?: (work: OpenArchiveWork) => Promise<boolean>;
 }) {
   const names = projects.filter(p => !p.archived).map(p => p.name);
   // The shipped examples are shown, marked, and never counted: every figure here is the person's own work.
@@ -260,13 +260,13 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
         </section>}
         <section className="shared-sec people" aria-labelledby="sh-people"><h2 id="sh-people" className="shelf-h">People</h2>
           {where.at === 'explore'
-            ? <ExploreView state={state} go={go} onAccount={onAccount} onImportArena={onImportArena} phoneNewcomer={phoneNewcomer} />
+            ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
             : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
         </section>
       </>}
       {view === 'people' && <section className="people">
         {where.at === 'explore'
-          ? <ExploreView state={state} go={go} onAccount={onAccount} onImportArena={onImportArena} phoneNewcomer={phoneNewcomer} />
+          ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
           : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
       </section>}
       {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
@@ -482,7 +482,17 @@ function HomeScreenHint() {
 }
 
 interface ExploreRoom { handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[] }
-interface ArenaChannelHit { id: number | string; slug: string; title: string; author: string; length: number; updatedAt: string; url: string }
+export interface OpenArchiveWork {
+  id: number;
+  imageId: string;
+  title: string;
+  artist: string;
+  date: string;
+  kind: string;
+  sourceUrl: string;
+  thumbUrl: string;
+  imageUrl: string;
+}
 type ExploreTrouble = 'unreachable' | 'signed-out' | 'missing' | 'refused';
 
 const exploreHost = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -491,10 +501,10 @@ const countWords = (n: number, one: string, many = one + 's') => `${n} ${n === 1
 
 /**
  * Shared -> Explore: curated public Ghast gardens (excluding raw inbox rooms) with instant local filtering
- * and debounced live search across public Are.na channels for 1-click import.
+ * and debounced live search across CC0 public-domain museum archives (Art Institute of Chicago) for 1-tap saving.
  */
-function ExploreView({ state, go, onAccount, onImportArena, phoneNewcomer }: {
-  state: AppState; go: (w: Where) => void; onAccount: () => void; onImportArena?: (url?: string) => void; phoneNewcomer?: boolean;
+function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
+  state: AppState; go: (w: Where) => void; onAccount: () => void; onSaveOpenWork?: (work: OpenArchiveWork) => Promise<boolean>; phoneNewcomer?: boolean;
 }) {
   const [tick, setTick] = useState(0);
   const [ended, setEnded] = useState(false);
@@ -502,9 +512,11 @@ function ExploreView({ state, go, onAccount, onImportArena, phoneNewcomer }: {
   const [res, setRes] = useState<{ key: string; rooms: ExploreRoom[] | null; error: string | null; code: ExploreTrouble | null }>({ key: '', rooms: null, error: null, code: null });
   const [connected, setConnected] = useState<Connected[]>([]);
   const [search, setSearch] = useState('');
-  const [arenaHits, setArenaHits] = useState<ArenaChannelHit[]>([]);
-  const [arenaBusy, setArenaBusy] = useState(false);
-  const [arenaDone, setArenaDone] = useState(false);
+  const [openWorks, setOpenWorks] = useState<OpenArchiveWork[]>([]);
+  const [openBusy, setOpenBusy] = useState(false);
+  const [openDone, setOpenDone] = useState(false);
+  const [savingIds, setSavingIds] = useState<Set<number>>(() => new Set());
+  const [savedIds, setSavedIds] = useState<Set<number>>(() => new Set());
 
   const signedIn = !!state.account;
   const base = state.account?.url || state.serviceURL;
@@ -546,29 +558,40 @@ function ExploreView({ state, go, onAccount, onImportArena, phoneNewcomer }: {
   const q = search.trim();
   useEffect(() => {
     if (q.length < 2 || !signedIn || offline || !base) {
-      setArenaHits([]); setArenaBusy(false); setArenaDone(false);
+      setOpenWorks([]); setOpenBusy(false); setOpenDone(false);
       return;
     }
     const ctrl = new AbortController();
-    setArenaBusy(true); setArenaDone(false);
+    setOpenBusy(true); setOpenDone(false);
     const timer = window.setTimeout(async () => {
       try {
-        const endpoint = onWeb ? `/api/arena/search?q=${encodeURIComponent(q)}` : `${base}/api/arena/search?q=${encodeURIComponent(q)}`;
+        const endpoint = onWeb ? `/api/open/search?q=${encodeURIComponent(q)}` : `${base}/api/open/search?q=${encodeURIComponent(q)}`;
         const r = await fetch(endpoint, { credentials: 'same-origin', signal: ctrl.signal });
-        if (!r.ok) { if (!ctrl.signal.aborted) { setArenaHits([]); setArenaDone(true); } return; }
+        if (!r.ok) { if (!ctrl.signal.aborted) { setOpenWorks([]); setOpenDone(true); } return; }
         const body = await r.json().catch(() => null);
         if (!ctrl.signal.aborted) {
-          setArenaHits(Array.isArray(body?.channels) ? body.channels : []);
-          setArenaDone(true);
+          setOpenWorks(Array.isArray(body?.works) ? body.works : []);
+          setOpenDone(true);
         }
       } catch {
-        if (!ctrl.signal.aborted) { setArenaHits([]); setArenaDone(true); }
+        if (!ctrl.signal.aborted) { setOpenWorks([]); setOpenDone(true); }
       } finally {
-        if (!ctrl.signal.aborted) setArenaBusy(false);
+        if (!ctrl.signal.aborted) setOpenBusy(false);
       }
     }, 350);
     return () => { window.clearTimeout(timer); ctrl.abort(); };
   }, [q, signedIn, offline, base]);
+
+  const saveWork = async (work: OpenArchiveWork) => {
+    if (!onSaveOpenWork || savingIds.has(work.id) || savedIds.has(work.id)) return;
+    setSavingIds(prev => new Set(prev).add(work.id));
+    try {
+      const ok = await onSaveOpenWork(work);
+      if (ok) setSavedIds(prev => new Set(prev).add(work.id));
+    } finally {
+      setSavingIds(prev => { const next = new Set(prev); next.delete(work.id); return next; });
+    }
+  };
 
   if (!base) return (
     <Empty title="Not connected to a Ghast service">
@@ -620,8 +643,8 @@ function ExploreView({ state, go, onAccount, onImportArena, phoneNewcomer }: {
         <Icon d={I.search} size={15} />
         <input
           value={search}
-          aria-label="Search Ghast gardens and public Are.na channels"
-          placeholder="Search Ghast gardens & public Are.na channels…"
+          aria-label="Search Ghast gardens and open museum archives"
+          placeholder="Search Ghast gardens & open museum archives…"
           spellCheck={false}
           onChange={e => setSearch(e.target.value)}
           onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
@@ -649,26 +672,48 @@ function ExploreView({ state, go, onAccount, onImportArena, phoneNewcomer }: {
       )}
 
       {q.length >= 2 && (
-        <section className="explore-arena" aria-label="Public channels on Are.na">
-          <h3 className="explore-sub">Public channels on Are.na</h3>
+        <section className="explore-open" aria-label="From open museum archives">
+          <div className="explore-open-head">
+            <h3 className="explore-sub">From open museum archives · CC0</h3>
+            <span className="explore-open-src">Art Institute of Chicago</span>
+          </div>
           {!signedIn ? (
-            <p className="explore-arena-note">Sign in to search and import public Are.na channels. <button type="button" className="link" onClick={onAccount}>Sign in</button></p>
-          ) : arenaBusy ? (
-            <p className="explore-arena-note" role="status">Searching Are.na…</p>
-          ) : arenaHits.length > 0 ? (
-            <ul className="arena-hits">
-              {arenaHits.map(ch => (
-                <li key={String(ch.id)} className="arena-hit">
-                  <div className="arena-hit-copy">
-                    <b className="arena-hit-title">{ch.title}</b>
-                    <span className="arena-hit-meta">@{ch.author} · {countWords(ch.length, 'block')}</span>
-                  </div>
-                  <button type="button" className="arena-import-btn" onClick={() => onImportArena?.(ch.url)}>Import</button>
-                </li>
-              ))}
+            <p className="explore-open-note">Sign in to search and save from open museum archives. <button type="button" className="link" onClick={onAccount}>Sign in</button></p>
+          ) : openBusy ? (
+            <p className="explore-open-note" role="status">Searching open museum archives…</p>
+          ) : openWorks.length > 0 ? (
+            <ul className="open-grid">
+              {openWorks.map(w => {
+                const isSaving = savingIds.has(w.id);
+                const isSaved = savedIds.has(w.id);
+                const imgSrc = onWeb ? w.thumbUrl : `${base}${w.thumbUrl}`;
+                const attribution = [w.artist, w.date].filter(Boolean).join(' · ') || w.kind || 'Public domain';
+                return (
+                  <li key={w.id} className="open-card">
+                    <div className="open-frame">
+                      <img src={imgSrc} alt={w.title} loading="lazy" decoding="async" />
+                    </div>
+                    <div className="open-body">
+                      <div className="open-copy">
+                        <b className="open-title" title={w.title}>{w.title}</b>
+                        <span className="open-meta" title={attribution}>{attribution}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className={`open-save-btn${isSaved ? ' saved' : ''}`}
+                        disabled={isSaving || isSaved}
+                        onClick={() => saveWork(w)}
+                        aria-label={isSaved ? `Saved ${w.title}` : `Save ${w.title} to Ghast`}
+                      >
+                        {isSaving ? 'Saving…' : isSaved ? 'Saved' : '+ Save'}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
-          ) : arenaDone ? (
-            <p className="explore-arena-note">No public Are.na channels found for “{q}”.</p>
+          ) : openDone ? (
+            <p className="explore-open-note">No public-domain works found for “{q}”.</p>
           ) : null}
         </section>
       )}

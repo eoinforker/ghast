@@ -154,7 +154,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .pill:active { background: var(--ink-3); color: var(--paper); }
 .pill.go:active { background: var(--go-press); color: var(--go-ink); }
 .bar-word:active { background: var(--fill-2); color: var(--ink); }
-.pill.big { height: 42px; padding: 0 19px; font-size: 15.5px; }
+.pill.big { height: 46px; padding: 0 22px; font-size: 15.5px; }
 .chip { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 14px/1 var(--sans); }
 .chip.file { font: 400 13px/1 var(--mono); letter-spacing: 0; color: var(--ink-3); }
 /* A file name is only there while it follows a pointer: never a still sticker, on a phone or with motion off. */
@@ -385,11 +385,12 @@ html:has(.menu[open]) { overflow: hidden; }
 .define > p, .q-row > p { color: var(--ink-2); }
 .beliefs { margin: 0; padding: 0 0 0 1.3em; display: grid; gap: 14px; color: var(--ink-2); }
 .beliefs b { color: var(--ink); font-weight: 600; }
-.prices { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 18px; }
-.prices li { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; }
-.prices span { color: var(--ink-3); font-size: 16px; }
-.prices span b { display: block; color: var(--ink); font-size: 18px; font-weight: 600; }
-.prices li > b { font-weight: 500; white-space: nowrap; }
+.prices { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 10px; }
+.prices li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 28px; padding: 22px 26px; border-radius: var(--r); background: var(--fill); }
+.prices span { color: var(--ink-3); font-size: 15.5px; line-height: 1.45; }
+.prices span b { display: block; margin-bottom: 4px; color: var(--ink); font: 500 18px/1.25 var(--say); letter-spacing: -.022em; }
+.prices li > b { color: var(--ink); font: 400 clamp(20px, 1.8vw, 24px)/1.1 var(--say); letter-spacing: -.03em; white-space: nowrap; }
+.prices li:first-child > b { color: var(--go); }
 
 /* The film: a small card in the second screen opens it in a dialog, with the browser's own controls and nothing else. */
 .film-card { display: inline-flex; align-items: center; gap: 16px; margin: 20px auto 0; padding: 8px 20px 8px 8px; border-radius: var(--r); background: var(--fill); color: var(--ink); text-align: left; text-decoration: none; }
@@ -430,25 +431,25 @@ html:has(.menu[open]) { overflow: hidden; }
 .foot-legal { margin-top: 12px; color: var(--ink-3); font-size: 13px; }
 
 /* The other pages: a big line, sometimes a photograph, then one quiet column. */
-.page-hero { padding-top: clamp(40px, 7vh, 90px); }
-.page-hero h1 { font-size: clamp(40px, 5.4vw, 76px); max-width: 12em; }
-.page-hero .object.print { width: min(520px, 76vw); margin-top: 28px; }
+.page-hero { padding-top: clamp(54px, 8vh, 104px); padding-bottom: clamp(12px, 2vh, 24px); }
+.page-hero h1 { font-size: clamp(40px, 5.4vw, 76px); max-width: 13.5em; line-height: .96; letter-spacing: -.038em; font-weight: 400; }
+.page-hero .object.print { width: min(560px, 82vw); margin-top: clamp(32px, 4.5vh, 48px); }
 .page-hero .object.print img { border-radius: var(--r); }
 .page-hero .app-pic img, .log-pic img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
 .page-hero h1.serif { font-family: var(--argue); font-weight: 400; letter-spacing: -.025em; line-height: .96; }
-.page-hero .object { width: min(560px, 70vw); margin-top: calc(-1 * clamp(8px, 1.6vw, 24px)); }
+.page-hero .object { width: min(480px, 64vw); margin-top: clamp(18px, 3vh, 36px); }
 /* A picture of the app sits under the words, never over the heading: it comes after the generic object so its margin wins. */
-.page-hero .object.app-pic { width: min(880px, 100%); margin: 44px auto 0; }
-.page-hero .lede { margin-top: 28px; }
-.prose { max-width: calc(38rem + 40px); margin: 0 auto; padding: 96px 20px 40px; }
-.prose h2 { margin: 56px 0 12px; font-size: 30px; font-weight: 400; letter-spacing: -.034em; line-height: 1.04; }
+.page-hero .object.app-pic { width: min(920px, 100%); margin: clamp(34px, 4.8vh, 52px) auto 0; }
+.page-hero .lede { max-width: 34em; margin-top: clamp(24px, 3.4vh, 38px); color: var(--ink-2); font-size: clamp(18px, 1.45vw, 21px); line-height: 1.46; letter-spacing: -.014em; }
+.prose { max-width: calc(40rem + 40px); margin: 0 auto; padding: clamp(64px, 8vh, 96px) 20px 44px; }
+.prose h2 { margin: 60px 0 14px; font-size: clamp(28px, 2.5vw, 34px); font-weight: 400; letter-spacing: -.034em; line-height: 1.06; }
 .prose h2:first-child { margin-top: 0; }
-.prose h3 { margin: 26px 0 6px; font-size: 18px; font-weight: 600; }
-.prose p, .prose li { color: var(--ink-2); }
-.prose p + p { margin-top: 14px; }
-.prose ul, .prose ol { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; }
-.prose .first { font-size: 21px; line-height: 1.4; color: var(--ink); letter-spacing: -.02em; }
-.prose .say { margin: 72px 0; color: var(--ink); font: 400 clamp(28px, 3vw, 40px)/1.12 var(--argue); letter-spacing: -.015em; text-align: center; }
+.prose h3 { margin: 28px 0 8px; font-size: 18px; font-weight: 600; color: var(--ink); }
+.prose p, .prose li { color: var(--ink-2); line-height: 1.58; }
+.prose p + p { margin-top: 16px; }
+.prose ul, .prose ol { margin: 14px 0 0; padding-left: 1.2em; display: grid; gap: 10px; }
+.prose .first { font-size: clamp(20px, 1.6vw, 23px); line-height: 1.46; color: var(--ink); letter-spacing: -.018em; }
+.prose .say { margin: clamp(56px, 8vh, 84px) 0; color: var(--ink); font: 400 clamp(28px, 3vw, 42px)/1.12 var(--argue); letter-spacing: -.015em; text-align: center; }
 .prose .say.big { font-size: clamp(52px, 6.4vw, 96px); line-height: .96; }
 .prose .center { text-align: center; }
 /* A photograph (or one of the owner's films) in the column, at its own shape, with one short grey line under it. */
@@ -462,55 +463,56 @@ html:has(.menu[open]) { overflow: hidden; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gap { background: #4a3f12; color: #fff3c2; } }
 :root[data-theme="dark"] .gap { background: #4a3f12; color: #fff3c2; }
 
-/* Compare pages: two short entries per question, the pill at the end of each. */
-.cmp { max-width: calc(38rem + 40px); margin: 0 auto; padding: 0 20px; }
-.cmp section { padding: 72px 0 0; }
-.cmp h2 { font-size: clamp(28px, 2.8vw, 38px); font-weight: 400; letter-spacing: -.036em; line-height: 1.04; color: var(--ink); text-align: center; }
-.cmp dl { margin: 26px 0 0; display: grid; gap: 18px; }
-.cmp dt { font-weight: 500; }
-.cmp dd { margin: 4px 0 0; color: var(--ink-2); }
+/* Compare pages: crisp architectural editorial rows, generous breathing room, high contrast in both themes. */
+.cmp { max-width: calc(46rem + 40px); margin: 0 auto; padding: 0 20px; }
+.cmp section { padding: clamp(56px, 7vh, 84px) 0 0; }
+.cmp h2 { font-size: clamp(28px, 2.8vw, 40px); font-weight: 400; letter-spacing: -.036em; line-height: 1.04; color: var(--ink); text-align: center; }
+.cmp dl { margin: 30px 0 0; display: grid; gap: 12px; }
+.cmp dt { font-weight: 500; color: var(--ink); }
+.cmp dd { margin: 8px 0 0; color: var(--ink-2); line-height: 1.54; }
 .cmp section > .pill { display: flex; width: max-content; margin: 26px auto 0; }
-.cmp .better { padding: 16px 18px; border-radius: var(--r); background: var(--fill); }
+.cmp .better { padding: 18px 22px; border-radius: var(--r); background: var(--fill); }
 /* One example followed all the way through: what was kept and let go with its why, the standard it fed, and what an agent reads. */
-.chain { max-width: 880px; margin: 44px auto 0; display: grid; gap: 44px; text-align: left; }
-.ch-intro { max-width: 34em; margin: 0 auto; color: var(--ink-2); font-size: 17px; line-height: 1.45; text-align: center; text-wrap: pretty; }
+.chain { max-width: 880px; margin: 48px auto 0; display: grid; gap: 44px; text-align: left; }
+.ch-intro { max-width: 36em; margin: 0 auto; color: var(--ink-2); font-size: 17px; line-height: 1.5; text-align: center; text-wrap: pretty; }
 .ch-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 48px); align-items: start; justify-items: center; }
 .ch-pair .blk img { width: auto; max-width: 100%; max-height: 460px; }
 .ch-pair > div { width: 100%; }
-.ch-k { display: block; margin-bottom: 10px; color: var(--ink-3); font-size: 14px; letter-spacing: 0; }
-.ch-step { max-width: 40rem; width: 100%; margin: 0 auto; }
-.ch-step h2 { margin: 0 0 12px; color: var(--ink-3); font: 500 15px/1.3 var(--sans); letter-spacing: 0; }
+.ch-k { display: block; margin-bottom: 10px; color: var(--ink-3); font: 400 14px/1.2 var(--sans); letter-spacing: 0; }
+.ch-step { max-width: 42rem; width: 100%; margin: 0 auto; }
+.ch-step h2 { margin: 0 0 12px; color: var(--ink-3); font: 500 15px/1.3 var(--sans); letter-spacing: 0; text-align: left; }
 .ch-step .std-say { margin: 0; }
-.ch-from { margin: 12px 0 0; color: var(--ink-3); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
-.ch-agent { margin: 0; padding: 18px 20px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font: 400 13.5px/1.6 var(--mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.cmp .only { gap: 6px; }
-.cmp .only dt:not(:first-child) { margin-top: 18px; }
-.cmp .only dt { font: 400 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
-.cmp .say { margin: 26px 0 0; color: var(--ink-2); }
-.cmp-quiet { margin: 18px 0 0; color: var(--ink-3); font-size: 16px; }
-.rows { margin-top: 26px; display: grid; gap: 30px; }
-.rows h3 { margin: 0 0 6px; font: 400 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
-.rows p { margin: 6px 0 0; color: var(--ink-2); }
+.ch-from { margin: 12px 0 0; color: var(--ink-3); font-size: 15px; line-height: 1.48; text-wrap: pretty; }
+.ch-agent { margin: 0; padding: 20px 22px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font: 400 13.5px/1.62 var(--mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmp .only { gap: 10px; }
+.cmp .only > div { padding: 22px 26px; border-radius: var(--r); background: var(--fill); }
+.cmp .only dt { font: 500 clamp(19px, 1.75vw, 22px)/1.2 var(--say); letter-spacing: -.028em; color: var(--ink); }
+.cmp .only dd { font-size: 16.5px; }
+.cmp .say { max-width: 38rem; margin: 28px auto 0; color: var(--ink-2); line-height: 1.56; }
+.cmp-quiet { max-width: 38rem; margin: 18px auto 0; color: var(--ink-3); font-size: 16px; line-height: 1.5; }
+.rows { margin-top: 30px; display: grid; gap: 12px; }
+.rows > div { padding: 22px 26px; border-radius: var(--r); background: var(--fill); }
+.rows h3 { margin: 0 0 10px; font: 500 clamp(19px, 1.75vw, 22px)/1.2 var(--say); letter-spacing: -.028em; color: var(--ink); }
+.rows p { margin: 8px 0 0; color: var(--ink-2); font-size: 16.5px; line-height: 1.52; }
 .rows p b, .both p b { font-weight: 500; color: var(--ink); }
-.both figure { width: min(420px, 80%); margin: 30px auto 0; }
+.both figure { width: min(440px, 84%); margin: 32px auto 0; }
 .both figure.blk { width: 100%; }
 .both figure img { display: block; width: 100%; height: auto; }
-.both p { margin: 22px 0 0; color: var(--ink-2); }
+.both p { max-width: 38rem; margin: 22px auto 0; color: var(--ink-2); line-height: 1.56; }
 .both .cmp-quiet { color: var(--ink-3); font-size: 16px; }
-/* Other comparisons: a ruled list, the question, one line, an arrow. */
-.others { max-width: 760px; margin: 56px auto 0; padding: 0 20px; list-style: none; }
-.others { display: grid; gap: 4px; }
-.others a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: center; padding: 18px 20px; border-radius: var(--r); color: var(--ink); font-weight: 400; text-decoration: none; }
-.others b { font: 400 clamp(20px, 2vw, 26px)/1.1 var(--say); letter-spacing: -.035em; }
-.others span { grid-column: 1; color: var(--ink-3); font-size: 16px; }
+/* Other comparisons: crisp architectural rows with clear question, subline and arrow. */
+.others { max-width: calc(46rem + 40px); margin: clamp(56px, 7vh, 80px) auto 0; padding: 0 20px; list-style: none; display: grid; gap: 10px; }
+.others a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: center; padding: 22px 26px; border-radius: var(--r); background: var(--fill); color: var(--ink); font-weight: 400; text-decoration: none; }
+.others b { font: 400 clamp(21px, 2vw, 26px)/1.12 var(--say); letter-spacing: -.032em; }
+.others span { grid-column: 1; color: var(--ink-2); font-size: 15.5px; line-height: 1.44; }
 .others i { grid-column: 2; grid-row: 1 / 3; font-style: normal; color: var(--ink-3); font-size: 20px; }
-@media (hover: hover) and (pointer: fine) { .others a:hover { background: var(--fill); color: var(--ink); } .others a:hover i { color: var(--ink); } }
-.others a:active { background: var(--fill-2); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .others a:hover { background: var(--fill-2); color: var(--ink); } .others a:hover i { color: var(--ink); } }
+.others a:active { background: var(--fill-3); color: var(--ink); }
 .others a:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
 
-/* Pricing: the home page's ruled list, then what each includes in two ruled columns. No cards, no ticks. */
-.price-list { max-width: 860px; margin: 56px auto 0; padding: 0 20px; }
-.includes { max-width: 860px; margin: 64px auto 0; padding: 0 20px; }
+/* Pricing: crisp editorial rows, then what each includes. */
+.price-list { max-width: 880px; margin: clamp(44px, 6vh, 68px) auto 0; padding: 0 20px; }
+.includes { max-width: 880px; margin: 64px auto 0; padding: 0 20px; }
 .includes h2 { font: 400 clamp(24px, 2.4vw, 32px)/1.1 var(--say); letter-spacing: -.035em; }
 .inc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 22px; }
 .inc-cols h3 { padding-bottom: 6px; font: 600 17px/1.3 var(--sans); letter-spacing: -.015em; }
@@ -519,19 +521,20 @@ html:has(.menu[open]) { overflow: hidden; }
 @media (max-width: 700px) { .inc-cols { grid-template-columns: 1fr; gap: 28px; } }
 
 /* Download. */
-.gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1040px; margin: 56px auto 0; padding: 0 20px; }
-.get { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: var(--r); background: var(--fill); }
-.get h2 { font-size: 34px; font-weight: 400; letter-spacing: -.036em; line-height: 1.04; }
-.get p { color: var(--ink-2); font-size: 15.5px; }
-.get .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1040px; margin: 36px auto 0; padding: 0 20px; }
+.get { display: flex; flex-direction: column; gap: 14px; padding: 28px 26px; border-radius: var(--r); background: var(--fill); text-align: left; }
+.get h2 { font-size: 30px; font-weight: 400; letter-spacing: -.034em; line-height: 1.04; color: var(--ink); }
+.get p { color: var(--ink-2); font-size: 15.5px; line-height: 1.48; }
+.get .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+.get .chip { height: 32px; padding: 0 13px; background: var(--card); color: var(--ink-2); font-size: 13.5px; }
 .get .here { display: none; color: var(--go); font-size: 13px; font-weight: 500; }
 .get.on { background: var(--tint); }
 .get.on .here { display: block; }
 /* The download page leads with the browser; the desktop apps follow, quietly. */
-.hero-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 26px; }
-.desk-head { max-width: 860px; margin: 56px auto 0; padding: 0 20px; text-align: center; }
+.hero-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+.desk-head { max-width: 860px; margin: clamp(56px, 7vh, 80px) auto 0; padding: 0 20px; text-align: center; }
 .desk-head h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -.036em; line-height: 1.04; }
-.desk-head > p:not(.fine) { max-width: 34em; margin: 14px auto 0; color: var(--ink-2); }
+.desk-head > p:not(.fine) { max-width: 36em; margin: 14px auto 0; color: var(--ink-2); line-height: 1.5; }
 .desk-head .fine a { color: var(--ink-2); }
 /* Under Open Ghast on a phone, one quiet line on keeping it on the home screen (filled by site.js for iPhone or Android). */
 .a2hs { margin: 10px auto 0; max-width: 30em; color: var(--ink-3); font-size: 13px; line-height: 1.35; text-align: center; }
@@ -546,23 +549,23 @@ html:has(.menu[open]) { overflow: hidden; }
 [data-os="phone"] .phone { display: block; }
 
 /* Changelog. */
-.log { max-width: calc(44rem + 40px); margin: 0 auto; padding: 80px 20px 40px; }
-.log article { display: grid; grid-template-columns: 9rem 1fr; gap: 24px; padding: 32px 0; }
+.log { max-width: calc(48rem + 40px); margin: 0 auto; padding: clamp(56px, 7vh, 88px) 20px 44px; }
+.log article { display: grid; grid-template-columns: 10rem 1fr; gap: 28px 36px; padding: 36px 0; }
 .log-pic { margin: 0 0 24px; }
 .log-more { margin-top: 18px; }
 .log-more summary { display: inline-flex; align-items: center; height: 34px; padding: 0 15px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 14.5px/1 var(--sans); cursor: pointer; list-style: none; }
 .log-more summary::-webkit-details-marker { display: none; }
 @media (hover: hover) and (pointer: fine) { .log-more summary:hover { background: var(--fill-2); color: var(--ink); } }
 .log-more summary:active { background: var(--fill-3); color: var(--ink); }
-.log header b { display: block; font-family: var(--mono); font-weight: 400; font-size: 15px; }
+.log header b { display: block; font-family: var(--mono); font-weight: 400; font-size: 15px; color: var(--ink); }
 .log header .label { color: var(--ink-3); font-size: 14px; }
-.log h2 { font-size: 28px; font-weight: 400; letter-spacing: -.034em; line-height: 1.06; }
-.log h3 { margin: 22px 0 6px; font-size: 17px; font-weight: 600; }
-.log p, .log li { color: var(--ink-2); font-size: 17px; }
+.log h2 { font-size: clamp(26px, 2.4vw, 32px); font-weight: 400; letter-spacing: -.034em; line-height: 1.08; }
+.log h3 { margin: 22px 0 6px; font-size: 17px; font-weight: 600; color: var(--ink); }
+.log p, .log li { color: var(--ink-2); font-size: 17px; line-height: 1.56; }
 .log ul { padding-left: 1.2em; display: grid; gap: 6px; margin: 8px 0 0; }
 
 /* The colophon, built from Ghast's own blocks. */
-.made { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; max-width: 1040px; margin: 64px auto 0; padding: 0 20px; }
+.made { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 26px; max-width: 1080px; margin: clamp(44px, 6vh, 68px) auto 0; padding: 0 20px; }
 .made .blk figcaption { margin-top: 10px; }
 .made .kind { text-align: left; font: 400 15px/1.4 var(--sans); }
 .blk img.photo { outline: 0; background: none; }

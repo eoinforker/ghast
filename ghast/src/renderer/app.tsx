@@ -27,7 +27,7 @@ import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
 import { CommitButton, Decisions, DirectionBar, DirectionRows } from './views/decisions';
-import { Home, LibView } from './views/home';
+import { Home, LibView, OpenArchiveWork } from './views/home';
 import { LookBack } from './views/lookback';
 import { Where } from './views/people';
 import { routeLink, updateRow } from '../core/update';
@@ -122,8 +122,6 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [thread, setThread] = useState<string | null>(null);
   const [lens, setLens] = useState<LensID>('agent');
   const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'import' | 'newCollection' | 'extension' | null>(null);
-  const [arenaSeed, setArenaSeed] = useState('');
-  const openArena = (url = '') => { setArenaSeed(url); setSheet('arena'); };
   const [addToIds, setAddToIds] = useState<string[] | null>(null);
   const [pubSyncing, setPubSyncing] = useState(false);
   const [keys, setKeys] = useState(false);
@@ -811,6 +809,36 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const syncBusy = pubSyncing || state.sync?.state === 'sending' || state.sync?.state === 'receiving';
   const syncOff = state.sync?.state === 'offline';
   const showSync = !!state.account && (syncBusy || syncOff);
+  const saveOpenWork = async (work: OpenArchiveWork): Promise<boolean> => {
+    const into = (current && !state.projects.find(p => p.name === current)?.example ? current : inbox) || 'Inbox';
+    const base = state.account?.url || state.serviceURL;
+    const url = onWeb ? work.imageUrl : `${base}${work.imageUrl}`;
+    try {
+      const res = await fetch(url, { credentials: 'same-origin' });
+      if (!res.ok) { toast('That artwork couldn’t be fetched.'); return false; }
+      const type = (res.headers.get('content-type') ?? 'image/jpeg').split(';')[0].trim().toLowerCase() || 'image/jpeg';
+      const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : type === 'image/gif' ? 'gif' : 'jpg';
+      const buf = await res.arrayBuffer();
+      const safeName = `${work.title.replace(/[^\w\s-]/g, '').trim().slice(0, 80) || `artwork-${work.id}`}.${ext}`;
+      const made = await call<Entry | null>('keepPicture', into, safeName, buf, type, '');
+      if (!made?.id) { toast('That artwork couldn’t be saved.'); return false; }
+      const attribution = [work.artist, work.date].filter(Boolean).join(', ');
+      await call('update', made.id, {
+        title: work.title.slice(0, 300),
+        link: work.sourceUrl,
+        sourceApp: 'Art Institute of Chicago',
+        label: (attribution ? `${work.title} — ${attribution}` : work.title).slice(0, 200),
+        body: attribution ? `${attribution} · Art Institute of Chicago (CC0)` : 'Art Institute of Chicago (CC0)',
+      });
+      setDraftWhy('');
+      setWhyFor({ ids: [made.id], into });
+      setPop('why');
+      return true;
+    } catch {
+      toast('That artwork couldn’t be saved.');
+      return false;
+    }
+  };
 
   return (
     <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`} onContextMenu={blockMenu} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(true); } }} onDragLeave={e => { if (e.currentTarget === e.target) setDropping(false); }} onDrop={onDrop}>
@@ -853,7 +881,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       <main className="main" onPointerDown={gridDown}>
         {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} /></div>
-        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onImportArena={openArena} /></div> : current && meta && (
+        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
           <div className="content" key={current}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
               onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onShare={() => setSheet('share')}
@@ -1073,7 +1101,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       )}
       {sheet === 'extension' && <ExtensionSheet onClose={() => setSheet(null)} toast={toast} />}
       {sheet === 'account' && <AccountSheet state={state} onClose={() => setSheet(null)} toast={toast} />}
-      {sheet === 'arena' && <ArenaSheet state={state} project={view === 'project' ? current : null} initialChannel={arenaSeed} onClose={() => { setSheet(null); setArenaSeed(''); }} onOpen={name => open(name)} toast={toast} />}
+      {sheet === 'arena' && <ArenaSheet state={state} project={view === 'project' ? current : null} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
       {sheet === 'import' && <ImportSheet project={view === 'project' && current ? current : inbox ?? 'Inbox'} projects={state.projects.filter(p => !p.archived && !p.example).map(p => p.name)} onDone={name => open(name)} onClose={() => setSheet(null)} toast={toast} />}
       {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}

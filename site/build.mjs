@@ -264,7 +264,7 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
   // Rewrite /assets/(site|home).(css|js) to their SHA-256 content-hashed filenames for guaranteed cache busting.
   html = html.replace(/\/assets\/((?:site|home)\.(?:css|js))/g, (_, name) => `/assets/${FINGERPRINTS[name].hashed}`);
   // The bar and the menu mark the page you are on (and the section, for a page inside one).
-  html = html.replace(/<header class="bar">[\s\S]*?<\/header>/, (bar) => bar.replace(/<a (class="bar-word" )?href="(\/[^"]*)">/g, (a, c, h) =>
+  html = html.replace(/<header class="bar">[\s\S]*?<\/header>/, (bar) => bar.replace(/<a (class="bar-word[^"]*" )?href="(\/[^"]*)">/g, (a, c, h) =>
     h === path ? `<a ${c || ''}href="${h}" aria-current="page">` : h !== '/' && path.startsWith(h) ? `<a ${c || ''}href="${h}" aria-current="true">` : a));
   const target = meta.out ? join(out, meta.out) : join(out, path, 'index.html');
   mkdirSync(dirname(target), { recursive: true });
