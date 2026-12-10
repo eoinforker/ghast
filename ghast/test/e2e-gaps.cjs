@@ -178,8 +178,8 @@ async function launch(data, env = {}) {
     assert.ok(await win.evaluate(() => document.activeElement?.getAttribute('aria-label')?.startsWith('Day of the look-back')), 'focus is handed back to the button');
     await win.locator('.settings .choose-btn[aria-label^="Hour of the look-back"]').click(); await win.keyboard.press('Escape');
     assert.equal(await win.locator('.settings .choose-list').count(), 0); assert.equal(await win.locator('.settings').count(), 1, 'Escape closes the list, not the page');
-    await win.locator('.set-nav button', { hasText: 'Intelligence' }).click();
-    await win.locator('#set-intelligence .seg button', { hasText: 'Claude' }).click();
+    await win.locator('.set-nav button', { hasText: 'Agents & AI' }).click();
+    await win.locator('#set-agents .seg button', { hasText: 'Claude' }).click();
     await win.locator('.settings input[aria-label="API key"]').fill('sk-ant-test-not-a-real-key'); await win.locator('.settings input[aria-label="Figma token"]').fill('figd_test_not_a_real_token'); await win.locator('.settings input[aria-label="API key"]').focus();
     s = await until('both are held', async () => { const st = await state(); return st.settings.ai.key && st.settings.figmaToken ? st : null; });
     assert.doesNotMatch(JSON.stringify(s.settings), /sk-ant-test|figd_test/, 'a window is told a key is held, never the key');
@@ -187,13 +187,13 @@ async function launch(data, env = {}) {
     assert.equal(s.keeping, 'keychain');
     assert.match(onDisk().ai.key, /^enc:/); assert.match(onDisk().figmaToken, /^enc:/);
     assert.doesNotMatch(fs.readFileSync(settingsFile, 'utf8'), /sk-ant-test|figd_test/, 'neither is on disk as typed');
-    assert.match(await win.locator('#set-intelligence').innerText(), /sealed by/);
+    assert.match(await win.locator('#set-agents').innerText(), /Sealed in/);
     // And it still opens where it is used: Ask's plan runs only when there is a key to send it with.
     const plan = await call('askPlan', 'what about contrast', null);
     assert.ok(plan && plan.sent.provider === 'anthropic' && plan.reply.includes('Contrast'), 'the sealed key is opened where it is used');
     await pic('gaps-settings-key');
     // A sheet leaves the way it came.
-    await win.locator('.set-nav button', { hasText: 'Account' }).click(); await win.locator('.settings .btn', { hasText: 'Sign in' }).click(); await win.waitForSelector('.sheet');
+    await win.locator('.set-nav button', { hasText: 'General' }).click(); await win.locator('.settings .btn', { hasText: 'Sign in' }).click(); await win.waitForSelector('.sheet');
     assert.equal(await win.locator('.acct-adv').getAttribute('aria-expanded'), 'true', 'with no service of its own, the address is asked for');
     await win.keyboard.press('Escape');
     // What leaves is a still copy, out of reach: nothing looking for the sheet finds it, and nothing in it can be used or read.
@@ -296,10 +296,10 @@ async function launch(data, env = {}) {
     const disk = fs.readFileSync(path.join(root, 'settings.json'), 'utf8');
     assert.doesNotMatch(disk, /figd_typed_long_ago|AIza-typed-long-ago/, 'keys left as typed are sealed the first time they are read'); assert.match(JSON.parse(disk).ai.key, /^enc:/); assert.equal(JSON.parse(disk).ai.provider, 'gemini');
     assert.deepEqual(s.front, { ok: false, why: 'wayland' });
-    // Quiet is not offered as if it worked: the dock says what is in effect, Settings says why.
+    // Quiet is not offered as if it worked: YouMenu stays calm, and Settings -> Capture says why.
     await win.locator('.dock .me').click(); await win.waitForSelector('.me-menu');
-    assert.match(await win.locator('.me-menu').innerText(), /Automatic capture is off[\s\S]*can’t run on this desktop/); assert.equal(await win.locator('.me-menu [role=radiogroup][aria-label=Documenting]').count(), 0);
-    await win.locator('.me-menu .btn', { hasText: 'Why' }).click(); await win.waitForSelector('.settings .set-cant');
+    assert.equal(await win.locator('.me-menu [role=radiogroup][aria-label=Documenting]').count(), 0);
+    await win.locator('.me-menu .pop-row', { hasText: 'Settings' }).click(); await win.waitForSelector('.settings .set-cant');
     assert.match(await win.locator('.set-cant').innerText(), /Wayland[\s\S]*which window is in front[\s\S]*Capturing by hand/);
     assert.equal(await win.locator('.settings .modes [role=radio][aria-disabled=true]').count(), 2); assert.equal(await win.locator('.settings .modes [role=radio][aria-checked=true]').innerText().then(t => t.split('\n')[0].trim()), 'Off');
     await win.locator('.settings .modes [role=radio]').first().click({ force: true }); await sleep(200); assert.equal((await state()).settings.mode, 'quiet', 'the setting is left as it was, for a desktop that can');
