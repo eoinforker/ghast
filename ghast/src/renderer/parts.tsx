@@ -184,7 +184,9 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
   const whyText = entry.rationale.trim();
   // A note's or a quote's words are its picture: the grey line under it doesn't say them a second time.
   const said = !entry.imageFile && !video && entry.kind !== 'link' && !!title.trim() && (text ?? '').trim().startsWith(title.trim().replace(/…$/, '').trim());
-  const line = said ? KIND_LABEL[entry.kind] : title;
+  // A link drawn as its words (no picture) already shows its title large: the line under it names the site instead.
+  const linkSaid = entry.kind === 'link' && !entry.imageFile && !video && !!entry.title.trim() && title === entry.title;
+  const line = said ? KIND_LABEL[entry.kind] : linkSaid ? domainOf(entry.link) : title;
   const renderWhy = (s: string) => highlight?.trim()
     ? highlightParts(s, highlight).map((p, i) => p.hit ? <mark key={i} className="why-hit">{p.text}</mark> : p.text)
     : s;
@@ -219,7 +221,10 @@ export const domainOf = (url?: string) => { try { return new URL(url ?? '').host
 /** A link: where it goes, then its title. Plain, like a reference written on a card. */
 export function LinkCard({ entry }: { entry: Entry }) {
   const domain = domainOf(entry.link) || 'link';
-  const title = (entry.label && entry.label !== entry.link ? entry.label : '') || entry.title || domain;
+  // A label that is only the address as it was pasted gives way to the title the page was read for.
+  const addressy = (t: string) => !/\s/.test(t) && /^(\w+:\/\/)?[\w-]+(\.[\w-]+)+(\/|$)/i.test(t);
+  const label = entry.label && entry.label !== entry.link ? entry.label : '';
+  const title = (label && !addressy(label) ? label : '') || entry.title || label || domain;
   // A link kept with no title of its own is named by its site, large, and the rest of its address under it, small.
   const bare = (entry.link ?? '').replace(/^\w+:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
   if (!/\s/.test(title) && bare && title.replace(/^www\./, '').replace(/\/$/, '') === bare) {
