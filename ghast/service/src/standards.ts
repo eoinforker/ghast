@@ -21,7 +21,7 @@ export function standardsPage(s: Site, r: PublicRoom, doc: Standards, link?: str
   const blocks = new Map((r.blocks ?? []).map(b => [b.id, b]));
   const by = `by ${r.name}`;
   const body = standardsBody(doc, {
-    who: 'designer', by, at: r.updatedAt,
+    who: 'designer', client: true, by, at: r.updatedAt,
     pic: id => { const b = blocks.get(id); return b?.file ? { src: `/files/${b.file}`, w: b.w, h: b.h } : null; },
     // On a public room a citation opens its block's page; by link, the page stays the only address, and a picture opens only itself.
     href: id => { const b = blocks.get(id); return !b ? null : link ? (b.file ? `/files/${b.file}` : null) : blockPath(r, id); },

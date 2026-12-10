@@ -24,6 +24,7 @@
 // a struck principle, a suggestion not accepted, or a block marked never share.
 
 import { root } from './ask';
+import { BrandSpec, cleanBrand } from './brand';
 import { CONCEPTS, conceptName, conceptsIn, leaning, leansOn, mentions } from './concepts';
 import { cleanDirections, cleanVersioning, directionByID } from './directions';
 import { mergePalettes, parseHex, validHex } from './cover';
@@ -99,6 +100,8 @@ export interface Memory {
   palette: Swatch[];
   type: TypeSeen[];
   references: Reference[];
+  /** Structured brand blocks for this project, if defined. */
+  brand?: BrandSpec;
   /** What the whys say of each idea they name, for and against, with the blocks. */
   evidence?: Evidence[];
 }
@@ -334,28 +337,44 @@ export function scoped(input: Pick<MemoryInput, 'entries' | 'scope' | 'audience'
   return { list: kept.filter(e => !e.neverShare).sort(byTime), withheld: 0, example };
 }
 
+/** Whether an entry was explicitly or implicitly dropped/rejected so it never leaks into positive standards. */
+export function isDroppedEntry(e: Entry): boolean {
+  if (e.status === 'dropped') return true;
+  if (e.closes?.how === 'abandoned') return true;
+  if ((e.tags ?? []).some(t => DROP_TAGS.has(t.toLowerCase()))) return true;
+  if (e.status === 'chosen' || e.kind === 'decision') return false;
+  const w = wordsOf(e);
+  if (w && (DROPPED.test(w) || TOO.test(w))) { TOO.lastIndex = 0; return true; }
+  TOO.lastIndex = 0;
+  return false;
+}
+
 /** Builds the memory for a project, or the whole archive. The same blocks and edits always give the same memory. */
 export function buildMemory(input: MemoryInput): Memory {
   const now = input.now ?? Date.now();
   const edits = cleanEdits(input.edits);
   const { list, withheld, example } = scoped(input);
+  const droppedSet = new Set(list.filter(isDroppedEntry).map(e => e.id));
+  const active = list.filter(e => !droppedSet.has(e.id));
   const ids = new Set(list.map(e => e.id));
   // A room that publishes standards holds what they cite: read as rules, it would make every citation a rule of its own.
   const rooms = (input.rooms ?? []).filter(r => !r.standards).map(r => ({ ...r, ids: r.ids.filter(id => ids.has(id)) }));
   const worded = list.filter(e => !!wordsOf(e));
+  const brand = input.scope ? cleanBrand(input.projects?.find(p => p.name === input.scope)?.brand) : undefined;
 
   // Principles. First what the person marked as one: a block in a guidelines room, or tagged principle or rule.
+  // Dropped entries never become positive rules or principles.
   const principles: (Principle & { score: number })[] = [];
   const ruled = new Map<string, string>();
-  for (const r of rooms) if (kindOf(r) === 'guidelines') for (const id of r.ids) if (!ruled.has(id)) ruled.set(id, `A rule in “${r.title}”`);
-  for (const e of list) if ((e.tags ?? []).some(t => RULE_TAGS.has(t.toLowerCase())) && !ruled.has(e.id)) ruled.set(e.id, `Tagged ${(e.tags ?? []).find(t => RULE_TAGS.has(t.toLowerCase()))!.toLowerCase()}`);
+  for (const r of rooms) if (kindOf(r) === 'guidelines') for (const id of r.ids) if (!droppedSet.has(id) && !ruled.has(id)) ruled.set(id, `A rule in “${r.title}”`);
+  for (const e of active) if ((e.tags ?? []).some(t => RULE_TAGS.has(t.toLowerCase())) && !ruled.has(e.id)) ruled.set(e.id, `Tagged ${(e.tags ?? []).find(t => RULE_TAGS.has(t.toLowerCase()))!.toLowerCase()}`);
   const first = list.length ? Date.parse(list[0].createdAt) : now, last = list.length ? Date.parse(list[list.length - 1].createdAt) : now;
   /** 0 for the oldest block in scope, 1 for the newest. */
   const recency = (l: Entry[]) => last > first ? (Math.max(...l.map(e => Date.parse(e.createdAt))) - first) / (last - first) : 1;
   const used = new Set<string>();
   // What each block says of each idea it names, and which way.
   const read = new Map(list.map(e => [e.id, readBlock(e)] as const));
-  for (const e of list) {
+  for (const e of active) {
     const basis = ruled.get(e.id);
     if (!basis) continue;
     // Never its title: one of its sentences, the one that best says the rule, preferring one about what the title names.
@@ -369,11 +388,17 @@ export function buildMemory(input: MemoryInput): Memory {
   }
 
   // Then the ideas the whys keep coming back to, the same way: two blocks or more, and the newest of them agreeing.
+  // Explicitly dropped entries never vote for positive principles (stance 1), so rejected work never leaks in.
   const evidence: Evidence[] = [];
   const clusters: { concept: string; stance: 1 | -1; blocks: Entry[] }[] = [];
   for (const c of CONCEPTS) {
     const by = new Map<number, Entry[]>([[1, []], [-1, []]]);
-    for (const e of list) { const v = read.get(e.id)!.get(c.id); if (v) by.get(v.stance)!.push(e); }
+    for (const e of list) {
+      const v = read.get(e.id)!.get(c.id);
+      if (!v) continue;
+      if (v.stance > 0 && e.status === 'dropped') continue;
+      by.get(v.stance)!.push(e);
+    }
     for (const s of [1, -1] as const) if (by.get(s)!.length) evidence.push({ concept: c.id, name: c.name, stance: s, cites: by.get(s)!.map(citeOf), said: [...new Set(by.get(s)!.flatMap(e => read.get(e.id)!.get(c.id)!.said))].slice(0, 8) });
     const sum = by.get(1)!.length - by.get(-1)!.length;
     if (!sum) continue;
@@ -395,7 +420,8 @@ export function buildMemory(input: MemoryInput): Memory {
     }
     if (made >= 10) continue;
     // A sentence that says which way in so many words ("no extra styling", "groups not folders") says it best.
-    const best = bestSentence(k.blocks.flatMap(sentencesOf).filter(s => !used.has(s.key) && leansOn(s.text, k.concept, k.stance)),
+    const sourceBlocks = k.stance > 0 ? k.blocks.filter(e => e.status !== 'dropped' && e.closes?.how !== 'abandoned') : k.blocks;
+    const best = bestSentence(sourceBlocks.flatMap(sentencesOf).filter(s => !used.has(s.key) && leansOn(s.text, k.concept, k.stance)),
       s => mentions(s.text, 'why').some(m => m.concept === k.concept && m.stance === k.stance && m.judged) ? 1 : 0);
     if (!best) continue;
     used.add(best.key); made++;
@@ -435,57 +461,65 @@ export function buildMemory(input: MemoryInput): Memory {
   const kept = evidence.filter(v => !struck.some(p => (v.stance > 0 ? p.pos : p.neg).includes(v.concept)));
 
   // Decisions and turning points, with what else was on the table.
-  // A direction let go is not a decision taken for the work: it is a dead end, below.
-  const decisions: Decision[] = list.filter(e => (e.kind === 'decision' || e.pivot) && e.closes?.how !== 'abandoned').map(e => ({ cite: citeOf(e), title: displayTitle(e), why: quoteOf(e), alternatives: clip(e.alternatives ?? '', 300), pivot: !!e.pivot, text: choseLine(e) ?? theirLine(displayTitle(e), quoteOf(e)) }));
+  // A direction let go or an explicitly dropped item is never a positive decision: it is a dead end, below.
+  const decisions: Decision[] = list
+    .filter(e => !droppedSet.has(e.id) && (e.kind === 'decision' || e.pivot || (e.status === 'chosen' && !!(quoteOf(e) || e.alternatives?.trim()))))
+    .map(e => ({ cite: citeOf(e), title: displayTitle(e), why: quoteOf(e), alternatives: clip(e.alternatives ?? '', 300), pivot: !!e.pivot, text: choseLine(e) ?? theirLine(displayTitle(e), quoteOf(e)) }));
 
-  // Dead ends: what was considered and not chosen, and what was tried and dropped.
+  // Dead ends: what was considered and not chosen, what was explicitly marked Dropped, and what was tried and dropped.
   const rejected: Rejected[] = [];
   const dirName = (e: Entry) => directionByID(input.projects?.find(p => p.name === e.project), e.closes?.direction)?.name ?? displayTitle(e).replace(/^Dead end:\s*/, '');
   for (const e of list) {
     // A direction abandoned, with the person's reason: the clearest dead end there is.
     if (e.closes?.how === 'abandoned') { const n = dirName(e); rejected.push({ what: `The “${n}” direction`, why: quoteOf(e), how: 'abandoned', cite: citeOf(e), neg: signed(n), text: theirLine(`Let go of the “${n}” direction`, quoteOf(e)) }); continue; }
     if (e.alternatives?.trim()) rejected.push({ what: clip(e.alternatives, 300), why: quoteOf(e), how: 'considered', cite: citeOf(e), neg: signed(e.alternatives), text: choseLine(e) ?? theirLine(`Not chosen: ${clip(e.alternatives, 300).replace(/[.\s]+$/, '')}`, quoteOf(e)) });
-    const w = wordsOf(e);
-    // A decision is what was chosen: what it let go is in its alternatives, not in the words that killed them.
-    if ((e.kind !== 'decision' && w && (DROPPED.test(w) || TOO.test(w))) || (e.tags ?? []).some(t => DROP_TAGS.has(t.toLowerCase()))) rejected.push({ what: displayTitle(e), why: quoteOf(e), how: 'dropped', cite: citeOf(e), neg: signed(e.title ?? '', true), text: theirLine(`Dropped “${displayTitle(e)}”`, quoteOf(e)) });
-    TOO.lastIndex = 0;
+    if (e.status === 'dropped' || (e.status !== 'chosen' && e.kind !== 'decision' && droppedSet.has(e.id))) {
+      rejected.push({ what: displayTitle(e), why: quoteOf(e), how: 'dropped', cite: citeOf(e), neg: signed([e.title ?? '', wordsOf(e)].filter(Boolean).join(' '), true), text: theirLine(`Dropped “${displayTitle(e)}”`, quoteOf(e)) });
+    }
   }
 
-  // What recurs as a theme: the names work is filed under, and tags.
+  // What recurs as a theme: the names work is filed under, and tags (excluding dropped items).
   const themeCount = new Map<string, Entry[]>();
-  for (const e of list) for (const t of new Set([themeOf(e), ...(e.tags ?? [])].map(t => t.trim()).filter(t => t && !RULE_TAGS.has(t.toLowerCase())))) themeCount.set(t, [...(themeCount.get(t) ?? []), e]);
+  for (const e of active) for (const t of new Set([themeOf(e), ...(e.tags ?? [])].map(t => t.trim()).filter(t => t && !RULE_TAGS.has(t.toLowerCase())))) themeCount.set(t, [...(themeCount.get(t) ?? []), e]);
   const themes = [...themeCount].filter(([, l]) => l.length >= 2).sort((a, b) => b[1].length - a[1].length || (a[0] < b[0] ? -1 : 1)).slice(0, 10)
     .map(([term, l]) => ({ term, count: l.length, cites: l.filter(e => !!wordsOf(e)).slice(-3).map(citeOf) }));
 
-  // Colour, from the pictures kept with a word or a mark. The newest leads, as on a cover: the colours chosen
-  // now say more about the person's standards than the first slide of the research.
-  const pictured = list.filter(e => isImageFile(e.imageFile) && Array.isArray(e.colours) && e.colours.length).reverse();
+  // Colour, from kept (non-dropped) pictures. Explicitly Chosen items lead, then newest first.
+  const pictured = active
+    .filter(e => isImageFile(e.imageFile) && Array.isArray(e.colours) && e.colours.length)
+    .reverse()
+    .sort((a, b) => Number(b.status === 'chosen') - Number(a.status === 'chosen'));
   const lists = pictured.map(e => (e.colours ?? []).filter(validHex));
   const palette = (lists.length ? mergePalettes(lists, 6) : []).map(hex => ({ hex, cites: pictured.filter(e => (e.colours ?? []).some(c => validHex(c) && near(c, hex))).slice(0, 4).map(citeOf) })).filter(s => s.cites.length);
 
-  // Type, as the person named it.
+  // Type, as the person named it. Dropped entries NEVER count as liked typefaces.
   const typeSeen = new Map<string, { liked: number; not: number; list: Entry[] }>();
   for (const e of list) {
     const text = [e.title, wordsOf(e), ...(e.tags ?? [])].filter(Boolean).join(' . ');
+    const dropped = droppedSet.has(e.id);
+    const matchedHere = new Set<string>();
     for (const [re, name] of TYPE) {
       if (!re.test(text)) continue;
       if (name === 'Geist' && /geist\s+mono/i.test(text) && !/geist(?!\s+mono)/i.test(text)) continue;
+      if (name === 'Serif' && [...matchedHere].some(m => /\bserif\b/i.test(m))) continue;
+      if (name === 'Sans-serif' && [...matchedHere].some(m => /\bsans\b/i.test(m))) continue;
+      matchedHere.add(name);
       const t = typeSeen.get(name) ?? { liked: 0, not: 0, list: [] };
-      if (DROPPED.test(text) || /\b(off|wrong|ugly|hate|not)\b/i.test(text)) t.not++; else t.liked++;
+      if (dropped || DROPPED.test(text) || /\b(off|wrong|ugly|hate|not)\b/i.test(text)) t.not++; else t.liked++;
       t.list.push(e); typeSeen.set(name, t);
     }
   }
-  const type = [...typeSeen].sort((a, b) => b[1].list.length - a[1].list.length || (a[0] < b[0] ? -1 : 1)).slice(0, 8).map(([name, t]) => ({ name, liked: t.liked >= t.not, cites: t.list.slice(0, 4).map(citeOf) }));
+  const type = [...typeSeen].sort((a, b) => b[1].list.length - a[1].list.length || (a[0] < b[0] ? -1 : 1)).slice(0, 8).map(([name, t]) => ({ name, liked: t.liked > 0 && t.liked >= t.not, cites: t.list.slice(0, 4).map(citeOf) }));
 
-  // References collected: links and inspiration, and what is in a references room.
+  // References collected: links and inspiration, and what is in a references room (excluding dropped items).
   const refRooms = new Set(rooms.filter(r => kindOf(r) === 'references').flatMap(r => r.ids));
-  const references = list.filter(e => e.kind === 'inspiration' || (e.kind === 'link' && !!e.rationale?.trim()) || refRooms.has(e.id))
+  const references = active.filter(e => e.kind === 'inspiration' || (e.kind === 'link' && !!e.rationale?.trim()) || refRooms.has(e.id))
     .map(e => ({ title: displayTitle(e), link: /^https?:\/\//i.test(e.link ?? '') ? e.link : '', host: host(e.link ?? ''), cite: citeOf(e) })).slice(-24);
 
   return {
     scope: input.scope, example, audience: input.audience, built: new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z'),
     blocks: list.length, worded: worded.length, withheld,
-    principles: ordered, decisions, rejected, themes, palette, type, references, evidence: kept,
+    principles: ordered, decisions, rejected, themes, palette, type, references, ...(brand ? { brand } : {}), evidence: kept,
   };
 }
 
@@ -604,6 +638,71 @@ export function checkAgainst(m: Memory, description: string): Check {
     (s === v.stance ? keeps : breaks).push({ kind: 'said', key: `s:${c}:${s > 0 ? 'yes' : 'no'}`, text, on: v.said, cites: ev.cites, reason, confidence });
   }
 
+  // Brand voice, Do's & Don'ts, and confirmed Brand colours: checked directly against the proposal.
+  if (m.brand) {
+    const mineWords = distinct(description);
+    const checkRule = (ruleText: string, kind: 'do' | 'dont', key: string, label: string) => {
+      const ruleLean = leaning(ruleText, 'proposal');
+      const hitConcepts: { c: string; on: string[] }[] = [];
+      for (const [c, v] of lean) {
+        const rv = ruleLean.get(c);
+        if (!rv) continue;
+        if (kind === 'dont' && v.stance === rv.stance) hitConcepts.push({ c, on: v.said });
+        if (kind === 'do' && v.stance === rv.stance) hitConcepts.push({ c, on: v.said });
+      }
+      const ruleRoots = distinct(ruleText);
+      const sharedWords = ruleRoots.filter(w => holds(mineWords, w));
+      if (hitConcepts.length) {
+        const on = hitConcepts.flatMap(x => x.on);
+        const verdict: Verdict = {
+          kind: 'principle', key, text: ruleText, on, cites: [],
+          reason: kind === 'dont'
+            ? `${label}: the proposal uses ${on.map(q).join(', ')}, which goes against the brand Don’t (“${ruleText}”).`
+            : `${label}: the proposal matches the brand Do (“${ruleText}”).`,
+          confidence: 'high',
+        };
+        (kind === 'dont' ? breaks : keeps).push(verdict);
+      } else if (sharedWords.length >= 2 || (ruleRoots.length > 0 && ruleRoots.length <= 2 && sharedWords.length === ruleRoots.length)) {
+        const verdict: Verdict = {
+          kind: 'principle', key, text: ruleText, on: sharedWords, cites: [],
+          reason: kind === 'dont'
+            ? `${label}: the proposal touches ${sharedWords.map(q).join(', ')}, named in the brand Don’t (“${ruleText}”).`
+            : `${label}: the proposal aligns with the brand Do (“${ruleText}”).`,
+          confidence: sharedWords.length >= 2 ? 'high' : 'medium',
+        };
+        (kind === 'dont' ? breaks : keeps).push(verdict);
+      }
+    };
+    (m.brand.voice?.donts ?? []).forEach((d, i) => checkRule(d, 'dont', `brand:voice:dont:${i}`, 'Brand voice'));
+    (m.brand.voice?.dos ?? []).forEach((d, i) => checkRule(d, 'do', `brand:voice:do:${i}`, 'Brand voice'));
+    (m.brand.pairs ?? []).forEach((p, i) => {
+      if (p.dontNote) checkRule(p.dontNote, 'dont', `brand:pair:dont:${i}`, p.title || 'Do’s & Don’ts');
+      if (p.doNote) checkRule(p.doNote, 'do', `brand:pair:do:${i}`, p.title || 'Do’s & Don’ts');
+    });
+    if (m.brand.colours?.length) {
+      const allowed = new Set(m.brand.colours.map(c => c.hex.toLowerCase()));
+      for (const hm of description.matchAll(/#[0-9a-f]{6}\b/gi)) {
+        const hex = hm[0].toLowerCase();
+        if (!allowed.has(hex)) {
+          breaks.push({
+            kind: 'principle', key: `brand:hex:${hex}`, text: `Approved brand palette (${m.brand.colours.map(c => `${c.name} ${c.hex}`).slice(0, 4).join(', ')})`,
+            on: [hex], cites: [],
+            reason: `The proposal introduces ${hex}, which is not in the confirmed brand palette.`,
+            confidence: 'high',
+          });
+        } else {
+          const match = m.brand.colours.find(c => c.hex.toLowerCase() === hex)!;
+          keeps.push({
+            kind: 'principle', key: `brand:hex:${hex}`, text: `${match.name} (${match.hex}, ${match.role})`,
+            on: [hex], cites: [],
+            reason: `Uses confirmed brand colour ${match.name} (${match.hex}, ${match.role}).`,
+            confidence: 'high',
+          });
+        }
+      }
+    }
+  }
+
   const touched = rootsOf([...lean.values()].flatMap(v => v.said).join(' '));
   const spoken = new Map<string, string>();
   for (const w of tokens(description)) if (!spoken.has(root(w))) spoken.set(root(w), w);
@@ -639,6 +738,19 @@ export function memoryMarkdown(m: Memory, parts: ('principles' | 'decisions' | '
   out.push(`# Design memory: ${m.scope ?? 'the whole archive'}`);
   const suggested = m.principles.some(p => p.from === 'suggested');
   out.push(`Worked out by Ghast from ${m.blocks} block${m.blocks === 1 ? '' : 's'}, ${m.worded} with the designer’s own reasons, on ${m.built.slice(0, 10)}. ${suggested ? 'No model wrote it, except the principles marked as suggested by a model, which the designer read and accepted one by one.' : 'No model wrote it.'} Every principle is one of the designer’s own sentences, in quotes, and every line cites the blocks it stands on as [id · date · “their words”]. “Pinned” means the designer confirmed it. Build in this taste; never invent a reason that is not written here.${m.example ? '\n\nThis is an example project that came with Ghast, not the designer’s own work.' : ''}`);
+  if (m.brand?.voice) {
+    const v = m.brand.voice;
+    const lines: string[] = [];
+    if (v.summary) lines.push(v.summary);
+    if (v.traits?.length) lines.push(`Traits: ${v.traits.join(', ')}.`);
+    if (v.dos?.length) lines.push(...v.dos.map(x => `- Do: ${x}`));
+    if (v.donts?.length) lines.push(...v.donts.map(x => `- Don’t: ${x}`));
+    if (lines.length) { out.push('## Brand voice'); out.push(lines.join('\n')); }
+  }
+  if (m.brand?.pairs?.length) {
+    out.push('## Do’s and Don’ts');
+    out.push(m.brand.pairs.map(p => `- **${p.title}** — Do: ${p.doNote || '—'} | Don’t: ${p.dontNote || '—'}`).join('\n'));
+  }
   if (parts.includes('principles')) {
     out.push('## Principles');
     const how = (p: Principle) => p.from === 'yours' ? 'written by the designer' : p.from === 'suggested' ? 'suggested by a model, accepted by the designer' : p.edited ? `in the designer’s words${p.about ? `; ${p.about}` : ''}` : `${p.about ? `${p.about}; ` : ''}${p.basis.charAt(0).toLowerCase()}${p.basis.slice(1)}`;

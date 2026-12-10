@@ -844,3 +844,15 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .me-shelf-chips .chip.on { background: var(--ink); color: var(--paper); box-shadow: none; }
 .a2hs-hint { margin-bottom: var(--s5); }
 
+/* Wave 2: Decision status control (Chosen / Exploring / Dropped) in Focus & subtle markers on grid cards. */
+.f-decision { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: var(--s2) 0 var(--s1); }
+.f-decision button { height: 28px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink3); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .f-decision button:hover { background: var(--fill2); color: var(--ink); } }
+.f-decision button.on.st-chosen { background: var(--go); color: var(--on-accent); }
+.f-decision button.on.st-exploring { background: var(--ink); color: var(--paper); }
+.f-decision button.on.st-dropped { background: var(--fill2); color: var(--ink2); text-decoration: line-through; }
+.block.st-dropped .b-pic { opacity: .64; transition: opacity var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .block.st-dropped:hover .b-pic { opacity: 1; } }
+.b-tag.b-st-chosen { background: var(--go); color: var(--on-accent); }
+.b-tag.b-st-dropped { text-decoration: line-through; }
+

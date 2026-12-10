@@ -32,6 +32,11 @@ export type GrowthStage = 'seed' | 'growing' | 'evergreen';
 export const STAGES: readonly [GrowthStage, string][] = [['seed', 'Seed'], ['growing', 'Growing'], ['evergreen', 'Evergreen']];
 export const validStage = (s: unknown): s is GrowthStage => s === 'seed' || s === 'growing' || s === 'evergreen';
 
+/** Editorial decision status on an item: Chosen feeds standards, Exploring stays open, Dropped never leaks into standards. */
+export type EntryStatus = 'chosen' | 'exploring' | 'dropped';
+export const ENTRY_STATUSES: readonly [EntryStatus, string][] = [['chosen', 'Chosen'], ['exploring', 'Exploring'], ['dropped', 'Dropped']];
+export const validEntryStatus = (s: unknown): s is EntryStatus => s === 'chosen' || s === 'exploring' || s === 'dropped';
+
 export interface Entry {
   id: string;
   kind: EntryKind;
@@ -95,6 +100,8 @@ export interface Entry {
   commit?: string;
   /** Optional tending stage for a digital garden note or evolving idea: seed, growing, or evergreen. */
   stage?: GrowthStage;
+  /** Editorial decision status: Chosen, Exploring, or Dropped. Dropped items never leak into Standards. */
+  status?: EntryStatus;
   /** Explicit cross-links to other blocks (by entry ID) across any project, shown bidirectionally with [[mentions]]. */
   links?: string[];
   /** When the why was first kept with it. The why itself is still only ever the person's. */
@@ -287,6 +294,8 @@ export interface ProjectMeta {
   direction?: string;
   /** Pinned as a featured shelf at the top of the person's link-in-bio profile. */
   pinned?: boolean;
+  /** Structured brand guidelines blocks for this project (colours, type scale, voice, do's & don'ts, logos). */
+  brand?: import('./brand').BrandSpec;
 }
 
 export type DocMode = 'quiet' | 'remind' | 'off';

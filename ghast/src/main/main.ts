@@ -35,6 +35,7 @@ import { validHex } from '../core/cover';
 import { commitTogether, decisionLog, directionOp, keepWhy, keptLine, logHTML, logMarkdown } from '../core/directions';
 import { createHash } from 'node:crypto';
 import { shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
+import { designTokensCSS, designTokensJSON } from '../core/brand';
 import { isThumbable, parseThumbBucket } from '../core/thumbs';
 
 const isMac = process.platform === 'darwin';
@@ -597,7 +598,7 @@ function wireIPC() {
       return { ok: true, id: r.id ?? r.add?.id ?? null };
     },
     logOut: (project: string, format: 'md' | 'html') => logOut(String(project ?? ''), format === 'html' ? 'html' : 'md'),
-    standardsOut: (scope: string | null, format: 'md' | 'html') => standardsOut(typeof scope === 'string' && scope ? scope : null, format === 'html' ? 'html' : 'md'),
+    standardsOut: (scope: string | null, format: 'md' | 'html' | 'json' | 'css') => standardsOut(typeof scope === 'string' && scope ? scope : null, format === 'html' || format === 'json' || format === 'css' ? format : 'md'),
     answer: (q: Question, text: string) => {
       const r = answer(q, text);
       if (r.patch) archive.update(r.patch.id, r.patch.patch);
@@ -1100,10 +1101,17 @@ function logOut(project: string, format: 'md' | 'html') {
  * A project's standards (or the whole library's), written where the person can find it: Markdown, or one printable
  * page with its pictures and faces beside it. Only what may leave the computer: nothing struck out, never share left out.
  */
-function standardsOut(scope: string | null, format: 'md' | 'html') {
+function standardsOut(scope: string | null, format: 'md' | 'html' | 'json' | 'css') {
   const made = shareableStandards({ entries: archive.entries, projects: archive.projects, rooms: archive.themes[ROOMS_KEY]?.groups ?? [], edits: archive.settings.memory }, scope);
   if ('error' in made) return made;
   const folder = path.join(docs(), 'Ghast', safe(scope ?? 'Library'), 'Standards');
+  fs.mkdirSync(folder, { recursive: true });
+  if (format === 'json' || format === 'css') {
+    const file = path.join(folder, `${safe(scope ?? 'My')} tokens.${format}`);
+    fs.writeFileSync(file, format === 'json' ? designTokensJSON(made.doc) : designTokensCSS(made.doc));
+    if (!testing) shell.showItemInFolder(file);
+    return { file, folder, principles: made.doc.principles.length };
+  }
   const captures = path.join(folder, 'captures'), fonts = path.join(folder, 'fonts');
   fs.mkdirSync(captures, { recursive: true });
   const by = new Map(made.entries.map(e => [e.id, e]));

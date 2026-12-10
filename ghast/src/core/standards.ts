@@ -15,7 +15,8 @@
 // agent's eyes: nothing struck out, no suggestion not accepted, no block
 // marked never share, nothing of a project kept on this computer only.
 
-import { Cite, MemoryInput, PrincipleFrom, buildMemory, citeOf } from './memory';
+import { BRAND_APPROVALS, BrandSpec, COLOUR_ROLES, cleanBrand, contrastReport, hasBrandContent } from './brand';
+import { Cite, MemoryInput, PrincipleFrom, buildMemory, citeOf, isDroppedEntry } from './memory';
 import { FILLER, STOP } from './sense';
 import { STANDARDS_CSS } from './standardslook';
 import { Room, addRoom } from './rooms';
@@ -54,6 +55,8 @@ export interface Standards {
   captures: number; worded: number;
   /** Principles a model suggested and the person accepted: the only words in it a model proposed. */
   suggested: number;
+  /** Structured brand guidelines blocks (cover metadata, colour roles, type scale, voice, do's/don'ts, logos). */
+  brand?: BrandSpec;
   principles: StdPrinciple[];
   palette: StdSwatch[];
   type: StdFace[];
@@ -64,8 +67,8 @@ export interface Standards {
 
 export const SECTIONS = [
   { id: 'principles', name: 'Principles', note: 'Principles drawn from your whys, in your own sentences, each with the references behind it.' },
-  { id: 'palette', name: 'Palette', note: 'The colours of the pictures kept with a why or a mark, and where each was seen.' },
-  { id: 'type', name: 'Type', note: 'Typefaces named in the reasons, with the references they were named on.' },
+  { id: 'palette', name: 'Palette', note: 'Confirmed brand colours with roles and contrast, plus colours drawn from kept pictures.' },
+  { id: 'type', name: 'Type', note: 'Type scale and typefaces named in your reasons, with the references behind them.' },
   { id: 'themes', name: 'Recurring themes', note: 'Subjects and tags that keep returning across your references.' },
   { id: 'decisions', name: 'Decisions', note: 'What was chosen, newest first, and why, with what else was on the table.' },
   { id: 'dead-ends', name: 'Tried and dropped', note: 'What was tried and let go, so nobody walks back into it.' },
@@ -75,11 +78,11 @@ export type SectionID = typeof SECTIONS[number]['id'];
 /** What each section says when it has nothing yet: one line, and what to do next. */
 export const EMPTY: Record<SectionID, string> = {
   principles: 'None yet. A principle comes from the same idea said in two reasons or more, from a reference tagged principle, or from one written here.',
-  palette: 'No colours yet. They come from pictures kept with a why or a mark.',
-  type: 'No typefaces named yet. Name one in a why, like “Inter is too cold here”, and it is listed here.',
+  palette: 'No colours yet. Confirm a brand colour or keep a picture with a why.',
+  type: 'No typefaces named yet. Add a type role or name a typeface in a why, like “Inter is too cold here”.',
   themes: 'No recurring themes yet. When two or more references share a subject or tag, it shows here.',
-  decisions: 'No decisions yet. Mark a reference as a decision, or choose an alternative with a reason.',
-  'dead-ends': 'Nothing tried and dropped yet. Say “dropped” or “too busy” in a why, or let an alternative go, and it is kept here.',
+  decisions: 'No decisions yet. Mark a reference Chosen or as a decision, with a reason.',
+  'dead-ends': 'Nothing tried and dropped yet. Mark an item Dropped, or let an alternative go, and it is kept here.',
 };
 
 const MOST = { cites: 4, decisions: 24, deadEnds: 24 };
@@ -89,15 +92,11 @@ export function buildStandards(input: MemoryInput): Standards {
   const m = buildMemory(input);
   const about = input.scope ? input.projects?.find(p => p.name === input.scope)?.about?.trim() : '';
   // A suggestion not accepted is the model's, not the person's: it waits on the Memory page.
+  // The project description (`about`) introduces the project only — it is never promoted into a principle or synthetic why.
   const principles = m.principles.filter(p => !p.suggested).map(p => ({
     key: p.key, text: p.text, said: p.said, from: p.from, basis: p.basis, cites: p.cites.slice(0, MOST.cites),
     ...(p.pinned ? { pinned: true } : {}), ...(p.struck ? { struck: true } : {}), ...(p.edited ? { edited: true } : {}),
   }));
-  // A project's own why stands for the captures that have none of their own: it is one of its principles, in its words.
-  if (about && !principles.some(p => p.text.trim().toLowerCase() === about.toLowerCase())) {
-    const sharing = input.entries.filter(e => e.project === input.scope && !e.rationale?.trim() && !e.neverShare && e.origin !== 'auto' && e.kind !== 'note' && e.kind !== 'decision');
-    if (sharing.length) principles.push({ key: `about:${input.scope}`, text: /[.!?…]$/.test(about) ? about : `${about}.`, said: true, from: 'yours', basis: `The project’s why, shared by ${sharing.length} reference${sharing.length === 1 ? '' : 's'}`, cites: sharing.slice(-MOST.cites).reverse().map(citeOf) });
-  }
   const seen = new Set<string>();
   const deadEnds = m.rejected.slice().reverse().filter(r => { const k = `${r.cite.id}:${r.how}`; return !seen.has(k) && !!seen.add(k); })
     .slice(0, MOST.deadEnds).map(r => ({ what: r.what, why: r.why && r.why !== r.what ? r.why : '', how: r.how, cite: r.cite }));
@@ -105,6 +104,7 @@ export function buildStandards(input: MemoryInput): Standards {
   return {
     v: 1, scope: input.scope, ...(about ? { about } : {}), example: m.example, built: m.built, captures: m.blocks, worded: m.worded,
     suggested: principles.filter(p => p.from === 'suggested' && !p.struck).length,
+    ...(m.brand ? { brand: m.brand } : {}),
     principles,
     palette: m.palette.map(s => ({ hex: s.hex, cites: s.cites.slice(0, MOST.cites) })),
     type: m.type.map(t => ({ name: t.name, liked: t.liked, cites: t.cites.slice(0, MOST.cites) })),
@@ -130,6 +130,7 @@ const whyTerms = (text: string): { stem: string; raw: string }[] => {
 /**
  * Surfaces candidate principles when two or three whys say much the same thing (sharing concrete words outside the
  * built-in concepts list) so a person is offered their first principle rather than left waiting on "no principle yet".
+ * Dropped entries are excluded so rejected ideas are never proposed as principles.
  */
 export function offerPrinciples(entries: Entry[], existing: StdPrinciple[], dismissed: Set<string> = new Set(), minCount?: number): PrincipleOffer[] {
   const liveCount = existing.filter(p => !p.struck).length;
@@ -140,7 +141,7 @@ export function offerPrinciples(entries: Entry[], existing: StdPrinciple[], dism
     for (const c of p.cites) covered.add(c.id);
     for (const t of whyTerms(p.text)) existingWords.add(t.stem);
   }
-  const worded = entries.filter(e => !e.neverShare && e.origin !== 'auto' && e.rationale?.trim().length >= 8);
+  const worded = entries.filter(e => !e.neverShare && e.origin !== 'auto' && !isDroppedEntry(e) && e.rationale?.trim().length >= 8);
   const byStem = new Map<string, { raw: string; list: Entry[] }>();
   for (const e of worded) {
     for (const { stem: s, raw } of whyTerms(e.rationale)) {
@@ -175,7 +176,7 @@ export function offerPrinciples(entries: Entry[], existing: StdPrinciple[], dism
   return out;
 }
 
-/** Every block the standards cite, once, in the order they are first cited. */
+/** Every block the standards cite, once, in the order they are first cited (including brand logos and do/don't images). */
 export function citedBy(s: Standards): string[] {
   const out = new Set<string>();
   for (const p of s.principles) if (!p.struck) for (const c of p.cites) out.add(c.id);
@@ -184,6 +185,10 @@ export function citedBy(s: Standards): string[] {
   for (const x of s.themes ?? []) for (const c of x.cites) out.add(c.id);
   for (const d of s.decisions) out.add(d.cite.id);
   for (const d of s.deadEnds) out.add(d.cite.id);
+  for (const c of s.brand?.colours ?? []) if (c.citeId) out.add(c.citeId);
+  for (const t of s.brand?.typeScale ?? []) if (t.citeId) out.add(t.citeId);
+  for (const p of s.brand?.pairs ?? []) { if (p.doId) out.add(p.doId); if (p.dontId) out.add(p.dontId); }
+  for (const l of s.brand?.logos ?? []) if (l.entryId) out.add(l.entryId);
   return [...out];
 }
 
@@ -191,6 +196,8 @@ export function citedBy(s: Standards): string[] {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const long = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
+const roleLabel = (r: string) => COLOUR_ROLES.find(([id]) => id === r)?.[1] ?? r;
+const approvalLabel = (a?: string) => BRAND_APPROVALS.find(([id]) => id === a)?.[1] ?? '';
 
 /** "How this was made", in one line: from how many captures, how many with a why, and that no model wrote it. */
 export function howMade(s: Standards, who: 'you' | 'designer' = 'you'): string {
@@ -200,7 +207,8 @@ export function howMade(s: Standards, who: 'you' | 'designer' = 'you'): string {
 }
 
 /** When there is little or nothing to go on: what to do next, in one line. Empty when the page stands on its own. */
-export function nextStep(s: Pick<Standards, 'scope' | 'captures' | 'worded' | 'principles'>): string {
+export function nextStep(s: Pick<Standards, 'scope' | 'captures' | 'worded' | 'principles' | 'brand'>): string {
+  if (hasBrandContent(s.brand)) return '';
   if (!s.captures) return s.scope ? `Nothing kept in ${s.scope} yet. Add a reference, and write one line about why.` : 'Nothing of your own yet. Add a reference, and write one line about why.';
   if (!s.worded) return 'No reasons yet. Add one line of why to a reference, and your standards begin.';
   const live = s.principles.filter(p => !p.struck).length;
@@ -212,9 +220,9 @@ export function nextStep(s: Pick<Standards, 'scope' | 'captures' | 'worded' | 'p
 /** Whether a section has anything in it. */
 export function has(s: Standards, id: SectionID): boolean {
   switch (id) {
-    case 'principles': return s.principles.length > 0;
-    case 'palette': return s.palette.length > 0;
-    case 'type': return s.type.length > 0;
+    case 'principles': return s.principles.some(p => !p.struck);
+    case 'palette': return (s.brand?.colours?.length ?? 0) > 0 || s.palette.length > 0;
+    case 'type': return (s.brand?.typeScale?.length ?? 0) > 0 || s.type.length > 0;
     case 'themes': return (s.themes?.length ?? 0) > 0;
     case 'decisions': return s.decisions.length > 0;
     case 'dead-ends': return s.deadEnds.length > 0;
@@ -238,15 +246,41 @@ const quoted = (c: Cite) => c.words ? ` “${one(c.words)}”` : '';
 export function standardsMarkdown(s: Standards, o: { media?: (id: string) => string | null } = {}): string {
   const live = s.principles.filter(p => !p.struck);
   const pic = (c: Cite) => { const m = o.media?.(c.id); return m ? ` ![](${m})` : ''; };
+  const b = s.brand;
+  const metaParts = [b?.client ? `Client: ${b.client}` : '', b?.version ? `Version ${b.version}` : '', b?.approval ? approvalLabel(b.approval) : ''].filter(Boolean);
   const out = [`# ${titleOf(s)}: standards`];
+  if (metaParts.length) out.push(metaParts.join(' · '));
   if (s.about) out.push(`_“${one(s.about)}”_`);
   out.push(`${howMade(s, 'designer')} Worked out by Ghast on ${s.built.slice(0, 10)} from the designer’s own captures and reasons. Quoted words are the designer’s own; every line cites the captures it stands on as [id · date].${s.example ? ' This is an example project that came with Ghast, not the designer’s own work.' : ''}`);
   out.push('## Principles');
   out.push(live.length ? live.map((p, i) => `${i + 1}. ${p.said ? `“${p.text}”` : p.text}${p.pinned ? ' (pinned)' : ''} _${BASIS_FOR_OTHERS(p)}_${p.cites.map(c => `\n   - ${ref(c)} ${c.title}${quoted(c)}${pic(c)}`).join('')}`).join('\n') : EMPTY.principles);
   out.push('## Palette');
-  out.push(s.palette.length ? s.palette.map(x => `- \`${x.hex}\`, from ${x.cites.map(c => `${c.title} ${ref(c)}`).join(', ')}`).join('\n') : EMPTY.palette);
+  const brandCols = (b?.colours ?? []).map(c => {
+    const cr = contrastReport(c.hex);
+    return `- **${c.name}** \`${c.hex}\` (${roleLabel(c.role)}, ${cr.bestRatio}:1 ${cr.grade})${c.note ? ` — ${c.note}` : ''}`;
+  });
+  const extCols = s.palette.map(x => `- \`${x.hex}\`, from ${x.cites.map(c => `${c.title} ${ref(c)}`).join(', ')}`);
+  out.push(brandCols.length || extCols.length ? [...brandCols, ...extCols].join('\n') : EMPTY.palette);
   out.push('## Type');
-  out.push(s.type.length ? s.type.map(t => `- **${t.name}**${t.liked ? '' : ' (spoken of as not right)'}${t.cites.map(c => `\n  - ${ref(c)} ${c.title}${quoted(c)}`).join('')}`).join('\n') : EMPTY.type);
+  const brandTypes = (b?.typeScale ?? []).map(t => `- **${t.role}**: ${t.family}${[t.weight, t.size, t.lineHeight].filter(Boolean).length ? ` (${[t.weight, t.size, t.lineHeight].filter(Boolean).join(' / ')})` : ''}`);
+  const extTypes = s.type.map(t => `- **${t.name}**${t.liked ? '' : ' (spoken of as not right)'}${t.cites.map(c => `\n  - ${ref(c)} ${c.title}${quoted(c)}`).join('')}`);
+  out.push(brandTypes.length || extTypes.length ? [...brandTypes, ...extTypes].join('\n') : EMPTY.type);
+  if (b?.voice) {
+    const vLines: string[] = [];
+    if (b.voice.summary) vLines.push(b.voice.summary);
+    if (b.voice.traits?.length) vLines.push(`Traits: ${b.voice.traits.join(', ')}`);
+    if (b.voice.dos?.length) vLines.push(...b.voice.dos.map(x => `- **Do:** ${x}`));
+    if (b.voice.donts?.length) vLines.push(...b.voice.donts.map(x => `- **Don’t:** ${x}`));
+    if (vLines.length) { out.push('## Voice'); out.push(vLines.join('\n')); }
+  }
+  if (b?.pairs?.length) {
+    out.push('## Do’s and Don’ts');
+    out.push(b.pairs.map(p => `- **${p.title}** — Do: ${p.doNote || '—'} | Don’t: ${p.dontNote || '—'}`).join('\n'));
+  }
+  if (b?.logos?.length) {
+    out.push('## Logos');
+    out.push(b.logos.map(l => `- **${l.label}** — Clear space: ${l.clearSpace}${l.minSize ? ` · Min size: ${l.minSize}` : ''}${l.bg && l.bg !== 'any' ? ` · On ${l.bg} backgrounds` : ''}${l.note ? ` · ${l.note}` : ''}`).join('\n'));
+  }
   out.push('## Recurring themes');
   out.push(s.themes?.length ? s.themes.map(t => `- **${t.name}**${t.cites.map(c => `\n  - ${ref(c)} ${c.title}${quoted(c)}`).join('')}`).join('\n') : EMPTY.themes);
   out.push('## Decisions');
@@ -270,44 +304,88 @@ export interface PageLinks {
 /**
  * The document as HTML (the body only, in STANDARDS_CSS's classes): the same for the printable page and the published
  * room page. Every word from the archive is escaped; the page runs nothing. Words in italics are the designer's own.
+ * When `client` is true (or when the document has real content), empty sections are hidden so clients see a clean handbook.
  */
-export function standardsBody(s: Standards, o: PageLinks & { who?: 'you' | 'designer'; by?: string; at?: string } = {}): string {
+export function standardsBody(s: Standards, o: PageLinks & { who?: 'you' | 'designer'; by?: string; at?: string; client?: boolean } = {}): string {
   const who = o.who ?? 'designer';
+  const b = s.brand;
   const live = s.principles.filter(p => !p.struck);
   const thumb = (c: Cite) => {
     const p = o.pic?.(c.id), inner = p ? `<img src="${esc(p.src)}" alt="${esc(c.title)}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ''} loading="lazy" decoding="async">` : '<span aria-hidden="true">“</span>';
     const to = o.href?.(c.id);
     return to ? `<a class="std-thumb" href="${esc(to)}" aria-label="${esc(c.title)}">${inner}</a>` : `<span class="std-thumb">${inner}</span>`;
   };
+  const picImg = (id?: string, alt = '') => {
+    if (!id) return '';
+    const p = o.pic?.(id);
+    return p ? `<img src="${esc(p.src)}" alt="${esc(alt)}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ''} loading="lazy" decoding="async">` : '';
+  };
   const cite = (c: Cite) => `<li class="std-cite">${thumb(c)}<span class="std-ct"><small><span class="std-date">${esc(c.at)}</span><b>${esc(c.title)}</b>${s.scope === null && c.project ? `<span>in ${esc(c.project)}</span>` : ''}</small>${c.words ? `<i>${esc(c.words)}</i>` : ''}</span></li>`;
-  const sec = (i: number, inner: string) => { const x = SECTIONS[i]; return `<section class="std-sec" id="std-${x.id}" aria-labelledby="std-${x.id}-h"><div class="std-sec-h"><h2 id="std-${x.id}-h">${x.name}</h2><p>${esc(x.note)}</p></div><div>${inner}</div></section>`; };
   const none = (id: SectionID) => `<p class="std-none">${esc(EMPTY[id])}</p>`;
   const next = nextStep(s);
 
+  const hasVoice = !!(b?.voice && (b.voice.summary || b.voice.traits?.length || b.voice.dos?.length || b.voice.donts?.length));
+  const hasPairs = !!(b?.pairs?.length);
+  const hasLogos = !!(b?.logos?.length);
+  const anyPopulated = SECTIONS.some(x => has(s, x.id)) || hasVoice || hasPairs || hasLogos;
+  const hideEmpty = !!(o.client || (who === 'designer' && anyPopulated));
+
   const principles = live.length ? `<ol class="std-ps">${live.map((p, i) => `<li class="std-p${p.pinned ? ' pinned' : ''}"><span class="std-pn">${i + 1}</span><div class="std-pb"><p class="std-pt${p.said ? '' : ' ghast'}">${esc(p.text)}</p><span class="std-basis">${esc(basisOf(p, who))}</span>${p.cites.length ? `<ul class="std-cites">${p.cites.map(cite).join('')}</ul>` : ''}</div></li>`).join('')}</ol>` : none('principles');
-  const palette = s.palette.length ? `<ul class="std-sws">${s.palette.map(x => `<li class="std-sw"><span class="std-chip" style="background:${esc(x.hex)}" aria-hidden="true"></span><span class="std-hex">${esc(x.hex)}</span><small>Seen in ${esc(x.cites.map(c => c.title).slice(0, 2).join(', '))}${x.cites.length > 2 ? ` and ${x.cites.length - 2} more` : ''}</small><span class="std-from">${x.cites.map(thumb).join('')}</span></li>`).join('')}</ul>` : none('palette');
-  const type = s.type.length ? `<ul class="std-faces">${s.type.map(t => `<li class="std-face${t.liked ? '' : ' not'}"><div class="std-face-n"><b>${esc(t.name)}</b><span>${t.liked ? `Named in ${plural(t.cites.length, 'reason')}` : 'Spoken of as not right'}</span></div><ul class="std-cites">${t.cites.map(cite).join('')}</ul></li>`).join('')}</ul>` : none('type');
+
+  const brandSwatches = (b?.colours ?? []).map(c => {
+    const cr = contrastReport(c.hex);
+    return `<li class="std-sw std-sw-brand"><span class="std-chip" style="background:${esc(c.hex)}" aria-hidden="true"></span><div class="std-sw-head"><b>${esc(c.name)}</b><span class="std-role">${esc(roleLabel(c.role))}</span></div><span class="std-hex">${esc(c.hex)}</span><small class="std-contrast">${cr.bestRatio}:1 · ${cr.grade} on ${cr.bestBg === '#ffffff' ? 'light' : 'dark'}</small>${c.note ? `<small>${esc(c.note)}</small>` : ''}</li>`;
+  }).join('');
+  const extractedSwatches = s.palette.map(x => `<li class="std-sw"><span class="std-chip" style="background:${esc(x.hex)}" aria-hidden="true"></span><span class="std-hex">${esc(x.hex)}</span><small>Seen in ${esc(x.cites.map(c => c.title).slice(0, 2).join(', '))}${x.cites.length > 2 ? ` and ${x.cites.length - 2} more` : ''}</small><span class="std-from">${x.cites.map(thumb).join('')}</span></li>`).join('');
+  const palette = brandSwatches || extractedSwatches ? `<ul class="std-sws">${brandSwatches}${extractedSwatches}</ul>` : none('palette');
+
+  const typeScaleHtml = (b?.typeScale?.length) ? `<ul class="std-scale">${b.typeScale.map(t => `<li class="std-scale-row"><div class="std-scale-meta"><span class="std-role">${esc(t.role)}</span><b>${esc(t.family)}</b><small>${esc([t.weight, t.size, t.lineHeight].filter(Boolean).join(' · ') || 'Primary face')}</small></div><p class="std-specimen" style="font-family:'${esc(t.family)}',var(--sans)${t.weight ? `;font-weight:${esc(t.weight)}` : ''}">${esc(t.sample || 'Aa Bb Cc · The quick brown fox jumps over the lazy dog.')}</p></li>`).join('')}</ul>` : '';
+  const typeFacesHtml = s.type.length ? `<ul class="std-faces">${s.type.map(t => `<li class="std-face${t.liked ? '' : ' not'}"><div class="std-face-n"><b>${esc(t.name)}</b><span>${t.liked ? `Named in ${plural(t.cites.length, 'reason')}` : 'Spoken of as not right'}</span></div><ul class="std-cites">${t.cites.map(cite).join('')}</ul></li>`).join('')}</ul>` : '';
+  const type = typeScaleHtml || typeFacesHtml ? `${typeScaleHtml}${typeFacesHtml}` : none('type');
+
+  const voiceHtml = hasVoice && b?.voice ? `<div class="std-voice">${b.voice.summary ? `<p class="std-voice-sum">${esc(b.voice.summary)}</p>` : ''}${b.voice.traits?.length ? `<ul class="std-traits">${b.voice.traits.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${(b.voice.dos?.length || b.voice.donts?.length) ? `<div class="std-voice-cols">${b.voice.dos?.length ? `<div><h3>Do</h3><ul>${b.voice.dos.map(x => `<li class="std-do">${esc(x)}</li>`).join('')}</ul></div>` : ''}${b.voice.donts?.length ? `<div><h3>Don’t</h3><ul>${b.voice.donts.map(x => `<li class="std-dont">${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>` : ''}</div>` : '';
+  const pairsHtml = hasPairs && b?.pairs ? `<ul class="std-pairs">${b.pairs.map(p => `<li class="std-pair"><h3>${esc(p.title)}</h3><div class="std-pair-grid"><div class="std-pair-card do"><span class="std-badge do">Do</span>${picImg(p.doId, p.doNote)}<p>${esc(p.doNote)}</p></div><div class="std-pair-card dont"><span class="std-badge dont">Don’t</span>${picImg(p.dontId, p.dontNote)}<p>${esc(p.dontNote)}</p></div></div></li>`).join('')}</ul>` : '';
+  const logosHtml = hasLogos && b?.logos ? `<ul class="std-logos">${b.logos.map(l => `<li class="std-logo"><div class="std-logo-box bg-${esc(l.bg ?? 'any')}"><div class="std-logo-clear">${picImg(l.entryId, l.label) || `<span>${esc(l.label)}</span>`}</div></div><div class="std-logo-meta"><b>${esc(l.label)}</b><small>Clear space: ${esc(l.clearSpace)}${l.minSize ? ` · Min size: ${esc(l.minSize)}` : ''}${l.bg && l.bg !== 'any' ? ` · ${l.bg} backgrounds` : ''}</small>${l.note ? `<p>${esc(l.note)}</p>` : ''}</div></li>`).join('')}</ul>` : '';
+
   const themes = s.themes?.length ? `<ul class="std-faces">${s.themes.map(t => `<li class="std-face"><div class="std-face-n"><b>${esc(t.name)}</b><span>${plural(t.cites.length, 'reference')}</span></div><ul class="std-cites">${t.cites.map(cite).join('')}</ul></li>`).join('')}</ul>` : none('themes');
   const decisions = s.decisions.length ? `<ol class="std-rows">${s.decisions.map(d => `<li class="std-row"><span class="std-date">${esc(d.cite.at)}</span><div class="std-rb">${d.pivot ? '<span class="std-tag">Turning point</span>' : ''}<h3>${esc(d.title)}</h3>${d.why ? `<p class="std-why">${esc(d.why)}</p>` : ''}${d.alternatives ? `<p class="std-alt">Not chosen: <i>${esc(d.alternatives)}</i></p>` : ''}${o.pic?.(d.cite.id) ? `<span class="std-from">${thumb(d.cite)}</span>` : ''}</div></li>`).join('')}</ol>` : none('decisions');
   const dead = s.deadEnds.length ? `<ol class="std-rows">${s.deadEnds.map(d => `<li class="std-row dead"><span class="std-date">${esc(d.cite.at)}</span><div class="std-rb"><span class="std-kind">${DEAD[d.how]}</span><h3>${esc(d.what)}</h3>${d.why ? `<p class="std-why">${esc(d.why)}</p>` : ''}${o.pic?.(d.cite.id) ? `<span class="std-from">${thumb(d.cite)}</span>` : ''}</div></li>`).join('')}</ol>` : none('dead-ends');
 
+  type BlockSpec = { id: string; name: string; note: string; filled: boolean; html: string };
+  const allBlocks: BlockSpec[] = [
+    { ...SECTIONS[0], filled: has(s, 'principles'), html: principles },
+    { ...SECTIONS[1], filled: has(s, 'palette'), html: palette },
+    { ...SECTIONS[2], filled: has(s, 'type'), html: type },
+    ...(hasVoice ? [{ id: 'voice', name: 'Voice', note: 'How this brand speaks, and what it never says.', filled: true, html: voiceHtml }] : []),
+    ...(hasPairs ? [{ id: 'dos-donts', name: 'Do’s & Don’ts', note: 'Side-by-side guidance for applying the brand cleanly.', filled: true, html: pairsHtml }] : []),
+    ...(hasLogos ? [{ id: 'logos', name: 'Logos', note: 'Approved mark versions, clear space, and minimum sizing.', filled: true, html: logosHtml }] : []),
+    { ...SECTIONS[3], filled: has(s, 'themes'), html: themes },
+    { ...SECTIONS[4], filled: has(s, 'decisions'), html: decisions },
+    { ...SECTIONS[5], filled: has(s, 'dead-ends'), html: dead },
+  ];
+  const visible = hideEmpty ? allBlocks.filter(x => x.filled) : allBlocks;
+  const coverMeta = [
+    b?.client ? `<span class="std-cover-client">${esc(b.client)}</span>` : '',
+    b?.version ? `<span class="std-cover-ver">${esc(b.version)}</span>` : '',
+    b?.approval ? `<span class="std-cover-app app-${esc(b.approval)}">${esc(approvalLabel(b.approval))}</span>` : '',
+  ].filter(Boolean).join('');
+
   return `<article class="std">
-<header class="std-head"><h1>${esc(titleOf(s))}</h1>${o.by ? `<p class="std-by">Standards ${esc(o.by)}</p>` : ''}${s.about ? `<p class="std-lede said">${esc(s.about)}</p>` : `<p class="std-lede">How ${s.scope ? 'this project is' : 'the work is'} designed, from the designer’s own references and reasons.</p>`}${strip(s)}<p class="std-made">${esc(howMade(s, who))}${o.at ? ` Updated ${esc(long(o.at))}.` : ''}${s.example ? ' An example that came with Ghast.' : ''}</p>
-<nav class="std-toc" aria-label="Sections">${SECTIONS.map(x => `<a href="#std-${x.id}">${x.name}</a>`).join('')}</nav>${next ? `<p class="std-next">${esc(next)}</p>` : ''}</header>
-${sec(0, principles)}
-${sec(1, palette)}
-${sec(2, type)}
-${sec(3, themes)}
-${sec(4, decisions)}
-${sec(5, dead)}
-<footer class="std-foot"><p><b>How this was made.</b> ${esc(howMade(s, who))} Ghast read the references and their reasons on ${esc(long(s.built))}; every principle is one of the designer’s own sentences, and every line cites the references it stands on.</p><p>Words in italics are the designer’s own.</p></footer>
+<header class="std-head">${coverMeta ? `<div class="std-cover-meta">${coverMeta}</div>` : ''}<h1>${esc(titleOf(s))}</h1>${o.by ? `<p class="std-by">Standards ${esc(o.by)}</p>` : ''}${s.about ? `<p class="std-lede said">${esc(s.about)}</p>` : `<p class="std-lede">How ${s.scope ? 'this brand is' : 'the work is'} designed, built directly from the references and reasons behind it.</p>`}${strip(s)}<p class="std-made">${esc(howMade(s, who))}${o.at ? ` Updated ${esc(long(o.at))}.` : ''}${s.example ? ' An example that came with Ghast.' : ''}</p>
+<nav class="std-toc" aria-label="Sections">${visible.map(x => `<a href="#std-${x.id}">${x.name}</a>`).join('')}</nav>${next && !hideEmpty ? `<p class="std-next">${esc(next)}</p>` : ''}</header>
+${visible.map(x => `<section class="std-sec" id="std-${x.id}" aria-labelledby="std-${x.id}-h"><div class="std-sec-h"><h2 id="std-${x.id}-h">${x.name}</h2><p>${esc(x.note)}</p></div><div>${x.html}</div></section>`).join('\n')}
+<footer class="std-foot"><p><b>${esc(titleOf(s))}${b?.version ? ` · ${esc(b.version)}` : ''}.</b> ${esc(howMade(s, who))} Updated ${esc(long(s.built))}.</p><p>Words in italics are the designer’s own.</p></footer>
 </article>`;
 }
 
-/** The palette at a glance under the title: flat, each colour as wide as it is used. Nothing for fewer than two. */
-const strip = (s: Standards) => s.palette.length < 2 ? '' : `<div class="std-strip" aria-hidden="true">${s.palette.slice(0, 8).map(x => `<span style="background:${esc(x.hex)};flex-grow:${Math.max(1, x.cites.length)}"></span>`).join('')}</div>`;
+/** The palette at a glance under the title: confirmed brand colours first, else extracted palette. */
+const strip = (s: Standards) => {
+  const brandHex = (s.brand?.colours ?? []).map(c => ({ hex: c.hex, grow: c.role === 'primary' ? 2 : 1 }));
+  const items = brandHex.length >= 2 ? brandHex : s.palette.slice(0, 8).map(x => ({ hex: x.hex, grow: Math.max(1, x.cites.length) }));
+  return items.length < 2 ? '' : `<div class="std-strip" aria-hidden="true">${items.slice(0, 8).map(x => `<span style="background:${esc(x.hex)};flex-grow:${x.grow}"></span>`).join('')}</div>`;
+};
 
-/** The standards as one printable page to open, print or send: the same look as in the app, light or dark as the reader's system is. */
+/** The standards as one printable/PDF-ready guidelines page: the same look as in the app, light or dark as the reader's system is. */
 export function standardsHTML(s: Standards, o: PageLinks & { fonts?: string } = {}): string {
   const f = o.fonts;
   const faces = f ? `@font-face{font-family:"Std Display";src:url("${f}allo-variable.woff2") format("woff2");font-weight:100 900}
@@ -315,13 +393,13 @@ export function standardsHTML(s: Standards, o: PageLinks & { fonts?: string } = 
 @font-face{font-family:"Std Argue";src:url("${f}gramercy-fine.woff2") format("woff2")}
 @font-face{font-family:"Std Sans";src:url("${f}allo-variable.woff2") format("woff2");font-weight:100 900}
 @font-face{font-family:"Std Mono";src:url("${f}paper-mono.woff2") format("woff2");font-weight:100 800}` : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; font-src 'self' file:; style-src 'unsafe-inline'"><title>${esc(titleOf(s))}: standards</title><style>${faces}
-:root{color-scheme:light dark;--paper:#fbfbf9;--raised:#f4f4f1;--ink:#121212;--ink2:color-mix(in srgb,var(--ink) 70%,transparent);--ink3:color-mix(in srgb,var(--ink) 63%,transparent);--line:color-mix(in srgb,var(--ink) 9%,transparent);--edge:color-mix(in srgb,var(--ink) 16%,transparent);--accent:#0c7a57;--g-deep:#0c7a57;--mark:#ffe270;--mark-ink:#3d3000;--r:10px;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; font-src 'self' file:; style-src 'unsafe-inline'"><title>${esc(titleOf(s))}: Brand Guidelines</title><style>${faces}
+:root{color-scheme:light dark;--paper:#fbfbf9;--raised:#f4f4f1;--ink:#121212;--ink2:color-mix(in srgb,var(--ink) 70%,transparent);--ink3:color-mix(in srgb,var(--ink) 63%,transparent);--line:color-mix(in srgb,var(--ink) 9%,transparent);--edge:color-mix(in srgb,var(--ink) 16%,transparent);--accent:#0c7a57;--g-deep:#0c7a57;--danger:#b83b2a;--mark:#ffe270;--mark-ink:#3d3000;--r:10px;
 --display:"Std Display","Allo",system-ui,sans-serif;--argue:"Std Argue","ABC Gramercy Fine",Georgia,serif;--serif:"Std Words","ABC Gramercy Fine",Georgia,serif;--sans:"Std Sans","Allo",system-ui,sans-serif;--mono:"Std Mono","Paper Mono",ui-monospace,Menlo,monospace}
-@media(prefers-color-scheme:dark){:root{--paper:#0f0f0e;--raised:#161615;--ink:#ededea;--ink3:color-mix(in srgb,var(--ink) 56%,transparent);--accent:#34c58a;--g-deep:#4fd39b}}
-@media print{:root{--paper:#fff;--ink:#121212}}
+@media(prefers-color-scheme:dark){:root{--paper:#0f0f0e;--raised:#161615;--ink:#ededea;--ink3:color-mix(in srgb,var(--ink) 56%,transparent);--accent:#34c58a;--g-deep:#4fd39b;--danger:#e57363}}
+@media print{:root{--paper:#fff;--raised:#f5f5f2;--ink:#121212}}
 html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
-${STANDARDS_CSS}</style></head><body>${standardsBody(s, { ...o, who: 'designer' })}</body></html>\n`;
+${STANDARDS_CSS}</style></head><body>${standardsBody(s, { ...o, who: 'designer', client: true })}</body></html>\n`;
 }
 
 // MARK: Leaving the computer
@@ -384,9 +462,11 @@ export function cleanStandards(raw: unknown): Standards | null {
   const n = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 ? Math.min(v as number, 1e7) : 0;
   const built = s_(r.built, 40);
   const about = s_(r.about, 600);
+  const brand = cleanBrand(r.brand);
   return {
     v: 1, scope: r.scope === null ? null : s_(r.scope, 120) || null, ...(about ? { about } : {}), example: false, built: Number.isFinite(Date.parse(built)) ? built : new Date(0).toISOString(),
     captures: n(r.captures), worded: n(r.worded), suggested: n(r.suggested),
+    ...(brand ? { brand } : {}),
     principles: (Array.isArray(r.principles) ? r.principles : []).slice(0, 40).flatMap((p: any) => {
       const text = s_(p?.text, 300);
       if (!text || p?.struck === true) return [];

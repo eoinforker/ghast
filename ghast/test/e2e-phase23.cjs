@@ -66,12 +66,18 @@ const PASSWORD = 'correct horse battery';
     await until('landed directly in A digital garden', async () => (await page.evaluate(() => location.pathname)) === '/app/p/A%20digital%20garden');
     step('3-step onboarding with craft-matched starters, offered principle, and landing in the new project');
 
-    // Standards tab shows the 6 sections including Recurring themes and Tried and dropped
+    // Standards tab shows the full Brand Tool sections including Voice, Do's & Don'ts, and Logos
     await page.locator('.content > .tabs > button', { hasText: 'Standards' }).click();
     await page.waitForSelector('.std-toc');
     const toc = await page.locator('.std-toc a').allInnerTexts();
-    assert.deepEqual(toc, ['Principles', 'Palette', 'Type', 'Recurring themes', 'Decisions', 'Tried and dropped']);
-    step('Standards shows Principles, Palette, Type, Recurring themes, Decisions, and Tried and dropped');
+    assert.deepEqual(toc, ['Principles', 'Palette', 'Type', 'Voice', 'Do’s & Don’ts', 'Logos', 'Recurring themes', 'Decisions', 'Tried and dropped']);
+    // Confirm a brand colour inline and verify WCAG contrast badge renders
+    await page.locator('#std-palette button', { hasText: '+ Add colour' }).click();
+    await page.locator('#std-palette input[aria-label="Colour name"]').fill('Forest');
+    await page.locator('#std-palette button', { hasText: 'Add colour' }).click();
+    await until('brand colour saved', async () => (await state()).projects.find(p => p.name === 'A digital garden')?.brand?.colours?.some(c => c.name === 'Forest'));
+    await page.waitForSelector('#std-palette .std-contrast');
+    step('Standards Brand Tool shows all sections, adds Brand colour with live WCAG contrast');
 
     // Board view: toggle to Board, add display text note, publish as public garden
     await page.locator('.content > .tabs > button', { hasText: 'References' }).click();

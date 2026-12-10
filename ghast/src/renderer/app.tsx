@@ -601,6 +601,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
     ];
     if (many) return [
       ...(onPhone ? [] : [{ label: `Copy ${many.length} for an AI tool`, icon: I.agent, run: async () => { await call('copyContext', e.project, many); toast(`${many.length} copied for your AI tool`); } }]),
+      { label: `Status for ${many.length}…`, icon: I.pivot, more: () => [
+        { label: 'Chosen', run: () => { call('updateMany', many, { status: 'chosen' }); toast(`${many.length} marked Chosen`); } },
+        { label: 'Exploring', run: () => { call('updateMany', many, { status: 'exploring' }); toast(`${many.length} marked Exploring`); } },
+        { label: 'Dropped', run: () => { call('updateMany', many, { status: 'dropped' }); toast(`${many.length} marked Dropped`); } },
+        null,
+        { label: 'Clear status', run: () => { call('updateMany', many, { status: undefined }); toast('Status cleared'); } },
+      ] },
       { label: `Favourite ${many.length}`, icon: I.star, run: () => { call('updateMany', many, { favorite: true }); } },
       null, ...places,
       ...(openRoom ? [null, { label: `Take ${many.length} out of this collection`, icon: I.close, run: () => disconnectIDs(many, openRoom.id) }] : []),
@@ -611,6 +618,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
       { label: 'Open', icon: I.out, hint: '↵', run: () => { selection.setCursor(e.id); setFocus(e.id); } },
       ...(focus ? [] : [{ label: 'Quick look', icon: I.search, hint: 'Space', run: () => { selection.setCursor(e.id); quickLook(true); } }]),
       null,
+      { label: e.status ? `Status · ${e.status[0].toUpperCase()}${e.status.slice(1)}` : 'Status…', icon: I.pivot, on: !!e.status, more: () => [
+        { label: 'Chosen', on: e.status === 'chosen', run: () => { call('update', e.id, { status: e.status === 'chosen' ? undefined : 'chosen' }); toast(e.status === 'chosen' ? 'Status cleared' : 'Marked Chosen'); } },
+        { label: 'Exploring', on: e.status === 'exploring', run: () => { call('update', e.id, { status: e.status === 'exploring' ? undefined : 'exploring' }); toast(e.status === 'exploring' ? 'Status cleared' : 'Marked Exploring'); } },
+        { label: 'Dropped', on: e.status === 'dropped', run: () => { call('update', e.id, { status: e.status === 'dropped' ? undefined : 'dropped' }); toast(e.status === 'dropped' ? 'Status cleared' : 'Marked Dropped — kept out of Standards'); } },
+      ] },
       { label: e.favorite ? 'Remove favourite' : 'Favourite', icon: I.star, on: !!e.favorite, run: () => call('update', e.id, { favorite: !e.favorite }) },
       { label: e.pivot ? 'Not a turning point' : 'Turning point', icon: I.pivot, on: !!e.pivot, run: () => call('update', e.id, { pivot: !e.pivot }) },
       null, ...places, null,

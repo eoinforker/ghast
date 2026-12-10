@@ -11,7 +11,8 @@
 
 import { createHash } from 'node:crypto';
 import { ROOMS_KEY, Room } from './rooms';
-import { Entry, ProjectMeta, Settings, ThemeBoard, filesOf, validProjectName } from './types';
+import { Entry, ProjectMeta, Settings, ThemeBoard, filesOf, validEntryStatus, validProjectName } from './types';
+import { cleanBrand } from './brand';
 import { cropOf } from './crop';
 import { voiceOf } from './voice';
 import { themeOf } from './cover';
@@ -68,7 +69,7 @@ export interface SyncState {
 /** The settings that travel. Keys, the session, the shortcut, what this computer was last doing: those stay. */
 export const TRAVELLING: (keyof Settings)[] = ['mode', 'autoMinutes', 'workApps', 'askWhy', 'weeklyReview', 'reviewDay', 'reviewHour', 'nudgeDailyLimit', 'appearance', 'customTheme', 'frame', 'memory', 'started'];
 /** What of a project travels. Its repository and folders are places on one computer, and stay there with what was already pulled. */
-const PROJECT_FIELDS = ['name', 'about', 'archived', 'figmaFile', 'cover', 'pub', 'look', 'directions', 'direction'] as const;
+const PROJECT_FIELDS = ['name', 'about', 'archived', 'pinned', 'figmaFile', 'cover', 'pub', 'look', 'directions', 'direction', 'brand'] as const;
 const NEVER = new Set(['__proto__', 'constructor', 'prototype', 'id']);
 
 export const keyOf = (kind: Kind, id: string) => `${kind}\n${id}`;
@@ -283,6 +284,7 @@ export function apply(state: SyncState, local: Local, incoming: Wire[], fileOf: 
         // Its direction, the commit it was kept in, and what it closed: ids and dates only.
         cleanVersioning(e);
         if (e.stage !== undefined && e.stage !== 'seed' && e.stage !== 'growing' && e.stage !== 'evergreen') delete e.stage;
+        if (e.status !== undefined && !validEntryStatus(e.status)) delete e.status;
         if (e.links !== undefined) {
           if (Array.isArray(e.links)) {
             const cleaned = [...new Set(e.links.filter((x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80 && x !== inc.id))].slice(0, 60);
@@ -309,6 +311,7 @@ export function apply(state: SyncState, local: Local, incoming: Wire[], fileOf: 
           // Directions arrive as data: names, dates and ids, nothing else. The current one must be one of them.
           if (p.directions !== undefined) { const d = cleanDirections(p.directions); if (d.length) p.directions = d; else delete p.directions; }
           if (p.direction !== undefined && !(typeof p.direction === 'string' && p.directions?.some(d => d.id === p.direction && d.state === 'open'))) delete p.direction;
+          if (p.brand !== undefined) { const b = cleanBrand(p.brand); if (b) p.brand = b; else delete p.brand; }
           out.changed = true;
         }
       } else if (gone) { if (name && validProjectName(name) && !here.has(name) && local.themes[name]) { delete local.themes[name]; out.changed = true; } }

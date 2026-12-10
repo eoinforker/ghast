@@ -141,7 +141,7 @@ describe('low-friction saving and shared project whys', () => {
     }
   });
 
-  it('treats a project’s description as the why for captures in it, excludes them from Waiting for a why, and feeds standards', () => {
+  it('keeps a project’s description as introduction only: never a synthetic why under cards or an auto-injected principle', () => {
     const now = Date.parse('2026-12-09T12:00:00Z');
     const projects = [
       { name: 'Posters', about: 'Two inks on uncoated paper, never glossy' },
@@ -149,24 +149,23 @@ describe('low-friction saving and shared project whys', () => {
     ];
     const inDescribed = mk({ id: 'p1', project: 'Posters', imageFile: 'a.jpg', rationale: '', createdAt: '2026-12-08T10:00:00Z' });
     const ownWhy = mk({ id: 'p2', project: 'Posters', imageFile: 'b.jpg', rationale: 'Heavy condensed headline.', createdAt: '2026-12-08T11:00:00Z' });
+    const dropped = mk({ id: 'p3', project: 'Posters', imageFile: 'd.jpg', rationale: '', status: 'dropped', createdAt: '2026-12-08T11:30:00Z' });
     const trulyMissing = mk({ id: 'i1', project: 'Inbox', imageFile: 'c.jpg', rationale: '', createdAt: '2026-12-08T12:00:00Z' });
     const noteInInbox = mk({ id: 'i2', project: 'Inbox', kind: 'note', body: 'Just words', rationale: '', createdAt: '2026-12-08T12:30:00Z' });
-    const entries = [inDescribed, ownWhy, trulyMissing, noteInInbox];
+    const entries = [inDescribed, ownWhy, dropped, trulyMissing, noteInInbox];
 
     const whys = projectWhys(projects);
-    expect(whyOf(inDescribed, whys)).toEqual({ text: 'Two inks on uncoated paper, never glossy', shared: true });
+    expect(whyOf(inDescribed, whys)).toEqual({ text: '', shared: false });
     expect(whyOf(ownWhy, whys)).toEqual({ text: 'Heavy condensed headline.', shared: false });
     expect(whyOf(trulyMissing, whys)).toEqual({ text: '', shared: false });
 
-    // Only captures with no why of their own AND no project description wait for a why.
-    expect(waitingForWhy(entries, projects, now).map(e => e.id)).toEqual(['i1']);
+    // Every non-dropped capture without its own why still waits for a why, even inside a described project.
+    expect(waitingForWhy(entries, projects, now).map(e => e.id)).toEqual(['p1', 'i1']);
 
-    // The project's description feeds Standards and cites the captures sharing it.
+    // The project's description stays on `about` as the intro lede and is NOT injected as an `about:Posters` principle.
     const std = buildStandards({ entries, projects, scope: 'Posters', audience: 'self', now });
-    const sharedPrinciple = std.principles.find(p => p.key === 'about:Posters');
-    expect(sharedPrinciple).toBeDefined();
-    expect(sharedPrinciple!.text).toBe('Two inks on uncoated paper, never glossy.');
-    expect(sharedPrinciple!.cites.map(c => c.id)).toEqual(['p1']);
+    expect(std.about).toBe('Two inks on uncoated paper, never glossy');
+    expect(std.principles.find(p => p.key === 'about:Posters')).toBeUndefined();
   });
 });
 

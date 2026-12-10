@@ -37,6 +37,7 @@ import { ProjectProcess, blockProcessOf, projectProcessOf } from '../core/proces
 import { teamPathOK } from '../core/teams';
 import { MAX_VOICE, MIN_VOICE, voiceOf, wavSeconds } from '../core/voice';
 import { Standards, scopeOfRoom, shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
+import { cleanBrand, designTokensCSS, designTokensJSON } from '../core/brand';
 import { ArenaIO, importChannel } from '../core/arena';
 
 declare const __GHAST_VERSION__: string;
@@ -633,11 +634,22 @@ const api: Record<string, Handler> = {
     download(new Blob([format === 'html' ? logHTML(log) : logMarkdown(log)], { type: format === 'html' ? 'text/html' : 'text/markdown' }), name);
     return { file: name, items: log.items.length };
   },
-  // The same for a scope's standards: Markdown or one printable page, downloaded. Only what may leave: nothing struck, never share left out.
-  standardsOut: (scope: string | null, format: 'md' | 'html') => {
+  // The same for a scope's standards: Markdown, one printable page, or design tokens (JSON / CSS), downloaded. Only what may leave: nothing struck, never share left out.
+  standardsOut: (scope: string | null, format: 'md' | 'html' | 'json' | 'css') => {
     const made = shareableStandards({ entries: archive.entries, projects: archive.projects, rooms: rooms(), edits: archive.settings.memory }, typeof scope === 'string' && scope ? scope : null);
     if ('error' in made) return made;
-    const name = `${(made.doc.scope ?? 'My').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim() || 'My'} standards.${format === 'html' ? 'html' : 'md'}`;
+    const base = (made.doc.scope ?? 'My').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim() || 'My';
+    if (format === 'json') {
+      const name = `${base} tokens.json`;
+      download(new Blob([designTokensJSON(made.doc)], { type: 'application/json' }), name);
+      return { file: name, principles: made.doc.principles.length };
+    }
+    if (format === 'css') {
+      const name = `${base} tokens.css`;
+      download(new Blob([designTokensCSS(made.doc)], { type: 'text/css' }), name);
+      return { file: name, principles: made.doc.principles.length };
+    }
+    const name = `${base} standards.${format === 'html' ? 'html' : 'md'}`;
     download(new Blob([format === 'html' ? standardsHTML(made.doc) : standardsMarkdown(made.doc)], { type: format === 'html' ? 'text/html' : 'text/markdown' }), name);
     return { file: name, principles: made.doc.principles.length };
   },
@@ -662,7 +674,9 @@ const api: Record<string, Handler> = {
     const renamed = patch.name && patch.name !== name && validProjectName(patch.name) ? patch.name.trim() : null;
     // Where a repository or a folder is, is a matter for a computer; a browser has neither.
     const { repo: _r, folders: _f, localOnly: _l, ...rest } = patch;
+    if ('brand' in rest) { const cleaned = cleanBrand(rest.brand); if (cleaned) rest.brand = cleaned; else delete rest.brand; }
     Object.assign(p, rest, { name });
+    if ('brand' in patch && !rest.brand) delete p.brand;
     if (renamed && !archive.projects.some(x => x.name === renamed)) {
       p.name = renamed;
       for (const e of archive.entries) if (e.project === name) e.project = renamed;

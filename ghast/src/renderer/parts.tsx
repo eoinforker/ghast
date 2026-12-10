@@ -6,7 +6,7 @@ import { Thread, moveCard, relatedOrNear } from '../core/sense';
 import { playerOf } from '../core/embed';
 import { highlightParts } from '../core/find';
 import { findBacklinks, outgoingMentions, toggleLink } from '../core/links';
-import { Entry, KIND_LABEL, STAGES, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
+import { ENTRY_STATUSES, Entry, EntryStatus, KIND_LABEL, STAGES, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
 import { ago, call, fmtDay, fmtTime, media, onWeb, thumb } from './api';
 import { OnComputer } from './web';
 import { layered, useLayer } from './dialog';
@@ -191,22 +191,23 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
     ? highlightParts(s, highlight).map((p, i) => p.hit ? <mark key={i} className="why-hit">{p.text}</mark> : p.text)
     : s;
   return (
-    <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${entry.imageFile || video ? 'print' : 'card'}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
+    <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${entry.imageFile || video ? 'print' : 'card'}${entry.status ? ` st-${entry.status}` : ''}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
       <div className="b-pic">
         {entry.imageFile ? <img src={thumb(entry.imageFile, small ? 120 : 280)} loading="lazy" decoding="async" alt={title} draggable={false} {...shaped(entry, small ? 1 : 4 / 3)} />
           : video ? <HoverVideo file={entry.mediaFile!} />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits in one row at the foot of its picture, which is where the picture always is. */}
-        {/* A count of versions was once a bare number here, and nobody could tell what it counted: Evolution says it. */}
-        {(entry.pivot || entry.kind === 'recording' || isVideoFile(entry.mediaFile) || (!small && entry.embed && playerOf(entry.link))) && <span className="b-marks">
+        {(entry.pivot || entry.status === 'chosen' || entry.status === 'dropped' || entry.kind === 'recording' || isVideoFile(entry.mediaFile) || (!small && entry.embed && playerOf(entry.link))) && <span className="b-marks">
+          {!small && entry.status === 'chosen' && <span className="b-tag b-st-chosen">Chosen</span>}
+          {!small && entry.status === 'dropped' && <span className="b-tag b-st-dropped">Dropped</span>}
           {!small && entry.embed && playerOf(entry.link) && <span className="b-tag"><Icon d={I.play} size={9} />{playerOf(entry.link)!.provider}</span>}
           {entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
           {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-tag"><Icon d={I.play} size={9} />{entry.duration ? `${Math.round(entry.duration)}s` : 'Film'}</span>}
         </span>}
       </div>
       {/* One caption everywhere: the why in the person's serif, then one small grey line (the title, or when it was decided). */}
-      {!small && <figcaption>{why && (whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : projectWhy.has(entry.project) && entry.kind !== 'note' && entry.kind !== 'decision' ? <span className="why shared" title="The project’s why">{projectWhy.get(entry.project)}</span> : null)}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : line}</span></figcaption>}
+      {!small && <figcaption>{why && whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : null}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : line}</span></figcaption>}
     </figure>
   );
 }
@@ -432,6 +433,16 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
         <aside className="focus-side">
           <input className="f-title" value={title} placeholder={displayTitle(entry)} onChange={e => setTitle(e.target.value)} onBlur={() => title !== entry.title && save({ title })} />
           <WhyField key={entry.id} id={entry.id} value={why} kept={entry.rationale} onChange={setWhy} />
+          <div className="f-decision" role="group" aria-label="Decision status">
+            {ENTRY_STATUSES.map(([id, label]) => (
+              <button key={id} type="button" className={entry.status === id ? `on st-${id}` : ''} aria-pressed={entry.status === id}
+                onClick={() => {
+                  const next: EntryStatus | undefined = entry.status === id ? undefined : id;
+                  save({ status: next });
+                  toast(next === 'chosen' ? 'Marked Chosen — included in Standards' : next === 'dropped' ? 'Marked Dropped — kept out of Standards' : next === 'exploring' ? 'Marked Exploring' : 'Decision cleared');
+                }}>{label}</button>
+            ))}
+          </div>
           {kept && <p className="f-kept"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{kept}{entry.keptAt ? <time dateTime={entry.keptAt}> · {fmtDay(entry.keptAt)}, {fmtTime(entry.keptAt)}</time> : null}</p>}
           {/* Notes that came with it (Are.na's description, say): beside the picture, never in the why. */}
           {image && entry.body.trim() && entry.kind !== 'note' && entry.kind !== 'decision' && <p className="f-notes">{entry.body.trim()}</p>}
