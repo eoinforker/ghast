@@ -17,13 +17,12 @@ read it before changing anything visible.
 | ![Dusk](docs/dusk.png) | ![Dawn](docs/dawn.png) |
 | ![The library](docs/home.png) | ![A block](docs/block.png) |
 | ![Standards](docs/standards.png) | ![A project's timeline](docs/timeline.png) |
-| ![A room](docs/room.png) | ![Settings and custom themes](docs/settings.png) |
-| ![The palette](docs/palette.png) | ![Sign in](docs/signin.png) |
+| ![Personal garden](docs/garden.png) | ![Settings](docs/settings.png) |
+| ![Onboarding](docs/onboarding-you.png) | ![What do you make](docs/onboarding-make.png) |
+| ![The palette](docs/palette.png) | ![Web gate with live themes](docs/signin.png) |
 | ![Phone (Dark)](docs/phone-dark.png) | ![Phone add sheet](docs/phone-add.png) |
 
-The screenshots are produced by `scripts/look-web.cjs` and `scripts/look.cjs`
-across Light, Dark, Dusk and Dawn at desktop (1440×900) and phone (390×844)
-viewports.
+The screenshots live in `docs/` across Light, Dark, Dusk, and Dawn at desktop (1440×900) and phone (390×844) viewports.
 
 ## Run it
 

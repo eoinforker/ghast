@@ -1,65 +1,115 @@
-# Ghast
+<div align="center">
+  <img src="ghast/assets/icon-256.png" alt="The Ghast mark: a quiet white ghost silhouette on a deep ink tile" width="72" height="72" />
+  <h1>ghast</h1>
+  <p><strong>Keep why you made it that way.</strong></p>
+  <p>Save the work, notes, and references you care about with one line about why.<br />Over time those lines add up to your own standards, a personal digital garden, and a design memory your agents can read.</p>
+  <p>
+    <a href="#what-it-is">What it is</a> &middot;
+    <a href="#what-you-get">What you get</a> &middot;
+    <a href="#themes-and-surfaces">Themes</a> &middot;
+    <a href="#personal-garden">Personal garden</a> &middot;
+    <a href="#working-on-it">Working on it</a> &middot;
+    <a href="#deploy">Deploy</a>
+  </p>
+</div>
 
-**Keep why you designed it that way.**
-Your reasons add up to your own standards.
+<br />
 
-Ghast is a free, open-source archive for designers and artists — and for anyone inspired by art, design, collecting, building a brand or following their own identity. Save the work and references you care about in one tap, with an optional line about why. Over time those lines — and the descriptions on your projects — become your standards: the principles you hold to, the colours and type you keep choosing, the decisions you made and the dead ends you won't repeat, each one traced back to the work it came from.
+<p align="center">
+  <img src="ghast/docs/project.png" alt="A project in Ghast (Light): Glasshouse" width="100%" />
+  <br />
+  <sub><em>A project in Ghast: the work at its own shape, your why in italics underneath, and the standards your reasons add up to.</em></sub>
+</p>
 
-![A project in Ghast (Light)](ghast/docs/project.png)
+## What it is
+
+Ghast is a free, local-first archive and digital garden for designers, artists, writers, and makers — anyone collecting references, keeping a studio notebook, or building a body of work with a point of view.
+
+Capture images, video, notes, voice notes, or rich links in one tap, with an optional line about why. Over time those lines — together with your project descriptions — become your **Standards**: the principles you hold to, the colours and type you keep returning to, the decisions you made, and the dead ends you won’t repeat, each traced back to the work it came from.
+
+Everything lives as plain files on your own computer. There are no feeds, no follower counts, no likes, and no ads. An optional account adds private sync across devices and lets you publish rooms or a standalone personal garden on the web. Open source under the MIT licence.
+
+## What you get
+
+| Surface | What it does |
+|---|---|
+| **Blocks & whys** | Save pictures, video, notes, files, or click-to-play links (YouTube, Vimeo, Figma, Spotify, articles, and more) in one tap. Write a why in the moment or during a quiet weekly look-back. |
+| **Standards** | Automatically distilled from your own captures and reasons — per project and across your whole library. No questionnaire, no template. |
+| **Digital garden** | Grow notes across `Seed`, `Growing`, and `Evergreen` stages with `[[Title]]` bidirectional links, a gallery Index, and an architectural studio Map. |
+| **Standalone personal site** | Turn your public profile into your own quiet site (`Name · Rooms · Garden · Feed`) with readable essay pages, drop-in room embeds, and one-click static `garden.html` export. |
+| **Design memory (MCP)** | Connect Claude Code, Cursor, or any MCP client to your standards and cited captures — local or over HTTPS, with revocable tokens and a read log. |
+| **Import & own** | Bring in public Are.na channels or any local folder (preserving original dates). Export plain files or a standalone HTML garden anytime. |
+
+## Themes and surfaces
+
+Four distinct paper stocks — **Light** (gallery white & emerald), **Dark** (obsidian & mint), **Dusk** (twilight slate & warm amber), and **Dawn** (archival linen & terracotta) — plus **System** and restrained custom paper/accent tuning locked to WCAG AA contrast.
 
 | | |
 |---|---|
 | ![Dark](ghast/docs/dark.png) | ![Dusk](ghast/docs/dusk.png) |
 | ![Dawn](ghast/docs/dawn.png) | ![Standards](ghast/docs/standards.png) |
-| ![Block detail](ghast/docs/block.png) | ![Settings and custom themes](ghast/docs/settings.png) |
+| ![Onboarding](ghast/docs/onboarding-you.png) | ![What do you make](ghast/docs/onboarding-make.png) |
+| ![Web gate with live themes](ghast/docs/signin.png) | ![Streamlined settings](ghast/docs/settings.png) |
 
-| Phone | Add sheet |
+## Personal garden
+
+Publish rooms or turn on **Standalone site mode** to present your work and writing as your own calm publication — an Evergreen editorial shelf paired with a ruled Growing & Seeds ledger, zero scripts, and zero vanity metrics.
+
+![Personal garden standalone page](ghast/docs/garden.png)
+
+| Phone (Dark) | Phone add sheet |
 |---|---|
 | ![Phone dark](ghast/docs/phone-dark.png) | ![Phone add sheet](ghast/docs/phone-add.png) |
 
-- **Keep without friction.** Save images, video, files, notes, voice notes or rich click-to-play links (YouTube, Vimeo, TikTok, Figma, Spotify, articles and more) in one tap. Add a why in the same moment or leave it for later; a project's own description counts as the why for everything inside it.
-- **Bring your existing archive.** Import channels from Are.na or import any local folder — each subfolder becomes a project with its files' original dates kept.
-- **Stay consistent.** A Standards page for every project and for all your work, written from your own captures and reasons. No questionnaire, no template.
-- **One presentation, four themes plus custom.** A content-first square grid, framed plain-text blocks and serif whys across Light, Dark, Dusk, Dawn, System, or a restrained custom theme locked to quiet paper tones and WCAG AA contrast.
-- **Publish what you make.** Rooms and pages that look like the work, with the process behind it if you choose, signed as yours.
-- **Give your agents your standards.** Claude Code, Cursor or any MCP client reads your design memory, with a token you can revoke and a record of every read.
-
 ## Pricing
 
-- **Ghast is free.** No subscriptions, no feed, no likes, no counts.
-- **Your desktop library is unlimited**, because it lives as plain files on your own disk.
-- **Synced storage** includes 10 GB free when you sign in. Extra synced storage beyond the free allowance will be billed at what it costs us, with nothing on top (coming soon).
+- **Ghast is free.** No subscriptions, no feeds, no likes, no follower counts.
+- **Your desktop library is unlimited**, stored as plain files on your own disk.
+- **Synced storage** includes 10 GB free when you sign in. Extra synced storage beyond the free allowance will be billed at cost with nothing on top (coming soon).
 
-Mac, Windows, Linux, the web and Android (including sharing straight into Ghast from other apps).
+Available for macOS, Windows, Linux, the web, and Android (including native share-sheet capture).
 
-## What's here
+## Working on it
 
 | Folder | What |
 |---|---|
-| [`ghast/`](ghast) | The app (Electron, React, TypeScript), its web build, the agent server, and the hosted service (`ghast/service`, a Cloudflare Worker with D1 and KV). Start with [`ghast/README.md`](ghast/README.md). |
+| [`ghast/`](ghast) | The app (Electron, React 19, TypeScript), its browser build, the local MCP agent server, and the hosted service (`ghast/service`, a Cloudflare Worker with D1 and KV). Start with [`ghast/README.md`](ghast/README.md). |
 | [`android/`](android) | The Android app shell (Capacitor) with native share-sheet capture into Ghast. |
-| [`site/`](site) | The website: hand-written HTML and CSS, built by one Node script. See [`site/README.md`](site/README.md). |
+| [`site/`](site) | The marketing site: hand-written HTML and CSS built by one Node script. See [`site/README.md`](site/README.md). |
 | [`Resources/Demo/`](Resources/Demo) | The example projects that ship with the app. |
-| [`docs/`](docs) | Research on the field: what other tools do, where they fall short, and what designers are building for themselves. |
+| [`docs/`](docs) | Field research and design notes. |
 
-The design rules live with the app: [`ghast/docs/TASTE.md`](ghast/docs/TASTE.md) (the bar, and decisions on UI and motion), [`BRAND.md`](ghast/docs/BRAND.md), [`MOTION.md`](ghast/docs/MOTION.md), [`POSITIONING.md`](ghast/docs/POSITIONING.md).
+The craft and architecture rules live with the app: [`ghast/docs/TASTE.md`](ghast/docs/TASTE.md), [`BRAND.md`](ghast/docs/BRAND.md), [`MOTION.md`](ghast/docs/MOTION.md), and [`ARCHITECTURE.md`](ghast/docs/ARCHITECTURE.md).
 
-## Run it
+### Run it
 
-```
+Needs Node 22 or later:
+
+```bash
 cd ghast
 npm install
-npm start          # the app
-npm test           # unit tests
-node build.mjs     # build
+npm start          # build and open the desktop app
+npm test           # unit & craft test suites (vitest)
+npm run typecheck  # tsc --noEmit
+npm run build      # bundle desktop, service, MCP, and web app
 ```
 
-The website: `node site/build.mjs`, then open `site/public/index.html` through any static server.
+The marketing site:
+
+```bash
+node site/build.mjs
+```
+
+Then serve `site/public/` through any static server.
 
 ## Deploy
 
-The service and web app deploy to Cloudflare from `ghast/service` (`npx wrangler deploy` after `node build.mjs` in `ghast/`). The website is served by a small Worker (`site/worker`) from a KV namespace: `node site/worker/upload.mjs`, then `npx wrangler deploy` in `site/worker`. Pushing to `main` deploys both through GitHub Actions once the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+The hosted service and web app deploy to Cloudflare from `ghast/service` (`npx wrangler deploy` after `node build.mjs` in `ghast/`). The marketing site deploys via `site/worker` (`node site/worker/upload.mjs`, then `npx wrangler deploy` in `site/worker`). Pushing to `main` deploys both through GitHub Actions once `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are configured.
 
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+<p align="center">
+  <sub>ghast &middot; keep why you made it that way.</sub>
+</p>
