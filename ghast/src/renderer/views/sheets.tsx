@@ -128,7 +128,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             <Row label="Custom paper & accent" hint="Fine-tune your own paper and accent within WCAG AA contrast."><button type="button" className="btn" aria-expanded={customOpen} onClick={() => setCustomOpen(v => !v)}>{customOpen ? 'Hide' : s.appearance === 'custom' ? 'Edit custom' : 'Customize…'}</button></Row>
             {customOpen && <CustomThemeEditor value={s.customTheme} active={s.appearance === 'custom'} onChange={customTheme => save({ appearance: 'custom', customTheme })} />}
             {state.account ? <>
-              <Row label={`@${state.account.handle}`} hint={`Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
+              <Row label={`@${state.account.handle}`} hint={onWeb ? 'Your public profile and shared pages.' : `Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
               {!onWeb && <Row label="Private cloud sync" hint={s.sync === true ? `${statusLine(state.sync) || 'On'}. Synced privately across your devices.` : `Off. Archive stays on this computer only.`}>
                 <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'Private sync turned on' : 'Private sync paused'); }} />
               </Row>}
@@ -363,7 +363,7 @@ function AccountRows({ host, handle, toast }: { host: string; handle: string; to
     setSent(true); toast(`A link is on its way to ${mine?.email}`);
   };
   return <>
-    {mine && <Row label="Email" hint={`${mine.email}. ${mine.emailVerified ? 'Confirmed.' : mail === false ? `${host} doesn’t send email, so addresses aren’t confirmed there.` : sent ? 'Not confirmed yet. Open the link in the email.' : 'Not confirmed yet.'}`}>
+    {mine && <Row label="Email" hint={mine.emailVerified ? `${mine.email} · Confirmed.` : mail === false ? mine.email : sent ? `${mine.email} · Confirmation link sent.` : `${mine.email} · Not confirmed yet.`}>
       {!mine.emailVerified && mail && <button className="btn" disabled={sent} onClick={again}>{sent ? 'Sent' : 'Send the link again'}</button>}
     </Row>}
     {mine?.limits?.archiveBytes ? <Row label="In the account" hint={`${bytes(mine.usage?.archiveBytes ?? 0)} of the private copy, of ${bytes(mine.limits.archiveBytes)} an account may hold. The limit is only there to stop misuse.`} /> : null}

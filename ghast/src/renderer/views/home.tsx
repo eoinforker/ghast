@@ -74,10 +74,10 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   const chan = (s: typeof stats[number], first = false) => (
     <div className={`chan ${first ? 'inbox' : ''}`} key={s.name}>
       <button className={`chan-card cover-card ${examples.has(s.name) ? 'ex' : ''}`} data-drop={`project:${s.name}`} onClick={() => onProject(s.name)}>
-        <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty={first ? 'New things land here.' : 'Nothing yet. Drop something in.'} />
+        <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty={first ? 'Drop anything in' : 'Empty'} />
         <span className="cc-body">
           <b className="cc-name">{s.name}{examples.has(s.name) && <span className="ex-tag">Example</span>}</b>
-          {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'reference')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : null}
+          {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'reference')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
           {s.count > 0 && <span className="cc-when">{fmtDay(s.from!) === fmtDay(s.to!) ? fmtDay(s.from!) : `${fmtDay(s.from!)} – ${fmtDay(s.to!)}`}</span>}
         </span>
       </button>
@@ -125,7 +125,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
         <section className="shared-sec" aria-labelledby="sh-colls"><h2 id="sh-colls" className="shelf-h">Shared collections</h2>
           <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />
         </section>
-        <section className="shared-sec shared-teams" aria-labelledby="sh-teams"><h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Teams</button>}</h2>
+        <section className="shared-sec shared-teams" aria-labelledby="sh-teams"><h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}</h2>
           <div className="chans">{onTeam && <TeamSpaces state={state} onOpen={onTeam} />}</div>
           <p className="quiet small">Standards and a design memory shared with the people you work with.</p>
         </section>
@@ -243,10 +243,9 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
     );
   }
   if (!rooms.length) return (
-    <div className="start">
-      <h2>No shared collections yet</h2>
-      <p>A shared collection gathers references from any project into one page you can share or hand to an AI tool.</p>
-      <div className="tiles doors">{STARTER_ROOMS.map(r => <button key={r.title} className="door" onClick={() => make(r.title, r.note, r.kind)}><Icon d={I.plus} size={16} /><b>{r.title}</b></button>)}</div>
+    <div className="start shared-empty">
+      <p>Gather references from any project into one link you can share.</p>
+      <div className="tiles doors">{STARTER_ROOMS.map(r => <button key={r.title} className="door" onClick={() => make(r.title, r.note, r.kind)}><Icon d={I.plus} size={15} /><b>{r.title}</b></button>)}</div>
     </div>
   );
   return (

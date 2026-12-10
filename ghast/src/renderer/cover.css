@@ -258,11 +258,8 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .room .p-title, .room-head h2 { font: 650 38px/1.08 var(--display); letter-spacing: -.02em; }
 
 /* A person's page: one flat colour above, their ghost at its edge, the facts in a ruled row. */
-.pf-cover { position: relative; height: 120px; margin: 12px 0 -44px; border-radius: var(--r); overflow: hidden; }
-.pf-cover .cc-art { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
-.pf-who { position: relative; padding-left: 24px; }
-.pf-who .avatar { box-shadow: 0 0 0 4px var(--paper); }
-.pf-who .pf-words, .pf-who .me-edit { margin-top: 54px; }
+.pf-who { position: relative; }
+.pf-who .avatar { box-shadow: 0 0 0 1px var(--line); }
 .pf-words h2 { font: 650 34px/1.08 var(--display); letter-spacing: -.02em; }
 .pf-facts { gap: 0 28px; margin-top: 12px; }
 .pf-facts > div { padding: 12px 0 0; border-radius: 0; background: none; box-shadow: none; }

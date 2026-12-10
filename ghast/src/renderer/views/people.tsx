@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Room } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
-import { AppState, call, picture } from '../api';
+import { AppState, call, onWeb, picture } from '../api';
 import { layered } from '../dialog';
 import { ContextMenu, Empty, Icon, I, MenuItem, Skeleton } from '../parts';
 import { CoverArt } from '../cover';
@@ -108,12 +108,8 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast }: { 
   if (mineHere) {
     const p = signedIn && !error && lastMine.current?.handle === state.account?.handle ? lastMine.current : null;
     return <>
-      {base && <div className="people-bar">
-        <div className="seg people-seg"><button onClick={() => go({ at: 'explore' })}>Explore</button><button onClick={() => go({ at: 'following' })}>Following</button></div>
-        {offline ? <span className="people-state"><i className="off" />Offline</span> : state.account ? <span className="people-state"><i className="on" />@{state.account.handle}<span>{host(state.account.url)}</span></span> : <span className="people-state"><i />On this computer only</span>}
-      </div>}
       {lines}
-      {signedIn && error && <p className="quiet small pf-note">{code === 'unreachable' ? `Couldn’t reach ${host(base)}, so this is your page as this computer knows it.` : error}</p>}
+      {signedIn && error && <p className="quiet small pf-note">{code === 'unreachable' ? 'Offline — showing your local copy.' : error}</p>}
       <Profile key={`me:${state.account?.handle ?? ''}`} p={p} mine state={state} rooms={rooms} go={go} onAccount={onAccount} onOpen={onOpen} toast={toast} again={() => setTick(t => t + 1)} />
     </>;
   }
@@ -131,8 +127,8 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast }: { 
         <button className={where.at === 'following' ? 'on' : ''} onClick={() => go({ at: 'following' })}>Following</button>
       </div>
       {offline ? <span className="people-state"><i className="off" />Offline</span>
-        : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}<span>{host(me.url)}</span></button>
-        : <span className="people-state"><i />Looking around {host(base)} without an account<button className="link" onClick={onAccount}>Sign in</button></span>}
+        : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{host(me.url)}</span>}</button>
+        : <span className="people-state"><i />{onWeb ? 'Browsing without an account' : `Looking around ${host(base)} without an account`}<button className="link" onClick={onAccount}>Sign in</button></span>}
     </div>
   );
   if (offline) return <>{bar}<Empty title="No connection">

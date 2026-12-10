@@ -120,10 +120,9 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
 
   return <>
     <header className="room-head person pf-head">
-      <button className="link" onClick={() => go({ at: 'explore' })}>Explore</button>
-      <div className="pf-cover"><CoverArt seed={`@${handle}`} theme={handle ? undefined : 'garden'} files={[]} /></div>
+      {!mine && <button className="link pf-back" onClick={() => go({ at: 'explore' })}>Explore</button>}
       <div className="pf-who">
-        <Avatar handle={handle} kept={kept} size={96} picture={prof?.picture} preset={prof?.avatarPreset} name={mine ? (prof?.name ?? p?.name ?? state.account?.name) : p?.name} />
+        <Avatar handle={handle} kept={kept} size={76} picture={prof?.picture} preset={prof?.avatarPreset} name={mine ? (prof?.name ?? p?.name ?? state.account?.name) : p?.name} />
         {editing ? (
           <form className="me-edit" onSubmit={e => { e.preventDefault(); if (f.name.trim() && !busy) save(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}>
             <label><span>Name</span><input autoFocus value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></label>
@@ -146,16 +145,18 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
           </form>
         ) : (
           <div className="pf-words">
-            <h2>{name}{handle && <span>@{handle}</span>}</h2>
-            {p?.bio ? <p className="g-note">{p.bio}</p> : mine && signedIn && p && <p className="g-note none">Nothing about you yet.</p>}
+            <div className="pf-id">
+              <h2>{name}</h2>
+              {handle && <span className="pf-handle">@{handle}</span>}
+            </div>
+            {p?.bio ? <p className="g-note">{p.bio}</p> : mine && signedIn && p && <p className="g-note none">Add a short line about your work.</p>}
             {(p?.place || p?.link) && <p className="pf-from">{p.place && <span>{p.place}</span>}{p.link && <button className="link" onClick={() => call('openExternal', p.link)}>{linkLabel(p.link)}</button>}</p>}
             {mine && !signedIn && <p className="quiet pf-local">This page is on this computer only. With an account it gets a handle and an address others can visit. Change your picture anytime in Settings.</p>}
-            <div className="row">
+            <div className="row pf-acts">
               {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>)
                 : <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>}
-              {mine && signedIn && p && <button className="btn quiet" onClick={() => call('openExternal', `${state.account!.url}/${p.handle}`)}><Icon d={I.out} size={14} />Open on the web</button>}
-              {mine && <button className="btn quiet" onClick={() => exportGarden(name)}>Export static garden</button>}
-              {mine && <span className="quiet small">This is you</span>}
+              {mine && signedIn && p && <button className="btn" onClick={() => call('openExternal', `${state.account!.url}/${p.handle}`)}><Icon d={I.out} size={14} />Open on the web</button>}
+              {mine && <button className="btn quiet pf-export" onClick={() => exportGarden(name)}>Export static garden</button>}
             </div>
           </div>
         )}

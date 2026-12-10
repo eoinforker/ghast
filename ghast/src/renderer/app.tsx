@@ -730,7 +730,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {/* Where you are, small: the way back to the library and the place's name. The project's name switches project. */}
         <nav className="crumbs" aria-label="Where you are">
           {phone
-            ? (view !== 'home' || lib !== 'projects' || asked || found) ? <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') && !found ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') && !found ? 'Shared' : 'Library'}</button> : <span className="crumb-here"><Mark size={16} />Ghast</span>
+            ? (view === 'home' && (lib === 'projects' || lib === 'blocks') && !asked && !found)
+              ? <span className="crumb-here"><Mark size={16} />Ghast</span>
+              : (view === 'home' && lib === 'shared' && !asked && !found)
+                ? <span className="crumb-here"><Mark size={16} />Ghast</span>
+                : found
+                  ? <span className="crumb-here">Search</span>
+                  : <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') ? 'Shared' : 'Library'}</button>
             : found ? <span className="crumb-here">Search</span>
             : view === 'home' && (lib === 'shared' || lib === 'rooms' || lib === 'people')
               ? <>{lib === 'shared' && !asked ? <span className="crumb-here">Shared</span> : <button onClick={toShared}>Shared</button>}
@@ -759,7 +765,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             {timelineFilters}
             {tab === 'blocks' && opts.only && <OnlyLine label={opts.only.label} n={shownCount} onAll={() => setOpts(o => ({ ...o, only: undefined }))} />}
             {tab === 'blocks' && <Blocks meta={meta} entries={entries} threads={threads} saved={state.themes[current]} view={opts} query={query} onOpen={openEntry} onMenu={openMenu}
-              onThemes={() => setTab('board')} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
+              onThemes={() => setTab('board')} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'board' && <Board project={current} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} saved={state.themes[current]} onOpen={openEntry} onMenu={openMenu} did={did} toast={toast} phone={phone} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
             {tab === 'versions' && <Evolution threads={threads} active={thread} setActive={setThread} onOpen={id => setFocus(id)} meta={meta} entries={entries} />}
@@ -860,9 +866,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {pop === 'sources' && (
           // Import: what is brought in from elsewhere, all in one place. More sources join this list as they arrive.
           <Pop className="add add-sheet sources" label="Import" onClose={() => setPop(null)}>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span>Are.na</span><em>A channel, with its pictures and words</em></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('granola'); }}><Icon d={I.note} size={18} /><span>Granola</span><em>Meeting notes, decisions and reasons</em></button>
-            {!onPhone && <button className="pop-row" onClick={() => {
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na</b><em>A channel, with its pictures and words</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('granola'); }}><Icon d={I.note} size={18} /><span className="src-copy"><b>Granola</b><em>Meeting notes, decisions and reasons</em></span></button>
+            {!(phone || onPhone) && <button className="pop-row" onClick={() => {
               setPop(null);
               const runImport = async () => {
                 setActivity({ label: 'Importing folder…' });
@@ -875,7 +881,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 }
               };
               runImport();
-            }}><Icon d={I.folder} size={18} /><span>Import a folder</span><em>Each folder in it becomes a project</em></button>}
+            }}><Icon d={I.folder} size={18} /><span className="src-copy"><b>Import a folder</b><em>Each folder in it becomes a project</em></span></button>}
           </Pop>
         )}
         {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} start={whyFor.why ?? ''} noWhy={!!whyFor.note} items={whyFor.ids.map(id => byId.get(id)).filter((e): e is Entry => !!e)} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}

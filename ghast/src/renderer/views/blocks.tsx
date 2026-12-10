@@ -82,10 +82,11 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
  * A project's front page, set out like a channel: what it is, where it
  * comes from, what it connects to, then every block in an even grid.
  */
-export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, gesture, fresh, onExample }: {
+export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, phone, gesture, fresh, onExample }: {
   meta: ProjectMeta; entries: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; query: string;
   onOpen: (id: string, e: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
-  onThemes: () => void; onDecisions?: () => void; toast?: (t: string) => void; onSources: () => void; onAdd: (what: 'note' | 'link') => void; gesture: string;
+  onThemes: () => void; onDecisions?: () => void; toast?: (t: string) => void; onSources: () => void; onAdd: (what: 'note' | 'link') => void;
+  onPhoto?: () => void; onImport?: () => void; phone?: boolean; gesture: string;
   /** In a browser: nothing of the person's anywhere yet, and the way to open the example. */
   fresh?: boolean; onExample?: () => void;
 }) {
@@ -103,7 +104,7 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
         </div>
       );
     }
-    return <Start project={meta.name} onSources={onSources} onAdd={onAdd} gesture={gesture} fresh={!!fresh} onExample={onExample} />;
+    return <Start project={meta.name} onSources={onSources} onAdd={onAdd} onPhoto={onPhoto} onImport={onImport} phone={phone} gesture={gesture} fresh={!!fresh} onExample={onExample} />;
   }
   return (
     <div className="channel">
@@ -114,33 +115,40 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
   );
 }
 
-/** An empty project: three quiet, actionable starter cards directly on the paper grid. */
-export function Start({ project, onSources, onAdd, fresh, onExample }: {
-  project: string; onSources: () => void; onAdd: (what: 'note' | 'link') => void; gesture: string;
+/** An empty project: four balanced, plain-English ways to start on both phone and desktop. */
+export function Start({ project, onSources, onAdd, onPhoto, onImport, phone, fresh, onExample }: {
+  project: string; onSources: () => void; onAdd: (what: 'note' | 'link') => void; onPhoto?: () => void; onImport?: () => void; phone?: boolean; gesture: string;
   fresh?: boolean; onExample?: () => void;
 }) {
   return (
     <section className="channel starter-empty" aria-label={`Start ${project}`}>
       <div className="blocks grid starter-grid">
-        <button type="button" className="starter-card" onClick={() => onAdd('note')}>
-          <Icon d={I.note} size={16} />
+        <button type="button" className="starter-card" onClick={() => onPhoto ? onPhoto() : onSources()}>
+          <Icon d={I.photo} size={17} />
           <span className="starter-body">
-            <b className="starter-title">Write a seed note</b>
-            <span className="starter-desc">Jot down a thought, diary entry, or [[link]].</span>
+            <b className="starter-title">Add photos</b>
+            <span className="starter-desc">{phone ? 'Pick from your photos or files.' : 'Pick images, or drag them onto this page.'}</span>
           </span>
         </button>
         <button type="button" className="starter-card" onClick={() => onAdd('link')}>
-          <Icon d={I.link} size={16} />
+          <Icon d={I.link} size={17} />
           <span className="starter-body">
             <b className="starter-title">Paste a link</b>
-            <span className="starter-desc">Keep an article, site, or reference with your why.</span>
+            <span className="starter-desc">Keep a site, article, or video with your why.</span>
           </span>
         </button>
-        <button type="button" className="starter-card" onClick={onSources}>
-          <Icon d={I.folder} size={16} />
+        <button type="button" className="starter-card" onClick={() => onAdd('note')}>
+          <Icon d={I.note} size={17} />
           <span className="starter-body">
-            <b className="starter-title">Drop work or connect a source</b>
-            <span className="starter-desc">Drag images straight onto this page, or connect Figma / a folder.</span>
+            <b className="starter-title">Write a note</b>
+            <span className="starter-desc">Jot down a thought, quote, or decision.</span>
+          </span>
+        </button>
+        <button type="button" className="starter-card" onClick={() => onImport ? onImport() : onSources()}>
+          <Icon d={I.folder} size={17} />
+          <span className="starter-body">
+            <b className="starter-title">{phone ? 'Import…' : 'Import or connect'}</b>
+            <span className="starter-desc">{phone ? 'Bring in an Are.na channel or Granola notes.' : 'Import Are.na, Granola, or a folder.'}</span>
           </span>
         </button>
       </div>
