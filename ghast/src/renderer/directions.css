@@ -144,3 +144,7 @@
 .dl-dirs.none .dir-card.new .dir-state, .dl-dirs.none .dir-card.new .dir-meta { display: none; }
 .dl-dirs.none .dir-card.new input { flex: 1; min-width: 0; font: 400 15px var(--sans); }
 .dl-dirs.none .dir-card.new .dir-acts { margin: 0; }
+/* A project's directions, inside its one menu. */
+.dir-rows { display: grid; gap: 2px; }
+.dir-rows .pop-row em { margin-left: auto; font: 11.5px var(--sans); color: var(--ink3); font-style: normal; font-variant-numeric: tabular-nums }
+.pop.project-menu { width: 280px; }

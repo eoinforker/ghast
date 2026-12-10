@@ -118,7 +118,7 @@ export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
             <span>{filterName}</span>
           </button>
           {menuOpen && (
-            <Pop className="view-menu gd-filter-menu" label="Filter garden" onClose={() => setMenuOpen(false)}>
+            <Pop className="view-menu gd-filter-menu" label="Filter garden" anchor=".gd-filter-btn" onClose={() => setMenuOpen(false)}>
               <div role="radiogroup" aria-label="Show" className="fm-group">
                 {filterOpts.map(([id, label, count]) => (
                   <button key={id} type="button" role="radio" aria-checked={filter === id}

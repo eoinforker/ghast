@@ -26,36 +26,39 @@ async function act(project: string, op: unknown, toast: (t: string) => void): Pr
 }
 
 /**
- * The end of the line under a project's head: the direction work goes on, said only when there is one, and one quiet
- * menu for what can be done from here (connect a source, try a direction, the decisions). Facts stay a row of words;
- * actions don't crowd it.
+ * The end of the line under a project's head: the direction work goes on, said only when there is one. What can be
+ * done about it (connect a source, try a direction, the decisions) is in the project's one menu (DirectionRows).
  */
-export function DirectionBar({ meta, entries, onDecisions, toast, onSources }: { meta: ProjectMeta; entries: Entry[]; onDecisions: () => void; toast: (t: string) => void; onSources?: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
+export function DirectionBar({ meta, entries }: { meta: ProjectMeta; entries: Entry[] }) {
   const cur = currentDirection(meta);
   const live = directionsOf(meta).filter(d => d.state === 'open');
   const n = cur ? onLine(entries, meta.name, cur.id).filter(e => !e.closes).length : 0;
-  const start = async () => { const r = await act(meta.name, { act: 'open', name }, toast); if (r.ok) { setName(''); setOpen(false); toast(`New captures go on ${name.trim()}`); } };
+  if (!cur && !live.length) return null;
   return (
     <div className={`dir-bar ${cur ? 'on' : ''}`}>
       {cur ? <span className="dir-now">On <b>{cur.name}</b><em>{n} kept on it</em></span>
-        : live.length ? <span className="dir-now">On the project’s own line<em>{live.length} direction{live.length === 1 ? '' : 's'} open</em></span> : null}
-      <button className="round deck-more" aria-label="More for this project" title="More for this project" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}><Icon d={I.more} size={16} /></button>
-      {open && (
-        <Pop className="dir-pop" label="More for this project" onClose={() => setOpen(false)}>
-          {onSources && <><button className="pop-row" onClick={() => { setOpen(false); onSources(); }}><Icon d={I.plus} size={14} /><span>Connect a source</span><em>git, a folder, Figma</em></button><hr /></>}
-          <label className="f-label">Work goes on</label>
-          <button className={`pop-row ${!cur ? 'on' : ''}`} onClick={async () => { await act(meta.name, { act: 'switch', id: null }, toast); setOpen(false); }}><span>The project’s own line</span></button>
-          {live.map(d => <button key={d.id} className={`pop-row ${cur?.id === d.id ? 'on' : ''}`} onClick={async () => { await act(meta.name, { act: 'switch', id: d.id }, toast); setOpen(false); }}><span>{d.name}</span><em>{onLine(entries, meta.name, d.id).length}</em></button>)}
-          <form className="dir-new" onSubmit={e => { e.preventDefault(); if (name.trim()) start(); }}>
-            <input value={name} maxLength={60} placeholder="Try a direction: name it" aria-label="Name a new direction" onChange={e => setName(e.target.value)} />
-            <button className="btn" disabled={!name.trim()}>Open</button>
-          </form>
-          <p className="quiet small">A direction is a branch of the project, like “dark onboarding”. What is kept goes on it, until it is chosen or let go, with a reason.</p>
-          {directionsOf(meta).length > 0 && <><hr /><button className="pop-row" onClick={() => { setOpen(false); onDecisions(); }}><span>Decisions</span></button></>}
-        </Pop>
-      )}
+        : <span className="dir-now">On the project’s own line<em>{live.length} direction{live.length === 1 ? '' : 's'} open</em></span>}
+    </div>
+  );
+}
+
+/** A project's directions, in its one menu: where work goes on, a new one, and the decisions. */
+export function DirectionRows({ meta, entries, onDecisions, toast, onSources, onDone }: { meta: ProjectMeta; entries: Entry[]; onDecisions: () => void; toast: (t: string) => void; onSources?: () => void; onDone: () => void }) {
+  const [name, setName] = useState('');
+  const cur = currentDirection(meta);
+  const live = directionsOf(meta).filter(d => d.state === 'open');
+  const start = async () => { const r = await act(meta.name, { act: 'open', name }, toast); if (r.ok) { setName(''); onDone(); toast(`New captures go on ${name.trim()}`); } };
+  return (
+    <div className="dir-rows">
+      {onSources && <button className="pop-row" onClick={() => { onDone(); onSources(); }}><Icon d={I.plus} size={14} /><span>Connect a source</span><em>git, a folder, Figma</em></button>}
+      <label className="f-label">Work goes on</label>
+      <button className={`pop-row ${!cur ? 'on' : ''}`} onClick={async () => { await act(meta.name, { act: 'switch', id: null }, toast); onDone(); }}><span>The project’s own line</span></button>
+      {live.map(d => <button key={d.id} className={`pop-row ${cur?.id === d.id ? 'on' : ''}`} onClick={async () => { await act(meta.name, { act: 'switch', id: d.id }, toast); onDone(); }}><span>{d.name}</span><em>{onLine(entries, meta.name, d.id).length}</em></button>)}
+      <form className="dir-new" onSubmit={e => { e.preventDefault(); if (name.trim()) start(); }}>
+        <input value={name} maxLength={60} placeholder="Try a direction: name it" aria-label="Name a new direction" onChange={e => setName(e.target.value)} />
+        <button className="btn" disabled={!name.trim()}>Open</button>
+      </form>
+      {directionsOf(meta).length > 0 && <button className="pop-row" onClick={() => { onDone(); onDecisions(); }}><span>Decisions</span></button>}
     </div>
   );
 }
@@ -73,7 +76,7 @@ export function CommitButton({ ids, toast }: { ids: string[]; toast: (t: string)
     <span className="commit-wrap">
       <button title="Keep with one why" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)}><Icon d={I.note} /><span>Keep with one why</span></button>
       {open && (
-        <Pop className="commit-pop" label="Keep with one why" onClose={() => setOpen(false)}>
+        <Pop className="commit-pop" label="Keep with one why" anchor=".commit-wrap > button" onClose={() => setOpen(false)}>
           <label className="f-label">{ids.length} kept together, with one why</label>
           <textarea autoFocus className="said-here" rows={3} value={why} placeholder="Why these? In your words." onChange={e => setWhy(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && why.trim()) { e.preventDefault(); keep(); } }} />

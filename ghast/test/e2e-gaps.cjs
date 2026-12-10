@@ -330,8 +330,10 @@ async function launch(data, env = {}) {
     // A brand-new project with one block: composed, not columns of dashes.
     const head = (await win.locator('.proj-head .head-meta').innerText()).replace(/\s+/g, ' ');
     assert.doesNotMatch(head, /—/); assert.match(head, /^1 block · /);
-    await win.locator('.tabs .dir-bar .deck-more').click();
-    assert.match(await win.locator('.dir-pop').innerText(), /Connect a source[\s\S]*The project’s own line/);
+    // One menu for the project: the tab row has none of its own; sources and directions are in the project's menu.
+    assert.equal(await win.locator('.tabs .deck-more').count(), 0);
+    await win.locator('.topbar .tools .more').click();
+    assert.match(await win.locator('.project-menu').innerText(), /Connect a source[\s\S]*The project’s own line/);
     await win.keyboard.press('Escape');
     await pic('gaps-new-project');
     await app.close();

@@ -10,6 +10,7 @@ import { Entry, KIND_LABEL, STAGES, ThemeBoard, displayTitle, isAutomatic, isVid
 import { ago, call, fmtDay, fmtTime, media, onWeb, thumb } from './api';
 import { OnComputer } from './web';
 import { layered, useLayer } from './dialog';
+import { Anchor, pointRect, useAnchored } from './anchor';
 import { marks, selection, useMarks } from './selection';
 import { Zoomable } from './zoomable';
 import { Studio } from './views/studio';
@@ -507,7 +508,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
               : <button className="primary" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your agent'); }}><Icon d={I.agent} />Copy for agent</button>}
             <button className={`f-more ${more ? 'on' : ''}`} onClick={() => setMore(!more)} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More"><Icon d={I.more} /></button>
             {more && <>
-              <div className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
+              <AnchoredDiv anchor=".focus .f-actions .f-more" className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
                 {framable && !film && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your agent'); }}><Icon d={I.agent} size={14} /><span>Copy for agent</span></button>}
                 <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Hidden from agents and exports' : 'Available to agents'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Share with agents again' : 'Never share with agents'}</span></button>
                 {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
@@ -517,7 +518,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
                 {!onWeb && (entry.imageFile || entry.mediaFile) && <button className="pop-row" role="menuitem" onClick={() => call('reveal', entry.mediaFile ?? entry.imageFile)}><Icon d={I.folder} size={14} /><span>Show file</span></button>}
                 <hr />
                 <button className="pop-row danger" role="menuitem" onClick={() => onDelete(entry.id)}><Icon d={I.trash} size={14} /><span>Delete</span></button>
-              </div>
+              </AnchoredDiv>
             </>}
           </div>
         </aside>
@@ -586,9 +587,12 @@ export function Seg<T extends string>({ value, options, set, label, wide }: { va
 }
 
 /** A popover from the chrome: the keyboard goes in with it, arrows walk its rows, and Escape hands focus back. */
-export function Pop({ className, label, onClose, children }: { className: string; label: string; onClose: () => void; children: React.ReactNode }) {
+export function Pop({ className, label, onClose, children, anchor }: { className: string; label: string; onClose: () => void; children: React.ReactNode;
+  /** What opened it: it opens next to that, held on the screen (anchor.ts). */
+  anchor?: Anchor }) {
   const box = useRef<HTMLDivElement>(null);
   useLayer(box, onClose, { rows: '.pop-row' });
+  useAnchored(box, anchor);
   return <div ref={box} tabIndex={-1} role="dialog" aria-label={label} className={`pop ${className}`}>{children}</div>;
 }
 
@@ -599,7 +603,40 @@ export interface MenuItem {
   /** Said quietly at the right: a count. */
   note?: string;
 }
-/** A small menu at the pointer, for the things you'd do to one capture. A row that leads on swaps the list for its own, with a way back. */
+/** A box placed next to what opened it and held on the screen (anchor.ts), for menus that aren't a Pop. */
+export function AnchoredDiv({ anchor, side, ...rest }: React.HTMLAttributes<HTMLDivElement> & { anchor: Anchor; side?: 'below' | 'beside' }) {
+  const box = useRef<HTMLDivElement>(null);
+  useAnchored(box, anchor, side);
+  return <div ref={box} {...rest} />;
+}
+
+/** The rows of a menu: what each does, and a row that leads on opens its own list beside this one. */
+function MenuRows({ items, open, onClose }: { items: (MenuItem | null)[]; open: (it: MenuItem, row: HTMLElement) => void; onClose: () => void }) {
+  return <>{items.map((it, i) => it === null ? <hr key={i} /> : (
+    <button key={i} role={it.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={it.on === undefined ? undefined : it.on} aria-haspopup={it.more ? 'menu' : undefined} className={`pop-row ${it.danger ? 'danger' : ''} ${it.on ? 'on' : ''}`}
+      onClick={e => { if (it.more) open(it, e.currentTarget); else { it.run?.(); onClose(); } }}
+      onKeyDown={e => { if (e.key === 'ArrowRight' && it.more) { e.preventDefault(); e.stopPropagation(); open(it, e.currentTarget); } }}>
+      <i className="ic">{it.icon && <Icon d={it.icon} size={14} />}</i><span>{it.label}</span>{it.note && <em>{it.note}</em>}{it.hint && <kbd>{it.hint}</kbd>}{it.more && <i className="go"><Icon d={I.right} size={11} /></i>}
+    </button>
+  ))}</>;
+}
+
+/** A second list (Move to…, Connect to room…): beside the row that opened it, never over the menu it came from. */
+function SubMenu({ title, items, row, onBack, onClose }: { title: string; items: (MenuItem | null)[]; row: HTMLElement; onBack: () => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayer(box, onBack, { rows: '.pop-row' });
+  useAnchored(box, row, 'beside');
+  useEffect(() => { box.current?.querySelector<HTMLElement>('.pop-row')?.focus(); }, []);
+  return (
+    <div ref={box} tabIndex={-1} role="menu" aria-label={title} className="pop menu sub" onMouseDown={e => e.stopPropagation()}
+      onKeyDown={e => { if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); onBack(); } }}>
+      <MenuRows items={items} open={() => {}} onClose={onClose} />
+      {!items.length && <p className="pop-none">Nothing to choose from yet.</p>}
+    </div>
+  );
+}
+
+/** A small menu at the pointer, for the things you'd do to one capture. A row that leads on opens its own list beside it. */
 export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number }; items: (MenuItem | null)[]; onClose: () => void }) {
   useEffect(() => {
     const close = () => onClose();
@@ -607,29 +644,17 @@ export function ContextMenu({ at, items, onClose }: { at: { x: number; y: number
     return () => { window.removeEventListener('blur', close); window.removeEventListener('resize', close); };
   }, []);
   const box = useRef<HTMLDivElement>(null);
-  const [sub, setSub] = useState<{ title: string; items: (MenuItem | null)[] } | null>(null);
-  // Escape (or Left) steps back out of the second list before it closes the menu.
-  const subNow = useRef(sub); subNow.current = sub;
-  useLayer(box, () => { if (subNow.current) setSub(null); else onClose(); }, { rows: '.pop-row' });
-  useEffect(() => { box.current?.querySelector<HTMLElement>(sub ? '.pop-row:not(.back)' : '.pop-row')?.focus(); }, [sub]);
-  const shown = sub?.items ?? items;
-  // Never off the edge of the window, whatever the menu's length.
-  const height = Math.min(window.innerHeight - 28, shown.reduce((h, it) => h + (it ? 33 : 11), sub ? 46 : 12));
-  const x = Math.max(8, Math.min(at.x, window.innerWidth - 240)), y = Math.max(8, Math.min(at.y, window.innerHeight - height - 20));
+  const [sub, setSub] = useState<{ title: string; items: (MenuItem | null)[]; row: HTMLElement } | null>(null);
+  useLayer(box, onClose, { rows: '.pop-row' });
+  useAnchored(box, pointRect(at.x, at.y));
+  useEffect(() => { box.current?.querySelector<HTMLElement>('.pop-row')?.focus(); }, []);
+  const open = (it: MenuItem, row: HTMLElement) => setSub(s => s?.row === row ? null : { title: it.label.replace(/…$/, ''), items: it.more!(), row });
   return (
     <div className="pop-scrim" onMouseDown={onClose} onContextMenu={e => { e.preventDefault(); onClose(); }}>
-      <div ref={box} tabIndex={-1} role="menu" aria-label={sub?.title} className={`pop menu ${sub ? 'sub' : ''}`} key={sub?.title ?? ''} style={{ left: x, top: y, maxHeight: window.innerHeight - 28 }} onMouseDown={e => e.stopPropagation()}
-        onKeyDown={e => { if (e.key === 'ArrowLeft' && sub) { e.preventDefault(); e.stopPropagation(); setSub(null); } }}>
-        {sub && <><button role="menuitem" className="pop-row back" onClick={() => setSub(null)}><i className="ic"><Icon d={I.left} size={13} /></i><span>{sub.title}</span></button><hr /></>}
-        {shown.map((it, i) => it === null ? <hr key={i} /> : (
-          <button key={i} role={it.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={it.on === undefined ? undefined : it.on} aria-haspopup={it.more ? 'menu' : undefined} className={`pop-row ${it.danger ? 'danger' : ''} ${it.on ? 'on' : ''}`}
-            onClick={() => { if (it.more) setSub({ title: it.label.replace(/…$/, ''), items: it.more() }); else { it.run?.(); onClose(); } }}
-            onKeyDown={e => { if (e.key === 'ArrowRight' && it.more) { e.preventDefault(); e.stopPropagation(); setSub({ title: it.label.replace(/…$/, ''), items: it.more() }); } }}>
-            <i className="ic">{it.icon && <Icon d={it.icon} size={14} />}</i><span>{it.label}</span>{it.note && <em>{it.note}</em>}{it.hint && <kbd>{it.hint}</kbd>}{it.more && <i className="go"><Icon d={I.right} size={11} /></i>}
-          </button>
-        ))}
-        {sub && !shown.length && <p className="pop-none">Nothing to choose from yet.</p>}
+      <div ref={box} tabIndex={-1} role="menu" className="pop menu" onMouseDown={e => e.stopPropagation()}>
+        <MenuRows items={items} open={open} onClose={onClose} />
       </div>
+      {sub && <SubMenu key={sub.title} title={sub.title} items={sub.items} row={sub.row} onBack={() => setSub(null)} onClose={onClose} />}
     </div>
   );
 }

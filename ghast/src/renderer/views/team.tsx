@@ -67,7 +67,7 @@ export function TeamsPop({ state, current, onOpen, onClose, onAccount, toast }: 
     setName(''); await reloadTeams(state.account!.handle); onOpen(r.team.id); toast(`Made ${r.team.name}. Nothing of yours is in it until you share it.`);
   };
   return (
-    <Pop className="teams-pop" label="Teams" onClose={onClose}>
+    <Pop className="teams-pop" label="Teams" anchor=".dock .tile.me" onClose={onClose}>
       <span className="f-label">Where you are</span>
       <button className={`pop-row ${current ? '' : 'on'}`} aria-current={current ? undefined : 'true'} onClick={() => onOpen(null)}><Mark size={16} /><span>Just you</span><em>{PLANS.free.price}</em></button>
       {state.account ? <>

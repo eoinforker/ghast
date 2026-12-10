@@ -26,7 +26,7 @@ import { AskState, AskView } from './views/ask';
 import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
-import { CommitButton, Decisions, DirectionBar } from './views/decisions';
+import { CommitButton, Decisions, DirectionBar, DirectionRows } from './views/decisions';
 import { Garden } from './views/garden';
 import { Home, LibView } from './views/home';
 import { LookBack } from './views/lookback';
@@ -644,7 +644,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {!PRIMARY.includes(tab) && <button className="on" aria-current="page">{TABS.find(x => x.id === tab)!.name}</button>}
       <button className={`views-more ${pop === 'views' ? 'on' : ''}`} onClick={() => setPop(pop === 'views' ? null : 'views')} aria-haspopup="menu" aria-expanded={pop === 'views'} aria-label={asks > 0 ? `More views, ${asks} question${asks === 1 ? '' : 's'} waiting in Look back` : 'More views'}><span>More</span><MoreIcon /></button>
       {tab === 'blocks' && <span className="tabs-count">{shownCount.toLocaleString()} block{shownCount === 1 ? '' : 's'}</span>}
-      {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} />}
+      {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} />}
     </nav>
   );
   const libTabs = (lib === 'projects' || lib === 'blocks' || lib === 'standards' || lib === 'garden' || lib === 'lines' || lib === 'seasons') && (
@@ -733,7 +733,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       </div>
       )}
       {pop === 'switch' && (
-        <Pop className="switcher" label="Projects" onClose={() => setPop(null)}>
+        <Pop className="switcher" label="Projects" anchor=".dock .tile.proj" onClose={() => setPop(null)}>
           <span className="f-label">Projects</span>
           <div className="side-list">
             {state.projects.filter(p => !p.archived).map(p => {
@@ -747,7 +747,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {pop === 'me' && <YouMenu state={state} web={web} mode={mode} canFront={canFront} update={update} shelfNew={shelfNew} onPage={toMyPage} onSettings={() => { setSettings(true); setPop(null); }}
         onAccount={() => { setSheet('account'); setPop(null); }} onAgents={() => { setMemory({ scope: null }); setPop(null); }} onTeams={() => setPop('teams')} phone={phone} onClose={() => setPop(null)} toast={toast} />}
       {pop === 'views' && (
-        <Pop className="view-menu views-menu" label="More views" onClose={() => setPop(null)}>
+        <Pop className="view-menu views-menu" label="More views" anchor=".content .tabs .views-more" onClose={() => setPop(null)}>
           {view === 'home'
             ? LIB.filter(t => !LIB_PRIMARY.includes(t.id) && t.id !== 'rooms').map(t => <button key={t.id} role="menuitemradio" aria-checked={lib === t.id && !asked} className={`pop-row radio ${lib === t.id && !asked ? 'on' : ''}`} onClick={() => { goLib(t.id); setPop(null); }}><span>{t.name}</span></button>)
             : TABS.filter(t => !PRIMARY.includes(t.id)).map(t => <button key={t.id} role="menuitemradio" aria-checked={tab === t.id && !asked} className={`pop-row radio ${tab === t.id && !asked ? 'on' : ''}`} onClick={() => { goTab(t.id); setPop(null); }}><span>{t.name}</span>{t.id === 'lookback' && asks > 0 && <em>{asks} waiting</em>}</button>)}
@@ -756,18 +756,20 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {pop === 'view' && (() => {
         const counts = typeCounts(view === 'project' ? applyFilter(entries, { type: 'all', sort: 'new' }) : state.entries.filter(e => !isAutomatic(e)));
         return (
-          <Pop className="view-menu filter-menu" label="Filter and sort" onClose={() => setPop(null)}>
+          <Pop className="view-menu filter-menu" label="Filter and sort" anchor=".topbar .filter-btn" onClose={() => setPop(null)}>
             <div role="radiogroup" aria-label="Type" className="fm-group">{TYPES.map(([id, name]) => <button key={id} role="radio" aria-checked={opts.type === id} className={`pop-row radio ${opts.type === id ? 'on' : ''}`} onClick={() => set({ type: id })}><span>{name}</span><em>{counts[id] || ''}</em></button>)}</div>
             <div role="radiogroup" aria-label="Sort" className="fm-group fm-sort">{SORTS.map(([id, name]) => <button key={id} role="radio" aria-checked={opts.sort === id} className={`fm-sort-b ${opts.sort === id ? 'on' : ''}`} onClick={() => set({ sort: id })}>{name}</button>)}</div>
           </Pop>
         );
       })()}
       {pop === 'project' && meta && (
-        <Pop className="view-menu project-menu" label={current ?? 'Project'} onClose={() => setPop(null)}>
+        <Pop className="view-menu project-menu" label={current ?? 'Project'} anchor=".topbar .tools .more" onClose={() => setPop(null)}>
           {!meta.example && <button className="pop-row" onClick={() => { setSheet('share'); setPop(null); }}><span>Share {current}</span></button>}
           <button className="pop-row" onClick={() => { setSheet('project'); setPop(null); }}><span>{web ? `About ${current}` : `Sources and settings`}</span></button>
           <button className="pop-row" onClick={() => { setMemory({ scope: current }); setPop(null); }}><span>What agents read</span></button>
           <button className="pop-row" onClick={() => { setPop(null); shuffle(); }}><span>Open something at random</span></button>
+          {/* The project's one menu: what was the tab row's own menu (sources and directions) is here too. */}
+          {!meta.example && <><hr /><DirectionRows meta={meta} entries={entries} onDecisions={() => goTab('decisions')} toast={toast} onSources={() => setSheet('project')} onDone={() => setPop(null)} /></>}
         </Pop>
       )}
       {pop === 'teams' && <TeamsPop state={state} current={teamOpen} onOpen={id => { setPop(null); setTeamOpen(id); }} onClose={() => setPop(null)} onAccount={() => setSheet('account')} toast={toast} />}

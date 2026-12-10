@@ -73,7 +73,7 @@ export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount
   const name = displayName || (state.account ? `@${state.account.handle}` : 'You');
   const isCustom = state.settings.appearance === 'custom';
   return (
-    <Pop className="me-menu you-menu" label="You" onClose={onClose}>
+    <Pop className="me-menu you-menu" label="You" anchor=".dock .tile.me" onClose={onClose}>
       <button className="you-who pop-row" onClick={onPage}>
         <Avatar handle={state.account?.handle ?? ''} kept={0} size={30} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} />
         <span><b>{name}</b><em>{shelfNew ? 'New on your shelf' : 'Your page'}</em></span>

@@ -162,7 +162,10 @@ async function until(what, fn, ms = 8000) {
   assert.ok(rows.length <= 10, `the menu fits one screen (${rows.length} rows)`); assert.ok(rows.every(Boolean), 'every row of the menu has an icon');
   // What sends it elsewhere is under Share, in a list of its own.
   await win.locator('.pop.menu .pop-row', { hasText: /^Share/ }).click();
-  assert.match(await win.locator('.pop.menu').innerText(), /Share[\s\S]*Copy for agent/);
+  // The second list opens beside the menu, named for the row that opened it; the menu stays where it was.
+  assert.equal(await win.locator('.pop.menu.sub').getAttribute('aria-label'), 'Share');
+  assert.match(await win.locator('.pop.menu.sub').innerText(), /Copy for agent/);
+  { const m = await win.locator('.pop.menu:not(.sub)').boundingBox(), s = await win.locator('.pop.menu.sub').boundingBox(); assert.ok(s.x >= m.x + m.width - 1 || s.x + s.width <= m.x + 1, 'the second list is beside the menu, not over it'); }
   await win.mouse.click(5, 5);
   // Deleting from the page closes it, says so, and can be taken back.
   await win.locator('.focus').evaluate(el => el.scrollTo(0, 0));

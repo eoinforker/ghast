@@ -4,7 +4,7 @@ import { Entry, ProjectMeta, RoomKind, byTime, displayTitle, hasWhy, isAutomatic
 import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { AppState, call, fmtDay, media, onWeb } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
-import { Block, Empty, Icon, I, Thumb, press } from '../parts';
+import { Block, Empty, Icon, I, Pop, Thumb, press } from '../parts';
 import { CoverArt, coverItems } from '../cover';
 import { waitingForWhy } from '../../core/why';
 import { BlockList, ViewOptions, applyView } from './blocks';
@@ -249,10 +249,10 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
             <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setSharing(true); }}><Icon d={I.out} size={14} />Share</button>
             <button className={`btn glass icon-btn ${roomPop === 'more' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'more'} aria-label="More for this room" title="More" onClick={() => setRoomPop(roomPop === 'more' ? null : 'more')}><Icon d={I.more} size={14} /></button>
             <p className="quiet small room-count">{whoCanSee('room', room.pub ? (linked ? 'link' : 'public') : 'private')} {list.length} block{list.length === 1 ? '' : 's'}.</p>
-            {roomPop === 'more' && <div className="pop room-pop more-pop" role="dialog" aria-label="More for this room">
+            {roomPop === 'more' && <Pop className="room-pop more-pop" label="More for this room" anchor=".room > header .room-acts .icon-btn" onClose={() => setRoomPop(null)}>
               {!onWeb && <button className="btn quiet" disabled={!list.length} onClick={async () => { const r = await call('publish', room.title, room.note ?? '', room.ids); if (r) toast('Saved as a page in your documents'); }}>Save as a page</button>}
               <button className="btn quiet danger" disabled={busy} onClick={close}>Close room</button>
-            </div>}
+            </Pop>}
           </div>
         </header>
         {list.length ? <BlockList list={list} view={opts} onOpen={onOpen} onMenu={onMenu} />

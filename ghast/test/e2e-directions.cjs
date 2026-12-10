@@ -77,8 +77,9 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     await win.waitForSelector('.dir-bar');
     // With no direction, the head says nothing about one: trying one is in the head's one menu.
     assert.equal(await win.locator('.dir-bar .dir-now').count(), 0);
-    await win.locator('.dir-bar .deck-more').click();
-    await win.locator('.dir-pop input').fill('three tiers'); await win.locator('.dir-pop .btn', { hasText: 'Open' }).click();
+    // A project has one menu: its directions are there, with its sources and its settings.
+    await win.locator('.topbar .tools .more').click();
+    await win.locator('.project-menu .dir-new input').fill('three tiers'); await win.locator('.project-menu .dir-new .btn', { hasText: 'Open' }).click();
     await until('on three tiers', async () => /On\s*three tiers/.test(await win.locator('.dir-bar .dir-now').innerText()));
     const tiers = pricing().directions.find(d => d.name === 'three tiers');
     assert.equal(pricing().direction, tiers.id);
