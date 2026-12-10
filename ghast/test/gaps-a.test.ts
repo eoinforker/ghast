@@ -11,11 +11,12 @@ const app = read('src/renderer/app.tsx');
 const css = ['styles.css', 'ghast.css', 'chrome.css', 'cover.css', 'occasion.css', 'surfaces.css'].map(f => read(`src/renderer/${f}`)).join('\n') + read('src/web/web.css');
 
 describe('the web composer', () => {
-  it('has a why under the note or the link, kept with it in the same call, and starts empty each time', () => {
-    expect(app).toMatch(/<label className="cp-why"><textarea[^>]*aria-label="Why this\?"/);
-    expect(app).toMatch(/call\('addNote', current, \{ kind: 'note',[^\n]*body: text,[^\n]*\.\.\.why \}\)/);
-    expect(app).toMatch(/call\('addNote', current, \{ kind: 'link', link, label: [^}]*\.\.\.why \}\)/);
-    expect(app).toMatch(/const compose = \(w: 'note' \| 'link'\) => \{ setDraft\(''\);[^\n]*setDraftWhy\(''\); setPop\(w\); \}/);
+  it('has a why under a link (a note is its own words), kept with it in the same call, into the project chosen, and starts empty each time', () => {
+    expect(app).toMatch(/\{pop === 'link' && <label className="cp-why"><textarea[^>]*aria-label="Why this\?"/);
+    expect(app).toMatch(/call\('addNote', into, \{ kind: 'note',[^\n]*body: text,[^\n]*\}\)/);
+    expect(app).toMatch(/call\('addNote', into, \{ kind: 'link', link, label: [^}]*\.\.\.why \}\)/);
+    expect(app).toMatch(/className="saved-chips cp-into" role="radiogroup" aria-label="Into project"/);
+    expect(app).toMatch(/const compose = \(w: 'note' \| 'link'\) => \{ setDraft\(''\);[^\n]*setDraftWhy\(''\);[^\n]*setPop\(w\); \}/);
   });
 });
 
