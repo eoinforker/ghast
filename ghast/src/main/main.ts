@@ -37,6 +37,7 @@ import { createHash } from 'node:crypto';
 import { shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
 import { designTokensCSS, designTokensJSON } from '../core/brand';
 import { isThumbable, parseThumbBucket } from '../core/thumbs';
+import { writePictureNote } from '../core/picmeta';
 
 const isMac = process.platform === 'darwin';
 const PICTURES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
@@ -668,8 +669,26 @@ function wireIPC() {
     pullFigma: (project: string) => sources.pullFigma(project).then(added => ({ added })).catch(e => ({ error: e.message })),
     importMargin: () => importMargin(),
     // A channel from Are.na (core/arena.ts). The token, if any, is used for this import only and never kept.
-    importArena: (channel: string, token: string, into: string | null) => importArena(archive, channel, token, into, p => { if (main && !main.isDestroyed()) main.webContents.send('arena:progress', p); }, testing),
+    importArena: (channel: string, token: string, into: string | null, descriptionsAsWhy?: boolean) => importArena(archive, channel, token, into, p => { if (main && !main.isDestroyed()) main.webContents.send('arena:progress', p); }, testing, descriptionsAsWhy !== false),
     cancelArena: () => cancelArena(),
+    combineSequence: (ids: string[]) => {
+      const list = (Array.isArray(ids) ? ids : []).map(id => archive.get(id)).filter((e): e is Entry => !!e && !!e.imageFile);
+      if (list.length < 2) return null;
+      const first = list[0];
+      const frames: NonNullable<Entry['frames']> = [];
+      for (const e of list) {
+        if (e.frames?.length) {
+          for (const f of e.frames) if (frames.length < 12) frames.push(f);
+        } else if (e.imageFile && frames.length < 12) {
+          frames.push({ imageFile: e.imageFile, mediaFile: e.mediaFile, name: displayTitle(e) });
+        }
+      }
+      if (frames.length < 2) return null;
+      const whys = list.map(e => e.rationale?.trim()).filter(Boolean);
+      const updated = archive.update(first.id, { frames, rationale: first.rationale?.trim() || whys.join(' · ') });
+      archive.remove(list.slice(1).map(e => e.id), true);
+      return updated;
+    },
 
     // Telling
     handoff: (project: string, opts: { since?: number; agent?: string }) => handoff(project, opts).then(r => { keepKeepsakes({ project }); return r; }),
@@ -874,7 +893,14 @@ async function saveImage(file: string, name: string): Promise<string | null> {
     if (r.canceled || !r.filePath) return null;
     to = r.filePath;
   }
-  fs.copyFileSync(from, to);
+  const entry = archive.entries.find(e => e.imageFile === file || e.mediaFile === file);
+  const note = entry ? [entry.rationale?.trim(), entry.title?.trim(), entry.project ? `Collection: ${entry.project}` : ''].filter(Boolean).join('\n') : '';
+  if (note && /\.(png|jpe?g)$/i.test(from)) {
+    const raw = new Uint8Array(fs.readFileSync(from));
+    fs.writeFileSync(to, Buffer.from(writePictureNote(raw, note)));
+  } else {
+    fs.copyFileSync(from, to);
+  }
   return to;
 }
 

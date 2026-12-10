@@ -64,13 +64,13 @@ hr { display: none; }
 
 /* ——— The head: the name large and lower case, the person's words in serif, one quiet line, standards to the side. ——— */
 .app .content { padding-bottom: 160px; }
-.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: var(--s7); align-items: end; padding: var(--s6) var(--gutter) var(--s6); }
-.head.lib-head { grid-template-columns: minmax(0, 1fr); }
-.head-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s4); margin: 0; font: 360 clamp(56px, 7.2vw, 104px)/.94 var(--display); letter-spacing: -.042em; font-optical-sizing: auto; color: var(--ink); overflow-wrap: anywhere; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: var(--s6); align-items: end; padding: var(--s5) var(--gutter) var(--s5); }
+.head.lib-head { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--s4); }
+.head-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); margin: 0; font: 500 clamp(32px, 3.6vw, 46px)/1.06 var(--display); letter-spacing: -.03em; font-optical-sizing: auto; color: var(--ink); overflow-wrap: anywhere; }
 .head-name .ex-tag { font: 400 13px/1 var(--sans); letter-spacing: 0; color: var(--ink3); background: none; padding: 0; }
-.head-about { max-width: 34em; margin: var(--s4) 0 0; font: italic 400 22px/1.32 var(--argue); letter-spacing: -.008em; color: var(--ink); cursor: text; }
+.head-about { max-width: 38em; margin: var(--s3) 0 0; font: italic 400 19px/1.35 var(--argue); letter-spacing: -.006em; color: var(--ink2); cursor: text; }
 .head-about.none { color: var(--ink3); }
-.head-meta { margin: var(--s3) 0 0; font: 400 11.5px/1.4 var(--mono); font-feature-settings: "ss02" 1, "ss03" 1; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.head-meta { margin: var(--s2) 0 0; font: 400 11.5px/1.4 var(--mono); font-feature-settings: "ss02" 1, "ss03" 1; color: var(--ink3); font-variant-numeric: tabular-nums; }
 .head-std { align-self: end; }
 .head-std h2 { margin: 0 0 var(--s2); font: 400 13px/1.4 var(--sans); color: var(--ink3); }
 .head-std h2 b { font-weight: 600; color: var(--ink); }
@@ -250,7 +250,7 @@ body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0;
   .app .topbar { height: 52px; padding: 0 var(--gutter); }
   .app .search { display: none; }
   .head { grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s4) var(--gutter) var(--s5); }
-  .head-name { font-size: clamp(44px, 14vw, 64px); }
+  .head-name { font-size: clamp(28px, 8.2vw, 36px); }
   .head-about { font-size: 19px; }
   .head-std button { font-size: 16px; }
   .app .content > .tabs { gap: var(--s4); }
@@ -696,15 +696,16 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .shared-sec .start.shared-empty .tiles.doors .door b { font: 500 13.5px/1 var(--sans); color: var(--ink); }
 .shared-sec .start.shared-empty .tiles.doors .door svg { width: 14px; height: 14px; color: var(--ink3); }
 @media (hover: hover) and (pointer: fine) { .shared-sec .start.shared-empty .tiles.doors .door:hover { background: var(--fill2); } }
-/* The Import sheet: crisp icon + stacked title and subtitle. */
-.add-sheet.sources .pop-row { align-items: flex-start; padding: var(--s3); gap: var(--s3); min-height: 52px; }
+/* The Import sheet: crisp icon + stacked title and subtitle, cleanly contained inside the popover. */
+.add-sheet.sources { width: min(336px, calc(100vw - 32px)); }
+.add-sheet.sources .pop-row { align-items: flex-start; padding: var(--s3); gap: var(--s3); min-height: 52px; width: 100%; white-space: normal; box-sizing: border-box; }
 .add-sheet.sources .pop-row svg { margin-top: 2px; flex: none; }
-.add-sheet.sources .src-copy { display: grid; gap: 2px; text-align: left; min-width: 0; }
-.add-sheet.sources .src-copy b { font: 500 15px/1.25 var(--sans); color: var(--ink); }
-.add-sheet.sources .src-copy em { font: 400 13px/1.35 var(--sans); font-style: normal; color: var(--ink3); text-align: left; }
+.add-sheet.sources .src-copy { display: grid; gap: 2px; text-align: left; min-width: 0; flex: 1; }
+.add-sheet.sources .src-copy b { font: 500 14.5px/1.25 var(--sans); color: var(--ink); }
+.add-sheet.sources .src-copy em { font: 400 12.5px/1.38 var(--sans); font-style: normal; color: var(--ink3); text-align: left; white-space: normal; }
 :root .chan-card.cover-card.new { align-items: stretch; text-align: left; }
-:root .chan-card.cover-card .cc-art.new-art.new-art { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; box-sizing: border-box; border: 1px dashed var(--edge); border-radius: var(--r); color: var(--ink3); }
-@media (hover: hover) and (pointer: fine) { :root .chan-card.cover-card.new:hover .cc-art.new-art.new-art { border-color: var(--ink3); color: var(--ink); } }
+:root .chan-card.cover-card .cc-art.new-art.new-art { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; box-sizing: border-box; border: 0; box-shadow: 0 0 0 1px var(--line); background: var(--card-2); border-radius: var(--r); color: var(--ink3); transition: box-shadow var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { :root .chan-card.cover-card.new:hover .cc-art.new-art.new-art { box-shadow: 0 0 0 1px var(--ink3); color: var(--ink); } }
 .starter-grid { align-items: stretch !important; }
 /* Quiet one-line hint on mobile web to add Ghast to the home screen. */
 .a2hs-hint { display: flex; align-items: center; gap: var(--s2); margin: var(--s5) 0 0; padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--fill); color: var(--ink2); font: 400 13px/1.4 var(--sans); }

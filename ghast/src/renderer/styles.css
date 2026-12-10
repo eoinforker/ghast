@@ -12,7 +12,8 @@
    Two radii: --r (10px) and round (999px, or 50% for a circle). One shadow, --sh-3, only for what floats.
    Motion is quiet: fades and colour, two durations (--t-quick, --t-gentle), no springs, no lifts; see docs/MOTION.md. */
 
-@font-face { font-family: "Ghast Display"; src: url("fonts/allo-variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: block; }
+@font-face { font-family: "Ghast Display"; src: url("fonts/diatype-regular.woff2") format("woff2"); font-style: normal; font-weight: 100 450; font-display: block; }
+@font-face { font-family: "Ghast Display"; src: url("fonts/diatype-medium.woff2") format("woff2"); font-style: normal; font-weight: 451 900; font-display: block; }
 @font-face { font-family: "Ghast Display"; src: url("fonts/gramercy-fine-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; }
 @font-face { font-family: "Ghast Sans"; src: url("fonts/allo-variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: block; }
 @font-face { font-family: "Ghast Sans"; src: url("fonts/gramercy-fine-italic.woff2") format("woff2"); font-style: italic; font-weight: 100 900; font-display: block; }

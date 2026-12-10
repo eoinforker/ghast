@@ -148,7 +148,8 @@ describe('Brand v6: made by people', () => {
   it('sets Allo for display and interface, ABC Gramercy Fine for statements and your words, and Paper Mono for metadata and machine data, with licences beside them', () => {
     // Only these files are ever asked for, and every one ships beside its licence or trial note.
     const files = new Set(app.flatMap(f => [...read(f).matchAll(/url\("fonts\/([^"]+)"\)/g)].map(m => m[1])));
-    for (const f of files) expect(f, 'a face of the system').toMatch(/^(allo-variable|paper-mono|gramercy-fine(-italic)?)\.woff2$/);
+    for (const f of files) expect(f, 'a face of the system').toMatch(/^(diatype-(regular|medium)|allo-variable|paper-mono|gramercy-fine(-italic)?)\.woff2$/);
+    expect([...files]).toContain('diatype-medium.woff2');
     expect([...files]).toContain('allo-variable.woff2');
     expect([...files]).toContain('gramercy-fine.woff2');
     expect([...files]).toContain('gramercy-fine-italic.woff2');

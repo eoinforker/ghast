@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Save to Ghast</title>
+<style>
+  :root {
+    --paper: #fbfbf9; --fill: #f1f0ec; --ink: #141413; --ink2: #52514d; --ink3: #787670;
+    --line: rgba(20,20,19,.1); --accent: #0c7a57; --on-accent: #ffffff; --r: 10px;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #111110; --fill: #1b1b19; --ink: #f0f0ec; --ink2: #b5b4ae; --ink3: #8a8882; --line: rgba(255,255,255,.12); --accent: #34c58a; --on-accent: #071b13; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; width: 320px; background: var(--paper); color: var(--ink); font: 400 13px/1.45 var(--sans); }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  h1 { margin: 0; font: 500 15px/1.2 var(--sans); letter-spacing: -.02em; }
+  .preview { padding: 10px 12px; border-radius: var(--r); background: var(--fill); margin-bottom: 10px; }
+  .preview b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .preview span { display: block; font-size: 11.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  label { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink3); margin: 8px 0 4px; }
+  input, textarea { width: 100%; border: 0; border-radius: var(--r); background: var(--fill); color: var(--ink); padding: 8px 10px; font: 400 13px/1.4 var(--sans); outline: none; }
+  textarea { font: italic 400 15px/1.35 var(--serif); min-height: 60px; resize: vertical; }
+  input:focus, textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+  button { border: 0; border-radius: 999px; padding: 8px 14px; font: 500 12.5px/1 var(--sans); cursor: pointer; background: var(--fill); color: var(--ink); }
+  button.primary { background: var(--accent); color: var(--on-accent); }
+  button.quiet { background: transparent; color: var(--ink3); padding: 4px 6px; font-size: 11.5px; }
+  .status { margin: 8px 0 0; font-size: 12px; color: var(--ink2); min-height: 16px; }
+  .status.err { color: #c2410c; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Ghast</h1>
+    <button id="signout" class="quiet hidden">Sign out</button>
+  </header>
+
+  <section id="auth" class="hidden">
+    <label for="host">Ghast server</label>
+    <input id="host" type="url" value="https://ghast.eoinfr7.workers.dev" />
+    <label for="who">Email or handle</label>
+    <input id="who" type="text" placeholder="you@example.com" />
+    <label for="pass">Password</label>
+    <input id="pass" type="password" placeholder="Password" />
+    <div class="row">
+      <button id="open-share" class="quiet">Open in tab instead</button>
+      <button id="signin" class="primary">Sign in</button>
+    </div>
+    <p id="auth-err" class="status err"></p>
+  </section>
+
+  <section id="save" class="hidden">
+    <div class="preview">
+      <b id="tab-title">Current page</b>
+      <span id="tab-url"></span>
+    </div>
+    <label for="project">Collection</label>
+    <input id="project" type="text" value="Inbox" placeholder="Collection name" />
+    <label for="why">Why this? (optional)</label>
+    <textarea id="why" placeholder="One line about what caught your eye…"></textarea>
+    <div class="row">
+      <button id="open-app" class="quiet">Open Ghast</button>
+      <button id="keep" class="primary">Keep in Ghast</button>
+    </div>
+    <p id="status" class="status"></p>
+  </section>
+  <script src="popup.js"></script>
+</body>
+</html>

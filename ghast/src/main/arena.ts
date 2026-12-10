@@ -41,12 +41,13 @@ export function arenaIO(archive: Archive): ArenaIO {
  * One import at a time. Under test (GHAST_TEST), GHAST_ARENA_API points it at
  * a local stand-in for Are.na, and it doesn't pause between pages.
  */
-export async function importArena(archive: Archive, channel: unknown, token: unknown, into: unknown, progress: (p: ArenaProgress) => void, testing: boolean): Promise<ArenaSummary | { error: string }> {
+export async function importArena(archive: Archive, channel: unknown, token: unknown, into: unknown, progress: (p: ArenaProgress) => void, testing: boolean, descriptionsAsWhy = true): Promise<ArenaSummary | { error: string }> {
   if (running) return { error: 'An import is already running.' };
   running = new AbortController();
   try {
     return await importChannel({
       channel: String(channel ?? ''), token: typeof token === 'string' ? token : '', into: typeof into === 'string' ? into : null,
+      descriptionsAsWhy,
       signal: running.signal, onProgress: progress,
       userAgent: `Ghast/${app.getVersion()} (+https://github.com/eoinforker/ghast)`,
       ...(testing && process.env.GHAST_ARENA_API ? { base: process.env.GHAST_ARENA_API, pause: 0 } : {}),

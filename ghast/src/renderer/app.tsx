@@ -121,7 +121,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   }, [focus]);
   const [thread, setThread] = useState<string | null>(null);
   const [lens, setLens] = useState<LensID>('agent');
-  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'granola' | 'bookmarks' | 'csv' | 'markdown' | 'newCollection' | 'extension' | null>(null);
+  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'granola' | 'bookmarks' | 'csv' | 'markdown' | 'instagram' | 'pinterest' | 'newCollection' | 'extension' | null>(null);
   const [addToIds, setAddToIds] = useState<string[] | null>(null);
   const [pubSyncing, setPubSyncing] = useState(false);
   const [keys, setKeys] = useState(false);
@@ -599,8 +599,14 @@ export function App({ initialRoute }: { initialRoute: string }) {
         { label: 'A new collection', icon: I.plus, run: () => { const made = addRoom(roomsNow.current, 'New collection'); saveRooms(made.rooms.map(r => r.id === made.room.id ? { ...r, ids } : r)); toast(`${ids.length === 1 ? 'Added' : `${ids.length} added`} to a new collection`, { label: 'Open it', run: () => { setAsked(null); setFound(null); setFocus(null); setRoom(made.room.id); setLib('rooms'); setView('home'); } }); } },
       ] },
     ];
-    if (many) return [
+    if (many) {
+      const picCount = many.filter(id => byId.get(id)?.imageFile).length;
+      return [
       ...(onPhone ? [] : [{ label: `Copy ${many.length} for an AI tool`, icon: I.agent, run: async () => { await call('copyContext', e.project, many); toast(`${many.length} copied for your AI tool`); } }]),
+      ...(picCount >= 2 && picCount <= 12 ? [{ label: `Combine ${picCount} into sequence`, icon: I.photo, run: async () => {
+        const made = await call<Entry | null>('combineSequence', many);
+        if (made) { selection.clear(); toast(`Combined ${picCount} frames into one sequence`); setFocus(made.id); }
+      } }] : []),
       { label: `Status for ${many.length}…`, icon: I.pivot, more: () => [
         { label: 'Chosen', run: () => { call('updateMany', many, { status: 'chosen' }); toast(`${many.length} marked Chosen`); } },
         { label: 'Exploring', run: () => { call('updateMany', many, { status: 'exploring' }); toast(`${many.length} marked Exploring`); } },
@@ -614,6 +620,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       null,
       { label: `Delete ${many.length}`, icon: I.trash, danger: true, hint: '⌫', run: () => removeIDs(many) },
     ];
+    }
     return [
       { label: 'Open', icon: I.out, hint: '↵', run: () => { selection.setCursor(e.id); setFocus(e.id); } },
       ...(focus ? [] : [{ label: 'Quick look', icon: I.search, hint: 'Space', run: () => { selection.setCursor(e.id); quickLook(true); } }]),
@@ -837,7 +844,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       <main className="main" onPointerDown={gridDown}>
         {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} /></div>
-        : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} /></div> : current && meta && (
+        : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} /></div> : current && meta && (
           <div className="content" key={current + tab}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
               onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onShare={() => setSheet('share')}
@@ -915,10 +922,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {pop === 'project' && meta && (
         <Pop className="view-menu project-menu" label={current ?? 'Project'} anchor=".topbar .tools .more" onClose={() => setPop(null)}>
           {!meta.example && <button className="pop-row" onClick={() => { setSheet('share'); setPop(null); }}><span>Share {current}</span></button>}
-          <button className="pop-row" onClick={() => { setSheet('project'); setPop(null); }}><span>{web ? `About ${current}` : `Sources and settings`}</span></button>
+          <button className="pop-row" onClick={() => { setSheet('project'); setPop(null); }}><span>{web ? `Rename & settings` : `Sources and settings`}</span></button>
           <button className="pop-row" onClick={() => { goTab('export'); setPop(null); }}><span>Export for…</span></button>
           {!(phone || onPhone) && <button className="pop-row" onClick={() => { setMemory({ scope: current }); setPop(null); }}><span>What AI tools read</span></button>}
           <button className="pop-row" onClick={() => { setPop(null); shuffle(); }}><span>Open something at random</span></button>
+          {!meta.example && <button className="pop-row" style={{ color: 'var(--danger)' }} onClick={() => { setSheet('project'); setPop(null); }}><span>Delete {current}…</span></button>}
           {/* The project's one menu: what was the tab row's own menu (sources and directions) is here too. */}
           {!meta.example && !phoneNewcomer && <><hr /><DirectionRows meta={meta} entries={entries} onDecisions={() => goTab('decisions')} toast={toast} onSources={() => setSheet('project')} onDone={() => setPop(null)} /></>}
         </Pop>
@@ -953,9 +961,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {pop === 'sources' && (
           // Import: what is brought in from elsewhere, all in one place.
           <Pop className="add add-sheet sources" label="Import" onClose={() => setPop(null)}>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na</b><em>A channel, with its pictures and words</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na</b><em>A channel, with pictures and descriptions as whys</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('instagram'); }}><Icon d={I.photo} size={18} /><span className="src-copy"><b>Instagram archive</b><em>Posts and saved collections (.json)</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('pinterest'); }}><Icon d={I.folder} size={18} /><span className="src-copy"><b>Pinterest</b><em>Boards and pins (.json, .csv, .html)</em></span></button>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('bookmarks'); }}><Icon d={I.link} size={18} /><span className="src-copy"><b>Browser bookmarks</b><em>Chrome, Safari, Arc, or Firefox (.html)</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('csv'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>CSV bookmarks</b><em>Raindrop, Readwise, Pocket, or Pinterest (.csv)</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('csv'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>CSV bookmarks</b><em>Raindrop, Readwise, or Pocket (.csv)</em></span></button>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('markdown'); }}><Icon d={I.note} size={18} /><span className="src-copy"><b>Markdown &amp; notes</b><em>Notion, Obsidian, or plain text (.md, .txt)</em></span></button>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('granola'); }}><Icon d={I.note} size={18} /><span className="src-copy"><b>Granola</b><em>Meeting notes, decisions and reasons</em></span></button>
             {!(phone || onPhone) && <button className="pop-row" onClick={() => {
@@ -1057,9 +1067,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
       )}
       {sheet === 'extension' && <ExtensionSheet onClose={() => setSheet(null)} toast={toast} />}
       {sheet === 'account' && <AccountSheet state={state} onClose={() => setSheet(null)} toast={toast} />}
-      {sheet === 'arena' && <ArenaSheet state={state} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
+      {sheet === 'arena' && <ArenaSheet state={state} project={view === 'project' ? current : null} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
       {sheet === 'granola' && <GranolaSheet state={state} current={current} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
-      {(sheet === 'bookmarks' || sheet === 'csv' || sheet === 'markdown') && <UniversalImportSheet kind={sheet} project={current ?? inbox ?? 'Inbox'} onDone={name => open(name)} onClose={() => setSheet(null)} toast={toast} />}
+      {(sheet === 'bookmarks' || sheet === 'csv' || sheet === 'markdown' || sheet === 'instagram' || sheet === 'pinterest') && <UniversalImportSheet kind={sheet} project={view === 'project' && current ? current : inbox ?? 'Inbox'} onDone={name => open(name)} onClose={() => setSheet(null)} toast={toast} />}
       {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}
       <GridLayer entries={state.entries} projects={names} rooms={rooms} current={current} onOpen={id => setFocus(id)} />

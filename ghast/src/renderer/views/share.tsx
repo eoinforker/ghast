@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AppState, call } from '../api';
+import { AppState, call, ghast } from '../api';
 import { Icon, I } from '../parts';
 import { Sheet } from './sheets';
 import { ShareToTeam, useTeams } from './team';
@@ -12,16 +12,17 @@ export type { How, ShareWhat };
 export { whoCanSee };
 
 const REACH: { how: How; icon: string; name: string; says: string }[] = [
-  { how: 'private', icon: I.lock, name: 'Only you', says: 'Kept in your account. Nobody else can open it.' },
-  { how: 'link', icon: I.link, name: 'Anyone with the link', says: 'One page to read, in no list and no search.' },
-  { how: 'public', icon: I.globe, name: 'Anyone', says: 'One page to read, listed on your profile.' },
+  { how: 'private', icon: I.lock, name: 'Only you', says: 'Private in your account. Nobody else can open it.' },
+  { how: 'link', icon: I.link, name: 'Anyone with the link', says: 'Unlisted page to share directly. Never indexed.' },
+  { how: 'public', icon: I.globe, name: 'Anyone', says: 'Live public page, listed on your profile.' },
 ];
+
+type ShareProgress = { phase: 'prepare' | 'files' | 'page'; done: number; total: number };
 
 /**
  * The one sharing sheet, for a project, a room or a standards page: one sentence that says who can see it, then the
  * three things that decide it, in one place: who can open its page (with the link once there is one), which of your
- * teams have it, and what your agents are handed. It replaces the separate Share, Agents and Share-with-a-team controls.
- * Each caller keeps its own way of publishing (and its own words of warning); the sheet only asks for a reach.
+ * teams have it, and what your agents are handed.
  */
 export function ShareSheet({ state, what, title, how, url, busy, setHow, count, team, agents, extra, blocked, onAccount, onClose, toast }: {
   state: AppState; what: ShareWhat; title: string;
@@ -43,17 +44,17 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
 }) {
   const [teams, setTeams] = useState<string[]>([]);
   const mayShare = (useTeams(state) ?? []).some(t => can(t.role, 'share'));
-  // A change of reach is asked here, in the sheet, never in a browser dialog: a browser can refuse to show one, and then
-  // the choice would quietly do nothing. What went wrong is said here too, in plain words, where the choice was made.
   const [asking, setAsking] = useState<How | null>(null);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [prog, setProg] = useState<ShareProgress | null>(null);
+  useEffect(() => ghast.on('share:progress', (p: ShareProgress) => setProg(p)), []);
   const busyNow = busy || sending;
   const go = async (h: How) => {
-    setAsking(null); setError(''); setSending(true);
+    setAsking(null); setError(''); setProg(null); setSending(true);
     try { const r = await setHow(h); if (typeof r === 'string' && r) setError(r); }
     catch (e) { setError((e as Error)?.message || 'That didn’t go through. Try again.'); }
-    finally { setSending(false); }
+    finally { setSending(false); setProg(null); }
   };
   const pick = (h: How) => {
     if (busyNow) return;
@@ -63,15 +64,18 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
   };
   const ask = asking ? shareAsk(what, title, asking, how, count) : null;
   const bare = url?.replace(/^https?:\/\//, '');
-  // Drawn at the window's root, whatever opened it: a sheet inside a page's sticky bar or a view fading in would sit
-  // under the add button and the dock.
+  const pct = prog && prog.total > 0 ? Math.min(100, Math.round((prog.done / prog.total) * 100)) : 0;
+  const progLabel = !prog ? 'Preparing page…'
+    : prog.phase === 'prepare' ? `Checking ${prog.total || count || ''} references…`
+    : prog.phase === 'files' ? `Uploading pictures: ${prog.done} of ${prog.total}`
+    : 'Publishing page…';
   return createPortal(
     <Sheet title={`Share ${title}`} onClose={onClose}>
       <div className="sh">
         <p className="sh-who" role="status"><Icon d={how === 'public' ? I.globe : how === 'link' ? I.link : teams.length ? I.people : I.lock} size={18} />{whoCanSee(what, how, teams)}</p>
 
         <section className="sh-sec" aria-labelledby="sh-open">
-          <h4 id="sh-open">Who can open its page</h4>
+          <h4 id="sh-open">Page visibility</h4>
           {blocked ? <p className="sh-note">{blocked}</p> : <div className="sh-reach" role="radiogroup" aria-label="Who can open its page">
             {REACH.map(r => (
               <button key={r.how} role="radio" aria-checked={(asking ?? how) === r.how} className={`sh-opt${(asking ?? how) === r.how ? ' on' : ''}`} disabled={busyNow} onClick={() => pick(r.how)}>
@@ -84,7 +88,12 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
             <p className="sh-note">{ask.detail}</p>
             <div className="row"><button className="btn primary sh-go" data-autofocus onClick={() => go(asking!)}>{ask.go}</button><button className="btn quiet" onClick={() => setAsking(null)}>Cancel</button></div>
           </div>}
-          {busyNow && <p className="sh-note" role="status">Sending…</p>}
+          {busyNow && (
+            <div className="sh-prog" role="status" aria-live="polite">
+              <div className="sh-prog-row"><span>{progLabel}</span>{prog?.phase === 'files' && prog.total > 0 && <em>{pct}%</em>}</div>
+              {prog?.phase === 'files' && prog.total > 0 && <div className="sh-bar"><i style={{ width: `${pct}%` }} /></div>}
+            </div>
+          )}
           {error && !busyNow && <p className="sh-error" role="alert">{error}</p>}
           {url && !busyNow && !ask && <div className="sh-link"><span className="sh-url" title={url}>{bare}</span>
             <button className="btn quiet" onClick={() => call('openExternal', url)}>Open</button>

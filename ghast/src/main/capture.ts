@@ -9,7 +9,8 @@ import { clearClipboard, readClip, readImage, readText, restoreClipboard, snapsh
 import { Island } from './island';
 import { Front, FrontTracker, canSendKeys, pressWithCommand } from './platform';
 import { aiOf } from './vault';
-import { currentDirection } from '../core/directions';
+import { currentDirection, keepWhy } from '../core/directions';
+import { readPictureNote } from '../core/picmeta';
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 const isMac = process.platform === 'darwin';
@@ -212,7 +213,15 @@ export class Capture {
     if (isImageFile(name)) {
       e = newEntry('capture', project, when);
       e.imageFile = copy();
-      try { const s = nativeImage.createFromPath(path.join(this.archive.imagesDir, e.imageFile)).getSize(); if (s.width) { e.width = s.width; e.height = s.height; } } catch { /* unknown format */ }
+      try {
+        const dest = path.join(this.archive.imagesDir, e.imageFile);
+        const s = nativeImage.createFromPath(dest).getSize();
+        if (s.width) { e.width = s.width; e.height = s.height; }
+        if (/\.(png|jpe?g)$/i.test(name) && stat.size < 40_000_000) {
+          const note = readPictureNote(new Uint8Array(fs.readFileSync(dest)));
+          if (note) Object.assign(e, keepWhy(e, note, Date.now()));
+        }
+      } catch { /* unknown format */ }
     } else if (isVideoFile(name)) {
       e = newEntry('recording', project, when); e.mediaFile = copy();
     } else if (['txt', 'md', 'markdown', 'rtf'].includes(ext) && stat.size < 400_000) {

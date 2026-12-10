@@ -272,16 +272,20 @@ export function ExtensionSheet({ onClose, toast }: { onClose: () => void; toast:
         </header>
         <div className="ext-body">
           <div className="ext-item">
-            <b>Phone share sheet</b>
-            <p>Install Ghast to your home screen from your browser menu — then share any link, photo, or post straight into Ghast.</p>
+            <b>Browser extension (Chrome, Arc, Brave, Edge)</b>
+            <p>One-click save of any page or image with a why, straight into any collection. Load the ready-to-use Manifest V3 extension from the <code>extension/</code> folder in Ghast’s repo.</p>
           </div>
           <div className="ext-item">
-            <b>Browser quick-save bookmarklet</b>
-            <p>Drag or copy this into your bookmarks bar to save any web page in one click.</p>
+            <b>One-click bookmarklet</b>
+            <p>No install needed: drag or copy this into your bookmarks bar to save any web page into Ghast in one click.</p>
             <div className="ext-acts">
               <a className="btn" href={bookmarklet} onClick={e => { e.preventDefault(); navigator.clipboard?.writeText(bookmarklet); toast('Bookmarklet copied'); }}>Save to Ghast</a>
               <button type="button" className="btn quiet" onClick={() => { navigator.clipboard?.writeText(bookmarklet); toast('Bookmarklet copied'); }}>Copy snippet</button>
             </div>
+          </div>
+          <div className="ext-item">
+            <b>Phone share sheet</b>
+            <p>Add Ghast to your home screen from your browser menu — then share any link, photo, or post straight into Ghast.</p>
           </div>
           <div className="ext-item">
             <b>Desktop app</b>

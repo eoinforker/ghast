@@ -63,7 +63,7 @@ export interface Env {
 export interface PublicBlock {
   id: string; title: string; why: string; kind: string; body: string; link: string; project: string; madeAt: string;
   file: string; w?: number; h?: number; via?: { handle: string; slug: string; id: string }; connections?: number;
-  stage?: GrowthStage; links?: string[];
+  stage?: GrowthStage; links?: string[]; frames?: string[]; mediaType?: string;
 }
 export interface PublicRoom {
   handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[]; blocks?: PublicBlock[];
@@ -159,6 +159,7 @@ export interface Options { now?: () => number; mail?: Mailer; log?: (line: strin
   devKey?: string }
 
 const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+const MEDIA_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']);
 /** What a picture is, read from its first bytes. What the upload calls itself is not believed: this is not a place to park other files. */
 export function pictureType(b: Uint8Array): string | null {
   const is = (at: number, ...sig: number[]) => sig.every((v, i) => b[at + i] === v);
@@ -166,6 +167,12 @@ export function pictureType(b: Uint8Array): string | null {
   if (is(0, 0xff, 0xd8, 0xff)) return 'image/jpeg';
   if (is(0, 0x47, 0x49, 0x46, 0x38) && (b[4] === 0x37 || b[4] === 0x39) && b[5] === 0x61) return 'image/gif';
   if (is(0, 0x52, 0x49, 0x46, 0x46) && is(8, 0x57, 0x45, 0x42, 0x50)) return 'image/webp';
+  return null;
+}
+/** Video magic-byte sniffing for published garden clips (MP4 ftyp box or WebM EBML header). */
+export function videoType(b: Uint8Array): string | null {
+  if (b.length >= 12 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) return 'video/mp4';
+  if (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'video/webm';
   return null;
 }
 const RESERVED = new Set(['api', 'files', 'explore', 'about', 'login', 'signup', 'settings', 'admin', 'ghast', 'help', 'static', 'assets', 'www', 'u', 'room', 'rooms', 'verify', 'reset', 'report', 'privacy', 'terms', 'fonts', 'feed', 'download', 'manifesto', 'changelog', 's', 'sync', 'share', 'app', 'web', 'sso', 'teams', 'team', 'pricing', 'join']);
@@ -345,6 +352,7 @@ export function createApp(env: Env, opts: Options = {}) {
   const ensureGardenCols = () => gardenCols ??= (async () => {
     try { await run("ALTER TABLE blocks ADD COLUMN stage TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
     try { await run("ALTER TABLE blocks ADD COLUMN links TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+    try { await run("ALTER TABLE blocks ADD COLUMN frames TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
     try { await run("ALTER TABLE rooms ADD COLUMN board TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
   })();
 
@@ -625,16 +633,20 @@ export function createApp(env: Env, opts: Options = {}) {
     const { rooms: [r], ids: [rid] } = await roomsOf(['r.link = ?', "r.visibility = 'link'", 'r.taken_down_at IS NULL', 'u.suspended_at IS NULL'], [token], { limit: 1 }, true);
     return r ? { room: await withBlocks(r, rid), rid } : null;
   }
-  const blockGarden = (b: any): Pick<PublicBlock, 'stage' | 'links'> => {
+  const blockGarden = (b: any): Pick<PublicBlock, 'stage' | 'links' | 'frames' | 'mediaType'> => {
     const stage = validStage(b.stage) ? b.stage : undefined;
     const links = typeof b.links === 'string' && b.links ? cleanLinks(parsed(b.links)) : [];
-    return { ...(stage ? { stage } : {}), ...(links.length ? { links } : {}) };
+    const rawFrames = typeof b.frames === 'string' && b.frames ? parsed<unknown[]>(b.frames) : undefined;
+    const frames = Array.isArray(rawFrames) ? rawFrames.filter((h): h is string => typeof h === 'string' && HASH.test(h)).slice(0, 12) : [];
+    const mediaType = typeof b.file_type === 'string' && b.file_type ? b.file_type : undefined;
+    return { ...(stage ? { stage } : {}), ...(links.length ? { links } : {}), ...(frames.length > 1 ? { frames } : {}), ...(mediaType ? { mediaType } : {}) };
   };
   async function withBlocks(r: PublicRoom, rid: string, page?: Page): Promise<PublicRoom> {
     const handle = r.handle;
     const after = page?.cursor === undefined ? -1 : Number(page.cursor), limit = page?.limit ?? LIMITS.blocks;
     if (!Number.isInteger(after)) fail(400, 'That page marker isn’t valid.');
-    const rows = await many<any>(`SELECT b.*, (SELECT COUNT(*) FROM blocks c JOIN rooms cr ON cr.id = c.room_id WHERE c.via_id = b.id AND c.via_handle = ? COLLATE NOCASE AND cr.visibility = 'public') AS connections FROM blocks b WHERE b.room_id = ? AND b.pos > ? ORDER BY b.pos LIMIT ?`, handle, rid, after, limit + 1);
+    await ensureGardenCols();
+    const rows = await many<any>(`SELECT b.*, f.type AS file_type, (SELECT COUNT(*) FROM blocks c JOIN rooms cr ON cr.id = c.room_id WHERE c.via_id = b.id AND c.via_handle = ? COLLATE NOCASE AND cr.visibility = 'public') AS connections FROM blocks b LEFT JOIN files f ON f.hash = b.file WHERE b.room_id = ? AND b.pos > ? ORDER BY b.pos LIMIT ?`, handle, rid, after, limit + 1);
     const more = rows.length > limit;
     if (more) rows.pop();
     r.blocks = rows.map(b => ({ id: b.id, title: b.title, why: b.why, kind: b.kind, body: b.body, link: b.link, project: b.project, madeAt: b.made_at, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined,
@@ -1007,6 +1019,7 @@ export function createApp(env: Env, opts: Options = {}) {
     }
     if (a === 'process' && b && c && !d && m === 'GET') return json(processJSON((await processOf(b, c)) ?? fail(404, 'That process isn’t public.')), 200, { 'cache-control': CACHE.page });
     if (a === 'memory') return memory.api(req, parts.slice(1), url);
+    if (a === 'standards' && !b) return memory.standardsApi(req, url);
     // Ghast for teams. What it costs is said here, plainly: individuals free, teams in free preview, no checkout.
     if (a === 'teams') return teams.api(req, parts.slice(1), url);
     if (a === 'plans' && !b && m === 'GET') return json({ plans: PLANS, billing: BILLING, limits: limitsForTeams });
@@ -1131,11 +1144,12 @@ export function createApp(env: Env, opts: Options = {}) {
       const user = await need(req);
       verified(user);
       await hit(req, 'uploadUser', user.id); await hit(req, 'uploadIP');
-      if (!IMAGE_TYPES.has((req.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase())) fail(415, 'Only PNG, JPEG, WebP and GIF pictures can be published.');
-      const bytes = (await read(req, LIMITS.file, 'That picture is over 10 MB.')).buffer as ArrayBuffer;
-      if (!HASH.test(b) || (await sha256(bytes)) !== b) fail(400, 'The picture did not arrive intact.');
+      if (!MEDIA_TYPES.has((req.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase())) fail(415, 'Only PNG, JPEG, WebP, GIF, MP4 and WebM files can be published.');
+      const bytes = (await read(req, LIMITS.file, 'That file is over 10 MB.')).buffer as ArrayBuffer;
+      if (!HASH.test(b) || (await sha256(bytes)) !== b) fail(400, 'The file did not arrive intact.');
       // The type that is stored and served is the one the bytes show, whatever the upload called itself.
-      const type = pictureType(new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 16))) ?? fail(415, 'Only PNG, JPEG, WebP and GIF pictures can be published.', { notAPicture: true });
+      const headBytes = new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 16));
+      const type = pictureType(headBytes) ?? videoType(headBytes) ?? fail(415, 'Only PNG, JPEG, WebP, GIF, MP4 and WebM files can be published.', { notAPicture: true });
       const existing = await one<{ blocked_at: string | null }>('SELECT blocked_at FROM files WHERE hash = ?', b);
       if (existing?.blocked_at) fail(403, 'That picture was removed from Ghast and can’t be published.');
       if (!existing) {
@@ -1163,7 +1177,7 @@ export function createApp(env: Env, opts: Options = {}) {
       // A person's standards: the document, as data this service cleaned. The room's blocks are what it cites.
       const standards = what === 'standards' ? cleanStandards(p.standards) ?? fail(400, 'Those standards can’t be read.') : null;
       const all: any[] = Array.isArray(p.blocks) ? p.blocks.filter((k: unknown) => k && typeof k === 'object') : [], list = all.slice(0, LIMITS.blocks);
-      const hashes = [...new Set<unknown>(list.map(k => k.file).filter(Boolean))];
+      const hashes = [...new Set<unknown>(list.flatMap(k => [k.file, ...(Array.isArray(k.frames) ? k.frames.slice(0, 12) : [])]).filter(Boolean))];
       const files = hashes.every(h => typeof h === 'string' && HASH.test(h)) ? await filesByHash(hashes as string[]) : new Map();
       if (files.size < hashes.length) fail(400, 'A picture in this room has not been uploaded yet.');
       const pictures = [...files.values()];
@@ -1181,7 +1195,8 @@ export function createApp(env: Env, opts: Options = {}) {
       const rows = await Promise.all(list.map(async k => {
         const bid = clip(k.id, 80) || id(), file = clip(k.file, 64), why = clip(k.why), bp = work ? cleanBlockProcess(k.process) : null;
         const stage = validStage(k.stage) ? k.stage : '', links = cleanLinks(k.links);
-        return { k, bid, file, why, stage, links: links.length ? JSON.stringify(links) : '', ...(await contentHashes({ block: bid, file: HASH.test(file) ? file : '', why })), process: bp ? JSON.stringify(bp) : '' };
+        const frameList = Array.isArray(k.frames) ? k.frames.filter((h: unknown): h is string => typeof h === 'string' && HASH.test(h)).slice(0, 12) : [];
+        return { k, bid, file, why, stage, links: links.length ? JSON.stringify(links) : '', frames: frameList.length > 1 ? JSON.stringify(frameList) : '', ...(await contentHashes({ block: bid, file: HASH.test(file) ? file : '', why })), process: bp ? JSON.stringify(bp) : '' };
       }));
       const board = what === 'project' && p.board ? shareableCanvas(p.board, new Set(rows.map(r => r.bid))) : undefined;
       await ensureGardenCols();
@@ -1192,9 +1207,9 @@ export function createApp(env: Env, opts: Options = {}) {
         // A public room that becomes link-only leaves its public address saying it is gone; public again, the address is good again.
         visibility === 'public' ? db.prepare('DELETE FROM gone WHERE handle = ? AND slug = ?').bind(user.handle, b)
           : existing?.visibility === 'public' ? db.prepare('INSERT OR REPLACE INTO gone (handle, slug, user_id, at) VALUES (?, ?, ?, ?)').bind(user.handle, b, user.id, at) : db.prepare('SELECT 1'),
-        ...rows.map(({ k, bid, file, why, stage, links, content, picture, process }, i) => db.prepare('INSERT OR REPLACE INTO blocks (room_id, id, pos, title, why, kind, body, link, project, made_at, file, w, h, via_handle, via_slug, via_id, content, picture, process, stage, links) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ...rows.map(({ k, bid, file, why, stage, links, frames, content, picture, process }, i) => db.prepare('INSERT OR REPLACE INTO blocks (room_id, id, pos, title, why, kind, body, link, project, made_at, file, w, h, via_handle, via_slug, via_id, content, picture, process, stage, links, frames) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .bind(roomID, bid, i, clip(k.title, 300), why, clip(k.kind, 30) || 'capture', clip(k.body), /^https?:\/\//i.test(k.link ?? '') ? clip(k.link, 2000) : '', clip(k.project, 120), clip(k.madeAt, 40),
-            file, Number.isFinite(k.w) ? Math.round(k.w) : null, Number.isFinite(k.h) ? Math.round(k.h) : null, clip(k.via?.handle, 40).toLowerCase(), clip(k.via?.slug, 60), clip(k.via?.id, 80), content, picture, process, stage, links)),
+            file, Number.isFinite(k.w) ? Math.round(k.w) : null, Number.isFinite(k.h) ? Math.round(k.h) : null, clip(k.via?.handle, 40).toLowerCase(), clip(k.via?.slug, 60), clip(k.via?.id, 80), content, picture, process, stage, links, frames)),
       ]);
       // What is on the page now is in the record from now, if it wasn't already: a block first seen here is dated here.
       // A block kept from someone else is theirs to have attested, not this account's.
@@ -1311,7 +1326,7 @@ export function createApp(env: Env, opts: Options = {}) {
       const f = blocked ? null : await env.FILES.get(parts[1]);
       if (!f) return fail(404, 'No such picture.');
       const type = f.httpMetadata?.contentType ?? 'application/octet-stream';
-      return new Response(await f.arrayBuffer(), { headers: { ...head, 'content-type': IMAGE_TYPES.has(type) ? type : 'application/octet-stream' } });
+      return new Response(await f.arrayBuffer(), { headers: { ...head, 'content-type': MEDIA_TYPES.has(type) ? type : 'application/octet-stream' } });
     }
     const asset = assets[url.pathname];
     if (asset) return new Response(asset.body as BodyInit, { headers: { 'content-type': asset.type, 'cache-control': parts[0] === 'fonts' ? CACHE.forever : 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } });

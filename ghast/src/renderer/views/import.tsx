@@ -1,17 +1,33 @@
 import { useRef, useState } from 'react';
-import { ImportedItem, parseBookmarksCSV, parseBookmarksHTML, parseMarkdownNote } from '../../core/importers';
+import { ImportedItem, parseBookmarksCSV, parseBookmarksHTML, parseInstagramArchive, parseMarkdownNote, parsePinterestExport } from '../../core/importers';
 import { call } from '../api';
 import { Icon, I } from '../parts';
 import { Sheet } from './sheets';
 
-export type ImportKind = 'bookmarks' | 'csv' | 'markdown';
+export type ImportKind = 'bookmarks' | 'csv' | 'markdown' | 'instagram' | 'pinterest';
 
 const META: Record<ImportKind, { title: string; accept: string; multiple: boolean; hint: string; button: string; tip: string }> = {
+  instagram: {
+    title: 'Import Instagram archive',
+    accept: '.json,application/json',
+    multiple: true,
+    hint: 'Choose JSON files from your Instagram Data Download (posts_1.json, saved_posts.json, or saved_collections.json). Captions become your whys.',
+    button: 'Choose Instagram .json',
+    tip: 'Instagram → Accounts Center → Download your information → JSON format.',
+  },
+  pinterest: {
+    title: 'Import Pinterest export',
+    accept: '.json,.csv,.html,.htm,application/json,text/csv,text/html',
+    multiple: false,
+    hint: 'Import a Pinterest JSON, CSV, or bookmarks HTML export. Pin notes become your whys and boards can stay grouped.',
+    button: 'Choose Pinterest file',
+    tip: 'Supports Pinterest data export JSON, CSV exports, and bookmark HTML.',
+  },
   bookmarks: {
     title: 'Import browser bookmarks',
     accept: '.html,.htm,text/html',
     multiple: false,
-    hint: 'Export bookmarks as HTML from Chrome, Safari, Arc, or Firefox. Folders become projects automatically.',
+    hint: 'Export bookmarks as HTML from Chrome, Safari, Arc, or Firefox. Folders can become collections automatically.',
     button: 'Choose bookmarks.html',
     tip: 'In Chrome/Arc: Bookmark Manager → Export bookmarks.',
   },
@@ -34,17 +50,19 @@ const META: Record<ImportKind, { title: string; accept: string; multiple: boolea
 };
 
 /**
- * Universal local-first importer sheet for bookmarks (.html), CSV exports, and Markdown notes.
- * Runs 100% locally in the browser or desktop app before syncing privately.
+ * Universal local-first importer sheet for Instagram archives, Pinterest exports,
+ * browser bookmarks (.html), CSV exports, and Markdown notes.
+ * When opened inside a specific collection, imports straight into that collection by default.
  */
 export function UniversalImportSheet({ kind, project, onDone, onClose, toast }: {
   kind: ImportKind; project: string; onDone: (project: string) => void; onClose: () => void; toast: (t: string) => void;
 }) {
   const m = META[kind];
   const fileRef = useRef<HTMLInputElement>(null);
+  const inSpecificCollection = !!project && project !== 'Inbox';
   const [items, setItems] = useState<ImportedItem[]>([]);
   const [into, setInto] = useState(project || 'Inbox');
-  const [byFolder, setByFolder] = useState(kind === 'bookmarks' || kind === 'csv');
+  const [byFolder, setByFolder] = useState(!inSpecificCollection && (kind === 'bookmarks' || kind === 'csv' || kind === 'pinterest'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fileLabel, setFileLabel] = useState('');
@@ -60,15 +78,22 @@ export function UniversalImportSheet({ kind, project, onDone, onClose, toast }: 
           if (item) parsed.push(item);
         }
         setFileLabel(files.length === 1 ? files[0].name : `${files.length} files`);
+      } else if (kind === 'instagram') {
+        for (const f of Array.from(files).slice(0, 20)) {
+          parsed.push(...parseInstagramArchive(await f.text()));
+        }
+        setFileLabel(files.length === 1 ? files[0].name : `${files.length} files`);
       } else {
         const f = files[0];
         const text = await f.text();
         setFileLabel(f.name);
-        parsed.push(...(kind === 'bookmarks' ? parseBookmarksHTML(text) : parseBookmarksCSV(text)));
+        if (kind === 'pinterest') parsed.push(...parsePinterestExport(text));
+        else if (kind === 'bookmarks') parsed.push(...parseBookmarksHTML(text));
+        else parsed.push(...parseBookmarksCSV(text));
       }
       if (!parsed.length) {
         setItems([]);
-        return setError(kind === 'bookmarks' ? 'No bookmarks found in that HTML file.' : kind === 'csv' ? 'No links or notes found in that CSV.' : 'Those files were empty.');
+        return setError(kind === 'instagram' ? 'No posts or saved items found in that Instagram JSON.' : kind === 'pinterest' ? 'No pins found in that file.' : kind === 'bookmarks' ? 'No bookmarks found in that HTML file.' : kind === 'csv' ? 'No links or notes found in that CSV.' : 'Those files were empty.');
       }
       setItems(parsed.slice(0, 400));
     } catch {
@@ -97,14 +122,14 @@ export function UniversalImportSheet({ kind, project, onDone, onClose, toast }: 
         if (added === 0) firstProject = target;
         await ensure(target);
         if (item.kind === 'link' && item.url) {
-          await call('addNote', target, { kind: 'link', title: item.title, url: item.url, body: item.url, rationale: item.why ?? '' });
+          await call('addNote', target, { kind: 'link', title: item.title, link: item.url, body: item.url, rationale: item.why ?? '', ...(item.createdAt ? { createdAt: item.createdAt } : {}) });
         } else {
-          await call('addNote', target, { kind: 'note', title: item.title, body: item.body || item.title, rationale: item.why ?? '' });
+          await call('addNote', target, { kind: 'note', title: item.title, body: item.body || item.title, rationale: item.why ?? '', ...(item.createdAt ? { createdAt: item.createdAt } : {}) });
         }
         added++;
       }
       const pCount = createdProjects.size;
-      toast(`Imported ${added} reference${added === 1 ? '' : 's'} into ${pCount === 1 ? firstProject : `${pCount} projects`}`);
+      toast(`Imported ${added} reference${added === 1 ? '' : 's'} into ${pCount === 1 ? firstProject : `${pCount} collections`}`);
       onDone(firstProject);
       onClose();
     } catch {
@@ -130,17 +155,17 @@ export function UniversalImportSheet({ kind, project, onDone, onClose, toast }: 
           <div className="imp-preview">
             <p className="imp-count">
               <b>{items.length}</b> {items.length === 1 ? 'reference' : 'references'} ready
-              {folders.length > 0 && byFolder ? ` across ${folders.length} ${folders.length === 1 ? 'folder' : 'folders'}` : ` for ${into.trim() || 'Inbox'}`}
+              {folders.length > 0 && byFolder ? ` across ${folders.length} ${folders.length === 1 ? 'collection' : 'collections'}` : ` for ${into.trim() || 'Inbox'}`}
             </p>
             {folders.length > 0 && (
               <label className="imp-opt">
                 <input type="checkbox" checked={byFolder} onChange={e => setByFolder(e.target.checked)} />
-                <span>Create a project for each folder ({folders.slice(0, 3).join(', ')}{folders.length > 3 ? ` +${folders.length - 3}` : ''})</span>
+                <span>Split into separate collections by folder ({folders.slice(0, 3).join(', ')}{folders.length > 3 ? ` +${folders.length - 3}` : ''})</span>
               </label>
             )}
             {(!folders.length || !byFolder) && (
               <label className="imp-field">
-                <span>Into project</span>
+                <span>Into collection</span>
                 <input className="wide" value={into} onChange={e => setInto(e.target.value)} placeholder="Inbox" />
               </label>
             )}

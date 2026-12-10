@@ -38,27 +38,25 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .cc-art .chan-cover { position: absolute; inset: 0; z-index: 0; aspect-ratio: auto; outline: 0; }
 .cc-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-/* On a shelf a cover is the work (pick 1): the latest four captures at their real shapes, each with its own hairline,
-   on the paper. No mat, no colour field, no slab: a picture is never cut to fill a square, and the colour the pictures
-   give is never a field of its own. A capture with no picture is a small card of its first words. */
-:root .chan-card.cover-card .cc-art.cc-art:not(.has-picture):not(.room-art) { background: none !important; box-shadow: none !important; border-radius: 0; overflow: visible; }
-.chan-card.cover-card .cc-art:not(.has-picture) .cc-stack { inset: 0; gap: 10px; }
-.chan-card.cover-card .cc-stack > * { place-self: center; width: auto; height: auto; max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; background: none; box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--t-quick) var(--ease); }
+/* On a shelf a cover is crisp and full-bleed (Cosmos / Are.na): a rounded 4:3 editorial frame holding the latest
+   four captures edge-to-edge with a 2px seam, or a calm paper tile when empty. */
+:root .chan-card.cover-card .cc-art.cc-art:not(.has-picture):not(.room-art) { background: var(--card-2) !important; box-shadow: 0 0 0 1px var(--line) !important; border-radius: var(--r); overflow: hidden; transition: box-shadow var(--t-quick) var(--ease); }
+.chan-card.cover-card .cc-art:not(.has-picture) .cc-stack { inset: 0; gap: 2px; background: var(--card-2); }
+.chan-card.cover-card .cc-stack > * { place-self: stretch; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; object-position: center; background: var(--card); box-shadow: none; }
 .n1 > .cc-stack > * { grid-area: 1 / 1 / 3 / 3; } .n2 > .cc-stack > * { grid-row: 1 / 3; } .n3 > .cc-stack > .p0 { grid-row: 1 / 3; }
-.chan-card.cover-card .cc-stack > .cc-word { place-self: stretch; display: block; padding: 9px 10px; border-radius: var(--r); background: var(--card); overflow: hidden; font: 400 11px/1.4 var(--sans); color: var(--ink2); text-align: left; }
+.chan-card.cover-card .cc-stack > .cc-word { place-self: stretch; display: block; padding: 11px 12px; border-radius: 0; background: var(--card); overflow: hidden; font: 400 11.5px/1.45 var(--sans); color: var(--ink2); text-align: left; }
 /* Words that run past the card fade out at its foot rather than stop mid-line. */
 .chan-card.cover-card .cc-word > span { display: block; height: 100%; overflow: hidden; overflow-wrap: break-word; hyphens: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); }
 .chan-card.cover-card .cc-word.k-decision { background: var(--decision); color: #fff; }
-/* Nothing in it yet: a quiet dashed tile with one line that says what to do. */
-:root .chan-card.cover-card .cc-art.vacant { display: grid; place-items: center; padding: 18px; border: 1px dashed var(--edge); border-radius: var(--r); transition: border-color var(--t-quick) var(--ease); }
+/* Nothing in it yet: a calm paper tile, no dashed clutter. */
+:root .chan-card.cover-card .cc-art.vacant { display: grid; place-items: center; padding: 18px; border: 0; border-radius: var(--r); background: var(--card-2) !important; box-shadow: 0 0 0 1px var(--line) !important; transition: box-shadow var(--t-quick) var(--ease); }
 .cc-empty { font: 400 12.5px/1.4 var(--sans); color: var(--ink3); text-align: center; }
 /* The edge answers the pointer, and nothing else does (pick 5). */
 @media (hover: hover) and (pointer: fine) {
-  .chan-card.cover-card:hover .cc-stack > * { box-shadow: 0 0 0 1px var(--ink3); }
-  :root .chan-card.cover-card:hover .cc-art.vacant { border-color: var(--ink3); }
+  :root .chan-card.cover-card:hover .cc-art.cc-art:not(.room-art) { box-shadow: 0 0 0 1px var(--ink3) !important; }
   .chan-card.cover-card:hover .cc-art.has-picture { box-shadow: inset 0 0 0 1px var(--ink3); }
 }
-.cc-art .cc-say, .chan-card.cover-card .cc-art span.cc-say { position: absolute; left: 16px; right: 16px; bottom: 14px; font: 650 26px/1.02 var(--display); letter-spacing: -.03em; color: var(--cover-ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.cc-art .cc-say, .chan-card.cover-card .cc-art span.cc-say { position: absolute; left: 16px; right: 16px; bottom: 14px; font: 500 24px/1.06 var(--display); letter-spacing: -.025em; color: var(--cover-ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 /* A cover with no picture and no colour the person chose is the quiet mat, its name in ink, with a hairline. */
 .cc-art.mat { box-shadow: inset 0 0 0 1px var(--line) !important; }
 /* At night a cover's colour is taken down to a deep version of itself, with light words, so no daylight slab glares. */
@@ -68,21 +66,34 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 
 /* ——— Cards: the library, rooms, people. No box: a cover, and the words under it ——— */
 
-.chans { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 36px 24px; align-items: start; }
-.chans > .chan { display: block; }
+.chans { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 32px 22px; align-items: start; }
+.chans > .chan { display: block; position: relative; }
 .chan-card.cover-card span { opacity: 1; }
 .chan-card.cover-card { width: 100%; aspect-ratio: auto; border: 0; padding: 0; border-radius: var(--r); background: none; color: var(--ink); box-shadow: none; display: flex; flex-direction: column; gap: 0; overflow: visible; text-align: left; }
 @media (hover: hover) and (pointer: fine) { .chan-card.cover-card:hover { background: none; color: var(--ink); box-shadow: none; } }
-.cc-body { display: grid; gap: 2px; padding: 12px 0 0; min-width: 0; }
-.chan-card.cover-card b, .chan-card.cover-card .cc-name { font: 650 20px/1.15 var(--display); letter-spacing: -.025em; margin: 0 0 2px; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cc-body { display: grid; gap: 2px; padding: 11px 2px 0; min-width: 0; }
+.chan-card.cover-card b, .chan-card.cover-card .cc-name { font: 500 16px/1.24 var(--display); letter-spacing: -.018em; margin: 0 0 2px; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .chan-card.cover-card span.cc-meta, .chan-card.cover-card span.cc-when { font: 400 12.5px/1.4 var(--sans); color: var(--ink3); letter-spacing: 0; }
 .chan-card.cover-card .cc-body em { display: block; font: 400 12.5px/1.4 var(--sans); font-style: normal; color: var(--ink2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chan-card.cover-card span.cc-note { font: 400 12.5px/1.4 var(--sans); color: var(--ink2); margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* Direct collection actions on each Library card (Rename, Share, Delete) */
+.chan-more { position: absolute; top: 8px; right: 8px; z-index: 4; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; background: var(--card); color: var(--ink); box-shadow: var(--sh-3); opacity: 0; transition: opacity var(--t-quick) var(--ease); }
+.chan-more:focus-visible, .chan-more.on, .chan.menu-open .chan-more { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .chan:hover .chan-more { opacity: 1; } }
+@media (hover: none), (pointer: coarse) { .chan-more { opacity: .92; } }
+.chan-pop { position: absolute; top: 42px; right: 8px; z-index: 25; min-width: 184px; max-width: 248px; padding: 6px; display: grid; gap: 2px; }
+.chan-pop .pop-row { text-align: left; }
+.chan-pop .pop-row.danger { color: var(--danger); }
+.chan-confirm { padding: 8px 10px; display: grid; gap: 10px; }
+.chan-confirm p { margin: 0; font: 400 12.5px/1.45 var(--sans); color: var(--ink2); }
+.chan-confirm b { color: var(--ink); font-weight: 500; }
+.chan-confirm .row { display: flex; gap: 6px; justify-content: flex-start; }
+.cc-rename { width: 100%; height: 28px; padding: 0 8px; border-radius: var(--r); background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--ink); font: 500 15px/1.2 var(--display); letter-spacing: -.016em; }
 /* A word beside the name says what kind of thing it is: an example, a shared room. Plain, no pill. */
-.cc-name .ex-tag, .cc-name .pub { display: inline-block; box-shadow: none; text-decoration: none; text-transform: none; margin-left: 8px; padding: 0; border: 0; background: none; font: 400 12.5px/1 var(--sans); color: var(--ink3); letter-spacing: 0; vertical-align: 2px; }
+.cc-name .ex-tag, .cc-name .pub { display: inline-block; box-shadow: none; text-decoration: none; text-transform: none; margin-left: 8px; padding: 0; border: 0; background: none; font: 400 12px/1 var(--sans); color: var(--ink3); letter-spacing: 0; vertical-align: 1px; }
 @media (hover: hover) and (pointer: fine) { .chan-card.cover-card:hover .cc-name .ex-tag { box-shadow: none; color: var(--ink3); } }
-.chan-card.cover-card.new .cc-art.new-art { display: grid; place-items: center; background: none; box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink2); }
-@media (hover: hover) and (pointer: fine) { .chan-card.cover-card.new:hover .cc-art.new-art { box-shadow: inset 0 0 0 1px var(--ink3); color: var(--ink); } }
+.chan-card.cover-card.new .cc-art.new-art { display: grid; place-items: center; background: var(--card-2) !important; box-shadow: 0 0 0 1px var(--line) !important; color: var(--ink2); }
+@media (hover: hover) and (pointer: fine) { .chan-card.cover-card.new:hover .cc-art.new-art { box-shadow: 0 0 0 1px var(--ink3) !important; color: var(--ink); } }
 .cc-plus { display: grid; place-items: center; }
 .chans .ex-band { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 20px 0 -8px; padding: 16px 0 0; }
 .chans .ex-band .f-label { font: 500 13px var(--sans); color: var(--ink); text-transform: none; letter-spacing: 0; }
@@ -96,7 +107,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .crumb.cover-band .trail button, .crumb.cover-band .trail i, .crumb.cover-band .trail span { color: var(--cover-ink); font: inherit; font-style: normal; }
 /* No underlined links: the way back is set apart by its colour, and darkens under the pointer. */
 .crumb.cover-band .trail button { text-decoration: none; transition: color var(--t-quick) var(--ease); }
-.crumb.cover-band .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 650 44px/1.02 var(--display); letter-spacing: -.024em; color: var(--cover-ink); overflow-wrap: anywhere; }
+.crumb.cover-band .title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font: 500 38px/1.06 var(--display); letter-spacing: -.028em; color: var(--cover-ink); overflow-wrap: anywhere; }
 .crumb.cover-band .title button { font: inherit; color: inherit; letter-spacing: inherit; }
 .crumb.cover-band .ex-tag { text-transform: none; align-self: center; padding: 0; border: 0; background: none; color: var(--cover-ink); font: 400 13px var(--sans); font-style: normal; letter-spacing: 0; opacity: 1; text-decoration: none; }
 .crumb.cover-band .sub { position: relative; z-index: 2; color: var(--cover-ink); font: 400 13px var(--sans); }
@@ -176,14 +187,14 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .b-words.b-linkcard::after { display: none; }
 .b-words.b-linkcard .lc-path { margin-top: -4px; font: 400 12px/1.4 var(--mono); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lc-domain { font: 400 12px/1.3 var(--sans); color: #1d4ed8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.b-words.b-linkcard p.lc-title { font: 650 19px/1.2 var(--display); letter-spacing: -.01em; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.b-words.b-linkcard p.lc-title { font: 500 18px/1.22 var(--display); letter-spacing: -.015em; color: var(--ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 @media (prefers-color-scheme: dark) { .lc-domain { color: #8ab4ff; } }
 .block.small .b-linkcard { padding: 6px; gap: 4px; } .block.small .b-linkcard p.lc-title { font-size: 11px; } .block.small .lc-domain { display: none; }
 
 /* ——— A block's page ——— */
 
 .focus-stage > img, .focus-stage > video, .focus-stage .zoomer img { border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
-.focus-side .f-title { font: 650 24px/1.15 var(--display); letter-spacing: -.012em; }
+.focus-side .f-title { font: 500 22px/1.18 var(--display); letter-spacing: -.02em; }
 .f-why { font-size: 20px; line-height: 1.35; }
 .f-connect { border: 0; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1); }
 .f-conns button { border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1); }
@@ -235,6 +246,8 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 
 /* Sheets */
 .sheet { border-radius: var(--r); box-shadow: var(--sh-3); }
+.p-title-row { display: flex; align-items: center; gap: 10px; }
+.p-title-row .p-title { flex: 1; min-width: 0; }
 
 /* ——— A project's columns ——— */
 
@@ -247,7 +260,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 /* ——— Empty pages: a title and a sentence, where the content would be ——— */
 
 .empty { display: grid; justify-items: start; text-align: left; margin: 6vh 0 0; max-width: 560px; }
-.empty h2 { font: 650 26px/1.15 var(--display); letter-spacing: -.015em; margin-bottom: 8px; text-wrap: balance; }
+.empty h2 { font: 500 24px/1.18 var(--display); letter-spacing: -.02em; margin-bottom: 8px; text-wrap: balance; }
 .empty p { font-size: 14px; line-height: 1.55; color: var(--ink2); text-wrap: pretty; }
 .empty .ghost { --ghost: var(--ink); margin-bottom: 18px; }
 .app.fault .empty { margin: 18vh auto 0; }
@@ -255,20 +268,20 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 /* ——— Rooms and people ——— */
 
 .room > header, .room-head { position: relative; }
-.room .p-title, .room-head h2 { font: 650 38px/1.08 var(--display); letter-spacing: -.02em; }
+.room .p-title, .room-head h2 { font: 500 32px/1.1 var(--display); letter-spacing: -.025em; }
 
 /* A person's page: one flat colour above, their ghost at its edge, the facts in a ruled row. */
 .pf-who { position: relative; }
 .pf-who .avatar { box-shadow: 0 0 0 1px var(--line); }
-.pf-words h2 { font: 650 34px/1.08 var(--display); letter-spacing: -.02em; }
+.pf-words h2 { font: 500 30px/1.1 var(--display); letter-spacing: -.025em; }
 .pf-facts { gap: 0 28px; margin-top: 12px; }
 .pf-facts > div { padding: 12px 0 0; border-radius: 0; background: none; box-shadow: none; }
-.pf-facts dd { font: 650 22px/1.1 var(--display); letter-spacing: -.01em; }
+.pf-facts dd { font: 500 21px/1.12 var(--display); letter-spacing: -.015em; }
 
-/* ——— Headlines: Ghast's big words in the upright serif ——— */
+/* ——— Headlines: Ghast's big words in ABC Diatype ——— */
 
-.ch-head h3, .evo-stage h2, .q-ask h2, .tell-main h2, .cheer h2, .ob-step h1, .sk-section h3, .home h3, .p-title, .settings h1, .set-main h2 { font-family: var(--display); font-weight: 650; letter-spacing: -.018em; }
-.ob-step h1 { letter-spacing: -.022em; line-height: 1.04; }
+.ch-head h3, .evo-stage h2, .q-ask h2, .tell-main h2, .cheer h2, .ob-step h1, .sk-section h3, .home h3, .p-title, .settings h1, .set-main h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.022em; }
+.ob-step h1 { letter-spacing: -.026em; line-height: 1.06; }
 
 /* Look back. */
 .q-ask { border-radius: var(--r); }

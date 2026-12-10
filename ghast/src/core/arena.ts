@@ -82,7 +82,7 @@ export type Plan = { entry: Entry; picture: { url: string; width?: number; heigh
  * links, attachments and media are links, each with its thumbnail. The
  * description goes in the notes; the why stays empty.
  */
-export function planBlock(b: ArenaItem, project: string, channel: string): Plan {
+export function planBlock(b: ArenaItem, project: string, channel: string, descriptionsAsWhy = false): Plan {
   if (b.type === 'Channel') return { skip: 'channel' };
   const kinds: Record<string, EntryKind> = { Image: 'capture', Text: 'text', Link: 'link', Attachment: 'link', Embed: 'link', Media: 'link' };
   const kind = kinds[b.type];
@@ -96,20 +96,21 @@ export function planBlock(b: ArenaItem, project: string, channel: string): Plan 
   e.sourceApp = 'Are.na';
   e.origin = 'import';
   e.arena = { id: b.id, channel, url: blockURL(b.id) };
+  if (descriptionsAsWhy && notes) e.rationale = notes.slice(0, 1200);
   let picture: ReturnType<typeof pictureOf> = null;
   if (b.type === 'Text') {
-    e.body = [words(b.content), notes].filter(Boolean).join('\n\n');
+    e.body = descriptionsAsWhy ? words(b.content) : [words(b.content), notes].filter(Boolean).join('\n\n');
     e.link = source;
   } else if (b.type === 'Image') {
-    e.body = notes; e.link = source;
+    e.body = descriptionsAsWhy ? '' : notes; e.link = source;
     picture = pictureOf(b.image);
   } else if (b.type === 'Attachment') {
-    e.body = notes; e.link = web(b.attachment?.url) || e.arena.url;
+    e.body = descriptionsAsWhy ? '' : notes; e.link = web(b.attachment?.url) || e.arena.url;
     if (!e.title) e.title = (b.attachment?.filename ?? '').trim();
     picture = pictureOf(b.image);
   } else {
     // A link, or media (a film, a song) kept as the link it plays at.
-    e.body = notes;
+    e.body = descriptionsAsWhy ? '' : notes;
     e.link = source || web(b.embed?.source_url) || web(b.embed?.url) || e.arena.url;
     if (!e.title) e.title = (b.embed?.title ?? b.source?.title ?? '').trim();
     picture = pictureOf(b.image, b.embed?.thumbnail_url);
@@ -146,6 +147,13 @@ export interface ArenaIO {
   sleep?(ms: number, signal?: AbortSignal): Promise<void>;
 }
 
+export interface ArenaSkipped {
+  id: number;
+  title: string;
+  reason: 'channel' | 'pending' | 'picture' | 'already';
+  url?: string;
+}
+
 export interface ArenaProgress { title: string; done: number; total: number }
 export interface ArenaSummary {
   project: string; title: string; slug: string;
@@ -155,6 +163,8 @@ export interface ArenaSummary {
   /** Couldn't be brought in: a picture that wouldn't load, a block still being made. */ failed: number;
   /** Everything the channel holds, as Are.na counts it. */ total: number;
   cancelled: boolean;
+  /** Named list of every skipped or failed item and why it couldn't come over. */
+  skipped?: ArenaSkipped[];
 }
 export interface ArenaOptions {
   channel: string;
@@ -162,6 +172,8 @@ export interface ArenaOptions {
   token?: string;
   /** An existing project to bring the blocks into; otherwise a new one named after the channel. */
   into?: string | null;
+  /** Bring Are.na block descriptions in as Ghast whys so context isn't lost on switch. */
+  descriptionsAsWhy?: boolean;
   base?: string;
   signal?: AbortSignal;
   /** How long to wait between pages, in ms. Are.na asks for a short pause between calls. */
@@ -226,6 +238,10 @@ export async function importChannel(o: ArenaOptions, io: ArenaIO): Promise<Arena
     await sleep(Number.isFinite(left) && left <= 1 && r.headers.get('x-ratelimit-reset') ? waitFor(r.headers) : o.pause ?? 600);
   };
 
+  const skipped: ArenaSkipped[] = [];
+  const noteSkip = (id: number, title: string, reason: ArenaSkipped['reason'], url?: string) => {
+    if (skipped.length < 200) skipped.push({ id, title: title.trim() || (reason === 'channel' ? 'Connected channel' : `Block #${id}`), reason, url });
+  };
   const sum: ArenaSummary = { project: '', title: '', slug, added: 0, already: 0, channels: 0, failed: 0, total: 0, cancelled: false };
   try {
     const ch = await ask(`${base}/v3/channels/${encodeURIComponent(slug)}`);
@@ -249,9 +265,22 @@ export async function importChannel(o: ArenaOptions, io: ArenaIO): Promise<Arena
       if (Number(meta.total_count) > 0) sum.total = Number(meta.total_count);
       const plans: Exclude<Plan, { skip: string }>[] = [];
       for (const b of items) {
-        if (typeof b?.id === 'number' && b.type !== 'Channel' && have.has(b.id)) { sum.already++; done++; continue; }
-        const p = planBlock(b, sum.project, slug);
-        if ('skip' in p) { if (p.skip === 'channel') sum.channels++; else sum.failed++; done++; continue; }
+        if (typeof b?.id === 'number' && b.type !== 'Channel' && have.has(b.id)) {
+          sum.already++;
+          noteSkip(b.id, String(b.title ?? ''), 'already', blockURL(b.id));
+          done++; continue;
+        }
+        const p = planBlock(b, sum.project, slug, !!o.descriptionsAsWhy);
+        if ('skip' in p) {
+          if (p.skip === 'channel') {
+            sum.channels++;
+            noteSkip(typeof b?.id === 'number' ? b.id : 0, String(b?.title ?? b?.slug ?? ''), 'channel', b?.slug ? `${ARENA_SITE}/channel/${b.slug}` : undefined);
+          } else {
+            sum.failed++;
+            noteSkip(typeof b?.id === 'number' ? b.id : 0, String(b?.title ?? ''), 'pending', typeof b?.id === 'number' ? blockURL(b.id) : undefined);
+          }
+          done++; continue;
+        }
         have.set(b.id, sum.project);
         plans.push(p);
       }
@@ -265,8 +294,12 @@ export async function importChannel(o: ArenaOptions, io: ArenaIO): Promise<Arena
             const pic = await io.picture(p.picture.url, new Date(p.entry.createdAt), o.signal).catch(e => { if (o.signal?.aborted || e?.cancelled) throw cancelled(); return null; });
             if (pic) { p.entry.imageFile = pic.file; const w = pic.width ?? p.picture.width, h = pic.height ?? p.picture.height; if (w && h) { p.entry.width = w; p.entry.height = h; } }
           }
-          if (p.needsPicture && !p.entry.imageFile) { sum.failed++; have.delete(p.entry.arena!.id); }
-          else kept.push(p.entry);
+          if (p.needsPicture && !p.entry.imageFile) {
+            sum.failed++;
+            const aid = p.entry.arena!.id;
+            noteSkip(aid, p.entry.title, 'picture', p.entry.arena!.url);
+            have.delete(aid);
+          } else kept.push(p.entry);
           done++;
           o.onProgress?.({ title: sum.title, done, total: Math.max(sum.total, done) });
         }
@@ -284,6 +317,7 @@ export async function importChannel(o: ArenaOptions, io: ArenaIO): Promise<Arena
     if (!(e as any)?.cancelled) throw e;
     sum.cancelled = true;
   }
+  if (skipped.length) sum.skipped = skipped;
   return sum;
 }
 

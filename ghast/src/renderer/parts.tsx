@@ -198,9 +198,10 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits in one row at the foot of its picture, which is where the picture always is. */}
-        {(entry.pivot || entry.status === 'chosen' || entry.status === 'dropped' || entry.kind === 'recording' || isVideoFile(entry.mediaFile) || (!small && entry.embed && playerOf(entry.link))) && <span className="b-marks">
+        {(entry.pivot || entry.status === 'chosen' || entry.status === 'dropped' || (entry.frames?.length ?? 0) > 1 || entry.kind === 'recording' || isVideoFile(entry.mediaFile) || (!small && entry.embed && playerOf(entry.link))) && <span className="b-marks">
           {!small && entry.status === 'chosen' && <span className="b-tag b-st-chosen">Chosen</span>}
           {!small && entry.status === 'dropped' && <span className="b-tag b-st-dropped">Dropped</span>}
+          {(entry.frames?.length ?? 0) > 1 && <span className="b-tag">{entry.frames!.length} frames</span>}
           {!small && entry.embed && playerOf(entry.link) && <span className="b-tag"><Icon d={I.play} size={9} />{playerOf(entry.link)!.provider}</span>}
           {entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
           {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-tag"><Icon d={I.play} size={9} />{entry.duration ? `${Math.round(entry.duration)}s` : 'Film'}</span>}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FrameStyle, wrapLines } from '../../core/frame';
-import { Letter, currentMonthLetter, letterFor, letterName, seasons } from '../../core/rewards';
+import { Letter, buildYearInReview, currentMonthLetter, letterFor, letterName, seasons, yearReviewHTML } from '../../core/rewards';
 import { Entry } from '../../core/types';
 import { call, fmtDay, media } from '../api';
 import { Empty, Icon, I, press } from '../parts';
@@ -54,28 +54,80 @@ async function letterPage(l: Letter): Promise<ImageBitmap> {
 }
 
 /**
- * Monthly recap. Each month and year that ends gets a quiet letter made from your own whys and pictures,
- * plus a live look at the month still running. Nothing is written for you and nothing leaves your device.
+ * Recap & Year in review. Each month and year gets a quiet letter made from your own whys and pictures,
+ * plus a live Year in Review poster you can download or print. Nothing is written for you.
  */
 export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; frame?: FrameStyle; onOpen: (id: string) => void; toast: (t: string) => void }) {
   const list = useMemo(() => seasons(entries), [entries]);
   const live = useMemo(() => currentMonthLetter(entries), [entries]);
+  const yearReview = useMemo(() => buildYearInReview(entries), [entries]);
   const [open, setOpen] = useState<string | null>(null);
-  const letter = useMemo(() => open === 'now' ? live : open ? letterFor(entries, open) : null, [entries, open, live]);
+  const letter = useMemo(() => open === 'now' ? live : open && open !== 'year' ? letterFor(entries, open) : null, [entries, open, live]);
   const [page, setPage] = useState<{ bitmap: ImageBitmap; title: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open && !letter) setOpen(null); }, [open, letter]);
+  useEffect(() => { if (open && open !== 'year' && !letter) setOpen(null); }, [open, letter]);
   const firsts = useMemo(() => new Map(list.map(s => { const l = letterFor(entries, s.id); return [s.id, l] as const; })), [list, entries]);
+
+  const downloadYearHTML = () => {
+    if (!yearReview) return;
+    const html = yearReviewHTML(yearReview);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ghast-my-${yearReview.year}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(`Saved My ${yearReview.year} poster`);
+  };
 
   if (page) return (
     <div className="focus framing">
       <div className="focus-top">
         <button className="round" onClick={() => setPage(null)} aria-label="Back to the recap"><Icon d={I.back} /></button>
-        <span className="where"><button onClick={() => { setPage(null); setOpen(null); }}>Monthly recap</button> / <button onClick={() => setPage(null)}>{letter?.season.title}</button> / Frame</span>
+        <span className="where"><button onClick={() => { setPage(null); setOpen(null); }}>Recap</button> / <button onClick={() => setPage(null)}>{letter?.season.title}</button> / Frame</span>
       </div>
       <Studio page={page} saved={frame} toast={toast} onClose={() => setPage(null)} />
     </div>
   );
+
+  if (open === 'year' && yearReview) {
+    return (
+      <article className="letter" aria-label={`My ${yearReview.year}, year in review`}>
+        <button className="link" onClick={() => setOpen(null)}>All recaps</button>
+        <header>
+          <span className="f-label">Year in review{yearReview.inProgress ? ' · so far' : ''}</span>
+          <h2>My {yearReview.year}</h2>
+          <p className="lt-open">{yearReview.kept.toLocaleString()} references kept across {yearReview.projects.length} {yearReview.projects.length === 1 ? 'collection' : 'collections'}, over {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}. {yearReview.whys.toLocaleString()} with a why in your own words.</p>
+          {yearReview.palette.length > 0 && (
+            <div style={{ display: 'flex', height: 22, borderRadius: 'var(--r)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--line)', margin: '14px 0 16px' }} aria-label="Colours of the year">
+              {yearReview.palette.map(hex => <span key={hex} style={{ flex: 1, background: hex }} title={hex} />)}
+            </div>
+          )}
+          <div className="row">
+            <button type="button" className="btn primary" onClick={downloadYearHTML}><Icon d={I.out} size={14} />Download poster (.html)</button>
+            <button type="button" className="btn" onClick={() => window.print()}>Print / Save PDF</button>
+          </div>
+        </header>
+        {yearReview.highlights.map(h => (
+          <section className="lt-why" key={h.id}>
+            {h.imageFile && <figure {...press(() => onOpen(h.id), `Open ${h.title}`)}><img src={media(h.imageFile)} loading="lazy" alt={h.title} /></figure>}
+            {h.why && <blockquote>{h.why}</blockquote>}
+            <cite>{h.pivot && <span className="turn">Turning point</span>}{fmtDay(h.at)} · <button onClick={() => onOpen(h.id)}>{h.title}</button> · {h.project}</cite>
+          </section>
+        ))}
+        <dl className="lt-ends">
+          {yearReview.projects.slice(0, 5).map(p => (
+            <div key={p.name} style={{ display: 'contents' }}>
+              <dt>{p.name}</dt>
+              <dd>{p.count} kept · {p.whys} with a why</dd>
+            </div>
+          ))}
+        </dl>
+        <footer><p className="quiet small">Put together locally from your own saves, whys, and colours. Nothing was sent anywhere to make it.</p></footer>
+      </article>
+    );
+  }
 
   if (letter) {
     const s = letter.season;
@@ -107,15 +159,22 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
     );
   }
 
-  if (!list.length && !live) return (
-    <Empty title="No monthly recap yet">
-      <p className="quiet">Keep a few references with a line of why each, and your monthly recap gathers them here — what you kept, and what you kept saying.</p>
+  if (!list.length && !live && !yearReview) return (
+    <Empty title="No recap yet">
+      <p className="quiet">Keep a few references with a line of why each, and your monthly recap and Year in Review gather them here — what you kept, and what you kept saying.</p>
     </Empty>
   );
   return (
     <div className="seasons">
-      <p className="quiet">A quiet recap for each month and year, made from your own whys and pictures. Nothing is written for you.</p>
+      <p className="quiet">A quiet recap for each month and your Year in Review, made locally from your own saves and whys.</p>
       <div className="season-list">
+        {yearReview && (
+          <button key="year" className="season-row year" onClick={() => setOpen('year')}>
+            <span><span className="f-label">Year in review{yearReview.inProgress ? ' · so far' : ''}</span><b>My {yearReview.year}</b></span>
+            <p>{yearReview.kept.toLocaleString()} kept · {yearReview.whys.toLocaleString()} whys · {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}</p>
+            <span className="season-pics">{yearReview.highlights.filter(h => h.imageFile).slice(0, 4).map(h => <img key={h.id} src={media(h.imageFile!)} loading="lazy" alt="" />)}</span>
+          </button>
+        )}
         {live && (
           <button key="now" className="season-row month" onClick={() => setOpen('now')}>
             <span><span className="f-label">This month so far</span><b>{live.season.title}</b></span>

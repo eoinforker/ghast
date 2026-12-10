@@ -124,10 +124,13 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(40px,7vh,76px) clamp(16px
 .grid{columns:3 240px;column-gap:clamp(14px,2vw,24px);margin-top:clamp(26px,3.6vw,44px)}
 .blk{break-inside:avoid;margin-bottom:clamp(22px,3vw,34px);min-width:0}
 .pic{display:block;position:relative;min-width:0}
-.pic img{display:block;width:100%;height:auto;max-width:100%}.pic img,.pic .text{box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.pic img,.pic video{display:block;width:100%;height:auto;max-width:100%}.pic img,.pic video,.pic .text{box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.pub-seq{position:relative;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pub-seq::-webkit-scrollbar{display:none}
+.pub-seq img{flex:none;width:100%;height:auto;scroll-snap-align:start}
+.pub-seq-badge{position:absolute;top:8px;right:8px;z-index:2;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 74%,transparent);color:var(--paper);font:500 11px/1.2 var(--sans);pointer-events:none}
 .text{display:block;width:100%;border-radius:var(--r);background:var(--card);padding:16px 18px;overflow:hidden;text-align:left;font-size:14.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.text .label{display:block;margin-bottom:10px}
 .text.k-decision{background:var(--decision);color:#fff;font:400 clamp(20px,1.8vw,24px)/1.18 var(--argue)}.text.k-decision .label{color:#fff;font-family:var(--sans)}
-@media(hover:hover) and (pointer:fine){.blk .pic:hover img,.blk .pic:hover .text{box-shadow:0 0 0 1px var(--ink3)}}
+@media(hover:hover) and (pointer:fine){.blk .pic:hover img,.blk .pic:hover video,.blk .pic:hover .text{box-shadow:0 0 0 1px var(--ink3)}}
 .cap{display:grid;gap:3px;padding-top:10px;text-align:left}.cap b{font:500 14px/1.35 var(--sans);color:var(--ink);overflow-wrap:anywhere}.cap i{font-size:17px;line-height:1.3;color:var(--ink2);overflow-wrap:anywhere}
 .cap .said{font:400 13px/1.45 var(--sans);color:var(--ink2);overflow-wrap:anywhere;white-space:pre-wrap}.cap small{font:400 12.5px/1.5 var(--sans);color:var(--ink3)}.cap small a{text-decoration:underline;text-underline-offset:2px}@media(hover:hover) and (pointer:fine){.cap small a:hover{color:var(--ink)}}
 
@@ -135,17 +138,16 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(40px,7vh,76px) clamp(16px
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(38%,440px));gap:clamp(20px,3vw,48px);align-items:end}.hero.bare{grid-template-columns:1fr}
 .hero>div{min-width:0}.hero h1{font:700 clamp(40px,6vw,84px)/.96 var(--display);letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
 .hero .by{display:block;margin-bottom:14px;font:400 14px/1.2 var(--sans);color:var(--ink3)}.hero .by a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}
-.art,.prints{display:grid;gap:3px;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.art,.prints{display:grid;gap:2px;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .hero .prints,.pf .prints{gap:2px;border-radius:0}.hero .prints img,.pf .prints img{box-shadow:0 0 0 1px var(--line)}
-.art img,.prints img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:top;background:var(--card)}
-.n1 img{grid-area:1/1/3/3;object-fit:contain;background:none}.n2 img{grid-row:1/3}.n3 .p0{grid-row:1/3}
-/* On a shelf a cover is the work: its latest four at their real shapes, each with a hairline, on the paper; with nothing in it yet, a quiet
-   dashed tile with one line. */
-.chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:34px 26px;align-items:start;margin-top:clamp(30px,4vw,48px)}
-.cover-card{display:flex;flex-direction:column;gap:12px;min-width:0}.cover-card .art{gap:10px;overflow:visible;border-radius:0;background:none!important}.cover-card .art img{place-self:center;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;background:none;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
-.cover-card .art.n0{display:grid;place-items:center;padding:18px;border:1px dashed var(--edge);border-radius:var(--r);transition:border-color var(--t-quick) var(--ease)}.cover-card .art .empty{font:400 13px/1.4 var(--sans);color:var(--ink3);text-align:center}
-@media(hover:hover) and (pointer:fine){.cover-card:hover .art img{box-shadow:0 0 0 1px var(--ink3)}.cover-card:hover .art.n0{border-color:var(--ink3)}}
-.cover-card .body{display:grid;gap:3px;min-width:0}.cover-card b{font:650 20px/1.15 var(--display);letter-spacing:-.025em;overflow-wrap:anywhere}.cover-card .body span{font:400 13px/1.4 var(--sans);color:var(--ink3)}
+.art img,.prints img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center;background:var(--card)}
+.n1 img{grid-area:1/1/3/3;object-fit:cover}.n2 img{grid-row:1/3}.n3 .p0{grid-row:1/3}
+/* On a shelf a cover is crisp and full-bleed (Cosmos / Are.na): rounded 4:3 collage with a 2px seam. */
+.chans{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:32px 22px;align-items:start;margin-top:clamp(30px,4vw,48px)}
+.cover-card{display:flex;flex-direction:column;gap:11px;min-width:0}.cover-card .art{gap:2px;overflow:hidden;border-radius:var(--r);background:var(--raised)!important;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}.cover-card .art img{width:100%;height:100%;object-fit:cover;background:var(--card);box-shadow:none}
+.cover-card .art.n0{display:grid;place-items:center;padding:18px;border:0;border-radius:var(--r);background:var(--raised)!important;box-shadow:0 0 0 1px var(--line)}.cover-card .art .empty{font:400 13px/1.4 var(--sans);color:var(--ink3);text-align:center}
+@media(hover:hover) and (pointer:fine){.cover-card:hover .art{box-shadow:0 0 0 1px var(--ink3)}}
+.cover-card .body{display:grid;gap:2px;min-width:0}.cover-card b{font:500 16px/1.24 var(--display);letter-spacing:-.018em;overflow-wrap:anywhere}.cover-card .body span{font:400 12.5px/1.4 var(--sans);color:var(--ink3)}
 .none{margin-top:clamp(28px,4vw,48px);color:var(--ink2)}.none p{font-size:15px}
 .older{display:flex;justify-content:center;margin-top:clamp(40px,5vw,64px)}
 
@@ -355,10 +357,19 @@ ${footer}
 </html>`;
 }
 
-/** A block's picture, or for a block of words, the words on a ruled square. Captures keep square corners. */
-export const thumb = (b: Pick<PublicBlock, 'file' | 'title' | 'kind' | 'body' | 'link' | 'w' | 'h'>, lazy = true, most = 400) => b.file
-  ? `<img src="/files/${esc(b.file)}" alt="${esc(b.title)}"${b.w && b.h ? ` width="${b.w}" height="${b.h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : ''}>`
-  : `<span class="text k-${esc(b.kind)}"><span class="label">${esc(b.kind)}</span>${esc((b.body || b.link || b.title).slice(0, most))}</span>`;
+/** A block's picture, sequence, video, or words. Captures keep square corners; sequences scroll horizontally with CSS snap. */
+export const thumb = (b: Pick<PublicBlock, 'file' | 'title' | 'kind' | 'body' | 'link' | 'w' | 'h' | 'frames' | 'mediaType'>, lazy = true, most = 400) => {
+  if (b.frames && b.frames.length > 1) {
+    const imgs = b.frames.slice(0, 12).map((f, i) => `<img src="/files/${esc(f)}" alt="${esc(b.title)}${i ? ` (${i + 1})` : ''}"${lazy && i > 0 ? ' loading="lazy" decoding="async"' : ''}>`).join('');
+    return `<span class="pub-seq-badge">${b.frames.length} frames</span><span class="pub-seq">${imgs}</span>`;
+  }
+  if (b.file && b.mediaType?.startsWith('video/')) {
+    return `<video src="/files/${esc(b.file)}" controls playsinline muted loop preload="metadata" aria-label="${esc(b.title)}"></video>`;
+  }
+  return b.file
+    ? `<img src="/files/${esc(b.file)}" alt="${esc(b.title)}"${b.w && b.h ? ` width="${b.w}" height="${b.h}"` : ''}${lazy ? ' loading="lazy" decoding="async"' : ''}>`
+    : `<span class="text k-${esc(b.kind)}"><span class="label">${esc(b.kind)}</span>${esc((b.body || b.link || b.title).slice(0, most))}</span>`;
+};
 const host = (link: string) => link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 const outside = (link: string) => /^https?:\/\//i.test(link);
 const STAGE_LABEL: Record<GrowthStage, string> = { seed: 'Seed', growing: 'Growing', evergreen: 'Evergreen' };

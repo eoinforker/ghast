@@ -38,6 +38,7 @@ import { teamPathOK } from '../core/teams';
 import { MAX_VOICE, MIN_VOICE, voiceOf, wavSeconds } from '../core/voice';
 import { Standards, scopeOfRoom, shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
 import { cleanBrand, designTokensCSS, designTokensJSON } from '../core/brand';
+import { readPictureNote, writePictureNote } from '../core/picmeta';
 import { ArenaIO, importChannel } from '../core/arena';
 
 declare const __GHAST_VERSION__: string;
@@ -122,16 +123,19 @@ function changed(send = true) { tidy(); keep(); look(); emit('state', snapshot()
 
 // MARK: Talking to the service
 
-async function req<T = any>(method: string, pathname: string, body?: unknown, raw?: { bytes: Blob | ArrayBuffer; type: string }, again = true): Promise<T> {
+async function req<T = any>(method: string, pathname: string, body?: unknown, raw?: { bytes: Blob | ArrayBuffer; type: string }, again = true, timeoutMs = 25_000): Promise<T> {
   const safe = method === 'GET' || method === 'HEAD';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res: Response;
   try {
     res = await fetch(pathname, {
-      method, credentials: 'same-origin', cache: 'no-store',
+      method, credentials: 'same-origin', cache: 'no-store', signal: ctrl.signal,
       headers: { ...(!safe && csrf ? { 'x-ghast-csrf': csrf } : {}), ...(raw ? { 'content-type': raw.type } : body !== undefined ? { 'content-type': 'application/json' } : {}) },
       body: raw ? raw.bytes : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch { throw trouble('Ghast couldn’t reach the service. Check your connection.', 'unreachable'); }
+  finally { clearTimeout(timer); }
   const data: any = await res.json().catch(() => ({}));
   // The page's proof may be from before the password changed in another tab: ask for the one that goes with the session now, once.
   if (res.status === 403 && data.csrf && again) { await hello(); return req(method, pathname, body, raw, false); }
@@ -247,6 +251,7 @@ async function importFile(file: File, project: string): Promise<Entry | null> {
     e = newEntry('capture', project, when);
     e.imageFile = newName(ext, when);
     await keepFile(e.imageFile, file);
+    try { const note = readPictureNote(new Uint8Array(await file.arrayBuffer())); if (note) e.rationale = note; } catch { /* unread metadata */ }
     try { const bmp = await createImageBitmap(file); e.width = bmp.width; e.height = bmp.height; bmp.close(); } catch { /* a kind this browser can't draw */ }
   } else if (isVideoFile(`x.${ext}`)) {
     e = newEntry('recording', project, when); e.mediaFile = newName(ext, when); await keepFile(e.mediaFile, file);
@@ -495,33 +500,84 @@ function saveRoom(id: string, patch: Partial<Room>) {
 async function share(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project' | 'standards', process?: ProjectProcess, standards?: Standards, board?: Canvas) {
   // A block marked never share is never on a shared page.
   const entries = all.filter(e => !e.neverShare);
+  emit('share:progress', { phase: 'prepare', done: 0, total: entries.length });
   await hashFiles(st!);
   const files = new Map<string, { hash: string; name: string; type: string }>();
+  const byHash = new Map<string, { hash: string; name: string; type: string }>();
+  const frameFiles = new Map<string, { hash: string; name: string; type: string }>();
   let skipped = 0;
+  const registerFile = (fileName: string) => {
+    const ref = fileOf(fileName), type = TYPES[extOf(fileName)];
+    if (!ref || !type || ref.size > PICTURE_MAX) return null;
+    const item = { hash: ref.hash, name: fileName, type };
+    if (!byHash.has(ref.hash)) byHash.set(ref.hash, item);
+    return item;
+  };
   for (const e of entries.slice(0, 500)) {
-    if (!e.imageFile) continue;
-    const ref = fileOf(e.imageFile), type = TYPES[extOf(e.imageFile)];
-    if (!ref || !type || ref.size > PICTURE_MAX) { skipped++; continue; }
-    files.set(e.id, { hash: ref.hash, name: e.imageFile, type });
+    if (e.imageFile) {
+      const f = registerFile(e.imageFile);
+      if (f) files.set(e.id, f); else skipped++;
+    }
+    if (e.frames?.length) {
+      for (const fr of e.frames.slice(0, 12)) {
+        if (fr.imageFile) {
+          const f = registerFile(fr.imageFile);
+          if (f) frameFiles.set(fr.imageFile, f);
+        }
+      }
+    }
   }
-  const hashes = [...new Set([...files.values()].map(f => f.hash))];
-  const { missing } = hashes.length ? await req<{ missing: string[] }>('POST', '/api/files/missing', { hashes }) : { missing: [] as string[] };
+  const hashes = [...byHash.keys()];
+  const missing: string[] = [];
+  for (let i = 0; i < hashes.length; i += 400) {
+    const chunk = hashes.slice(i, i + 400);
+    const res = await req<{ missing: string[] }>('POST', '/api/files/missing', { hashes: chunk });
+    if (Array.isArray(res.missing)) missing.push(...res.missing);
+  }
   const refused = new Set<string>();
-  for (const h of missing) {
-    const f = [...files.values()].find(x => x.hash === h)!, bytes = await bytesOf(f.name);
-    if (!bytes) { refused.add(h); continue; }
-    await req('PUT', `/api/files/${h}`, undefined, { bytes, type: f.type }).catch(e => { if (e?.more?.notAPicture) refused.add(h); else throw e; });
+  if (missing.length) {
+    let done = 0;
+    const total = missing.length;
+    emit('share:progress', { phase: 'files', done: 0, total });
+    const queue = [...missing];
+    const worker = async () => {
+      for (let h = queue.shift(); h; h = queue.shift()) {
+        const f = byHash.get(h);
+        if (!f) { done++; continue; }
+        try {
+          const bytes = await bytesOf(f.name);
+          if (!bytes) { refused.add(h); }
+          else {
+            await req('PUT', `/api/files/${h}`, undefined, { bytes, type: f.type }, true, 20_000)
+              .catch(() => { refused.add(h); });
+          }
+        } catch {
+          refused.add(h);
+        }
+        done++;
+        emit('share:progress', { phase: 'files', done, total });
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, missing.length) }, worker));
   }
   for (const [id, f] of files) if (refused.has(f.hash)) { files.delete(id); skipped++; }
-  const blocks = entries.map(e => ({
-    id: e.id, title: displayTitle(e), why: e.via ? '' : e.rationale, kind: KIND_LABEL[e.kind], body: e.kind === 'text' || e.kind === 'note' || e.kind === 'decision' ? e.body : '',
-    link: e.via ? '' : e.link, project: e.via ? '' : e.project, madeAt: e.createdAt, file: files.get(e.id)?.hash ?? '', w: e.width, h: e.height, via: e.via,
-    ...(e.stage ? { stage: e.stage } : {}),
-    ...(e.links?.length ? { links: e.links } : {}),
-    ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
-    ...(process ? { process: blockProcessOf(e) } : {}),
-  }));
-  const r = await req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>('PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}), ...(board ? { board } : {}) });
+  emit('share:progress', { phase: 'page', done: 1, total: 1 });
+  const blocks = entries.map(e => {
+    const seq = e.frames?.length ? e.frames.slice(0, 12).map(fr => {
+      const f = fr.imageFile ? frameFiles.get(fr.imageFile) : null;
+      return f && !refused.has(f.hash) ? { file: f.hash, ...(fr.name ? { name: fr.name } : {}) } : null;
+    }).filter((x): x is { file: string; name?: string } => !!x) : undefined;
+    return {
+      id: e.id, title: displayTitle(e), why: e.via ? '' : e.rationale, kind: KIND_LABEL[e.kind], body: e.kind === 'text' || e.kind === 'note' || e.kind === 'decision' ? e.body : '',
+      link: e.via ? '' : e.link, project: e.via ? '' : e.project, madeAt: e.createdAt, file: files.get(e.id)?.hash ?? '', w: e.width, h: e.height, via: e.via,
+      ...(seq && seq.length > 1 ? { frames: seq } : {}),
+      ...(e.stage ? { stage: e.stage } : {}),
+      ...(e.links?.length ? { links: e.links } : {}),
+      ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
+      ...(process ? { process: blockProcessOf(e) } : {}),
+    };
+  });
+  const r = await req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>('PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}), ...(board ? { board } : {}) }, undefined, true, 45_000);
   // A service from before standards would show only their blocks, as a room. Better to take it down and say so.
   if (standards && !r.standards) {
     await req('DELETE', `/api/rooms/${address}`).catch(() => {});
@@ -753,15 +809,34 @@ const api: Record<string, Handler> = {
     if (old) dropFiles([{ ...e, voice: { ...v, file: old } } as Entry]);
     return { seconds: v.seconds };
   },
-  importArena: async (channel: string, token: string, into: string | null) => {
+  importArena: async (channel: string, token: string, into: string | null, descriptionsAsWhy = true) => {
     if (arenaRun) return { error: 'An import is already running.' };
     arenaRun = new AbortController();
-    try { return await importChannel({ channel: String(channel ?? ''), token: typeof token === 'string' ? token : '', into: typeof into === 'string' ? into : null, signal: arenaRun.signal, base: `${location.origin}/api/arena`, onProgress: p => emit('arena:progress', p) }, arenaIO); }
+    try { return await importChannel({ channel: String(channel ?? ''), token: typeof token === 'string' ? token : '', into: typeof into === 'string' ? into : null, descriptionsAsWhy: descriptionsAsWhy !== false, signal: arenaRun.signal, base: `${location.origin}/api/arena`, onProgress: p => emit('arena:progress', p) }, arenaIO); }
     catch (e) { return fault(e); }
     finally { arenaRun = null; }
   },
   cancelArena: () => { arenaRun?.abort(); return true; },
   importPaths: (project: string, tokens: string[]) => { const files = tokens.map(t => dropped.get(t)).filter((f): f is File => !!f); for (const t of tokens) dropped.delete(t); return importAll(files, project); },
+  /** Combines 2–12 visual blocks into one multi-frame sequence post (keeping their story line). */
+  combineSequence: (ids: string[]) => {
+    const picked = ids.map(id => archive.entries.find(e => e.id === id)).filter((e): e is Entry => !!e && !!e.imageFile).slice(0, 12);
+    if (picked.length < 2) return null;
+    const head = picked[0];
+    const frames = picked.flatMap(e => e.frames?.length ? e.frames : [{ imageFile: e.imageFile!, name: displayTitle(e) }]).slice(0, 12);
+    const whys = picked.map(e => e.rationale.trim()).filter(Boolean);
+    const e = newEntry('capture', head.project, new Date());
+    e.title = head.title || `${frames.length}-frame sequence`;
+    e.imageFile = frames[0].imageFile;
+    e.width = head.width;
+    e.height = head.height;
+    e.frames = frames;
+    e.rationale = whys.join(' · ').slice(0, 1200);
+    e.origin = 'manual';
+    archive.entries.push(placeOnDirection(e, archive.projects));
+    changed();
+    return structuredClone(e);
+  },
 
   // Telling
   copyContext: async (project: string, ids: string[]) => { const picked = archive.entries.filter(e => ids.includes(e.id) && !e.neverShare); await copyText(contextBlock(project, picked, () => null)); return picked.length; },
@@ -777,8 +852,17 @@ const api: Record<string, Handler> = {
   saveImage: async (file: string, name: string) => {
     const b = await bytesOf(file);
     if (!b) return null;
-    const base = `${(String(name ?? '').replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 80) || 'Capture')}.${extOf(file) || 'png'}`;
-    download(b, base);
+    const ext = extOf(file) || 'png';
+    const owner = archive.entries.find(e => e.imageFile === file || e.frames?.some(f => f.imageFile === file));
+    let outBlob = b;
+    if (owner?.rationale.trim() && (ext === 'png' || ext === 'jpg' || ext === 'jpeg')) {
+      try {
+        const stamped = writePictureNote(new Uint8Array(await b.arrayBuffer()), owner.rationale.trim());
+        outBlob = new Blob([stamped as BlobPart], { type: b.type || TYPES[ext] || 'image/png' });
+      } catch { /* fall back to original bytes */ }
+    }
+    const base = `${(String(name ?? '').replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 80) || 'Capture')}.${ext}`;
+    download(outBlob, base);
     return base;
   },
   readMedia: async (file: string) => { const b = isImageFile(file) ? await bytesOf(file) : null; return b ? new Uint8Array(await b.arrayBuffer()) : null; },

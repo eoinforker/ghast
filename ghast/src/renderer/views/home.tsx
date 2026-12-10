@@ -43,7 +43,7 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer }: {
+export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
@@ -60,6 +60,10 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   onRecap?: () => void;
   /** True on phone until the user has written 10 whys: keeps Teams & Explore out of the way. */
   phoneNewcomer?: boolean;
+  /** Direct collection management from Library cards. */
+  onRenameProject?: (from: string, to: string) => Promise<void> | void;
+  onDeleteProject?: (name: string) => Promise<void> | void;
+  onShareProject?: (name: string) => void;
 }) {
   const names = projects.filter(p => !p.archived).map(p => p.name);
   // The shipped examples are shown, marked, and never counted: every figure here is the person's own work.
@@ -76,20 +80,104 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   const all = useMemo(() => view === 'blocks' ? applyView(entries, opts, query) : [], [entries, opts, query, view]);
   const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
   const looks = useMemo(() => new Map(projects.map(p => [p.name, p.look])), [projects]);
+  const pubs = useMemo(() => new Map(projects.filter(p => p.pub).map(p => [p.name, p.pub!])), [projects]);
   const [naming, setNaming] = useState(false);
-  // Every project is a cover: its latest four captures at their real shapes, its name under it (pick 1).
-  const chan = (s: typeof stats[number], first = false) => (
-    <div className={`chan ${first ? 'inbox' : ''}`} key={s.name}>
-      <button className={`chan-card cover-card ${examples.has(s.name) ? 'ex' : ''}`} data-drop={`project:${s.name}`} onClick={() => onProject(s.name)}>
-        <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty={first ? 'Drop anything in' : 'Empty'} />
-        <span className="cc-body">
-          <b className="cc-name">{s.name}{examples.has(s.name) && <span className="ex-tag">Example</span>}</b>
-          {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'reference')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
-          {s.count > 0 && <span className="cc-when">{fmtDay(s.from!) === fmtDay(s.to!) ? fmtDay(s.from!) : `${fmtDay(s.from!)} – ${fmtDay(s.to!)}`}</span>}
-        </span>
-      </button>
-    </div>
-  );
+  const [cardMenu, setCardMenu] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<{ name: string; draft: string } | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  useEffect(() => {
+    if (!cardMenu && !confirmDel) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setCardMenu(null); setConfirmDel(null); } };
+    const onDown = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.chan-pop, .chan-more')) { setCardMenu(null); setConfirmDel(null); } };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown, true);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown, true); };
+  }, [cardMenu, confirmDel]);
+  const commitRename = async () => {
+    if (!renaming) return;
+    const { name, draft } = renaming;
+    const next = draft.replace(/\s+/g, ' ').trim();
+    setRenaming(null);
+    if (!next || next === name) return;
+    if (projects.some(p => p.name === next)) { toast(`There is already a collection called ${next}`); return; }
+    await onRenameProject?.(name, next);
+    toast(`Renamed to ${next}`);
+  };
+  // Every project is a cover: full-bleed collage of its latest four captures, crisp Diatype title, and effortless direct actions.
+  const chan = (s: typeof stats[number], first = false) => {
+    const isEx = examples.has(s.name);
+    const isRenaming = renaming?.name === s.name;
+    const isMenuOpen = cardMenu === s.name;
+    const isConfirm = confirmDel === s.name;
+    const pub = pubs.get(s.name);
+    const canManage = !isEx && (onRenameProject || onDeleteProject || onShareProject);
+    return (
+      <div className={`chan ${first ? 'inbox' : ''}${isMenuOpen ? ' menu-open' : ''}`} key={s.name}>
+        <button className={`chan-card cover-card ${isEx ? 'ex' : ''}`} data-drop={`project:${s.name}`} onClick={() => !isRenaming && onProject(s.name)}>
+          <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty={first ? 'Drop anything in' : 'Empty collection'} />
+          <span className="cc-body">
+            {isRenaming ? (
+              <input
+                autoFocus
+                className="cc-rename"
+                aria-label={`Rename ${s.name}`}
+                value={renaming.draft}
+                maxLength={60}
+                onClick={e => e.stopPropagation()}
+                onChange={e => setRenaming({ name: s.name, draft: e.target.value })}
+                onBlur={commitRename}
+                onKeyDown={e => {
+                  e.stopPropagation();
+                  if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
+                  else if (e.key === 'Escape') { e.preventDefault(); setRenaming(null); }
+                }}
+              />
+            ) : (
+              <b className="cc-name">
+                {s.name}
+                {isEx && <span className="ex-tag">Example</span>}
+                {pub && <span className="pub">{pub.how === 'link' ? 'By link' : 'Public'}</span>}
+              </b>
+            )}
+            {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'reference')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
+            {s.count > 0 && <span className="cc-when">{fmtDay(s.from!) === fmtDay(s.to!) ? fmtDay(s.from!) : `${fmtDay(s.from!)} – ${fmtDay(s.to!)}`}</span>}
+          </span>
+        </button>
+        {canManage && (
+          <button
+            type="button"
+            className={`chan-more${isMenuOpen ? ' on' : ''}`}
+            aria-label={`Actions for ${s.name}`}
+            aria-haspopup="menu"
+            aria-expanded={isMenuOpen}
+            title="Collection actions"
+            onClick={e => { e.stopPropagation(); setConfirmDel(null); setCardMenu(isMenuOpen ? null : s.name); }}
+          >
+            <Icon d={I.more} size={14} />
+          </button>
+        )}
+        {isMenuOpen && (
+          <div className="chan-pop pop" role="menu" aria-label={`Actions for ${s.name}`} onClick={e => e.stopPropagation()}>
+            {isConfirm ? (
+              <div className="chan-confirm" role="group" aria-label="Confirm delete collection">
+                <p>Delete <b>{s.name}</b>? {s.count > 0 ? `${plural(s.count, 'reference')} will be removed.` : 'This empty collection will be removed.'}</p>
+                <div className="row">
+                  <button type="button" className="btn danger" onClick={async () => { setCardMenu(null); setConfirmDel(null); await onDeleteProject?.(s.name); }}>Delete forever</button>
+                  <button type="button" className="btn quiet" onClick={() => setConfirmDel(null)}>Cancel</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {onRenameProject && <button type="button" role="menuitem" className="pop-row" onClick={() => { setCardMenu(null); setRenaming({ name: s.name, draft: s.name }); }}><span>Rename</span></button>}
+                {onShareProject && <button type="button" role="menuitem" className="pop-row" onClick={() => { setCardMenu(null); onShareProject(s.name); }}><span>Share page…</span></button>}
+                {onDeleteProject && !first && <button type="button" role="menuitem" className="pop-row danger" onClick={() => setConfirmDel(s.name)}><span>Delete collection</span></button>}
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
   // Inbox first, always, so it is one tap from the library; then the person's projects; then the examples, marked.
   const yours = stats.filter(s => !examples.has(s.name)), shipped = stats.filter(s => examples.has(s.name));
   const inboxStat = yours.find(s => s.name === inbox), rest = yours.filter(s => s !== inboxStat);
@@ -153,7 +241,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
         </section>
       )}
       {view === 'projects' && onWeb && <HomeScreenHint />}
-      {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Monthly recap</button></p>}
+      {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Recap &amp; Year in review</button></p>}
 
       {/* Shared: what you share, who you follow, and (once established or on desktop) your teams. */}
       {view === 'shared' && <>
@@ -193,10 +281,11 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
   const [busy, setBusy] = useState(false);
   const [showing, setShowing] = useState(false);
   const [roomPop, setRoomPop] = useState<'more' | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
   const [sharing, setSharing] = useState(false);
-  useEffect(() => { setRoomPop(null); setSharing(false); }, [open]);
+  useEffect(() => { setRoomPop(null); setConfirmClose(false); setSharing(false); }, [open]);
   // A menu goes with Escape or a press anywhere outside the row it came from; nothing is laid over the page to catch that press.
-  useEffect(() => { if (!roomPop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setRoomPop(null); }, p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.room-acts')) setRoomPop(null); }; window.addEventListener('keydown', k); window.addEventListener('pointerdown', p, true); return () => { window.removeEventListener('keydown', k); window.removeEventListener('pointerdown', p, true); }; }, [roomPop]);
+  useEffect(() => { if (!roomPop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setRoomPop(null); setConfirmClose(false); } }, p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.room-acts')) { setRoomPop(null); setConfirmClose(false); } }; window.addEventListener('keydown', k); window.addEventListener('pointerdown', p, true); return () => { window.removeEventListener('keydown', k); window.removeEventListener('pointerdown', p, true); }; }, [roomPop]);
   // The sheet belongs to the room it was opened on; a room closed or gone from under it takes the sheet with it.
   useEffect(() => { if (showing && !rooms.some(r => r.id === open)) setShowing(false); }, [open, rooms]);
   const make = (title: string, note = '', kind?: RoomKind) => { const made = addRoom(rooms, title, note, kind); save(made.rooms); setOpen(made.room.id); };
@@ -226,13 +315,14 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
     };
     // Closing a public collection takes its page down with it: otherwise the page would stay up with nothing here left to take it down from.
     const close = async () => {
-      if (!confirm(room.pub ? `Close the collection “${room.title}”?\n\nIt is ${linked ? 'shared by link' : 'public'}. Its page is taken down with it; the references stay where they are.` : `Close the collection “${room.title}”? Its references stay where they are.`)) return;
       if (room.pub) {
         if (!account) { toast('Sign in first, so the public page can be taken down with the collection.'); return onAccount(); }
         setBusy(true); const r = await call('unpublish', room.id); setBusy(false);
         if (r?.error) { toast(`${r.error} The collection is still here, and still ${linked ? 'shared' : 'public'}.`); return; }
       }
+      setRoomPop(null); setConfirmClose(false);
       save(rooms.filter(r => r.id !== room.id)); setOpen(null);
+      toast(`Closed “${room.title}”`);
     };
     const kind = kindOf(room);
     return (
@@ -251,12 +341,24 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
           </div>
           <div className="row room-acts">
             {/* One Share: who can see it, its page, its teams and what AI tools are handed, in one sheet. The rest is one menu. */}
-            <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setSharing(true); }}><Icon d={I.out} size={14} />Share</button>
-            <button className={`btn glass icon-btn ${roomPop === 'more' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'more'} aria-label="More for this collection" title="More" onClick={() => setRoomPop(roomPop === 'more' ? null : 'more')}><Icon d={I.more} size={14} /></button>
+            <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setConfirmClose(false); setSharing(true); }}><Icon d={I.out} size={14} />Share</button>
+            <button className={`btn glass icon-btn ${roomPop === 'more' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'more'} aria-label="More for this collection" title="More" onClick={() => { setConfirmClose(false); setRoomPop(roomPop === 'more' ? null : 'more'); }}><Icon d={I.more} size={14} /></button>
             <p className="quiet small room-count">{whoCanSee('room', room.pub ? (linked ? 'link' : 'public') : 'private')} {list.length} reference{list.length === 1 ? '' : 's'}.</p>
-            {roomPop === 'more' && <Pop className="room-pop more-pop" label="More for this collection" anchor=".room > header .room-acts .icon-btn" onClose={() => setRoomPop(null)}>
-              {!onWeb && <button className="btn quiet" disabled={!list.length} onClick={async () => { const r = await call('publish', room.title, room.note ?? '', room.ids); if (r) toast('Saved as a page in your documents'); }}>Save as a page</button>}
-              <button className="btn quiet danger" disabled={busy} onClick={close}>Close collection</button>
+            {roomPop === 'more' && <Pop className="room-pop more-pop" label="More for this collection" anchor=".room > header .room-acts .icon-btn" onClose={() => { setRoomPop(null); setConfirmClose(false); }}>
+              {confirmClose ? (
+                <div className="chan-confirm" role="group" aria-label="Confirm close collection">
+                  <p>Close <b>{room.title}</b>? {room.pub ? `Its ${linked ? 'shared' : 'public'} page is taken down too; your references stay in their collections.` : 'Your references stay in their collections.'}</p>
+                  <div className="row">
+                    <button type="button" className="btn danger" disabled={busy} onClick={close}>{busy ? 'Closing…' : 'Close collection'}</button>
+                    <button type="button" className="btn quiet" onClick={() => setConfirmClose(false)}>Cancel</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {!onWeb && <button className="btn quiet" disabled={!list.length} onClick={async () => { const r = await call('publish', room.title, room.note ?? '', room.ids); if (r) toast('Saved as a page in your documents'); }}>Save as a page</button>}
+                  <button className="btn quiet danger" disabled={busy} onClick={() => setConfirmClose(true)}>Close collection</button>
+                </>
+              )}
             </Pop>}
           </div>
         </header>

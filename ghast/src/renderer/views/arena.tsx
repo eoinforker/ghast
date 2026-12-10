@@ -1,20 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArenaProgress, ArenaSummary, channelSlug, summaryLine } from '../../core/arena';
+import { ArenaProgress, ArenaSkipped, ArenaSummary, channelSlug, summaryLine } from '../../core/arena';
 import { AppState, call, ghast } from '../api';
 import { Choose } from '../parts';
 import { Sheet } from './sheets';
 import './arena.css';
 
+const SKIP_LABEL: Record<ArenaSkipped['reason'], string> = {
+  picture: 'Picture couldn’t load',
+  channel: 'Connected sub-channel',
+  pending: 'Unfinished or unsupported block',
+  already: 'Already in your library',
+};
+
 /**
- * A channel from Are.na, brought into a project: paste its address, choose
- * where it lands, and watch the count. Its blocks arrive with their notes and
- * an empty why. A token is only for a private channel, used for this import,
- * and never kept.
+ * A channel from Are.na, brought into the current collection (or a new one):
+ * paste its address, choose whether descriptions become whys, and see every
+ * item that couldn't come over if anything was skipped.
  */
-export function ArenaSheet({ state, onClose, onOpen, toast }: { state: AppState; onClose: () => void; onOpen: (project: string) => void; toast: (t: string) => void }) {
+export function ArenaSheet({ state, project, onClose, onOpen, toast }: {
+  state: AppState; project?: string | null; onClose: () => void; onOpen: (project: string) => void; toast: (t: string) => void;
+}) {
+  const names = state.projects.filter(p => !p.archived && !p.example).map(p => p.name);
+  const initialInto = project && names.includes(project) ? project : '';
   const [channel, setChannel] = useState('');
   const [token, setToken] = useState('');
-  const [into, setInto] = useState('');
+  const [into, setInto] = useState(initialInto);
+  const [asWhy, setAsWhy] = useState(true);
   const [error, setError] = useState('');
   const [run, setRun] = useState<ArenaProgress | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,35 +35,49 @@ export function ArenaSheet({ state, onClose, onOpen, toast }: { state: AppState;
   useEffect(() => ghast.on('arena:progress', (p: ArenaProgress) => { if (live.current) setRun(p); }), []);
 
   const slug = channelSlug(channel);
-  // A channel brought in before goes back where it went, so only what is new arrives there.
+  // Only auto-select a previous target project if the user wasn't already inside a specific collection.
   const before = slug ? state.entries.find(e => e.arena?.channel === slug)?.project : undefined;
-  useEffect(() => { if (before && state.projects.some(p => p.name === before)) setInto(before); }, [before]);
-  const names = state.projects.filter(p => !p.archived && !p.example).map(p => p.name);
+  useEffect(() => { if (!initialInto && before && names.includes(before)) setInto(before); }, [before, initialInto]);
 
   const go = async () => {
     if (!slug || busy) return;
     setBusy(true); setError(''); setRun(null);
-    const r = await call<ArenaSummary | { error: string }>('importArena', channel.trim(), token.trim(), into || null);
+    const r = await call<ArenaSummary | { error: string }>('importArena', channel.trim(), token.trim(), into || null, asWhy);
     if (!live.current) { if ('error' in r) toast(r.error); else toast(summaryLine(r)); return; }
     setBusy(false);
     if ('error' in r) return setError(r.error);
     setToken('');
     setDone(r);
   };
-  // Closing while it runs stops it; what had arrived stays, and the toast says so.
   const close = () => { if (busy) call('cancelArena'); onClose(); };
 
-  if (done) return (
-    <Sheet title="Import from Are.na" onClose={onClose}>
-      <div className="arena">
-        <p className="arena-line" role="status">{summaryLine(done)}</p>
-        <div className="row">
-          {(done.added > 0 || done.already > 0) && <button className="btn primary" data-autofocus="" onClick={() => { onClose(); onOpen(done.project); }}>Open {done.project}</button>}
-          <button className="btn quiet" onClick={() => { setDone(null); setChannel(''); setRun(null); }}>Another</button>
+  if (done) {
+    const notable = (done.skipped ?? []).filter(s => s.reason !== 'already');
+    return (
+      <Sheet title="Import from Are.na" onClose={onClose}>
+        <div className="arena">
+          <p className="arena-line" role="status">{summaryLine(done)}</p>
+          {notable.length > 0 && (
+            <div className="arena-skipped" role="region" aria-label="Skipped items">
+              <p className="quiet small">Skipped ({notable.length}):</p>
+              <ul>
+                {notable.slice(0, 20).map((s, i) => (
+                  <li key={`${s.id}-${i}`}>
+                    {s.url ? <a href={s.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', s.url!); }}>{s.title}</a> : <b>{s.title}</b>}
+                    <span>{SKIP_LABEL[s.reason]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="row">
+            {(done.added > 0 || done.already > 0) && <button className="btn primary" data-autofocus="" onClick={() => { onClose(); onOpen(done.project); }}>Open {done.project}</button>}
+            <button className="btn quiet" onClick={() => { setDone(null); setChannel(''); setRun(null); }}>Another</button>
+          </div>
         </div>
-      </div>
-    </Sheet>
-  );
+      </Sheet>
+    );
+  }
 
   if (busy) {
     const total = Math.max(run?.total ?? 0, run?.done ?? 0);
@@ -71,9 +96,10 @@ export function ArenaSheet({ state, onClose, onOpen, toast }: { state: AppState;
     <Sheet title="Import from Are.na" onClose={onClose}>
       <form className="acct arena" onSubmit={e => { e.preventDefault(); go(); }}>
         <label>Channel<input className="wide" data-autofocus="" value={channel} placeholder="are.na/…" spellCheck={false} autoCapitalize="off" autoComplete="off" onChange={e => { setChannel(e.target.value); setError(''); }} /></label>
-        <label>Token<input className="wide" type="password" value={token} placeholder="Optional" autoComplete="off" onChange={e => setToken(e.target.value)} /></label>
-        <p className="quiet small">Only for a private channel. Used once, never kept.</p>
-        <div className="arena-into"><span>Into</span><Choose label="Into" value={into} options={[['', 'A new project'] as const, ...names.map(n => [n, n] as const)]} set={setInto} /></div>
+        <label>Token<input className="wide" type="password" value={token} placeholder="Optional (private channels)" autoComplete="off" onChange={e => setToken(e.target.value)} /></label>
+        <p className="quiet small">Only needed for private channels. Used once, never kept.</p>
+        <div className="arena-into"><span>Into</span><Choose label="Into" value={into} options={[['', 'A new collection'] as const, ...names.map(n => [n, n] as const)]} set={setInto} /></div>
+        <label className="imp-opt"><input type="checkbox" checked={asWhy} onChange={e => setAsWhy(e.target.checked)} /><span>Bring Are.na descriptions in as whys</span></label>
         {error && <p className="acct-error" role="alert">{error}</p>}
         <div className="row"><button className="btn primary" disabled={!slug}>Import</button></div>
       </form>

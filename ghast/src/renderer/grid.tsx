@@ -178,13 +178,26 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
       if (typing) return;
       if (mod && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); o.undo(); return; }
       if (mod && ((e.shiftKey && e.key.toLowerCase() === 'z') || (!e.shiftKey && e.key.toLowerCase() === 'y'))) { e.preventDefault(); o.redo(); return; }
-      // A menu open over the grid (the selection bar's own) has the keys until it is let go.
-      if (!o.on || layered() || !gridHere()) return;
       const sel = selection.get(), cur = selection.cursor();
+      // Quick Look handles its own keyboard before layered() — otherwise its role="dialog" would block Space, Escape and arrows.
       if (ui.quick) {
         if (e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setQuick(false); return; }
-        if (e.key === 'Enter' && cur) { e.preventDefault(); setQuick(false); o.open(cur); return; }
+        if (e.key === 'Enter' && cur) { e.preventDefault(); e.stopPropagation(); setQuick(false); o.open(cur); return; }
+        if ((e.key === 'w' || e.key === 'W') && cur && o.openWhy) { e.preventDefault(); e.stopPropagation(); setQuick(false); o.openWhy(cur); return; }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          const all = orderNow();
+          if (all.length && cur) {
+            const idx = all.indexOf(cur);
+            const delta = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+            const next = idx >= 0 ? all[idx + delta] : all[0];
+            if (next) { e.preventDefault(); e.stopPropagation(); selection.setCursor(next); reveal(next); }
+          }
+          return;
+        }
+        return;
       }
+      // A menu open over the grid (the selection bar's own) has the keys until it is let go.
+      if (!o.on || layered() || !gridHere()) return;
       if (mod && e.key.toLowerCase() === 'a') {
         const all = orderNow();
         if (all.length) { e.preventDefault(); selection.set({ ids: new Set(all), anchor: sel.anchor ?? all[0] }); }
@@ -253,6 +266,9 @@ export function GridLayer({ entries, projects, rooms, current, onOpen }: { entri
   const look = quick && cur ? by?.get(cur) : null;
   useEffect(() => { if (quick && !look) setQuick(false); }, [quick, !!look]);
   const top = carry ? carry.ids.slice(0, 3).map(id => by?.get(id)).filter((e): e is Entry => !!e) : [];
+  const list = quick ? orderNow() : [];
+  const idx = look ? list.indexOf(look.id) : -1;
+  const go = (to?: string) => { if (to) { selection.setCursor(to); reveal(to); } };
   return <>
     {band && band.w + band.h > 4 && <div className="band" style={{ left: band.x, top: band.y, width: band.w, height: band.h }} />}
     {carry?.shelf && (
@@ -277,27 +293,45 @@ export function GridLayer({ entries, projects, rooms, current, onOpen }: { entri
         {carry.target && <span className="carry-to">{carry.target.label}</span>}
       </div>
     )}
-    {look && <QuickLook entry={look} onClose={() => setQuick(false)} onOpen={() => { setQuick(false); onOpen(look.id); }} />}
+    {look && <QuickLook entry={look} pos={idx >= 0 ? idx + 1 : 0} total={list.length}
+      onPrev={idx > 0 ? () => go(list[idx - 1]) : null}
+      onNext={idx >= 0 && idx < list.length - 1 ? () => go(list[idx + 1]) : null}
+      onClose={() => setQuick(false)} onOpen={() => { setQuick(false); onOpen(look.id); }} />}
   </>;
 }
 
-/** A closer look without leaving the grid. Space opens and closes it; the arrows keep walking underneath. */
-function QuickLook({ entry, onClose, onOpen }: { entry: Entry; onClose: () => void; onOpen: () => void }) {
+/** A closer look without leaving the grid. Space or Escape closes; arrows or buttons walk the grid; Enter opens Focus. */
+function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen }: {
+  entry: Entry; pos: number; total: number; onPrev: (() => void) | null; onNext: (() => void) | null; onClose: () => void; onOpen: () => void;
+}) {
   const title = displayTitle(entry), film = isVideoFile(entry.mediaFile) ? entry.mediaFile : null;
   const words = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
   return (
-    <div className="quick" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-label={`Quick look: ${title}`}>
-      <figure onDoubleClick={onOpen}>
-        {film ? <video key={film} src={media(film)} poster={media(entry.imageFile) || undefined} autoPlay muted loop />
-          : entry.imageFile ? <img key={entry.imageFile} src={media(entry.imageFile)} alt={title} draggable={false} />
-          : <div className="quick-words"><span className="k">{KIND_LABEL[entry.kind]}</span><p>{entry.kind === 'text' ? `“${words}”` : words}</p></div>}
-        <figcaption>
-          <span className="t">{title}</span>
-          {entry.rationale.trim() && <span className="why">{entry.rationale.trim()}</span>}
-          <span className="m">{entry.project} · {fmtDay(entry.createdAt)}</span>
-        </figcaption>
-      </figure>
-      <div className="quick-keys"><span><kbd>Space</kbd> close</span><span><kbd>←</kbd><kbd>→</kbd> next</span><span><kbd>Enter</kbd> open</span></div>
+    <div className="quick" onClick={e => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label={`Quick look: ${title}`}>
+      <div className="quick-top">
+        {pos > 0 && total > 0 ? <span className="quick-pos">{pos} of {total}</span> : <span />}
+        <button type="button" className="quick-close" onClick={onClose} aria-label="Close Quick Look" title="Close (Esc)">×</button>
+      </div>
+      <div className="quick-stage" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+        <button type="button" className="quick-nav prev" disabled={!onPrev} onClick={() => onPrev?.()} aria-label="Previous reference" title="Previous (←)">‹</button>
+        <figure onDoubleClick={onOpen}>
+          {film ? <video key={film} src={media(film)} poster={media(entry.imageFile) || undefined} controls autoPlay muted loop />
+            : entry.imageFile ? <img key={entry.imageFile} src={media(entry.imageFile)} alt={title} draggable={false} />
+            : <div className="quick-words"><span className="k">{KIND_LABEL[entry.kind]}</span><p>{entry.kind === 'text' ? `“${words}”` : words}</p></div>}
+          <figcaption>
+            <span className="t">{title}</span>
+            {entry.rationale.trim() && <span className="why">{entry.rationale.trim()}</span>}
+            <span className="m">{entry.project} · {fmtDay(entry.createdAt)}</span>
+          </figcaption>
+        </figure>
+        <button type="button" className="quick-nav next" disabled={!onNext} onClick={() => onNext?.()} aria-label="Next reference" title="Next (→)">›</button>
+      </div>
+      <div className="quick-keys">
+        <button type="button" onClick={onClose}><kbd>Space</kbd> Close</button>
+        <button type="button" disabled={!onPrev} onClick={() => onPrev?.()}><kbd>←</kbd> Prev</button>
+        <button type="button" disabled={!onNext} onClick={() => onNext?.()}><kbd>→</kbd> Next</button>
+        <button type="button" className="on" onClick={onOpen}><kbd>Enter</kbd> Open</button>
+      </div>
     </div>
   );
 }

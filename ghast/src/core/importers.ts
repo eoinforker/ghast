@@ -216,3 +216,170 @@ export function parseMarkdownNote(filename: string, raw: string): ImportedItem |
   }
   return { kind: 'note', title: title.slice(0, 200), body: body.slice(0, 4000), why: why.slice(0, 600) || undefined, folder };
 }
+
+/**
+ * Meta's Instagram Data Download encodes UTF-8 bytes as Latin-1 escape sequences inside JSON strings
+ * (e.g. `\u00e2\u0080\u0099` instead of `’`). Reverses that mojibake cleanly when present.
+ */
+export function fixInstagramText(raw: string): string {
+  if (!raw || !/[\u00c0-\u00ff]/.test(raw)) return raw;
+  try {
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) {
+      const code = raw.charCodeAt(i);
+      if (code > 255) return raw;
+      bytes[i] = code;
+    }
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return decoded;
+  } catch {
+    return raw;
+  }
+}
+
+const tsToISO = (v: unknown): string | undefined => {
+  if (typeof v === 'number' && Number.isFinite(v) && v > 946_684_800) {
+    const ms = v < 1e12 ? v * 1000 : v;
+    return new Date(ms).toISOString();
+  }
+  if (typeof v === 'string' && v.trim()) {
+    const ms = /^\d{10}$/.test(v.trim()) ? Number(v.trim()) * 1000 : Date.parse(v.trim());
+    if (Number.isFinite(ms)) return new Date(ms).toISOString();
+  }
+  return undefined;
+};
+
+/**
+ * Parses Instagram Data Download JSON exports (`posts_1.json`, `saved_posts.json`,
+ * `saved_collections.json`, or generic Instagram post arrays). Captions become Ghast whys,
+ * timestamps are preserved, and saved collections become project folders.
+ */
+export function parseInstagramArchive(raw: string): ImportedItem[] {
+  if (!raw || !raw.trim()) return [];
+  let data: any;
+  try { data = JSON.parse(raw.replace(/^\uFEFF/, '')); } catch { return []; }
+  const out: ImportedItem[] = [];
+  const seen = new Set<string>();
+
+  const pushUnique = (item: ImportedItem) => {
+    const key = `${item.url || ''}|${item.title}|${item.createdAt || ''}|${(item.why || '').slice(0, 60)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(item);
+  };
+
+  // 1. saved_collections.json (`saved_saved_collections`)
+  const collections = Array.isArray(data?.saved_saved_collections) ? data.saved_saved_collections : [];
+  let currentCollection: string | undefined;
+  for (const row of collections) {
+    const colTitle = fixInstagramText(String(row?.string_map_data?.Name?.value ?? row?.title ?? '')).trim();
+    if (colTitle && !row?.string_map_data?.['Added Time'] && !row?.string_map_data?.['Saved on'] && !row?.string_map_data?.Name?.href) {
+      currentCollection = cleanFolder(colTitle);
+      continue;
+    }
+    const sm = row?.string_map_data ?? {};
+    const entry = sm.Name ?? sm['Saved on'] ?? Object.values(sm)[0] as any;
+    const url = cleanUrl(entry?.href);
+    const title = fixInstagramText(String(entry?.value || row?.title || 'Instagram save')).trim().slice(0, 200);
+    const rowFolder = typeof row?.title === 'string' && row.title.trim() && entry?.value && fixInstagramText(row.title).trim() !== fixInstagramText(String(entry.value)).trim()
+      ? cleanFolder(fixInstagramText(row.title))
+      : undefined;
+    const createdAt = tsToISO(entry?.timestamp ?? sm['Added Time']?.timestamp);
+    if (url || title) {
+      pushUnique({ kind: url ? 'link' : 'note', title: title || 'Instagram save', ...(url ? { url } : { body: title }), folder: currentCollection || rowFolder || 'Instagram', createdAt });
+    }
+  }
+
+  // 2. saved_posts.json (`saved_saved_media`)
+  const saved = Array.isArray(data?.saved_saved_media) ? data.saved_saved_media : [];
+  for (const row of saved) {
+    const sm = row?.string_map_data ?? {};
+    const savedOn = sm['Saved on'] ?? Object.values(sm)[0] as any;
+    const url = cleanUrl(savedOn?.href);
+    const author = fixInstagramText(String(row?.title ?? '')).trim();
+    const createdAt = tsToISO(savedOn?.timestamp);
+    const title = author ? `Saved from @${author.replace(/^@/, '')}` : 'Instagram saved post';
+    if (url) pushUnique({ kind: 'link', title: title.slice(0, 200), url, folder: 'Instagram', createdAt });
+  }
+
+  // 3. posts_1.json (top-level array of posts with `media[]`, `title`, `creation_timestamp`)
+  const posts = Array.isArray(data) ? data : Array.isArray(data?.posts) ? data.posts : Array.isArray(data?.media) ? data.media : [];
+  for (const post of posts) {
+    if (!post || typeof post !== 'object') continue;
+    const mediaList = Array.isArray(post.media) ? post.media : [post];
+    const first = mediaList[0] ?? post;
+    const caption = fixInstagramText(String(post.title || post.caption || first.title || first.caption || '')).trim();
+    const createdAt = tsToISO(post.creation_timestamp ?? first.creation_timestamp ?? post.timestamp ?? post.taken_at);
+    const url = cleanUrl(post.permalink || post.url || first.permalink || first.url);
+    const uri = typeof first.uri === 'string' ? first.uri : '';
+    const framesNote = mediaList.length > 1 ? ` (${mediaList.length} frames)` : '';
+    const heading = caption ? caption.split(/\r?\n/)[0].slice(0, 80) : (uri ? uri.split('/').pop()!.replace(/\.[^.]+$/, '') : 'Instagram post');
+    if (url) {
+      pushUnique({ kind: 'link', title: `${heading}${framesNote}`.slice(0, 200), url, why: caption.slice(0, 600) || undefined, folder: 'Instagram', createdAt });
+    } else if (caption || uri) {
+      pushUnique({
+        kind: 'note',
+        title: `${heading}${framesNote}`.slice(0, 200),
+        body: [caption, uri ? `Archive file: ${uri}` : ''].filter(Boolean).join('\n\n').slice(0, 4000),
+        why: caption.slice(0, 600) || undefined,
+        folder: 'Instagram',
+        createdAt,
+      });
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Parses Pinterest exports in JSON (official data export, pin/board arrays), CSV, or HTML bookmark format.
+ * Board names become folders and pin descriptions/notes become Ghast whys.
+ */
+export function parsePinterestExport(raw: string): ImportedItem[] {
+  const src = (raw ?? '').replace(/^\uFEFF/, '').trim();
+  if (!src) return [];
+  if (src.startsWith('<')) return parseBookmarksHTML(src);
+  if (!src.startsWith('{') && !src.startsWith('[')) return parseBookmarksCSV(src);
+
+  let data: any;
+  try { data = JSON.parse(src); } catch { return parseBookmarksCSV(src); }
+  const out: ImportedItem[] = [];
+  const seen = new Set<string>();
+
+  const addPin = (p: any, fallbackBoard?: string) => {
+    if (!p || typeof p !== 'object') return;
+    const url = cleanUrl(p.link || p.url || p.pin_url || p.source_url || p.image || p.image_url || p.media?.images?.originals?.url);
+    const title = String(p.title || p.name || p.grid_title || '').trim().slice(0, 200);
+    const why = String(p.note || p.description || p.alt_text || '').trim().slice(0, 600);
+    const folder = cleanFolder(String(p.board_name || (typeof p.board === 'string' ? p.board : p.board?.name) || fallbackBoard || 'Pinterest'));
+    const createdAt = tsToISO(p.created_at || p.created || p.date);
+    if (!url && !title && !why) return;
+    const key = `${url}|${title}|${why.slice(0, 60)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (url) {
+      out.push({ kind: 'link', title: title || new URL(url).hostname.replace(/^www\./, ''), url, why: why || undefined, folder, createdAt });
+    } else {
+      out.push({ kind: 'note', title: title || why.slice(0, 80), body: why || title, why: why || undefined, folder, createdAt });
+    }
+  };
+
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      if (Array.isArray(item?.pins)) {
+        for (const p of item.pins) addPin(p, item.name || item.title);
+      } else {
+        addPin(item);
+      }
+    }
+  } else if (data && typeof data === 'object') {
+    if (Array.isArray(data.pins)) for (const p of data.pins) addPin(p);
+    if (Array.isArray(data.boards)) {
+      for (const b of data.boards) {
+        if (Array.isArray(b?.pins)) for (const p of b.pins) addPin(p, b.name || b.title);
+      }
+    }
+  }
+  return out;
+}
+

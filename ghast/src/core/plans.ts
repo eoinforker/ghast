@@ -28,9 +28,18 @@ export const PLANS: Record<PlanID, Plan> = {
   },
 };
 
-/** The words every place that mentions price uses. Nothing here may promise a price that has not been set. */
+/** Transparent storage price past the free 10 GB sync allowance, billed at cost with nothing on top. */
+export const STORAGE_PRICE = {
+  freeGB: 10,
+  perGBUsd: 0.05,
+  label: '$0.05 / GB / month',
+  summary: '10 GB free. Extra synced storage is $0.05 / GB / month — billed at cost, with nothing on top.',
+} as const;
+
+/** The words every place that mentions price uses. */
 export const PRICING_WORDS = {
   free: 'Free, for everyone. Every individual keeps everything Ghast does for them, free, forever.',
+  storage: STORAGE_PRICE.summary,
   teams: 'Ghast for teams is in free preview. Teams can be made and used now; nothing is charged and no card is asked for. The only thing Ghast will charge for is storage beyond the free amount, at what it costs, shown before anyone pays.',
 };
 

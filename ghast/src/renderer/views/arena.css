@@ -1,9 +1,17 @@
-/* Import from Are.na: one sheet, a form, then a count, then a line. */
+/* Import from Are.na: one sheet, a form, a count, and any skipped items listed plainly. */
 .arena { display: grid; gap: 10px; }
 .arena .row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .arena > .quiet.small { margin: -4px 0 0; font-size: 12px; color: var(--ink3); }
 .arena-into { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink2); }
+.acct.arena label.imp-opt { display: flex; flex-direction: row; align-items: center; gap: 8px; margin-top: 2px; font-size: 13px; color: var(--ink); }
+.acct.arena label.imp-opt input[type="checkbox"] { width: auto; flex: none; margin: 0; accent-color: var(--accent); }
 .arena-line { margin: 0; font-size: 14px; color: var(--ink); }
 .arena-bar { height: 2px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
-.arena-bar i { display: block; height: 100%; background: var(--ink); transition: width var(--t-quick, .15s) linear; }
+.arena-bar i { display: block; height: 100%; background: var(--ink); transition: width var(--t-quick) var(--ease); }
+.arena-skipped { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r); background: var(--fill); max-height: 200px; overflow: auto; }
+.arena-skipped ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.arena-skipped li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font: 400 12.5px/1.35 var(--sans); }
+.arena-skipped a, .arena-skipped b { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .arena-skipped a:hover { text-decoration: underline; } }
+.arena-skipped span { flex: none; color: var(--ink3); font-size: 11.5px; }
 @media (prefers-reduced-motion: reduce) { .arena-bar i { transition: none; } }

@@ -30,6 +30,14 @@
   button.quiet { background: transparent; color: var(--ink3); padding: 4px 8px; font-size: 12px; }
   .status { margin-top: 10px; font-size: 12px; color: var(--ink2); min-height: 18px; }
   .status.err { color: #c2410c; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+  .tabs button { flex: 1; padding: 7px 10px; font-size: 12.5px; }
+  .tabs button.on { background: var(--ink); color: var(--paper); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .sw { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; background: var(--fill); font-size: 11.5px; }
+  .sw i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
+  .pr-list { margin: 8px 0 0; padding-left: 16px; color: var(--ink2); font-size: 12px; }
+  .pr-list li { margin-bottom: 4px; }
   .hidden { display: none; }
 </style>
 </head>
@@ -40,7 +48,7 @@
   </h1>
 
   <section id="auth" class="hidden">
-    <p class="sub">Sign in to keep selected Figma frames privately in your Ghast archive.</p>
+    <p class="sub">Sign in to keep selected Figma frames privately in your Ghast archive and pull your brand standards back as Variables.</p>
     <label for="host">Ghast server</label>
     <input id="host" type="url" value="https://ghast.eoinfr7.workers.dev" />
     <label for="email">Email or handle</label>
@@ -53,26 +61,46 @@
     <p id="auth-err" class="status err"></p>
   </section>
 
-  <section id="capture" class="hidden">
-    <div id="preview" class="preview"></div>
-    <div id="empty" class="empty">Select one or more frames in Figma to keep them in Ghast.</div>
-
-    <label for="project">Project</label>
-    <input id="project" type="text" value="Inbox" placeholder="Project name" />
-
-    <label for="why">Why this? (optional)</label>
-    <textarea id="why" placeholder="One line about what works or why you chose it…"></textarea>
-
-    <div class="row">
-      <button id="keep" class="primary" disabled>Keep in Ghast</button>
+  <section id="app" class="hidden">
+    <div class="tabs" role="tablist">
+      <button id="tab-send" class="on" role="tab" aria-selected="true">Send frames</button>
+      <button id="tab-std" role="tab" aria-selected="false">Pull standards</button>
     </div>
-    <p id="status" class="status"></p>
+
+    <div id="pane-send">
+      <div id="preview" class="preview"></div>
+      <div id="empty" class="empty">Select one or more frames in Figma to keep them in Ghast.</div>
+
+      <label for="project">Collection</label>
+      <input id="project" type="text" value="Inbox" placeholder="Collection name" />
+
+      <label for="why">Why this? (optional)</label>
+      <textarea id="why" placeholder="One line about what works or why you chose it…"></textarea>
+
+      <div class="row">
+        <button id="keep" class="primary" disabled>Keep in Ghast</button>
+      </div>
+      <p id="status" class="status"></p>
+    </div>
+
+    <div id="pane-std" class="hidden">
+      <p class="sub">Pull your live colours, type scale, and principles from Ghast directly into local Figma Variables.</p>
+      <label for="std-project">Collection</label>
+      <input id="std-project" type="text" value="" placeholder="Leave blank for whole archive, or collection name" />
+      <div class="row">
+        <button id="std-load">Load standards</button>
+        <button id="std-sync" class="primary" disabled>Sync Variables</button>
+      </div>
+      <div id="std-out"></div>
+      <p id="std-status" class="status"></p>
+    </div>
   </section>
 
 <script>
   const $ = id => document.getElementById(id);
   let prefs = { host: 'https://ghast.eoinfr7.workers.dev', token: '', handle: '', project: 'Inbox' };
   let items = [];
+  let loadedStd = null;
   const device = Math.random().toString(36).slice(2, 10).padEnd(8, '0');
 
   async function sha256Hex(bytes) {
@@ -89,10 +117,23 @@
     });
   }
 
+  function setTab(which) {
+    const send = which === 'send';
+    $('tab-send').classList.toggle('on', send);
+    $('tab-std').classList.toggle('on', !send);
+    $('tab-send').setAttribute('aria-selected', String(send));
+    $('tab-std').setAttribute('aria-selected', String(!send));
+    $('pane-send').classList.toggle('hidden', !send);
+    $('pane-std').classList.toggle('hidden', send);
+    if (!send && !$('std-project').value && prefs.project) $('std-project').value = prefs.project;
+  }
+  $('tab-send').onclick = () => setTab('send');
+  $('tab-std').onclick = () => { setTab('std'); if (!loadedStd) loadStandards(); };
+
   function renderView() {
     const signed = !!prefs.token;
     $('auth').classList.toggle('hidden', signed);
-    $('capture').classList.toggle('hidden', !signed);
+    $('app').classList.toggle('hidden', !signed);
     $('signout').classList.toggle('hidden', !signed);
     $('host').value = prefs.host;
     $('project').value = prefs.project || 'Inbox';
@@ -140,6 +181,7 @@
 
   $('signout').onclick = () => {
     prefs = { ...prefs, token: '', handle: '' };
+    loadedStd = null;
     parent.postMessage({ pluginMessage: { type: 'savePrefs', token: '', handle: '' } }, '*');
     renderView();
   };
@@ -213,7 +255,64 @@
     }
   }
 
+  async function loadStandards() {
+    if (!prefs.token) return;
+    const project = $('std-project').value.trim();
+    $('std-status').className = 'status';
+    $('std-status').textContent = 'Reading standards…';
+    $('std-sync').disabled = true;
+    try {
+      const qs = project ? `?project=${encodeURIComponent(project)}` : '';
+      const r = await fetch(`${prefs.host}/api/standards${qs}`, {
+        headers: { authorization: 'Bearer ' + prefs.token },
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Could not load standards.');
+      const colours = (data.brand?.colours?.length ? data.brand.colours : (data.palette || []).map((c, i) => ({ name: `palette-${i + 1}`, hex: c.hex, role: 'extracted' })));
+      const typeScale = data.brand?.typeScale || [];
+      loadedStd = { project: data.project || project || null, colours, typeScale, principles: data.principles || [] };
+      const out = $('std-out');
+      out.innerHTML = '';
+      if (colours.length) {
+        const sw = document.createElement('div');
+        sw.className = 'swatches';
+        for (const c of colours.slice(0, 12)) {
+          const el = document.createElement('span');
+          el.className = 'sw';
+          const dot = document.createElement('i');
+          dot.style.background = c.hex;
+          el.appendChild(dot);
+          el.appendChild(document.createTextNode(`${c.name || c.hex}`));
+          sw.appendChild(el);
+        }
+        out.appendChild(sw);
+      }
+      if (loadedStd.principles.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'pr-list';
+        for (const p of loadedStd.principles.slice(0, 5)) {
+          const li = document.createElement('li');
+          li.textContent = p.text;
+          ul.appendChild(li);
+        }
+        out.appendChild(ul);
+      }
+      $('std-sync').disabled = colours.length === 0 && typeScale.length === 0;
+      $('std-status').textContent = colours.length || typeScale.length
+        ? `${colours.length} colour${colours.length === 1 ? '' : 's'} · ${typeScale.length} type token${typeScale.length === 1 ? '' : 's'} ready.`
+        : 'No colour or type tokens found yet. Add colours or whys in Ghast Standards first.';
+    } catch (e) {
+      $('std-status').className = 'status err';
+      $('std-status').textContent = e.message || 'Could not load standards.';
+    }
+  }
+
   $('keep').onclick = keepSelected;
+  $('std-load').onclick = loadStandards;
+  $('std-sync').onclick = () => {
+    if (!loadedStd) return;
+    parent.postMessage({ pluginMessage: { type: 'syncStandards', payload: loadedStd } }, '*');
+  };
   $('why').addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keepSelected(); }
   });
@@ -223,6 +322,10 @@
     if (!msg) return;
     if (msg.type === 'prefs') { prefs = { ...prefs, ...msg.saved }; renderView(); }
     if (msg.type === 'selection') { items = msg.items || []; renderSelection(); }
+    if (msg.type === 'syncedStandards') {
+      $('std-status').className = msg.ok ? 'status' : 'status err';
+      $('std-status').textContent = msg.ok ? `Synced ${msg.count} variables into "${msg.collection}".` : (msg.error || 'Sync failed.');
+    }
   };
 
   parent.postMessage({ pluginMessage: { type: 'init' } }, '*');

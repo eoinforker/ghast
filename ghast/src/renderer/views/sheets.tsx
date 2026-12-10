@@ -65,7 +65,7 @@ const BASE_SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : 
 /**
  * Settings: one clean window with a short left list. Every change saves at once.
  */
-export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImportKind }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImportKind?: (kind: 'bookmarks' | 'csv' | 'markdown' | 'granola') => void }) {
+export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImportKind }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImportKind?: (kind: 'bookmarks' | 'csv' | 'markdown' | 'granola' | 'instagram' | 'pinterest') => void }) {
   const s = state.settings;
   const save = (patch: Partial<Settings>) => call('saveSettings', patch);
   const [key, setKey] = useState(s.ai.key ?? '');
@@ -131,14 +131,16 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
               {!onWeb && <Row label="Private cloud sync" hint={s.sync === true ? `${statusLine(state.sync) || 'On'}. Synced privately across your devices.` : `Off. Archive stays on this computer only.`}>
                 <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'Private sync turned on' : 'Private sync paused'); }} />
               </Row>}
-              <Row label="Add storage" hint="Extra synced storage is billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
+              <Row label="Add storage" hint="10 GB free. Extra synced storage ($0.05 / GB / month) is billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
               <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
             </> : <Row label="Account" hint="Optional. Everything stays local until you sign in to sync or share."><button className="btn" onClick={onAccount}>Sign in or create account</button></Row>}
           </> })}
 
           {Section({ id: 'import', note: 'Bring over what you already keep — one source at a time. Everything stays private unless you share it.', children: <>
-            {onArena && <Row label="Are.na" hint="Import any public channel with its pictures, GIFs, and descriptions."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
-            {onImportKind && <Row label="Pinterest, Raindrop, Readwise & Pocket" hint="Import exported CSV bookmark files into a collection."><button className="btn" onClick={() => onImportKind('csv')}>Import CSV…</button></Row>}
+            {onArena && <Row label="Are.na" hint="Import any public channel with its pictures, GIFs, and descriptions as whys."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
+            {onImportKind && <Row label="Instagram archive" hint="Bring over your posts and saved collections from Meta’s Download Your Information export (.json). Never trained on."><button className="btn" onClick={() => onImportKind('instagram')}>Import archive…</button></Row>}
+            {onImportKind && <Row label="Pinterest" hint="Import exported Pinterest boards and pins (.json, .csv, or .html)."><button className="btn" onClick={() => onImportKind('pinterest')}>Import Pinterest…</button></Row>}
+            {onImportKind && <Row label="Raindrop, Readwise & Pocket" hint="Import exported CSV bookmark files into a collection."><button className="btn" onClick={() => onImportKind('csv')}>Import CSV…</button></Row>}
             {onImportKind && <Row label="Browser bookmarks" hint="Chrome, Safari, Arc, or Firefox bookmark exports (.html)."><button className="btn" onClick={() => onImportKind('bookmarks')}>Import HTML…</button></Row>}
             {onImportKind && <Row label="Markdown, Notion & Obsidian" hint="Bring in notes, quotes, and diary entries (.md, .txt)."><button className="btn" onClick={() => onImportKind('markdown')}>Import notes…</button></Row>}
             {onImportKind && <Row label="Granola" hint="Turn meeting notes into decisions and reasons."><button className="btn" onClick={() => onImportKind('granola')}>Paste notes…</button></Row>}
@@ -208,19 +210,19 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
   const [about, setAbout] = useState(project.about ?? '');
   const [figma, setFigma] = useState(project.figmaFile ?? '');
   const [busy, setBusy] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const up = (patch: Partial<ProjectMeta>) => call('updateProject', project.name, patch);
-  useEffect(() => setName(project.name), [project.name]);
+  useEffect(() => { setName(project.name); setConfirmDelete(false); }, [project.name]);
   // A name that is empty, taken, or can't be a project's goes back to what it was, and says why.
   const rename = () => {
     const n = name.replace(/\s+/g, ' ').trim();
     if (!n || n === project.name) return setName(project.name);
-    if (state.projects.some(p => p.name === n)) { toast(`There is already a project called ${n}`); return setName(project.name); }
-    if (!validProjectName(n)) { toast(`A project can’t be called “${n}”`); return setName(project.name); }
+    if (state.projects.some(p => p.name === n)) { toast(`There is already a collection called ${n}`); return setName(project.name); }
+    if (!validProjectName(n)) { toast(`A collection can’t be called “${n}”`); return setName(project.name); }
     onRename(n);
+    toast(`Renamed to ${n}`);
   };
   const signed = !!state.account && state.settings.sync === true;
-  // Private, by a link nobody could guess, or public. Going from private asks first, in words that say exactly what is sent.
-  // Asked first in the sharing sheet itself; here it is only sent, and what went wrong goes back to the sheet.
   const share = async (how: 'private' | 'link' | 'public') => {
     if (how !== 'private' && !state.account) return 'Sign in first: a shared page lives on the service.';
     if (how === 'private') { if (!project.pub) return; setBusy('share'); const r = await call('unshareProject', project.name).finally(() => setBusy('')); if (r?.error) return r.error as string; return void toast(`${project.name} is private again`); }
@@ -229,11 +231,9 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
     if (!r) return 'That didn’t go through. Try again.';
     if (r.error) return r.error as string;
     if (how === 'link' && was !== 'link') call('copy', r.url);
-    toast(r.dropped ? `Shared, with its newest ${r.count} references. A shared page holds no more.` : was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'This project is public');
+    toast(r.dropped ? `Shared, with its newest ${r.count} references. A shared page holds no more.` : was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'This collection is public');
   };
-  // Its process on its page and under Work on the person's page: off until chosen, asked first, in words that say what goes.
   const showWork = async (on: boolean) => {
-    if (on && !confirm(`Show how “${project.name}” was made?\n\nIts directions, the ones chosen and the ones let go, go on its public page with your reasons, and it is listed under Work on your page. Each picture and why carries a mark anyone can check: that Ghast saw it in your account by that time. References marked never share stay off it.`)) return;
     setBusy('work'); const r = await call('shareProject', project.name, 'public', on); setBusy('');
     toast(r?.error ?? (on ? 'Its process is on your page, under Work' : 'Its process is off your page'));
   };
@@ -241,10 +241,9 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
 
   const how: How = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private';
   const hasBoard = !!(state.themes[project.name]?.canvas?.items?.length);
-  // Sharing is the one sheet a collection and the standards use too: it takes this sheet's place, and Done comes back here.
   if (sharing) return (
     <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share' || busy === 'work'} setHow={share} count={count}
-      blocked={project.localOnly ? 'Kept on this computer only: nothing of it is sent, so it has no page.' : count ? undefined : 'An empty project has no page to give. Keep something in it first.'}
+      blocked={project.localOnly ? 'Kept on this computer only: nothing of it is sent, so it has no page.' : count ? undefined : 'An empty collection has no page to give. Keep something in it first.'}
       team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in first: a shared page lives on the service.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
       extra={<>
         {hasBoard && <p className="sh-note">Your Board arrangement becomes the page visitors see, with a grid view beside it.</p>}
@@ -257,10 +256,14 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
         <div className="row"><button className="btn" onClick={async () => { const n = await call<number>('copyContext', project.name, state.entries.filter(e => e.project === project.name).map(e => e.id)); toast(`${n ?? 0} copied for your AI tool`); }}><Icon d={I.agent} size={13} />Copy for AI tool</button></div></div>} />
   );
 
+  const dirtyName = name.replace(/\s+/g, ' ').trim() !== project.name;
   return (
-    <Sheet title="Project" onClose={onClose} wide>
-      <input className="p-title" aria-label="Project name" value={name} onChange={e => setName(e.target.value)} maxLength={60} onBlur={rename} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-      <textarea className="p-about" aria-label="About this project" rows={3} placeholder="What is this project, in your words? Shared with your AI tool on every handoff." value={about} onChange={e => setAbout(e.target.value)} onBlur={() => about !== (project.about ?? '') && up({ about })} />
+    <Sheet title="Collection" onClose={onClose} wide>
+      <div className="p-title-row">
+        <input className="p-title" aria-label="Collection name" value={name} onChange={e => setName(e.target.value)} maxLength={60} onBlur={rename} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+        {dirtyName && <button type="button" className="btn primary" onMouseDown={e => { e.preventDefault(); rename(); }}>Rename</button>}
+      </div>
+      <textarea className="p-about" aria-label="About this collection" rows={3} placeholder="What is this collection about, in your words?" value={about} onChange={e => setAbout(e.target.value)} onBlur={() => about !== (project.about ?? '') && up({ about })} />
 
       {onWeb ? <>
         <h3>Bring things in</h3>
@@ -290,7 +293,6 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
       <p className="set-note">{project.localOnly ? 'On this computer, and nowhere else.' : signed ? 'On this computer and, privately, in the account, like everything else. Nobody else sees it unless it is shared.' : 'On this computer. With an account it would also be kept there, privately.'}</p>
       <Row label="Keep on this computer only" hint={project.localOnly ? 'On. Nothing of this project is sent. It is not in the account, or on any other computer.' : signed ? 'Off. This project is kept in the account privately, and is on every computer signed in to it.' : 'Off. Turn it on now, and this project will never be sent when there is an account.'}>
         <Toggle label="Keep on this computer only" on={!!project.localOnly} set={async v => {
-          if (v && signed && !confirm(`Keep “${project.name}” on this computer only?\n\nIts copy is removed from the account, and from any other computer signed in to it.${project.pub ? ' The page it is shared on is taken down.' : ''} It stays here.`)) return;
           const r = await call('keepLocal', project.name, v);
           toast(r?.error ?? (v ? `${project.name} is kept on this computer only` : signed ? `${project.name} is kept in the account again` : `${project.name} will travel with an account`));
         }} />
@@ -301,7 +303,20 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
       </Row>}
 
       <h3>Danger</h3>
-      <Row label="Delete this project" hint={`${count} moments and their files. This can’t be undone.`}><button className="btn danger" onClick={() => { if (confirm(`Delete “${project.name}” and its ${count} moments? This can’t be undone.`)) { call('removeProject', project.name).then(onDeleted); } }}>Delete project</button></Row>
+      {confirmDelete ? (
+        <div className="sh-ask" role="group" aria-label="Confirm delete collection">
+          <p className="sh-q">Delete “{project.name}”?</p>
+          <p className="sh-note">This permanently removes {count} {count === 1 ? 'reference' : 'references'} and their files. This can’t be undone.</p>
+          <div className="row">
+            <button type="button" className="btn danger" onClick={async () => { await call('removeProject', project.name); onDeleted(); }}>Delete forever</button>
+            <button type="button" className="btn quiet" onClick={() => setConfirmDelete(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <Row label="Delete this collection" hint={`${count} ${count === 1 ? 'reference' : 'references'} and their files. This can’t be undone.`}>
+          <button type="button" className="btn danger" onClick={() => setConfirmDelete(true)}>Delete collection</button>
+        </Row>
+      )}
     </Sheet>
   );
 }

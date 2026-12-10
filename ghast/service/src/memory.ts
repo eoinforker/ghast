@@ -25,6 +25,8 @@ import type { DB, Stmt } from './app';
 import { fromRecords, Memory } from '../../src/core/memory';
 import { MEMORY_TOOLS, MEMORY_TOOL_NAMES, MemorySource, callMemoryTool, memoryFor, narrow, projectFor } from '../../src/core/memorytools';
 import { memoryMarkdown, citedIn } from '../../src/core/memory';
+import { buildStandards } from '../../src/core/standards';
+import { designTokensJSON } from '../../src/core/brand';
 
 export const TOKEN_PREFIX = 'gmem_';
 /** A team's agent token: the same addresses, the team's memory. Made and checked by src/teams.ts. */
@@ -161,6 +163,34 @@ export function createMemory(d: MemoryDeps) {
     forget: (user: string): Stmt[] => [db.prepare('DELETE FROM memory_tokens WHERE user_id = ?').bind(user), db.prepare('DELETE FROM memory_reads WHERE user_id = ?').bind(user)],
     /** A new password ends every token too: whoever had the old one may have made one. */
     revokeAll: (user: string, at: string): Stmt => db.prepare('UPDATE memory_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL').bind(at, user),
+
+    /** Live structured Standards + W3C Design Tokens for a project (used by the Figma plugin and integrations). */
+    async standardsApi(req: Request, url: URL): Promise<Response> {
+      if (req.method !== 'GET') return fail(405, 'Only reading.');
+      const raw = bearer(req);
+      let src: MemorySource;
+      if (raw && (raw.startsWith(TOKEN_PREFIX) || raw.startsWith(ORG_PREFIX))) {
+        const t = await agent(req);
+        src = await t.source();
+      } else {
+        const user = await d.need(req);
+        src = await sourceFor(user.id, null);
+      }
+      const requested = (url.searchParams.get('project') ?? '').trim();
+      const projects = src.projects.filter(p => !p.archived && !p.example).map(p => p.name);
+      const scope = requested ? projectFor(src, requested) : null;
+      const doc = buildStandards({ entries: src.entries, projects: src.projects, rooms: src.rooms, edits: src.edits, scope, audience: 'self', now: src.now });
+      const tokens = JSON.parse(designTokensJSON(doc));
+      return json({
+        project: scope,
+        title: scope ?? 'All standards',
+        projects,
+        palette: doc.palette,
+        brand: doc.brand,
+        principles: doc.principles.filter(p => !p.struck).map(p => ({ text: p.text, cites: p.cites.length })),
+        tokens,
+      }, 200, PRIVATE);
+    },
 
     async api(req: Request, parts: string[], url: URL): Promise<Response> {
       const m = req.method, [a, b, c] = parts;

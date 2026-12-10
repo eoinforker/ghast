@@ -259,6 +259,142 @@ export function currentMonthLetter(entries: Entry[], now = Date.now()): Letter |
 /** A file name for a letter framed in the export studio. */
 export const letterName = (s: Season) => `Ghast, ${s.title} looked back on`;
 
+// MARK: Year in review
+
+export interface YearReview {
+  year: number;
+  inProgress: boolean;
+  kept: number;
+  whys: number;
+  days: number;
+  weeks: number;
+  turns: number;
+  projects: { name: string; count: number; whys: number }[];
+  palette: string[];
+  highlights: { id: string; at: string; title: string; why: string; project: string; imageFile?: string; pivot?: boolean }[];
+}
+
+/**
+ * A full Year in Review built locally from one year's saves, whys, colours, and top collections.
+ * Works both for completed years and for the current year so far.
+ */
+export function buildYearInReview(entries: Entry[], year?: number, now = Date.now()): YearReview | null {
+  const list = mine(entries, now).filter(e => !e.via);
+  if (!list.length) return null;
+  const currentYear = new Date(now).getFullYear();
+  const targetYear = year ?? new Date(t(list[list.length - 1].createdAt)).getFullYear();
+  const from = new Date(targetYear, 0, 1).getTime(), to = new Date(targetYear + 1, 0, 1).getTime();
+  const ofYear = list.filter(e => { const ms = t(e.createdAt); return ms >= from && ms < to; });
+  if (!ofYear.length) return null;
+
+  const said = ofYear.filter(wroteWhy);
+  const days = new Set(ofYear.map(e => day(new Date(t(e.createdAt))))).size;
+  const weeks = new Set(ofYear.map(e => weekOf(t(e.createdAt)))).size;
+  const turns = ofYear.filter(e => e.pivot).length;
+
+  const byProj = new Map<string, { count: number; whys: number }>();
+  for (const e of ofYear) {
+    const cur = byProj.get(e.project) ?? { count: 0, whys: 0 };
+    cur.count++;
+    if (wroteWhy(e)) cur.whys++;
+    byProj.set(e.project, cur);
+  }
+  const projects = [...byProj.entries()]
+    .map(([name, s]) => ({ name, ...s }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, 8);
+
+  const hexCounts = new Map<string, number>();
+  for (const e of ofYear) {
+    for (const c of e.colours ?? []) {
+      const h = c.toLowerCase();
+      if (/^#[0-9a-f]{6}$/.test(h)) hexCounts.set(h, (hexCounts.get(h) ?? 0) + 1);
+    }
+  }
+  const palette = [...hexCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([h]) => h);
+
+  // Spread highlights evenly across the year: turning points + whys + visual captures.
+  const ranked = [...ofYear].sort((a, b) => {
+    const sa = (a.pivot ? 6 : 0) + (wroteWhy(a) ? 4 : 0) + (a.imageFile ? 2 : 0) - (isAutomatic(a) ? 5 : 0);
+    const sb = (b.pivot ? 6 : 0) + (wroteWhy(b) ? 4 : 0) + (b.imageFile ? 2 : 0) - (isAutomatic(b) ? 5 : 0);
+    return sb - sa || (a.createdAt < b.createdAt ? -1 : 1);
+  });
+  const picked = ranked.slice(0, 12).sort(byTime);
+  const highlights = picked.map(e => ({
+    id: e.id,
+    at: e.createdAt,
+    title: displayTitle(e),
+    why: (e.rationale.trim() || e.body.trim()).replace(/\s*\n\s*/g, ' ').slice(0, 220),
+    project: e.project,
+    ...(e.imageFile ? { imageFile: e.imageFile } : {}),
+    ...(e.pivot ? { pivot: true } : {}),
+  }));
+
+  return {
+    year: targetYear,
+    inProgress: targetYear >= currentYear && to > now,
+    kept: ofYear.length,
+    whys: said.length,
+    days,
+    weeks,
+    turns,
+    projects,
+    palette,
+    highlights,
+  };
+}
+
+/** Standalone printable / shareable HTML poster for a Year in Review. */
+export function yearReviewHTML(r: YearReview, meta: { author?: string } = {}): string {
+  const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  const swatches = r.palette.length
+    ? `<div class="pal">${r.palette.map(h => `<span style="background:${esc(h)}" title="${esc(h)}"></span>`).join('')}</div>`
+    : '';
+  const projs = r.projects.map(p => `<li><b>${esc(p.name)}</b><span>${p.count} kept · ${p.whys} whys</span></li>`).join('');
+  const cards = r.highlights.map(h => `<article class="card"><div class="meta">${esc(h.project)} · ${esc(h.at.slice(0, 10))}</div><h3>${esc(h.title)}</h3>${h.why ? `<blockquote>${esc(h.why)}</blockquote>` : ''}</article>`).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My ${r.year} · Ghast</title><style>
+  :root{--paper:#fbfbf9;--ink:#141413;--ink2:#55534e;--line:rgba(20,20,19,.12);--accent:#0c7a57}
+  *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 system-ui,-apple-system,sans-serif;padding:48px 28px}
+  main{max-width:960px;margin:0 auto}
+  .kicker{font:500 12px/1.2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}
+  h1{margin:10px 0 8px;font:500 clamp(40px,7vw,72px)/1.02 system-ui,-apple-system,sans-serif;letter-spacing:-.04em}
+  .lede{color:var(--ink2);font-size:17px;margin:0 0 28px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:0 0 28px}
+  .stats div{padding:16px;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:10px}
+  .stats b{display:block;font:500 28px/1.1 system-ui,sans-serif;letter-spacing:-.03em}
+  .stats span{font-size:12.5px;color:var(--ink2)}
+  .pal{display:flex;height:28px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line);margin:0 0 32px}
+  .pal span{flex:1}
+  h2{font:500 18px/1.2 system-ui,sans-serif;letter-spacing:-.02em;margin:32px 0 14px}
+  .projs{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .projs li{padding:12px 14px;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:10px;display:grid;gap:2px}
+  .projs b{font-weight:500}.projs span{font-size:12.5px;color:var(--ink2)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .card{padding:16px;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:10px;display:grid;gap:8px;align-content:start}
+  .meta{font:400 11.5px/1.2 ui-monospace,monospace;color:var(--ink2)}
+  .card h3{margin:0;font:500 15.5px/1.3 system-ui,sans-serif;letter-spacing:-.015em}
+  .card blockquote{margin:0;font:italic 400 16.5px/1.38 Georgia,serif;color:var(--ink)}
+  footer{margin-top:48px;font-size:12.5px;color:var(--ink2)}
+  @media print{body{padding:24px}}
+  </style></head><body><main>
+  <span class="kicker">Year in review${r.inProgress ? ' · so far' : ''}${meta.author ? ` · ${esc(meta.author)}` : ''}</span>
+  <h1>My ${r.year}</h1>
+  <p class="lede">${r.kept.toLocaleString('en')} references kept across ${r.projects.length} collection${r.projects.length === 1 ? '' : 's'}, with ${r.whys.toLocaleString('en')} reasons in your own words.</p>
+  <section class="stats">
+    <div><b>${r.kept.toLocaleString('en')}</b><span>References kept</span></div>
+    <div><b>${r.whys.toLocaleString('en')}</b><span>Whys written</span></div>
+    <div><b>${r.weeks.toLocaleString('en')}</b><span>Weeks tended</span></div>
+    <div><b>${r.days.toLocaleString('en')}</b><span>Active days</span></div>
+  </section>
+  ${swatches}
+  <h2>Collections</h2>
+  <ul class="projs">${projs}</ul>
+  <h2>Highlights &amp; whys</h2>
+  <section class="cards">${cards}</section>
+  <footer>Made locally with Ghast. Words in italics are your own.</footer>
+  </main></body></html>`;
+}
+
 // MARK: Someone connected one of your blocks
 
 /** What the service tells a block's first owner, once, when someone connects it into a public room of their own. */
