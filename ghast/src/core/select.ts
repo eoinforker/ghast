@@ -83,18 +83,25 @@ export function reorder(ids: string[], moving: string[], before: string | null):
 /**
  * Where a carried block would land among the others: before which block,
  * and the line to draw there. The nearest block decides; the half of it
- * the pointer is over says which side. In a list the halves are top and
- * bottom and the line lies flat.
+ * the pointer is over says which side. In a list or multi-column masonry
+ * grid the halves are top and bottom and the line lies flat.
  */
-export function slot(rects: Rect[], x: number, y: number, list = false): { before: string | null; line: Box } | null {
+export function slot(rects: Rect[], x: number, y: number, list: boolean | 'masonry' = false): { before: string | null; line: Box } | null {
   if (!rects.length) return null;
+  const masonry = list === 'masonry';
   let best = 0, bestD = Infinity;
   rects.forEach((r, i) => {
     const dx = x < r.x ? r.x - x : x > r.x + r.w ? x - (r.x + r.w) : 0, dy = y < r.y ? r.y - y : y > r.y + r.h ? y - (r.y + r.h) : 0;
-    const d = dx + dy * 4; // rows matter more than columns
+    const d = masonry ? dx * 4 + dy : dx + dy * 4; // columns win in masonry; rows win in row-major grids
     if (d < bestD) { bestD = d; best = i; }
   });
   const r = rects[best], next = rects[best + 1], prev = rects[best - 1];
+  if (masonry) {
+    const after = y > r.y + r.h / 2;
+    const gap = next && Math.abs(next.x - r.x) < 4 && next.y >= r.y + r.h ? (next.y - (r.y + r.h)) / 2 : 8;
+    const gapBefore = prev && Math.abs(prev.x - r.x) < 4 && r.y >= prev.y + prev.h ? (r.y - (prev.y + prev.h)) / 2 : 8;
+    return { before: after ? next?.id ?? null : r.id, line: { x: r.x, y: after ? r.y + r.h + gap : r.y - gapBefore, w: r.w, h: 0 } };
+  }
   if (list) {
     const after = y > r.y + r.h / 2;
     return { before: after ? next?.id ?? null : r.id, line: { x: r.x, y: after ? r.y + r.h : r.y, w: r.w, h: 0 } };

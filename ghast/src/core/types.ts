@@ -247,6 +247,8 @@ export interface ThemeGroup {
   standards?: string;
 }
 export interface ThemeBoard { groups: ThemeGroup[]; touched?: boolean;
+  /** Custom item order for the collection grid ("Your order"), persisted across reloads and sync. */
+  order?: string[];
   /** The project's Board, as it was arranged by hand (core/board.ts). Absent until something on it is moved. */
   canvas?: import('./board').Canvas }
 

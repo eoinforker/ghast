@@ -13,12 +13,15 @@ export interface GridOpts {
   entries: Entry[]; rooms: Room[];
   /** The open room, whose blocks can be rearranged by dragging. */
   room: Room | null;
+  /** The open collection/project, whose blocks can be rearranged by dragging. */
+  current?: string | null;
   open(id: string): void;
   openWhy?(id: string): void;
   remove(ids: string[]): void;
   moveTo(ids: string[], project: string): void;
   connect(ids: string[], roomID: string): void;
   rearrange(roomID: string, ids: string[]): void;
+  rearrangeProject?(project: string, ids: string[]): void;
   undo(): void;
   redo(): void;
 }
@@ -35,7 +38,7 @@ const setCarry = (carry: Carry | null) => put({ carry }), setBand = (band: Box |
 export const quickLook = setQuick;
 
 const TYPING = /INPUT|TEXTAREA|SELECT/;
-const STILL = 'input, textarea, select, a, [contenteditable], .map, .th-canvas, .pop, .askbar';
+const STILL = 'input, textarea, select, a, button, [contenteditable], .map, .th-canvas, .pop, .askbar';
 // The views whose blocks can be selected and carried: a project's blocks and timeline, and the library.
 const GRIDS = ':scope > .channel, :scope > .timeline, :scope > .home';
 const gridHere = () => !!document.querySelector('.content')?.querySelector(GRIDS);
@@ -66,7 +69,7 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
     const ids = id ? (had.ids.has(id) ? orderNow().filter(x => had.ids.has(x)) : [id]) : [];
     const own = id ? new Set(ids) : null;
     const from = new Map(o.entries.filter(en => own?.has(en.id)).map(en => [en.id, en.project]));
-    const sortable = !!o.room && !!cell?.closest('.blocks:not(.mood), .rows') ? cell!.closest<HTMLElement>('.blocks, .rows') : null;
+    const sortable = (!!o.room || (!!o.current && !!o.rearrangeProject)) && !!cell?.closest('.blocks:not(.mood), .rows') ? cell!.closest<HTMLElement>('.blocks, .rows') : null;
     let shelf = false, over: Element | null = null, line: Box | null = null, before: string | null = null;
     // A band
     const base = add ? new Set(had.ids) : new Set<string>();
@@ -92,7 +95,11 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
         if (!t && sortable?.isConnected) {
           const r = sortable.getBoundingClientRect();
           if (px > r.left - 30 && px < r.right + 30 && py > r.top - 30 && py < r.bottom + 30 && !document.elementFromPoint(px, py)?.closest('.dock, .pop, .selbar')) {
-            const s = slot(rectsNow([...sortable.querySelectorAll<HTMLElement>('[data-id]')].filter(c => !c.parentElement?.closest('[data-id]'))), px, py, sortable.classList.contains('rows'));
+            const cs = getComputedStyle(sortable);
+            const mode: boolean | 'masonry' = sortable.classList.contains('rows')
+              ? true
+              : (cs.columnCount !== 'auto' || cs.columnWidth !== 'auto') ? 'masonry' : false;
+            const s = slot(rectsNow([...sortable.querySelectorAll<HTMLElement>('[data-id]')].filter(c => !c.parentElement?.closest('[data-id]'))), px, py, mode);
             if (s) { line = s.line; before = s.before; }
           }
         }
@@ -159,6 +166,11 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
         if (t?.kind === 'project') now.moveTo(ids, t.id);
         else if (t?.kind === 'room') now.connect(ids, t.id);
         else if (line && now.room) { const next = reorder(now.room.ids, ids, before); if (next.join() !== now.room.ids.join()) now.rearrange(now.room.id, next); }
+        else if (line && !now.room && now.current && now.rearrangeProject) {
+          const visibleOrder = orderNow();
+          const next = reorder(visibleOrder, ids, before);
+          if (next.join() !== visibleOrder.join()) now.rearrangeProject(now.current, next);
+        }
       }
       if (!id && !moved && drop && !add) selection.clear(); // a click on empty space lets the selection go
       if (!id && moved && !drop) selection.set(had);

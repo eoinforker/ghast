@@ -1066,3 +1066,10 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .open-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
   .open-body { flex-direction: column; gap: var(--s2); }
 }
+
+/* ——— Drag-and-drop reordering of user collection cards in Library ——— */
+.chan[draggable="true"] .chan-card { cursor: grab; }
+.chan[draggable="true"] .chan-card:active { cursor: grabbing; }
+.chan.chan-dragging { opacity: .4; transition: opacity var(--t-quick) var(--ease); }
+.chan.chan-drop-target .cc-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--ink); z-index: 3; }
+

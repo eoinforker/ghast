@@ -326,6 +326,7 @@
   width: min(468px, 100%);
   height: min(500px, 64vh);
   margin: auto;
+  overflow: visible;
   animation: fade-in var(--t-gentle) var(--ease) both;
 }
 
@@ -350,11 +351,29 @@
   width: 54%;
   z-index: 2;
   padding: 0;
+  overflow: visible;
 }
 
 .gate.gate-v2 .gate-plate-hero img {
   height: auto;
   object-fit: contain;
+}
+
+.gate.gate-v2 .gate-perch {
+  position: absolute;
+  left: 14px;
+  right: auto;
+  top: -54px;
+  z-index: 2;
+  display: block;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.gate.gate-v2 .gate-perch .gh {
+  display: block;
+  width: 64px;
+  height: 64px;
 }
 
 .gate.gate-v2 .gate-plate-top {
@@ -426,9 +445,10 @@
 
   .gate.gate-v2 .gate-gallery {
     flex: 1 0 auto;
-    padding: var(--s5);
+    padding: var(--s7) var(--s5) var(--s5);
     box-shadow: inset 0 1px 0 0 var(--line);
     gap: var(--s4);
+    overflow: visible;
   }
 
   .gate.gate-v2 .gate-collage {
@@ -438,6 +458,7 @@
     width: 100%;
     height: auto;
     margin: 0;
+    overflow: visible;
   }
 
   .gate.gate-v2 .gate-plate {
@@ -448,9 +469,30 @@
     padding: 0;
   }
 
+  .gate.gate-v2 .gate-plate-hero {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    overflow: visible;
+  }
+
   .gate.gate-v2 .gate-plate-hero img {
     height: 100%;
     object-fit: cover;
+  }
+
+  .gate.gate-v2 .gate-perch {
+    left: 50%;
+    right: auto;
+    top: -36px;
+    transform: translateX(-50%);
+  }
+
+  .gate.gate-v2 .gate-perch .gh {
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -491,7 +533,19 @@
   }
 
   .gate.gate-v2 .gate-gallery {
-    padding: var(--s4) var(--s4) var(--s6);
+    padding: var(--s7) var(--s4) var(--s6);
+  }
+
+  .gate.gate-v2 .gate-perch {
+    left: 50%;
+    right: auto;
+    top: -34px;
+    transform: translateX(-50%);
+  }
+
+  .gate.gate-v2 .gate-perch .gh {
+    width: 42px;
+    height: 42px;
   }
 
   .gate.gate-v2 .gate-why-line {

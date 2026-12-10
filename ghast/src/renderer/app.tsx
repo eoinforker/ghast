@@ -9,7 +9,7 @@ import { ROOMS_KEY, Room, addRoom, roomsOf } from '../core/rooms';
 import { History, placesOf, said } from '../core/undo';
 import { Zoom, reconcileBoard, threadOf, threads as findThreads } from '../core/sense';
 import { LensID } from '../core/story';
-import { DocMode, Entry, byTime, displayTitle, hasWhy, isAutomatic, isVideoFile, own, validProjectName } from '../core/types';
+import { DocMode, Entry, ThemeBoard, byTime, displayTitle, hasWhy, isAutomatic, isVideoFile, own, validProjectName } from '../core/types';
 import { call, ghast, media, onPhone, onWeb, useAppState } from './api';
 import { THEMES } from '../core/cover';
 import { coverStyle, useCover } from './cover';
@@ -27,7 +27,7 @@ import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
 import { CommitButton, Decisions, DirectionBar, DirectionRows } from './views/decisions';
-import { Home, LibView, OpenArchiveWork } from './views/home';
+import { Home, LibView, OpenArchiveWork, PROJECTS_ORDER_KEY } from './views/home';
 import { LookBack } from './views/lookback';
 import { Where } from './views/people';
 import { routeLink, updateRow } from '../core/update';
@@ -328,8 +328,17 @@ export function App({ initialRoute }: { initialRoute: string }) {
   useEffect(() => { if (state) applyLook(document.documentElement, state.settings.appearance, state.settings.customTheme); }, [state?.settings.appearance, state?.settings.customTheme?.paper, state?.settings.customTheme?.accent]);
   const projectDoc = useStandards(state, view === 'project' ? (state?.projects.some(p => p.name === current) ? current : null) : null);
   const byId = useMemo(() => new Map((state?.entries ?? []).map(e => [e.id, e])), [state?.entries]);
+  const userSort = useRef<Map<string, ViewOptions['sort']>>(new Map());
+  const hasCustomOrder = !!(view === 'project' && current && state?.themes[current]?.order?.length);
   // A standard's captures belong to the project they came from: another project starts with everything.
   useEffect(() => { setOpts(o => o.only ? { ...o, only: undefined } : o); }, [current]);
+  // Opening or reloading a collection with a saved custom order restores "Your order" unless the user chose another sort this session.
+  useEffect(() => {
+    if (view !== 'project' || !current) return;
+    const picked = userSort.current.get(current);
+    const want = picked ?? (hasCustomOrder ? 'yours' : 'new');
+    setOpts(o => o.sort === want ? o : { ...o, sort: want });
+  }, [view, current, hasCustomOrder]);
   // In a browser every place has an address (core/routes.ts): Back and Forward walk the app, and a reload opens where
   // you were. The address follows what is on screen; going Back or opening an address puts that on screen.
   const routeNow: Route = !state ? { at: 'none' } : settings ? { at: 'settings' } : focus ? { at: 'item', id: focus } : found ? { at: 'search' }
@@ -440,7 +449,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
     await call('createProject', n);
     return n;
   };
-  const rename = async (from: string, to: string) => { moved.current = { from, to }; await call('updateProject', from, { name: to }); if (project === from) setProject(to); };
+  const rename = async (from: string, to: string) => {
+    moved.current = { from, to };
+    await call('updateProject', from, { name: to });
+    const projOrder = stateNow.current?.themes[PROJECTS_ORDER_KEY]?.order;
+    if (projOrder?.includes(from)) call('saveThemes', PROJECTS_ORDER_KEY, { groups: [], order: projOrder.map(n => n === from ? to : n), touched: true });
+    if (project === from) setProject(to);
+  };
   const openEntry = (id: string, e?: React.MouseEvent) => {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) { clickSelect(id, e); return; }
     if (selection.get().ids.size) selection.set({ ids: new Set(), anchor: null });
@@ -469,7 +484,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // Your own page: from the me menu, the palette and Settings. It is there with or without an account.
   const toMyPage = () => { localStorage.setItem(SHELF_SEEN, String(shelf.length)); setAsked(null); setFound(null); setPalette(null); setSettings(false); setPop(null); setFocus(null); setRoom(null); setWhere({ at: 'me' }); setLib('people'); setView('home'); };
   const shelf = keepsakesFrom(state.settings.keepsakes), shelfNew = shelf.length > (Number(localStorage.getItem(SHELF_SEEN)) || 0);
-  const set = (patch: Partial<ViewOptions>) => setOpts({ ...opts, ...patch });
+  const set = (patch: Partial<ViewOptions>) => {
+    if (patch.sort && view === 'project' && current) userSort.current.set(current, patch.sort);
+    setOpts(o => ({ ...o, ...patch }));
+  };
 
   const onDrop = async (e: React.DragEvent) => {
     e.preventDefault(); setDropping(false);
@@ -593,6 +611,67 @@ export function App({ initialRoute }: { initialRoute: string }) {
     patchRoom(roomID, () => next);
     did(said.reordered(r.title), () => { patchRoom(roomID, now => was.filter(id => now.includes(id)).concat(now.filter(id => !was.includes(id)))); return 'Back in the order it was'; }, () => { patchRoom(roomID, now => next.filter(id => now.includes(id)).concat(now.filter(id => !next.includes(id)))); });
   };
+  const rearrangeProject = (proj: string, nextVisible: string[]) => {
+    const s = stateNow.current;
+    if (!s || !nextVisible.length) return;
+    const projEntries = s.entries.filter(e => e.project === proj);
+    const live = new Set(projEntries.map(e => e.id));
+    const existing = s.themes[proj];
+    const wasOrder = existing?.order?.length ? [...existing.order] : undefined;
+    const wasSort = opts.sort;
+    const base: string[] = [];
+    const seen = new Set<string>();
+    const add = (id: string) => { if (live.has(id) && !seen.has(id)) { seen.add(id); base.push(id); } };
+    if (existing?.order?.length) existing.order.forEach(add);
+    else if (existing?.groups?.length) for (const g of existing.groups) g.ids.forEach(add);
+    for (const e of [...projEntries].sort(byTime).reverse()) add(e.id);
+    const vis = nextVisible.filter(id => live.has(id));
+    const visSet = new Set(vis);
+    let vi = 0;
+    const merged = base.map(id => visSet.has(id) ? vis[vi++] : id);
+    while (vi < vis.length) merged.push(vis[vi++]);
+    const saveOrder = (order: string[] | undefined) => {
+      const curState = stateNow.current;
+      const cur = curState?.themes[proj];
+      const curEntries = (curState?.entries ?? []).filter(e => e.project === proj);
+      const rec = cur?.groups?.length ? cur : reconcileBoard(cur, curEntries);
+      const groups = rec.groups.length ? rec.groups : (order?.length ? [{ id: 'unsorted', title: 'Unsorted', ids: order }] : []);
+      const nextBoard: ThemeBoard = { ...(cur ?? { groups: [], touched: true }), groups, touched: true };
+      if (order?.length) nextBoard.order = order; else delete nextBoard.order;
+      call('saveThemes', proj, nextBoard);
+    };
+    saveOrder(merged);
+    userSort.current.set(proj, 'yours');
+    setOpts(o => o.sort === 'yours' ? o : { ...o, sort: 'yours' });
+    did(
+      'Order updated',
+      () => {
+        saveOrder(wasOrder);
+        const backSort = wasOrder?.length ? 'yours' : wasSort;
+        userSort.current.set(proj, backSort);
+        setOpts(o => o.sort === backSort ? o : { ...o, sort: backSort });
+        return 'Back in the order it was';
+      },
+      () => {
+        saveOrder(merged);
+        userSort.current.set(proj, 'yours');
+        setOpts(o => o.sort === 'yours' ? o : { ...o, sort: 'yours' });
+      },
+    );
+  };
+  const reorderProjects = (nextNames: string[]) => {
+    const prev = stateNow.current?.themes[PROJECTS_ORDER_KEY]?.order;
+    const was = prev ? [...prev] : undefined;
+    const saveProjOrder = (order: string[] | undefined) => {
+      call('saveThemes', PROJECTS_ORDER_KEY, { groups: [], ...(order?.length ? { order } : {}), touched: true });
+    };
+    saveProjOrder(nextNames);
+    did(
+      'Collection order updated',
+      () => { saveProjOrder(was); return 'Back in the order it was'; },
+      () => { saveProjOrder(nextNames); },
+    );
+  };
   const openRoom = view === 'home' && lib === 'rooms' && room ? rooms.find(r => r.id === room) ?? null : null;
   // One menu for a block, wherever it is met: a grid, the timeline, the map, what's related.
   const menuFor = (e: Entry): (MenuItem | null)[] => {
@@ -667,7 +746,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   gridOpts.current = {
     on: onboarded && !focus && !palette && !sheet && !settings && !pop && !asked && !menu && !keys,
     entries: state.entries, rooms, room: openRoom,
-    open: id => { selection.setCursor(id); setFocus(id); }, openWhy: id => { selection.setCursor(id); setWhyFirst(id); setFocus(id); }, remove: removeIDs, moveTo: moveIDs, connect: connectIDs, rearrange, undo: undoLast, redo: redoLast,
+    current: view === 'project' && tab === 'blocks' && !asked && !found ? current : null,
+    open: id => { selection.setCursor(id); setFocus(id); }, openWhy: id => { selection.setCursor(id); setWhyFirst(id); setFocus(id); }, remove: removeIDs, moveTo: moveIDs, connect: connectIDs, rearrange, rearrangeProject, undo: undoLast, redo: redoLast,
   };
   const menuEntry = menu ? state.entries.find(e => e.id === menu.id) : null;
 
@@ -902,7 +982,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       <main className="main" onPointerDown={gridDown}>
         {asked ? <div className="content" key="ask">{askHead}<AskView ask={asked} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onStep={at => setAsked(a => a && { ...a, at })} onOpen={id => setFocus(id)} onKeep={keepAsk} onAgain={() => openPalette('? ' + asked.answer.question)} onDismiss={() => { askSeq.current++; setAsked(null); setFound(null); }} onMenu={openMenu} /></div>
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} /></div>
-        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} showWhys={showWhys} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
+        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} showWhys={showWhys} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onReorderProjects={reorderProjects} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
           <div className="content" key={current}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
               onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onShare={() => setSheet('share')}
@@ -910,7 +990,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             {projectTabs}
             {timelineFilters}
             {tab === 'blocks' && opts.only && <OnlyLine label={opts.only.label} n={shownCount} onAll={() => setOpts(o => ({ ...o, only: undefined }))} />}
-            {tab === 'blocks' && <Blocks meta={meta} entries={entries} allEntries={state.entries} threads={threads} saved={state.themes[current]} view={opts} showWhys={showWhys} query={query} onOpen={openEntry} onQuickAdd={id => setAddToIds([id])} onMenu={openMenu}
+            {tab === 'blocks' && <Blocks meta={meta} entries={entries} allEntries={state.entries} threads={threads} saved={state.themes[current]?.order?.length && !state.themes[current]?.groups?.length ? { ...state.themes[current], groups: [{ id: 'unsorted', title: 'Unsorted', ids: state.themes[current].order! }] } : state.themes[current]} view={opts} showWhys={showWhys} query={query} onOpen={openEntry} onQuickAdd={id => setAddToIds([id])} onMenu={openMenu}
               onThemes={() => setTab('board')} onDecisions={() => setTab('decisions')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} onSuggestAdd={id => moveIDs([id], current)} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'board' && <Board project={current} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} saved={state.themes[current]} onOpen={openEntry} onMenu={openMenu} did={did} toast={toast} phone={phone} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}

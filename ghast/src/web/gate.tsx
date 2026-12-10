@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThemeID } from '../core/look';
-import { Mark } from '../renderer/ghost';
+import { Mark, Mascot } from '../renderer/ghost';
 import '../renderer/views/onboarding.css';
 import { RETURNING, canMail, forgotPassword, signIn, signUp, web } from './backend';
 
@@ -171,6 +171,7 @@ export function Gate() {
           </figure>
           <figure className="gate-plate gate-plate-hero">
             <img src="/app/example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
+            <span className="gate-perch"><Mascot /></span>
           </figure>
           <figure className="gate-plate gate-plate-bot" aria-hidden="true">
             <img src="/app/example/hokusai-summit.webp" width={560} height={382} alt="" />

@@ -56,7 +56,11 @@ export function applyFilter(entries: Entry[], f: Filter, o: { board?: ThemeBoard
   if (f.sort === 'yours' && o.board) {
     const at = new Map<string, number>();
     let i = 0;
-    for (const g of o.board.groups) for (const id of g.ids) if (!at.has(id)) at.set(id, i++);
+    if (o.board.order?.length) {
+      for (const id of o.board.order) if (!at.has(id)) at.set(id, i++);
+    } else {
+      for (const g of o.board.groups) for (const id of g.ids) if (!at.has(id)) at.set(id, i++);
+    }
     // Stable: the placed in the person's order, then the rest newest first.
     return newest.map((e, n) => ({ e, k: at.get(e.id) ?? i + n })).sort((a, b) => a.k - b.k).map(x => x.e);
   }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { projectStats } from '../../core/sense';
+import { reorder } from '../../core/select';
 import { Entry, ProjectMeta, RoomKind, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
 import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
@@ -14,6 +15,9 @@ import { ConnectedLines } from './profile';
 import { Seasons } from './seasons';
 import { TeamSpaces } from './team';
 import { ShareSheet, whoCanSee } from './share';
+
+/** Key in state.themes holding the person's custom Library order of user collections. */
+export const PROJECTS_ORDER_KEY = '__ghast_projects__';
 
 /**
  * The library's views: its projects (Inbox first), every reference (a filter of it), and the monthly recap; and Shared,
@@ -45,7 +49,7 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, showWhys = false, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onSaveOpenWork }: {
+export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, showWhys = false, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onReorderProjects, onSaveOpenWork }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions; showWhys?: boolean;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
@@ -66,6 +70,8 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   onRenameProject?: (from: string, to: string) => Promise<void> | void;
   onDeleteProject?: (name: string) => Promise<void> | void;
   onShareProject?: (name: string) => void;
+  /** Reorders user collections in Library (excluding Inbox and shipped examples). */
+  onReorderProjects?: (nextNames: string[]) => void;
   /** Saves a CC0 open museum archive artwork directly into Ghast. */
   onSaveOpenWork?: (work: OpenArchiveWork) => Promise<boolean>;
 }) {
@@ -89,6 +95,9 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   const [cardMenu, setCardMenu] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ name: string; draft: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const draggedChan = useRef<string | null>(null);
+  const [draggingChan, setDraggingChan] = useState<string | null>(null);
+  const [dropChan, setDropChan] = useState<{ name: string; side: 'before' | 'after' } | null>(null);
   useEffect(() => {
     if (!cardMenu && !confirmDel) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setCardMenu(null); setConfirmDel(null); } };
@@ -107,6 +116,22 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
     await onRenameProject?.(name, next);
     toast(`Renamed to ${next}`);
   };
+  // Inbox first, always, so it is one tap from the library; then the person's projects (in saved custom order); then the examples, marked.
+  const yours = stats.filter(s => !examples.has(s.name)), shipped = stats.filter(s => examples.has(s.name));
+  const inboxStat = yours.find(s => s.name === inbox);
+  const savedProjectOrder = state.themes[PROJECTS_ORDER_KEY]?.order;
+  const rest = useMemo(() => {
+    const base = yours.filter(s => s !== inboxStat);
+    if (!savedProjectOrder?.length) return base;
+    const rank = new Map<string, number>();
+    savedProjectOrder.forEach((n, i) => { if (!rank.has(n)) rank.set(n, i); });
+    return base
+      .map((s, idx) => ({ s, k: rank.get(s.name) ?? rank.size + idx }))
+      .sort((a, b) => a.k - b.k)
+      .map(x => x.s);
+  }, [yours, inboxStat, savedProjectOrder]);
+  const restNames = rest.map(s => s.name);
+  const clearChanDrag = () => { draggedChan.current = null; setDraggingChan(null); setDropChan(null); };
   // Every project is a cover: full-bleed collage of its latest four captures, crisp Diatype title, and effortless direct actions.
   const chan = (s: typeof stats[number], first = false) => {
     const isEx = examples.has(s.name);
@@ -115,8 +140,65 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
     const isConfirm = confirmDel === s.name;
     const pub = pubs.get(s.name);
     const canManage = !isEx && (onRenameProject || onDeleteProject || onShareProject);
+    const canReorder = !first && !isEx && !isRenaming && !isMenuOpen && !!onReorderProjects;
+    const isDragging = draggingChan === s.name;
+    const isDropTarget = dropChan?.name === s.name && draggingChan !== s.name;
+    const sideOf = (e: React.DragEvent<HTMLDivElement>, from: string): 'before' | 'after' => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (e.clientX < rect.left + rect.width * 0.35) return 'before';
+      if (e.clientX > rect.left + rect.width * 0.65) return 'after';
+      const fromIdx = restNames.indexOf(from), toIdx = restNames.indexOf(s.name);
+      return fromIdx > toIdx ? 'before' : 'after';
+    };
     return (
-      <div className={`chan ${first ? 'inbox' : ''}${isMenuOpen ? ' menu-open' : ''}`} key={s.name}>
+      <div
+        className={`chan ${first ? 'inbox' : ''}${isMenuOpen ? ' menu-open' : ''}${isDragging ? ' chan-dragging' : ''}${isDropTarget ? ' chan-drop-target' : ''}`}
+        key={s.name}
+        data-collection={s.name}
+        draggable={canReorder}
+        onDragStart={e => {
+          if (!canReorder) { e.preventDefault(); return; }
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('.chan-more, .chan-pop, .cc-rename, input')) { e.preventDefault(); return; }
+          draggedChan.current = s.name;
+          setDraggingChan(s.name);
+          e.dataTransfer.effectAllowed = 'move';
+          try {
+            e.dataTransfer.setData('application/x-ghast-collection', s.name);
+            e.dataTransfer.setData('text/plain', s.name);
+          } catch { /* synthetic drag event */ }
+        }}
+        onDragOver={e => {
+          if (!canReorder) return;
+          const from = draggedChan.current;
+          if (!from || from === s.name) return;
+          if (e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = 'move';
+          const side = sideOf(e, from);
+          setDropChan(prev => (prev && prev.name === s.name && prev.side === side ? prev : { name: s.name, side }));
+        }}
+        onDragLeave={e => {
+          if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+          setDropChan(prev => (prev?.name === s.name ? null : prev));
+        }}
+        onDrop={e => {
+          if (!canReorder) return;
+          const from = draggedChan.current || e.dataTransfer.getData('application/x-ghast-collection');
+          if (!from || from === s.name) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const fromIdx = restNames.indexOf(from), toIdx = restNames.indexOf(s.name);
+          if (fromIdx < 0 || toIdx < 0) { clearChanDrag(); return; }
+          const side = sideOf(e, from);
+          const beforeName = side === 'before' ? s.name : (restNames[toIdx + 1] ?? null);
+          const nextNames = reorder(restNames, [from], beforeName);
+          clearChanDrag();
+          if (nextNames.join('\0') !== restNames.join('\0')) onReorderProjects?.(nextNames);
+        }}
+        onDragEnd={clearChanDrag}
+      >
         <button className={`chan-card cover-card ${isEx ? 'ex' : ''}`} data-drop={`project:${s.name}`} onClick={() => !isRenaming && onProject(s.name)}>
           <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty={first ? 'Drop anything in' : 'Empty collection'} />
           <span className="cc-body">
@@ -182,9 +264,6 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       </div>
     );
   };
-  // Inbox first, always, so it is one tap from the library; then the person's projects; then the examples, marked.
-  const yours = stats.filter(s => !examples.has(s.name)), shipped = stats.filter(s => examples.has(s.name));
-  const inboxStat = yours.find(s => s.name === inbox), rest = yours.filter(s => s !== inboxStat);
   // Where to start: what was kept lately with no why yet (Things' Today). The newest first, at most six, none automatic.
   const waiting = useMemo(() => waitingForWhy(entries, projects).sort(byTime).reverse(), [entries, projects]);
   const newTile = (onNewSheet || onNew) && (
