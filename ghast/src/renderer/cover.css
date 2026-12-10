@@ -214,9 +214,9 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .search:focus-within { background: var(--card); box-shadow: 0 0 0 1px var(--edge); }
 .tools .icon { color: var(--ink2); } @media (hover: hover) and (pointer: fine) { .tools .icon:hover { background: var(--fill); color: var(--ink); } }
 
-.dock { background: var(--card); box-shadow: var(--sh-3); border-radius: var(--r); }
-.dock .tile { border-radius: var(--r); }
-.dock .tile.on { background: var(--fill2); box-shadow: none; --ghost-eye: var(--card); }
+.dock { background: var(--card); box-shadow: var(--sh-3); border-radius: 999px; }
+.dock .tile { border-radius: 999px; }
+.dock .tile.on { background: var(--fill2); box-shadow: none; --ghost-eye: var(--fill2); }
 .dock .tile.lib.on { --ghost: var(--ink); }
 .dock .round { background: none; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .dock .round:hover { background: var(--fill2); } }

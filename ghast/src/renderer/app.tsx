@@ -832,6 +832,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
                   ? <button className={`crumb-here proj-switch ${pop === 'switch' ? 'on' : ''}`} data-drop={`project:${current}`} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}>{current}<MoreIcon /></button>
                   : <span className="crumb-here">{libTitle}</span>}</>}</>}
         </nav>
+        {phone && !found && (
+          <button type="button" className="m-search" onClick={toSearch} aria-label="Search everything">
+            <Icon d={I.search} size={15} /><span>Search</span>
+          </button>
+        )}
         <div className="tools">
           {showSync && <span className={`sync-pill${syncBusy ? ' busy' : syncOff ? ' off' : ''}`} title={statusLine(state.sync) || 'Synced'} role="status" aria-live="polite"><i aria-hidden /><span>{syncBusy ? 'Syncing' : syncOff ? 'Offline' : 'Synced'}</span></span>}
           <label className="search"><Icon d={I.search} size={15} /><input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) { setQuery(''); openPalette('? ' + q); } else { e.currentTarget.blur(); openFind(q, null); } } }} />{query ? <button className="icon" onClick={() => { setQuery(''); setFound(null); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>
@@ -872,10 +877,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
           Library always opens on Inbox first; a project is one of its tiles. */}
       {phone ? (
       <nav className="dock bar" aria-label="Places">
-        <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={22} /><span>Library</span></button>
-        <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog"><Icon d={I.search} size={21} /><span>Search</span></button>
-        <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={SHARED_ICON} size={21} /><span>Shared</span></button>
-        <button className={`tile me ${here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
+        <div className="dock-pill">
+          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={21} /><span>Library</span></button>
+          <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog"><Icon d={I.search} size={20} /><span>Search</span></button>
+          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={SHARED_ICON} size={20} /><span>Shared</span></button>
+          <button className={`tile me ${here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
+        </div>
         <button className={`round add fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={22} /></button>
       </nav>
       ) : (

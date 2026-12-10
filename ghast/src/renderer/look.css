@@ -11,7 +11,7 @@
   /* Near-square: Plain's crisp edge on fields, menus and frames. Round stays for the add button and the avatar. */
   --r: 2px; --r-float: 6px;
   /* Light: pure gallery white paper, crisp black ink, deep emerald. */
-  --paper: #ffffff; --raised: #f4f4f2; --ink: #111111; --side: #111111;
+  --paper: #ffffff; --raised: #f4f4f2; --float: #ffffff; --ink: #111111; --side: #111111;
   --accent: #0c7a57; --on-accent: #ffffff; --g: #0c7a57; --g-deep: #0c7a57; --g-tint: #e6f2ec; --go: #0c7a57; --go-hover: #096347;
   --ink3: color-mix(in srgb, var(--ink) 64%, var(--paper));
   --ink2: color-mix(in srgb, var(--ink) 82%, var(--paper));
@@ -27,14 +27,14 @@
   --t-blink: 500ms; --hold-blink: 1.6s; --t-land: 700ms; --hold-land: 250ms; --t-line: 900ms; --t-caret: 1s; --ease-step: steps(1);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --paper: #0d0d0d; --raised: #171717; --ink: #f0f0ed; --side: #171717; --accent: #3ddba4; --on-accent: #08130e; --g: #3ddba4; --g-deep: #3ddba4; --g-tint: #15281f; --go: #3ddba4; --go-hover: #62e4b6;
+  :root { --paper: #0d0d0d; --raised: #171717; --float: #1b1b1a; --ink: #f0f0ed; --side: #171717; --accent: #3ddba4; --on-accent: #08130e; --g: #3ddba4; --g-deep: #3ddba4; --g-tint: #15281f; --go: #3ddba4; --go-hover: #62e4b6;
     --ink3: color-mix(in srgb, var(--ink) 60%, var(--paper)); --danger: #ff7b72; --sh-3: 0 16px 40px -14px rgba(0, 0, 0, .72), 0 0 0 1px rgba(255, 255, 255, .07); }
 }
 /* Dusk: deep twilight indigo-slate paper, cool ivory ink, warm dusk amber accent. */
-:root[data-look="dusk"] { color-scheme: dark; --paper: #161b26; --raised: #1f2635; --ink: #edf0f7; --side: #1f2635; --accent: #e6a253; --on-accent: #141009; --g: #e6a253; --g-deep: #eeb36d; --g-tint: #2a241d; --go: #e6a253; --go-hover: #f0b670;
+:root[data-look="dusk"] { color-scheme: dark; --paper: #161b26; --raised: #1f2635; --float: #232b3b; --ink: #edf0f7; --side: #1f2635; --accent: #e6a253; --on-accent: #141009; --g: #e6a253; --g-deep: #eeb36d; --g-tint: #2a241d; --go: #e6a253; --go-hover: #f0b670;
   --ink3: color-mix(in srgb, var(--ink) 64%, var(--paper)); --danger: #ff8f7e; --mark: #e8b45a; --sh-3: 0 16px 40px -14px rgba(4, 7, 14, .78), 0 0 0 1px rgba(237, 240, 247, .09); }
 /* Dawn: warm archival linen book stock, deep espresso ink, terracotta studio accent. */
-:root[data-look="dawn"] { color-scheme: light; --paper: #f4ede1; --raised: #eae0d0; --ink: #221c16; --side: #eae0d0; --accent: #a63e1e; --on-accent: #ffffff; --g: #a63e1e; --g-deep: #99371a; --g-tint: #ede0d6; --go: #a63e1e; --go-hover: #8d3317;
+:root[data-look="dawn"] { color-scheme: light; --paper: #f4ede1; --raised: #eae0d0; --float: #fbf8f2; --ink: #221c16; --side: #eae0d0; --accent: #a63e1e; --on-accent: #ffffff; --g: #a63e1e; --g-deep: #99371a; --g-tint: #ede0d6; --go: #a63e1e; --go-hover: #8d3317;
   --ink3: color-mix(in srgb, var(--ink) 71%, var(--paper)); --danger: #9e231b; --sh-3: 0 12px 32px -12px rgba(34, 28, 22, .24), 0 0 0 1px rgba(34, 28, 22, .08); }
 
 body { background: var(--paper); color: var(--ink); font: 14px/1.45 var(--sans); letter-spacing: -.006em; font-optical-sizing: auto; }
@@ -51,15 +51,20 @@ hr { display: none; }
 .app .crumbs i { font-style: normal; color: var(--ink3); }
 .app .crumbs .crumb-here { color: var(--ink); overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: var(--s2); }
 .app .crumb-back { display: inline-flex; align-items: center; gap: var(--s1); color: var(--ink) !important; font-size: 15px; }
+.app .m-search { flex: 1; min-width: 0; max-width: 210px; height: 34px; padding: 0 13px; border-radius: 999px; background: var(--fill); color: var(--ink3); display: inline-flex; align-items: center; gap: 7px; font: 400 13.5px/1 var(--sans); text-align: left; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.app .m-search:active { background: var(--fill2); color: var(--ink); transition-duration: var(--t-instant); }
+.app .m-search span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app .tools { gap: var(--s2); }
 .app .tools .jump { display: none; }
-.app .search { height: 36px; width: 300px; margin: 0; padding: 0 var(--s3); gap: var(--s2); border-radius: var(--r); background: var(--fill); box-shadow: none; color: var(--ink3); }
+.app .search { height: 36px; width: 300px; margin: 0; padding: 0 var(--s3); gap: var(--s2); border-radius: 999px; background: var(--fill); box-shadow: none; color: var(--ink3); }
 .app .search:focus-within { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
 .app .search input::placeholder { color: var(--ink3); }
-.app .filter-btn { display: inline-flex; align-items: center; gap: var(--s2); height: 36px; padding: 0 var(--s3); border-radius: var(--r); color: var(--ink); font-size: 14px; transition: background var(--t-quick) var(--ease); }
+.app .filter-btn { display: inline-flex; align-items: center; gap: var(--s2); height: 36px; padding: 0 13px; border-radius: 999px; color: var(--ink); font-size: 13.5px; transition: background var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .app .filter-btn:hover { background: var(--fill); } }
+.app .filter-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
 .app .filter-btn.on { background: var(--fill2); }
-.app .tools .icon { width: 36px; height: 36px; border-radius: var(--r); color: var(--ink); }
+.app .tools .icon { width: 36px; height: 36px; border-radius: 999px; color: var(--ink); }
+.app .tools .icon:active { background: var(--fill2); transition-duration: var(--t-instant); }
 .app .tools .icon.on { background: var(--fill2); }
 
 /* ——— The head: the name large and lower case, the person's words in serif, one quiet line, standards to the side. ——— */
@@ -81,11 +86,13 @@ hr { display: none; }
 /* The Standards document has its own title; under the head it would say the name twice. */
 .head + .tabs + .standards .std-head h1, .head + .tabs + .standards .std-lede { display: none; }
 
-/* ——— Tabs: plain words, the one you are on in ink. No pills, no counts as badges. ——— */
-.app .content > .tabs { display: flex; align-items: baseline; gap: var(--s5); margin: 0 var(--gutter) var(--s5); padding: 0; background: none; }
-.app .content > .tabs button { height: auto; padding: 0; border-radius: 0; background: none; color: var(--ink3); font: 500 15px/1.6 var(--sans); box-shadow: none; display: inline-flex; align-items: center; gap: var(--s1); }
-@media (hover: hover) and (pointer: fine) { .app .content > .tabs button:hover { color: var(--ink); background: none; } }
-.app .content > .tabs button.on { color: var(--ink); background: none; }
+/* ——— Tabs: plain words, the one you are on in ink with a crisp pill underline (Instagram / Bluesky calm). ——— */
+.app .content > .tabs { display: flex; align-items: center; gap: var(--s5); margin: 0 var(--gutter) var(--s5); padding: 0; background: none; }
+.app .content > .tabs > button { position: relative; height: auto; padding: 2px 0 9px; border-radius: 0; background: none; color: var(--ink3); font: 500 15px/1.4 var(--sans); box-shadow: none; display: inline-flex; align-items: center; gap: var(--s1); transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .app .content > .tabs > button:hover { color: var(--ink); background: none; } }
+.app .content > .tabs > button:active { color: var(--ink); transition-duration: var(--t-instant); }
+.app .content > .tabs > button.on { color: var(--ink); background: none; }
+.app .content > .tabs > button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 999px; background: var(--ink); }
 .app .content > .tabs .tabs-count { margin-left: auto; font: 400 11.5px/1.4 var(--mono); font-feature-settings: "ss02" 1, "ss03" 1; color: var(--ink3); font-variant-numeric: tabular-nums; }
 .app .content > .tabs .dir-bar { margin: 0 0 0 var(--s2); padding: 0; gap: var(--s2); border-radius: 0; background: none; box-shadow: none; flex-wrap: nowrap; align-self: center; }
 .app .content > .tabs .dir-bar .deck-more { width: 28px; height: 28px; display: grid; place-items: center; }
@@ -132,9 +139,9 @@ hr { display: none; }
   .block:not(.small):hover .b-pic > :is(img, video) { box-shadow: 0 0 0 1px var(--ink3); }
   .block:not(.small):hover .b-pic > :is(.b-words, .b-linkcard) { box-shadow: inset 0 0 0 1px var(--ink3); }
 }
-.block .b-marks { left: var(--s2); bottom: var(--s2); }
-/* Marks on a picture keep fixed colours, whatever the theme: they sit on photographs. */
-.block .b-marks > * { background: rgba(0, 0, 0, .62); color: #fff; border-radius: var(--r); }
+.block .b-marks { left: var(--s2); bottom: var(--s2); gap: 4px; }
+/* Marks on a picture keep fixed colours, whatever the theme: they sit on photographs as crisp micro-pills. */
+.block .b-marks > * { background: rgba(17, 17, 17, .74); color: #fff; border-radius: 999px; padding: 3px 8px; font: 500 11px/1.15 var(--sans); }
 /* One caption everywhere: the why in serif italic, then one small quiet line, in a fixed height so rows stay in step. */
 .block:not(.small) figcaption { display: block; height: var(--cap); padding-top: var(--s3); overflow: hidden; text-align: left; }
 .block:not(.small) figcaption .why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0 0 3px; font: italic 400 15.5px/1.32 var(--argue); color: var(--ink); }
@@ -159,24 +166,27 @@ hr { display: none; }
 .chan-card .cc-meta, .chan-card .cc-when { font-size: 12px; color: var(--ink3); }
 .chan-card .cc-art, .chan-card .cc-art img { border-radius: 0 !important; }
 
-/* ——— The dock, bottom left, over the work; and the green add beside it. Nothing is ever hidden under it: the page
-   leaves room at its foot, and a soft fade of the paper sits behind it. ——— */
-.dock-wrap { position: fixed; left: var(--s5); bottom: var(--s5); z-index: 30; display: flex; align-items: center; gap: var(--s2); transition: opacity var(--t-gentle) var(--ease), translate var(--t-gentle) var(--ease); }
+/* ——— The floating capsule dock, bottom center, over the work; and the detached green add orb beside it.
+   Nothing is ever hidden under it: the page leaves room at its foot, and a soft fade of the paper sits behind it. ——— */
+.dock-wrap { position: fixed; left: 0; right: 0; bottom: var(--s5); z-index: 30; display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; transition: opacity var(--t-gentle) var(--ease), translate var(--t-gentle) var(--ease); }
+.dock-wrap > * { pointer-events: auto; }
 body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0; translate: 0 calc(100% + var(--s5)); pointer-events: none; }
-.dock-wrap .dock { position: static; display: flex; gap: 2px; padding: 4px; border-radius: var(--r-float); background: var(--raised); box-shadow: var(--sh-3); }
-.dock-wrap .dock .tile { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 50px; max-width: 96px; height: 44px; padding: 0 var(--s2); border-radius: var(--r); color: var(--ink3); font: 500 10.5px/1 var(--sans); background: none; box-shadow: none; position: relative; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); --ghost: currentColor; --ghost-eye: var(--raised); }
-.dock-wrap .dock .tile svg { width: 18px; height: 18px; }
+.dock-wrap .dock { position: static; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: var(--float); box-shadow: var(--sh-3); }
+.dock-wrap .dock .tile { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; max-width: 140px; height: 42px; padding: 0 14px; border-radius: 999px; color: var(--ink3); font: 500 13.5px/1 var(--sans); background: none; box-shadow: none; position: relative; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); --ghost: currentColor; --ghost-eye: var(--float); }
+.dock-wrap .dock .tile svg { width: 18px; height: 18px; flex: none; }
 .dock-wrap .dock .tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .dock-wrap .dock .tile:hover { color: var(--ink); background: var(--fill); } }
-.dock-wrap .dock .tile.on { background: var(--fill2); color: var(--ink); --ghost-eye: var(--raised); }
-.dock-wrap .dock .tile .avatar { width: 18px; height: 18px; border-radius: 50%; }
-.dock-wrap .dock .tile .dot { position: absolute; top: 6px; right: calc(50% - 14px); width: 6px; height: 6px; box-shadow: 0 0 0 2px var(--raised); }
-.app .fab { position: static; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--go); color: var(--on-accent); box-shadow: var(--sh-3); transition: background var(--t-quick) var(--ease); }
+.dock-wrap .dock .tile:active { color: var(--ink); background: var(--fill2); transition-duration: var(--t-instant); }
+.dock-wrap .dock .tile.on { background: var(--fill2); color: var(--ink); --ghost-eye: color-mix(in srgb, var(--ink) 9%, var(--float)); }
+.dock-wrap .dock .tile .avatar { width: 19px; height: 19px; border-radius: 50%; flex: none; }
+.dock-wrap .dock .tile .dot { position: absolute; top: 8px; left: 26px; width: 6px; height: 6px; box-shadow: 0 0 0 2px var(--float); }
+.app .fab { position: static; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--go); color: var(--on-accent); box-shadow: var(--sh-3); transition: background var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .app .fab:hover { background: var(--go-hover); } }
+.app .fab:active { background: var(--go-hover); transition-duration: var(--t-instant); }
 .app .fab.on { transform: none; } .app .fab.on svg { rotate: 45deg; }
 .app:not(.fs) .main::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 96px; z-index: 20; pointer-events: none; background: linear-gradient(to top, var(--paper) 18%, color-mix(in srgb, var(--paper) 0%, transparent)); }
-.fab-wrap { position: fixed; left: var(--s5); right: auto; bottom: calc(52px + var(--s5) + var(--s3)); z-index: 31; display: block; }
-.fab-wrap > .pop { position: relative; }
+.fab-wrap { position: fixed; left: 0; right: 0; bottom: calc(56px + var(--s5) + var(--s3)); z-index: 31; display: flex; justify-content: center; pointer-events: none; }
+.fab-wrap > .pop { position: relative; pointer-events: auto; }
 
 /* ——— Menus and sheets: one kind everywhere. Near-square, one shadow, rows on the scale, no lines, no badges. ——— */
 .app .pop { border-radius: var(--r-float); padding: var(--s2); background: var(--paper); box-shadow: var(--sh-3); gap: 0; }
@@ -243,11 +253,11 @@ body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0;
 .empty { display: grid; justify-items: center; gap: var(--s3); padding: var(--s9) var(--gutter); text-align: center; }
 .empty h2 { font: 500 17px/1.3 var(--sans); letter-spacing: -.01em; }
 
-/* ——— A phone: a flat labelled bar of four places, and the add. No capsule, no shadow over the work. ——— */
+/* ——— A phone: Shop-inspired floating icon capsule beside the detached green add orb, with soft paper fade underneath. ——— */
 @media (max-width: 640px) {
   :root { --gutter: var(--s4); }
-  .app.web { --bar: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  .app .topbar { height: 52px; padding: 0 var(--gutter); }
+  .app.web { --bar: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .app .topbar { height: 52px; padding: 0 var(--gutter); gap: var(--s3); }
   .app .search { display: none; }
   .head { grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s4) var(--gutter) var(--s5); }
   .head-name { font-size: clamp(28px, 8.2vw, 36px); }
@@ -261,19 +271,22 @@ body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0;
   .blocks.grid:not(.win) > div { margin-bottom: 16px; }
   .block:not(.small) .b-words.k-decision p { font-size: 18px; }
   .block:not(.small) .b-words p { font-size: 14px; }
-  .app.web .dock.bar { left: 0; right: 0; bottom: 0; translate: none; width: auto; max-width: none; height: var(--bar); padding: 6px var(--s2) calc(env(safe-area-inset-bottom, 0px) + 6px); gap: 0; display: flex; align-items: flex-start; justify-content: space-around;
-    border-radius: 0; background: var(--paper); box-shadow: 0 -1px 0 var(--line); }
-  .app.web .dock.bar .tile { flex: 1; width: auto; height: 52px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 0; border-radius: 0; background: none !important; color: var(--ink3); box-shadow: none; --ghost: currentColor; --ghost-eye: var(--paper); }
-  .app.web .dock.bar .tile span { display: block; font: 500 11px/1 var(--sans); }
+  .app.web .dock.bar { left: 0; right: 0; bottom: 0; translate: none; width: auto; max-width: none; height: var(--bar); padding: 0 var(--s4) calc(env(safe-area-inset-bottom, 0px) + 12px); gap: 10px; display: flex; align-items: flex-end; justify-content: center;
+    border-radius: 0; background: none; box-shadow: none; pointer-events: none; }
+  .app.web .dock.bar .dock-pill { pointer-events: auto; display: flex; align-items: center; gap: 4px; height: 54px; padding: 5px; border-radius: 999px; background: var(--float); box-shadow: var(--sh-3); }
+  .app.web .dock.bar .tile { position: relative; flex: none; width: 54px; height: 44px; display: grid; place-items: center; gap: 0; padding: 0; border-radius: 999px; background: transparent; color: var(--ink3); box-shadow: none; --ghost: currentColor; --ghost-eye: var(--float); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+  .app.web .dock.bar .tile span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   .app.web .dock.bar .tile svg { width: 21px; height: 21px; }
-  .app.web .dock.bar .tile.on { color: var(--ink); }
+  .app.web .dock.bar .tile:active { background: var(--fill2); color: var(--ink); transition-duration: var(--t-instant); }
+  .app.web .dock.bar .tile.on { background: var(--fill2); color: var(--ink); --ghost-eye: color-mix(in srgb, var(--ink) 9%, var(--float)); }
   .app.web .dock.bar .tile .avatar { width: 22px; height: 22px; border-radius: 50%; }
-  .app.web .dock.bar .round.add { flex: none; width: 52px; height: 52px; margin: 0 var(--s1); border-radius: 50%; background: var(--go); color: var(--on-accent); box-shadow: none; display: grid; place-items: center; }
+  .app.web .dock.bar .round.add { pointer-events: auto; flex: none; width: 54px; height: 54px; margin: 0; border-radius: 50%; background: var(--go); color: var(--on-accent); box-shadow: var(--sh-3); display: grid; place-items: center; transition: background var(--t-quick) var(--ease); }
+  .app.web .dock.bar .round.add:active { background: var(--go-hover); transition-duration: var(--t-instant); }
   .app.web .dock.bar .round.add svg { width: 22px; height: 22px; padding: 0; background: none; color: inherit; }
   .app.web .dock.bar .round.add.on svg { rotate: 45deg; }
-  .app:not(.fs) .main::after { display: none; }
+  .app:not(.fs) .main::after { height: 84px; }
   .app.web .content { padding-bottom: calc(var(--bar) + var(--s6)); }
-  .fab-wrap { left: var(--s2); right: var(--s2); bottom: calc(var(--bar) + var(--s2)); }
+  .fab-wrap { left: var(--s3); right: var(--s3); bottom: calc(var(--bar) + var(--s2)); display: block; pointer-events: auto; }
   .app.web .pop.add-sheet, .app.web .pop.you-menu, .app.web .pop.filter-menu, .app.web .pop.views-menu, .app.web .pop.project-menu { min-width: 0; }
   .app .toast, .app.web .toast { bottom: calc(var(--bar) + var(--s3)); }
   .start-row { margin-top: 0; }
@@ -760,10 +773,11 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .shared-sec { margin-bottom: var(--s6); }
 }
 
-/* Compact Waiting-for-a-why bar: keeps Projects front and center above the fold. */
+/* Compact Waiting-for-a-why bar: crisp floating card on warm paper, keeping Projects front and center above the fold. */
 .home .waiting { margin: 0 0 var(--s5); }
-.waiting-bar { width: 100%; display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .waiting-bar:hover { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); } }
+.waiting-bar { width: 100%; display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-float); background: var(--float); box-shadow: 0 0 0 1px var(--line); color: var(--ink); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .waiting-bar:hover { background: var(--fill); box-shadow: 0 0 0 1px var(--edge); } }
+.waiting-bar:active { background: var(--fill2); transition-duration: var(--t-instant); }
 .waiting-thumbs { display: flex; align-items: center; flex: none; }
 .waiting-thumbs img, .waiting-thumbs .waiting-dot { width: 32px; height: 32px; object-fit: cover; border-radius: var(--r); box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--line); margin-left: -6px; background: var(--raised); }
 .waiting-thumbs img:first-child, .waiting-thumbs .waiting-dot:first-child { margin-left: 0; }
@@ -773,12 +787,14 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .waiting-copy span { font: 400 12.5px/1.3 var(--sans); color: var(--ink3); }
 .waiting-bar svg { flex: none; color: var(--ink3); }
 
-/* Live Day-1 Taste Strip: extracted palette, principles, Board, and shareable garden at a glance. */
+/* Live Day-1 Taste Strip: uniform 34px soft-grey action pills (Instagram profile action row rhythm). */
 .taste-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s4); }
-.ts-pal { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 8px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--t-quick) var(--ease); }
-.ts-pal i { display: block; width: 12px; height: 12px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); }
-.ts-pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink2); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.ts-pal { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--t-quick) var(--ease); }
+.ts-pal i { display: block; width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); }
+.ts-pill { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--ink); font: 500 13px/1 var(--sans); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .ts-pal:hover, .ts-pill:hover { background: var(--fill2); color: var(--ink); } }
+.ts-pal:active, .ts-pill:active { background: var(--fill2); transition-duration: var(--t-instant); }
+@media (max-width: 640px) { .taste-strip { gap: 6px; } .ts-pill { height: 32px; padding: 0 11px; font-size: 12.5px; } .ts-pal { height: 32px; padding: 0 8px; } }
 
 /* Empty project clarity & 23-platform paste hint. */
 .starter-lead { margin: 0 0 var(--s4); max-width: 50ch; font: 400 14px/1.45 var(--sans); color: var(--ink3); }
@@ -805,10 +821,11 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 @media (max-width: 640px) { .sync-pill span { display: none; } .sync-pill { padding: 0 4px; } }
 .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--go); margin-right: 6px; flex: none; }
 
-/* Wave 1: 5-Whys First-Goal Tile on Library (Cosmos-inspired first milestone). */
+/* Wave 1: 5-Whys First-Goal Tile on Library (crisp floating card on warm paper). */
 .goal-tile { margin: 0 0 var(--s5); }
-.goal-card { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding: var(--s4); border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .goal-card:hover { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); } }
+.goal-card { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding: var(--s4); border-radius: var(--r-float); background: var(--float); box-shadow: 0 0 0 1px var(--line); color: var(--ink); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .goal-card:hover { background: var(--fill); box-shadow: 0 0 0 1px var(--edge); } }
+.goal-card:active { background: var(--fill2); transition-duration: var(--t-instant); }
 .goal-copy { display: grid; gap: 3px; min-width: 0; }
 .goal-copy b { font: 500 14.5px/1.3 var(--sans); color: var(--ink); }
 .goal-copy span { font: 400 13px/1.35 var(--sans); color: var(--ink3); }
