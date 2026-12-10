@@ -22,7 +22,7 @@ export function LibraryStart({ project, fresh, onAdd, onExample }: { project: st
         <button className="lib-tile" onClick={() => onAdd('note')}><Icon d={I.note} size={18} /><b>Write a note</b></button>
         <button className="lib-tile" onClick={() => onAdd('link')}><Icon d={I.link} size={18} /><b>Paste a link</b></button>
         {fresh && onExample && <button className="lib-tile lib-example" onClick={onExample}>
-          <img src="example/dow-lily.webp" width={223} height={560} alt="" />
+          <img src="/app/example/dow-lily.webp" width={223} height={560} alt="" />
           <b>Look round the example</b><span>Glasshouse, six posters and why</span>
         </button>}
       </div>

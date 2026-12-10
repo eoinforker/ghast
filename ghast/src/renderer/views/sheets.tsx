@@ -215,16 +215,16 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
   };
   const signed = !!state.account && state.settings.sync === true;
   // Private, by a link nobody could guess, or public. Going from private asks first, in words that say exactly what is sent.
+  // Asked first in the sharing sheet itself; here it is only sent, and what went wrong goes back to the sheet.
   const share = async (how: 'private' | 'link' | 'public') => {
-    if (how !== 'private' && !state.account) return toast('Sign in first: a shared page lives on the service.');
-    if (how === 'private') { if (!project.pub) return; setBusy('share'); const r = await call('unshareProject', project.name); setBusy(''); return toast(r?.error ?? `${project.name} is private again`); }
-    if (!project.pub && !confirm(how === 'link'
-      ? `Share “${project.name}” by link?\n\nIts ${count} block${count === 1 ? '' : 's'}, with their titles and your whys, go on one page that only people with the link can open. It is in no list. Nothing else is shared.`
-      : `Make “${project.name}” public?\n\nIts ${count} block${count === 1 ? '' : 's'}, with their titles and your whys, go on one page anyone can find. Nothing else is made public.`)) return;
-    setBusy('share'); const r = await call('shareProject', project.name, how); setBusy('');
-    if (r?.error) return toast(r.error);
-    if (how === 'link') call('copy', r.url);
-    toast(r.dropped ? `Shared, with its newest ${r.count} blocks. A shared page holds no more.` : how === 'link' ? 'Shared by link. The link is copied' : 'This project is public');
+    if (how !== 'private' && !state.account) return 'Sign in first: a shared page lives on the service.';
+    if (how === 'private') { if (!project.pub) return; setBusy('share'); const r = await call('unshareProject', project.name).finally(() => setBusy('')); if (r?.error) return r.error as string; return void toast(`${project.name} is private again`); }
+    const was = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : null;
+    setBusy('share'); const r = await call('shareProject', project.name, how).finally(() => setBusy(''));
+    if (!r) return 'That didn’t go through. Try again.';
+    if (r.error) return r.error as string;
+    if (how === 'link' && was !== 'link') call('copy', r.url);
+    toast(r.dropped ? `Shared, with its newest ${r.count} blocks. A shared page holds no more.` : was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'This project is public');
   };
   // Its process on its page and under Work on the person's page: off until chosen, asked first, in words that say what goes.
   const showWork = async (on: boolean) => {
@@ -237,7 +237,7 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
   const how: How = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private';
   // Sharing is the one sheet a room and the standards use too: it takes this sheet's place, and Done comes back here.
   if (sharing) return (
-    <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share' || busy === 'work'} setHow={share}
+    <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share' || busy === 'work'} setHow={share} count={count}
       blocked={project.localOnly ? 'Kept on this computer only: nothing of it is sent, so it has no page.' : count ? undefined : 'An empty project has no page to give. Keep something in it first.'}
       team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in first: a shared page lives on the service.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
       extra={project.pub && project.pub.how !== 'link' ? <Row label="Show the process" hint={project.pub.work ? 'Its directions and your reasons are on its page, each picture and why with a mark anyone can check.' : 'Off. On, its directions, decisions and dead ends go on its page with your reasons.'}>

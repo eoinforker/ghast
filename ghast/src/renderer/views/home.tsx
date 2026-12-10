@@ -200,23 +200,23 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
     const patch = (p: Partial<Room>) => save(rooms.map(r => r.id === room.id ? { ...r, ...p } : r));
     const linked = room.pub?.how === 'link';
     // Public, or by a link nobody could guess. Either is asked about once, in words that say exactly what goes and who can see it.
+    // Asked first in the sharing sheet itself; here it is only sent. What went wrong goes back to the sheet, said plainly.
     const publish = async (how: 'public' | 'link' = linked ? 'link' : 'public') => {
       if (!account) return onAccount();
-      const was = room.pub ? (linked ? 'link' : 'public') : null, n = `${list.length} block${list.length === 1 ? '' : 's'}`;
-      if (was !== how && !confirm(how === 'link'
-        ? `Share “${room.title}” by link?\n\nIts ${n}, with their titles and your whys, go on a page that only people with the link can open. It is in no list.${was ? ' Its public address stops working.' : ' Nothing else is shared.'}`
-        : `Make “${room.title}” public?\n\nIts ${n}, with their titles and your whys, go on a page anyone can find.${was ? ' The link that was shared stops working.' : ' Nothing else is made public.'}`)) return;
-      setBusy(true); const r = await call('publishOnline', room.id, how); setBusy(false);
-      if (!r?.error && how === 'link' && was !== 'link') call('copy', r.url);
+      const was = room.pub ? (linked ? 'link' : 'public') : null;
+      setBusy(true); const r = await call('publishOnline', room.id, how).catch((e: Error) => ({ error: e?.message || 'That didn’t go through.' })); setBusy(false);
+      if (!r) return 'That didn’t go through. Try again.';
+      if (r.error) return r.error as string;
+      if (how === 'link' && was !== 'link') call('copy', r.url);
       const word = how === 'link' ? 'Shared by link' : 'Public';
       // What didn't go is said: a picture too large or not a picture, and anything past the most blocks a shared room holds.
-      toast(r?.error ?? (r.kept ? `${word}, without ${r.kept} block${r.kept === 1 ? '' : 's'} of a project kept on this computer only.` : r.dropped ? `${word}, with its first ${r.count} blocks. A shared room holds no more; ${r.dropped} were left out.` : r.skipped ? `${word}. ${r.skipped} picture${r.skipped === 1 ? '' : 's'} couldn’t be sent.` : was === how ? (how === 'link' ? 'Shared page updated' : 'Public room updated') : how === 'link' ? 'Shared by link. The link is copied' : 'This room is public'));
+      toast(r.kept ? `${word}, without ${r.kept} block${r.kept === 1 ? '' : 's'} of a project kept on this computer only.` : r.dropped ? `${word}, with its first ${r.count} blocks. A shared room holds no more; ${r.dropped} were left out.` : r.skipped ? `${word}. ${r.skipped} picture${r.skipped === 1 ? '' : 's'} couldn’t be sent.` : was === how ? (how === 'link' ? 'Shared page updated' : 'Public room updated') : how === 'link' ? 'Shared by link. The link is copied' : 'This room is public');
     };
     const unpublish = async () => {
       if (!room.pub || !account) return;
-      if (!confirm(`Make “${room.title}” private?\n\nThe ${linked ? 'shared' : 'public'} page stops working. The room stays here, as it is.`)) return;
-      setBusy(true); const r = await call('unpublish', room.id); setBusy(false);
-      toast(r?.error ?? 'Only you can see this room now');
+      setBusy(true); const r = await call('unpublish', room.id).catch((e: Error) => ({ error: e?.message || 'That didn’t go through.' })); setBusy(false);
+      if (r?.error) return r.error as string;
+      toast('Only you can see this room now');
     };
     // Closing a public room takes its page down with it: otherwise the page would stay up with nothing here left to take it down from.
     const close = async () => {
@@ -257,7 +257,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
         </header>
         {list.length ? <BlockList list={list} view={opts} onOpen={onOpen} onMenu={onMenu} />
           : <Empty title="An empty room"><p className="quiet">Drag blocks onto the project button in the dock and let go on this room, or open a block, choose Connect, and tick it. A block can sit in as many rooms as you like.</p></Empty>}
-        {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy}
+        {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
           blocked={list.length || room.pub ? undefined : 'An empty room has no page to give. Put something in it first.'}
           setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast}
           agents={<div className="sh-agents">

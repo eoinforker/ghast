@@ -174,24 +174,26 @@ function Out({ s, scope, state, rooms, onAccount, onMemory, toast }: { s: Doc; s
     if ('error' in made) return toast(made.error);
     call('copy', standardsMarkdown(made.doc)); toast('Copied as Markdown');
   };
+  // Asked first in the sharing sheet itself; here it is only sent, and what went wrong goes back to the sheet.
   const publish = async (how: 'public' | 'link') => {
     if (!state.account) { setOpen(false); return onAccount(); }
     const was = pub ? (linked ? 'link' : 'public') : null;
-    if (was !== how && !confirm(`${how === 'link' ? 'Share' : 'Publish'} the standards of ${titleOf(s)}${how === 'link' ? ' by link' : ''}?\n\nThe principles, palette, type, decisions and dead ends, with the captures they cite and your words on them, go on one page ${how === 'link' ? 'that only people with the link can open' : 'anyone can find'}. What you struck out, and captures marked never share, are left out.`)) return;
     setBusy(true);
-    let target = room;
-    if (!target) { const made = ensureStandardsRoom(rooms, scope); await call('saveThemes', ROOMS_KEY, { groups: made.rooms, touched: true }); target = made.room; }
-    const r = await call<{ url?: string; error?: string; skipped?: number }>('publishOnline', target.id, how);
-    setBusy(false);
-    if (r?.error) return toast(r.error);
-    if (how === 'link' && was !== 'link' && r?.url) call('copy', r.url);
-    toast(was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'Published. Anyone can find it');
+    try {
+      let target = room;
+      if (!target) { const made = ensureStandardsRoom(rooms, scope); await call('saveThemes', ROOMS_KEY, { groups: made.rooms, touched: true }); target = made.room; }
+      const r = await call<{ url?: string; error?: string; skipped?: number }>('publishOnline', target.id, how);
+      if (!r) return 'That didn’t go through. Try again.';
+      if (r.error) return r.error;
+      if (how === 'link' && was !== 'link' && r.url) call('copy', r.url);
+      toast(was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'Published. Anyone can find it');
+    } finally { setBusy(false); }
   };
   const unpublish = async () => {
     if (!room || !pub) return;
-    if (!confirm(`Make the standards of ${titleOf(s)} private?\n\nThe ${linked ? 'shared' : 'public'} page stops working.`)) return;
-    setBusy(true); const r = await call<{ error?: string }>('unpublish', room.id); setBusy(false);
-    toast(r?.error ?? 'Private again. The page is down');
+    setBusy(true); const r = await call<{ error?: string }>('unpublish', room.id).finally(() => setBusy(false));
+    if (r?.error) return r.error;
+    toast('Private again. The page is down');
   };
   const how: 'private' | 'link' | 'public' = pub ? (linked ? 'link' : 'public') : 'private';
   return (

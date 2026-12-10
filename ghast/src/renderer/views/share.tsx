@@ -7,7 +7,7 @@ import { ShareToTeam, useTeams } from './team';
 import { can } from '../../core/teams';
 import './share.css';
 
-import { How, ShareWhat, whoCanSee } from '../../core/share';
+import { How, ShareWhat, shareAsk, whoCanSee } from '../../core/share';
 export type { How, ShareWhat };
 export { whoCanSee };
 
@@ -23,11 +23,14 @@ const REACH: { how: How; icon: string; name: string; says: string }[] = [
  * teams have it, and what your agents are handed. It replaces the separate Share, Agents and Share-with-a-team controls.
  * Each caller keeps its own way of publishing (and its own words of warning); the sheet only asks for a reach.
  */
-export function ShareSheet({ state, what, title, how, url, busy, setHow, team, agents, extra, blocked, onAccount, onClose, toast }: {
+export function ShareSheet({ state, what, title, how, url, busy, setHow, count, team, agents, extra, blocked, onAccount, onClose, toast }: {
   state: AppState; what: ShareWhat; title: string;
   /** Where its page stands now, and its address once it has one. */
   how: How; url?: string; busy?: boolean;
-  setHow: (how: How) => void;
+  /** Changes who can open it, once the person has said yes in the sheet; answers with what went wrong, if anything did. */
+  setHow: (how: How) => Promise<string | void | null | undefined> | void;
+  /** How many blocks go on its page, said when it asks. */
+  count?: number;
   /** Sharing it with a team, when it can be (a project or a room; standards go with their room). */
   team?: { what: 'project' | 'room'; refName: string };
   /** What agents are handed, and the way to see it. */
@@ -40,7 +43,25 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, team, a
 }) {
   const [teams, setTeams] = useState<string[]>([]);
   const mayShare = (useTeams(state) ?? []).some(t => can(t.role, 'share'));
-  const pick = (h: How) => { if (h === how || busy) return; if (h !== 'private' && !state.account) { onClose(); return onAccount(); } setHow(h); };
+  // A change of reach is asked here, in the sheet, never in a browser dialog: a browser can refuse to show one, and then
+  // the choice would quietly do nothing. What went wrong is said here too, in plain words, where the choice was made.
+  const [asking, setAsking] = useState<How | null>(null);
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const busyNow = busy || sending;
+  const go = async (h: How) => {
+    setAsking(null); setError(''); setSending(true);
+    try { const r = await setHow(h); if (typeof r === 'string' && r) setError(r); }
+    catch (e) { setError((e as Error)?.message || 'That didn’t go through. Try again.'); }
+    finally { setSending(false); }
+  };
+  const pick = (h: How) => {
+    if (busyNow) return;
+    if (h === how) return setAsking(null);
+    if (h !== 'private' && !state.account) { onClose(); return onAccount(); }
+    setError(''); setAsking(h);
+  };
+  const ask = asking ? shareAsk(what, title, asking, how, count) : null;
   const bare = url?.replace(/^https?:\/\//, '');
   // Drawn at the window's root, whatever opened it: a sheet inside a page's sticky bar or a view fading in would sit
   // under the add button and the dock.
@@ -53,15 +74,21 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, team, a
           <h4 id="sh-open">Who can open its page</h4>
           {blocked ? <p className="sh-note">{blocked}</p> : <div className="sh-reach" role="radiogroup" aria-label="Who can open its page">
             {REACH.map(r => (
-              <button key={r.how} role="radio" aria-checked={how === r.how} className={`sh-opt${how === r.how ? ' on' : ''}`} disabled={busy} onClick={() => pick(r.how)}>
+              <button key={r.how} role="radio" aria-checked={(asking ?? how) === r.how} className={`sh-opt${(asking ?? how) === r.how ? ' on' : ''}`} disabled={busyNow} onClick={() => pick(r.how)}>
                 <span className="sh-ic"><Icon d={r.icon} size={15} /></span><span className="sh-t"><b>{r.name}</b><em>{r.says}</em></span><i className="sh-dot" aria-hidden />
               </button>
             ))}
           </div>}
-          {busy && <p className="sh-note" role="status">Sending…</p>}
-          {url && !busy && <div className="sh-link"><span className="sh-url" title={url}>{bare}</span>
+          {ask && <div className="sh-ask" role="group" aria-label={ask.question}>
+            <p className="sh-q">{ask.question}</p>
+            <p className="sh-note">{ask.detail}</p>
+            <div className="row"><button className="btn primary sh-go" data-autofocus onClick={() => go(asking!)}>{ask.go}</button><button className="btn quiet" onClick={() => setAsking(null)}>Cancel</button></div>
+          </div>}
+          {busyNow && <p className="sh-note" role="status">Sending…</p>}
+          {error && !busyNow && <p className="sh-error" role="alert">{error}</p>}
+          {url && !busyNow && !ask && <div className="sh-link"><span className="sh-url" title={url}>{bare}</span>
             <button className="btn quiet" onClick={() => call('openExternal', url)}>Open</button>
-            <button className="btn quiet sh-update" title="Send what has changed since" onClick={() => setHow(how)}>Update</button>
+            <button className="btn quiet sh-update" title="Send what has changed since" onClick={() => go(how)}>Update</button>
             <button className="btn" onClick={() => { call('copy', url); toast('Link copied'); }}><Icon d={I.copy} size={13} />Copy link</button></div>}
           {!state.account && !blocked && <p className="sh-note">A page is kept by your account. <button className="sh-inline" onClick={() => { onClose(); onAccount(); }}>Sign in</button> to give it one.</p>}
           {extra}

@@ -122,7 +122,7 @@ export function Gate() {
         {/* One real block from the example: the work at its own shape, and the line the designer wrote under it. */}
         <figure className="gate-work">
           <div className="gate-frame">
-            <img src="example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
+            <img src="/app/example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
             <span className="gate-perch"><Mascot /></span>
           </div>
           <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Lozenge Composition, Mondrian</span></figcaption>

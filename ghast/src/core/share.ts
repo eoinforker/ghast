@@ -19,3 +19,22 @@ export function whoCanSee(what: ShareWhat, how: How, teams: string[] = []): stri
   return teams.length ? `You and ${and(teams)} can see ${noun}.` : `Only you can see ${noun}.`;
 }
 
+
+/** What the sharing sheet asks before it changes who can open a page: the question, what goes, and the button's words. */
+export interface ShareAsk { question: string; detail: string; go: string }
+
+/**
+ * The words the sharing sheet asks in, inside the sheet itself (never a browser dialog, which a browser may quietly
+ * refuse to show): null when nothing changes, so an update to a page that is already up is sent without asking.
+ */
+export function shareAsk(what: ShareWhat, title: string, to: How, from: How, count?: number): ShareAsk | null {
+  if (to === from) return null;
+  const name = what === 'standards' ? `the standards of ${title}` : `“${title}”`;
+  if (to === 'private') return { question: `Make ${name} private?`, detail: `The ${from === 'link' ? 'shared' : 'public'} page stops working. ${what === 'standards' ? 'They stay' : 'It stays'} here, as ${what === 'standards' ? 'they are' : 'it is'}.`, go: 'Make private' };
+  const where = to === 'link' ? 'one page that only people with the link can open. It is in no list.' : 'one page anyone can find.';
+  const what_ = what === 'standards'
+    ? `The principles, palette, type, decisions and dead ends, with the captures they cite and your words on them, go on ${where} What you struck out, and captures marked never share, are left out.`
+    : `${count === undefined ? 'Its blocks' : `Its ${count} block${count === 1 ? '' : 's'}`}, with their titles and your whys, go on ${where}`;
+  const after = from === 'private' ? (what === 'standards' ? '' : to === 'link' ? ' Nothing else is shared.' : ' Nothing else is made public.') : to === 'link' ? ' Its public address stops working.' : ' The link that was shared stops working.';
+  return { question: to === 'link' ? `Share ${name} by link?` : `Make ${name} public?`, detail: what_ + after, go: to === 'link' ? 'Share by link' : 'Make public' };
+}

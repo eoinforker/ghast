@@ -164,7 +164,7 @@
    not at the foot of the facts. */
 @media (max-width: 640px) {
   .app.web .focus-side { display: flex; flex-direction: column; }
-  .app.web .focus-side > .f-title, .app.web .focus-side > .f-why, .app.web .focus-side > .f-kept { order: -3; }
+  .app.web .focus-side > .f-title, .app.web .focus-side > .f-why-wrap, .app.web .focus-side > .f-kept { order: -3; }
   .app.web .focus-side > .f-connect, .app.web .focus-side > .f-actions { order: -2; }
   .app.web .focus-side > .f-actions { margin-top: 6px; }
   .app.web .f-actions .pop.f-menu { top: 46px; bottom: auto; --from: 0 0; }
@@ -263,3 +263,8 @@ img[data-wait][data-tiny] { background-image: var(--tiny); }
 @media (max-width: 640px) {
   .app.web .toast, .app.web:has(.askbar) .toast, .app.web:has(.selbar) .toast { left: 12px; right: 84px; translate: none; bottom: calc(var(--bar) + 20px); max-width: none; width: auto; }
 }
+
+/* The why on a block's page keeps itself as it is typed; a quiet word under it says when it has. */
+.f-why-wrap { position: relative; display: grid; }
+.f-saved { justify-self: end; min-height: 16px; margin-top: 2px; font: 400 11.5px/16px var(--sans); color: var(--ink3); opacity: 0; transition: opacity var(--t-quick) var(--ease); }
+.f-saved.on { opacity: 1; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sourceOf } from '../core/story';
 import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
@@ -236,6 +236,47 @@ export function LinkCard({ entry }: { entry: Entry }) {
   );
 }
 
+/** How long typing rests before a why is kept. */
+export const WHY_REST_MS = 600;
+
+/**
+ * The why on a block's page, kept as it is typed: a moment after the typing rests, when the page or the block is left,
+ * and before the browser tab goes. Enter keeps it at once (Shift+Enter is a new line). A quiet "Saved" says it was.
+ */
+export function WhyField({ id, value, kept, onChange }: { id: string; value: string; kept: string; onChange: (v: string) => void }) {
+  const [saved, setSaved] = useState(false);
+  // What was last handed to the archive, and what is typed now: read by the timers and the leaving handlers, never stale.
+  const sentRef = useRef(kept), now = useRef(value), timer = useRef<ReturnType<typeof setTimeout> | null>(null), shown = useRef<ReturnType<typeof setTimeout> | null>(null);
+  now.current = value;
+  const mark = () => { setSaved(true); if (shown.current) clearTimeout(shown.current); shown.current = setTimeout(() => setSaved(false), 1800); };
+  const flush = useCallback(() => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const v = now.current;
+    if (v.trim() === sentRef.current.trim()) return false;
+    sentRef.current = v; call('keepWhy', id, v);
+    mark();
+    return true;
+  }, [id]);
+  useEffect(() => {
+    const leave = () => { flush(); };
+    const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('beforeunload', leave); window.addEventListener('pagehide', leave); document.addEventListener('visibilitychange', hide);
+    return () => {
+      window.removeEventListener('beforeunload', leave); window.removeEventListener('pagehide', leave); document.removeEventListener('visibilitychange', hide);
+      flush(); if (shown.current) clearTimeout(shown.current);
+    };
+  }, [flush]);
+  const type = (v: string) => { onChange(v); now.current = v; if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(flush, WHY_REST_MS); };
+  return (
+    <div className="f-why-wrap">
+      <textarea className="f-why" value={value} placeholder="Why? In your words. Only you can write this." rows={2} aria-label="Why"
+        onChange={e => type(e.target.value)} onBlur={flush}
+        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!flush()) mark(); (e.target as HTMLTextAreaElement).blur(); } }} />
+      <span className={`f-saved${saved ? ' on' : ''}`} role="status" aria-live="polite">{saved ? 'Saved' : ''}</span>
+    </div>
+  );
+}
+
 /** One capture, big, with its why and the way back to the real thing. */
 export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst, whyFirst }: {
   entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board: ThemeBoard; projects: string[];
@@ -377,8 +418,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
         </div>
         <aside className="focus-side">
           <input className="f-title" value={title} placeholder={displayTitle(entry)} onChange={e => setTitle(e.target.value)} onBlur={() => title !== entry.title && save({ title })} />
-          <textarea className="f-why" value={why} placeholder="Why? In your words. Only you can write this." rows={2}
-            onChange={e => setWhy(e.target.value)} onBlur={() => why !== entry.rationale && call('keepWhy', entry.id, why)} />
+          <WhyField key={entry.id} id={entry.id} value={why} kept={entry.rationale} onChange={setWhy} />
           {kept && <p className="f-kept"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{kept}{entry.keptAt ? <time dateTime={entry.keptAt}> · {fmtDay(entry.keptAt)}, {fmtTime(entry.keptAt)}</time> : null}</p>}
           {/* Notes that came with it (Are.na's description, say): beside the picture, never in the why. */}
           {image && entry.body.trim() && entry.kind !== 'note' && entry.kind !== 'decision' && <p className="f-notes">{entry.body.trim()}</p>}
