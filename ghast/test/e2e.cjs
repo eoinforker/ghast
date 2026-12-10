@@ -316,7 +316,7 @@ async function until(what, fn, ms = 8000) {
   // A cover is chosen from the block's menu, and leads the room's card.
   await win.locator('.room .block').nth(2).click({ button: 'right' }); await win.locator('.pop.menu .pop-row', { hasText: 'Use as the room’s cover' }).click();
   const cover = await until('the cover is kept', async () => (await rooms()).find(r => r.id === keepers.id).cover);
-  await win.locator('.room .room-trail .link', { hasText: 'Rooms' }).click();
+  await win.locator('.topbar .crumbs button', { hasText: 'Rooms' }).click(); // one header: the room's place is in the crumbs
   // The cover's picture is the first print laid on the room's cover, in front of the others.
   assert.equal(await win.locator('.chan-card.room-card', { hasText: 'Keepers' }).locator('.cc-stack img.p0').getAttribute('data-file'), (await state()).entries.find(e => e.id === cover).imageFile);
   await pic(win, 'e2e-rooms');

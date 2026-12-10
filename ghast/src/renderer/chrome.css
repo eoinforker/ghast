@@ -87,3 +87,6 @@ button:disabled { opacity: .45; } .btn.primary:disabled { opacity: .38; }
   .tools { gap: 0; } .topbar .search { margin-right: 2px; padding: 0 11px; }
   .crumb, .channel, .home, .timeline, .themes, .lookback, .content > .ask { padding-left: 40px; padding-right: 40px; } .themes.as-map .th-bar { padding-left: 40px; padding-right: 40px; }
 }
+/* A block reached by Tab: the green ring round its picture, as the arrows' cursor has (grid.css). */
+.block:focus-visible .b-pic > :is(img, video, .b-words, .b-linkcard) { outline: 2px solid var(--g); outline-offset: 5px; }
+.by-touch .block:focus-visible .b-pic > :is(img, video, .b-words, .b-linkcard) { outline: none; }

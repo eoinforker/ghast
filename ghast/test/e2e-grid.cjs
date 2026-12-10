@@ -327,7 +327,7 @@ async function until(what, fn, ms = 8000) {
   await win.keyboard.press('Control+z');
   await until('back in its place', async () => (await room()).ids.join() === was.join());
   // The big room, 600 blocks, is windowed like any grid.
-  await win.locator('.room .room-trail .link', { hasText: 'Rooms' }).click();
+  await win.locator('.topbar .crumbs button', { hasText: 'Rooms' }).click(); // one header: the room's place is in the crumbs
   await win.locator('.room-card', { hasText: 'References' }).click();
   await until('a big room', async () => { const n = await win.locator('.room .block').count(); return n > 4 && n < 60; });
   step('rooms');

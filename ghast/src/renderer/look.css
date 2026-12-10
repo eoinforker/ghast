@@ -644,3 +644,6 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .saved-thing-word { max-width: 200px; font: 400 13px/1.3 var(--sans); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cp-into { padding: 2px 0 0; }
 .cp-into button { min-height: 30px; font-size: 12.5px; }
+/* The dock floats on its own strip of paper at the foot: the page scrolls above it, so no card or caption sits under it. */
+.app:has(> .dock-wrap) > .main { padding-bottom: 84px; }
+.app:has(> .dock-wrap) .content { padding-bottom: 48px; }

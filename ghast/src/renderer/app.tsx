@@ -73,6 +73,8 @@ const MODES: { id: DocMode; name: string }[] = [{ id: 'quiet', name: 'Quiet' }, 
 type Pop = null | 'switch' | 'me' | 'add' | 'note' | 'link' | 'voice' | 'view' | 'views' | 'teams' | 'project' | 'sources' | 'why';
 /** A room: an arch, as a door into a place. */
 const ROOM_ICON = 'M3.5 14V7.5a4.5 4.5 0 0 1 9 0V14M2 14h12M6.5 14v-3.5h3V14';
+/** A device held in the hand (its main pointer is a finger), where a camera is something you point. */
+const touchFirst = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 /** How many keepsakes were on the shelf when the person last opened their page. */
 const SHELF_SEEN = 'ghast.shelf.seen';
 /** Set when an account has just been made in a browser: the first run opens once. */
@@ -635,9 +637,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const askHead = asked ? <LibHead title={asked.answer.scope ?? 'Library'} facts="Ask" /> : null;
   const libFacts = (() => {
     const mineE = state.entries.filter(e => !e.example), all = mineE.length ? mineE : state.entries;
-    const n = all.length, ownP = state.projects.filter(x => !x.archived && !x.example);
-    const liveP = ownP.filter(x => mineE.some(e => e.project === x.name)).length;
-    const p = liveP || ownP.length, w = waitingN;
+    // As many projects as there are tiles of the person's own under it: an empty Inbox is a tile too. The examples
+    // are in a band of their own and aren't counted.
+    const n = all.length, p = state.projects.filter(x => !x.archived && !x.example).length, w = waitingN;
     return [`${p} project${p === 1 ? '' : 's'}`, `${n.toLocaleString()} block${n === 1 ? '' : 's'}`, ...(w ? [`${w} waiting for a why`] : [])].join(' · ');
   })();
   const libTitle = lib === 'projects' ? 'Library' : LIB.find(t => t.id === lib)?.name ?? 'Library';
@@ -670,7 +672,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
           {phone
             ? (view !== 'home' || lib !== 'projects' || asked) ? <button className="crumb-back" onClick={toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />Library</button> : <span className="crumb-here"><Mark size={16} />Ghast</span>
             : <>{(view !== 'home' || lib !== 'projects' || asked) ? <button onClick={toLibrary}>Library</button> : <span className="crumb-here">Library</span>}
-              {(view !== 'home' || lib !== 'projects' || asked) && <><i aria-hidden>/</i><span className="crumb-here">{asked ? 'Ask' : view === 'project' ? current : LIB.find(t => t.id === lib)?.name}</span></>}</>}
+              {(view !== 'home' || lib !== 'projects' || asked) && (openRoom && !asked
+                ? <><i aria-hidden>/</i><button onClick={toRooms}>Rooms</button><i aria-hidden>/</i><span className="crumb-here">{openRoom.title}</span></>
+                : <><i aria-hidden>/</i><span className="crumb-here">{asked ? 'Ask' : view === 'project' ? current : LIB.find(t => t.id === lib)?.name}</span></>)}</>}
         </nav>
         <div className="tools">
           <button className="jump" onClick={() => openPalette()} title="Go to, do, or ask" aria-label="Go to, do, or ask"><span>Go to or ask</span></button>
@@ -686,7 +690,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         : found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => setFound(null)} onQuery={q => setFound(f => f && { ...f, q })} /></div>
         : view === 'home' && lib === 'standards' ? <div className="content" key="lib-standards">{libHead}{libTabs}<Standards state={state} scope={null} onOpen={id => setFocus(id)} onMemory={() => setMemory({ scope: null })} onAccount={() => setSheet('account')} toast={toast} /></div>
         : view === 'home' && lib === 'garden' ? <div className="content" key="lib-garden"><LibHead title="Garden" facts="Topography across projects, rooms, and direct links" />{libTabs}<Garden entries={state.entries} rooms={rooms} onOpen={openEntry} onProject={open} onCompose={() => compose('note')} /></div>
-        : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && libHead}{libTabs}{lib === 'projects' && <StartRow state={state} onAgents={() => { setSettings(true); }} onArena={() => setSheet('arena')} />}<Home state={state} where={where} go={setWhere} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} /></div> : current && meta && (
+        : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && !openRoom && libHead}{libTabs}{lib === 'projects' && <StartRow state={state} onAgents={() => { setSettings(true); }} onArena={() => setSheet('arena')} />}<Home state={state} where={where} go={setWhere} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} /></div> : current && meta && (
           <div className="content" key={current + tab}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
               onStandard={(label, ids) => { setOpts(o => o.only?.label === label ? { ...o, only: undefined } : { ...o, only: { label, ids } }); setTab('blocks'); }} />
@@ -786,7 +790,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
               <button className="pop-row" onClick={() => { setPop(null); call('record'); }}><Icon d={I.rec} size={18} /><span>Record an area</span></button></>
             : onPhone ? <><button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', true); }}><Icon d={I.camera} size={18} /><span>Camera</span></button>
               <button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', false); }}><Icon d={I.photo} size={18} /><span>Photos</span></button></>
-            : <><button className="pop-row" onClick={() => bring('camera')}><Icon d={I.camera} size={18} /><span>Camera</span></button>
+            : <>{/* A camera is offered where there is one to point: a phone or a tablet, not a laptop's webcam. */}
+              {touchFirst() && <button className="pop-row" onClick={() => bring('camera')}><Icon d={I.camera} size={18} /><span>Camera</span></button>}
               <button className="pop-row" onClick={() => bring('photos')}><Icon d={I.photo} size={18} /><span>Photos</span></button></>}
             <button className="pop-row" onClick={() => bring()}><Icon d={I.clip} size={18} /><span>Files</span></button>
             <button className="pop-row" onClick={() => compose('link')}><Icon d={I.link} size={18} /><span>Paste a link</span></button>

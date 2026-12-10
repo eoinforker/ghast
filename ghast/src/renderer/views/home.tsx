@@ -237,7 +237,6 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
           <div className="room-cover">
             <CoverArt seed={room.title} files={roomFace(room, entries).map(e => e.imageFile!).filter(Boolean)} theme={room.look} className="room-art">
             <div className="room-words">
-              <span className="room-trail"><button className="link" onClick={() => setOpen(null)}>Rooms</button><i aria-hidden>/</i></span>
               <input className="p-title" defaultValue={room.title} aria-label="Room name" onBlur={e => e.target.value.trim() && e.target.value !== room.title && patch({ title: e.target.value.trim() })} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
               <textarea className="g-note" rows={1} placeholder="What is this room for?" defaultValue={room.note ?? ''} onBlur={e => e.target.value !== (room.note ?? '') && patch({ note: e.target.value })} />
             </div>
