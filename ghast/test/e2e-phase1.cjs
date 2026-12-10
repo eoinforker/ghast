@@ -202,9 +202,11 @@ const PASSWORD = 'correct horse battery';
     fs.copyFileSync(demo, old); fs.utimesSync(old, new Date('2019-05-01'), new Date('2019-05-01')); // a photo taken years ago
     assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), false);
     await page.locator('.fab').click(); await page.waitForSelector('.pop.add');
-    assert.equal(await page.locator('.pop.add .pop-row', { hasText: 'Camera' }).count(), 0, 'no camera on a laptop');
+    await page.locator('.pop.add .pop-row', { hasText: 'Something' }).click();
+    await page.waitForSelector('.pop.something-sheet');
+    assert.equal(await page.locator('.pop.something-sheet .pop-row', { hasText: 'Camera' }).count(), 0, 'no camera on a laptop');
     const chooser = page.waitForEvent('filechooser');
-    await page.locator('.pop.add .pop-row', { hasText: 'Photos' }).click();
+    await page.locator('.pop.something-sheet .pop-row', { hasText: 'Photos' }).click();
     await (await chooser).setFiles(old);
     await page.waitForSelector('.saved-sheet .saved-things img');
     assert.match(await page.locator('.saved-where').innerText(), /Kept in Interfaces/);

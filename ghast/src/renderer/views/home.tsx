@@ -43,7 +43,7 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, inbox, onRecap }: {
+export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
@@ -51,13 +51,20 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   onTeam?: (id: string) => void; onTeams?: () => void;
   /** Starts a project by name, from the New project tile. */
   onNew?: (name: string) => void;
+  /** Opens the Cosmos-inspired New Collection modal sheet. */
+  onNewSheet?: () => void;
+  /** Opens the Add sheet when library is empty from the 5-whys goal tile. */
+  onAddFirst?: () => void;
   /** Where things land when nothing else is said: it comes first. */
   inbox?: string | null;
   onRecap?: () => void;
+  /** True on phone until the user has written 10 whys: keeps Teams & Explore out of the way. */
+  phoneNewcomer?: boolean;
 }) {
   const names = projects.filter(p => !p.archived).map(p => p.name);
   // The shipped examples are shown, marked, and never counted: every figure here is the person's own work.
   const mine = useMemo(() => own(entries), [entries]);
+  const ownWhys = useMemo(() => mine.filter(hasWhy).length, [mine]);
   const examples = useMemo(() => new Set(projects.filter(p => p.example).map(p => p.name)), [projects]);
   const { stats } = useMemo(() => projectStats(entries, names), [entries, names.join('|')]);
   const recent = useMemo(() => {
@@ -88,19 +95,37 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   const inboxStat = yours.find(s => s.name === inbox), rest = yours.filter(s => s !== inboxStat);
   // Where to start: what was kept lately with no why yet (Things' Today). The newest first, at most six, none automatic.
   const waiting = useMemo(() => waitingForWhy(entries, projects).sort(byTime).reverse(), [entries, projects]);
-  const newTile = onNew && (
+  const newTile = (onNewSheet || onNew) && (
     <div className="chan" key="+new">
-      {naming
+      {!onNewSheet && naming && onNew
         ? <div className="chan-card cover-card new naming"><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={22} /></span></span>
             <input autoFocus className="cc-new-name" aria-label="Name the new project" placeholder="Name it" onBlur={e => { if (!e.target.value.trim()) setNaming(false); }}
               onKeyDown={e => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value; if (v.trim()) { setNaming(false); onNew(v); } } else if (e.key === 'Escape') { e.stopPropagation(); setNaming(false); } }} /></div>
-        : <button className="chan-card cover-card new new-project" onClick={() => setNaming(true)}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={22} /></span></span><span className="cc-body"><b>New project</b><span className="cc-meta">Give it a name</span></span></button>}
+        : <button className="chan-card cover-card new new-project" onClick={() => onNewSheet ? onNewSheet() : setNaming(true)}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={22} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Give it a name</span></span></button>}
     </div>
   );
 
   return (
     <div className="home">
-      {view === 'projects' && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
+      {view === 'projects' && ownWhys < 5 && (
+        <section className="goal-tile" aria-label="First standards goal">
+          <button
+            type="button"
+            className="goal-card"
+            onClick={ev => waiting.length ? onOpen(waiting[0].id, ev) : onAddFirst?.()}
+          >
+            <span className="goal-copy">
+              <b>Write 5 whys to see your first standards</b>
+              <span>{waiting.length ? 'Tap to add a line to your next reference' : 'Save something with a one-line why to begin'}</span>
+            </span>
+            <span className="goal-prog">
+              <em>{ownWhys} of 5</em>
+              <i className="goal-track"><span style={{ width: `${Math.min(100, Math.round((ownWhys / 5) * 100))}%` }} /></i>
+            </span>
+          </button>
+        </section>
+      )}
+      {view === 'projects' && ownWhys >= 5 && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
         <button type="button" className="waiting-bar" onClick={ev => onOpen(waiting[0].id, ev)}>
           <span className="waiting-thumbs" aria-hidden>
             {waiting.slice(0, 3).map(e => e.imageFile
@@ -130,20 +155,20 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       {view === 'projects' && onWeb && <HomeScreenHint />}
       {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Monthly recap</button></p>}
 
-      {/* Shared: what you share, who you follow, and your teams, on one page. */}
+      {/* Shared: what you share, who you follow, and (once established or on desktop) your teams. */}
       {view === 'shared' && <>
         <section className="shared-sec" aria-labelledby="sh-colls"><h2 id="sh-colls" className="shelf-h">Shared collections</h2>
           <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />
         </section>
-        <section className="shared-sec shared-teams" aria-labelledby="sh-teams"><h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}</h2>
+        {!phoneNewcomer && <section className="shared-sec shared-teams" aria-labelledby="sh-teams"><h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}</h2>
           <div className="chans">{onTeam && <TeamSpaces state={state} onOpen={onTeam} />}</div>
           <p className="quiet small">Standards and a design memory shared with the people you work with.</p>
-        </section>
+        </section>}
         <section className="shared-sec people" aria-labelledby="sh-people"><h2 id="sh-people" className="shelf-h">People</h2>
-          <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} />
+          <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />
         </section>
       </>}
-      {view === 'people' && <section className="people"><People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} /></section>}
+      {view === 'people' && <section className="people"><People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} /></section>}
       {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
 
       {view === 'blocks' && (all.length ? <BlockList list={all} view={opts} onOpen={onOpen} onMenu={onMenu} />

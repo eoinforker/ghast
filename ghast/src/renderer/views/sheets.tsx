@@ -58,14 +58,14 @@ export function ModePicker({ mode, set, only }: { mode: Settings['mode']; set: (
   return <div className="modes" role="radiogroup" aria-label="Documenting">{MODES.map((m, i) => <button key={m.id} role="radio" aria-checked={mode === m.id} tabIndex={mode === m.id ? 0 : -1} className={mode === m.id ? 'on' : ''} onClick={() => set(m.id)} onKeyDown={e => move(e, i)}><i /><b>{m.name}</b><span>{m.text}</span></button>)}</div>;
 }
 
-const ALL_SECTIONS = [['general', 'General'], ['capture', 'Capture'], ['agents', 'AI tools'], ['archive', 'Archive'], ['about', 'About']] as const;
+const ALL_SECTIONS = [['general', 'General'], ['import', 'Import'], ['capture', 'Capture'], ['agents', 'AI tools'], ['archive', 'Archive'], ['about', 'About']] as const;
 type SectionID = typeof ALL_SECTIONS[number][0];
 const BASE_SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : ALL_SECTIONS;
 
 /**
- * Settings: a calm, Notion/Are.na-clear page of focused sections. Every change saves at once.
+ * Settings: one clean window with a short left list. Every change saves at once.
  */
-export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void }) {
+export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImportKind }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImportKind?: (kind: 'bookmarks' | 'csv' | 'markdown' | 'granola') => void }) {
   const s = state.settings;
   const save = (patch: Partial<Settings>) => call('saveSettings', patch);
   const [key, setKey] = useState(s.ai.key ?? '');
@@ -120,9 +120,12 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
         <div className="set-main">
           <h1>Settings</h1>
 
-          {Section({ id: 'general', note: 'Your profile, paper theme, and private account sync.', children: <>
+          {Section({ id: 'general', note: 'Your profile, paper theme, AI content filter, and private sync.', children: <>
             <Row label="Profile" hint="Name and photo shown in the dock and on your page."><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
             <Row label="Theme" hint="Light, Dark, Dusk, Dawn, or match your system."><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
+            <Row label="AI content" hint="Show, blur, or hide AI-generated work in public gardens and imports. Ghast never trains on your work.">
+              <Seg label="AI content" value={s.aiFilter ?? 'show'} options={[['show', 'Show'], ['blur', 'Blur'], ['hide', 'Hide']] as const} set={aiFilter => save({ aiFilter })} />
+            </Row>
             {state.account ? <>
               <Row label={`@${state.account.handle}`} hint={onWeb ? 'Your public profile and shared pages.' : `Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
               {!onWeb && <Row label="Private cloud sync" hint={s.sync === true ? `${statusLine(state.sync) || 'On'}. Synced privately across your devices.` : `Off. Archive stays on this computer only.`}>
@@ -131,6 +134,15 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
               <Row label="Add storage" hint="Extra synced storage is billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
               <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
             </> : <Row label="Account" hint="Optional. Everything stays local until you sign in to sync or share."><button className="btn" onClick={onAccount}>Sign in or create account</button></Row>}
+          </> })}
+
+          {Section({ id: 'import', note: 'Bring over what you already keep — one source at a time. Everything stays private unless you share it.', children: <>
+            {onArena && <Row label="Are.na" hint="Import any public channel with its pictures, GIFs, and descriptions."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
+            {onImportKind && <Row label="Pinterest, Raindrop, Readwise & Pocket" hint="Import exported CSV bookmark files into a collection."><button className="btn" onClick={() => onImportKind('csv')}>Import CSV…</button></Row>}
+            {onImportKind && <Row label="Browser bookmarks" hint="Chrome, Safari, Arc, or Firefox bookmark exports (.html)."><button className="btn" onClick={() => onImportKind('bookmarks')}>Import HTML…</button></Row>}
+            {onImportKind && <Row label="Markdown, Notion & Obsidian" hint="Bring in notes, quotes, and diary entries (.md, .txt)."><button className="btn" onClick={() => onImportKind('markdown')}>Import notes…</button></Row>}
+            {onImportKind && <Row label="Granola" hint="Turn meeting notes into decisions and reasons."><button className="btn" onClick={() => onImportKind('granola')}>Paste notes…</button></Row>}
+            <Row label="Folder of images & files" hint="Each subfolder becomes a collection, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
           </> })}
 
           {!onWeb && Section({ id: 'capture', note: 'How Ghast captures work on this computer.', children: <>
@@ -168,14 +180,10 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
           {onWeb && Section({ id: 'archive', note: 'Synced privately with your account and cached locally for offline use.', children: <>
             <Row label="Contents" hint={inIt(state)} />
             <Row label="Sync status" hint={statusLine(state.sync) || 'Up to date'} />
-            <Row label="Import folder" hint="Subfolders become projects, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
-            {onArena && <Row label="Are.na" hint="Import any public channel into a project."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
           </> })}
           {!onWeb && Section({ id: 'archive', note: 'Plain files on disk. Back up, move, or export anytime.', children: <>
             <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open folder</button></Row>
             <Row label="Contents" hint={inIt(state)} />
-            <Row label="Import folder" hint="Subfolders become projects, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
-            {onArena && <Row label="Are.na" hint="Import any public channel into a project."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
             <Row label="Margin archive" hint="Bring over an existing Margin folder without modifying it."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} references brought over`); }}>Import…</button></Row>
             <Row label="Figma token" hint={`Optional personal read token for pulling named versions. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
           </> })}

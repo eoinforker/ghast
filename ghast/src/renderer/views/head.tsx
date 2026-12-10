@@ -6,8 +6,8 @@ import { Entry, ProjectMeta, hasWhy } from '../../core/types';
 import { AppState } from '../api';
 import { Block, Empty, Icon, press } from '../parts';
 
-/** A name as the head sets it: lower case, as the site sets its headlines. The real name stays everywhere else. */
-export const lower = (name: string) => name.toLocaleLowerCase();
+/** Keeps the person's own capitalisation intact across project and library headings. */
+export const lower = (name: string) => name;
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
 
@@ -18,7 +18,7 @@ export function useStandards(state: AppState | null, scope: string | null): Doc 
 }
 
 /**
- * The head of a project: its name large and in lower case, its description in the person's serif, one quiet line of
+ * The head of a project: its name set large in the person's own capitalisation, its description in the serif, one quiet line of
  * facts, and, set quietly to the side, the standards its whys add up to. A standard is a way into the grid: choosing it
  * shows only the captures behind it.
  */
@@ -36,7 +36,7 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
   return (
     <header className="head proj-head">
       <div className="head-main">
-        <h1 className="head-name"><span>{lower(meta.name)}</span>{meta.example && <em className="ex-tag" title="This project came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
+        <h1 className="head-name"><span>{meta.name}</span>{meta.example && <em className="ex-tag" title="This project came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
         {meta.about ? <p className="head-about" {...press(onAbout, `About this project: ${meta.about}. Change it`)}>{meta.about}</p>
           : <p className="head-about none" {...press(onAbout, 'Say what this project is, in your words')}>What is it, in your words?</p>}
         <p className="head-meta">{facts}</p>
@@ -51,7 +51,7 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
               {standards.length ? `${standards.length} principle${standards.length === 1 ? '' : 's'}` : whys ? 'View standards' : 'Add whys → standards'}
             </button>
             {onBoard && <button type="button" className="ts-pill" onClick={onBoard}>Arrange Board</button>}
-            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? 'Shared garden' : 'Share garden'}</button>}
+            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? <><i className="live-dot" aria-hidden />Live garden</> : 'Share garden'}</button>}
           </div>
         )}
       </div>
@@ -68,7 +68,7 @@ export function LibHead({ title, facts, children }: { title: string; facts?: str
   return (
     <header className="head lib-head">
       <div className="head-main">
-        <h1 className="head-name"><span>{lower(title)}</span></h1>
+        <h1 className="head-name"><span>{title}</span></h1>
         {facts && <p className="head-meta">{facts}</p>}
       </div>
       {children}

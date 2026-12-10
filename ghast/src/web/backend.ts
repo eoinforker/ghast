@@ -824,11 +824,24 @@ const api: Record<string, Handler> = {
     return req('GET', pathname);
   }),
   follow: (handle: string, on: boolean) => guarded(() => req(on ? 'PUT' : 'DELETE', `/api/follow/${encodeURIComponent(handle)}`, on ? {} : undefined)),
-  saveProfile: (name: string, bio: string, more: { place?: string; link?: string; siteMode?: boolean } = {}) => guarded(async () => {
-    const typed = typeof more?.link === 'string' ? more.link.trim() : '';
-    const link = !typed ? '' : webLink(/^https?:\/\//i.test(typed) ? typed : `https://${typed}`);
-    if (typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
-    const r = await req<{ name: string; bio: string }>('PATCH', '/api/me', { name: String(name ?? ''), bio: String(bio ?? ''), ...(more?.place !== undefined ? { place: text(more.place, 60) } : {}), ...(more?.link !== undefined ? { link } : {}), ...(more?.siteMode !== undefined ? { siteMode: !!more.siteMode } : {}) });
+  saveProfile: (name: string, bio: string, more: { place?: string; link?: string; links?: string[]; pinned?: string[]; siteMode?: boolean } = {}) => guarded(async () => {
+    const normUrl = (raw: string) => {
+      const typed = raw.trim();
+      if (!typed) return '';
+      const out = webLink(/^https?:\/\//i.test(typed) ? typed : `https://${typed}`);
+      if (!out) throw trouble(`“${typed}” doesn’t read as a web address. It looks like example.com.`, 'refused');
+      return out;
+    };
+    const links = Array.isArray(more?.links) ? more.links.map(x => normUrl(String(x ?? ''))).filter(Boolean).slice(0, 5) : undefined;
+    const link = more?.link !== undefined ? normUrl(String(more.link ?? '')) : links ? (links[0] ?? '') : undefined;
+    const r = await req<{ name: string; bio: string }>('PATCH', '/api/me', {
+      name: String(name ?? ''), bio: String(bio ?? ''),
+      ...(more?.place !== undefined ? { place: text(more.place, 60) } : {}),
+      ...(link !== undefined ? { link } : {}),
+      ...(links !== undefined ? { links } : {}),
+      ...(Array.isArray(more?.pinned) ? { pinned: more.pinned.slice(0, 8) } : {}),
+      ...(more?.siteMode !== undefined ? { siteMode: !!more.siteMode } : {}),
+    });
     if (account && r.name && r.name !== account.name) { account = { ...account, name: r.name }; store.set('account', account); emit('state', snapshot()); }
     return { name: r.name, bio: r.bio };
   }),
@@ -890,7 +903,10 @@ const api: Record<string, Handler> = {
     // Its process goes on its page only while the person shows it, and only on a public page.
     const shown = visibility === 'public' && (typeof work === 'boolean' ? work : !!p.pub?.work);
     const board = shareableCanvas(archive.themes[name]?.canvas, new Set(entries.filter(e => !e.neverShare).map(e => e.id)));
-    const r = await share(name, p.about ?? '', entries, p.pub?.slug ?? `p-${slug(name)}`.slice(0, 60), visibility, 'project', shown ? projectProcessOf(p) : undefined, undefined, board);
+    const taken = new Set([...archive.projects.filter(x => x.name !== name && x.pub?.slug).map(x => x.pub!.slug), ...rooms().filter(r => r.pub?.slug).map(r => r.pub!.slug)]);
+    const cleanSlug = slug(name).slice(0, 60);
+    const targetSlug = p.pub?.slug ?? (taken.has(cleanSlug) ? `p-${cleanSlug}`.slice(0, 60) : cleanSlug);
+    const r = await share(name, p.about ?? '', entries, targetSlug, visibility, 'project', shown ? projectProcessOf(p) : undefined, undefined, board);
     p.pub = r.pub; changed();
     return r;
   }),

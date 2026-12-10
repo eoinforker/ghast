@@ -65,7 +65,7 @@ const Chan = ({ r, owner, go }: { r: RRoom; owner: boolean; go: (w: Where) => vo
  * archive, marked with whose it was. Without a connection, or without an
  * account, the page says which it is and what still works.
  */
-export function People({ state, where, go, rooms, onAccount, onOpen, toast }: { state: AppState; where: Where; go: (w: Where) => void; rooms: Room[]; onAccount: () => void; onOpen: (id: string) => void; toast: (t: string) => void }) {
+export function People({ state, where, go, rooms, onAccount, onOpen, toast, phoneNewcomer }: { state: AppState; where: Where; go: (w: Where) => void; rooms: Room[]; onAccount: () => void; onOpen: (id: string) => void; toast: (t: string) => void; phoneNewcomer?: boolean }) {
   const [tick, setTick] = useState(0);
   const [menu, setMenu] = useState<{ block: RBlock; x: number; y: number } | null>(null);
   const [reporting, setReporting] = useState(false);
@@ -122,10 +122,10 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast }: { 
   const me = state.account;
   const bar = (
     <div className="people-bar">
-      <div className="seg people-seg">
+      {!phoneNewcomer && <div className="seg people-seg">
         <button className={where.at === 'explore' ? 'on' : ''} onClick={() => go({ at: 'explore' })}>Explore</button>
         <button className={where.at === 'following' ? 'on' : ''} onClick={() => go({ at: 'following' })}>Following</button>
-      </div>
+      </div>}
       {offline ? <span className="people-state"><i className="off" />Offline</span>
         : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{host(me.url)}</span>}</button>
         : <span className="people-state"><i />{onWeb ? 'Browsing without an account' : `Looking around ${host(base)} without an account`}<button className="link" onClick={onAccount}>Sign in</button></span>}
@@ -154,7 +154,16 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast }: { 
       {bar}
       {lines}
       {where.at === 'following' && (data.people ?? []).length > 0 && <div className="line-chips people-chips">{data.people.map((p: any) => <button key={p.handle} className="chip" onClick={() => go({ at: 'person', handle: p.handle })}>{p.name}<span>@{p.handle}</span></button>)}</div>}
-      {list.length ? <section className="chans">{list.map(r => <Chan key={r.handle + r.slug} r={r} owner go={go} />)}</section>
+      {list.length ? (where.at === 'following' ? (
+        <section className="follow-col" aria-label="Following updates">
+          {list.map(r => (
+            <button key={r.handle + r.slug} type="button" className="follow-row" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
+              <span className="follow-line"><b>{r.name}</b> kept {count(r.count, 'thing')} in <b>{r.title}</b></span>
+              {r.covers.length > 0 && <span className="follow-strip">{r.covers.slice(0, 4).map(c => <img key={c} src={pic(c)} alt="" loading="lazy" />)}</span>}
+            </button>
+          ))}
+        </section>
+      ) : <section className="chans">{list.map(r => <Chan key={r.handle + r.slug} r={r} owner go={go} />)}</section>)
         : <Empty title={where.at === 'following' ? 'This is empty on purpose' : 'No public rooms yet'}>
             <p className="quiet">{where.at === 'following' ? 'Ghast won’t suggest people to fill it. Follow someone from their room and what they publish shows up here.' : 'Make one of your rooms public and it’s the first.'}</p>
           </Empty>}

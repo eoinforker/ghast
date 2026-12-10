@@ -45,11 +45,14 @@ describe('a phone', () => {
     expect(look).toMatch(/\.app\.web \.dock\.bar \{ left: 0; right: 0; bottom: 0; translate: none;/);
   });
 
-  it('offers the camera and the photo library first in the add sheet, a voice note, and one Import row', () => {
-    const sheet = app.slice(app.indexOf('<Pop className="add add-sheet" label="Add"'), app.indexOf('</Pop>', app.indexOf('<Pop className="add add-sheet" label="Add"')));
-    const rows = [...sheet.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
+  it('offers a 4-line Create sheet plus camera and photo library first in the Something sub-sheet', () => {
+    const create = app.slice(app.indexOf('<Pop className="add add-sheet" label="Create"'), app.indexOf('</Pop>', app.indexOf('<Pop className="add add-sheet" label="Create"')));
+    const createRows = [...create.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
+    expect(createRows).toEqual(['Collection', 'Something', 'Import', 'Extension']);
+    const something = app.slice(app.indexOf('<Pop className="add add-sheet something-sheet"'), app.indexOf('</Pop>', app.indexOf('<Pop className="add add-sheet something-sheet"')));
+    const rows = [...something.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
     // The Android app and a phone's browser each offer Camera and Photos, in their own way.
-    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Voice note', 'Import…']);
+    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Voice note']);
     expect(read('src/web/backend.ts')).toMatch(/from === 'camera' \? choose\('image\/\*', false, true\)/);
   });
 });

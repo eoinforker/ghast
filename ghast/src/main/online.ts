@@ -229,7 +229,7 @@ export class Online {
     // Its process goes on its page only while the person shows it, and only on a public page: by link, or made private, it stops.
     const shown = visibility === 'public' && (work ?? !!p.pub?.work);
     const board = shareableCanvas(this.archive.themes[name]?.canvas, new Set(entries.filter(e => !e.neverShare).map(e => e.id)));
-    const r = await this.send(name, p.about ?? '', entries, p.pub?.slug ?? `p-${slug(name)}`.slice(0, 60), visibility, 'project', shown ? projectProcessOf(p) : undefined, undefined, board);
+    const r = await this.send(name, p.about ?? '', entries, p.pub?.slug ?? slug(name), visibility, 'project', shown ? projectProcessOf(p) : undefined, undefined, board);
     this.archive.updateProject(name, { pub: r.pub }); this.changed();
     return r;
   }
@@ -326,17 +326,24 @@ export class Online {
    * Changes what your own page says: your name, a line in your own words, where you are from, a link, and whether
    * the facts of your archive and your keepsakes are on it. The name is kept here too, so the window shows it at once.
    */
-  async saveProfile(name: string, bio: string, more: { place?: string; link?: string; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean } = {}): Promise<{ name: string; bio: string }> {
-    const typed = typeof more.link === 'string' ? more.link.trim() : '', link = cleanLink(typed);
-    if (typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
+  async saveProfile(name: string, bio: string, more: { place?: string; link?: string; links?: string[]; pinned?: string[]; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean } = {}): Promise<{ name: string; bio: string }> {
+    const rawLinks = Array.isArray(more.links) ? more.links.map(l => String(l ?? '').trim()).filter(Boolean).slice(0, 5) : undefined;
+    const links: string[] | undefined = rawLinks ? rawLinks.map(raw => {
+      const c = cleanLink(raw);
+      if (!c) throw trouble(`“${raw}” doesn’t read as a web address. It looks like example.com.`, 'refused');
+      return c;
+    }) : undefined;
+    const typed = typeof more.link === 'string' ? more.link.trim() : '', link = links ? (links[0] ?? '') : cleanLink(typed);
+    if (!links && typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
+    const pinned = Array.isArray(more.pinned) ? [...new Set(more.pinned.map(s => String(s ?? '').trim()).filter(s => /^[\w-]{1,60}$/.test(s)))].slice(0, 8) : undefined;
     // The switches are kept first: what is sent is read from them, so the page never says more than they allow.
     const was = this.archive.settings.profile, had = this.choice();
     const siteMode = more.siteMode === undefined ? !!was?.siteMode : !!more.siteMode;
-    const next = { ...(was ?? {}), handle: this.account?.handle, showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts, showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes, siteMode };
+    const next = { ...(was ?? {}), handle: this.account?.handle, showFacts: more.showFacts === undefined ? had.showFacts : !!more.showFacts, showKeepsakes: more.showKeepsakes === undefined ? had.showKeepsakes : !!more.showKeepsakes, siteMode, ...(links !== undefined ? { links } : {}) };
     this.archive.saveSettings({ profile: next });
     const shown = this.shown();
     let r: { name: string; bio: string };
-    try { r = await this.req<{ name: string; bio: string }>(this.base(), 'PATCH', '/api/me', { name, bio, ...(more.place !== undefined ? { place: cleanPlace(more.place) } : {}), ...(more.link !== undefined ? { link } : {}), ...(more.siteMode !== undefined ? { siteMode } : {}), ...shown }); }
+    try { r = await this.req<{ name: string; bio: string }>(this.base(), 'PATCH', '/api/me', { name, bio, ...(more.place !== undefined ? { place: cleanPlace(more.place) } : {}), ...(more.link !== undefined || links !== undefined ? { link } : {}), ...(links !== undefined ? { links } : {}), ...(pinned !== undefined ? { pinned } : {}), ...(more.siteMode !== undefined ? { siteMode } : {}), ...shown }); }
     catch (e) { this.archive.saveSettings({ profile: was }); throw e; }
     this.lastShown = JSON.stringify([this.account?.handle, shown]);
     const s = this.archive.settings.service;

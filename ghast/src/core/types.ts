@@ -285,9 +285,12 @@ export interface ProjectMeta {
   directions?: import('./directions').Direction[];
   /** The direction work goes on now. None is the project's own line. */
   direction?: string;
+  /** Pinned as a featured shelf at the top of the person's link-in-bio profile. */
+  pinned?: boolean;
 }
 
 export type DocMode = 'quiet' | 'remind' | 'off';
+export type AiContentFilter = 'show' | 'blur' | 'hide';
 
 export interface Settings {
   currentProject: string;
@@ -311,6 +314,8 @@ export interface Settings {
   appearance: import('./look').Appearance;
   /** Custom paper and accent colours when appearance is 'custom' (contrast-clamped in core/look.ts). It travels. */
   customTheme?: import('./look').CustomTheme;
+  /** How to treat AI-generated content in public gardens and imports: Show, Blur, or Hide. */
+  aiFilter?: AiContentFilter;
   doubleTap: boolean;
   shortcut: string;
   ai: { provider: 'none' | 'anthropic' | 'gemini'; key?: string; model?: string };
@@ -333,10 +338,10 @@ export interface Settings {
   /** Firsts that happened, each kept once. Absent until the first look for them; nothing is ever taken off. */
   keepsakes?: import('./rewards').Keepsake[];
   /**
-   * What the person chose for themselves and their public page: display name, picture or avatar preset, and whether
-   * their public page shows the plain facts of their archive and their keepsakes.
+   * What the person chose for themselves and their public page: display name, picture or avatar preset, up to 5 links,
+   * and whether their public page shows the plain facts of their archive and their keepsakes.
    */
-  profile?: { handle?: string; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; name?: string; picture?: string; avatarPreset?: string };
+  profile?: { handle?: string; showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; name?: string; picture?: string; avatarPreset?: string; links?: string[] };
   /** What the person changed in their design memory: pinned, struck out, reworded, written (core/memory.ts). It travels. */
   memory?: import('./memory').MemoryEdits;
   /** Agents on this computer (the stdio server) may read the design memory. Off until the person connects one; for this computer only. */
@@ -357,6 +362,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reviewDay: 5,
   reviewHour: 16,
   appearance: 'system',
+  aiFilter: 'show',
   doubleTap: true,
   shortcut: 'CommandOrControl+Shift+G',
   ai: { provider: 'none' },
@@ -388,6 +394,10 @@ export function cleanProfile(patch: unknown, prev?: Settings['profile']): Settin
     const k = typeof p.avatarPreset === 'string' ? p.avatarPreset.trim() : '';
     if (/^(mono|mark):[a-z]{2,16}$/.test(k)) next.avatarPreset = k;
     else delete next.avatarPreset;
+  }
+  if ('links' in p) {
+    const list = Array.isArray(p.links) ? p.links.map(x => typeof x === 'string' ? x.trim().slice(0, 200) : '').filter(Boolean).slice(0, 5) : [];
+    if (list.length) next.links = list; else delete next.links;
   }
   return Object.keys(next).length ? next : undefined;
 }

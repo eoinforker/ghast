@@ -102,9 +102,9 @@ const PASSWORD = 'correct horse battery';
     await page.keyboard.press('Escape');
     step('Board canvas saves text blocks and publishes as a live public garden with Board / Grid toggle');
 
-    // Granola import via unified Import… sheet
+    // Granola import via unified Import sheet
     await page.locator('.fab').click();
-    await page.locator('.pop.add .pop-row', { hasText: 'Import…' }).click();
+    await page.locator('.pop.add .pop-row', { hasText: 'Import' }).click();
     await page.waitForSelector('.pop.sources');
     await page.locator('.pop.sources .pop-row', { hasText: 'Granola' }).click();
     await page.waitForSelector('textarea[aria-label="Granola notes"]');
@@ -115,7 +115,7 @@ const PASSWORD = 'correct horse battery';
 
     await ctx.close();
 
-    // 2. Mobile viewport (390x844): 4 places, A2HS hint, single Import row, zero overflow
+    // 2. Mobile viewport (390x844): 4 places, A2HS hint, 4-line + menu, NewCollectionSheet + SuggestedFill, zero overflow
     const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const phone = await phoneCtx.newPage();
     phone.on('pageerror', e => errors.push(e.message));
@@ -133,11 +133,17 @@ const PASSWORD = 'correct horse battery';
     await until('A2HS hint dismissed', async () => (await phone.locator('.a2hs-hint').count()) === 0);
     await phone.locator('.dock.bar .add').tap();
     await phone.waitForSelector('.pop.add');
-    assert.deepEqual(await phone.locator('.pop.add .pop-row span').allInnerTexts(), ['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Voice note', 'Import…']);
+    assert.deepEqual(await phone.locator('.pop.add .pop-row span').allInnerTexts(), ['Collection', 'Something', 'Import', 'Extension']);
+    await phone.locator('.pop.add .pop-row', { hasText: 'Collection' }).tap();
+    await phone.waitForSelector('.nc-sheet');
+    await phone.locator('.nc-input').fill('Field notes');
+    await phone.locator('.nc-go').tap();
+    await until('new collection opened on phone', async () => (await phone.evaluate(() => location.pathname)) === '/app/p/Field%20notes');
+    await phone.waitForSelector('.sug-fill');
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(overflow <= 1, `no horizontal overflow on phone (${overflow}px)`);
     await phoneCtx.close();
-    step('mobile (390x844): 4 places, dismissible Add to home screen hint, single Import row, zero overflow');
+    step('mobile (390x844): 4 places, dismissible A2HS hint, 4-line + menu, working New Collection + Suggested fill, zero overflow');
 
     assert.deepEqual(errors, [], 'no page or console errors');
     console.log('\nphase 2 + 3: all passed');

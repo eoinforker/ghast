@@ -264,15 +264,17 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                 </button>
               ))}
             </div>
-            <div className="fr-paper-strip" role="radiogroup" aria-label="Paper theme">
-              <span className="fr-paper-lbl">Paper</span>
-              {PAPER_SWATCHES.map(sw => (
-                <button key={sw.id} type="button" role="radio" aria-checked={appearance === sw.id} className={`fr-chip-sw${appearance === sw.id ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: sw.id })}>
-                  <i style={{ background: sw.bg, boxShadow: `inset 0 0 0 1px ${sw.ink}26` }} /><span>{sw.name}</span>
-                </button>
-              ))}
-              <button type="button" role="radio" aria-checked={appearance === 'system'} className={`fr-chip-sw${appearance === 'system' ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: 'system' })}><span>System</span></button>
-            </div>
+            {!(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && (
+              <div className="fr-paper-strip" role="radiogroup" aria-label="Paper theme">
+                <span className="fr-paper-lbl">Paper</span>
+                {PAPER_SWATCHES.map(sw => (
+                  <button key={sw.id} type="button" role="radio" aria-checked={appearance === sw.id} className={`fr-chip-sw${appearance === sw.id ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: sw.id })}>
+                    <i style={{ background: sw.bg, boxShadow: `inset 0 0 0 1px ${sw.ink}26` }} /><span>{sw.name}</span>
+                  </button>
+                ))}
+                <button type="button" role="radio" aria-checked={appearance === 'system'} className={`fr-chip-sw${appearance === 'system' ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: 'system' })}><span>System</span></button>
+              </div>
+            )}
             <div className="fr-acts center"><button className="fr-link" onClick={next}>Skip</button></div>
             <p className="fr-pledge center">Local-first. No feeds, no follower counts, no ads. Export everything anytime.</p>
           </section>

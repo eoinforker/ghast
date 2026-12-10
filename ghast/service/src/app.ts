@@ -103,8 +103,8 @@ export interface ArchiveFacts { kept: number; whys: number; rooms: number; since
 export interface ShownKeepsake { kind: string; at: string; title?: string }
 export interface Profile {
   handle: string; name: string; bio: string; joined: string; /** Only on the owner's own answer: nobody else is told how many. */ followers?: number; following?: number; rooms: PublicRoom[]; roomCount: number; next?: string; followed?: boolean;
-  /** Where they are from, and one web address: theirs to give, empty when they gave none. */
-  place: string; link: string;
+  /** Where they are from, and up to 5 web addresses: theirs to give, empty when they gave none. */
+  place: string; link: string; links?: string[]; pinned?: string[];
   /** What anyone can count for themselves: blocks in their public rooms, and how many of those have a why. */
   open: { blocks: number; whys: number };
   /** Present only when they chose to show them. */
@@ -317,7 +317,7 @@ async function body<T = any>(req: Request): Promise<T> {
   return (v && typeof v === 'object' && !Array.isArray(v) ? v : fail(400, 'That was not valid JSON.')) as T;
 }
 
-interface User { id: string; handle: string; email: string; name: string; bio: string; place: string; link: string; facts: string; keepsakes: string; pass: string; created_at: string; email_verified_at: string | null; suspended_at: string | null; suspended_reason: string; site_mode?: number }
+interface User { id: string; handle: string; email: string; name: string; bio: string; place: string; link: string; facts: string; keepsakes: string; pass: string; created_at: string; email_verified_at: string | null; suspended_at: string | null; suspended_reason: string; site_mode?: number; links?: string; pinned?: string }
 interface Page { limit: number; cursor?: string }
 type MailState = 'sent' | 'off' | 'failed';
 
@@ -334,9 +334,13 @@ export function createApp(env: Env, opts: Options = {}) {
   const one = <T = any>(sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v).first<T>();
   const many = async <T = any>(sql: string, ...v: unknown[]) => (await db.prepare(sql).bind(...v).all<T>()).results;
   const run = (sql: string, ...v: unknown[]) => db.prepare(sql).bind(...v).run();
-  // Safe lazy column additions for databases created before standalone site mode / garden stages existed.
+  // Safe lazy column additions for databases created before standalone site mode / link-in-bio / garden stages existed.
   let siteModeCol: Promise<void> | null = null;
-  const ensureSiteModeCol = () => siteModeCol ??= run('ALTER TABLE users ADD COLUMN site_mode INTEGER NOT NULL DEFAULT 0').then(() => {}, () => {});
+  const ensureSiteModeCol = () => siteModeCol ??= (async () => {
+    try { await run('ALTER TABLE users ADD COLUMN site_mode INTEGER NOT NULL DEFAULT 0'); } catch { /* already present */ }
+    try { await run("ALTER TABLE users ADD COLUMN links TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+    try { await run("ALTER TABLE users ADD COLUMN pinned TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
+  })();
   let gardenCols: Promise<void> | null = null;
   const ensureGardenCols = () => gardenCols ??= (async () => {
     try { await run("ALTER TABLE blocks ADD COLUMN stage TEXT NOT NULL DEFAULT ''"); } catch { /* already present */ }
@@ -546,7 +550,11 @@ export function createApp(env: Env, opts: Options = {}) {
     const open = (await one<{ blocks: number; whys: number }>(`SELECT COUNT(DISTINCT b.id) AS blocks, COUNT(DISTINCT CASE WHEN b.why != '' THEN b.id END) AS whys FROM blocks b JOIN rooms r ON r.id = b.room_id
       WHERE r.user_id = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL`, u.id))!;
     const facts = cleanFacts(parsed(u.facts ?? '')), keepsakes = cleanKeepsakes(parsed(u.keepsakes ?? ''));
-    return { handle: u.handle, name: u.name, bio: u.bio, place: u.place ?? '', link: u.link ?? '', joined: u.created_at, ...(own ? { followers: n.followers, following: n.following } : {}), followed, rooms: list.rooms, roomCount: n.rooms, next: list.next,
+    const rawLinks = u.links ? parsed(u.links) : null;
+    const links = Array.isArray(rawLinks) ? rawLinks.map(x => webLink(x)).filter(Boolean).slice(0, 5) : [];
+    const rawPinned = u.pinned ? parsed(u.pinned) : null;
+    const pinned = Array.isArray(rawPinned) ? rawPinned.map(x => clip(x, 60)).filter(Boolean).slice(0, 8) : [];
+    return { handle: u.handle, name: u.name, bio: u.bio, place: u.place ?? '', link: u.link ?? '', ...(links.length ? { links } : {}), ...(pinned.length ? { pinned } : {}), joined: u.created_at, ...(own ? { followers: n.followers, following: n.following } : {}), followed, rooms: list.rooms, roomCount: n.rooms, next: list.next,
       open: { blocks: open.blocks ?? 0, whys: open.whys ?? 0 }, ...(facts ? { facts } : {}), ...(keepsakes ? { keepsakes } : {}), ...(u.site_mode ? { siteMode: true } : {}), work: u.suspended_at ? [] : await workOf(u.handle) };
   }
   /** What someone kept from other people, as far as it is public: the blocks in their public rooms that came from someone else. Each once, the newest room first. */
@@ -1077,9 +1085,17 @@ export function createApp(env: Env, opts: Options = {}) {
         const keepsakes = 'keepsakes' in p ? (cleanKeepsakes(p.keepsakes) ? JSON.stringify(cleanKeepsakes(p.keepsakes)) : '') : user.keepsakes ?? '';
         await run('UPDATE users SET name = ?, bio = ?, place = ?, link = ?, facts = ?, keepsakes = ? WHERE id = ?', clip(p.name ?? user.name, 80).trim() || user.handle, clip(p.bio ?? user.bio, 400),
           'place' in p ? clip(p.place, 60).replace(/\s+/g, ' ').trim() : user.place ?? '', 'link' in p ? webLink(p.link) : user.link ?? '', facts, keepsakes, user.id);
-        if ('siteMode' in p) {
+        if ('siteMode' in p || 'links' in p || 'pinned' in p) {
           await ensureSiteModeCol();
-          await run('UPDATE users SET site_mode = ? WHERE id = ?', p.siteMode === true ? 1 : 0, user.id);
+          if ('siteMode' in p) await run('UPDATE users SET site_mode = ? WHERE id = ?', p.siteMode === true ? 1 : 0, user.id);
+          if ('links' in p) {
+            const list = Array.isArray(p.links) ? p.links.map((x: unknown) => webLink(x)).filter(Boolean).slice(0, 5) : [];
+            await run('UPDATE users SET links = ? WHERE id = ?', list.length ? JSON.stringify(list) : '', user.id);
+          }
+          if ('pinned' in p) {
+            const list = Array.isArray(p.pinned) ? p.pinned.map((x: unknown) => clip(x, 60)).filter(Boolean).slice(0, 8) : [];
+            await run('UPDATE users SET pinned = ? WHERE id = ?', list.length ? JSON.stringify(list) : '', user.id);
+          }
         }
       }
       if (m === 'DELETE') {
@@ -1261,7 +1277,8 @@ export function createApp(env: Env, opts: Options = {}) {
     if (parts[0] === 's' && parts.length === 2 && (m === 'GET' || m === 'HEAD')) {
       const r = await roomByLink(parts[1]);
       if (r?.room.what === 'standards') { const doc = await standardsOf(r.rid); if (doc) return html(standardsPage(s, r.room, doc, parts[1]), 200, true); }
-      return r ? html(linkPage(s, r.room, parts[1], url.searchParams.get('view') === 'grid'), 200, true) : html(notFoundPage(s), 404);
+      const vm = url.searchParams.get('view');
+      return r ? html(linkPage(s, r.room, parts[1], vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined), 200, true) : html(notFoundPage(s), 404);
     }
     if (parts[0] === 'report' && parts[1] === 's' && parts.length === 3 && (m === 'GET' || m === 'POST')) {
       const r = await roomByLink(parts[2]), at = `/s/${parts[2]}`;
@@ -1346,7 +1363,8 @@ export function createApp(env: Env, opts: Options = {}) {
       if (r?.what === 'standards') { const doc = await standardsByAddress(parts[0], parts[1]); if (doc) return html(standardsPage(s, r, doc)); }
       if (!r) return missing(parts[0], parts[1]);
       const owner = sitePreview ? null : await one<User>('SELECT * FROM users WHERE handle = ?', r.handle);
-      return html(roomPage(siteFor(s, !!owner?.site_mode), r, url.searchParams.get('view') === 'grid'));
+      const vm = url.searchParams.get('view');
+      return html(roomPage(siteFor(s, !!owner?.site_mode), r, vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined));
     }
     // Drop-in room embed: zero scripts, frame-ancestors *, links back to the room.
     if (parts[2] === 'embed' && parts.length === 3) {

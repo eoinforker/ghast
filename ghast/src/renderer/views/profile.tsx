@@ -14,7 +14,7 @@ export interface PRoom { handle: string; name: string; slug: string; title: stri
 export interface PKept { id: string; title: string; kind: string; body: string; link: string; file: string; via?: Via; slug: string; room: string }
 export interface PProfile {
   handle: string; name: string; bio: string; joined: string; followers?: number; following?: number; followed?: boolean; rooms: PRoom[];
-  place?: string; link?: string; siteMode?: boolean; open?: { blocks: number; whys: number }; roomCount?: number;
+  place?: string; link?: string; links?: string[]; pinned?: string[]; siteMode?: boolean; open?: { blocks: number; whys: number }; roomCount?: number;
   facts?: { kept: number; whys: number; rooms: number; since: string }; keepsakes?: { kind: string; at: string; title?: string }[];
   /** Public projects shown with their process, under Work. */
   work?: PWork[];
@@ -63,10 +63,7 @@ export function Shelf({ keepsakes, entries, onOpen, note }: { keepsakes: { kind:
 }
 
 /**
- * Someone's page, yours or another person's: their ghost, their name and handle, a line in their own words, where
- * they are from, and the plain facts. On your own it can be changed where it stands, the shelf of keepsakes is there
- * (private unless you choose to show it), and so is who you follow and who follows you, which only you are shown.
- * Without an account it is still your page: the facts, the weeks and the shelf are all on this computer.
+ * Someone's page, yours or another person's: their avatar, name, handle, bio, up to 5 links, and pinned Shelves.
  */
 export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, again }: {
   p: PProfile | null; mine: boolean; state: AppState; rooms: Room[]; go: (w: PWhere) => void; onAccount: () => void; onOpen: (id: string) => void; toast: (t: string) => void; again: () => void;
@@ -75,11 +72,15 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const [tab, setTab] = useState<Tab>('rooms');
   const [editing, setEditing] = useState(false);
   // What this account chose to show. A choice made for another account on this computer is not this one's.
-  const chose = state.settings.profile, shown = chose && chose.handle === state.account?.handle ? chose : {} as { showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean };
-  const [f, setF] = useState({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', link: p?.link ?? '', showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
+  const chose = state.settings.profile, shown = chose && chose.handle === state.account?.handle ? chose : {} as { showFacts?: boolean; showKeepsakes?: boolean; siteMode?: boolean; links?: string[] };
+  const initialLinks = () => {
+    const raw = [...(p?.links ?? []), ...(p?.link ? [p.link] : [])].filter((u, i, a) => u && a.indexOf(u) === i).slice(0, 5);
+    return raw.length ? raw : [''];
+  };
+  const [f, setF] = useState({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', links: initialLinks(), pinned: p?.pinned ?? [], showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
   const [busy, setBusy] = useState(false);
-  const reset = () => setF({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', link: p?.link ?? '', showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
-  useEffect(() => { if (!editing) reset(); }, [p?.name, p?.bio, p?.place, p?.link, p?.siteMode, shown.showFacts, shown.showKeepsakes, shown.siteMode]);
+  const reset = () => setF({ name: p?.name ?? '', bio: p?.bio ?? '', place: p?.place ?? '', links: initialLinks(), pinned: p?.pinned ?? [], showFacts: !!shown.showFacts, showKeepsakes: !!shown.showKeepsakes, siteMode: !!(p?.siteMode ?? shown.siteMode) });
+  useEffect(() => { if (!editing) reset(); }, [p?.name, p?.bio, p?.place, p?.link, JSON.stringify(p?.links ?? []), JSON.stringify(p?.pinned ?? []), p?.siteMode, shown.showFacts, shown.showKeepsakes, shown.siteMode]);
 
   // Your own facts are read from the archive here. Someone else's are what they chose to show, or else what their public rooms show.
   const own = useMemo(() => mine ? { ...factsOf(state.entries, rooms), weeks: weeksEver(state.entries, state.settings.tended) } : null, [mine, state.entries, rooms, state.settings.tended]);
@@ -93,7 +94,8 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
 
   const save = async () => {
     setBusy(true);
-    const r = await call('saveProfile', f.name.trim(), f.bio.trim(), { place: f.place, link: f.link, showFacts: f.showFacts, showKeepsakes: f.showKeepsakes, siteMode: f.siteMode });
+    const cleanLinks = f.links.map(x => x.trim()).filter(Boolean).slice(0, 5);
+    const r = await call('saveProfile', f.name.trim(), f.bio.trim(), { place: f.place, link: cleanLinks[0] ?? '', links: cleanLinks, pinned: f.pinned, showFacts: f.showFacts, showKeepsakes: f.showKeepsakes, siteMode: f.siteMode });
     setBusy(false);
     if (r?.error) return toast(r.error);
     setEditing(false); toast('Your page is updated'); again();
@@ -117,6 +119,8 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const tabs: [Tab, string][] = mine ? [['rooms', 'Rooms'], ['kept', 'Kept'], ['following', 'Following'], ['followers', 'Followers']] : [['rooms', 'Rooms'], ['kept', 'Kept']];
   const prof = mine ? state.settings.profile : undefined;
   const name = p?.name ?? (mine ? prof?.name : undefined) ?? state.account?.name ?? 'You';
+  const shownLinks = [...(p?.links ?? []), ...(p?.link ? [p.link] : [])].filter((u, i, a) => u && a.indexOf(u) === i).slice(0, 5);
+  const togglePin = (slug: string) => setF(cur => ({ ...cur, pinned: cur.pinned.includes(slug) ? cur.pinned.filter(x => x !== slug) : [...cur.pinned, slug].slice(0, 8) }));
 
   return <>
     <header className="room-head person pf-head">
@@ -128,10 +132,28 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             <label><span>Name</span><input autoFocus value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></label>
             <div className="me-pic"><span>Picture</span><AvatarPicker compact handle={handle} name={f.name || prof?.name || state.account?.name} picture={prof?.picture} preset={prof?.avatarPreset} onChange={patch => call('saveSettings', { profile: patch })} /></div>
             <label><span>In your own words <em>{f.bio.length}/400</em></span><textarea value={f.bio} maxLength={400} rows={3} placeholder="A line or two, in your own words. Optional." onChange={e => setF({ ...f, bio: e.target.value })} /></label>
-            <div className="me-two">
-              <label><span>Where you’re from</span><input className="plain" value={f.place} maxLength={60} placeholder="A city, a studio. Optional." onChange={e => setF({ ...f, place: e.target.value })} /></label>
-              <label><span>A link</span><input className="plain" value={f.link} maxLength={200} spellCheck={false} placeholder="example.com" onChange={e => setF({ ...f, link: e.target.value })} /></label>
+            <label><span>Where you’re from</span><input className="plain" value={f.place} maxLength={60} placeholder="A city, a studio. Optional." onChange={e => setF({ ...f, place: e.target.value })} /></label>
+            <div className="me-links">
+              <span>Links <em>up to 5</em></span>
+              {f.links.map((u, idx) => (
+                <div key={idx} className="me-link-row">
+                  <input className="plain" value={u} maxLength={200} spellCheck={false} placeholder="example.com" onChange={e => setF(cur => ({ ...cur, links: cur.links.map((x, i) => i === idx ? e.target.value : x) }))} />
+                  {f.links.length > 1 && <button type="button" className="icon" aria-label="Remove link" onClick={() => setF(cur => ({ ...cur, links: cur.links.filter((_, i) => i !== idx) }))}><Icon d={I.close} size={12} /></button>}
+                </div>
+              ))}
+              {f.links.length < 5 && <button type="button" className="link me-add-link" onClick={() => setF(cur => ({ ...cur, links: [...cur.links, ''] }))}>+ Add another link</button>}
             </div>
+            {(p?.rooms.length ?? 0) > 0 && (
+              <div className="me-shelves">
+                <span>Pinned shelves <em>shown first on your page</em></span>
+                <div className="me-shelf-chips">
+                  {p!.rooms.map(r => {
+                    const on = f.pinned.includes(r.slug);
+                    return <button key={r.slug} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => togglePin(r.slug)}>{r.title}</button>;
+                  })}
+                </div>
+              </div>
+            )}
             <div className="me-show">
               <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show the plain facts of your archive<small>{f.showFacts ? 'Blocks kept, whys written, rooms open and since when are on your page. Nothing else of the archive is.' : 'Off: your page counts only what is in your public rooms.'}</small></span><i /></button>
               <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the block it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
@@ -150,7 +172,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
               {handle && <span className="pf-handle">@{handle}</span>}
             </div>
             {p?.bio ? <p className="g-note">{p.bio}</p> : mine && signedIn && p && <p className="g-note none">Add a short line about your work.</p>}
-            {(p?.place || p?.link) && <p className="pf-from">{p.place && <span>{p.place}</span>}{p.link && <button className="link" onClick={() => call('openExternal', p.link)}>{linkLabel(p.link)}</button>}</p>}
+            {(p?.place || shownLinks.length > 0) && <p className="pf-from">{p?.place && <span>{p.place}</span>}{shownLinks.map(u => <button key={u} className="link" onClick={() => call('openExternal', u)}>{linkLabel(u)}</button>)}</p>}
             {mine && !signedIn && <p className="quiet pf-local">This page is on this computer only. With an account it gets a handle and an address others can visit. Change your picture anytime in Settings.</p>}
             <div className="row pf-acts">
               {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>)

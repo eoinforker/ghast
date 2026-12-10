@@ -287,7 +287,7 @@ export function WhyField({ id, value, kept, onChange }: { id: string; value: str
 }
 
 /** One capture, big, with its why and the way back to the real thing. */
-export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst, whyFirst }: {
+export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, phoneNewcomer, onAddTo }: {
   entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board: ThemeBoard; projects: string[];
   rooms: Room[]; saveRooms: (r: Room[]) => void; onRoom: (id: string) => void;
   onClose: () => void; onGo: (id: string) => void; onEvolution: (threadID: string) => void;
@@ -298,6 +298,10 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   meta?: ProjectMeta; frame?: FrameStyle; frameFirst?: string | null;
   /** Opened with W: put the cursor straight into the serif why field. */
   whyFirst?: string | null;
+  /** Hide Stage pills on phone until the user has written 10 whys. */
+  phoneNewcomer?: boolean;
+  /** Opens the Cosmos-style Add to collection sheet for this entry. */
+  onAddTo?: (id: string) => void;
   /** Something done that can be taken back (Ctrl/⌘Z) and done again. */
   did?: (label: string, undo: () => Promise<string | void> | string | void, redo?: () => Promise<string | void> | string | void) => void;
 }) {
@@ -443,7 +447,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {entry.embed?.date && <><dt>Made</dt><dd>{fmtDay(entry.embed.date)}, {new Date(entry.embed.date).getFullYear()}</dd></>}
             <dt>Added</dt><dd title={new Date(entry.createdAt).toLocaleString()}>{fmtDay(entry.createdAt)}, {fmtTime(entry.createdAt)} · {ago(entry.createdAt)}</dd>
             <dt>Kind</dt><dd>{KIND_LABEL[entry.kind]}{entry.origin && entry.origin !== 'gesture' && entry.origin !== 'manual' ? ` · ${ORIGIN[entry.origin] ?? entry.origin}` : ''}</dd>
-            <dt>Stage</dt><dd className="f-stages" role="group" aria-label="Growth stage">{STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}</dd>
+            {!phoneNewcomer && <><dt>Stage</dt><dd className="f-stages" role="group" aria-label="Growth stage">{STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}</dd></>}
             {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
             {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
             {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
@@ -455,6 +459,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           </dl>
 
           <div className="f-connect">
+            {onAddTo && <button className="btn f-link" onClick={() => onAddTo(entry.id)}><Icon d={I.folder} size={13} />Add to…</button>}
             <button className={`btn f-link ${connecting ? 'on' : ''}`} onClick={() => setConnecting(!connecting)} aria-expanded={connecting}>Connect <Icon d={I.arrow} size={13} /></button>
             {src && (src.href || !onWeb) && <button className="btn f-link quiet" onClick={() => src.href ? call('openExternal', src.href) : src.path && call('revealPath', src.path)} title={src.label}><Icon d={I.out} size={13} />{src.href ? 'Open the real thing' : 'Show the original'}</button>}
             {connecting && (

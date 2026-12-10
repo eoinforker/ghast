@@ -1,0 +1,58 @@
+/* Wave 1 Cosmos-inspired Collection sheets, Suggested library fill, Add-to picker, and Extension sheet. */
+.nc-scrim { align-items: center; }
+.nc-sheet, .addto-sheet, .ext-sheet { width: min(440px, 100%); display: grid; gap: 0; padding: 0; overflow: hidden; }
+.nc-grab { display: none; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); margin: 8px auto 2px; }
+.nc-head { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; padding: 14px 16px 10px; }
+.nc-head h2 { margin: 0; text-align: center; font: 600 16px/1.2 var(--sans); color: var(--ink); }
+.nc-x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--ink); }
+.nc-mid { padding: 28px 24px 24px; display: grid; gap: 10px; }
+.nc-input { width: 100%; border: 0; background: none; text-align: center; font: 600 28px/1.2 var(--display); letter-spacing: -.025em; color: var(--ink); outline: none; padding: 6px 0; caret-color: var(--go); }
+.nc-input::placeholder { color: var(--ink3); font-weight: 400; }
+.nc-err { margin: 0; text-align: center; font: 400 13px/1.4 var(--sans); color: var(--danger); }
+.nc-foot { padding: 8px 20px 20px; display: grid; gap: 14px; }
+.nc-priv { display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; padding: 10px 0; background: none; border: 0; }
+.nc-priv span:first-child { display: grid; gap: 2px; }
+.nc-priv b { font: 500 14.5px/1.3 var(--sans); color: var(--ink); }
+.nc-priv small { font: 400 12.5px/1.35 var(--sans); color: var(--ink3); }
+.nc-sheet .nc-go, .addto-sheet .nc-go { width: 100%; height: 48px; border-radius: 999px; font: 500 15px/1 var(--sans); justify-content: center; }
+
+/* Suggested items strip inside a newly created collection */
+.sug-fill { margin: 28px 0 6px; display: grid; gap: 12px; }
+.sug-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+.sug-head b { font: 600 14.5px/1.3 var(--sans); color: var(--ink); }
+.sug-head span { font: 400 12.5px/1.3 var(--sans); color: var(--ink3); }
+.sug-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; }
+.sug-card { display: grid; gap: 6px; min-width: 0; }
+.sug-media { position: relative; aspect-ratio: 4 / 3; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; display: grid; place-items: center; }
+.sug-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sug-words { padding: 10px; font: 400 12px/1.4 var(--sans); color: var(--ink2); white-space: pre-wrap; overflow: hidden; align-self: start; justify-self: start; }
+.sug-plus { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--paper); transition: transform var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.sug-plus.on { background: var(--go); color: var(--on-accent); }
+.sug-title { font: 400 12.5px/1.3 var(--sans); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Add-to collection picker sheet */
+.addto-list { padding: 4px 14px 8px; max-height: 54vh; overflow-y: auto; display: grid; gap: 2px; }
+.addto-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px; border-radius: var(--r); text-align: left; background: none; transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .addto-row:hover { background: var(--fill); } }
+.addto-thumb { width: 42px; height: 42px; flex: none; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; overflow: hidden; color: var(--ink3); }
+.addto-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.addto-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.addto-copy b { font: 500 14.5px/1.25 var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addto-copy small { font: 400 12.5px/1.3 var(--sans); color: var(--ink3); }
+.addto-check { width: 22px; height: 22px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); display: grid; place-items: center; transition: background var(--t-quick) var(--ease); }
+.addto-check.on { background: var(--ink); color: var(--paper); box-shadow: none; }
+.addto-foot { padding: 10px 18px 18px; }
+
+/* Extension sheet */
+.ext-body { padding: 8px 20px 22px; display: grid; gap: 20px; }
+.ext-item { display: grid; gap: 4px; }
+.ext-item b { font: 600 14.5px/1.3 var(--sans); color: var(--ink); }
+.ext-item p { margin: 0; font: 400 13.5px/1.45 var(--sans); color: var(--ink2); }
+.ext-acts { display: flex; gap: 8px; margin-top: 6px; }
+
+@media (max-width: 640px) {
+  .nc-scrim { align-items: end; padding: 0; }
+  .nc-grab { display: block; }
+  .nc-sheet, .addto-sheet, .ext-sheet { width: 100%; border-radius: var(--r-float) var(--r-float) 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .sug-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

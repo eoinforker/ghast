@@ -78,15 +78,18 @@ export function BlockList({ list, view, threadSize, onOpen, onMenu }: {
   );
 }
 
+import { media } from '../api';
+import { SuggestedFill } from './collection';
+
 /**
  * A project's front page, set out like a channel: what it is, where it
- * comes from, what it connects to, then every block in an even grid.
+ * comes from, what it connects to, then every block in a natural masonry grid.
  */
-export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, phone, gesture, fresh, onExample }: {
-  meta: ProjectMeta; entries: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; query: string;
+export function Blocks({ meta, entries, allEntries, threads, saved, view, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, gesture, fresh, onExample }: {
+  meta: ProjectMeta; entries: Entry[]; allEntries?: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; query: string;
   onOpen: (id: string, e: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
   onThemes: () => void; onDecisions?: () => void; toast?: (t: string) => void; onSources: () => void; onAdd: (what: 'note' | 'link') => void;
-  onPhoto?: () => void; onImport?: () => void; phone?: boolean; gesture: string;
+  onPhoto?: () => void; onImport?: () => void; onSuggestAdd?: (id: string) => Promise<void> | void; phone?: boolean; gesture: string;
   /** In a browser: nothing of the person's anywhere yet, and the way to open the example. */
   fresh?: boolean; onExample?: () => void;
 }) {
@@ -104,7 +107,7 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
         </div>
       );
     }
-    return <Start project={meta.name} onSources={onSources} onAdd={onAdd} onPhoto={onPhoto} onImport={onImport} phone={phone} gesture={gesture} fresh={!!fresh} onExample={onExample} />;
+    return <Start project={meta.name} allEntries={allEntries ?? []} onSources={onSources} onAdd={onAdd} onPhoto={onPhoto} onImport={onImport} onSuggestAdd={onSuggestAdd} phone={phone} gesture={gesture} fresh={!!fresh} onExample={onExample} />;
   }
   return (
     <div className="channel">
@@ -115,52 +118,66 @@ export function Blocks({ meta, entries, threads, saved, view, query, onOpen, onM
   );
 }
 
-/** An empty project: four balanced, plain-English ways to start on both phone and desktop. */
-export function Start({ project, onSources, onAdd, onPhoto, onImport, phone, fresh, onExample }: {
-  project: string; onSources: () => void; onAdd: (what: 'note' | 'link') => void; onPhoto?: () => void; onImport?: () => void; phone?: boolean; gesture: string;
+import { startersFor } from '../../core/starters';
+
+/** An empty project: calm visual backdrop from your library (or starters on Day 1), four clean ways to start, and Suggested matches to fill it in one tap. */
+export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, fresh, onExample }: {
+  project: string; allEntries?: Entry[]; onSources: () => void; onAdd: (what: 'note' | 'link') => void; onPhoto?: () => void; onImport?: () => void; onSuggestAdd?: (id: string) => Promise<void> | void; phone?: boolean; gesture: string;
   fresh?: boolean; onExample?: () => void;
 }) {
+  const drift = useMemo(() => {
+    const pics = allEntries.filter(e => e.imageFile).slice(0, 6).map(e => ({ id: e.id, src: media(e.imageFile!) }));
+    return pics.length ? pics : startersFor(null).slice(0, 4).map(s => ({ id: s.id, src: s.src }));
+  }, [allEntries]);
   return (
     <section className="channel starter-empty" aria-label={`Start ${project}`}>
-      <p className="starter-lead">Save references with a line of why — Ghast builds this project’s palette, principles, and shareable Board.</p>
-      <div className="blocks grid starter-grid">
-        <button type="button" className="starter-card" onClick={() => onPhoto ? onPhoto() : onSources()}>
-          <Icon d={I.photo} size={17} />
-          <span className="starter-body">
-            <b className="starter-title">Add photos</b>
-            <span className="starter-desc">{phone ? 'Pick from your photos or files.' : 'Pick images, or drag them onto this page.'}</span>
-          </span>
-        </button>
-        <button type="button" className="starter-card" onClick={() => onAdd('link')}>
-          <Icon d={I.link} size={17} />
-          <span className="starter-body">
-            <b className="starter-title">Paste a link</b>
-            <span className="starter-desc">YouTube, X, Instagram, Figma, Are.na + 18 more.</span>
-          </span>
-        </button>
-        <button type="button" className="starter-card" onClick={() => onAdd('note')}>
-          <Icon d={I.note} size={17} />
-          <span className="starter-body">
-            <b className="starter-title">Write a note</b>
-            <span className="starter-desc">Jot down a thought, quote, or decision.</span>
-          </span>
-        </button>
-        <button type="button" className="starter-card" onClick={() => onImport ? onImport() : onSources()}>
-          <Icon d={I.folder} size={17} />
-          <span className="starter-body">
-            <b className="starter-title">Import…</b>
-            <span className="starter-desc">Are.na, bookmarks, CSV, Notion, or Granola.</span>
-          </span>
-        </button>
-      </div>
-      {fresh && onExample && (
-        <div className="starter-example">
-          <button type="button" className="starter-example-btn" onClick={onExample}>
-            <b>Look round the example</b>
-            <span>Glasshouse, six posters and why</span>
-          </button>
+      {drift.length > 0 && (
+        <div className="drift-bg" aria-hidden>
+          {drift.map(e => <img key={e.id} src={e.src} alt="" loading="lazy" />)}
         </div>
       )}
+      <div className="starter-fg">
+        <p className="starter-lead">Save references with a line of why — Ghast builds this collection’s palette, principles, and shareable Board.</p>
+        <div className="blocks starter-grid">
+          <button type="button" className="starter-card" onClick={() => onPhoto ? onPhoto() : onSources()}>
+            <Icon d={I.photo} size={17} />
+            <span className="starter-body">
+              <b className="starter-title">Add photos</b>
+              <span className="starter-desc">{phone ? 'Pick from your photos or files.' : 'Pick images, or drag them onto this page.'}</span>
+            </span>
+          </button>
+          <button type="button" className="starter-card" onClick={() => onAdd('link')}>
+            <Icon d={I.link} size={17} />
+            <span className="starter-body">
+              <b className="starter-title">Paste a link</b>
+              <span className="starter-desc">YouTube, X, Instagram, Figma, Are.na + 18 more.</span>
+            </span>
+          </button>
+          <button type="button" className="starter-card" onClick={() => onAdd('note')}>
+            <Icon d={I.note} size={17} />
+            <span className="starter-body">
+              <b className="starter-title">Write a note</b>
+              <span className="starter-desc">Jot down a thought, quote, or decision.</span>
+            </span>
+          </button>
+          <button type="button" className="starter-card" onClick={() => onImport ? onImport() : onSources()}>
+            <Icon d={I.folder} size={17} />
+            <span className="starter-body">
+              <b className="starter-title">Import…</b>
+              <span className="starter-desc">Are.na, bookmarks, CSV, Notion, or Granola.</span>
+            </span>
+          </button>
+        </div>
+        {onSuggestAdd && <SuggestedFill project={project} allEntries={allEntries} onAdd={onSuggestAdd} />}
+        {fresh && onExample && (
+          <div className="starter-example">
+            <button type="button" className="starter-example-btn" onClick={onExample}>
+              <b>Look round the example</b>
+              <span>Glasshouse, six posters and why</span>
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
