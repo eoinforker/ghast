@@ -1,11 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
+import { ThemeID } from '../core/look';
 import { Mark, Mascot } from '../renderer/ghost';
 import { canMail, forgotPassword, signIn, signUp, web } from './backend';
 
 /** The why written on that block in the example project (Resources/Demo), word for word; test/web.test.ts holds it to the file. */
-export const EXAMPLE_WHY = 'One red scarf carries the whole poster from across the street.';
+export const EXAMPLE_WHY = 'Four colours and a lot of white, and none of it is decoration.';
 
 type Field = 'name' | 'handle' | 'email' | 'password';
+const GATE_THEMES: { id: ThemeID; label: string; dot: string }[] = [
+  { id: 'light', label: 'Light', dot: '#ffffff' },
+  { id: 'dark', label: 'Dark', dot: '#0d0d0d' },
+  { id: 'dusk', label: 'Dusk', dot: '#161b26' },
+  { id: 'dawn', label: 'Dawn', dot: '#f4ede1' },
+];
+const THEME_KEY = 'ghast.web.theme';
+
+function applyGateTheme(id: ThemeID) {
+  const root = document.documentElement;
+  root.dataset.theme = id === 'dark' || id === 'dusk' ? 'dark' : 'light';
+  if (id === 'dusk' || id === 'dawn') root.dataset.look = id;
+  else delete root.dataset.look;
+}
 
 /**
  * The page before the archive: signing in, making an account, asking for a new password. A small composition in the
@@ -15,12 +30,23 @@ type Field = 'name' | 'handle' | 'email' | 'password';
 export function Gate() {
   // A new visitor arrives from the website to make an account; one who has one says so with a link.
   const [mode, setMode] = useState<'in' | 'new'>(() => /[?&#](new|signup)\b/.test(location.search + location.hash) ? 'new' : 'in');
+  const [theme, setTheme] = useState<ThemeID>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light' || saved === 'dark' || saved === 'dusk' || saved === 'dawn') return saved;
+    } catch { /* private window */ }
+    return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
   const [forgot, setForgot] = useState<null | 'ask' | 'off' | 'sent'>(null);
   const [said, setSaid] = useState('');
   const [handle, setHandle] = useState(''); const [email, setEmail] = useState(''); const [name, setName] = useState(''); const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [wrong, setWrong] = useState<Field | null>(null);
   const refs = { name: useRef<HTMLInputElement>(null), handle: useRef<HTMLInputElement>(null), email: useRef<HTMLInputElement>(null), password: useRef<HTMLInputElement>(null) };
   useEffect(() => { document.title = mode === 'new' && !forgot ? 'Create an account · Ghast' : 'Sign in · Ghast'; }, [mode, forgot]);
+  useEffect(() => {
+    applyGateTheme(theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* private window */ }
+  }, [theme]);
   const fail = (message: string, field: Field | null = null) => { setError(message); setWrong(field); if (field) refs[field].current?.focus(); };
   const switchTo = (m: 'in' | 'new') => { setMode(m); setError(''); setWrong(null); };
 
@@ -78,16 +104,28 @@ export function Gate() {
     <div className="gate">
       <header className="gate-top">
         <span className="gate-brand"><Mark size={18} />Ghast</span>
-        {web.site && <a className="gate-quiet" href={`${web.site}/download/`}>Get Ghast for your computer</a>}
+        <div className="gate-top-right">
+          <div className="gate-themes" role="radiogroup" aria-label="Theme">
+            {GATE_THEMES.map(t => (
+              <button key={t.id} type="button" role="radio" aria-checked={theme === t.id}
+                className={`gate-th ${theme === t.id ? 'on' : ''}`}
+                onClick={() => setTheme(t.id)} title={t.label}>
+                <i className="gate-th-dot" style={{ background: t.dot }} aria-hidden="true" />
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+          {web.site && <a className="gate-quiet gate-dl" href={`${web.site}/download/`}>Desktop app</a>}
+        </div>
       </header>
       <div className="gate-stage">
         {/* One real block from the example: the work at its own shape, and the line the designer wrote under it. */}
         <figure className="gate-work">
           <div className="gate-frame">
-            <img src="example.jpg" width={843} height={1232} alt="Ambassadeurs: Aristide Bruant, a poster by Henri de Toulouse-Lautrec, 1892: a man in a black hat and coat with a red scarf thrown round his neck" />
+            <img src="example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
             <span className="gate-perch"><Mascot /></span>
           </div>
-          <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Ambassadeurs, Toulouse-Lautrec</span></figcaption>
+          <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Lozenge Composition, Mondrian</span></figcaption>
         </figure>
         <main className="gate-form" key={forgot ? 'forgot' : 'in'}>
           <h1>{title}</h1>

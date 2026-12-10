@@ -10,8 +10,8 @@
   --gutter: var(--s7);
   /* Near-square: Plain's crisp edge on fields, menus and frames. Round stays for the add button and the avatar. */
   --r: 2px; --r-float: 6px;
-  /* Light: the site's own paper, ink and green. */
-  --paper: #fafaf8; --raised: #f1f1ee; --ink: #141514; --side: #141514;
+  /* Light: pure gallery white paper, crisp black ink, deep emerald. */
+  --paper: #ffffff; --raised: #f4f4f2; --ink: #111111; --side: #111111;
   --accent: #0c7a57; --on-accent: #ffffff; --g: #0c7a57; --g-deep: #0c7a57; --g-tint: #e6f2ec; --go: #0c7a57; --go-hover: #096347;
   --ink3: color-mix(in srgb, var(--ink) 64%, var(--paper));
   --ink2: color-mix(in srgb, var(--ink) 82%, var(--paper));
@@ -21,21 +21,21 @@
   --fill: color-mix(in srgb, var(--ink) 5%, transparent);
   --fill2: color-mix(in srgb, var(--ink) 9%, transparent);
   --danger: #b3261e;
-  --sh-3: 0 12px 32px -12px rgba(20, 21, 20, .28), 0 0 0 1px rgba(20, 21, 20, .06);
+  --sh-3: 0 12px 32px -12px rgba(17, 17, 17, .26), 0 0 0 1px rgba(17, 17, 17, .06);
   --sans: "Ghast Sans", system-ui, sans-serif;
   --t-draw: 1.4s; --hold-draw: 200ms; --ease-draw: cubic-bezier(.6, 0, .3, 1);
   --t-blink: 500ms; --hold-blink: 1.6s; --t-land: 700ms; --hold-land: 250ms; --t-line: 900ms; --t-caret: 1s; --ease-step: steps(1);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --paper: #121312; --raised: #1b1c1b; --ink: #ededea; --side: #1b1c1b; --accent: #3ddba4; --on-accent: #08130e; --g: #3ddba4; --g-deep: #3ddba4; --g-tint: #15281f; --go: #3ddba4; --go-hover: #62e4b6;
-    --ink3: color-mix(in srgb, var(--ink) 60%, var(--paper)); --danger: #ff7b72; --sh-3: 0 16px 40px -14px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .07); }
+  :root { --paper: #0d0d0d; --raised: #171717; --ink: #f0f0ed; --side: #171717; --accent: #3ddba4; --on-accent: #08130e; --g: #3ddba4; --g-deep: #3ddba4; --g-tint: #15281f; --go: #3ddba4; --go-hover: #62e4b6;
+    --ink3: color-mix(in srgb, var(--ink) 60%, var(--paper)); --danger: #ff7b72; --sh-3: 0 16px 40px -14px rgba(0, 0, 0, .72), 0 0 0 1px rgba(255, 255, 255, .07); }
 }
-/* Dusk: a warm, low-light evening. Ember-brown paper, cream ink, the night's green. */
-:root[data-look="dusk"] { color-scheme: dark; --paper: #1e1915; --raised: #28221d; --ink: #f3e7d7; --side: #28221d; --accent: #46d3a0; --on-accent: #0b1711; --g: #46d3a0; --g-deep: #5fdcae; --g-tint: #1f2a22; --go: #46d3a0; --go-hover: #6be0b6;
-  --ink3: color-mix(in srgb, var(--ink) 62%, var(--paper)); --danger: #ff8f7e; --mark: #e8b45a; --sh-3: 0 16px 40px -14px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 236, 214, .08); }
-/* Dawn: a soft morning paper, warm stock with a cool slate ink. */
-:root[data-look="dawn"] { color-scheme: light; --paper: #f6f3ee; --raised: #ece8e1; --ink: #1a2030; --side: #ece8e1; --accent: #0c7a57; --on-accent: #ffffff; --g: #0c7a57; --g-deep: #0a6a4c; --g-tint: #e3efe8; --go: #0c7a57; --go-hover: #096347;
-  --ink3: color-mix(in srgb, var(--ink) 71%, var(--paper)); --danger: #a8241c; --sh-3: 0 12px 32px -12px rgba(26, 32, 48, .26), 0 0 0 1px rgba(26, 32, 48, .07); }
+/* Dusk: deep twilight indigo-slate paper, cool ivory ink, warm dusk amber accent. */
+:root[data-look="dusk"] { color-scheme: dark; --paper: #161b26; --raised: #1f2635; --ink: #edf0f7; --side: #1f2635; --accent: #e6a253; --on-accent: #141009; --g: #e6a253; --g-deep: #eeb36d; --g-tint: #2a241d; --go: #e6a253; --go-hover: #f0b670;
+  --ink3: color-mix(in srgb, var(--ink) 64%, var(--paper)); --danger: #ff8f7e; --mark: #e8b45a; --sh-3: 0 16px 40px -14px rgba(4, 7, 14, .78), 0 0 0 1px rgba(237, 240, 247, .09); }
+/* Dawn: warm archival linen book stock, deep espresso ink, terracotta studio accent. */
+:root[data-look="dawn"] { color-scheme: light; --paper: #f4ede1; --raised: #eae0d0; --ink: #221c16; --side: #eae0d0; --accent: #a63e1e; --on-accent: #ffffff; --g: #a63e1e; --g-deep: #99371a; --g-tint: #ede0d6; --go: #a63e1e; --go-hover: #8d3317;
+  --ink3: color-mix(in srgb, var(--ink) 71%, var(--paper)); --danger: #9e231b; --sh-3: 0 12px 32px -12px rgba(34, 28, 22, .24), 0 0 0 1px rgba(34, 28, 22, .08); }
 
 body { background: var(--paper); color: var(--ink); font: 14px/1.45 var(--sans); letter-spacing: -.006em; font-optical-sizing: auto; }
 :focus-visible { outline: 2px solid var(--g-deep); outline-offset: 2px; }
@@ -289,7 +289,13 @@ body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0;
 @media (hover: hover) and (pointer: fine) { .player-still:hover .player-play { background: rgba(0, 0, 0, .86); } }
 iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; background: #000; }
 
-/* ——— Sign-in (Web Gate): crisp specimen print, architectural near-square inputs, quiet pledge. ——— */
+/* ——— Sign-in (Web Gate): crisp specimen print, architectural near-square inputs, live themes, quiet pledge. ——— */
+.gate-top-right { display: flex; align-items: center; gap: var(--s4); }
+.gate-themes { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.gate-th { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font: 500 12px/1 var(--sans); color: var(--ink3); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.gate-th.on { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.gate-th-dot { display: block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); flex: none; }
+@media (hover: hover) and (pointer: fine) { .gate-th:not(.on):hover { color: var(--ink); } }
 .gate .gate-stage { grid-template-columns: minmax(0, 340px) minmax(0, 400px); gap: clamp(52px, 8vw, 116px); }
 .gate-work { position: relative; }
 .gate-frame { position: relative; display: inline-block; max-width: 100%; }
@@ -339,11 +345,13 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .fr-welcome-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); margin-top: var(--s6); }
 .fr-welcome-acts .fr-btn { min-width: 156px; }
 
-/* What do you make? — crisp 4x2 editorial hairline tiles */
+/* What do you make? — crisp 4x2 editorial hairline tiles with studio pigment craft icons */
 .fr-q { text-align: center; }
 .fr-sub.center, .fr-pledge.center { margin-left: auto; margin-right: auto; }
 .fr-choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); max-width: 860px; margin: var(--s6) auto 0; }
-.fr-choices .fr-soft { display: grid; align-content: space-between; gap: var(--s2); min-height: 108px; padding: var(--s4); border-radius: 0; background: var(--paper); box-shadow: inset 0 0 0 1px var(--frame); color: var(--ink); text-align: left; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.fr-choices .fr-soft { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4); min-height: 120px; padding: var(--s4); border-radius: var(--r); background: var(--paper); box-shadow: inset 0 0 0 1px var(--frame); color: var(--ink); text-align: left; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.fr-craft-ico { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r); flex: none; }
+.fr-craft-copy { display: grid; gap: 4px; }
 .fr-choices .fr-soft b { font: 500 15px/1.25 var(--sans); letter-spacing: -.01em; color: var(--ink); }
 .fr-choices .fr-soft span { font: 400 12.5px/1.35 var(--sans); color: var(--ink3); }
 .fr-choices .fr-soft:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
@@ -394,6 +402,9 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .fr-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
+  .gate-top-right { gap: var(--s3); }
+  .gate-th { padding: 0 7px; height: 26px; }
+  .gate-th span { display: none; }
   .fr-top { height: 56px; padding: 0 var(--s4); }
   .fr-prog { width: min(140px, 38vw); gap: 4px; }
   .fr-body { justify-content: flex-start; padding: var(--s5) var(--s4) max(var(--s7), env(safe-area-inset-bottom)); }

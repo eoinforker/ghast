@@ -5,8 +5,8 @@
    below a desk's width, down to a phone. */
 
 /* A theme chosen in Ghast wins over the system's. */
-:root[data-theme="light"] { color-scheme: light; --paper: #fbfbf9; --raised: #f4f4f1; --ink: #121212; --side: #121317; --accent: #0c7a57; --on-accent: #ffffff; --g-deep: #0c7a57; --g-tint: #e6f3ec; --ink3: color-mix(in srgb, var(--ink) 63%, transparent); --danger: #b3261e; --card: #ffffff; --card-2: #f4f4f1; --decision: #0c7a57; --sh-3: 0 0 0 1px var(--line), 0 14px 40px -14px rgba(18, 18, 18, .24); }
-:root[data-theme="dark"] { color-scheme: dark; --paper: #0f0f0e; --raised: #161615; --ink: #ededea; --side: #0c0d10; --accent: #34c58a; --on-accent: #06140d; --g-deep: #4fd39b; --g-tint: #122319; --ink3: color-mix(in srgb, var(--ink) 56%, transparent); --danger: #ff7b72; --card: #181817; --card-2: #141413; --decision: #0b5a40; --sh-3: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 40px -14px rgba(0, 0, 0, .7); }
+:root[data-theme="light"] { color-scheme: light; --paper: #ffffff; --raised: #f4f4f2; --ink: #111111; --side: #111111; --accent: #0c7a57; --on-accent: #ffffff; --g-deep: #0c7a57; --g-tint: #e6f2ec; --ink3: color-mix(in srgb, var(--ink) 64%, var(--paper)); --danger: #b3261e; --card: #ffffff; --card-2: #f4f4f2; --decision: #0c7a57; --sh-3: 0 0 0 1px var(--line), 0 14px 40px -14px rgba(17, 17, 17, .22); }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #0d0d0d; --raised: #171717; --ink: #f0f0ed; --side: #171717; --accent: #3ddba4; --on-accent: #08130e; --g-deep: #3ddba4; --g-tint: #15281f; --ink3: color-mix(in srgb, var(--ink) 60%, var(--paper)); --danger: #ff7b72; --card: #161616; --card-2: #121212; --decision: #0b5a40; --sh-3: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 40px -14px rgba(0, 0, 0, .72); }
 :root[data-theme="light"] .map { --canvas: initial; }
 :root[data-theme="dark"] .map { --canvas: #0c0d10; }
 :root[data-theme="dark"] .cc-art.none:not(.room-art) { background: color-mix(in oklab, var(--cover-fill) 42%, #0d0d0c) !important; --cover-ink: #f4f4f1 !important; }

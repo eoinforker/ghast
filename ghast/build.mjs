@@ -35,7 +35,7 @@ fs.writeFileSync(`${web}/index.html`, fs.readFileSync('src/web/index.html', 'utf
 for (const f of ['manifest.webmanifest', 'sw.js']) fs.copyFileSync(`src/web/${f}`, `${web}/${f}`);
 for (const f of fs.readdirSync('assets/web')) fs.copyFileSync(`assets/web/${f}`, `${web}/${f}`);
 // The sign-in page shows one real block from the example project: its picture, and its why (src/web/gate.tsx).
-fs.copyFileSync('../Resources/Demo/images/lautrec-ambassadeurs.jpg', `${web}/example.jpg`);
+fs.copyFileSync('../Resources/Demo/images/mondrian-lozenge.jpg', `${web}/example.jpg`);
 // Glasshouse, the example a new person can open in the browser: its blocks, and small copies of its pictures
 // (Resources/Demo/web, 560 pixels on the long side), which the page asks for from /app/example/.
 fs.mkdirSync(`${web}/example`, { recursive: true });

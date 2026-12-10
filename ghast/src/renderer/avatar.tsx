@@ -4,20 +4,20 @@ import { KEEPSAKE_ART } from '../core/keepsakeart';
 import type { KeepsakeKind } from '../core/rewards';
 import { validProfilePicture } from '../core/types';
 
-export interface AvatarPreset { id: string; kind: 'mono' | 'mark'; tint: Tint; label: string }
+export interface AvatarPreset { id: string; tint: Tint; label: string }
 
 const tintById = (id: string) => TINTS.find(t => t.id === id) ?? TINTS[2];
 
-/** Curated avatar choices: four calm monogram/person badges and four minimal geometric studio marks. Never a ghost. */
+/** Curated studio monogram swatches: calm paper and ink tones. Never a ghost or novelty icon. */
 export const AVATAR_PRESETS: AvatarPreset[] = [
-  { id: 'mono:sage', kind: 'mono', tint: tintById('sage'), label: 'Sage badge' },
-  { id: 'mono:clay', kind: 'mono', tint: tintById('clay'), label: 'Clay badge' },
-  { id: 'mono:sky', kind: 'mono', tint: tintById('sky'), label: 'Sky badge' },
-  { id: 'mono:night', kind: 'mono', tint: tintById('night'), label: 'Night badge' },
-  { id: 'mark:moss', kind: 'mark', tint: tintById('moss'), label: 'Moss arch' },
-  { id: 'mark:ember', kind: 'mark', tint: tintById('ember'), label: 'Ember sun' },
-  { id: 'mark:dusk', kind: 'mark', tint: tintById('dusk'), label: 'Dusk horizon' },
-  { id: 'mark:linen', kind: 'mark', tint: tintById('linen'), label: 'Linen diamond' },
+  { id: 'mono:paper', tint: tintById('paper'), label: 'Paper' },
+  { id: 'mono:sage', tint: tintById('sage'), label: 'Sage' },
+  { id: 'mono:clay', tint: tintById('clay'), label: 'Clay' },
+  { id: 'mono:sky', tint: tintById('sky'), label: 'Slate' },
+  { id: 'mono:night', tint: tintById('night'), label: 'Ink' },
+  { id: 'mono:moss', tint: tintById('moss'), label: 'Forest' },
+  { id: 'mono:ember', tint: tintById('ember'), label: 'Espresso' },
+  { id: 'mono:dusk', tint: tintById('dusk'), label: 'Midnight' },
 ];
 
 /** Center-crops and compresses any chosen image file to a crisp 256×256 JPEG data URL. */
@@ -63,34 +63,22 @@ function MonoAvatar({ tint, initial, size, label }: { tint: Tint; initial: strin
       <rect width="120" height="120" fill={tint.bg} />
       {initial ? (
         <text x="60" y="62" textAnchor="middle" dominantBaseline="central" fill={tint.body}
-          fontFamily="var(--display)" fontWeight="500" fontSize={initial.length > 1 ? '44' : '54'} letterSpacing="-0.04em">
+          fontFamily="var(--display)" fontWeight="500" fontSize={initial.length > 1 ? '42' : '52'} letterSpacing="-0.04em">
           {initial}
         </text>
       ) : (
-        <g fill={tint.body}>
-          <circle cx="60" cy="45" r="17" />
-          <path d="M28 102c3-20 16-30 32-30s29 10 32 30Z" />
+        <g fill={tint.body} opacity="0.88">
+          <circle cx="60" cy="46" r="15" />
+          <path d="M30 100c3-18 15-28 30-28s27 10 30 28Z" />
         </g>
       )}
     </svg>
   );
 }
 
-function GeometricAvatar({ id, tint, size, label }: { id: string; tint: Tint; size: number; label: string }) {
-  return (
-    <svg className="avatar avatar-mark" width={size} height={size} viewBox="0 0 120 120" role="img" aria-label={label}>
-      <rect width="120" height="120" fill={tint.bg} />
-      {id === 'moss' && <path d="M34 94V58a26 26 0 0 1 52 0v36H70V58a10 10 0 0 0-20 0v36Z" fill={tint.body} />}
-      {id === 'ember' && <><circle cx="60" cy="60" r="24" fill={tint.body} /><circle cx="60" cy="60" r="9" fill={tint.bg} /></>}
-      {id === 'dusk' && <><path d="M26 70a34 34 0 0 1 68 0Z" fill={tint.body} /><rect x="26" y="78" width="68" height="10" rx="5" fill={tint.body} /></>}
-      {id !== 'moss' && id !== 'ember' && id !== 'dusk' && <path d="M60 24 94 60 60 96 26 60Z" fill={tint.body} />}
-    </svg>
-  );
-}
-
 /**
- * Someone's avatar: an uploaded picture if chosen, a curated monogram or minimal geometric studio mark, or a calm
- * monogram/person badge derived from their handle's tint. The Ghast ghost is kept strictly for the app & Library.
+ * Someone's avatar: an uploaded picture if chosen, or a crisp editorial monogram badge on their chosen studio paper
+ * tone. The Ghast ghost is kept strictly for the app & Library.
  */
 export function Avatar({ handle, kept = 0, size = 96, picture, preset, name }: {
   handle: string; kept?: number; size?: number; picture?: string; preset?: string; name?: string;
@@ -100,14 +88,10 @@ export function Avatar({ handle, kept = 0, size = 96, picture, preset, name }: {
   if (picture && validProfilePicture(picture)) {
     return <img className="avatar avatar-photo" src={picture} width={size} height={size} alt={label} draggable={false} />;
   }
-  if (preset?.startsWith('mono:')) {
+  if (preset?.startsWith('mono:') || preset?.startsWith('mark:')) {
     return <MonoAvatar tint={tintById(preset.slice(5))} initial={initialOf(name, handle)} size={size} label={label} />;
   }
-  if (preset?.startsWith('mark:')) {
-    const id = preset.slice(5);
-    return <GeometricAvatar id={id} tint={tintById(id)} size={size} label={label} />;
-  }
-  const tint = String(handle ?? '').trim() ? a.tint : tintById('sage');
+  const tint = String(handle ?? '').trim() ? a.tint : tintById('paper');
   return <MonoAvatar tint={tint} initial={initialOf(name, handle)} size={size} label={label} />;
 }
 
@@ -122,7 +106,7 @@ export function AvatarPicker({ handle, name, picture, preset, compact, onChange 
     const data = await cropAvatarFile(f);
     if (data) onChange({ picture: data });
   };
-  const activePreset = picture ? '' : (preset || (handle ? '' : 'mono:sage'));
+  const activePreset = picture ? '' : (preset || (handle ? '' : 'mono:paper'));
   return (
     <div className={`av-picker ${compact ? 'compact' : ''}`} role="group" aria-label="Choose your picture">
       <div className="av-top">

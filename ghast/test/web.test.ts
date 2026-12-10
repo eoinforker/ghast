@@ -324,8 +324,8 @@ describe('the sign-in page', () => {
     const why = gate.match(/EXAMPLE_WHY = '([^']+)'/)?.[1];
     const raw = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'Resources', 'Demo', 'entries.json'), 'utf8'));
     const entries: { imageFile?: string; rationale?: string }[] = Array.isArray(raw) ? raw : raw.entries;
-    expect(entries.find(e => e.imageFile === 'demo-lautrec-ambassadeurs.jpg')?.rationale).toBe(why);
-    expect(fs.readFileSync(path.join(__dirname, '..', 'build.mjs'), 'utf8')).toMatch(/Resources\/Demo\/images\/lautrec-ambassadeurs\.jpg', `\$\{web\}\/example\.jpg`/);
+    expect(entries.find(e => e.imageFile === 'demo-mondrian-lozenge.jpg')?.rationale).toBe(why);
+    expect(fs.readFileSync(path.join(__dirname, '..', 'build.mjs'), 'utf8')).toMatch(/Resources\/Demo\/images\/mondrian-lozenge\.jpg', `\$\{web\}\/example\.jpg`/);
     expect(gate).not.toMatch(/'A screen', 'A file', 'A note'/);
   });
 });

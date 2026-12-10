@@ -113,31 +113,31 @@ export function avatarOf(handle: string, kept = 0): AvatarSpec {
 const shapeSVG = (s: Shape) => s.t === 'ellipse' ? `<ellipse cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="${s.fill}"/>`
   : `<path d="${s.d}" fill="${s.fill ?? 'none'}"${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.w ?? 2}" stroke-linecap="round" stroke-linejoin="round"` : ''}/>`;
 
-/** Deterministic geometric studio mark for a person's public page (never a ghost silhouette; no handle text enters the SVG). */
+/** Refined minimalist color-field composition for a person's public page (never a ghost silhouette; no handle text enters the SVG). */
 export function avatarSVG(handle: string, kept = 0, size = 96, cls = 'avatar'): string {
   const a = avatarOf(handle, kept);
   const c = a.tint.body;
   const variant = (EYES.indexOf(a.eyes) * 3 + MARKS.indexOf(a.mark)) % 6;
   const flip = a.side < 0 ? ' transform="translate(120 0) scale(-1 1)"' : '';
-  let mark = '';
+  let comp = '';
   if (variant === 0) {
-    // Architectural arch + sun dot
-    mark = `<path d="M36 92V58a24 24 0 0 1 48 0v34" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/><circle cx="60" cy="48" r="7" fill="${c}"/>`;
+    // Soft overlapping Swiss circles (quiet monochrome depth)
+    comp = `<circle cx="46" cy="54" r="34" fill="${c}" opacity=".14"/><circle cx="78" cy="70" r="24" fill="${c}" opacity=".85"/>`;
   } else if (variant === 1) {
-    // Rising sun over studio horizon
-    mark = `<path d="M32 70a28 28 0 0 1 56 0" fill="${c}"/><path d="M26 84h68" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`;
+    // Diagonal architectural half-plane + crisp horizon dot
+    comp = `<path d="M0 120 120 26V120Z" fill="${c}" opacity=".12"/><circle cx="42" cy="44" r="18" fill="${c}" opacity=".86"/>`;
   } else if (variant === 2) {
-    // Cut diamond & central seed
-    mark = `<path d="M60 28 90 60 60 92 30 60Z" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="60" r="8" fill="${c}"/>`;
+    // Asymmetric editorial grid blocks (Mondrian-inspired proportion)
+    comp = `<rect x="0" y="0" width="66" height="72" fill="${c}" opacity=".12"/><rect x="66" y="72" width="54" height="48" fill="${c}" opacity=".86"/>`;
   } else if (variant === 3) {
-    // Twin offset monoliths
-    mark = `<rect x="34" y="34" width="22" height="52" fill="${c}"/><rect x="64" y="46" width="22" height="40" fill="none" stroke="${c}" stroke-width="4.5"/>`;
+    // Quiet architectural arch shadow + off-center sphere
+    comp = `<path d="M22 120V64a38 38 0 0 1 76 0v56Z" fill="${c}" opacity=".14"/><circle cx="74" cy="48" r="14" fill="${c}" opacity=".86"/>`;
   } else if (variant === 4) {
-    // Concentric botanical rings
-    mark = `<circle cx="60" cy="58" r="28" fill="none" stroke="${c}" stroke-width="4.5"/><circle cx="60" cy="58" r="14" fill="none" stroke="${c}" stroke-width="4.5"/><circle cx="60" cy="58" r="4.5" fill="${c}"/>`;
+    // Layered vertical bands
+    comp = `<rect x="0" y="0" width="44" height="120" fill="${c}" opacity=".12"/><rect x="44" y="0" width="32" height="120" fill="${c}" opacity=".24"/><circle cx="88" cy="60" r="16" fill="${c}" opacity=".86"/>`;
   } else {
-    // Quarter-moon window
-    mark = `<path d="M38 34h44v48H38Z" fill="none" stroke="${c}" stroke-width="4.5"/><path d="M38 82a44 44 0 0 1 44-44" fill="none" stroke="${c}" stroke-width="4.5"/><circle cx="70" cy="48" r="6" fill="${c}"/>`;
+    // Minimalist quarter-circle light plane
+    comp = `<path d="M0 0h92A92 92 0 0 1 0 92Z" fill="${c}" opacity=".14"/><circle cx="78" cy="78" r="18" fill="${c}" opacity=".86"/>`;
   }
-  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${a.tint.bg}"/>${a.around.map(shapeSVG).join('')}<g${flip}>${mark}</g></svg>`;
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${a.tint.bg}"/><g${flip}>${comp}</g>${a.around.length ? `<g opacity=".45">${a.around.map(shapeSVG).join('')}</g>` : ''}</svg>`;
 }

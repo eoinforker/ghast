@@ -317,12 +317,14 @@ describe('rich link embeds', () => {
 });
 
 describe('storage at cost, coming soon', () => {
-  it('shows a quiet storage usage line and an Add storage coming soon row with no fake checkout', () => {
+  it('shows a quiet storage usage line in You and an Add storage coming soon row in Settings with no fake checkout', () => {
     const you = read('src/renderer/views/you.tsx');
+    const sheets = read('src/renderer/views/sheets.tsx');
     expect(you).toContain('<span>Storage</span>');
-    expect(you).toContain('<span>Add storage</span><em>Coming soon</em>');
-    expect(you).toContain('billed at what it costs us, with nothing on top');
-    expect(you).not.toMatch(/checkout|stripe|credit card/i);
+    expect(sheets).toContain('label="Add storage"');
+    expect(sheets).toContain('Coming soon');
+    expect(sheets).toContain('billed at what it costs us, with nothing on top');
+    expect(you + sheets).not.toMatch(/checkout|stripe|credit card/i);
   });
 });
 

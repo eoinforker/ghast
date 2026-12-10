@@ -34,10 +34,10 @@ export interface DerivedCustomTheme extends Theme {
  * cool ink. Each passes WCAG AA for the quiet grey on its paper and its raised surface, and for words on the green.
  */
 export const THEMES: Theme[] = [
-  { id: 'light', name: 'Light', dark: false, paper: '#fafaf8', raised: '#f1f1ee', ink: '#141514', quiet: .64, go: '#0c7a57', goInk: '#0c7a57', onGo: '#ffffff', danger: '#b3261e' },
-  { id: 'dark', name: 'Dark', dark: true, paper: '#121312', raised: '#1b1c1b', ink: '#ededea', quiet: .6, go: '#3ddba4', goInk: '#3ddba4', onGo: '#08130e', danger: '#ff7b72' },
-  { id: 'dusk', name: 'Dusk', dark: true, paper: '#1e1915', raised: '#28221d', ink: '#f3e7d7', quiet: .62, go: '#46d3a0', goInk: '#5fdcae', onGo: '#0b1711', danger: '#ff8f7e' },
-  { id: 'dawn', name: 'Dawn', dark: false, paper: '#f6f3ee', raised: '#ece8e1', ink: '#1a2030', quiet: .71, go: '#0c7a57', goInk: '#0a6a4c', onGo: '#ffffff', danger: '#a8241c' },
+  { id: 'light', name: 'Light', dark: false, paper: '#ffffff', raised: '#f4f4f2', ink: '#111111', quiet: .64, go: '#0c7a57', goInk: '#0c7a57', onGo: '#ffffff', danger: '#b3261e' },
+  { id: 'dark', name: 'Dark', dark: true, paper: '#0d0d0d', raised: '#171717', ink: '#f0f0ed', quiet: .6, go: '#3ddba4', goInk: '#3ddba4', onGo: '#08130e', danger: '#ff7b72' },
+  { id: 'dusk', name: 'Dusk', dark: true, paper: '#161b26', raised: '#1f2635', ink: '#edf0f7', quiet: .64, go: '#e6a253', goInk: '#eeb36d', onGo: '#141009', danger: '#ff8f7e' },
+  { id: 'dawn', name: 'Dawn', dark: false, paper: '#f4ede1', raised: '#eae0d0', ink: '#221c16', quiet: .71, go: '#a63e1e', goInk: '#99371a', onGo: '#ffffff', danger: '#9e231b' },
 ];
 
 export const APPEARANCES: [Exclude<Appearance, 'custom'>, string][] = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark'], ['dusk', 'Dusk'], ['dawn', 'Dawn']];

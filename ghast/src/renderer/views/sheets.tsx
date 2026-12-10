@@ -59,15 +59,12 @@ export function ModePicker({ mode, set, only }: { mode: Settings['mode']; set: (
   return <div className="modes" role="radiogroup" aria-label="Documenting">{MODES.map((m, i) => <button key={m.id} role="radio" aria-checked={mode === m.id} tabIndex={mode === m.id ? 0 : -1} className={mode === m.id ? 'on' : ''} onClick={() => set(m.id)} onKeyDown={e => move(e, i)}><i /><b>{m.name}</b><span>{m.text}</span></button>)}</div>;
 }
 
-const ALL_SECTIONS = [['documenting', 'Documenting'], ['capturing', 'Capturing'], ['appearance', 'Appearance'], ['intelligence', 'Intelligence'], ['agents', 'Agents'], ['archive', 'Archive'], ['account', 'Account'], ['teams', 'Teams'], ['about', 'About']] as const;
+const ALL_SECTIONS = [['general', 'General'], ['capture', 'Capture'], ['agents', 'Agents & AI'], ['archive', 'Archive'], ['about', 'About']] as const;
 type SectionID = typeof ALL_SECTIONS[number][0];
-// In a browser there is nothing to capture with and nowhere safe to keep a key: those sections are the desktop app's, and one line says so.
-const SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'documenting' && id !== 'capturing' && id !== 'intelligence') : ALL_SECTIONS;
+const SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : ALL_SECTIONS;
 
 /**
- * Settings: a page, not a dialog. The sections are listed on the left and
- * set out on the right as ruled rows, one thing to a row. Everything is
- * kept the moment it is changed; there is nothing to save or cancel.
+ * Settings: a calm, Notion/Are.na-clear page of five focused sections. Every change saves at once.
  */
 export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void }) {
   const s = state.settings;
@@ -75,9 +72,8 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const [key, setKey] = useState(s.ai.key ?? '');
   const [figma, setFigma] = useState(s.figmaToken ?? '');
   const [apps, setApps] = useState(s.workApps.join(', '));
+  const [customOpen, setCustomOpen] = useState(s.appearance === 'custom');
   const [at, setAt] = useState<SectionID>(SECTIONS[0][0]);
-  // On a phone the settings are rows that each open a page of their own (Figma's settings on Android), not the desk's
-  // long page squeezed under a rail of tabs that scrolls sideways.
   const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 600px)').matches);
   const [sub, setSub] = useState<SectionID | null>(null);
   useEffect(() => { const m = matchMedia('(max-width: 600px)'), f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
@@ -87,11 +83,9 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const update = updateRow(state.update);
   const host = state.account?.url.replace(/^https?:\/\//, '');
-  // Where the app in front can't be known, quiet and remind can't run. That is said here, where they would be chosen.
   const cant = state.front && !state.front.ok ? frontSays(state.front.why) : null;
-  const kept = state.keeping === 'keychain' ? `Kept on this computer, sealed by ${mac ? 'the Keychain' : win ? 'Windows' : 'the desktop’s keyring'}.` : `Kept on this computer, in Ghast’s settings file, as typed: there is no ${mac || win ? 'keychain' : 'keyring'} here to seal it with.`;
+  const kept = state.keeping === 'keychain' ? `Sealed in ${mac ? 'macOS Keychain' : win ? 'Windows Credential Manager' : 'the system keyring'}.` : 'Saved in Ghast’s local settings file on this computer.';
 
-  // The list on the left follows the page: the section nearest the top is the one marked.
   const onScroll = () => {
     const el = main.current; if (!el) return;
     const top = el.getBoundingClientRect().top + 90;
@@ -118,7 +112,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
       <div className="focus-top">
         <button className="round" onClick={() => narrow && sub ? (setSub(null), main.current?.scrollTo(0, 0)) : onClose()} aria-label="Back" title="Back"><Icon d={I.back} /></button>
         <span className="where"><button onClick={onClose}>Ghast</button> / {narrow && sub ? <><button onClick={() => setSub(null)}>Settings</button> / {SECTIONS.find(x => x[0] === sub)![1]}</> : 'Settings'}</span>
-        <span className="set-kept">Kept as you change them</span>
+        <span className="set-kept">Saved automatically</span>
       </div>
       <div className="set-page" ref={main} onScroll={onScroll}>
         <nav className="set-nav" aria-label="Settings sections">
@@ -127,84 +121,76 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
         <div className="set-main">
           <h1>Settings</h1>
 
-          {!onWeb && Section({ id: 'documenting', note: 'How much Ghast does on its own while work is going on.', children: <>
+          {Section({ id: 'general', note: 'Your profile, paper theme, and private account sync.', children: <>
+            <Row label="Profile" hint="Name and photo shown in the dock and on your page."><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
+            <Row label="Theme" hint="Light, Dark, Dusk, Dawn, or match your system."><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => { setCustomOpen(false); save({ appearance: a }); }} /></Row>
+            <Row label="Custom paper & accent" hint="Fine-tune your own paper and accent within WCAG AA contrast."><button type="button" className="btn" aria-expanded={customOpen} onClick={() => setCustomOpen(v => !v)}>{customOpen ? 'Hide' : s.appearance === 'custom' ? 'Edit custom' : 'Customize…'}</button></Row>
+            {customOpen && <CustomThemeEditor value={s.customTheme} active={s.appearance === 'custom'} onChange={customTheme => save({ appearance: 'custom', customTheme })} />}
+            {state.account ? <>
+              <Row label={`@${state.account.handle}`} hint={`Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
+              {!onWeb && <Row label="Private cloud sync" hint={s.sync === true ? `${statusLine(state.sync) || 'On'}. Synced privately across your devices.` : `Off. Archive stays on this computer only.`}>
+                <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'Private sync turned on' : 'Private sync paused'); }} />
+              </Row>}
+              <Row label="Add storage" hint="Extra synced storage is billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
+              <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
+            </> : <Row label="Account" hint="Optional. Everything stays local until you sign in to sync or share."><button className="btn" onClick={onAccount}>Sign in or create account</button></Row>}
+          </> })}
+
+          {!onWeb && Section({ id: 'capture', note: 'How Ghast captures work on this computer.', children: <>
             {cant && <div className="set-cant" role="note"><b>{cant.title}</b><p>{cant.text}</p></div>}
             <ModePicker mode={s.mode} set={mode => save({ mode })} only={!!cant} />
-            <Row label="Pick up my screenshots" hint={`Anything taken with ${mac ? '⇧⌘4 or ⇧⌘5' : win ? 'Win+Shift+S or PrtSc' : 'the system’s own screenshot key'} lands in the current project on its own. The habit already there is enough.`}><Toggle label="Pick up my screenshots" on={s.watchScreenshots} set={v => save({ watchScreenshots: v })} /></Row>
-            {!cant && <Row label="Automatic capture every" hint="Only while one of the design tools is in front and someone is at the keyboard. A picture that looks like the last one is thrown away.">
+            <Row label="Pick up screenshots" hint={`Auto-import captures taken with ${mac ? '⇧⌘4 or ⇧⌘5' : win ? 'Win+Shift+S' : 'your screenshot key'}.`}><Toggle label="Pick up my screenshots" on={s.watchScreenshots} set={v => save({ watchScreenshots: v })} /></Row>
+            <Row label={`Double-tap ${mac ? '⌘' : 'Ctrl'}`} hint={state.doubleTap ? 'Active in any app.' : `Fallback shortcut: ${state.shortcut}.`}><Toggle label="Double-tap to capture" on={s.doubleTap} set={v => save({ doubleTap: v })} /></Row>
+            <Row label="Shortcut" hint="Works in any app."><kbd>{state.shortcut}</kbd></Row>
+            <Row label="Ask why after capture" hint="Show a one-line prompt on the capture card."><Toggle label="Ask for the why after a capture" on={s.askWhy} set={v => save({ askWhy: v })} /></Row>
+            {!cant && <Row label="Auto-capture cadence" hint="While a design tool is active; duplicate frames are skipped.">
               <Choose label="Automatic capture every" value={s.autoMinutes} disabled={s.mode === 'off'} options={[5, 10, 15, 30].map(m => [m, `${m} minutes`] as const)} set={m => save({ autoMinutes: m })} />
             </Row>}
-            {!cant && <Row label="Design tools" hint="Automatic capture and reminders only happen in these. Matched in the app’s name, separated by commas.">
+            {!cant && <Row label="Design tools" hint="Comma-separated app names watched for automatic capture.">
               <input className="wide" aria-label="Design tools" value={apps} spellCheck={false} onChange={e => setApps(e.target.value)} onBlur={() => save({ workApps: apps.split(',').map(a => a.trim()).filter(Boolean) })} />
             </Row>}
-            {!cant && s.mode === 'remind' && <Row label="Reminders a day, at most" hint="Each one let go doubles the wait before the next.">
+            {!cant && s.mode === 'remind' && <Row label="Daily reminder cap" hint="Each dismissed prompt doubles the wait before the next.">
               <Choose label="Reminders a day, at most" value={s.nudgeDailyLimit} options={[1, 2, 3].map(n => [n, String(n)] as const)} set={n => save({ nudgeDailyLimit: n })} />
             </Row>}
-            <Row label="Weekly look-back" hint="Once a week Ghast shows what was made and asks a few short questions. That is where the whys get written, not in the middle of the work.">
+            <Row label="Weekly look-back" hint="Quiet weekly prompt to review captures and add whys.">
               {s.weeklyReview && <><Choose label="Day of the look-back" value={s.reviewDay} options={days.map((d, i) => [i, d] as const)} set={d => save({ reviewDay: d })} />
                 <Choose label="Hour of the look-back" value={s.reviewHour} options={[9, 12, 15, 16, 17, 18].map(h => [h, `${h}:00`] as const)} set={h => save({ reviewHour: h })} /></>}
               <Toggle label="Weekly look-back" on={s.weeklyReview} set={v => save({ weeklyReview: v })} />
             </Row>
+            {mac && !state.screenAccess && <Row label="Screen Recording" hint="Required for area capture and recordings."><button className="btn" onClick={() => call('openScreenSettings')}>Open System Settings</button></Row>}
           </> })}
 
-          {!onWeb && Section({ id: 'capturing', children: <>
-            <Row label={`Double-tap ${mac ? '⌘' : 'Ctrl'} to capture`} hint={state.doubleTap ? 'On. Select something first and Ghast keeps it as what it is.' : !s.doubleTap ? `Off. ${state.shortcut} captures.` : mac ? `Needs Accessibility access (System Settings → Privacy & Security). Until then, ${state.shortcut} does the same.` : `Not available right now. ${state.shortcut} does the same.`}><Toggle label="Double-tap to capture" on={s.doubleTap} set={v => save({ doubleTap: v })} /></Row>
-            <Row label="Shortcut" hint="Works in any app, whether or not the double tap does."><kbd>{state.shortcut}</kbd></Row>
-            <Row label="Ask for the why after a capture" hint="A one-line field on the card. Off: the card just confirms, and reasons are added in the look-back."><Toggle label="Ask for the why after a capture" on={s.askWhy} set={v => save({ askWhy: v })} /></Row>
-            {mac && !state.screenAccess && <Row label="Screen Recording access" hint="Needed for area captures, recordings and automatic capture."><button className="btn" onClick={() => call('openScreenSettings')}>Open System Settings</button></Row>}
+          {Section({ id: 'agents', note: 'Connect AI tools to your design standards via MCP, or enable optional capture descriptions.', children: <>
+            <AgentAccess state={state} toast={toast} />
+            {!onWeb && <>
+              <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off. Nothing leaves your computer.' : 'Uses your own key to describe captures and answer Ask queries.'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
+              {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
+            </>}
           </> })}
 
-          {Section({ id: 'appearance', children: <>
-            <Row label="Theme" hint="Light, Dark, Dusk or Dawn. System follows the computer."><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
-            <Row label="Custom theme" hint="Tune paper and accent within quiet tones; contrast stays at WCAG AA."><CustomThemeEditor value={s.customTheme} active={s.appearance === 'custom'} onChange={customTheme => save({ appearance: 'custom', customTheme })} /></Row>
+          {onWeb && Section({ id: 'archive', note: 'Synced privately with your account and cached locally for offline use.', children: <>
+            <Row label="Contents" hint={inIt(state)} />
+            <Row label="Sync status" hint={statusLine(state.sync) || 'Up to date'} />
+            <Row label="Import folder" hint="Subfolders become projects, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
+            {onArena && <Row label="Are.na" hint="Import any public channel into a project."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
           </> })}
-
-          {!onWeb && Section({ id: 'intelligence', note: 'Optional. With a key of your own, Ghast adds a factual line to each capture (“Checkout screen with three plan cards”) so it is easier to find and group. It describes what it sees. It never writes a reason, and nothing in Ghast needs it. Ask also uses the key to plan a search: it sends the question with the titles and whys in reach, never pictures, and says so beside the answer.', children: <>
-            <Row label="Provider" hint={s.ai.provider === 'none' ? 'Off. Nothing is sent to a model.' : 'Pictures of new captures, and Ask’s titles and whys, go to this provider with your key.'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
-            {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
+          {!onWeb && Section({ id: 'archive', note: 'Plain files on disk — back up, move, or export anytime.', children: <>
+            <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open folder</button></Row>
+            <Row label="Contents" hint={inIt(state)} />
+            <Row label="Import folder" hint="Subfolders become projects, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
+            {onArena && <Row label="Are.na" hint="Import any public channel into a project."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
+            <Row label="Margin archive" hint="Bring over an existing Margin folder without modifying it."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} moments brought over`); }}>Import…</button></Row>
+            <Row label="Figma token" hint={`Optional personal read token for pulling named versions. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
           </> })}
-
-          {Section({ id: 'agents', note: 'Who may read your design memory: what Ghast has learned of your taste, with the blocks it came from. Nobody, until you say so here or on the Memory page.', children: <AgentAccess state={state} toast={toast} /> })}
-
-          {onWeb && Section({ id: 'archive', note: 'In the account, privately. This browser keeps a copy so it opens at once and keeps working without a connection; signing out clears that copy.', children: <>
-            <Row label="In it" hint={inIt(state)} />
-            <Row label="In step with the account" hint={`${statusLine(state.sync) || 'Starting'}. What is added or changed here is in Ghast on every computer signed in to the account, and the other way round.`} />
-            <Row label="Import a folder" hint="Pictures, video and files. Each subfolder becomes a project, keeping file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose a folder…</button></Row>
-            {onArena && <Row label="Are.na" hint="Bring a channel in, ready for your whys."><button className="btn" onClick={onArena}>Import a channel…</button></Row>}
-          </> })}
-          {!onWeb && Section({ id: 'archive', note: 'A folder of plain files. It can be backed up, moved or read without Ghast.', children: <>
-            <Row label="Where it lives" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open folder</button></Row>
-            <Row label="In it" hint={inIt(state)} />
-            <Row label="Import a folder" hint="Pictures, video and files. Each subfolder becomes a project, keeping file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose a folder…</button></Row>
-            {onArena && <Row label="Are.na" hint="Bring a channel in, ready for your whys."><button className="btn" onClick={onArena}>Import a channel…</button></Row>}
-            <Row label="Coming from Margin?" hint="Bring a Margin archive over as it is. Nothing in the original is changed."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} moments brought over`); }}>Bring it in…</button></Row>
-            <Row label="Figma token" hint={`Only for pulling a file’s named versions into a project. A personal access token with file read access. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
-          </> })}
-
-          {Section({ id: 'account', note: 'An account keeps a private copy of the archive, so it is there on every computer signed in to it, and it is where rooms are shared from. Only the account can read its copy. Nothing is public unless it is shared.', children: <>
-            <Row label="Picture" hint="Shown on your You tile and your page. Upload a photo or pick a badge."><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
-            {state.account
-            ? <>
-              <Row label={`@${state.account.handle}`} hint={`Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
-              {!onWeb && <Row label="Private copy" hint={s.sync === true
-                ? `${statusLine(state.sync) || 'On'}. The whole archive is kept in @${state.account.handle}’s account on ${host}, where only this account can read it. A project can be left out, from its own sheet.`
-                : `Off. Nothing of the archive is sent to ${host}. Turn it on to have the archive on every computer signed in to @${state.account.handle}.`}>
-                <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'A private copy is being kept in your account' : 'Stopped. What is already in the account stays there until the account is deleted'); }} />
-              </Row>}
-              <Row label="Add storage" hint="Extra synced storage is billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
-              <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
-            </>
-            : <Row label="Not signed in" hint="Everything is on this computer, and nowhere else."><button className="btn" onClick={onAccount}>Sign in or create an account</button></Row>}
-          </> })}
-
-          {Section({ id: 'teams', note: 'Ghast is free, forever, for every individual. Teams are the only thing Ghast will charge for, and they are in free preview: nothing is charged, and nothing of yours is in a team until you share it.', children: <TeamsRows state={state} onTeam={id => onTeam?.(id)} toast={toast} /> })}
 
           {Section({ id: 'about', children: <>
-            <Row label={`Ghast ${state.version}`} hint={update ? update.text : onWeb ? 'In a browser.' : state.platform === 'darwin' ? 'For macOS.' : state.platform === 'win32' ? 'For Windows.' : 'For Linux.'}>{update && <button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button>}</Row>
-            {state.update && (state.update.mode !== 'off' || s.updates === false) && <Row label="Look for new versions" hint="Now and then Ghast asks GitHub whether a newer version exists. Nothing about you or your work is sent, and nothing restarts without asking."><Toggle label="Look for new versions" on={s.updates !== false} set={v => save({ updates: v })} /></Row>}
+            <Row label={`Ghast ${state.version}`} hint={update ? update.text : onWeb ? 'Web app' : state.platform === 'darwin' ? 'macOS' : state.platform === 'win32' ? 'Windows' : 'Linux'}>{update && <button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button>}</Row>
+            {state.update && (state.update.mode !== 'off' || s.updates === false) && <Row label="Check for updates" hint="Checks GitHub releases quietly without sending archive data."><Toggle label="Look for new versions" on={s.updates !== false} set={v => save({ updates: v })} /></Row>}
+            <TeamsRows state={state} onTeam={id => onTeam?.(id)} toast={toast} />
           </> })}
-          {onWeb && <OnComputer>Automatic capture, reminders, the capture shortcut, and the keys for a model or for Figma are set in Ghast on a computer. They stay as they are set there.</OnComputer>}
-          <p className="set-foot"><Mark size={12} /> {onWeb ? 'The archive lives privately in the account.' : 'The archive lives on this computer and, with an account, privately in that account.'} Nothing is public unless it is shared.</p>
+
+          {onWeb && <OnComputer>Automatic capture, shortcuts, and local API keys are managed in the desktop app.</OnComputer>}
+          <p className="set-foot"><Mark size={12} /> Local-first. Nothing is public unless you share it.</p>
         </div>
       </div>
     </div>

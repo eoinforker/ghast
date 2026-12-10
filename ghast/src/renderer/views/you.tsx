@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ACCENT_SWATCHES, APPEARANCES, CustomTheme, DEFAULT_CUSTOM, PAPER_SWATCHES, deriveCustomTheme } from '../../core/look';
 import { DocMode } from '../../core/types';
-import { statusLine } from '../../core/syncstatus';
 import { AppState, call, downloadPage, onWeb } from '../api';
 import { Avatar } from '../avatar';
-import { Mascot, Pop, Seg } from '../parts';
+import { Pop, Seg } from '../parts';
 import { ConnectSheet } from './memory';
 
 const GB = 1024 ** 3, MB = 1024 ** 2;
@@ -61,43 +60,34 @@ export function CustomThemeEditor({ value, active, onChange }: { value?: CustomT
 }
 
 /**
- * You: one short menu. Who you are, the theme (four presets, System, or a restrained custom theme), your agents with
- * the address they use, storage, and settings. Ghast's promise is said once at the foot, quietly.
+ * You: a calm, Notion/Are.na-simple menu. Your page, Theme, Settings (where Agents, Capture, Custom theme,
+ * and Teams live cleanly), and your account. Zero clutter.
  */
-export function YouMenu({ state, web, mode, canFront, update, shelfNew, phone, onPage, onSettings, onAccount, onAgents, onTeams, onClose, toast }: {
-  state: AppState; web: boolean; mode: DocMode; canFront: boolean; update: { text: string; button: string; action: string } | null; shelfNew: boolean; phone: boolean;
-  onPage: () => void; onSettings: () => void; onAccount: () => void; onAgents: () => void; onTeams: () => void; onClose: () => void; toast: (t: string) => void;
+export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount, onClose, toast }: {
+  state: AppState; web?: boolean; mode?: DocMode; canFront?: boolean; update: { text: string; button: string; action: string } | null; shelfNew: boolean; phone?: boolean;
+  onPage: () => void; onSettings: () => void; onAccount: () => void; onAgents?: () => void; onTeams?: () => void; onClose: () => void; toast: (t: string) => void;
 }) {
-  const [more, setMore] = useState(false);
-  const [tuning, setTuning] = useState(state.settings.appearance === 'custom');
   const store = useStorage(!!state.account);
-  const mcp = state.account ? `${state.account.url.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/api/memory/mcp` : 'On this computer';
   const prof = state.settings.profile;
   const displayName = prof?.name || state.account?.name || '';
   const name = displayName || (state.account ? `@${state.account.handle}` : 'You');
   const isCustom = state.settings.appearance === 'custom';
-  const custom = state.settings.customTheme ?? DEFAULT_CUSTOM;
-  const preview = deriveCustomTheme(custom);
   return (
     <Pop className="me-menu you-menu" label="You" onClose={onClose}>
-      <button className="you-who pop-row" onClick={onPage}><Avatar handle={state.account?.handle ?? ''} kept={0} size={28} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} /><span><b>{name}</b><em>{shelfNew ? 'New on your shelf' : 'Your page'}</em></span></button>
+      <button className="you-who pop-row" onClick={onPage}>
+        <Avatar handle={state.account?.handle ?? ''} kept={0} size={30} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} />
+        <span><b>{name}</b><em>{shelfNew ? 'New on your shelf' : 'Your page'}</em></span>
+      </button>
       {update && <div className="pop-line update"><span>{update.text}</span><button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button></div>}
-      <div className="pop-line theme-line"><span>Theme</span><Seg label="Theme" value={isCustom ? '' as any : (state.settings.appearance ?? 'system')} options={APPEARANCES} set={a => { setTuning(false); call('saveSettings', { appearance: a }); }} /></div>
-      <button className="pop-row" onClick={() => setTuning(t => !t)} aria-expanded={tuning}><span>Custom theme</span><em className="ct-badge">{isCustom && <i className="ct-dot" style={{ background: preview.go }} />}{isCustom ? 'On' : 'Tune…'}</em></button>
-      {tuning && <CustomThemeEditor value={custom} active={isCustom} onChange={next => call('saveSettings', { appearance: 'custom', customTheme: next })} />}
-      {!web && (canFront
-        ? <div className="pop-line"><span>Documenting</span><Seg label="Documenting" value={mode} options={[['quiet', 'Quiet'], ['remind', 'Remind'], ['off', 'Off']] as const} set={m => call('saveSettings', { mode: m })} /></div>
-        : <div className="pop-line"><span>Automatic capture is off <em>(can’t run on this desktop)</em></span><button className="btn" onClick={onSettings}>Why</button></div>)}
-      <button className="pop-row" onClick={onAgents}><span>Agents</span><em className="mono">{mcp}</em></button>
-      {state.account && <div className="pop-line storage-line"><span>Storage</span><em>{store ? `${size(store.used)} of ${size(store.included)}` : statusLine(state.sync) || '…'}</em></div>}
-      {state.account && <button className="pop-row" onClick={() => setMore(m => !m)} aria-expanded={more}><span>Add storage</span><em>Coming soon</em></button>}
-      {more && <p className="you-store" role="note">{store ? `${size(store.included)} free in your account. ` : ''}Extra storage is billed at what it costs us, with nothing on top — coming soon.</p>}
-      <button className="pop-row" onClick={onTeams}><span>Teams</span></button>
-      <button className="pop-row" onClick={onSettings}><span>Settings</span></button>
+      <div className="pop-line theme-line">
+        <span>Theme</span>
+        <Seg label="Theme" value={isCustom ? '' as any : (state.settings.appearance ?? 'system')} options={APPEARANCES} set={a => call('saveSettings', { appearance: a })} />
+      </div>
+      {state.account && store && <div className="pop-line storage-line"><span>Storage</span><em>{size(store.used)} of {size(store.included)}</em></div>}
+      <button className="pop-row" onClick={onSettings}><span>Settings</span><em>Capture, agents &amp; theme</em></button>
       {state.account
         ? <button className="pop-row" onClick={async () => { await call('signOut'); onClose(); toast('Signed out'); }}><span>Sign out</span></button>
         : <button className="pop-row" onClick={onAccount}><span>{state.sessionEnded ? 'Signed out elsewhere. Sign in' : 'Sign in to sync and share'}</span></button>}
-      <p className="you-foot"><Mascot size={30} /><span>Free, open source, on your computer, with optional sync.</span></p>
     </Pop>
   );
 }

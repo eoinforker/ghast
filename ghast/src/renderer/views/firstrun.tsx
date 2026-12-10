@@ -14,23 +14,25 @@ import { I, Icon, Mark, Mascot } from '../parts';
  * and respects reduced motion.
  */
 export type Step = 'welcome' | 'you' | 'make' | 'demo' | 'capture' | 'standard';
-export const MAKES: [string, string, string][] = [
-  ['posters', 'Posters and print', 'Layout, ink & paper'],
-  ['interfaces', 'Interfaces', 'Flows, states & craft'],
-  ['type', 'Type', 'Letters & proportion'],
-  ['brand', 'A brand', 'Identity & voice'],
-  ['art', 'Art', 'Studies & references'],
-  ['garden', 'A digital garden', 'Notes, links & essays'],
-  ['spaces', 'Spaces', 'Light & materials'],
-  ['film', 'Film', 'Frames & pacing'],
+export interface MakeItem { id: string; name: string; note: string; color: string; tint: string; icon: string }
+export const MAKES: MakeItem[] = [
+  { id: 'posters', name: 'Posters and print', note: 'Layout, ink & paper', color: '#c2410c', tint: 'rgba(194, 65, 12, .11)', icon: 'M3 2.5h10v11H3ZM5.5 5.5h5M5.5 8h5M5.5 10.5h3' },
+  { id: 'interfaces', name: 'Interfaces', note: 'Flows, states & craft', color: '#1d4ed8', tint: 'rgba(29, 78, 216, .11)', icon: 'M2 3.5h12v9H2ZM2 6.5h12M6 6.5v6' },
+  { id: 'type', name: 'Type', note: 'Letters & proportion', color: '#a16207', tint: 'rgba(161, 98, 7, .12)', icon: 'M3 13 6.8 3h.4L11 13M4.4 9.5h5.2M11.5 13h2' },
+  { id: 'brand', name: 'A brand', note: 'Identity & voice', color: '#0c7a57', tint: 'rgba(12, 122, 87, .12)', icon: 'M8 2.2 13.5 8 8 13.8 2.5 8ZM8 6.2v3.6M6.2 8h3.6' },
+  { id: 'art', name: 'Art', note: 'Studies & references', color: '#be185d', tint: 'rgba(190, 24, 93, .11)', icon: 'M8 2.5a5.5 5.5 0 1 0 5.5 5.5c0-1.1-.8-1.8-1.8-1.8h-1a1.5 1.5 0 0 1-1.5-1.5v-.7A1.5 1.5 0 0 0 8 2.5ZM5.4 7h.01M7.8 5.2h.01M5.8 10h.01' },
+  { id: 'garden', name: 'A digital garden', note: 'Notes, links & essays', color: '#15803d', tint: 'rgba(21, 128, 61, .12)', icon: 'M8 13.5V7M8 8.5c0-3 2.3-5 5-5 0 2.7-2 5-5 5ZM8 9.5c0-2.6-2-4.3-4.5-4.3 0 2.4 1.8 4.3 4.5 4.3Z' },
+  { id: 'spaces', name: 'Spaces', note: 'Light & materials', color: '#475569', tint: 'rgba(71, 85, 105, .13)', icon: 'M3.5 13.5V7a4.5 4.5 0 0 1 9 0v6.5M2 13.5h12M6.5 13.5v-3h3v3' },
+  { id: 'film', name: 'Film', note: 'Frames & pacing', color: '#4338ca', tint: 'rgba(67, 56, 202, .11)', icon: 'M2.5 3.5h11v9h-11ZM5 3.5v9M11 3.5v9M2.5 6.5H5M2.5 9.5H5M11 6.5h2.5M11 9.5h2.5' },
 ];
 const PAPER_SWATCHES: { id: Exclude<Appearance, 'system' | 'custom'>; name: string; bg: string; ink: string; accent: string }[] = [
-  { id: 'light', name: 'Light', bg: '#fafaf8', ink: '#141514', accent: '#0c7a57' },
-  { id: 'dark', name: 'Dark', bg: '#121312', ink: '#ededea', accent: '#3ddba4' },
-  { id: 'dusk', name: 'Dusk', bg: '#1e1915', ink: '#f3e7d7', accent: '#46d3a0' },
-  { id: 'dawn', name: 'Dawn', bg: '#f6f3ee', ink: '#1a2030', accent: '#0c7a57' },
+  { id: 'light', name: 'Light', bg: '#ffffff', ink: '#111111', accent: '#0c7a57' },
+  { id: 'dark', name: 'Dark', bg: '#0d0d0d', ink: '#f0f0ed', accent: '#3ddba4' },
+  { id: 'dusk', name: 'Dusk', bg: '#161b26', ink: '#edf0f7', accent: '#e6a253' },
+  { id: 'dawn', name: 'Dawn', bg: '#f4ede1', ink: '#221c16', accent: '#a63e1e' },
 ];
-const DEMO_WHY = 'Yellow paper doing the work of light.';
+const DEMO_WHY = 'Red, yellow, blue and black, used as information. Every colour has a job.';
+const PREFERRED_PICKS = /byrne|dow-lily|hokusai-summit|delany|dow-sky-1|beardsley|aubin|harris/i;
 const ROOM_ICON = 'M3.5 14V7.5a4.5 4.5 0 0 1 9 0V14M2 14h12M6.5 14v-3.5h3V14';
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
@@ -44,7 +46,7 @@ function usePool(state: AppState): Work[] {
   useEffect(() => {
     if (!onWeb) return;
     fetch('example/glasshouse.json').then(r => r.ok ? r.json() : []).then((list: Entry[]) => setWeb(list.filter(e => e.imageFile).map(e => ({
-      src: `example/${e.imageFile!.replace(/^demo-/, '').replace(/\.\w+$/, '.webp')}`, title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height })))).catch(() => {});
+      src: `example/${e.imageFile!.replace(/^demo-/, '').replace(/\.\w+$/, '.webp')}`, title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height, file: e.imageFile })))).catch(() => {});
   }, []);
   return useMemo(() => onWeb ? web : state.entries.filter(e => e.example && e.imageFile && /\.(jpe?g|png|webp)$/i.test(e.imageFile)).map(e => ({ src: media(e.imageFile!), title: e.title || e.label || '', why: e.rationale, w: e.width, h: e.height, file: e.imageFile })), [web, state.entries]);
 }
@@ -70,9 +72,11 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const pool = usePool(state);
   const box = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const project = make ? MAKES.find(m => m[0] === make)![1] : 'First project';
-  const demo = pool.find(w => /champagne/i.test(w.title)) ?? pool[0];
-  const perch = onWeb ? { src: 'example.jpg', title: 'Ambassadeurs, Toulouse-Lautrec', why: 'One red scarf carries the whole poster from across the street.' } : pool.find(w => /bruant|ambassadeurs/i.test(w.title)) ?? pool[1] ?? pool[0];
+  const project = make ? MAKES.find(m => m.id === make)!.name : 'First project';
+  const demo = pool.find(w => /euclid|byrne/i.test(w.title) || /byrne/i.test(w.file || '')) ?? pool[0];
+  const perch = onWeb
+    ? { src: 'example.jpg', title: 'Lozenge Composition, Mondrian', why: 'Four colours and a lot of white, and none of it is decoration.' }
+    : pool.find(w => /mondrian|lozenge/i.test(w.title) || /mondrian/i.test(w.file || '')) ?? pool[0];
 
   const stepIndex = steps.indexOf(step);
   const next = () => { if (stepIndex < steps.length - 1) go(steps[stepIndex + 1]); else finish(); };
@@ -136,7 +140,8 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const whys = kept.map(k => k.why).filter(Boolean);
   const standard = useMemo(() => step === 'standard' ? firstStandard(project, whys) : null, [step]);
   const used = new Set(kept.map(k => k.work.src));
-  const picks = pool.filter(w => !used.has(w.src) && w.src !== demo?.src).slice(0, 6);
+  const avail = pool.filter(w => !used.has(w.src) && w.src !== demo?.src && w.src !== perch?.src);
+  const picks = [...avail.filter(w => PREFERRED_PICKS.test(w.file || w.src)), ...avail.filter(w => !PREFERRED_PICKS.test(w.file || w.src))].slice(0, 6);
   const n = kept.length;
   const prof = state.settings.profile;
   const displayName = prof?.name || state.account?.name || '';
@@ -267,10 +272,15 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
             <h1 tabIndex={-1}>what do you make?</h1>
             <p className="fr-sub center">We’ll start your first project with it — you can rename or add more anytime.</p>
             <div className="fr-choices" role="group" aria-label="What do you make?">
-              {MAKES.map(([id, name, note]) => (
-                <button key={id} className="fr-soft" onClick={() => { setMake(id); go('demo'); }}>
-                  <b>{name}</b>
-                  <span>{note}</span>
+              {MAKES.map(m => (
+                <button key={m.id} className="fr-soft" onClick={() => { setMake(m.id); go('demo'); }}>
+                  <span className="fr-craft-ico" style={{ background: m.tint, color: m.color }} aria-hidden="true">
+                    <Icon d={m.icon} size={16} />
+                  </span>
+                  <div className="fr-craft-copy">
+                    <b>{m.name}</b>
+                    <span>{m.note}</span>
+                  </div>
                 </button>
               ))}
             </div>

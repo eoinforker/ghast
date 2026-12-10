@@ -91,7 +91,7 @@ const PASSWORD = 'correct horse battery';
     assert.match(await mira.page.locator('.gate h1').innerText(), /welcome back\./);
     assert.equal(await mira.page.locator('.gate-top a').getAttribute('href'), 'https://ghast.example/download/');
     // One real work from the example, and its why; the button is ready before anything is typed, and says what is missing.
-    assert.match(await mira.page.locator('.gate-work .why').innerText(), /One red scarf/);
+    assert.match(await mira.page.locator('.gate-work .why').innerText(), /Four colours and a lot of white/);
     assert.equal(await mira.page.locator('.gate .btn.primary').isDisabled(), false);
     await mira.page.locator('.gate .btn.primary').click();
     assert.match(await mira.page.locator('.gate .acct-error[role=alert]').innerText(), /handle or email/);
