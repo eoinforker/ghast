@@ -5,7 +5,7 @@
 import { nativeImage, net } from 'electron';
 import * as fs from 'node:fs';
 import type { Archive } from '../core/store';
-import { EmbedFacts, entryFields, fetchable, fromHTML, fromOEmbed, mergeFacts, oembedURL } from '../core/embed';
+import { EmbedFacts, entryFields, fetchable, fillGaps, fromHTML, fromOEmbed, mergeFacts, oembedURL } from '../core/embed';
 
 const PICTURE_MAX = 8 * 1024 * 1024, PAGE_MAX = 1024 * 1024;
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
@@ -23,9 +23,9 @@ export async function factsOf(link: string): Promise<EmbedFacts> {
   if (o) { const r = await get(o); if (r?.ok) facts = fromOEmbed(await r.json().catch(() => null)); }
   if ((facts.title && facts.thumbnail) || facts.text) return facts;
   const r = await get(link);
-  if (!r?.ok || !/text\/html|xhtml/i.test(r.headers.get('content-type') ?? '')) return facts;
+  if (!r?.ok || !/text\/html|xhtml/i.test(r.headers.get('content-type') ?? '')) return fillGaps(link, facts);
   const html = (await r.text().catch(() => '')).slice(0, PAGE_MAX);
-  return mergeFacts(facts, fromHTML(html, r.url || link));
+  return fillGaps(link, mergeFacts(facts, fromHTML(html, r.url || link)));
 }
 
 /** Reads a kept link and fills its block in. Returns the block as it now is, or null if nothing could be learned. */

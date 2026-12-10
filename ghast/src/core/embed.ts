@@ -87,6 +87,48 @@ export function playerOf(link: string): { src: string; provider: string } | null
   return src && PLAYER_HOSTS.some(h => src.startsWith(h + '/')) ? { src, provider: p!.name } : null;
 }
 
+/** A page that stood in for the real one (a bot check, a refusal): its title is not the thing's. */
+export const standIn = (title?: string) => !!title && /^(client challenge|just a moment|attention required|access denied|are you a robot|please verify|security check|verify you are human|one more step|before you continue|forbidden|not found|40[0-9]\b|50[0-9]\b|error\b)/i.test(title.trim());
+
+/** A title read from an address, when the page itself can't be read: /2023/dec/31/the-best-architecture-of-2023 → "The best architecture of 2023". */
+export function titleFromPath(link: string): string | undefined {
+  const u = parse(link);
+  if (!u) return undefined;
+  const seg = u.pathname.split('/').filter(Boolean).reverse().find(x => /[a-z]/i.test(x));
+  if (!seg) return undefined;
+  let words: string;
+  try { words = decodeURIComponent(seg); } catch { words = seg; }
+  words = words.replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_+]+/g, ' ').replace(/\b[0-9a-f]{8,}\b/gi, '').replace(/\s+/g, ' ').trim();
+  if (words.split(' ').length < 2 || !/[a-z]{3}/i.test(words)) return undefined;
+  return (words[0].toUpperCase() + words.slice(1)).slice(0, 140);
+}
+
+/**
+ * What can still be said of a link when its provider or its page said too little: a YouTube film's poster, which has
+ * a fixed address; a title read from the address; nothing from a page that was only a bot check.
+ */
+export function fillGaps(link: string, f: EmbedFacts): EmbedFacts {
+  const out: EmbedFacts = { ...f };
+  if (standIn(out.title)) delete out.title;
+  const u = parse(link), p = providerOf(link);
+  if (u && p?.id === 'youtube') {
+    const v = youtubeID(u);
+    if (v && !out.thumbnail) out.thumbnail = `https://i.ytimg.com/vi/${v}/hqdefault.jpg`;
+    if (!out.site) out.site = 'YouTube';
+  }
+  if (!out.title && !out.text && p?.id !== 'youtube') { const t = titleFromPath(link); if (t) out.title = t; }
+  return out;
+}
+
+/** The providers whose players show a film (not a sound, a post or a prototype). */
+const FILMS = new Set(['youtube', 'vimeo', 'tiktok', 'loom']);
+/** True for a link to a film that plays: a YouTube video, a Vimeo, a TikTok, a Loom. A channel page or a search is not one. */
+export function isFilmLink(link?: string | null): boolean {
+  if (!link) return false;
+  const p = providerOf(link);
+  return !!p && FILMS.has(p.id) && !!playerOf(link);
+}
+
 const str = (v: unknown, most = 300) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, most) : '';
 const httpURL = (v: unknown) => { const s = str(v, 2000); const u = parse(s); return u && u.protocol === 'https:' ? u.toString() : undefined; };
 const decode = (s: string) => s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|#39);/gi, (_, c: string) => {

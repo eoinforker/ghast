@@ -2,6 +2,7 @@
 // lays anything out. Types are named as a person would name them; "Your order" is the order the person gave their
 // work on the map (a project's groups), and the newest first for whatever they haven't placed.
 import { Entry, ThemeBoard, byTime, isAutomatic, isVideoFile } from './types';
+import { isFilmLink } from './embed';
 
 export type TypeID = 'all' | 'images' | 'notes' | 'links' | 'video' | 'decisions';
 export type SortID = 'new' | 'old' | 'yours';
@@ -15,6 +16,8 @@ export const SORTS: [SortID, string][] = [['new', 'Newest'], ['old', 'Oldest'], 
 export function typeOf(e: Entry): Exclude<TypeID, 'all'> {
   if (e.kind === 'decision') return 'decisions';
   if (e.kind === 'recording' || isVideoFile(e.mediaFile)) return 'video';
+  // A link to a film (YouTube, Vimeo, …) is a video, though what is drawn for it is its poster.
+  if (e.kind !== 'note' && e.kind !== 'text' && isFilmLink(e.link)) return 'video';
   if (e.imageFile) return 'images';
   if (e.kind === 'link' || (!!e.link && e.kind !== 'note' && e.kind !== 'text')) return 'links';
   return 'notes';

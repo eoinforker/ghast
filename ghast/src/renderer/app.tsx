@@ -135,6 +135,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [draftStage, setDraftStage] = useState<GrowthStage | undefined>(undefined);
   // The why that goes with a note or a link, kept in the same breath (Things' quick entry: one card holds it all).
   const [draftWhy, setDraftWhy] = useState('');
+  // Where a note or a link goes: the project on screen, unless another is chosen in the card.
+  const [draftInto, setDraftInto] = useState<string | null>(null);
   // What was just brought in, waiting for its one line of why.
   const [whyFor, setWhyFor] = useState<{ ids: string[]; into: string } | null>(null);
   const [opts, setOpts] = useState<ViewOptions>(DEFAULT_VIEW);
@@ -378,29 +380,31 @@ export function App({ initialRoute }: { initialRoute: string }) {
     if (pool.length) setFocus(pool[Math.floor(Math.random() * pool.length)].id);
   };
   const saveDraft = async () => {
-    const text = draft.trim(), title = draftTitle.trim();
-    if ((!text && !(pop === 'note' && title)) || !current) return;
-    // The why, if one was written, is kept as a why is kept anywhere else: with the moment it was given.
-    const why = draftWhy.trim() ? keepWhy({ rationale: '' }, draftWhy, Date.now()) : {};
+    const text = draft.trim(), title = draftTitle.trim(), into = draftInto && names.includes(draftInto) ? draftInto : current;
+    if ((!text && !(pop === 'note' && title)) || !into) return;
+    // The why, if one was written, is kept as a why is kept anywhere else: with the moment it was given. A note is
+    // its own words, so it has no second box for a why.
+    const why = pop === 'link' && draftWhy.trim() ? keepWhy({ rationale: '' }, draftWhy, Date.now()) : {};
     if (pop === 'link') {
       // Only an address is kept as a link; anything else would be a block that opens nothing.
       const link = detectURL(text);
       if (!link) { toast('That doesn’t read as a web address. Plain words can be kept as a note.'); return; }
-      await call('addNote', current, { kind: 'link', link, label: text.replace(/^https?:\/\//i, ''), ...why });
+      await call('addNote', into, { kind: 'link', link, label: text.replace(/^https?:\/\//i, ''), ...why });
     }
-    else await call('addNote', current, { kind: 'note', ...(title ? { title } : {}), body: text, ...(draftStage ? { stage: draftStage } : {}), ...why });
-    setDraft(''); setDraftTitle(''); setDraftStage(undefined); setDraftWhy(''); setPop(null); toast(why.rationale ? `Kept in ${current}, with its why` : `Kept in ${current}`);
+    else await call('addNote', into, { kind: 'note', ...(title ? { title } : {}), body: text, ...(draftStage ? { stage: draftStage } : {}) });
+    setDraft(''); setDraftTitle(''); setDraftStage(undefined); setDraftWhy(''); setDraftInto(null); setPop(null); toast(why.rationale ? `Kept in ${into}, with its why` : `Kept in ${into}`);
   };
-  const compose = (w: 'note' | 'link') => { setDraft(''); setDraftTitle(''); setDraftStage(undefined); setDraftWhy(''); setPop(w); };
+  const compose = (w: 'note' | 'link') => { setDraft(''); setDraftTitle(''); setDraftStage(undefined); setDraftWhy(''); setDraftInto(null); setPop(w); };
   const adding = pop === 'add' || pop === 'note' || pop === 'link' || pop === 'voice' || pop === 'sources' || pop === 'why';
   const bring = async (from?: 'camera' | 'photos') => {
     setPop(null);
     if (!current) return;
-    const before = Date.now() - 2000, into = current;
+    const into = current, had = new Set((await call<{ entries: Entry[] }>('state')).entries.map(e => e.id));
     const n = await call<number>('pickFiles', current, from);
     if (!n) return;
-    // What just came in, newest first: the why is asked once, for all of it, and an empty one keeps them as they are.
-    const fresh = (await call<{ entries: Entry[] }>('state')).entries.filter(e => e.project === into && !hasWhy(e) && Date.parse(e.createdAt) >= before - 60_000).slice(-n);
+    // What just came in, whatever day it was made (a photo carries the day it was taken): the Saved sheet says where it
+    // went and asks the why once, for all of it. An empty one keeps them as they are.
+    const fresh = (await call<{ entries: Entry[] }>('state')).entries.filter(e => !had.has(e.id) && e.project === into && !hasWhy(e));
     if (fresh.length) { setDraftWhy(''); setWhyFor({ ids: fresh.map(e => e.id), into }); setPop('why'); } else toast(`${n} brought into ${into}`);
   };
   // Deleting, moving and connecting are not asked about: each says what it did and can be taken back.
@@ -811,7 +815,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             }}><Icon d={I.folder} size={18} /><span>Import a folder</span></button>
           </Pop>
         )}
-        {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
+        {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} items={whyFor.ids.map(id => byId.get(id)).filter((e): e is Entry => !!e)} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
           onDone={async why => { const w = whyFor; setPop(null); setWhyFor(null); if (why.trim()) await call('updateMany', w.ids, keepWhy({ rationale: '' }, why, Date.now())); toast(why.trim() ? `Kept in ${w.into}, with its why` : `Kept in ${w.into}`, { label: 'Undo', run: async () => { await call('remove', w.ids); toast('Taken back'); } }); }} />}
         {(pop === 'note' || pop === 'link') && (
           <Pop className={`add compose ${pop === 'note' ? 'compose-note' : ''}`} label={pop === 'note' ? 'Write a note' : 'Paste a link'} onClose={() => setPop(null)}>
@@ -829,8 +833,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
               <input autoFocus className="cp-link" aria-label="A link" placeholder="https://" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveDraft(); }} />
             )}
             {/* The why, in the same card: optional, in the person's italic, kept with the note or the link by the same key. */}
-            <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Why this?" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>
-            <div className="row"><span className="quiet small">Into {current}</span><button className="btn primary" disabled={!draft.trim() && !(pop === 'note' && draftTitle.trim())} onClick={saveDraft}>Keep</button></div>
+            {pop === 'link' && <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Why this?" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>}
+            {/* Where it goes is a choice, not a label: the project on screen first, then the ones used lately. */}
+            {current && <div className="saved-chips cp-into" role="radiogroup" aria-label="Into project">
+              {[current, ...recentNames.filter(p => p !== current)].slice(0, 6).map(p => { const on = (draftInto ?? current) === p; return <button key={p} type="button" role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => setDraftInto(p)}>{p}</button>; })}
+            </div>}
+            <div className="row"><span /><button className="btn primary" disabled={!draft.trim() && !(pop === 'note' && draftTitle.trim())} onClick={saveDraft}>Keep</button></div>
           </Pop>
         )}
         {pop === 'voice' && current && <VoiceCard into={current} onClose={() => setPop(null)} toast={toast} />}
@@ -956,7 +964,7 @@ function VoiceCard({ into, onClose, toast }: { into: string; onClose: () => void
  * Saved: what was chosen is already kept. This says where it went, with recent projects as one-tap chips to move it, and
  * one optional line of why. Nothing here holds the save up: left alone, it closes itself after a few seconds.
  */
-function SavedSheet({ kept, projects, onMove, onDone }: { kept: { ids: string[]; into: string }; projects: string[]; onMove: (to: string) => void; onDone: (why: string) => void }) {
+function SavedSheet({ kept, items, projects, onMove, onDone }: { kept: { ids: string[]; into: string }; items: Entry[]; projects: string[]; onMove: (to: string) => void; onDone: (why: string) => void }) {
   const [why, setWhy] = useState('');
   const [touched, setTouched] = useState(false);
   const done = useRef(onDone); done.current = onDone;
@@ -965,6 +973,11 @@ function SavedSheet({ kept, projects, onMove, onDone }: { kept: { ids: string[];
   const chips = [kept.into, ...projects.filter(p => p !== kept.into)].slice(0, 6);
   return (
     <Pop className="add compose saved-sheet" label="Saved" onClose={() => onDone(why)}>
+      {/* What was kept, as itself: a picture or two, small. */}
+      {items.length > 0 && <div className={`saved-things ${items.length === 1 ? 'one' : ''}`}>
+        {items.slice(0, 4).map(e => e.imageFile ? <img key={e.id} src={media(e.imageFile)} alt={displayTitle(e)} /> : <span key={e.id} className="saved-thing-word">{displayTitle(e)}</span>)}
+        {items.length > 4 && <em>+{items.length - 4}</em>}
+      </div>}
       <p className="saved-where" role="status">{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></p>
       <div className="saved-chips" role="radiogroup" aria-label="Move to">
         {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}

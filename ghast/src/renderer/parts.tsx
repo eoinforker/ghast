@@ -182,6 +182,9 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
   const video = !entry.imageFile && isVideoFile(entry.mediaFile);
   const text = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
   const whyText = entry.rationale.trim();
+  // A note's or a quote's words are its picture: the grey line under it doesn't say them a second time.
+  const said = !entry.imageFile && !video && entry.kind !== 'link' && !!title.trim() && (text ?? '').trim().startsWith(title.trim().replace(/…$/, '').trim());
+  const line = said ? KIND_LABEL[entry.kind] : title;
   const renderWhy = (s: string) => highlight?.trim()
     ? highlightParts(s, highlight).map((p, i) => p.hit ? <mark key={i} className="why-hit">{p.text}</mark> : p.text)
     : s;
@@ -193,15 +196,15 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits in one row at the foot of its picture, which is where the picture always is. */}
-        {((count ?? 0) > 1 || entry.pivot || entry.kind === 'recording' || isVideoFile(entry.mediaFile) || (!small && entry.embed && playerOf(entry.link))) && <span className="b-marks">
+        {/* A count of versions was once a bare number here, and nobody could tell what it counted: Evolution says it. */}
+        {(entry.pivot || entry.kind === 'recording' || isVideoFile(entry.mediaFile) || (!small && entry.embed && playerOf(entry.link))) && <span className="b-marks">
           {!small && entry.embed && playerOf(entry.link) && <span className="b-tag"><Icon d={I.play} size={9} />{playerOf(entry.link)!.provider}</span>}
           {entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
-          {(count ?? 0) > 1 && <span className="b-count" title={`${count} versions`}>{count}</span>}
           {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-tag"><Icon d={I.play} size={9} />{entry.duration ? `${Math.round(entry.duration)}s` : 'Film'}</span>}
         </span>}
       </div>
       {/* One caption everywhere: the why in the person's serif, then one small grey line (the title, or when it was decided). */}
-      {!small && <figcaption>{why && (whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : projectWhy.has(entry.project) && entry.kind !== 'note' && entry.kind !== 'decision' ? <span className="why shared" title="The project’s why">{projectWhy.get(entry.project)}</span> : null)}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : title}</span></figcaption>}
+      {!small && <figcaption>{why && (whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : projectWhy.has(entry.project) && entry.kind !== 'note' && entry.kind !== 'decision' ? <span className="why shared" title="The project’s why">{projectWhy.get(entry.project)}</span> : null)}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : line}</span></figcaption>}
     </figure>
   );
 }

@@ -6,7 +6,7 @@
 //   GET /api/embed?url=https://…            { title, author, thumbnail, site, date, duration, text }
 //   GET /api/embed/picture?u=https://…      the thumbnail's bytes
 import type { RateName } from './app';
-import { EmbedFacts, fetchable, fromHTML, fromOEmbed, mergeFacts, oembedURL } from '../../src/core/embed';
+import { EmbedFacts, fetchable, fillGaps, fromHTML, fromOEmbed, mergeFacts, oembedURL } from '../../src/core/embed';
 
 const PICTURE_MAX = 8 * 1024 * 1024, PAGE_MAX = 1024 * 1024, JSON_MAX = 256 * 1024;
 const PICTURE_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif']);
@@ -15,12 +15,17 @@ interface Deps { need(req: Request): Promise<{ id: string }>; hit(req: Request, 
 
 const say = (status: number, error: string) => new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 
-async function upTo(res: Response, most: number): Promise<Uint8Array | null> {
-  if (Number(res.headers.get('content-length') ?? 0) > most) { await res.body?.cancel().catch(() => {}); return null; }
+/** The body, up to `most` bytes; past that, nothing, or (`head`) only the start, which is where a page's tags are. */
+async function upTo(res: Response, most: number, head = false): Promise<Uint8Array | null> {
+  if (!head && Number(res.headers.get('content-length') ?? 0) > most) { await res.body?.cancel().catch(() => {}); return null; }
   if (!res.body) return new Uint8Array(0);
   const reader = res.body.getReader(), parts: Uint8Array[] = [];
   let n = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; n += value.byteLength; if (n > most) { await reader.cancel().catch(() => {}); return null; } parts.push(value); }
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    if (n + value.byteLength > most) { await reader.cancel().catch(() => {}); if (!head) return null; parts.push(value.slice(0, most - n)); n = most; break; }
+    n += value.byteLength; parts.push(value);
+  }
   const out = new Uint8Array(n); let at = 0; for (const p of parts) { out.set(p, at); at += p.byteLength; } return out;
 }
 
@@ -64,9 +69,11 @@ export function embedRelay(d: Deps) {
     }
     if (!((facts.title && facts.thumbnail) || facts.text)) {
       const res = await go(d, target, 'text/html');
-      if (res?.ok && /text\/html|xhtml/i.test(res.headers.get('content-type') ?? '')) { const body = await upTo(res, PAGE_MAX) ?? new Uint8Array(0); facts = mergeFacts(facts, fromHTML(new TextDecoder().decode(body), res.url || target)); }
+      if (res?.ok && /text\/html|xhtml/i.test(res.headers.get('content-type') ?? '')) { const body = await upTo(res, PAGE_MAX, true) ?? new Uint8Array(0); facts = mergeFacts(facts, fromHTML(new TextDecoder().decode(body), res.url || target)); }
       else await res?.body?.cancel().catch(() => {});
     }
+    // A YouTube film's poster has a fixed address, and an article whose page can't be read still has a title in its address.
+    facts = fillGaps(target, facts);
     return new Response(JSON.stringify(facts), { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
   };
 }

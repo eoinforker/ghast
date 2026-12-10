@@ -135,18 +135,19 @@ const PASSWORD = 'correct horse battery';
     // MARK: Adding: a note, a link, a picture chosen, a picture dropped, a picture and words pasted
 
     await mira.page.locator('.pop.add .pop-row', { hasText: 'Write a note' }).click();
-    // The why is in the same card: write the note, say why, Keep. No second page.
+    // A note is its own words: the card has no second box for a why. Where it goes is a choice of project, not a label.
     await mira.page.locator('.pop.compose .cp-note').fill('Lowercase wordmark, always.');
-    await mira.page.locator('.pop.compose .cp-why textarea').fill('Capitals shout, and the brand never does.');
+    assert.equal(await mira.page.locator('.pop.compose .cp-why').count(), 0, 'a note has no second why');
+    assert.equal(await mira.page.locator('.pop.compose .cp-into [role=radio][aria-checked=true]').innerText(), 'Inbox');
     await mira.page.locator('.pop.compose .btn.primary').click();
-    await mira.toast('Kept in Inbox, with its why');
+    await mira.toast('Kept in Inbox');
     // A toast belongs to its screen: it sits at the foot, and changing screen clears it.
     const toastBox = await mira.page.locator('.toast').boundingBox();
     assert.ok(toastBox.y + toastBox.height > 900 * 0.8, 'the toast is at the foot of the window');
     await mira.page.locator('.tabs button', { hasText: 'Timeline' }).click();
     await until('the toast is gone with the screen it was about', async () => (await mira.page.locator('.toast').count()) === 0);
     await mira.page.locator('.tabs button', { hasText: 'Blocks' }).click();
-    await until('the note is kept with its why', async () => (await mira.state()).entries.some(e => e.body === 'Lowercase wordmark, always.' && e.rationale === 'Capitals shout, and the brand never does.' && e.keptAt));
+    await until('the note is kept', async () => (await mira.state()).entries.some(e => e.body === 'Lowercase wordmark, always.' && !e.rationale));
     await mira.page.locator('.fab').click(); await mira.page.locator('.pop.add .pop-row', { hasText: 'Paste a link' }).click();
     assert.equal(await mira.page.locator('.pop.compose .cp-why textarea').inputValue(), '', 'a new card starts with no why');
     await mira.page.locator('.pop.compose .cp-link').fill('are.na/blocks'); await mira.page.keyboard.press('Enter');
