@@ -16,6 +16,8 @@ import type { RateName } from './app';
 
 export const ARENA_API = 'https://api.are.na';
 export const ARENA_PICTURES = 'images.are.na';
+/** Are.na serves resized images from images.are.na and animated GIFs / originals from its CloudFront CDN. */
+export const ARENA_PICTURE_HOSTS = new Set([ARENA_PICTURES, 'd2w9rnfcy7mm78.cloudfront.net']);
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,199}$/i;
 const PICTURE_MAX = 40 * 1024 * 1024, JSON_MAX = 8 * 1024 * 1024;
 const PICTURE_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
@@ -57,7 +59,7 @@ export function arenaTarget(parts: string[], url: URL): { kind: 'api' | 'picture
   if (v === 'picture' && parts.length === 1) {
     let u: URL;
     try { u = new URL(url.searchParams.get('u') ?? ''); } catch { return null; }
-    if (u.protocol !== 'https:' || u.hostname !== ARENA_PICTURES || u.port || u.username || u.password) return null;
+    if (u.protocol !== 'https:' || !ARENA_PICTURE_HOSTS.has(u.hostname) || u.port || u.username || u.password) return null;
     return { kind: 'picture', to: u.toString() };
   }
   if (v !== 'v3' || channels !== 'channels' || !slug || !SLUG.test(slug) || more !== undefined) return null;

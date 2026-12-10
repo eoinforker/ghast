@@ -49,6 +49,7 @@ describe('which addresses on Are.na it stands for', () => {
     expect(at('v3/channels/arena-influences')).toEqual({ kind: 'api', to: 'https://api.are.na/v3/channels/arena-influences' });
     expect(at('v3/channels/arena-influences/contents?per=100&page=2&x=1')).toEqual({ kind: 'api', to: 'https://api.are.na/v3/channels/arena-influences/contents?per=100&page=2' });
     expect(at('picture?u=' + encodeURIComponent('https://images.are.na/eyJidWNrZXQiOiJ4In0='))).toEqual({ kind: 'picture', to: 'https://images.are.na/eyJidWNrZXQiOiJ4In0=' });
+    expect(at('picture?u=' + encodeURIComponent('https://d2w9rnfcy7mm78.cloudfront.net/39265293/original_01c0.gif'))).toEqual({ kind: 'picture', to: 'https://d2w9rnfcy7mm78.cloudfront.net/39265293/original_01c0.gif' });
   });
   it('nothing else', () => {
     for (const p of [
