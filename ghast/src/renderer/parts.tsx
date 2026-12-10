@@ -184,9 +184,9 @@ export function Block({ entry, onClick, selected, why, count, small, highlight }
   const whyText = entry.rationale.trim();
   // A note's or a quote's words are its picture: the grey line under it doesn't say them a second time.
   const said = !entry.imageFile && !video && entry.kind !== 'link' && !!title.trim() && (text ?? '').trim().startsWith(title.trim().replace(/…$/, '').trim());
-  // A link drawn as its words (no picture) already shows its title large: the line under it names the site instead.
+  // A link drawn as its words (no picture) already shows its title and its site: the line under it says only what it is.
   const linkSaid = entry.kind === 'link' && !entry.imageFile && !video && !!entry.title.trim() && title === entry.title;
-  const line = said ? KIND_LABEL[entry.kind] : linkSaid ? domainOf(entry.link) : title;
+  const line = said || linkSaid ? KIND_LABEL[entry.kind] : title;
   const renderWhy = (s: string) => highlight?.trim()
     ? highlightParts(s, highlight).map((p, i) => p.hit ? <mark key={i} className="why-hit">{p.text}</mark> : p.text)
     : s;
