@@ -216,41 +216,29 @@ async function launch(data, env = {}) {
     await win.keyboard.press('Escape'); await until('settings closed', async () => !(await win.locator('.settings').count()));
     step('settings: the app’s own menus; keys sealed; a sheet leaves the way it came');
 
-    // The dock steps aside while the page is read downwards, comes back on the way up, and every page ends clear of it.
+    // The dock floats on a strip of its own at the foot of the window: the page scrolls above it, so it never covers a
+    // card or a caption, at the top of a page, part way down, or at the end. It is always there, and always in the Tab order.
     await win.locator('.dock .lib').click(); await tab('Everything'); await win.waitForSelector('.home .block');
-    const away = () => win.locator('.dock-wrap.away').count();
-    await win.mouse.move(700, 400); await win.mouse.wheel(0, 500); await until('the dock steps aside', async () => (await away()) === 1);
-    assert.ok(await until('and is out of the picture', async () => win.locator('.dock-wrap').evaluate(el => el.getBoundingClientRect().top >= innerHeight - 2 || getComputedStyle(el).opacity === '0')));
-    await pic('gaps-dock-away');
-    await win.mouse.wheel(0, -120); await until('back on the way up', async () => (await away()) === 0);
-    await win.mouse.wheel(0, 500); await until('aside again', async () => (await away()) === 1);
-    await win.mouse.move(120, await win.evaluate(() => innerHeight - 40)); await until('back when the pointer comes for it', async () => (await away()) === 0);
-    await win.mouse.move(700, 400); await win.mouse.wheel(0, 500); await until('aside', async () => (await away()) === 1);
-    // Something picked up to be carried brings it back at once: the dock is where blocks are carried to.
-    { const b = await win.locator('.home .block').evaluateAll(els => { const el = els.find(el => { const r = el.getBoundingClientRect(); return r.top > 150 && r.bottom < innerHeight - 200 && r.left > 420; }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-      await win.mouse.move(b.x, b.y); await win.mouse.down(); await win.mouse.move(b.x + 20, b.y + 40, { steps: 4 });
-      await until('carrying', async () => win.evaluate(() => document.body.classList.contains('carrying')));
-      await until('the dock is back for what is carried', async () => win.locator('.dock-wrap').evaluate(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
-      await win.keyboard.press('Escape'); await win.mouse.up(); await until('let go', async () => !(await win.evaluate(() => document.body.classList.contains('carrying'))));
-      await win.mouse.move(700, 400); await win.mouse.wheel(0, 300); await until('aside once more', async () => (await away()) === 1); }
-    // It is still in the Tab order while it is aside, and shows itself the moment the keyboard is in it.
-    assert.ok(await win.locator('.dock button').evaluateAll(els => els.length >= 4 && els.every(el => el.tabIndex === 0)), 'Tab still reaches it');
-    await win.locator('.dock .lib').focus();
-    await until('it shows itself for the keyboard', async () => win.locator('.dock-wrap').evaluate(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight));
-    await win.evaluate(() => document.activeElement.blur());
+    const clear = () => win.evaluate(() => { const d = document.querySelector('.dock-wrap').getBoundingClientRect(), c = document.querySelector('.content').getBoundingClientRect(); return c.bottom <= d.top + 1; });
+    assert.ok(await clear(), 'the page ends above the dock');
+    await win.mouse.move(700, 400); await win.mouse.wheel(0, 500); await sleep(300);
+    assert.ok(await clear(), 'part way down, still clear');
+    assert.ok(await win.locator('.dock-wrap').evaluate(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().bottom <= innerHeight), 'the dock stays where it is');
+    await pic('gaps-dock-strip');
+    assert.ok(await win.locator('.dock button').evaluateAll(els => els.length >= 4 && els.every(el => el.tabIndex === 0)), 'Tab reaches it');
     // At the end of each long page, nothing that can be read or clicked is under the dock.
     const under = () => win.evaluate(() => { const d = document.querySelector('.dock').getBoundingClientRect(); return [...document.querySelectorAll('.content [data-id], .content .chan-card, .content .btn, .content p, .content h3')].filter(el => { const r = el.getBoundingClientRect(); return r.width && r.height && r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top; }).map(el => `${el.tagName}.${el.className} "${el.textContent.slice(0, 40)}"`).join('; '); });
     // The end of a page: the page itself, and any column in it that scrolls on its own, taken to the bottom.
     const toEnd = async () => { for (let i = 0, was = -1; i < 10; i++) { const h = await win.locator('.content').evaluate(el => { for (const x of [el, ...el.querySelectorAll('*')]) if (x.scrollHeight > x.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(x).overflowY)) x.scrollTo(0, x.scrollHeight); return el.scrollHeight; }); await sleep(300); if (h === was) break; was = h; } }; // a long page draws its runs as they come near, so the end is where it stops growing
     for (const t of ['Projects', 'Everything', 'Throughlines']) {
-      await tab(t); await sleep(200); await toEnd(); assert.equal(await away(), 0, `${t}: the dock is there at the end`);
+      await tab(t); await sleep(200); await toEnd(); assert.ok(await clear(), `${t}: the page ends above the dock`);
       // Covers that fetch their latest pictures can still grow the page after it first looks still: go to the end again until it is.
       await until(`${t}: at the very end`, async () => { await toEnd(); return (await under()) === ''; }, 6000).catch(() => {});
       assert.equal(await under(), '', `${t}: nothing is under the dock at the end of the page`);
     }
     await project('Ghast');
     for (const t of ['Blocks', 'Timeline', 'Evolution', 'Tell']) { await tab(t); await sleep(300); await toEnd(); assert.equal(await under(), '', `${t}: nothing is under the dock at the end of the page`); }
-    step('the dock steps aside, comes back, and every page ends clear of it');
+    step('the dock has its own strip: nothing is ever under it, and every page ends clear of it');
 
     // The examples go in one action, and come back with Undo.
     await win.locator('.dock .lib').click(); await tab('Projects'); await win.locator('.content').evaluate(el => el.scrollTo(0, 0));

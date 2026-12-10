@@ -125,8 +125,9 @@ const PASSWORD = 'correct horse battery';
     // After first run the library opens with Getting started linking to the desktop app; Inbox shows the empty start.
     assert.equal(await mira.page.locator('.start-row a', { hasText: 'Get the desktop app' }).getAttribute('href'), 'https://ghast.example/download/');
     await mira.page.locator('.chan-card', { hasText: 'Inbox' }).click();
-    await mira.page.waitForSelector('.start.lib-start.fresh');
-    assert.deepEqual(await mira.page.locator('.lib-tile b').allInnerTexts(), ['Files', 'Photos', 'Write a note', 'Paste a link', 'Look round the example']);
+    // An empty project starts with what to do next, as cards on the grid (views/blocks.tsx Start).
+    await mira.page.waitForSelector('.starter-empty .starter-card');
+    assert.ok((await mira.page.locator('.starter-empty .starter-title').allInnerTexts()).some(t => /Paste a link/.test(t)));
     await mira.page.locator('.fab').click(); await mira.page.waitForSelector('.pop.add');
     assert.equal(await mira.page.locator('.pop.add .pop-row', { hasText: /Capture|Record/ }).count(), 0);
     await mira.pic('web-add');
@@ -242,10 +243,13 @@ const PASSWORD = 'correct horse battery';
     await mira.call('addNote', 'Inbox', { kind: 'note', body: 'Written with no connection.' });
     await until('says it is offline, quietly', async () => (await mira.state()).sync?.state === 'offline');
     await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
-    await mira.page.locator('.dock .me').click();
-    assert.match(await mira.page.locator('.pop.me-menu .storage-line').innerText(), /Offline, will catch up/);
-    assert.match(await mira.page.locator('.pop.me-menu').innerText(), /Add storage[\s\S]*Coming soon/);
-    await mira.page.keyboard.press('Escape');
+    // How sync stands, and storage to come, are said in Settings (the You menu keeps to the few things it has).
+    await mira.page.locator('.dock .me').click(); await mira.page.locator('.pop.me-menu .pop-row', { hasText: 'Settings' }).click(); await mira.page.waitForSelector('.settings');
+    await mira.page.locator('.set-nav button', { hasText: 'Archive' }).click();
+    await until('says it is offline in words', async () => /Sync status[\s\S]*Offline, will catch up/.test(await mira.page.locator('.settings').innerText()));
+    await mira.page.locator('.set-nav button', { hasText: 'General' }).click();
+    assert.match(await mira.page.locator('.settings').innerText(), /Add storage[\s\S]*Coming soon/);
+    await mira.page.keyboard.press('Escape'); await until('settings closed', async () => !(await mira.page.locator('.settings').count()));
     // Closed and opened again with no connection: the page, the archive and the pictures added here are all still there.
     await mira.page.reload(); await mira.page.waitForSelector('.app.web .topbar');
     const offline = await mira.state();
@@ -267,7 +271,7 @@ const PASSWORD = 'correct horse battery';
     assert.deepEqual(await mira.ctx.cookies(), [], 'the cookie is gone');
     const left = await mira.page.evaluate(async () => ({ dbs: (await indexedDB.databases()).map(d => d.name), caches: await caches.keys(), local: Object.keys(localStorage).filter(k => k.startsWith('ghast.')) }));
     // All that is left is that this browser has been signed in before (no name, no handle): the sign-in page welcomes it back.
-    assert.deepEqual(left.local, ['ghast.returning']);
+    assert.deepEqual(left.local.filter(k => k !== 'ghast.web.theme'), ['ghast.returning']); // and the sign-in page's own choice of paper, which it keeps itself
     assert.match(await mira.page.locator('.gate h1').innerText(), /welcome back\./);
     assert.deepEqual(left.caches, [], 'not even the app’s own files are kept');
     // The sign-in page opens the database again to ask whose it is; there must be nothing in it.

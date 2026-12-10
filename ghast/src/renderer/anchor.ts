@@ -41,15 +41,20 @@ const rectOf = (a: Anchor): Rect | null => {
   return v;
 };
 
+/** A phone-sized window in a browser, where menus are sheets from the foot of the screen instead. */
+const sheetWidth = () => typeof window !== 'undefined' && window.innerWidth <= 640 && !!document.querySelector('.app.web');
+
 /** Puts `box` next to `anchor` (a selector, an element, a rectangle) and keeps it there while the window changes. */
 export function useAnchored(box: RefObject<HTMLElement | null>, anchor: Anchor, side: Side = 'below', deps: unknown[] = []) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el || !anchor) return;
     const put = () => {
+      const s = el.style;
+      // On a phone a menu is a sheet that comes up from the bar, as wide as the screen (web.css): it is left to that.
+      if (sheetWidth()) { for (const k of ['position', 'right', 'bottom', 'margin', 'transform', 'maxHeight', 'maxWidth', 'overflowY', 'left', 'top'] as const) s[k] = ''; return; }
       const at = rectOf(anchor);
       if (!at) return;
-      const s = el.style;
       s.position = 'fixed'; s.right = 'auto'; s.bottom = 'auto'; s.margin = '0'; s.transform = 'none';
       s.maxHeight = `${window.innerHeight - EDGE * 2}px`; s.maxWidth = `${window.innerWidth - EDGE * 2}px`; s.overflowY = 'auto';
       const p = place(at, { width: el.offsetWidth, height: el.offsetHeight }, { width: window.innerWidth, height: window.innerHeight }, side);

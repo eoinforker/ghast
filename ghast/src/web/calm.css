@@ -38,7 +38,7 @@
   .app.web .fab { display: none; }
 
   /* One layer at the foot: the map's tools sit just above the pill, the width of the screen, never under it. */
-  .app.web .content .map-tools { left: 50%; right: auto; translate: -50% 0; max-width: calc(100vw - 24px); bottom: calc(var(--bar) + 6px); justify-content: flex-start;
+  .app.web .content .map-tools { position: fixed; left: 50%; right: auto; translate: -50% 0; max-width: calc(100vw - 24px); bottom: calc(var(--bar) + 6px); justify-content: flex-start;
     padding: 4px; border-radius: 999px; background: var(--raised); box-shadow: var(--sh-3); }
   /* Pinching zooms, and the page has its own + Group: the bar keeps only what a finger needs. */
   .app.web .map-tools > i, .app.web .map-tools > button[aria-label^="Zoom"], .app.web .map-tools > .pct, .app.web .map-tools > button:last-child { display: none; }

@@ -177,7 +177,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await b.call('addNote', 'Brand', { title: 'Made on B while offline' });
     await b.call('update', four.id, { title: 'Four type sizes, renamed offline' });
     await until('A says it is offline', async () => (await a.state()).sync.state === 'offline');
-    { const menu = await a.menu(); await until('in words', async () => /Offline, will catch up/.test(await menu.locator('.storage-line').innerText())); await a.pic('sync-offline'); await a.win.keyboard.press('Escape'); }
+    // How sync stands is said in Settings, beside the switch for it (the You menu keeps to storage).
+    { const menu = await a.menu(); await menu.locator('.pop-row', { hasText: 'Settings' }).click(); await a.win.waitForSelector('.settings');
+      await until('in words', async () => /Private cloud sync[\s\S]*Offline, will catch up/.test(await a.win.locator('.settings').innerText())); await a.pic('sync-offline');
+      await a.win.keyboard.press('Escape'); await until('settings closed', async () => !(await a.win.locator('.settings').count())); }
     assert.ok((await a.titles()).includes('Made on A while offline'), 'everything still works on the computer');
     // B is closed while offline, with changes waiting. What it knew is on disk.
     await b.app.close(); apps.splice(apps.indexOf(b.app), 1);
@@ -281,9 +284,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     step('a project is shared the same way, as one read-only page');
 
     // Settings says where things stand, and the private copy can be turned off.
-    await a.win.keyboard.press('Control+,'); await a.win.waitForSelector('.settings'); await a.win.locator('.set-nav button', { hasText: 'Account' }).click();
-    const acct = a.win.locator('#set-account');
-    await until('settings says where things live', async () => /Private copy/.test(await acct.innerText()) && /only this account can read it/.test(await acct.innerText()));
+    // (The account is in General now, beside the profile and the theme.)
+    await a.win.keyboard.press('Control+,'); await a.win.waitForSelector('.settings'); await a.win.locator('.set-nav button', { hasText: 'General' }).click();
+    const acct = a.win.locator('.settings');
+    await until('settings says where things live', async () => /Private cloud sync/.test(await acct.innerText()) && /Synced privately across your devices/.test(await acct.innerText()));
     await until('and how much is there', async () => /of the private copy, of 10 GB/.test(await acct.innerText()));
     await a.pic('sync-settings');
     await acct.locator('.toggle[aria-label="Keep a private copy of the archive in the account"]').click();

@@ -245,24 +245,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   useEffect(() => { askSeq.current++; setAsked(null); setFound(null); selection.clear(); }, [view, tab, lib, room, project]);
   useEffect(() => { if (focus) setAsked(a => { const i = a ? a.answer.hits.findIndex(h => h.id === focus) : -1; return a && i >= 0 && i !== a.at ? { ...a, at: i } : a; }); }, [focus]);
 
-  // The dock floats over the page. While the page is being read downwards it steps aside; it is back on the way up,
-  // at either end, when the pointer comes for it, and whenever the keyboard is in it.
-  const [away, setAway] = useState(false);
-  useEffect(() => {
-    const tops = new WeakMap<Element, number>();
-    const scroll = (e: Event) => {
-      const el = e.target as HTMLElement;
-      if (!(el instanceof HTMLElement) || !el.matches('.content')) return;
-      const top = el.scrollTop, was = tops.get(el) ?? 0;
-      tops.set(el, top);
-      if (top <= 24 || top + el.clientHeight >= el.scrollHeight - 24 || top < was - 4) setAway(false);
-      else if (top > was + 4) setAway(true);
-    };
-    const near = (e: MouseEvent) => { if (e.clientX < 400 && e.clientY > window.innerHeight - 120) setAway(false); };
-    document.addEventListener('scroll', scroll, true); window.addEventListener('mousemove', near);
-    return () => { document.removeEventListener('scroll', scroll, true); window.removeEventListener('mousemove', near); };
-  }, []);
-  useEffect(() => { setAway(false); }, [view, tab, lib, room, project, focus]);
+  // The dock floats on a strip of its own at the foot of the window (look.css): the page scrolls above it, so nothing
+  // is ever under it and it never needs to step aside.
   // A toast belongs to the screen it was said on: changing screen clears it.
   useEffect(() => { toastIs.clear(); }, [view, tab, lib, room, project, !!focus, settings, !!memory, teamOpen, where]);
 
@@ -740,7 +724,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         <button className={`round add fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={22} /></button>
       </nav>
       ) : (
-      <div className={`dock-wrap ${away && !pop ? 'away' : ''}`}>
+      <div className="dock-wrap">
         <nav className="dock" aria-label="Places">
           <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={18} /><span>Library</span></button>
           {current && <button className={`tile proj ${view === 'project' ? 'on' : ''}`} data-drop={`project:${current}`} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}><Icon d={I.folder} size={18} /><span>{current}</span></button>}
