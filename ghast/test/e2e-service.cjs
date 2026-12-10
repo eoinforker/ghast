@@ -67,7 +67,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     await win.waitForSelector('.acct'); await win.keyboard.press('Escape');
     await signUp('Example designer', 'mira'); step('create an account');
     if (!(await win.locator('.sh-reach').count())) await win.locator('.room .share-btn').click();
-    await win.locator('.sh-reach .sh-opt').nth(2).click();
+    await win.locator('.sh-reach .sh-opt').nth(2).click(); await win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     await win.waitForSelector('.sh-link'); assert.match(await win.locator('.sh-who').innerText(), /^Anyone can find this room\.$/); await win.waitForSelector('.room .pub-pill'); await pic('svc-public'); await win.keyboard.press('Escape');
     const room = await (await fetch(base + '/api/u/mira/brand-guidelines')).json();
     assert.equal(room.count, 3); assert.equal(room.title, 'Brand guidelines');

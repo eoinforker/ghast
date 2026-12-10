@@ -237,7 +237,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     // Sharing: a room by link. The link opens as a read-only page; nothing about it is public.
     await a.win.locator('.dock .rooms').click();
     await a.win.locator('.chan-card.room-card', { hasText: 'Brand guidelines' }).click();
-    await a.win.locator('.room .share-btn').click(); await a.win.locator('.sh-reach .sh-opt').nth(1).click();
+    await a.win.locator('.room .share-btn').click(); await a.win.locator('.sh-reach .sh-opt').nth(1).click(); await a.win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     await a.win.waitForSelector('.sh-link');
     assert.match(await a.win.locator('.sh-who').innerText(), /^Anyone with the link can open this room\.$/);
     await a.pic('sync-share-link');
@@ -254,10 +254,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     await until('B knows the room is shared', async () => (await b2.state()).themes['@rooms'].groups[0].pub?.how === 'link');
     if (shots) { const br = await require('playwright').chromium.launch().catch(() => null); if (br) { const p = await br.newPage({ viewport: { width: 1360, height: 860 }, colorScheme: dark ? 'dark' : 'light' }); await p.goto(link.url); await sleep(600); await p.screenshot({ path: path.join(shots, 'sync-web-link.png') }); await br.close(); } }
     // Public, and then private again.
-    await a.win.locator('.sh-reach .sh-opt').nth(2).click();
+    await a.win.locator('.sh-reach .sh-opt').nth(2).click(); await a.win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     await until('public', async () => (await fetch(`${base}/mira/${link.slug}`)).status === 200);
     assert.equal((await fetch(link.url)).status, 404, 'the old link stops working');
-    await a.win.locator('.sh-reach .sh-opt').nth(0).click();
+    await a.win.locator('.sh-reach .sh-opt').nth(0).click(); await a.win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     await until('private', async () => (await fetch(`${base}/mira/${link.slug}`)).status === 410);
     // The page goes before the room forgets its address, so the sheet says so a moment after the service does.
     await until('the sheet says only you', async () => /^Only you can see this room\.$/.test(await a.win.locator('.sh-who').innerText()));
@@ -269,7 +269,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     { await a.win.locator('.dock .proj').click(); await a.win.locator('.side-list .side-item', { hasText: 'Brand' }).click();
       await a.win.locator('.topbar .tools .more').click(); await a.win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click(); await a.win.waitForSelector('.sheet');
       await a.win.locator('.sheet .btn', { hasText: 'Share…' }).click();
-      await a.win.locator('.sh-reach .sh-opt').nth(1).click();
+      await a.win.locator('.sh-reach .sh-opt').nth(1).click(); await a.win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
       const pub = await until('the project is shared', async () => (await a.state()).projects.find(p => p.name === 'Brand').pub);
       assert.equal(pub.how, 'link');
       const t = await (await fetch(pub.url)).text();

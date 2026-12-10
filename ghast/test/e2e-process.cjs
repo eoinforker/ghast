@@ -84,7 +84,7 @@ const step = s => console.log('ok  ' + s);
     assert.equal(await win.locator('.sheet .toggle[aria-label="Show the process"]').count(), 0, 'nothing to show while private');
     await win.locator('.sheet .btn', { hasText: 'Share…' }).click();
     assert.match(await win.locator('.sh-who').innerText(), /^Only you can see this project\.$/, 'who can see it, in one sentence');
-    await win.locator('.sh-reach .sh-opt').nth(2).click();
+    await win.locator('.sh-reach .sh-opt').nth(2).click(); await win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     const pub = await until('public', async () => (await state()).projects.find(p => p.name === 'Pricing').pub);
     assert.ok(!pub.work, 'shown publicly, its process is still not shown');
     assert.equal((await fetch(base + '/mira/p-pricing/process')).status, 404);

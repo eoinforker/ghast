@@ -225,6 +225,8 @@ async function until(what, fn, ms = 8000) {
   const room = () => state().then(s => s.themes['@rooms'].groups.find(r => r.title === 'Agent context'));
   const lone = (await idsOf('.channel .block'))[3];
   assert.ok(!(await room()).ids.includes(lone));
+  // From the top of the grid, so the fourth block drawn is the fourth on the page (the grid draws only what is near).
+  await win.locator('.content').evaluate(el => el.scrollTo(0, 0)); await frame();
   await blocks.nth(3).scrollIntoViewIfNeeded(); await frame();
   await drag(await centre(blocks.nth(3)), await centre(win.locator('.dock .proj')));
   { await sleep(400); const dock = await centre(win.locator('.dock .proj')); await win.mouse.move(dock.x, dock.y, { steps: 3 }); }

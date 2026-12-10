@@ -66,7 +66,10 @@ async function launch(data, env = {}) {
     await win.locator('.dock .lib').click(); await tab('Projects');
     assert.equal(await win.locator('.home .chan-info').count(), 0, 'no boxes of figures on the shelf');
     const info = (await win.locator('.lib-head').innerText()).replace(/\s+/g, ' ');
-    assert.match(info, /^library 2 projects\b/i, 'the head says what it is and counts the person’s own projects, and only those, with no greeting: ' + info);
+    // As many as there are tiles of one's own under it (an empty Inbox is one), and none of the examples.
+    const own = await win.locator('.home .chan-card:not(.ex):not(.new)').count();
+    assert.ok(own >= 2, `the person's own tiles (${own})`);
+    assert.match(info, new RegExp(`^library ${own} projects\\b`, 'i'), 'the head says what it is and counts the person’s own projects, and only those, with no greeting: ' + info);
     assert.doesNotMatch(info, /%|17\d|research|story|nudge|with your why/i, 'no score, and nothing drawn from the examples');
     assert.equal(await win.locator('.chan-card.ex .ex-tag').count(), 2, 'both example projects are marked');
     assert.match(await win.locator('.ex-band').innerText(), /Examples/i);

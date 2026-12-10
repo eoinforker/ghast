@@ -74,8 +74,8 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
 
     // 1. The first direction, from the line over the blocks.
     await tab('Blocks');
-    await win.waitForSelector('.dir-bar');
-    // With no direction, the head says nothing about one: trying one is in the head's one menu.
+    await win.waitForSelector('.content .tabs');
+    // With no direction, the line over the blocks says nothing about one: trying one is in the project's one menu.
     assert.equal(await win.locator('.dir-bar .dir-now').count(), 0);
     // A project has one menu: its directions are there, with its sources and its settings.
     await win.locator('.topbar .tools .more').click();

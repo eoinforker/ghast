@@ -180,7 +180,7 @@ function stdio(root, archive, messages) {
     await win.waitForSelector('.sheet .sh-reach');
     assert.match(await win.locator('.sh-who').innerText(), /^Only you can see these standards\.$/);
     await pic('standards-publish', false);
-    await win.locator('.sh-reach .sh-opt').nth(2).click();
+    await win.locator('.sh-reach .sh-opt').nth(2).click(); await win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     const url = await until('published', async () => { const a = win.locator('.std-out-note a'); return (await a.count()) ? a.getAttribute('href') : null; }, 30000);
     assert.equal(url, `${base}/mira/ghast-standards`);
     assert.match(await win.locator('.sh-who').innerText(), /^Anyone can find these standards\.$/); await win.keyboard.press('Escape');
@@ -243,7 +243,7 @@ function stdio(root, archive, messages) {
     step('the view on a phone, in a browser, light and dark, with the edits that travelled');
 
     // 10. Made private again: the page is down.
-    await win.locator('.std-publish').click(); await win.locator('.sh-reach .sh-opt').nth(0).click();
+    await win.locator('.std-publish').click(); await win.locator('.sh-reach .sh-opt').nth(0).click(); await win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     await until('private', async () => (await win.locator('.std-out-note a').count()) === 0); await win.keyboard.press('Escape');
     assert.equal((await fetch(url)).status, 410);
     step('made private, and the page is gone');

@@ -75,7 +75,7 @@ const PASSWORD = 'correct horse battery';
     for (const part of ["default-src 'none'", "script-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "form-action 'none'"]) assert.ok(policy.includes(part), `the app's policy has ${part}`);
     assert.doesNotMatch(policy, /script-src[^;]*unsafe/);
     assert.equal(head.headers.get('cache-control'), 'no-cache');
-    const html = await head.text(), js = /src="(app-[A-Z0-9]+\.js)"/.exec(html)[1], css = /href="(app-[A-Z0-9]+\.css)"/.exec(html)[1];
+    const html = await head.text(), js = /src="\/app\/(app-[A-Z0-9]+\.js)"/.exec(html)[1], css = /href="\/app\/(app-[A-Z0-9]+\.css)"/.exec(html)[1]; // absolute, so a deep link (\/app\/p\/…) finds them
     assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)/, 'no inline script');
     for (const f of [js, css]) assert.match((await fetch(`${base}/app/${f}`)).headers.get('cache-control'), /immutable/);
     const manifest = await (await fetch(base + '/app/manifest.webmanifest')).json();
@@ -219,7 +219,7 @@ const PASSWORD = 'correct horse battery';
     const note = (await mira.state()).entries.find(e => e.body === 'Lowercase wordmark, always.');
     await mira.call('saveThemes', '@rooms', { touched: true, groups: [{ ...room, ids: [hero.id, note.id] }] });
     await until('the room holds two blocks', async () => (await mira.page.locator('.room > header').innerText()).includes('2 blocks'));
-    await mira.page.locator('.room > header .share-btn').click(); await mira.page.locator('.sh-reach .sh-opt').nth(2).click();
+    await mira.page.locator('.room > header .share-btn').click(); await mira.page.locator('.sh-reach .sh-opt').nth(2).click(); await mira.page.locator('.sh-ask .sh-go').click();
     const pub = await until('the room is public', async () => (await mira.state()).themes['@rooms'].groups[0].pub);
     assert.equal(pub.url, `${base}/mira/brand-guidelines`);
     await until('the sheet says so, in one sentence', async () => (await mira.page.locator('.sh-who').innerText()) === 'Anyone can find this room.');
