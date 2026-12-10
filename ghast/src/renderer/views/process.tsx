@@ -25,7 +25,7 @@ export function WorkCards({ handle, work, open, mine }: { handle: string; work: 
       <div className="chans">{work.map(w => (
         <div className="chan" key={w.slug}>
           <button className="chan-card cover-card room-card" onClick={() => open(w.slug)}>
-            <CoverArt seed={`${handle}/${w.slug}`} files={w.covers} src={picture} empty="Nothing in it yet." />
+            <CoverArt seed={`${handle}/${w.slug}`} files={w.covers} src={picture} empty="" />
             <span className="cc-body"><b>{w.title}</b>
               <span className="cc-meta">{count(w.counts.blocks, 'step')} · {count(w.counts.directions, 'direction')}{w.first ? ` · ${dayOf(w.first)}${w.shipped ? ` to ${dayOf(w.shipped.at)}` : ''}` : ''}</span>
               {w.verified > 0 && <span className="work-seal"><Seal />{w.verified} verified by Ghast</span>}

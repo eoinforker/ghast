@@ -51,8 +51,8 @@ function useOnline(): boolean {
 const Chan = ({ r, owner, go }: { r: RRoom; owner: boolean; go: (w: Where) => void }) => (
   <div className="chan">
     <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
-      <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={pic} empty="Nothing in it yet." />
-      <span className="cc-body"><b>{r.title}</b><span className="cc-meta">{owner ? `@${r.handle} · ` : ''}{count(r.count, 'block')}</span></span>
+      <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={pic} empty="" />
+      <span className="cc-body"><b>{r.title}</b><span className="cc-meta">{owner ? `@${r.handle} · ` : ''}{count(r.count, 'item')}</span></span>
     </button>
   </div>
 );

@@ -613,8 +613,8 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
 
   return (
     <div className="find" key={find.seq}>
-      <header className="find-head">
-        <div className="find-bar" ref={barRef}>
+      <header className="find-head" ref={barRef}>
+        <div className="find-bar">
           <div className="find-q" onClick={() => field.current?.focus()}>
             <Icon d={I.search} size={22} />
             {f.project && (
@@ -664,7 +664,7 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
               onChange={e => {
                 const nextVal = e.target.value;
                 setQ(nextVal);
-                setCursor(e.target.selectionStart ?? nextVal.length);
+                setCursor(e.currentTarget.selectionStart ?? nextVal.length);
                 setTrayOpen(true);
                 if (colorOpen) setColorOpen(false);
               }}
@@ -725,23 +725,6 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
                 }
               }}
             />
-            <div className="find-q-tools" onClick={e => e.stopPropagation()}>
-              <button
-                type="button"
-                className={`find-tool-btn find-color-btn${colorOpen || pickerColors.length > 0 ? ' on' : ''}`}
-                title="Color search"
-                aria-label="Color search"
-                aria-expanded={colorOpen}
-                aria-haspopup="dialog"
-                onClick={() => {
-                  setColorOpen(o => !o);
-                  setTrayOpen(false);
-                }}
-              >
-                <ColorSwatchIcon />
-                {pickerColors.length > 0 && <em className="find-color-badge">{pickerColors.length}</em>}
-              </button>
-            </div>
           </div>
 
           {showTray && (
@@ -752,6 +735,45 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
               onPick={pickSuggestion}
             />
           )}
+        </div>
+
+        <div className="find-chips-bar">
+          <div className="find-chips" role="group" aria-label="Search tools">
+            <button
+              type="button"
+              className={`find-color-pill${colorOpen || pickerColors.length > 0 ? ' on' : ''}`}
+              title="Filter by colour"
+              aria-label="Color search"
+              aria-expanded={colorOpen}
+              aria-haspopup="dialog"
+              onClick={e => {
+                e.stopPropagation();
+                setColorOpen(o => !o);
+                setTrayOpen(false);
+              }}
+            >
+              <ColorSwatchIcon />
+              <span>Color</span>
+              {pickerColors.length > 0 && <em className="find-pill-count">{pickerColors.length}</em>}
+            </button>
+            <button
+              type="button"
+              className={f.deadEnd ? 'on' : ''}
+              aria-pressed={!!f.deadEnd}
+              onClick={() => set({ deadEnd: !f.deadEnd })}
+            >
+              Tried and dropped
+            </button>
+            {(activeFilter || f.project) && (
+              <button
+                type="button"
+                className="find-clear-btn"
+                onClick={() => setF({ project: null, when: 'any' })}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
 
           {colorOpen && (
             <ColorPickerPopover
@@ -764,12 +786,6 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
           )}
         </div>
 
-        <div className="find-chips" role="group" aria-label="Quick filters">
-          <button className={f.why === 'no' ? 'on' : ''} aria-pressed={f.why === 'no'} onClick={() => set({ why: f.why === 'no' ? 'any' : 'no' })}>No notes</button>
-          <button className={f.kind === 'decision' ? 'on' : ''} aria-pressed={f.kind === 'decision'} onClick={() => set({ kind: f.kind === 'decision' ? null : 'decision' })}>Decisions</button>
-          <button className={f.deadEnd ? 'on' : ''} aria-pressed={!!f.deadEnd} onClick={() => set({ deadEnd: !f.deadEnd })}>Tried and dropped</button>
-          <button className={f.when === 'week' ? 'on' : ''} aria-pressed={f.when === 'week'} onClick={() => set({ when: f.when === 'week' ? 'any' : 'week' })}>Past week</button>
-        </div>
         <p className="find-count" role="status">{shown.length ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} matched in notes` : ''}</> : !q.trim() && !activeFilter ? 'Type to search titles and notes, or pick a filter.' : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
       </header>
       <div className="find-body">
@@ -778,8 +794,8 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             {opt(!f.kind, 'Everything', null, () => set({ kind: null }))}
             {kinds.filter(k => k.n || f.kind === k.id).map(k => opt(f.kind === k.id, k.name, k.n, () => set({ kind: f.kind === k.id ? null : k.id as FindKind }), k.id))}
           </div>
-          {(projects.length > 1 || f.project) && <div role="group" aria-label="Project"><h4>Project</h4>
-            {opt(!f.project, 'All projects', null, () => set({ project: null }))}
+          {(projects.length > 1 || f.project) && <div role="group" aria-label="Collection"><h4>Collection</h4>
+            {opt(!f.project, 'All collections', null, () => set({ project: null }))}
             {projects.slice(0, 12).map(([p, n]) => opt(f.project === p, p, n, () => set({ project: f.project === p ? null : p }), 'p:' + p))}
             {f.project && !projects.some(([p]) => p === f.project) && opt(true, f.project, 0, () => set({ project: null }), 'p:' + f.project)}
           </div>}

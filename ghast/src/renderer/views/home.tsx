@@ -226,7 +226,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
         onDragEnd={clearChanDrag}
       >
         <button className={`chan-card cover-card ${isEx ? 'ex' : ''}`} data-drop={`project:${s.name}`} onClick={() => !isRenaming && onProject(s.name)}>
-          <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty={first ? 'Drop anything in' : 'Empty collection'} />
+          <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty="" />
           <span className="cc-body">
             {isRenaming ? (
               <input
@@ -768,8 +768,8 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
           {gardens.map(r => (
             <div className="chan" key={r.handle + r.slug}>
               <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
-                <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={picture} empty="Nothing in it yet." />
-                <span className="cc-body"><b>{r.title}</b><span className="cc-meta">@{r.handle} · {countWords(r.count, 'block')}</span></span>
+                <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={picture} empty="" />
+                <span className="cc-body"><b>{r.title}</b><span className="cc-meta">@{r.handle} · {countWords(r.count, 'item')}</span></span>
               </button>
             </div>
           ))}

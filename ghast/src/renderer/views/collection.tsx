@@ -228,14 +228,13 @@ export function AddToSheet({ ids, currentProject, projects, entries, themes, onP
           <button type="button" className="addto-row addto-new" onClick={() => { onClose(); onNewCollection(); }}>
             <span className="addto-thumb addto-plus-box"><Icon d={I.plus} size={18} /></span>
             <span className="addto-copy"><b>Create new collection</b><small>Give it a name and start filling it</small></span>
-            <Icon d={I.plus} size={16} />
           </button>
           {list.map(c => {
             const on = c.name === currentProject;
             return (
               <button key={c.name} type="button" className={`addto-row ${on ? 'on' : ''}`} onClick={async () => { await onPick(c.name); onClose(); }}>
                 <span className={`addto-thumb ${c.pic ? '' : 'is-empty'}`}>
-                  {c.pic ? <img src={media(c.pic)} alt="" /> : <Mark size={16} />}
+                  {c.pic ? <img src={media(c.pic)} alt="" /> : <Mark size={16} mood="sleepy" />}
                 </span>
                 <span className="addto-copy">
                   <b>{c.name}</b>

@@ -372,8 +372,8 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
     {tab === 'rooms' && (p?.rooms.length ? <section className="chans">{p.rooms.map(r => (
         <div className="chan" key={r.slug}>
           <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
-            <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={pic} empty="Nothing in it yet." />
-            <span className="cc-body"><b>{r.title}</b><span className="cc-meta">{r.count} block{r.count === 1 ? '' : 's'}</span></span>
+            <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={pic} empty="" />
+            <span className="cc-body"><b>{r.title}</b><span className="cc-meta">{r.count} item{r.count === 1 ? '' : 's'}</span></span>
           </button>
         </div>))}</section>
       : <Empty title="No public rooms yet">{mine && <p className="quiet">{signedIn ? 'Open one of your rooms and choose Make public. Only that room is sent.' : 'A room is made public from its own page, with an account. Until then every room stays here.'}</p>}</Empty>)}

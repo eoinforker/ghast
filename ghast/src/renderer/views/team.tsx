@@ -308,7 +308,7 @@ function ShareCard({ s, team: tid, open, onOpen, canTake, onTake }: { s: SpaceSh
   return (
     <article className={`space-card ${open ? 'open' : ''} ${s.available ? '' : 'gone'}`}>
       <button className="chan-card cover-card" aria-expanded={open} onClick={onOpen}>
-        <CoverArt seed={s.title} files={pics.slice(0, 4)} items={coverItems(s.blocks.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(b => ({ imageFile: b.file, kind: b.kind, title: b.title })))} src={src} empty="Nothing in it yet." />
+        <CoverArt seed={s.title} files={pics.slice(0, 4)} items={coverItems(s.blocks.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(b => ({ imageFile: b.file, kind: b.kind, title: b.title })))} src={src} empty="" />
         <span className="cc-body"><b>{s.title}</b><span className="cc-meta">{s.what === 'project' ? 'A project' : s.what === 'room' ? 'A room' : 'A direction'} · @{s.by.handle}{s.mine ? ' (you)' : ''}</span>
           <em>{s.available ? `${plural(s.blocks.length + (s.more ?? 0), 'block')} · ${s.blocks.filter(b => b.why).length} with a why` : 'No longer in its owner’s private copy'}</em></span>
       </button>

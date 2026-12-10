@@ -895,7 +895,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           <button type="button" className={`whys-chip${showWhys ? ' on' : ''}`} aria-pressed={showWhys} onClick={toggleWhys}>Show whys</button>
         </span>
       )}
-      {tab === 'blocks' && <span className="tabs-count">{shownCount.toLocaleString()} item{shownCount === 1 ? '' : 's'}</span>}
+      {tab === 'blocks' && shownCount !== entries.length && <span className="tabs-count">{shownCount.toLocaleString()} of {entries.length.toLocaleString()}</span>}
       {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} />}
     </nav>
   );
