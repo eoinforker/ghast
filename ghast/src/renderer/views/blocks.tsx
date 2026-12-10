@@ -28,9 +28,9 @@ export const GRID = { min: 196, gapX: 32, gapY: 40, pureGapY: 20, caption: 74, p
  * Blocks in the one grid: every capture gets the same square, its caption under it at the same height, as on Are.na.
  * A long grid keeps every row the same height and draws only the rows near the screen.
  */
-export function BlockList({ list, view, showWhys = false, threadSize, onOpen, onMenu }: {
+export function BlockList({ list, view, showWhys = false, threadSize, onOpen, onQuickAdd, onMenu }: {
   list: Entry[]; view?: ViewOptions; showWhys?: boolean; threadSize?: Map<string, number>; selected?: Set<string>;
-  onOpen: (id: string, e: React.MouseEvent) => void; onMenu?: (id: string, e: React.MouseEvent) => void;
+  onOpen: (id: string, e: React.MouseEvent) => void; onQuickAdd?: (id: string, e: React.MouseEvent) => void; onMenu?: (id: string, e: React.MouseEvent) => void;
 }) {
   const ids = useMemo(() => list.map(e => e.id), [list]);
   const box = useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ export function BlockList({ list, view, showWhys = false, threadSize, onOpen, on
 
   const shown = !windowed ? list : geo ? list.slice(geo.win.first, geo.win.last) : list.slice(0, 24);
   const space = windowed && geo ? { paddingTop: geo.win.before, paddingBottom: geo.win.after } : undefined;
-  const cell = (e: Entry) => <div key={e.id} onContextMenu={ev => { ev.preventDefault(); onMenu?.(e.id, ev); }}><Block entry={e} why pure={!showWhys} count={threadSize?.get(e.id)} onClick={ev => onOpen(e.id, ev)} /></div>;
+  const cell = (e: Entry) => <div key={e.id} onContextMenu={ev => { ev.preventDefault(); onMenu?.(e.id, ev); }}><Block entry={e} why pure={!showWhys} count={threadSize?.get(e.id)} onClick={ev => onOpen(e.id, ev)} onQuickAdd={onQuickAdd} /></div>;
   return (
     <div className={`blocks grid ${!showWhys ? 'pure' : ''} ${space ? 'win' : ''}`} ref={box} style={space && geo ? { ...space, gridTemplateColumns: `repeat(${geo.cols}, minmax(0, 1fr))`, gridAutoRows: geo.cell } : undefined}>
       {shown.map(cell)}
@@ -88,9 +88,9 @@ import { SuggestedFill } from './collection';
  * A project's front page, set out like a channel: what it is, where it
  * comes from, what it connects to, then every block in a natural masonry grid.
  */
-export function Blocks({ meta, entries, allEntries, threads, saved, view, showWhys = false, query, onOpen, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, gesture, fresh, onExample }: {
+export function Blocks({ meta, entries, allEntries, threads, saved, view, showWhys = false, query, onOpen, onQuickAdd, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, gesture, fresh, onExample }: {
   meta: ProjectMeta; entries: Entry[]; allEntries?: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; showWhys?: boolean; query: string;
-  onOpen: (id: string, e: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
+  onOpen: (id: string, e: React.MouseEvent) => void; onQuickAdd?: (id: string, e: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
   onThemes: () => void; onDecisions?: () => void; toast?: (t: string) => void; onSources: () => void; onAdd: (what: 'note' | 'link') => void;
   onPhoto?: () => void; onImport?: () => void; onSuggestAdd?: (id: string) => Promise<void> | void; phone?: boolean; gesture: string;
   /** In a browser: nothing of the person's anywhere yet, and the way to open the example. */
@@ -115,7 +115,7 @@ export function Blocks({ meta, entries, allEntries, threads, saved, view, showWh
   return (
     <div className="channel">
       {query.trim() && <p className="tl-count">{list.length} of {entries.length} match “{query.trim()}”</p>}
-      {list.length ? <BlockList list={list} view={view} showWhys={showWhys} threadSize={threadSize} onOpen={onOpen} onMenu={onMenu} />
+      {list.length ? <BlockList list={list} view={view} showWhys={showWhys} threadSize={threadSize} onOpen={onOpen} onQuickAdd={onQuickAdd} onMenu={onMenu} />
         : <Empty title="Nothing matches"><p className="quiet">Try fewer words, or another kind.</p></Empty>}
     </div>
   );
@@ -129,7 +129,7 @@ export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onI
   fresh?: boolean; onExample?: () => void;
 }) {
   const drift = useMemo(() => {
-    const pics = allEntries.filter(e => e.imageFile).slice(0, 6).map(e => ({ id: e.id, src: media(e.imageFile!) }));
+    const pics = allEntries.filter(e => e.imageFile).slice(0, 4).map(e => ({ id: e.id, src: media(e.imageFile!) }));
     return pics.length ? pics : startersFor(null).slice(0, 4).map(s => ({ id: s.id, src: s.src }));
   }, [allEntries]);
   return (

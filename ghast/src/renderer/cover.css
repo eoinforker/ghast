@@ -48,21 +48,25 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 /* Words that run past the card fade out at its foot rather than stop mid-line. */
 .chan-card.cover-card .cc-word > span { display: block; height: 100%; overflow: hidden; overflow-wrap: break-word; hyphens: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); }
 .chan-card.cover-card .cc-word.k-decision { background: var(--decision); color: #fff; }
-/* Nothing in it yet: a quiet unadorned matte tile. */
-:root .chan-card.cover-card .cc-art.vacant { position: relative; display: grid; place-items: center; padding: 18px; border: 0; border-radius: var(--r); background: var(--card-2) !important; box-shadow: 0 0 0 1px var(--line) !important; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
-.cc-empty { font: 400 12.5px/1.35 var(--sans); color: var(--ink3); letter-spacing: -.005em; text-align: center; transition: color var(--t-quick) var(--ease); }
+/* Nothing in it yet: a quiet stone gallery surface with the monochrome mark and a calm label. */
+:root .cc-art.vacant,
+:root .chan-card.cover-card .cc-art.vacant { position: relative; display: grid; place-items: center; padding: 18px; border: 0; border-radius: var(--r); background: var(--raised) !important; box-shadow: inset 0 0 0 1px var(--line) !important; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.cc-empty { display: grid; justify-items: center; gap: 10px; font: 400 12.5px/1.35 var(--sans); color: var(--ink3); letter-spacing: -.005em; text-align: center; transition: color var(--t-quick) var(--ease); }
+.cc-empty .mark { color: var(--ink3); opacity: .55; transition: opacity var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 /* The edge answers the pointer, and nothing else does (pick 5). */
 @media (hover: hover) and (pointer: fine) {
   :root .chan-card.cover-card:hover .cc-art.cc-art:not(.room-art) { box-shadow: 0 0 0 1px var(--ink3) !important; }
+  :root .chan-card.cover-card:hover .cc-art.vacant { box-shadow: inset 0 0 0 1px var(--ink3) !important; }
   .chan-card.cover-card:hover .cc-art.has-picture { box-shadow: inset 0 0 0 1px var(--ink3); }
   .chan-card.cover-card:hover .cc-empty { color: var(--ink2); }
+  .chan-card.cover-card:hover .cc-empty .mark { opacity: .78; color: var(--ink2); }
 }
 .cc-art .cc-say, .chan-card.cover-card .cc-art span.cc-say { position: absolute; left: 16px; right: 16px; bottom: 14px; font: 500 24px/1.06 var(--display); letter-spacing: -.025em; color: var(--cover-ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 /* A cover with no picture and no colour the person chose is the quiet mat, its name in ink, with a hairline. */
-.cc-art.mat { box-shadow: inset 0 0 0 1px var(--line) !important; }
+.cc-art.mat { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line) !important; }
 /* At night a cover's colour is taken down to a deep version of itself, with light words, so no daylight slab glares. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .cc-art.none:not(.room-art) { background: color-mix(in oklab, var(--cover-fill) 42%, #0d0d0c) !important; --cover-ink: #f4f4f1 !important; }
+  :root:not([data-theme="light"]) .cc-art.none:not(.room-art):not(.vacant):not(.mat) { background: color-mix(in oklab, var(--cover-fill) 42%, #0d0d0c) !important; --cover-ink: #f4f4f1 !important; }
 }
 
 /* ——— Cards: the library, rooms, people. No box: a cover, and the words under it ——— */
@@ -197,7 +201,6 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 /* ——— A block's page ——— */
 
 .focus-stage > img, .focus-stage > video, .focus-stage .zoomer img { border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
-.focus-side .f-title { font: 500 22px/1.18 var(--display); letter-spacing: -.02em; }
 .f-why { font-size: 20px; line-height: 1.35; }
 .f-connect { border: 0; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1); }
 .f-conns button { border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1); }

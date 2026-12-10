@@ -298,7 +298,10 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             </div>
 
             <label><span>Name</span><input autoFocus value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></label>
-            <label><span>In your own words <em>{f.bio.length}/400</em></span><textarea value={f.bio} maxLength={400} rows={3} placeholder="A line or two, in your own words. Optional." onChange={e => setF({ ...f, bio: e.target.value })} /></label>
+            <label>
+              <span className="pf-field-head"><span>In your own words</span><span className={`pf-bio-count ${f.bio.length >= 380 ? 'near' : ''}`} aria-live="polite">{f.bio.length}/400</span></span>
+              <textarea value={f.bio} maxLength={400} rows={3} placeholder="A line or two, in your own words. Optional." onChange={e => setF({ ...f, bio: e.target.value })} />
+            </label>
             {signedIn && <label><span>Where you’re from</span><input className="plain" value={f.place} maxLength={60} placeholder="A city, a studio. Optional." onChange={e => setF({ ...f, place: e.target.value })} /></label>}
             <div className="me-links">
               <span>Links <em>up to 5</em></span>

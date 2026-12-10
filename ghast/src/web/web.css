@@ -5,16 +5,17 @@
    below a desk's width, down to a phone. */
 
 /* A theme chosen in Ghast wins over the system's. */
-:root[data-theme="light"] { color-scheme: light; --paper: #ffffff; --raised: #f4f4f2; --ink: #111111; --side: #111111; --accent: #0c7a57; --on-accent: #ffffff; --g-deep: #0c7a57; --g-tint: #e6f2ec; --ink3: color-mix(in srgb, var(--ink) 64%, var(--paper)); --danger: #b3261e; --card: #ffffff; --card-2: #f4f4f2; --decision: #0c7a57; --sh-3: 0 0 0 1px var(--line), 0 14px 40px -14px rgba(17, 17, 17, .22); }
-:root[data-theme="dark"] { color-scheme: dark; --paper: #0d0d0d; --raised: #171717; --ink: #f0f0ed; --side: #171717; --accent: #3ddba4; --on-accent: #08130e; --g-deep: #3ddba4; --g-tint: #15281f; --ink3: color-mix(in srgb, var(--ink) 60%, var(--paper)); --danger: #ff7b72; --card: #161616; --card-2: #121212; --decision: #0b5a40; --sh-3: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 40px -14px rgba(0, 0, 0, .72); }
+:root[data-theme="light"] { color-scheme: light; --paper: #ffffff; --raised: #f4f4f2; --float: #ffffff; --ink: #111111; --side: #111111; --accent: #0c7a57; --on-accent: #ffffff; --g-deep: #0c7a57; --g-tint: #e6f2ec; --ink3: color-mix(in srgb, var(--ink) 64%, var(--paper)); --danger: #b3261e; --card: #ffffff; --card-2: #f4f4f2; --decision: #0c7a57; --sh-3: 0 0 0 1px var(--line), 0 14px 40px -14px rgba(17, 17, 17, .22); }
+:root[data-theme="dark"] { color-scheme: dark; --paper: #0d0d0d; --raised: #171717; --float: #1b1b1a; --ink: #f0f0ed; --side: #171717; --accent: #3ddba4; --on-accent: #08130e; --g-deep: #3ddba4; --g-tint: #15281f; --ink3: color-mix(in srgb, var(--ink) 60%, var(--paper)); --danger: #ff7b72; --card: #161616; --card-2: #121212; --decision: #0b5a40; --sh-3: 0 0 0 1px rgba(255, 255, 255, .08), 0 14px 40px -14px rgba(0, 0, 0, .72); }
 :root[data-theme="light"] .map { --canvas: initial; }
 :root[data-theme="dark"] .map { --canvas: #0c0d10; }
-:root[data-theme="dark"] .cc-art.none:not(.room-art) { background: color-mix(in oklab, var(--cover-fill) 42%, #0d0d0c) !important; --cover-ink: #f4f4f1 !important; }
+:root[data-theme="dark"] .cc-art.none:not(.room-art):not(.vacant):not(.mat) { background: color-mix(in oklab, var(--cover-fill) 42%, #0d0d0c) !important; --cover-ink: #f4f4f1 !important; }
 
 /* A page, not a window: nothing to drag it by, and text that is read can be selected where it is the person's. */
 html { -webkit-text-size-adjust: 100%; }
 body { overscroll-behavior: none; }
 a { color: inherit; }
+a.btn { text-decoration: none; }
 
 /* What needs a computer: one quiet sentence, and the way to it. */
 .on-computer { margin: 0; padding: 10px 12px; border-radius: var(--r); background: var(--fill); color: var(--ink2); font-size: 12.5px; line-height: 1.45; text-wrap: pretty; }
@@ -98,14 +99,14 @@ a { color: inherit; }
 .app.web .start.lib-start.fresh { margin-top: 6vh; }
 .app.web .start.lib-start h2 { font: 650 clamp(30px, 3.4vw, 40px)/1.05 var(--display); letter-spacing: -.035em; margin: 0 0 12px; color: var(--ink); }
 .app.web .start.lib-start > p { margin: 0 0 30px; color: var(--ink2); font-size: 15px; line-height: 1.45; }
-.lib-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px; border-radius: var(--r); background: var(--fill); text-align: left; }
+.lib-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; border-radius: 0; background: transparent; text-align: left; }
 .lib-tiles.with-example { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr); grid-template-rows: repeat(2, 124px); }
 .lib-tiles.with-example .lib-example { grid-column: 3; grid-row: 1 / span 2; }
-.lib-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 10px; min-height: 108px; padding: 14px 15px 13px; border: 0; border-radius: var(--r); background: var(--paper); color: var(--ink2); text-align: left; overflow: hidden;
-  transition: color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); box-shadow: 0 0 0 1px transparent; }
+.lib-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 10px; min-height: 108px; padding: 14px 15px 13px; border: 0; border-radius: var(--r-float); background: var(--paper); color: var(--ink2); text-align: left; overflow: hidden;
+  transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); box-shadow: inset 0 0 0 1px var(--line); }
 .lib-tile svg { color: var(--ink3); transition: color var(--t-quick) var(--ease); }
 .lib-tile b { font: 500 14px/1.25 var(--sans); color: var(--ink); }
-@media (hover: hover) and (pointer: fine) { .lib-tile:hover { box-shadow: 0 0 0 1px var(--edge); } .lib-tile:hover svg { color: var(--ink); } }
+@media (hover: hover) and (pointer: fine) { .lib-tile:hover { background: var(--fill); box-shadow: inset 0 0 0 1px var(--ink3); } .lib-tile:hover svg { color: var(--ink); } }
 .lib-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* The example's tile: its poster, at its own shape, standing in the tile; the words under it. */
 .lib-example { justify-content: flex-end; gap: 4px; padding-top: 16px; }
@@ -114,7 +115,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .app.web .start.lib-start { animation: none; } }
 
 /* Getting started: a small card above the add button, closed for good with its X. Each step a circle that ticks. */
-.started { width: 286px; padding: 14px 8px 8px; border-radius: var(--r); background: var(--raised); color: var(--ink); box-shadow: var(--sh-3); animation: fade-in var(--t-gentle) var(--ease); }
+.started { width: 286px; padding: 14px 8px 8px; border-radius: var(--r-float); background: var(--float); color: var(--ink); box-shadow: var(--sh-3); animation: fade-in var(--t-gentle) var(--ease); }
 .started header { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 8px 10px; }
 .started h3 { margin: 0; font: 600 14px var(--sans); letter-spacing: -.01em; }
 .started-fold { padding: 0; border: 0; background: none; color: inherit; font: inherit; }
@@ -130,7 +131,7 @@ a { color: inherit; }
 .started i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); color: var(--on-accent); }
 .started i.on { background: var(--accent); box-shadow: none; }
 .started li.done span { color: var(--ink3); }
-.started-pill { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--raised); color: var(--ink); font: 500 13px var(--sans); box-shadow: var(--sh-3); }
+.started-pill { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--float); color: var(--ink); font: 500 13px var(--sans); box-shadow: var(--sh-3); }
 .started-pill span { margin-left: 4px; color: var(--ink3); font-weight: 400; }
 
 /* Fingers, not a pointer: nothing flashes under a tap, and a held finger on a block doesn't call up the browser's own menu. */
@@ -223,7 +224,7 @@ a { color: inherit; }
   .app.web .start.lib-start { margin: 3vh 0 0; padding: 0 16px calc(var(--bar) + 120px); }
   .app.web .start.lib-start h2 { font-size: 30px; }
   .app.web .start.lib-start > p { margin-bottom: 22px; }
-  .lib-tiles, .lib-tiles.with-example { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; padding: 10px; gap: 8px; border-radius: var(--r); }
+  .lib-tiles, .lib-tiles.with-example { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; padding: 0; gap: 10px; border-radius: 0; background: transparent; }
   .lib-tile { min-height: 92px; }
   .lib-tiles.with-example .lib-example { grid-column: 1 / -1; grid-row: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 14px; row-gap: 3px; min-height: 0; padding: 12px; }
   .lib-example img { grid-row: 1 / span 2; height: 84px; width: auto; flex: none; margin: 0; }
@@ -232,12 +233,14 @@ a { color: inherit; }
   .app.web .fab-wrap { pointer-events: none; } .app.web .fab-wrap > * { pointer-events: auto; }
   .app.web .fab-wrap { right: 14px; bottom: calc(var(--bar) + 14px); } .app.web .fab { width: 52px; height: 52px; }
 
-  /* Menus come up from the bar, as wide as the screen allows. */
-  .app.web .pop.switcher, .app.web .pop.me-menu { left: 8px; right: 8px; bottom: calc(var(--bar) + 8px); width: auto; max-height: calc(100dvh - var(--bar) - 80px); overflow-y: auto; --from: 50% 100%; }
+  /* Menus share the same edge-to-edge bottom-sheet geometry on phones. */
+  .app.web .pop.switcher, .app.web .pop.me-menu { left: 0; right: 0; bottom: 0; z-index: 42; width: 100%; max-width: 100%; max-height: 82dvh; overflow-y: auto; border-radius: var(--r-float) var(--r-float) 0 0; padding: 8px 12px max(16px, env(safe-area-inset-bottom)); background: var(--float); box-shadow: var(--sh-3); --from: 50% 100%; }
+  .app.web .pop.switcher::before, .app.web .pop.me-menu::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); margin: 0 auto 10px; flex: none; }
+  .app.web .pop.switcher .pop-row, .app.web .pop.switcher .side-item, .app.web .pop.me-menu .pop-row { min-height: 52px; }
   .app.web .pop.view-menu { left: 8px; right: 8px; top: 54px; width: auto; }
   .app.web .pop.add { width: min(300px, calc(100vw - 28px)); } .app.web .pop.compose { width: calc(100vw - 28px); }
   .app.web .pop .on-computer { max-width: none; }
-  .app.web .pop-row, .app.web .side-item { min-height: 42px; }
+  .app.web .pop-row, .app.web .side-item { min-height: 44px; }
   .app.web .toast { bottom: calc(var(--bar) + 14px); max-width: calc(100vw - 96px); }
   .app.web .selbar, .app.web .askbar { left: 8px; right: 8px; bottom: calc(var(--bar) + 8px); transform: none; translate: none; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
   .app.web .content .map-tools { left: 10px; right: 76px; translate: none; bottom: calc(var(--bar) + 16px); overflow-x: auto; scrollbar-width: none; justify-content: flex-start; } .app.web .map.has-sel .map-tools { bottom: calc(var(--bar) + 70px); }
@@ -249,12 +252,17 @@ a { color: inherit; }
   .app.web .focus-top, .app.web .settings .focus-top { height: 56px; padding: 0 10px; gap: 8px; }
   .app.web .focus-sheet { display: block; min-height: 0; }
   .app.web .focus-stage { position: static; height: auto; min-height: 0; padding: 0 16px 18px; }
-  .app.web .focus-stage:has(.zoomer) { height: 62vh; padding: 0; } .app.web .focus-stage .zoomer { padding: 4px 16px 16px; } .app.web .focus-stage > video { max-height: 58vh; }
+  .app.web .focus-stage:has(.zoomer) { height: auto; max-height: 54vh; padding: 0; }
+  .app.web .focus-stage .zoomer { flex: none; padding: 4px 16px 12px; }
+  .app.web .focus-stage .zoomer img { max-height: 50vh; }
+  .app.web .focus-stage:has(.zoomer.in) { height: 62vh; max-height: 62vh; }
+  .app.web .focus-stage .zoomer.in { flex: 1; height: 100%; }
+  .app.web .focus-stage > video { max-height: 58vh; }
   .app.web .focus-stage .focus-words { min-height: 0; padding: 20px 20px 22px; }
-  .app.web .focus-side { border-left: 0; padding: 12px 16px 26px; }
+  .app.web .focus-side { border-left: 0; padding: 12px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
   .app.web .focus-side .meta dd { max-width: 62vw; }
   .app.web .f-actions { flex-wrap: wrap; }
-  .app.web .related { margin: 0; padding: 22px 16px 64px; border-radius: var(--r) var(--r) 0 0; min-height: 0; } .app.web .related > .seg { margin-bottom: 24px; max-width: 100%; overflow-x: auto; }
+  .app.web .related { margin: 0; padding: 22px 16px calc(112px + env(safe-area-inset-bottom, 0px)); border-radius: var(--r) var(--r) 0 0; min-height: 0; } .app.web .related > .seg { margin-bottom: 24px; max-width: 100%; overflow-x: auto; }
   .app.web .rb-sheet { grid-template-columns: minmax(0, 1fr); }
   .app.web .quick { padding: 18px 12px 14px; } .app.web .quick-keys { display: none; }
 
@@ -268,7 +276,13 @@ a { color: inherit; }
   .settings .set-main { padding-top: 10px; } .settings .set-main h1 { margin-bottom: 22px; } .settings .set-kept { display: none; }
   .settings .set-main .set-row, .sheet .set-row { flex-wrap: wrap; gap: 10px 16px; } .settings .set-main .set-row > div:first-child { flex: 1 1 200px; }
   .set-row .ctl { flex-wrap: wrap; }
-  .scrim { padding: 0; align-items: end; } .sheet, .sheet.wide, .sheet.ctx-sheet { width: 100%; max-height: 92dvh; border-radius: var(--r) var(--r) 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .scrim { padding: 0; align-items: end; } .sheet, .sheet.wide, .sheet.ctx-sheet { width: 100%; max-height: 92dvh; border-radius: var(--r-float) var(--r-float) 0 0; padding-bottom: 0; }
+  .sheet .sheet-grab { display: block; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); margin: 8px auto 0; flex: none; }
+  .sheet .sheet-body { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .sheet .sheet-body:has(.acct .row:last-child), .sheet .sheet-body:has(.sh-ask .row:last-child) { padding-bottom: 0; }
+  .sheet .set-row, .sheet .report-why button { min-height: 52px; }
+  .sheet .acct .row:last-child, .sheet .sh-ask .row:last-child { position: sticky; bottom: 0; background: var(--paper); padding: 12px 0 max(16px, env(safe-area-inset-bottom)); margin-top: 8px; }
+  .sheet .acct .row:last-child .btn.primary, .sheet .acct .row:last-child .btn.danger { flex: 1; height: 48px; border-radius: 999px; justify-content: center; font: 500 15px/1 var(--sans); }
   .sheet input.wide { width: 100%; } .ctx .k, .ctx .why { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .pal-scrim { padding: 8px 8px 0; } .pal-list { max-height: 62dvh; } .pal-foot { display: none; }
 
@@ -281,7 +295,7 @@ a { color: inherit; }
    with a handle (MOBILE-REFERENCE), floating, so it may rise its few pixels as it fades in; it leaves by fading. */
 .ps-scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, #0c0d10 46%, transparent); animation: fade-in var(--t-gentle) var(--ease); }
 .ps-scrim.leaving { animation: fade-out var(--t-quick) var(--ease-exit) forwards; pointer-events: none; }
-.ps-sheet { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; display: grid; gap: 14px; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--paper); color: var(--ink); border-radius: var(--r) var(--r) 0 0; box-shadow: var(--sh-3); animation: rise-in var(--t-gentle) var(--ease); }
+.ps-sheet { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; display: grid; gap: 14px; padding: 8px 16px max(16px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); border-radius: var(--r-float) var(--r-float) 0 0; box-shadow: var(--sh-3); animation: rise-in var(--t-gentle) var(--ease); }
 .ps-handle { justify-self: center; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); margin-bottom: 2px; }
 /* The things themselves, at their own shapes; captures keep square corners. Several scroll sideways. */
 .ps-things { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; align-items: flex-start; }

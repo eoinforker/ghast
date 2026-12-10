@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Cover, coverOf, extractColours, mergePalettes, themeOf, firstWords } from '../core/cover';
 import { call, media } from './api';
+import { Mark } from './ghost';
 
 // A cover's colours come from its own pictures. Reading a picture's colours means
 // drawing it small and counting; that is done once per picture, remembered here and
@@ -63,7 +64,7 @@ export function useCover(seed: string, files: string[], theme?: string | null): 
 /** What a cover puts in a style: its one colour, and the ink for words set on it. */
 export const coverStyle = (c: Cover): React.CSSProperties => ({ background: c.fill, ['--cover-ink' as any]: c.ink, ['--cover-fill' as any]: c.fill });
 /** The quiet mat, for a cover with no colour of its own: the name in ink on it. */
-export const MAT_STYLE: React.CSSProperties = { background: 'var(--card-2)', ['--cover-ink' as any]: 'var(--ink)', ['--cover-fill' as any]: 'var(--card-2)' };
+export const MAT_STYLE: React.CSSProperties = { background: 'var(--raised)', ['--cover-ink' as any]: 'var(--ink)', ['--cover-fill' as any]: 'var(--raised)' };
 /**
  * Whether a cover's colour came from the work: sampled from its pictures, or a theme the person chose. A colour
  * picked by the name alone is not the work's, so where there is no picture the cover is the mat instead.
@@ -108,15 +109,16 @@ export function CoverArt({ seed, files, items, theme, picture, src = media, clas
   const shown: CoverItem[] = (items ?? files.map(file => ({ file }))).slice(0, 4);
   const pics = shown.filter(i => i.file || i.video);
   const none = !shown.length && !picture;
+  const vacant = none && empty !== undefined;
   return (
-    <span className={`cc-art ${picture ? 'has-picture' : ''} ${shown.length ? `n${shown.length}` : 'none'} ${none && empty !== undefined ? 'vacant' : ''} ${none && !fromWork(cover, theme) ? 'mat' : ''} ${className}`} style={pics.length || picture ? coverStyle(cover) : workStyle(cover, theme)} data-from={cover.from}>
+    <span className={`cc-art ${picture ? 'has-picture' : ''} ${shown.length ? `n${shown.length}` : 'none'} ${vacant ? 'vacant' : ''} ${none && !fromWork(cover, theme) ? 'mat' : ''} ${className}`} style={vacant ? MAT_STYLE : pics.length || picture ? coverStyle(cover) : workStyle(cover, theme)} data-from={cover.from}>
       {picture ? <span className="chan-cover" title="The cover, framed in the export studio"><img className="cc-picture" src={src(picture)} alt="" loading="lazy" decoding="async" draggable={false} /></span>
         : shown.length ? <span className="cc-stack" aria-hidden>{shown.map((it, i) => it.video
           ? <video key={it.video + i} className={`p${i}`} src={src(it.video)} poster={it.file ? src(it.file) : undefined} autoPlay muted loop playsInline preload="metadata" />
           : it.file
           ? <img key={it.file + i} className={`p${i}`} data-file={it.file} src={src(it.file)} alt="" loading="lazy" decoding="async" draggable={false} />
           : <span key={'w' + i} className={`p${i} cc-word k-${it.kind ?? 'note'}`}><span>{it.text}</span></span>)}</span>
-        : empty !== undefined ? <span className="cc-empty">{empty}</span>
+        : empty !== undefined ? <span className="cc-empty"><Mark size={24} />{empty ? <span className="cc-empty-label">{empty}</span> : null}</span>
         : say ? <span className="cc-say" aria-hidden>{say}</span> : null}
       {children}
     </span>

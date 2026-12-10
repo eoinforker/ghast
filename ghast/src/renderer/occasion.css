@@ -125,7 +125,6 @@
   .focus-words.fw-note .fw-k { color: #e8c766; }
   .focus-words.fw-link { background: #161c27; } .focus-words.fw-link .fw-k { color: #8ab4ff; }
 }
-.focus-side .f-title { font: 650 28px/1.12 var(--display); letter-spacing: -.02em; }
 .f-actions { position: relative; display: flex; gap: 8px; margin-top: 24px; align-items: center; flex-wrap: nowrap; }
 .f-actions > button.primary { flex: 1; justify-content: center; height: 40px; border-radius: var(--r); font: 500 14px var(--sans); border: 0; background: var(--ink); color: var(--paper); box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .f-actions > button.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--paper)); color: var(--paper); } }

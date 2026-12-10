@@ -3,6 +3,7 @@ import { StarterWork, startersFor } from '../../core/starters';
 import { Entry, ProjectMeta, byTime, displayTitle, isAutomatic, validProjectName } from '../../core/types';
 import { call, media } from '../api';
 import { useLayer, useLeave, useScrim, useSheetDrag } from '../dialog';
+import { Mark } from '../ghost';
 import { Icon, I } from '../parts';
 import './collection.css';
 
@@ -232,8 +233,8 @@ export function AddToSheet({ ids, currentProject, projects, entries, onPick, onN
             const on = c.name === currentProject;
             return (
               <button key={c.name} type="button" className={`addto-row ${on ? 'on' : ''}`} onClick={async () => { await onPick(c.name); onClose(); }}>
-                <span className="addto-thumb">
-                  {c.pic ? <img src={media(c.pic)} alt="" /> : <Icon d={I.folder} size={16} />}
+                <span className={`addto-thumb ${c.pic ? '' : 'is-empty'}`}>
+                  {c.pic ? <img src={media(c.pic)} alt="" /> : <Mark size={16} />}
                 </span>
                 <span className="addto-copy">
                   <b>{c.name}</b>
@@ -298,6 +299,9 @@ export function ExtensionSheet({ onClose, toast }: { onClose: () => void; toast:
             <b>Desktop app</b>
             <p>Double-tap ⌘ or Ctrl in any app to capture areas, videos, and screenshots locally — unlimited library, always yours.</p>
           </div>
+        </div>
+        <div className="ext-foot">
+          <button type="button" className="btn primary nc-go" onClick={onClose}>Done</button>
         </div>
       </div>
     </div>

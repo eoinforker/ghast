@@ -64,10 +64,12 @@ const ALL_SECTIONS = [['general', 'General'], ['import', 'Import'], ['capture', 
 type SectionID = typeof ALL_SECTIONS[number][0];
 const BASE_SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : ALL_SECTIONS;
 
+const EXT_DOWNLOAD_URL = 'https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip';
+
 /**
  * Settings: one clean window with a short left list. Every change saves at once.
  */
-export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImport }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImport?: () => void }) {
+export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImport, onExtension }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImport?: () => void; onExtension?: () => void }) {
   const s = state.settings;
   const save = (patch: Partial<Settings>) => call('saveSettings', patch);
   const [key, setKey] = useState(s.ai.key ?? '');
@@ -142,6 +144,11 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             {onImport && <Row label="Import a file or notes" hint="Instagram, Pinterest, Raindrop, Readwise, Pocket, Chrome/Safari/Arc/Firefox bookmarks, Notion, Obsidian, or Granola (.json, .csv, .html, .md, .txt)."><button className="btn" onClick={onImport}>Import…</button></Row>}
             {onArena && <Row label="Are.na channel" hint="Import any public channel with its pictures, GIFs, and descriptions as whys."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
             <Row label="Import a folder" hint="Images and files — each subfolder becomes a collection, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); }}>Choose folder…</button></Row>
+            <Row label="Browser extension" hint="Save images, quotes, and links from Chrome, Arc, Brave, Edge, or Firefox straight into a collection.">
+              {onExtension
+                ? <button type="button" className="btn" onClick={onExtension}>Setup extension…</button>
+                : <a className="btn" href={EXT_DOWNLOAD_URL} download="ghast-extension.zip">Download (.zip)</a>}
+            </Row>
           </> })}
 
           {!onWeb && Section({ id: 'capture', note: 'How Ghast captures work on this computer.', children: <>

@@ -205,9 +205,14 @@ function BlockImage({ entry, title, small }: { entry: Entry; title: string; smal
   );
 }
 
+const fmtDur = (s: number) => {
+  const t = Math.max(0, Math.round(s));
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+};
+
 /** A block in a grid: every capture gets the same square of space, like a channel on Are.na. */
-export function Block({ entry, onClick, selected, why, pure, count, small, highlight }: {
-  entry: Entry; onClick?: (e: React.MouseEvent) => void; selected?: boolean; why?: boolean; pure?: boolean; count?: number; small?: boolean; highlight?: string;
+export function Block({ entry, onClick, onQuickAdd, selected, why, pure, count, small, highlight }: {
+  entry: Entry; onClick?: (e: React.MouseEvent) => void; onQuickAdd?: (id: string, e: React.MouseEvent) => void; selected?: boolean; why?: boolean; pure?: boolean; count?: number; small?: boolean; highlight?: string;
 }) {
   const title = displayTitle(entry), mark = useMarks(entry.id), arrived = useArrived(entry.id), settling = useSettling(entry.rationale);
   const video = !entry.imageFile && isVideoFile(entry.mediaFile);
@@ -229,7 +234,7 @@ export function Block({ entry, onClick, selected, why, pure, count, small, highl
     <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${isPrint ? 'print' : 'card'}${purePrint ? ' pure' : ''}${entry.status ? ` st-${entry.status}` : ''}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
       <div className="b-pic" style={picStyle}>
         {entry.imageFile ? <BlockImage entry={entry} title={title} small={small} />
-          : video ? <HoverVideo file={entry.mediaFile!} />
+          : video ? <HoverVideo file={entry.mediaFile!} poster={entry.imageFile ? thumb(entry.imageFile, 280) : undefined} />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits in one row at the foot of its picture, which is where the picture always is. */}
@@ -239,8 +244,27 @@ export function Block({ entry, onClick, selected, why, pure, count, small, highl
           {(entry.frames?.length ?? 0) > 1 && <span className="b-tag">{entry.frames!.length} frames</span>}
           {!small && entry.embed && playerOf(entry.link) && <span className="b-tag"><Icon d={I.play} size={9} />{playerOf(entry.link)!.provider}</span>}
           {entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
-          {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="b-tag"><Icon d={I.play} size={9} />{entry.duration ? `${Math.round(entry.duration)}s` : 'Film'}</span>}
+          {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && (
+            <span className="b-vid" aria-label={entry.duration && entry.duration > 0 ? `Video, ${fmtDur(entry.duration)}` : 'Video'}>
+              <span className="b-play" aria-hidden="true">
+                <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5Z" /></svg>
+              </span>
+              {entry.duration && entry.duration > 0 ? <span className="b-dur">{fmtDur(entry.duration)}</span> : null}
+            </span>
+          )}
         </span>}
+        {purePrint && onQuickAdd && (
+          <button
+            type="button"
+            className="b-quick-add"
+            aria-label={`Add ${title} to collection`}
+            title="Add to collection…"
+            onPointerDown={e => e.stopPropagation()}
+            onClick={e => { e.stopPropagation(); onQuickAdd(entry.id, e); }}
+          >
+            <Icon d={I.plus} size={15} />
+          </button>
+        )}
         {purePrint && (whyText || title) && (
           <span className="b-veil" aria-hidden="true">
             <span className="b-veil-t">{whyText || title}</span>
@@ -296,6 +320,7 @@ export const WHY_REST_MS = 600;
  */
 export function WhyField({ id, value, kept, onChange }: { id: string; value: string; kept: string; onChange: (v: string) => void }) {
   const [saved, setSaved] = useState(false);
+  const [focused, setFocused] = useState(false);
   // What was last handed to the archive, and what is typed now: read by the timers and the leaving handlers, never stale.
   const sentRef = useRef(kept), now = useRef(value), timer = useRef<ReturnType<typeof setTimeout> | null>(null), shown = useRef<ReturnType<typeof setTimeout> | null>(null);
   now.current = value;
@@ -317,13 +342,27 @@ export function WhyField({ id, value, kept, onChange }: { id: string; value: str
       flush(); if (shown.current) clearTimeout(shown.current);
     };
   }, [flush]);
-  const type = (v: string) => { onChange(v); now.current = v; if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(flush, WHY_REST_MS); };
+  const type = (v: string) => {
+    onChange(v);
+    now.current = v;
+    if (v.trim() !== sentRef.current.trim()) {
+      if (shown.current) { clearTimeout(shown.current); shown.current = null; }
+      setSaved(false);
+    }
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(flush, WHY_REST_MS);
+  };
+  const dirty = value.trim() !== sentRef.current.trim();
+  const showHint = focused && dirty && !saved;
+  const visible = saved || showHint;
+  const label = saved ? 'Saved' : showHint ? 'Press Enter to save' : '';
   return (
     <div className="f-why-wrap">
       <textarea className="f-why" value={value} placeholder="Why? In your words. Only you can write this." rows={2} aria-label="Why"
-        onChange={e => type(e.target.value)} onBlur={flush}
+        onFocus={() => setFocused(true)}
+        onChange={e => type(e.target.value)} onBlur={() => { setFocused(false); flush(); }}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!flush()) mark(); (e.target as HTMLTextAreaElement).blur(); } }} />
-      <span className={`f-saved${saved ? ' on' : ''}`} role="status" aria-live="polite">{saved ? 'Saved' : ''}</span>
+      <span className={`f-saved${visible ? ' on' : ''}${showHint ? ' hint' : ''}`} role="status" aria-live="polite">{label}</span>
     </div>
   );
 }
@@ -360,9 +399,10 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   const [connecting, setConnecting] = useState(false);
   const [linkQ, setLinkQ] = useState('');
   const [more, setMore] = useState(false);
-  useEffect(() => { if (!more) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-actions')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more]);
+  const [moreAt, setMoreAt] = useState<'side' | 'bar'>('side');
+  useEffect(() => { if (!more) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-actions, .f-mobile-bar, .f-menu')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more]);
   const page = useRef<HTMLDivElement>(null), canFrame = useRef(false), canCrop = useRef(false);
-  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(() => page.current?.querySelector<HTMLTextAreaElement>('.f-why')?.focus(), 20); }, [entry.id, whyFirst]);
+  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(() => page.current?.querySelector<HTMLTextAreaElement>('.f-why')?.focus(), 20); }, [entry.id, whyFirst]);
   // The cut as it was last sent. What comes back from the archive is taken only once it has caught up with that, so
   // keys pressed quickly are never undone by a slower reply; a change from elsewhere (an undo) is taken at once.
   const sent = useRef<Trim | null>(null);
@@ -555,34 +595,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
                 }}>{label}</button>
             ))}
           </div>
-          {kept && <p className="f-kept"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{kept}{entry.keptAt ? <time dateTime={entry.keptAt}> · {fmtDay(entry.keptAt)}, {fmtTime(entry.keptAt)}</time> : null}</p>}
-          {/* Notes that came with it (Are.na's description, say): beside the picture, never in the why. */}
-          {image && entry.body.trim() && entry.kind !== 'note' && entry.kind !== 'decision' && <p className="f-notes">{entry.body.trim()}</p>}
-          {entry.voice && <VoiceNote key={entry.voice.file} voice={entry.voice} onRemove={onWeb ? undefined : dropVoice} />}
-          {(entry.kind === 'decision' || entry.pivot || alt) && <>
-            <label className="f-label">Also considered</label>
-            <textarea className="f-alt" value={alt} placeholder="What else was on the table?" rows={2}
-              onChange={e => setAlt(e.target.value)} onBlur={() => alt !== entry.alternatives && save({ alternatives: alt })} />
-          </>}
-
-          <dl className="meta">
-            {entry.embed?.author && <><dt>By</dt><dd>{entry.embed.author}</dd></>}
-            {entry.embed?.date && <><dt>Made</dt><dd>{fmtDay(entry.embed.date)}, {new Date(entry.embed.date).getFullYear()}</dd></>}
-            <dt>Added</dt><dd title={new Date(entry.createdAt).toLocaleString()}>{fmtDay(entry.createdAt)}, {fmtTime(entry.createdAt)} · {ago(entry.createdAt)}</dd>
-            <dt>Kind</dt><dd>{KIND_LABEL[entry.kind]}{entry.origin && entry.origin !== 'gesture' && entry.origin !== 'manual' ? ` · ${ORIGIN[entry.origin] ?? entry.origin}` : ''}</dd>
-            {!phoneNewcomer && <><dt>Stage</dt><dd className="f-stages" role="group" aria-label="Growth stage">{STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}</dd></>}
-            {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
-            {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
-            {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
-            {entry.colours?.length ? <><dt>Colours</dt><dd className="f-swatches">{entry.colours.slice(0, 6).map(hex => <button key={hex} type="button" className="f-swatch" style={{ background: hex }} title={`Copy ${hex}`} aria-label={`Copy colour ${hex}`} onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); toast(`Copied ${hex}`); }} />)}</dd></> : null}
-            {entry.neverShare && <><dt>Agents</dt><dd>Never share</dd></>}
-            {entry.crop && <><dt>Cropped</dt><dd>The original is kept</dd></>}
-            {entry.diffStat && <><dt>Change</dt><dd>{entry.diffStat}</dd></>}
-            {entry.ai?.seen && <><dt>Ghast saw</dt><dd className="saw">{entry.ai.seen}</dd></>}
-          </dl>
 
           <div className="f-connect">
-            {onAddTo && <button className="btn f-link" onClick={() => onAddTo(entry.id)}><Icon d={I.folder} size={13} />Add to…</button>}
+            {onAddTo && <button className="btn f-link f-addto" onClick={() => onAddTo(entry.id)}><Icon d={I.plus} size={13} />Add to…</button>}
             <button className={`btn f-link ${connecting ? 'on' : ''}`} onClick={() => setConnecting(!connecting)} aria-expanded={connecting}>Connect <Icon d={I.arrow} size={13} /></button>
             {src && (src.href || !onWeb) && <button className="btn f-link quiet" onClick={() => src.href ? call('openExternal', src.href) : src.path && call('revealPath', src.path)} title={src.label}><Icon d={I.out} size={13} />{src.href ? 'Open the real thing' : 'Show the original'}</button>}
             {connecting && (
@@ -611,6 +626,40 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
               </div>
             )}
           </div>
+
+          {kept && <p className="f-kept"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{kept}{entry.keptAt ? <time dateTime={entry.keptAt}> · {fmtDay(entry.keptAt)}, {fmtTime(entry.keptAt)}</time> : null}</p>}
+          {/* Notes that came with it (Are.na's description, say): beside the picture, never in the why. */}
+          {image && entry.body.trim() && entry.kind !== 'note' && entry.kind !== 'decision' && <p className="f-notes">{entry.body.trim()}</p>}
+          {entry.voice && <VoiceNote key={entry.voice.file} voice={entry.voice} onRemove={onWeb ? undefined : dropVoice} />}
+          {(entry.kind === 'decision' || entry.pivot || alt) && <>
+            <label className="f-label">Also considered</label>
+            <textarea className="f-alt" value={alt} placeholder="What else was on the table?" rows={2}
+              onChange={e => setAlt(e.target.value)} onBlur={() => alt !== entry.alternatives && save({ alternatives: alt })} />
+          </>}
+
+          <dl className="meta">
+            {entry.colours?.length ? <><dt>Colours</dt><dd className="f-swatches">{entry.colours.slice(0, 6).map(hex => <button key={hex} type="button" className="f-swatch" style={{ background: hex }} title={`Copy ${hex}`} aria-label={`Copy colour ${hex}`} onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); toast(`Copied ${hex}`); }} />)}</dd></> : null}
+            {entry.embed?.author && <><dt>By</dt><dd>{entry.embed.author}</dd></>}
+            {entry.embed?.date && <><dt>Made</dt><dd>{fmtDay(entry.embed.date)}, {new Date(entry.embed.date).getFullYear()}</dd></>}
+            <dt>Added</dt><dd title={new Date(entry.createdAt).toLocaleString()}>{fmtDay(entry.createdAt)}, {fmtTime(entry.createdAt)} · {ago(entry.createdAt)}</dd>
+            <dt>Kind</dt><dd>{KIND_LABEL[entry.kind]}{entry.origin && entry.origin !== 'gesture' && entry.origin !== 'manual' ? ` · ${ORIGIN[entry.origin] ?? entry.origin}` : ''}</dd>
+            {!phoneNewcomer && <><dt>Stage</dt><dd className="f-stages" role="group" aria-label="Growth stage">{STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}</dd></>}
+            {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
+            {entry.neverShare && <><dt>Agents</dt><dd>Never share</dd></>}
+          </dl>
+
+          {(entry.windowTitle || (entry.width && entry.height) || entry.crop || entry.diffStat || entry.ai?.seen) && (
+            <details className="f-details">
+              <summary>Details</summary>
+              <dl className="meta">
+                {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
+                {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
+                {entry.crop && <><dt>Cropped</dt><dd>The original is kept</dd></>}
+                {entry.diffStat && <><dt>Change</dt><dd>{entry.diffStat}</dd></>}
+                {entry.ai?.seen && <><dt>Ghast saw</dt><dd className="saw">{entry.ai.seen}</dd></>}
+              </dl>
+            </details>
+          )}
 
           {(() => {
             const cited = findBacklinks(entry, all), refs = outgoingMentions(entry, all);
@@ -642,9 +691,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           <div className="f-actions">
             {framable && !film ? <button className="f-frame primary" onClick={() => setFraming(true)} title="Frame this picture for sharing (E)"><Icon d={I.frame} />Frame for sharing</button>
               : !(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) ? <button className="primary" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} />Copy for AI tool</button> : null}
-            <button className={`f-more ${more ? 'on' : ''}`} onClick={() => setMore(!more)} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More"><Icon d={I.more} /></button>
+            <button className={`f-more ${more ? 'on' : ''}`} onClick={() => { setMoreAt('side'); setMore(!more); }} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More"><Icon d={I.more} /></button>
             {more && <>
-              <AnchoredDiv anchor=".focus .f-actions .f-more" className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
+              <AnchoredDiv anchor={moreAt === 'bar' ? '.focus .f-mobile-bar .f-mb-more' : '.focus .f-actions .f-more'} className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
                 {framable && !film && !(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} size={14} /><span>Copy for AI tool</span></button>}
                 <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
                 {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
@@ -664,6 +713,41 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
         {near.length ? <div className="blocks">{near.map(e => <Block key={e.id} entry={e} why onClick={() => onGo(e.id)} />)}</div>
           : <p className="quiet">Nothing else is kept in {entry.project} yet. What you keep next will sit here.</p>}
       </section>
+      <div className="f-mobile-bar" role="toolbar" aria-label="Actions">
+        <button
+          type="button"
+          className="f-mb-btn"
+          aria-label="Share"
+          title="Share"
+          onClick={() => {
+            if (framable && !film) setFraming(true);
+            else if (image) { call('copyImage', image); toast('Picture copied'); }
+            else if (src?.href) { navigator.clipboard?.writeText(src.href).catch(() => {}); toast('Link copied'); }
+            else { navigator.clipboard?.writeText(entry.rationale || entry.body || displayTitle(entry)).catch(() => {}); toast('Copied'); }
+          }}
+        >
+          <Icon d={I.share} size={18} />
+        </button>
+        <button
+          type="button"
+          className="f-mb-add"
+          onClick={() => onAddTo ? onAddTo(entry.id) : setConnecting(!connecting)}
+        >
+          <Icon d={I.plus} size={15} />
+          <span>Add to…</span>
+        </button>
+        <button
+          type="button"
+          className={`f-mb-btn f-mb-more${more && moreAt === 'bar' ? ' on' : ''}`}
+          aria-label="More"
+          aria-haspopup="menu"
+          aria-expanded={more && moreAt === 'bar'}
+          title="More"
+          onClick={() => { setMoreAt('bar'); setMore(m => !m); }}
+        >
+          <Icon d={I.more} size={18} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -851,11 +935,13 @@ function Player({ entry, image }: { entry: Entry; image?: string }) {
 }
 
 /** A film in the grid: moves silently while on screen (paused off-screen, in background tabs, and under reduced motion). */
-function HoverVideo({ file }: { file: string }) {
+function HoverVideo({ file, poster }: { file: string; poster?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    setLoaded(v.readyState >= 2);
     const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const syncPlay = (visible: boolean) => {
       if (visible && !document.hidden && !reduced()) v.play().catch(() => {});
@@ -871,5 +957,5 @@ function HoverVideo({ file }: { file: string }) {
     document.addEventListener('visibilitychange', vis);
     return () => { io?.disconnect(); document.removeEventListener('visibilitychange', vis); };
   }, [file]);
-  return <video ref={ref} src={media(file)} preload="metadata" autoPlay muted loop playsInline />;
+  return <video ref={ref} src={media(file)} poster={poster} className={loaded ? 'loaded' : undefined} onLoadedData={() => setLoaded(true)} preload="metadata" autoPlay muted loop playsInline />;
 }

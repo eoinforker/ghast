@@ -35,19 +35,27 @@ export function LibraryStart({ project, fresh, onAdd, onExample }: { project: st
  * A short list for someone new, in the corner: each step ticks itself when it is done, and closing it closes it for
  * good (the choice travels with the account). It says only what can be done here, or where to get the rest.
  */
-export function GettingStarted({ state, onNote, onExample, onProject, inline }: { state: AppState; onNote: () => void; onExample: () => void; onProject: () => void; inline?: boolean }) {
+const EXT_KEY = 'ghast.started.ext';
+const EXT_URL = 'https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip';
+const readExtDone = () => { try { return localStorage.getItem(EXT_KEY) === '1'; } catch { return false; } };
+const markExtDone = () => { try { localStorage.setItem(EXT_KEY, '1'); } catch { /* private mode */ } };
+
+export function GettingStarted({ state, onNote, onExample, onProject, onExtension, inline }: { state: AppState; onNote: () => void; onExample: () => void; onProject: () => void; onExtension?: () => void; inline?: boolean }) {
   const phone = () => matchMedia('(max-width: 640px)').matches;
   // On a phone it is a small row at the top of the library, never something over the foot of the screen.
   const [open, setOpen] = useState(() => !inline && !phone());
+  const [extDone, setExtDone] = useState(readExtDone);
   // On a phone the list folds back to its pill once a step is taken, so the page it opens is not covered.
   const take = (run: () => void) => () => { if (phone()) setOpen(false); run(); };
   const started = state.settings.started ?? {};
   const get = downloadPage();
   const save = (patch: typeof started) => call('saveSettings', { started: { ...started, ...patch } });
-  const steps: { id: string; label: string; done: boolean; run: () => void; href?: string }[] = [
+  const openExtension = () => { markExtDone(); setExtDone(true); onExtension?.(); };
+  const steps: { id: string; label: string; done: boolean; run: () => void; href?: string; download?: boolean }[] = [
     { id: 'why', label: 'Keep something, with why', done: state.entries.some(e => !e.example && e.rationale.trim()), run: onNote },
     { id: 'example', label: 'Look round the example', done: !!started.example || state.projects.some(p => p.example), run: onExample },
     { id: 'project', label: 'Make a project', done: state.projects.some(p => !p.example && p.name !== 'Inbox'), run: onProject },
+    { id: 'extension', label: 'Save from anywhere (extension)', done: extDone, run: openExtension, ...(onExtension ? {} : { href: EXT_URL, download: true }) },
     ...(get ? [{ id: 'computer', label: 'Get Ghast for your computer', done: !!started.computer, run: () => save({ computer: true }), href: get }] : []),
   ];
   const done = steps.filter(s => s.done).length;
@@ -65,7 +73,7 @@ export function GettingStarted({ state, onNote, onExample, onProject, inline }: 
         {steps.map(s => {
           const body = <><i className={s.done ? 'on' : ''} aria-hidden="true">{s.done && <Icon d={CHECK} size={10} />}</i><span>{s.label}</span><Icon d={I.right} size={12} /></>;
           return <li key={s.id} className={s.done ? 'done' : ''}>
-            {s.href ? <a href={s.href} target="_blank" rel="noopener" onClick={take(s.run)} aria-label={`${s.label}${s.done ? ', done' : ''}`}>{body}</a>
+            {s.href ? <a href={s.href} target={s.download ? undefined : '_blank'} rel={s.download ? undefined : 'noopener'} download={s.download ? 'ghast-extension.zip' : undefined} onClick={take(s.run)} aria-label={`${s.label}${s.done ? ', done' : ''}`}>{body}</a>
               : <button type="button" onClick={take(s.run)} aria-label={`${s.label}${s.done ? ', done' : ''}`}>{body}</button>}
           </li>;
         })}
