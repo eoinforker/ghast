@@ -1,6 +1,6 @@
-// Ghast, the home page's editorial spread, full-bleed exhibition and quiet motion.
-// Everything interactive (headline "why", editorial spread works, exhibition rooms,
-// direction piles, MCP switcher, search picks) works with or without reduced motion.
+// Ghast, the home page's Living Visual Gallery (Grid / Board / Standards), full-bleed exhibition,
+// 2px-split triptych directions, and quiet scroll-linked motion.
+// Everything interactive works with or without reduced motion.
 // Scroll reveals and gentle drift switch on only under html.motion when motion is not reduced.
 (function () {
   var doc = document, root = doc.documentElement, win = window;
@@ -47,16 +47,24 @@
     win.addEventListener('resize', function () { if (hero.classList.contains('why-on')) place(); });
   });
 
-  // Part 1 — Telescope × Cosmos Editorial Spread:
-  // Selecting any work (or its + control) illuminates its real title & reason beneath the photograph
-  // and gently updates the highlighted phrase inside the sticky monumental statement.
+  // Part 1 — Telescope × Cosmos Living Visual Gallery & Grid / Board / Standards preview:
+  // Switching Grid / Board / Standards crossfades cleanly; clicking, hovering (fine pointer), or focusing
+  // any work reveals its human why and updates the highlighted phrase in the sticky editorial statement.
   $$('[data-spread]').forEach(function (sec) {
     var works = $$('[data-sp-work]', sec);
+    var modes = $$('[data-sp-mode]', sec);
+    var panels = $$('[data-sp-panel]', sec);
     var phraseEl = sec.querySelector('[data-sp-phrase]');
     var titleEl = sec.querySelector('[data-sp-title]');
     var whyEl = sec.querySelector('[data-sp-why]');
     var defaultPhrase = phraseEl ? phraseEl.textContent : 'the reason it stays';
     var swapTimer = 0;
+
+    var modeMeta = {
+      grid: { phrase: 'the reason it stays', title: 'A rough sea with gulls · film', why: 'Grey waves breaking hard on dark stone, and the gulls hold the one open band of sky.' },
+      board: { phrase: 'how works sit beside each other', title: 'Natural System of Colours, Harris', why: 'Take the pairs from opposite sides of the wheel. Red on green for June.' },
+      standards: { phrase: 'standards written from your words', title: 'Living standards · distilled automatically', why: 'Every principle traces straight back to the work and the line you wrote on it.' }
+    };
 
     var setPhrase = function (next) {
       if (!phraseEl || phraseEl.textContent === next) return;
@@ -69,33 +77,54 @@
     };
 
     var selectWork = function (target) {
-      var already = target.classList.contains('is-open');
-      works.forEach(function (w) {
-        var on = w === target;
-        w.classList.toggle('is-open', on);
-        var btn = w.querySelector('.sp-plus');
-        if (btn) {
-          btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-          btn.textContent = on ? '\u2212' : '+';
-        }
-      });
-      var nextPhrase = already && phraseEl && phraseEl.textContent !== defaultPhrase
-        ? defaultPhrase
-        : (target.getAttribute('data-sp-phrase') || defaultPhrase);
+      works.forEach(function (w) { w.classList.toggle('is-open', w === target); });
+      var nextPhrase = target.getAttribute('data-sp-phrase') || defaultPhrase;
       setPhrase(nextPhrase);
       if (titleEl) titleEl.textContent = target.getAttribute('data-sp-name') || '';
       if (whyEl) whyEl.textContent = target.getAttribute('data-sp-reason') || '';
     };
 
+    var selectMode = function (mode) {
+      modes.forEach(function (m) {
+        var on = m.getAttribute('data-sp-mode') === mode;
+        m.classList.toggle('is-on', on);
+        m.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        var on = p.getAttribute('data-sp-panel') === mode;
+        p.hidden = !on;
+        p.classList.toggle('is-on', on);
+      });
+      var info = modeMeta[mode];
+      if (info) {
+        setPhrase(info.phrase);
+        if (titleEl) titleEl.textContent = info.title;
+        if (whyEl) whyEl.textContent = info.why;
+      }
+      if (mode === 'grid') doc.dispatchEvent(new Event('ghast-play'));
+    };
+
+    modes.forEach(function (btn) {
+      btn.addEventListener('click', function () { selectMode(btn.getAttribute('data-sp-mode')); });
+    });
+
     works.forEach(function (w) {
-      w.addEventListener('click', function () { selectWork(w); });
+      w.addEventListener('click', function (e) {
+        if (e.target && e.target.closest('a')) return;
+        selectWork(w);
+      });
+      w.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse') selectWork(w);
+      });
+      w.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectWork(w); }
+      });
     });
   });
 
   // Part 2 — Full-Bleed Photographic Exhibition Strip:
-  // Hovering (fine pointer), focusing, clicking a collection title, or scrolling through the
-  // band smoothly cross-fades the full-bleed photograph, steps the 3 floating thumbnails on
-  // the right edge, and updates the curator credit.
+  // Hovering (fine pointer), focusing, clicking a collection title or any plate thumbnail,
+  // or scrolling through the band smoothly cross-fades the full-bleed photograph and updates the why.
   $$('[data-exhibit]').forEach(function (sec) {
     var picks = $$('[data-ex-pick]', sec);
     var bgs = $$('[data-ex-bg]', sec);
@@ -105,9 +134,13 @@
     var activeIdx = 0;
     var manualY = null;
 
-    var markThumb = function (setEl, thumbIdx) {
+    var markThumb = function (setEl, thumbIdx, useThumbWhy) {
       var imgs = $$('img', setEl);
       imgs.forEach(function (im, j) { im.classList.toggle('is-lead', j === thumbIdx); });
+      if (useThumbWhy && imgs[thumbIdx] && whyEl) {
+        var tw = imgs[thumbIdx].getAttribute('data-ex-thumb-why');
+        if (tw) whyEl.textContent = tw;
+      }
     };
 
     var show = function (btn, thumbIdx) {
@@ -124,7 +157,7 @@
         s.classList.toggle('is-on', on);
         if (on) {
           s.removeAttribute('aria-hidden');
-          markThumb(s, typeof thumbIdx === 'number' ? thumbIdx : 0);
+          markThumb(s, typeof thumbIdx === 'number' ? thumbIdx : 0, false);
         } else {
           s.setAttribute('aria-hidden', 'true');
         }
@@ -133,12 +166,29 @@
       if (creditEl) creditEl.textContent = btn.getAttribute('data-ex-credit-text') || '';
     };
 
-    if (sets[0]) markThumb(sets[0], 0);
+    if (sets[0]) markThumb(sets[0], 0, false);
 
     picks.forEach(function (btn) {
       btn.addEventListener('click', function () { manualY = win.scrollY; show(btn, 0); });
       btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { manualY = win.scrollY; show(btn, 0); } });
       btn.addEventListener('focus', function () { manualY = win.scrollY; show(btn, 0); });
+    });
+
+    sets.forEach(function (setEl) {
+      $$('img', setEl).forEach(function (im, j) {
+        im.addEventListener('pointerenter', function (e) {
+          if (e.pointerType === 'mouse' && setEl.classList.contains('is-on')) {
+            manualY = win.scrollY;
+            markThumb(setEl, j, true);
+          }
+        });
+        im.addEventListener('click', function () {
+          if (setEl.classList.contains('is-on')) {
+            manualY = win.scrollY;
+            markThumb(setEl, j, true);
+          }
+        });
+      });
     });
 
     sec._exhibit = {
@@ -151,12 +201,12 @@
         var target = picks[idx];
         if (!target) return;
         if (idx !== activeIdx) show(target, thumbIdx);
-        else if (sets[idx]) markThumb(sets[idx], thumbIdx);
+        else if (sets[idx]) markThumb(sets[idx], thumbIdx, false);
       }
     };
   });
 
-  // Direction piles: clicking or activating a pile fans it and reads its Glasshouse rationale.
+  // Direction triptychs: clicking, hovering (fine pointer), or activating a direction reads its Glasshouse rationale.
   $$('[data-piles]').forEach(function (list) {
     var items = Array.prototype.slice.call(list.children);
     var out = list.parentElement && list.parentElement.querySelector('[data-pile-read]');
@@ -167,6 +217,7 @@
     items.forEach(function (li) {
       li.tabIndex = 0;
       li.addEventListener('click', function () { select(li); });
+      li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') select(li); });
       li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(li); } });
     });
   });
@@ -232,11 +283,12 @@
   var vh = function () { return win.innerHeight || root.clientHeight; };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
-  // Reveals: what is on screen at load is simply there; the rest comes up in place as it is reached.
+  // Reveals: what is on screen at load is simply there; the rest comes up in place as it is reached
+  // (plus a scroll-pass safeguard in frame() so fast scrolls or jumps never leave any heading stuck at opacity 0).
   var rs = $$('[data-r]');
-  rs.forEach(function (el) { if (el.getBoundingClientRect().top < vh() * 0.92) el.classList.add('in', 'now'); });
+  rs.forEach(function (el) { if (el.getBoundingClientRect().top < vh() * 0.94) el.classList.add('in', 'now'); });
   if ('IntersectionObserver' in win) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
     rs.forEach(function (el) { if (!el.classList.contains('in')) io.observe(el); });
   } else rs.forEach(function (el) { el.classList.add('in'); });
 
@@ -248,8 +300,12 @@
 
   var frame = function () {
     queued = false;
-    if (paused) return;
     var h = vh();
+    // Scroll-pass safeguard for reveals so fast scrolls or anchor jumps never miss an element.
+    rs.forEach(function (el) {
+      if (!el.classList.contains('in') && el.getBoundingClientRect().top < h * 0.96) el.classList.add('in');
+    });
+    if (paused) return;
     drifts.forEach(function (el) {
       var r = (el.closest('section') || el).getBoundingClientRect();
       if (r.bottom < -200 || r.top > h + 200) return;
@@ -363,13 +419,29 @@
   });
 
   // The moving pieces play only while on screen and while motion is on; otherwise their still stands in.
+  // Load metadata/data before calling play() so the poster image stays visible with zero blank flash.
   var vids = $$('video.gv');
+  var playVid = function (v) {
+    if (!v._seen || paused) return;
+    if (v.readyState >= 2) {
+      var r = v.play(); if (r && r.catch) r.catch(function () {});
+      return;
+    }
+    if (!v._arming) {
+      v._arming = true;
+      v.preload = 'auto';
+      v.addEventListener('canplay', function onReady() {
+        v.removeEventListener('canplay', onReady);
+        if (v._seen && !paused) { var r = v.play(); if (r && r.catch) r.catch(function () {}); }
+      });
+    }
+  };
   var vio = 'IntersectionObserver' in win && new IntersectionObserver(function (es) {
-    es.forEach(function (e) { var v = e.target; v._seen = e.isIntersecting; if (v._seen && !paused) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } else v.pause(); });
-  }, { threshold: 0.1 });
-  if (vio) vids.forEach(function (v) { v.preload = 'metadata'; vio.observe(v); });
+    es.forEach(function (e) { var v = e.target; v._seen = e.isIntersecting; if (v._seen && !paused) playVid(v); else v.pause(); });
+  }, { rootMargin: '200px 0px', threshold: 0.05 });
+  if (vio) vids.forEach(function (v) { vio.observe(v); });
   doc.addEventListener('ghast-pause', function () { $$('video.gv').forEach(function (v) { v.pause(); }); });
-  doc.addEventListener('ghast-play', function () { $$('video.gv').forEach(function (v) { if (v._seen) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } }); });
+  doc.addEventListener('ghast-play', function () { $$('video.gv').forEach(function (v) { if (v._seen) playVid(v); }); });
 
   // The search: a reason is typed across the poster; when it changes, the poster goes to white and the match comes in.
   $$('[data-search]').forEach(function (box) {

@@ -5,29 +5,45 @@ import { addOwn, cleanEdits } from '../../core/memory';
 import { startersFor } from '../../core/starters';
 import { Entry, iso, validProjectName } from '../../core/types';
 import { AppState, call, media, onWeb } from '../api';
-import { Icon, Mark, Mascot } from '../parts';
+import { Icon, Mark } from '../parts';
+import './onboarding.css';
 
 export { firstStandard };
 
 /**
- * The first run, in three focused steps: what you make (with a quiet paper swatch picker),
- * keeping 1-3 craft-matched references with one line of why each, and the first principle they
- * add up to — then landing directly inside your new project with + pointed at it.
+ * The first run, in three focused Cosmos-caliber editorial steps:
+ * 1) Name your first collection (massive centered borderless input + Randomize pill + craft pills),
+ * 2) Pick works from a pure visual gallery + optional 1-line why in crisp upright grotesk,
+ * 3) See what your first whys already unlocked + extension / home-screen tip + 1-tap Open.
  * Every step can be skipped (Skip, or Escape to leave), resumes across reloads, and works
  * cleanly by keyboard on desktop and by thumb on phones.
  */
 export type Step = 'welcome' | 'make' | 'capture' | 'standard';
 export interface MakeItem { id: string; craft?: string; name: string; note: string; color: string; tint: string; icon: string }
 export const MAKES: MakeItem[] = [
-  { id: 'visual', craft: 'art', name: 'A visual collection', note: 'Images, moods & taste', color: '#be185d', tint: 'rgba(190, 24, 93, .11)', icon: 'M2.5 3.5h11v9h-11ZM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.2h.01' },
-  { id: 'film', craft: 'film', name: 'Photography & film', note: 'Frames, light & pacing', color: '#4338ca', tint: 'rgba(67, 56, 202, .11)', icon: 'M2.5 3.5h11v9h-11ZM5 3.5v9M11 3.5v9M2.5 6.5H5M2.5 9.5H5M11 6.5h2.5M11 9.5h2.5' },
-  { id: 'garden', craft: 'garden', name: 'A digital garden', note: 'Notes, links & essays', color: '#15803d', tint: 'rgba(21, 128, 61, .12)', icon: 'M8 13.5V7M8 8.5c0-3 2.3-5 5-5 0 2.7-2 5-5 5ZM8 9.5c0-2.6-2-4.3-4.5-4.3 0 2.4 1.8 4.3 4.5 4.3Z' },
-  { id: 'brand', craft: 'brand', name: 'A brand', note: 'Identity, colour & voice', color: '#0c7a57', tint: 'rgba(12, 122, 87, .12)', icon: 'M8 2.2 13.5 8 8 13.8 2.5 8ZM8 6.2v3.6M6.2 8h3.6' },
+  { id: 'film', craft: 'film', name: 'Photography & film', note: 'Frames, light & motion', color: '#4338ca', tint: 'rgba(67, 56, 202, .11)', icon: 'M2.5 3.5h11v9h-11ZM5 3.5v9M11 3.5v9M2.5 6.5H5M2.5 9.5H5M11 6.5h2.5M11 9.5h2.5' },
+  { id: 'visual', craft: 'art', name: 'Visual collection', note: 'Images, moods & taste', color: '#be185d', tint: 'rgba(190, 24, 93, .11)', icon: 'M2.5 3.5h11v9h-11ZM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.2h.01' },
+  { id: 'spaces', craft: 'spaces', name: 'Spaces & objects', note: 'Rooms, form & craft', color: '#475569', tint: 'rgba(71, 85, 105, .13)', icon: 'M3.5 13.5V7a4.5 4.5 0 0 1 9 0v6.5M2 13.5h12M6.5 13.5v-3h3v3' },
+  { id: 'posters', craft: 'posters', name: 'Print & art', note: 'Posters, ink & print', color: '#c2410c', tint: 'rgba(194, 65, 12, .11)', icon: 'M3 2.5h10v11H3ZM5.5 5.5h5M5.5 8h5M5.5 10.5h3' },
   { id: 'reading', craft: 'type', name: 'Reading & notes', note: 'Quotes, books & ideas', color: '#a16207', tint: 'rgba(161, 98, 7, .12)', icon: 'M3 3h10v10H3ZM5.5 6h5M5.5 8.5h5M5.5 11h3' },
-  { id: 'interfaces', craft: 'interfaces', name: 'Interfaces', note: 'Flows, states & craft', color: '#1d4ed8', tint: 'rgba(29, 78, 216, .11)', icon: 'M2 3.5h12v9H2ZM2 6.5h12M6 6.5v6' },
-  { id: 'spaces', craft: 'spaces', name: 'Spaces & objects', note: 'Rooms, materials & form', color: '#475569', tint: 'rgba(71, 85, 105, .13)', icon: 'M3.5 13.5V7a4.5 4.5 0 0 1 9 0v6.5M2 13.5h12M6.5 13.5v-3h3v3' },
-  { id: 'posters', craft: 'posters', name: 'Print & art', note: 'Posters, ink & paper', color: '#c2410c', tint: 'rgba(194, 65, 12, .11)', icon: 'M3 2.5h10v11H3ZM5.5 5.5h5M5.5 8h5M5.5 10.5h3' },
+  { id: 'garden', craft: 'garden', name: 'A digital garden', note: 'Links, notes & essays', color: '#15803d', tint: 'rgba(21, 128, 61, .12)', icon: 'M8 13.5V7M8 8.5c0-3 2.3-5 5-5 0 2.7-2 5-5 5ZM8 9.5c0-2.6-2-4.3-4.5-4.3 0 2.4 1.8 4.3 4.5 4.3Z' },
+  { id: 'brand', craft: 'brand', name: 'Brand & identity', note: 'Colour, voice & type', color: '#0c7a57', tint: 'rgba(12, 122, 87, .12)', icon: 'M8 2.2 13.5 8 8 13.8 2.5 8ZM8 6.2v3.6M6.2 8h3.6' },
+  { id: 'interfaces', craft: 'interfaces', name: 'Interfaces', note: 'Flows, states & UI', color: '#1d4ed8', tint: 'rgba(29, 78, 216, .11)', icon: 'M2 3.5h12v9H2ZM2 6.5h12M6 6.5v6' },
 ];
+
+const RANDOM_NAMES = [
+  'Field Notes',
+  'Sunday Light',
+  'Type & Paper',
+  'Still Frames',
+  'Quiet Rooms',
+  'Material Studies',
+  'Color & Form',
+  'Evening Studies',
+];
+
+const REFRESH_ICON = 'M13 8a5 5 0 1 1-1.35-3.42M13 2.8v2.7h-2.7';
+
 const PAPER_SWATCHES: { id: Exclude<Appearance, 'system' | 'custom'>; name: string; bg: string; ink: string; accent: string }[] = [
   { id: 'light', name: 'Light', bg: '#ffffff', ink: '#111111', accent: '#0c7a57' },
   { id: 'dark', name: 'Dark', bg: '#0d0d0d', ink: '#f0f0ed', accent: '#3ddba4' },
@@ -83,11 +99,13 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const saved = useMemo(() => loadRun(state.account?.handle), []);
   const [step, setStep] = useState<Step>(() => normalizeStep(saved?.step, steps));
   const [make, setMake] = useState<string | null>(saved?.make ?? null);
+  const [customName, setCustomName] = useState<string>(saved?.name ?? '');
+  const [randIdx, setRandIdx] = useState(0);
   const [kept, setKept] = useState<Kept[]>(() => (saved?.kept ?? []).map(k => {
     const e = k.id ? state.entries.find(x => x.id === k.id) : null;
     return { ...k, work: { ...k.work, src: k.work.src.startsWith('blob:') && e?.imageFile ? media(e.imageFile) : k.work.src } };
   }).filter(k => !k.work.src.startsWith('blob:')));
-  useEffect(() => { saveRun(state.account?.handle, { step, make, kept: kept.map(k => ({ work: { ...k.work, svg: undefined }, why: k.why, id: k.id })) }); }, [step, make, kept]);
+  useEffect(() => { saveRun(state.account?.handle, { step, make, name: customName || undefined, kept: kept.map(k => ({ work: { ...k.work, svg: undefined }, why: k.why, id: k.id })) }); }, [step, make, customName, kept]);
   const [cur, setCur] = useState<Kept | null>(null);
   const [done, setDone] = useState(false);
   const [why, setWhy] = useState('');
@@ -96,8 +114,10 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const pool = usePool(state);
   const box = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const selectedMake = make ? MAKES.find(m => m.id === make) ?? null : null;
-  const project = selectedMake ? selectedMake.name : 'First collection';
+  const trimmedName = customName.trim();
+  const project = trimmedName && validProjectName(trimmedName) ? trimmedName : selectedMake ? selectedMake.name : 'First collection';
   const perch = onWeb
     ? { src: '/app/example.jpg', title: 'Lozenge Composition, Mondrian', why: 'Four colours and a lot of white, and none of it is decoration.' }
     : pool.find(w => /mondrian|lozenge/i.test(w.title) || /mondrian/i.test(w.file || '')) ?? pool[0];
@@ -110,22 +130,39 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
     if (!state.projects.some(p => p.name === name) && validProjectName(name)) await call('createProject', name);
   };
   const pickCraft = async (id: string) => {
-    const name = MAKES.find(m => m.id === id)!.name;
+    const chosen = MAKES.find(m => m.id === id)!;
+    const targetName = trimmedName && validProjectName(trimmedName) ? trimmedName : chosen.name;
     setMake(id);
-    ensureProject(name).catch(() => {});
+    ensureProject(targetName).catch(() => {});
     go('capture');
+  };
+  const continueWithName = async () => {
+    const clean = trimmedName && validProjectName(trimmedName) ? trimmedName : RANDOM_NAMES[0];
+    if (!trimmedName) setCustomName(clean);
+    if (!make) setMake('visual');
+    ensureProject(clean).catch(() => {});
+    go('capture');
+  };
+  const randomizeName = () => {
+    const nextName = RANDOM_NAMES[randIdx % RANDOM_NAMES.length];
+    setRandIdx(i => (i + 1) % RANDOM_NAMES.length);
+    setCustomName(nextName);
+    nameRef.current?.focus();
   };
   const finish = async () => {
     forgetRun(state.account?.handle);
-    const target = make || kept.length ? project : null;
+    const target = make || trimmedName || kept.length ? project : null;
     if (target) await ensureProject(target).catch(() => {});
     onDone(target);
   };
 
-  // Focus goes to the step's field or heading, so a screen reader hears where it is and the keyboard starts there.
+  // Focus goes to the step's primary field or heading, so keyboard navigation starts immediately.
   useEffect(() => {
-    const el = box.current?.querySelector<HTMLElement>('#fr-why') ?? box.current?.querySelector<HTMLElement>('h1');
-    el?.focus({ preventScroll: true });
+    const mobile = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches;
+    const target = box.current?.querySelector<HTMLElement>('#fr-why')
+      ?? (!mobile ? box.current?.querySelector<HTMLElement>('#fr-collection-name') : null)
+      ?? box.current?.querySelector<HTMLElement>('h1');
+    target?.focus({ preventScroll: true });
     box.current?.scrollTo(0, 0);
   }, [step, cur, done]);
   useEffect(() => {
@@ -196,7 +233,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const craftId = selectedMake?.craft ?? make;
   const craftStarters: Work[] = useMemo(() => {
     const bespoke: Work[] = startersFor(craftId).map(s => ({ src: s.src, title: s.title, hint: s.hint, w: s.w, h: s.h, svg: s.svg }));
-    if (craftId === 'art' && pool.length) {
+    if ((craftId === 'art' || !craftId) && pool.length) {
       const curated = [...pool.filter(w => PREFERRED_ART.test(w.file || w.src)), ...pool.filter(w => !PREFERRED_ART.test(w.file || w.src))];
       return [...curated.slice(0, 4), ...bespoke.slice(0, 2)];
     }
@@ -206,19 +243,20 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const picks = craftStarters.filter(w => !used.has(w.src)).slice(0, 6);
   const n = kept.length;
   const appearance = state.settings.appearance ?? 'system';
+  const isPhone = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches;
 
   return (
-    <div className={`fr ${over ? 'dropping' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome to Ghast" ref={box} data-step={step}
+    <div className={`fr fr-v2 ${over ? 'dropping' : ''}`} role="dialog" aria-modal="true" aria-label="Welcome to Ghast" ref={box} data-step={step}
       onDragOver={e => { if (step === 'capture' && e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
       onDrop={e => { if (step !== 'capture') return; e.preventDefault(); e.stopPropagation(); setOver(false); use(e.dataTransfer.files[0]); }}>
       <header className="fr-top">
-        <span className="fr-brand"><Mark size={19} />Ghast</span>
-        <div className="fr-prog" aria-hidden>
+        <span className="fr-brand"><Mark size={18} />Ghast</span>
+        <div className="fr-prog" aria-hidden="true">
           {steps.map((s, i) => <i key={s} className={i === stepIndex ? 'on' : i < stepIndex ? 'past' : ''} />)}
         </div>
         <div className="fr-top-acts">
-          {stepIndex > 0 && <button className="fr-skip" onClick={back}>Back</button>}
-          <button className="fr-skip" onClick={step === 'standard' ? finish : next}>{step === 'standard' ? 'Done' : 'Skip'}</button>
+          {stepIndex > 0 && <button type="button" className="fr-skip" onClick={back}>Back</button>}
+          <button type="button" className="fr-skip" onClick={step === 'standard' ? finish : next}>{step === 'standard' ? 'Done' : 'Skip'}</button>
         </div>
       </header>
       <div className="fr-body" key={step + (cur ? 'c' : '') + (done ? 'd' : '')}>
@@ -227,46 +265,84 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
             <figure className="fr-work">
               <div className="fr-frame">
                 <img src={perch.src} alt={perch.title} />
-                <span className="fr-perch"><Mascot /></span>
               </div>
-              <figcaption><i className="why">{perch.why}</i><span>{perch.title}</span></figcaption>
+              <figcaption><p className="fr-why-plain">{perch.why}</p><span>{perch.title}</span></figcaption>
             </figure>
             <div className="fr-form">
               <h1 tabIndex={-1}>keep what moves you, and why.</h1>
-              <p className="fr-pledge">Free forever with 10 GB synced free. Save from anywhere, private until you publish, export everything anytime.</p>
-              <div className="fr-welcome-acts">
-                <button className="fr-btn" onClick={next}>Start</button>
-                {onAccount && <button className="fr-link" onClick={() => { onAccount(); }}>I have an account</button>}
+              <p className="fr-sub">Save images, links, notes, and clips from anywhere — private until you publish, export everything anytime.</p>
+              <div className="fr-acts">
+                <button type="button" className="fr-btn" onClick={next}>Start</button>
+                {onAccount && <button type="button" className="fr-link" onClick={() => { onAccount(); }}>I have an account</button>}
               </div>
+              <p className="fr-pledge">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
             </div>
           </section>
         )}
         {step === 'welcome' && !perch && (
           <section className="fr-q">
             <h1 tabIndex={-1}>keep what moves you, and why.</h1>
-            <p className="fr-pledge center">Free forever with 10 GB synced free. Save from anywhere, private until you publish, export everything anytime.</p>
-            <div className="fr-acts center"><button className="fr-btn" onClick={next}>Start</button></div>
+            <p className="fr-sub center">Save images, links, notes, and clips from anywhere — private until you publish, export everything anytime.</p>
+            <div className="fr-acts center"><button type="button" className="fr-btn" onClick={next}>Start</button></div>
+            <p className="fr-pledge center">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
           </section>
         )}
 
         {step === 'make' && (
           <section className="fr-q">
-            <h1 tabIndex={-1}>what are you collecting?</h1>
-            <p className="fr-sub center">Save from anywhere with a line of why — arrange a board, share a garden, or let your standards emerge.</p>
-            <div className="fr-choices" role="group" aria-label="What are you collecting?">
-              {MAKES.map(m => (
-                <button key={m.id} className={`fr-soft${make === m.id ? ' on' : ''}`} onClick={() => pickCraft(m.id)}>
-                  <span className="fr-craft-ico" style={{ background: m.tint, color: m.color }} aria-hidden="true">
-                    <Icon d={m.icon} size={16} />
-                  </span>
-                  <div className="fr-craft-copy">
-                    <b>{m.name}</b>
-                    <span>{m.note}</span>
-                  </div>
+            <h1 tabIndex={-1}>name your first collection.</h1>
+            <p className="fr-sub center">Start with a title of your own, or pick a craft below to jump straight in.</p>
+
+            <div className="fr-name-stage">
+              <label className="sr" htmlFor="fr-collection-name">First collection name</label>
+              <input
+                id="fr-collection-name"
+                ref={nameRef}
+                className="fr-name-input"
+                type="text"
+                maxLength={60}
+                placeholder="Field Notes"
+                value={customName}
+                onChange={e => setCustomName(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    continueWithName();
+                  }
+                }}
+              />
+              <div className="fr-name-tools">
+                <button type="button" className="fr-rand-pill" onClick={randomizeName}>
+                  <Icon d={REFRESH_ICON} size={14} />
+                  <span>Randomize</span>
                 </button>
-              ))}
+                {trimmedName && (
+                  <div className="fr-enter-row">
+                    <button type="button" className="fr-btn fr-continue-pill" onClick={continueWithName}>Continue</button>
+                    <span className="fr-enter-hint">Press Enter</span>
+                  </div>
+                )}
+              </div>
             </div>
-            {!(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && (
+
+            <div className="fr-crafts-wrap">
+              <p className="fr-section-lbl">Or start from what you collect</p>
+              <div className="fr-choices" role="group" aria-label="What are you collecting?">
+                {MAKES.map(m => (
+                  <button key={m.id} type="button" className={`fr-soft${make === m.id ? ' on' : ''}`} onClick={() => pickCraft(m.id)}>
+                    <span className="fr-craft-ico" aria-hidden="true">
+                      <Icon d={m.icon} size={15} />
+                    </span>
+                    <div className="fr-craft-copy">
+                      <b>{m.name}</b>
+                      <span>{m.note}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!isPhone && (
               <div className="fr-paper-strip" role="radiogroup" aria-label="Paper theme">
                 <span className="fr-paper-lbl">Paper</span>
                 {PAPER_SWATCHES.map(sw => (
@@ -277,18 +353,17 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                 <button type="button" role="radio" aria-checked={appearance === 'system'} className={`fr-chip-sw${appearance === 'system' ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: 'system' })}><span>System</span></button>
               </div>
             )}
-            <div className="fr-acts center"><button className="fr-link" onClick={next}>Skip</button></div>
-            <p className="fr-pledge center">Free forever · 10 GB synced free · Extra storage at cost ($0.05/GB/mo) · Private until you publish.</p>
+            <p className="fr-pledge center">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
           </section>
         )}
 
         {step === 'capture' && (
           <section className="fr-capture">
             <div className="fr-cap-head">
-              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'keep an item, and say why.'}</h1>
+              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'pick what catches your eye.'}</h1>
               {!cur && (
                 <p className="fr-sub">
-                  Pick a starter for <b>{project}</b>, drop a picture, paste one, or{' '}
+                  Choose a starter for <b>{project}</b>, drop an image, paste, or{' '}
                   <button type="button" className="fr-inline-link" onClick={() => file.current?.click()}>choose a file</button>.
                 </p>
               )}
@@ -298,33 +373,38 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
               <div className="fr-drop">
                 <div className="fr-pick" role="group" aria-label={`Starters for ${project}`}>
                   {picks.map(w => (
-                    <button key={w.src} onClick={() => { setCur({ work: w, why: '' }); setDone(false); setWhy(''); }} aria-label={w.title}>
+                    <button key={w.src} type="button" onClick={() => { setCur({ work: w, why: '' }); setDone(false); setWhy(''); }} aria-label={w.title}>
                       <img src={w.src} alt={w.title} />
+                      <span className="fr-pick-cap" aria-hidden="true">{w.title}</span>
                     </button>
                   ))}
                 </div>
                 {/* Once something is kept there is always a way on, whether or not another is picked. */}
                 {n > 0 && <div className="fr-acts fr-enough">
-                  {n >= 2 ? <button className="fr-btn" onClick={() => go('standard')}>See what they add up to</button> : <button className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
+                  {n >= 2 ? <button type="button" className="fr-btn" onClick={() => go('standard')}>See what they add up to</button> : <button type="button" className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
                 </div>}
               </div>
             ) : (
               <div className="fr-cap">
                 <figure className="fr-land"><img src={cur.work.src} alt={cur.work.title} /></figure>
                 <div className="fr-side">
-                  {done ? <p className="fr-said inked">{kept[kept.length - 1]?.why || <span className="quiet">Kept, without a why.</span>}</p>
-                    : <><label className="sr" htmlFor="fr-why">Why this?</label><textarea id="fr-why" rows={2} placeholder={cur.work.hint ? `Why this? e.g. ${cur.work.hint}` : 'Why this?'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} /></>}
-                  <span className="fr-gh"><Mascot smile={done && !!kept[kept.length - 1]?.why} label={done ? 'The ghost smiles' : undefined} /></span>
+                  <p className="fr-item-title">{cur.work.title}</p>
+                  {done ? <p className="fr-said">{kept[kept.length - 1]?.why || <span className="quiet">Kept, without a why.</span>}</p>
+                    : <>
+                      <label className="sr" htmlFor="fr-why">Why this?</label>
+                      <textarea id="fr-why" rows={3} placeholder={cur.work.hint ? `Why this? e.g. ${cur.work.hint}` : 'Why did you keep this?'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} />
+                      <span className="fr-enter-hint">Press Enter to keep</span>
+                    </>}
                   {done ? (
                     <div className="fr-acts fr-pin-bottom">
-                      {n < 3 && <button className={n >= 2 ? 'fr-soft-pill' : 'fr-btn'} onClick={() => { setCur(null); setDone(false); }}>Keep another</button>}
-                      {n >= 2 && <button className="fr-btn" onClick={() => go('standard')}>See what they add up to</button>}
-                      {n < 2 && <button className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
+                      {n < 3 && <button type="button" className={n >= 2 ? 'fr-soft-pill' : 'fr-btn'} onClick={() => { setCur(null); setDone(false); }}>Keep another</button>}
+                      {n >= 2 && <button type="button" className="fr-btn" onClick={() => go('standard')}>See what they add up to</button>}
+                      {n < 2 && <button type="button" className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
                     </div>
                   ) : (
                     <div className="fr-acts fr-pin-bottom">
-                      <button className="fr-btn" onClick={keep}>Keep</button>
-                      <button className="fr-link" onClick={() => setCur(null)}>Another item</button>
+                      <button type="button" className="fr-btn" onClick={keep}>Keep</button>
+                      <button type="button" className="fr-link" onClick={() => setCur(null)}>Another item</button>
                     </div>
                   )}
                 </div>
@@ -343,30 +423,42 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         {step === 'standard' && (
           <section className="fr-std">
             {standard && !standard.offered ? (
-              <><p className="fr-lbl">Your first principle</p><h1 className="fr-line inked" tabIndex={-1}>{standard.text}</h1><p className="fr-from">from {standard.from} whys</p></>
+              <><p className="fr-lbl">Your first principle</p><h1 className="fr-line" tabIndex={-1}>{standard.text}</h1><p className="fr-from">Emerged from {standard.from} whys in {project}</p></>
             ) : standard?.offered ? (
               <>
-                <p className="fr-lbl">These {standard.from} whys say much the same thing. Make it a principle?</p>
+                <p className="fr-lbl">These {standard.from} whys point to a shared thread. Keep it as a principle?</p>
                 {offerKept
-                  ? <><h1 className="fr-line inked" tabIndex={-1}>{offerText || standard.text}</h1><p className="fr-from">Kept in {project}’s Standards</p></>
+                  ? <><h1 className="fr-line" tabIndex={-1}>{offerText || standard.text}</h1><p className="fr-from">Kept in {project}’s Standards</p></>
                   : <>
                     <h1 className="sr" tabIndex={-1}>Make it a principle</h1>
                     <textarea className="fr-offer-edit" rows={2} aria-label="Principle wording" value={offerText} onChange={e => setOfferText(e.target.value)} />
-                    <div className="fr-acts center"><button className="fr-soft-pill" disabled={!offerText.trim()} onClick={keepOffered}>Make it a principle</button></div>
+                    <div className="fr-acts"><button type="button" className="fr-soft-pill" disabled={!offerText.trim()} onClick={keepOffered}>Make it a principle</button></div>
                   </>}
               </>
             ) : whys.length ? (
-              <><p className="fr-lbl">Said once</p><h1 className="fr-line inked" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Say it again in another why, and it becomes a principle.</p></>
+              <><p className="fr-lbl">First note kept</p><h1 className="fr-line" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Keep another like it and your principles start to form in {project}.</p></>
             ) : (
-              <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few items with a line each, and principles appear here.</p></>
+              <><p className="fr-lbl">Your space is open</p><h1 className="fr-line" tabIndex={-1}>{project} is set up.</h1><p className="fr-from">Add a 1-line why whenever something sticks — your standards gather here over time.</p></>
             )}
+
             {kept.length > 0 && (
               <div className="fr-kept">
                 {kept.map((k, i) => <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>)}
               </div>
             )}
+
+            <div className="fr-tip">
+              <div className="fr-tip-copy">
+                <b>{isPhone ? 'Add Ghast to your Home Screen' : 'Save from anywhere with the browser extension'}</b>
+                <span>{isPhone ? 'Open Share → Add to Home Screen for instant full-screen collecting on the go.' : 'Clip images, links, and 1-line whys from any tab — or paste directly into your library anytime.'}</span>
+              </div>
+              {!isPhone && (
+                <a className="fr-tip-link" href="https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip" target="_blank" rel="noopener">Download (.zip)</a>
+              )}
+            </div>
+
             <div className="fr-acts fr-pin-bottom">
-              <button className="fr-btn" onClick={finish}>{make || kept.length ? `Open ${project}` : 'Open my library'}</button>
+              <button type="button" className="fr-btn" onClick={finish}>{make || trimmedName || kept.length ? `Open ${project}` : 'Open my library'}</button>
             </div>
           </section>
         )}
@@ -375,8 +467,8 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   );
 }
 
-/** Where an unfinished first run stood: its step, what was made, and what was kept. One per account, in this browser. */
-interface Run { step: Step; make: string | null; kept: Kept[] }
+/** Where an unfinished first run stood: its step, what was made, optional custom name, and what was kept. One per account, in this browser. */
+interface Run { step: Step; make: string | null; name?: string; kept: Kept[] }
 const runKey = (handle?: string) => `ghast.firstrun.${handle || 'here'}`;
 export function loadRun(handle?: string): Run | null {
   try { const r = JSON.parse(localStorage.getItem(runKey(handle)) ?? 'null'); return r && typeof r.step === 'string' && Array.isArray(r.kept) ? r : null; } catch { return null; }

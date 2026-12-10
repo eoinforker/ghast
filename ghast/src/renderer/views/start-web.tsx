@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AppState, call, downloadPage } from '../api';
 import { Icon, I } from '../parts';
+import './onboarding.css';
 
 const PHOTO = 'M2.5 3.5h11v9h-11ZM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.2h.01';
 const CHECK = 'M3.5 8.5l3 3 6-7';
@@ -13,15 +14,15 @@ const CHECK = 'M3.5 8.5l3 3 6-7';
 export function LibraryStart({ project, fresh, onAdd, onExample }: { project: string; fresh: boolean; onAdd: (what: 'note' | 'link') => void; onExample?: () => void }) {
   const pick = (method: string) => () => call(method, project);
   return (
-    <div className={`start lib-start ${fresh ? 'fresh' : ''}`}>
+    <div className={`start lib-start lib-v2 ${fresh ? 'fresh' : ''}`}>
       <h2>{fresh ? 'Start your library.' : `Nothing in ${project} yet.`}</h2>
-      <p>{fresh ? 'Bring in what you already have, or start fresh.' : 'Bring something in, or drop it anywhere on the page.'}</p>
+      <p>{fresh ? 'Bring in what you already have, or start with a note or link.' : 'Bring something in, or drop a file anywhere on the page.'}</p>
       <div className={`lib-tiles ${fresh && onExample ? 'with-example' : ''}`}>
-        <button className="lib-tile" onClick={pick('pickFiles')}><Icon d={I.clip} size={18} /><b>Files</b></button>
-        <button className="lib-tile" onClick={pick('pickPhotos')}><Icon d={PHOTO} size={18} /><b>Photos</b></button>
-        <button className="lib-tile" onClick={() => onAdd('note')}><Icon d={I.note} size={18} /><b>Write a note</b></button>
-        <button className="lib-tile" onClick={() => onAdd('link')}><Icon d={I.link} size={18} /><b>Paste a link</b></button>
-        {fresh && onExample && <button className="lib-tile lib-example" onClick={onExample}>
+        <button type="button" className="lib-tile" onClick={pick('pickFiles')}><Icon d={I.clip} size={18} /><b>Files</b></button>
+        <button type="button" className="lib-tile" onClick={pick('pickPhotos')}><Icon d={PHOTO} size={18} /><b>Photos</b></button>
+        <button type="button" className="lib-tile" onClick={() => onAdd('note')}><Icon d={I.note} size={18} /><b>Write a note</b></button>
+        <button type="button" className="lib-tile" onClick={() => onAdd('link')}><Icon d={I.link} size={18} /><b>Paste a link</b></button>
+        {fresh && onExample && <button type="button" className="lib-tile lib-example" onClick={onExample}>
           <img src="/app/example/dow-lily.webp" width={223} height={560} alt="" />
           <b>Look round the example</b><span>Glasshouse, six posters and why</span>
         </button>}
@@ -51,21 +52,21 @@ export function GettingStarted({ state, onNote, onExample, onProject, inline }: 
   ];
   const done = steps.filter(s => s.done).length;
   if (started.closed || done === steps.length) return null;
-  const close = <button className="icon" onClick={() => save({ closed: true })} aria-label="Close getting started for good" title="Close"><Icon d={I.close} size={12} /></button>;
-  if (!open && inline) return <div className="started-row"><button className="started-open" onClick={() => setOpen(true)} aria-expanded={false}>Getting started <span>{done} of {steps.length}</span><Icon d={I.right} size={12} /></button>{close}</div>;
-  if (!open) return <button className="started-pill" onClick={() => setOpen(true)} aria-expanded={false}>Getting started <span>{done} of {steps.length}</span></button>;
+  const close = <button type="button" className="icon" onClick={() => save({ closed: true })} aria-label="Close getting started for good" title="Close"><Icon d={I.close} size={12} /></button>;
+  if (!open && inline) return <div className="started-row"><button type="button" className="started-open" onClick={() => setOpen(true)} aria-expanded={false}>Getting started <span>{done} of {steps.length}</span><Icon d={I.right} size={12} /></button>{close}</div>;
+  if (!open) return <button type="button" className="started-pill" onClick={() => setOpen(true)} aria-expanded={false}>Getting started <span>{done} of {steps.length}</span></button>;
   return (
-    <section className={`started ${inline ? 'inline' : ''}`} aria-label="Getting started">
+    <section className={`started started-v2 ${inline ? 'inline' : ''}`} aria-label="Getting started">
       <header>
-        <h3><button className="started-fold" onClick={() => setOpen(false)} aria-expanded title="Fold it away">Getting started <span>{done} of {steps.length}</span></button></h3>
+        <h3><button type="button" className="started-fold" onClick={() => setOpen(false)} aria-expanded title="Fold it away">Getting started <span>{done} of {steps.length}</span></button></h3>
         {close}
       </header>
       <ul>
         {steps.map(s => {
-          const body = <><i className={s.done ? 'on' : ''} aria-hidden>{s.done && <Icon d={CHECK} size={10} />}</i><span>{s.label}</span><Icon d={I.right} size={12} /></>;
+          const body = <><i className={s.done ? 'on' : ''} aria-hidden="true">{s.done && <Icon d={CHECK} size={10} />}</i><span>{s.label}</span><Icon d={I.right} size={12} /></>;
           return <li key={s.id} className={s.done ? 'done' : ''}>
             {s.href ? <a href={s.href} target="_blank" rel="noopener" onClick={take(s.run)} aria-label={`${s.label}${s.done ? ', done' : ''}`}>{body}</a>
-              : <button onClick={take(s.run)} aria-label={`${s.label}${s.done ? ', done' : ''}`}>{body}</button>}
+              : <button type="button" onClick={take(s.run)} aria-label={`${s.label}${s.done ? ', done' : ''}`}>{body}</button>}
           </li>;
         })}
       </ul>

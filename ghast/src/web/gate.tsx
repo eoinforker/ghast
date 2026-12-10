@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThemeID } from '../core/look';
-import { Mark, Mascot } from '../renderer/ghost';
+import { Mark } from '../renderer/ghost';
+import '../renderer/views/onboarding.css';
 import { RETURNING, canMail, forgotPassword, signIn, signUp, web } from './backend';
 
 /** Whether this browser has been signed in before. */
@@ -26,14 +27,12 @@ function applyGateTheme(id: ThemeID) {
 }
 
 /**
- * The page before the archive: signing in, making an account, asking for a new password. A small composition in the
- * middle of the page: one real block from the example (the work and its line of why) beside a short form. The button
- * is always ready; pressed too early, it says what is missing and puts the cursor there.
+ * The Welcome Gate before the archive: a full-bleed 50/50 editorial split.
+ * Left: open paper canvas with crisp display headline, borderless filled inputs, and 1-line value strip.
+ * Right: quiet gallery alcove with a staggered 3-print collage of real Ghast works and one real why.
+ * New visitors see "make your account." with "I have an account" as the quiet link; returning browsers see "welcome back.".
  */
 export function Gate() {
-  // A new visitor arrives from the website to make an account; one who has one says so with a link.
-  // A browser that has never been signed in is someone new: they are asked to make an account, and signing in is the
-  // quiet link. A browser that has been signed in before is welcomed back (RETURNING, set by backend.ts).
   const [mode, setMode] = useState<'in' | 'new'>(() => /[?&#](new|signup)\b/.test(location.search + location.hash) ? 'new' : /[?&#](signin|login)\b/.test(location.search + location.hash) ? 'in' : returning() ? 'in' : 'new');
   const [theme, setTheme] = useState<ThemeID>(() => {
     try {
@@ -64,6 +63,8 @@ export function Gate() {
     if (password.length < 8) return [mode === 'new' ? 'The password needs at least 8 characters.' : 'Type your password.', 'password'];
     return null;
   };
+  const ready = missing() === null;
+
   const go = async () => {
     const gap = missing();
     if (gap) return fail(...gap);
@@ -104,77 +105,83 @@ export function Gate() {
   const line = forgot === 'off' ? `${host} can’t send email, so a password can’t be reset here. Whoever runs it can help.`
     : forgot === 'sent' ? `${said} The link opens a page to choose a new password, once, for a short while.`
     : forgot === 'ask' ? 'We’ll email you a link to choose a new one.'
-    : web.note || (mode === 'new' ? 'A calm home for everything you collect — and why you kept it.' : '');
+    : web.note || (mode === 'new' ? 'A calm home for everything you collect — and why you kept it.' : 'Pick up where your library left off.');
+
+  const themeControls = (
+    <>
+      <div className="gate-themes" role="radiogroup" aria-label="Theme">
+        {GATE_THEMES.map(t => (
+          <button key={t.id} type="button" role="radio" aria-checked={theme === t.id}
+            className={`gate-th ${theme === t.id ? 'on' : ''}`}
+            onClick={() => setTheme(t.id)} title={t.label}>
+            <i className="gate-th-dot" style={{ background: t.dot }} aria-hidden="true" />
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+      {web.site && <a className="gate-quiet gate-dl" href={`${web.site}/download/`}>Desktop app</a>}
+    </>
+  );
+
   return (
-    <div className="gate">
+    <div className="gate gate-v2">
       <header className="gate-top">
         <span className="gate-brand"><Mark size={18} />Ghast</span>
-        <div className="gate-top-right">
-          <div className="gate-themes" role="radiogroup" aria-label="Theme">
-            {GATE_THEMES.map(t => (
-              <button key={t.id} type="button" role="radio" aria-checked={theme === t.id}
-                className={`gate-th ${theme === t.id ? 'on' : ''}`}
-                onClick={() => setTheme(t.id)} title={t.label}>
-                <i className="gate-th-dot" style={{ background: t.dot }} aria-hidden="true" />
-                <span>{t.label}</span>
-              </button>
-            ))}
-          </div>
-          {web.site && <a className="gate-quiet gate-dl" href={`${web.site}/download/`}>Desktop app</a>}
-        </div>
+        <div className="gate-top-right">{themeControls}</div>
       </header>
-      <div className="gate-stage">
-        {/* One real block from the example beside the three things Ghast promises. */}
-        <div className="gate-side">
-          <figure className="gate-work">
-            <div className="gate-frame">
-              <img src="/app/example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
-              <span className="gate-perch"><Mascot /></span>
-            </div>
-            <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Lozenge Composition, Mondrian</span></figcaption>
-          </figure>
-          <ul className="gate-props" aria-label="Why Ghast">
-            <li>
-              <b>Free forever · 10 GB synced free</b>
-              <span>Extra storage at cost ($0.05/GB/mo) — vs $7–$12/mo elsewhere.</span>
-            </li>
-            <li>
-              <b>Save from anywhere</b>
-              <span>Photos, videos, links, Are.na, Instagram, Pinterest, bookmarks.</span>
-            </li>
-            <li>
-              <b>Private until you publish</b>
-              <span>Arrange a board, share a garden, or turn your whys into standards.</span>
-            </li>
-          </ul>
+
+      <section className="gate-left">
+        <div className="gate-form-col">
+          <main className="gate-form" key={forgot ? 'forgot' : 'in'}>
+            <h1>{title}</h1>
+            {line && <p className="gate-say">{line}</p>}
+            {forgot ? <>
+              {forgot === 'ask' ? <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) send(); }}>
+                {input('email', 'The email on the account', email, setEmail, { type: 'email', autoComplete: 'email', autoFocus: true })}
+                {err}
+                <button className={`btn primary gate-go${email.trim() ? ' ready' : ''}`} disabled={busy}>{busy ? 'One moment…' : 'Send the link'}</button>
+                {back}
+              </form> : <div className="acct">{back}</div>}
+            </> : <>
+              <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) go(); }}>
+                <div className="gate-fields" key={mode}>
+                  {mode === 'new' && input('name', 'Name', name, setName, { autoFocus: true, autoComplete: 'name', placeholder: 'How you want to appear', spellCheck: true })}
+                  {input('handle', mode === 'new' ? 'Handle' : 'Handle or email', handle, setHandle, { name: 'username', autoFocus: mode === 'in', autoComplete: 'username', autoCapitalize: 'off', placeholder: mode === 'new' ? 'letters, numbers, dashes' : '' })}
+                  {mode === 'new' && input('email', 'Email', email, setEmail, { type: 'email', autoComplete: 'email', placeholder: 'you@example.com' })}
+                  {input('password', 'Password', password, setPassword, { type: 'password', autoComplete: mode === 'new' ? 'new-password' : 'current-password', placeholder: mode === 'new' ? 'At least 8 characters' : '' },
+                    mode === 'in' && <button type="button" className="gate-quiet acct-forgot" disabled={busy} onClick={startForgot}>Forgot it?</button>)}
+                </div>
+                {err}
+                <button className={`btn primary gate-go${ready ? ' ready' : ''}`} disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
+                <p className="gate-alt"><button type="button" className="gate-quiet gate-switch" onClick={() => switchTo(mode === 'new' ? 'in' : 'new')}>{mode === 'new' ? 'I have an account' : 'Create an account'}</button></p>
+              </form>
+            </>}
+          </main>
         </div>
-        <main className="gate-form" key={forgot ? 'forgot' : 'in'}>
-          <h1>{title}</h1>
-          {line && <p className="gate-say">{line}</p>}
-          {forgot ? <>
-            {forgot === 'ask' ? <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) send(); }}>
-              {input('email', 'The email on the account', email, setEmail, { type: 'email', autoComplete: 'email', autoFocus: true })}
-              {err}
-              <button className="btn primary gate-go" disabled={busy}>{busy ? 'One moment…' : 'Send the link'}</button>
-              {back}
-            </form> : <div className="acct">{back}</div>}
-          </> : <>
-            <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) go(); }}>
-              <div className="gate-fields" key={mode}>
-                {mode === 'new' && input('name', 'Name', name, setName, { autoComplete: 'name', placeholder: 'How you want to appear', spellCheck: true })}
-                {input('handle', mode === 'new' ? 'Handle' : 'Handle or email', handle, setHandle, { name: 'username', autoFocus: true, autoComplete: 'username', autoCapitalize: 'off', placeholder: mode === 'new' ? 'letters, numbers, dashes' : '' })}
-                {mode === 'new' && input('email', 'Email', email, setEmail, { type: 'email', autoComplete: 'email' })}
-                {input('password', 'Password', password, setPassword, { type: 'password', autoComplete: mode === 'new' ? 'new-password' : 'current-password', placeholder: mode === 'new' ? 'At least 8 characters' : '' },
-                  mode === 'in' && <button type="button" className="gate-quiet acct-forgot" disabled={busy} onClick={startForgot}>Forgot it?</button>)}
-              </div>
-              {err}
-              <button className="btn primary gate-go" disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
-              <p className="gate-alt"><button type="button" className="gate-quiet gate-switch" onClick={() => switchTo(mode === 'new' ? 'in' : 'new')}>{mode === 'new' ? 'I have an account' : 'Create an account'}</button></p>
-              <p className="gate-pledge">Free forever · 10 GB synced free · No feeds or follower counts · Export anytime</p>
-            </form>
-          </>}
-        </main>
-      </div>
+
+        <footer className="gate-foot">
+          <p className="gate-pledge">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
+        </footer>
+      </section>
+
+      <aside className="gate-gallery" aria-label="From the Ghast example collection">
+        <div className="gate-collage">
+          <figure className="gate-plate gate-plate-top" aria-hidden="true">
+            <img src="/app/example/dow-lily.webp" width={223} height={560} alt="" />
+          </figure>
+          <figure className="gate-plate gate-plate-hero">
+            <img src="/app/example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
+          </figure>
+          <figure className="gate-plate gate-plate-bot" aria-hidden="true">
+            <img src="/app/example/hokusai-summit.webp" width={560} height={382} alt="" />
+          </figure>
+        </div>
+
+        <div className="gate-caption">
+          <span className="gate-why-line">{EXAMPLE_WHY}</span>
+          <span className="gate-credit">Lozenge Composition, Mondrian · kept with a why</span>
+        </div>
+      </aside>
     </div>
   );
 }
