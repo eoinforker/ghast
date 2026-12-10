@@ -224,7 +224,9 @@ export interface ThemeGroup {
   /** A room that publishes a scope's standards (core/standards.ts): the project's name, or "*" for the whole library. */
   standards?: string;
 }
-export interface ThemeBoard { groups: ThemeGroup[]; touched?: boolean }
+export interface ThemeBoard { groups: ThemeGroup[]; touched?: boolean;
+  /** The project's Board, as it was arranged by hand (core/board.ts). Absent until something on it is moved. */
+  canvas?: import('./board').Canvas }
 
 export function filesOf(e: Entry): string[] {
   const out: string[] = [];

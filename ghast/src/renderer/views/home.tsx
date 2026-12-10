@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { projectStats, throughlines } from '../../core/sense';
+import { projectStats } from '../../core/sense';
 import { Entry, ProjectMeta, RoomKind, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
 import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { AppState, call, fmtDay, media, onWeb } from '../api';
@@ -13,7 +13,11 @@ import { Seasons } from './seasons';
 import { TeamSpaces } from './team';
 import { ShareSheet, whoCanSee } from './share';
 
-export type LibView = 'projects' | 'rooms' | 'people' | 'blocks' | 'lines' | 'standards' | 'seasons' | 'garden';
+/**
+ * The library's views: its projects (Inbox first), every reference (a filter of it), and the monthly recap; and Shared,
+ * a place of its own: shared collections (rooms), the people you follow (people) and teams.
+ */
+export type LibView = 'projects' | 'blocks' | 'recap' | 'shared' | 'rooms' | 'people';
 
 /** A room as a cover on the shelf. */
 function roomCard(r: Room, entries: Entry[], open: () => void) {
@@ -23,10 +27,10 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
   return (
     <div className="chan" key={r.id}>
       <button className="chan-card cover-card room-card" data-drop={`room:${r.id}`} onClick={open}>
-        <CoverArt seed={r.title} files={face.map(e => e.imageFile!).filter(Boolean)} items={items} theme={r.look} empty="Nothing yet. Connect something to it." />
+        <CoverArt seed={r.title} files={face.map(e => e.imageFile!).filter(Boolean)} items={items} theme={r.look} empty="Nothing yet. Add something to it." />
         <span className="cc-body">
           <b className="cc-name">{r.title}{r.pub && <span className="pub">{r.pub.how === 'link' ? 'By link' : 'Public'}</span>}</b>
-          <span className="cc-meta">{ROOM_KINDS.find(k => k.id === kindOf(r))!.name} · {list.length} block{list.length === 1 ? '' : 's'}</span>
+          <span className="cc-meta">{ROOM_KINDS.find(k => k.id === kindOf(r))!.name} · {list.length} reference{list.length === 1 ? '' : 's'}</span>
           {!list.length && r.note && <span className="cc-note">{r.note}</span>}
         </span>
       </button>
@@ -39,34 +43,23 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, setView, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam }: {
+export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, inbox, onRecap }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
-  /** Opens a team's page, from its card among the team spaces. */
-  onTeam?: (id: string) => void;
+  /** Opens a team's page, from its card among the team spaces; and the list of teams, to start or join one. */
+  onTeam?: (id: string) => void; onTeams?: () => void;
+  /** Starts a project by name, from the New project tile. */
+  onNew?: (name: string) => void;
+  /** Where things land when nothing else is said: it comes first. */
+  inbox?: string | null;
+  onRecap?: () => void;
 }) {
   const names = projects.filter(p => !p.archived).map(p => p.name);
-  // The shipped examples are shown, marked, and never counted: every figure and every throughline here is the person's own work.
+  // The shipped examples are shown, marked, and never counted: every figure here is the person's own work.
   const mine = useMemo(() => own(entries), [entries]);
   const examples = useMemo(() => new Set(projects.filter(p => p.example).map(p => p.name)), [projects]);
-  const shippedCount = entries.length - mine.length;
   const { stats } = useMemo(() => projectStats(entries, names), [entries, names.join('|')]);
-  const { stats: lanes, start, weekCount } = useMemo(() => projectStats(mine, names), [mine, names.join('|')]);
-  const lines = useMemo(() => throughlines(mine), [mine]);
-  const [term, setTerm] = useState<string | null>(null);
-  const active = lines.find(l => l.term === term) ?? null;
-  const live = lanes.filter(s => s.count);
-  const whys = mine.filter(e => e.rationale.trim()).length;
-  const maxWeek = live.reduce((m, s) => s.weeks.reduce((a: number, n: number) => Math.max(a, n), m), 1);
-  const months = useMemo(() => {
-    const out: { label: string; at: number }[] = [];
-    const d = new Date(start); d.setDate(1); d.setHours(0, 0, 0, 0);
-    const end = start + weekCount * 7 * 86400_000;
-    for (d.setMonth(d.getMonth() + 1); d.getTime() < end; d.setMonth(d.getMonth() + 1)) out.push({ label: d.toLocaleDateString(undefined, { month: 'short' }), at: (d.getTime() - start) / (end - start) });
-    return out;
-  }, [start, weekCount]);
-
   const recent = useMemo(() => {
     const m = new Map<string, Entry[]>();
     for (const e of [...entries].sort(byTime).reverse()) { if (isAutomatic(e)) continue; const l = m.get(e.project) ?? []; if (l.length < 4) { l.push(e); m.set(e.project, l); } }
@@ -76,44 +69,46 @@ export function Home({ state, where, go, onAccount, frame, view, setView, rooms,
   const all = useMemo(() => view === 'blocks' ? applyView(entries, opts, query) : [], [entries, opts, query, view]);
   const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
   const looks = useMemo(() => new Map(projects.map(p => [p.name, p.look])), [projects]);
+  const [naming, setNaming] = useState(false);
   // Every project is a cover: its latest four captures at their real shapes, its name under it (pick 1).
-  const chan = (s: typeof stats[number]) => (
-    <div className="chan" key={s.name}>
+  const chan = (s: typeof stats[number], first = false) => (
+    <div className={`chan ${first ? 'inbox' : ''}`} key={s.name}>
       <button className={`chan-card cover-card ${examples.has(s.name) ? 'ex' : ''}`} data-drop={`project:${s.name}`} onClick={() => onProject(s.name)}>
-        <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty="Nothing yet. Drop something in." />
+        <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty={first ? 'New things land here.' : 'Nothing yet. Drop something in.'} />
         <span className="cc-body">
           <b className="cc-name">{s.name}{examples.has(s.name) && <span className="ex-tag">Example</span>}</b>
-          {s.count > 0 && <span className="cc-meta">{`${plural(s.count, 'block')} · ${s.whys} with a why`}</span>}
+          {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'reference')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : null}
           {s.count > 0 && <span className="cc-when">{fmtDay(s.from!) === fmtDay(s.to!) ? fmtDay(s.from!) : `${fmtDay(s.from!)} – ${fmtDay(s.to!)}`}</span>}
-          {!!s.themes.length && <em>{s.themes.slice(0, 3).join(' · ')}</em>}
         </span>
       </button>
     </div>
   );
+  // Inbox first, always, so it is one tap from the library; then the person's projects; then the examples, marked.
   const yours = stats.filter(s => !examples.has(s.name)), shipped = stats.filter(s => examples.has(s.name));
+  const inboxStat = yours.find(s => s.name === inbox), rest = yours.filter(s => s !== inboxStat);
   // Where to start: what was kept lately with no why yet (Things' Today). The newest first, at most six, none automatic.
   const waiting = useMemo(() => waitingForWhy(entries, projects).sort(byTime).reverse(), [entries, projects]);
+  const newTile = onNew && (
+    <div className="chan" key="+new">
+      {naming
+        ? <div className="chan-card cover-card new naming"><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={22} /></span></span>
+            <input autoFocus className="cc-new-name" aria-label="Name the new project" placeholder="Name it" onBlur={e => { if (!e.target.value.trim()) setNaming(false); }}
+              onKeyDown={e => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value; if (v.trim()) { setNaming(false); onNew(v); } } else if (e.key === 'Escape') { e.stopPropagation(); setNaming(false); } }} /></div>
+        : <button className="chan-card cover-card new new-project" onClick={() => setNaming(true)}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={22} /></span></span><span className="cc-body"><b>New project</b><span className="cc-meta">Give it a name</span></span></button>}
+    </div>
+  );
 
   return (
     <div className="home">
-      {/* A shelf, not a dashboard: what it is and how much is on it, and what keeps coming back, said once, when there is any. */}
-      {view === 'projects' && <header className="shelf-head">
-        <h2 className="greet">Library <span>{yours.length || rooms.length ? `${plural(live.length || yours.length, 'project')}${rooms.length ? `, ${plural(rooms.length, 'room')}` : ''}` : 'Nothing of yours yet'}</span></h2>
-        {lines.length > 0 && <button className="pull" onClick={() => { setTerm(lines[0].term); setView('lines'); }}>
-          <span className="pull-k">Keeps coming back</span>
-          <span className="pull-q">“{lines[0].term}”</span>
-          <span className="pull-m">in {lines[0].projects.length} of your projects{lines.length > 1 ? `, with ${lines.slice(1, 3).map(l => l.term).join(' and ')}` : ''}</span>
-        </button>}
-      </header>}
-
       {view === 'projects' && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
         <div className="waiting-say"><b>Waiting for a why</b></div>
         <div className="table">{waiting.slice(0, 6).map(e => <Thumb key={e.id} entry={e} height={84} caption onClick={ev => onOpen(e.id, ev)} />)}{waiting.length > 6 && <span className="more">and {waiting.length - 6} more</span>}</div>
       </section>}
       {view === 'projects' && (
-        <section className="chans">
-          {yours.map(s => chan(s))}
-          {onTeam && <TeamSpaces state={state} onOpen={onTeam} />}
+        <section className="chans" aria-label="Projects">
+          {inboxStat && chan(inboxStat, true)}
+          {rest.map(s => chan(s))}
+          {newTile}
           {shipped.length > 0 && <div className="ex-band" role="group" aria-label="Example projects">
             <span className="f-label">Examples</span>
             <p>To look around in. Not your work, and never counted.</p>
@@ -122,53 +117,28 @@ export function Home({ state, where, go, onAccount, frame, view, setView, rooms,
           {shipped.map(s => chan(s))}
         </section>
       )}
-      {view === 'projects' && rooms.length > 0 && <>
-        <h3 className="shelf-h">Rooms <button className="link" onClick={() => setView('rooms')}>All rooms</button></h3>
-        <section className="chans rooms-row">{rooms.slice(0, 6).map(r => roomCard(r, entries, () => { setRoom(r.id); setView('rooms'); }))}</section>
-      </>}
+      {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Monthly recap</button></p>}
 
+      {/* Shared: what you share, who you follow, and your teams, on one page. */}
+      {view === 'shared' && <>
+        <section className="shared-sec" aria-labelledby="sh-colls"><h2 id="sh-colls" className="shelf-h">Shared collections</h2>
+          <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />
+        </section>
+        <section className="shared-sec shared-teams" aria-labelledby="sh-teams"><h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Teams</button>}</h2>
+          <div className="chans">{onTeam && <TeamSpaces state={state} onOpen={onTeam} />}</div>
+          <p className="quiet small">Standards and a design memory shared with the people you work with.</p>
+        </section>
+        <section className="shared-sec people" aria-labelledby="sh-people"><h2 id="sh-people" className="shelf-h">People</h2>
+          <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} />
+        </section>
+      </>}
       {view === 'people' && <section className="people"><People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} /></section>}
       {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
 
       {view === 'blocks' && (all.length ? <BlockList list={all} view={opts} onOpen={onOpen} onMenu={onMenu} />
         : <Empty title="Nothing matches"><p className="quiet">Try fewer words, or change what the view shows.</p></Empty>)}
 
-      {view === 'seasons' && <Seasons entries={mine} frame={frame} onOpen={id => onOpen(id)} toast={toast} />}
-
-      {view === 'lines' && <>
-      {live.length > 0 && (
-        <section className="lanes">
-          <h3>When the work happened</h3>
-          <div className="lane-axis">{months.map(m => <span key={m.at} style={{ left: `${m.at * 100}%` }}>{m.label}</span>)}</div>
-          {live.map(s => (
-            <div className="lane" key={s.name} {...press(() => onProject(s.name), `Open ${s.name}`)}>
-              <span className="l-name">{s.name}</span>
-              <div className="l-track">{s.weeks.map((n, i) => <i key={i} style={{ opacity: n ? 0.18 + 0.82 * (n / maxWeek) : 0.05, height: n ? `${30 + 70 * (n / maxWeek)}%` : '8%' }} title={n ? `${n} captures` : undefined} />)}</div>
-            </div>
-          ))}
-        </section>
-      )}
-
-      <section className="lines">
-        <h3 className="shelf-h">Throughlines <button className="link" onClick={() => setView('garden')}>Open Garden</button></h3>
-        {lines.length ? <>
-          <p className="quiet">Themes and words that come back in more than one of your projects. Read from your own titles and reasons only.</p>
-          <div className="line-chips">
-            {lines.map(l => <button key={l.kind + l.term} className={`chip ${term === l.term ? 'on' : ''} ${l.kind}`} onClick={() => setTerm(term === l.term ? null : l.term)}>{l.term}<span>{l.projects.length} projects · {l.entries.length}</span></button>)}
-          </div>
-          {active && (
-            <div className="line-detail">
-              {active.projects.map(p => (
-                <div className="line-row" key={p}>
-                  <span className="l-name">{p}</span>
-                  <div className="table">{active.entries.filter(e => e.project === p).slice(0, 12).map(e => <Thumb key={e.id} entry={e} height={96} caption why onClick={ev => onOpen(e.id, ev)} />)}</div>
-                </div>
-              ))}
-            </div>
-          )}
-        </> : <p className="quiet">Once two of your projects share a theme or a turn of phrase, it shows up here.{shippedCount ? ' The example projects are left out: they are not your work.' : ''}</p>}
-      </section>
-      </>}
+      {view === 'recap' && <Seasons entries={mine} frame={frame} onOpen={id => onOpen(id)} toast={toast} />}
     </div>
   );
 }

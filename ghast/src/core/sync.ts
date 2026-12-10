@@ -18,6 +18,7 @@ import { themeOf } from './cover';
 import { cleanEdits } from './memory';
 import { cleanAppearance, cleanCustomTheme } from './look';
 import { cleanDirections, cleanVersioning } from './directions';
+import { cleanCanvas } from './board';
 
 export type Kind = 'entry' | 'project' | 'board' | 'room' | 'settings';
 export const GONE = '_gone';
@@ -154,7 +155,7 @@ export function wireOf(local: Local, fileOf: (name: string) => FileRef | null): 
     for (const k of PROJECT_FIELDS) f[k] = p[k];
     put('project', projectID(p.name), p.name, { ...f, [FILES]: p.cover?.file ? files([p.cover.file]) : undefined });
     const board = local.themes[p.name];
-    if (board) put('board', projectID(p.name), p.name, { name: p.name, groups: board.groups, touched: board.touched });
+    if (board) put('board', projectID(p.name), p.name, { name: p.name, groups: board.groups, touched: board.touched, canvas: board.canvas });
   }
   (local.themes[ROOMS_KEY]?.groups ?? []).forEach((room, pos) => put('room', room.id, '', { ...room, ids: room.ids.filter(id => !stay.has(id)), pos }));
   const s: Record<string, unknown> = {};
@@ -311,7 +312,11 @@ export function apply(state: SyncState, local: Local, incoming: Wire[], fileOf: 
           out.changed = true;
         }
       } else if (gone) { if (name && validProjectName(name) && !here.has(name) && local.themes[name]) { delete local.themes[name]; out.changed = true; } }
-      else if (Array.isArray(f.groups)) { local.themes[name] = { groups: f.groups as any, ...(f.touched ? { touched: true } : {}) }; out.changed = true; }
+      else if (Array.isArray(f.groups)) {
+        // The Board's arrangement travels with the board, read as data: anything that isn't a canvas is left behind.
+        const canvas = cleanCanvas(f.canvas);
+        local.themes[name] = { groups: f.groups as any, ...(f.touched ? { touched: true } : {}), ...(canvas ? { canvas } : {}) }; out.changed = true;
+      }
       next.p = name;
     } else if (inc.kind === 'room') {
       const list = roomList(), at = list.findIndex(r => r.id === inc.id);

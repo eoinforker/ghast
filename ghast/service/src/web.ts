@@ -76,7 +76,7 @@ const cacheFor = (path: string) => /-[A-Z0-9]{8}\.(js|css)$/.test(path) || path.
  * views, an item, settings. Each is answered with the app's page, which then reads where it is. Nothing that climbs
  * out (.., //, an encoded dot or slash) is one.
  */
-export const appPlace = (path: string) => /^\/app\/(library|rooms|p|i|settings|share)(\/[^/]+)*\/?$/.test(path) && !/\.\.|\/\/|%2e|%2f|%5c/i.test(path);
+export const appPlace = (path: string) => /^\/app\/(library|rooms|p|i|settings|share|shared|search)(\/[^/]+)*\/?$/.test(path) && !/\.\.|\/\/|%2e|%2f|%5c/i.test(path);
 
 /** A path on this address to go back to after a form, or the front page: never another site. */
 const back = (v: unknown) => typeof v === 'string' && /^\/(?!\/)[\w\-./%~]*(\?[\w=&%-]*)?$/.test(v) && !v.startsWith('/api/') ? v : '/';

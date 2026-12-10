@@ -1,0 +1,51 @@
+/* The Board: a quiet canvas under the project's tabs. Nothing but what was placed, and one small floating bar. */
+.board { position: relative; margin: 0 var(--gutter); }
+.board-stage { position: relative; height: max(440px, calc(100dvh - 290px)); overflow: hidden; border-radius: var(--r); background: color-mix(in srgb, var(--ink) 2.5%, var(--paper)); touch-action: none; cursor: default; user-select: none; -webkit-user-select: none; }
+.board.panning .board-stage { cursor: grabbing; }
+.board.tool-text .board-stage { cursor: text; }
+.board.tool-frame .board-stage { cursor: crosshair; }
+.board-world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; will-change: transform; }
+.board-world.smooth { transition: transform var(--t-gentle) var(--ease); }
+@media (prefers-reduced-motion: reduce) { .board-world.smooth { transition: none; } }
+
+.b-item { position: absolute; box-sizing: border-box; }
+.b-ref { cursor: grab; }
+.b-ref img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent); }
+.b-card { width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--paper); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); font: 400 13px/1.45 var(--sans); }
+.b-card b { font-weight: 600; font-size: 14px; }
+.b-card span { color: var(--ink3); overflow: hidden; }
+.b-card i { font-family: var(--argue); font-size: 15px; color: var(--ink); }
+
+.b-text { cursor: grab; }
+.b-text-show, .b-text-edit { width: 100%; min-height: 100%; box-sizing: border-box; font-family: var(--display); font-weight: 500; line-height: 1.12; letter-spacing: -0.015em; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.b-text-edit { display: block; height: 100%; border: 0; padding: 0; margin: 0; resize: none; background: none; outline: none; cursor: text; }
+.b-ph { color: var(--ink3); }
+
+.b-frame { border-radius: 10px; background: color-mix(in srgb, var(--ink) 3.5%, var(--paper)); cursor: grab; }
+.b-frame.draft { background: color-mix(in srgb, var(--go) 6%, transparent); box-shadow: 0 0 0 1px var(--go); pointer-events: none; z-index: 2000000 !important; }
+.b-frame-title { position: absolute; left: 0; bottom: calc(100% + 6px); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px/1.2 var(--sans); color: var(--ink3); background: none; border: 0; padding: 0; }
+input.b-frame-title { color: var(--ink); outline: none; min-width: 200px; }
+
+/* Selected: a ring in the accent, and one handle at the corner to resize. */
+.b-item.on { box-shadow: 0 0 0 2px var(--go); }
+.b-ref.on img { box-shadow: none; }
+.b-size { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2px var(--go); cursor: nwse-resize; touch-action: none; }
+@media (pointer: coarse) { .b-size { width: 24px; height: 24px; right: -12px; bottom: -12px; } }
+
+/* The one bar: small, floating, centred at the foot of the canvas. */
+.board-bar { position: absolute; left: 50%; bottom: var(--s4); translate: -50% 0; z-index: 5; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-float); background: var(--raised); box-shadow: var(--sh-3); }
+.board-bar button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--r); background: none; color: var(--ink3); font: 500 12.5px/1 var(--sans); box-shadow: none; }
+.board-bar button svg { flex: none; }
+@media (hover: hover) and (pointer: fine) { .board-bar button:hover { color: var(--ink); background: var(--fill); } }
+.board-bar button.on { color: var(--ink); background: var(--fill2); }
+.board-bar .sep { width: 1px; height: 18px; margin: 0 4px; background: var(--line); }
+.board-bar .b-zoom, .board-bar .b-sizes { display: inline-flex; align-items: center; }
+.board-bar .b-pct { min-width: 52px; justify-content: center; font-variant-numeric: tabular-nums; }
+.board-bar .b-zoom button:not(.b-pct) { padding: 0 8px; }
+.board-bar .b-sizes button { min-width: 30px; justify-content: center; padding: 0 8px; }
+@media (max-width: 640px) {
+  .board { margin: 0; }
+  .board-stage { border-radius: 0; height: calc(100dvh - 250px); }
+  .board-bar button span { display: none; }
+  .board-bar button { padding: 0 9px; }
+}
