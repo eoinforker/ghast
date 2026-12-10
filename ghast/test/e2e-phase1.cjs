@@ -22,7 +22,7 @@ const PASSWORD = 'correct horse battery';
   let browser;
   try {
     await until('service is up', async () => (await fetch(base + '/api/status')).ok);
-    browser = await pw.chromium.launch();
+    browser = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
@@ -43,18 +43,16 @@ const PASSWORD = 'correct horse battery';
     await page.waitForSelector('.fr');
     step('a new browser is asked to make an account, with signing in as the quiet link');
 
-    // MARK: The first run keeps its place and what was kept
+    // MARK: 3-step onboarding keeps its place, shows craft-matched starters, offers first principle, and lands in the new project
 
     if (await page.locator('.fr[data-step="welcome"]').count()) await page.locator('.fr .fr-btn', { hasText: 'Start' }).click();
-    await page.waitForSelector('.fr[data-step="you"]'); await page.locator('.fr .fr-btn', { hasText: 'Continue' }).click();
-    await page.waitForSelector('.fr[data-step="make"]'); await page.locator('.fr .fr-soft', { hasText: 'Interfaces' }).click();
-    await page.waitForSelector('.fr[data-step="demo"]');
-    await page.reload(); await page.waitForSelector('.fr');
-    assert.equal(await page.locator('.fr').getAttribute('data-step'), 'demo', 'a reload opens on the step it was on');
-    await page.locator('.fr .fr-btn', { hasText: 'Try it' }).click();
+    await page.waitForSelector('.fr[data-step="make"]');
+    await page.locator('.fr .fr-soft', { hasText: 'Interfaces' }).click();
     await page.waitForSelector('.fr[data-step="capture"] .fr-pick button');
+    await page.reload(); await page.waitForSelector('.fr');
+    assert.equal(await page.locator('.fr').getAttribute('data-step'), 'capture', 'a reload opens on the step it was on');
     await page.locator('.fr-pick button').first().click();
-    await page.locator('#fr-why').fill('The grid is calm because nothing competes with it.');
+    await page.locator('#fr-why').fill('Generous margins keep the interface calm.');
     await page.keyboard.press('Enter');
     await until('the first is kept', async () => (await state()).entries.filter(e => e.project === 'Interfaces').length === 1);
     await page.reload(); await page.waitForSelector('.fr');
@@ -62,7 +60,7 @@ const PASSWORD = 'correct horse battery';
     assert.match(await page.locator('.fr h1').innerText(), /one why kept/, 'what was kept is still counted');
     assert.equal(await page.locator('.fr .fr-enough button', { hasText: 'That’s enough' }).count(), 1, 'a way to finish, even before another is picked');
     await page.locator('.fr-pick button').first().click();
-    await page.locator('#fr-why').fill('Quiet type lets the pictures talk.');
+    await page.locator('#fr-why').fill('Wide margins let the content breathe.');
     await page.locator('.fr .fr-btn', { hasText: 'Keep' }).click();
     await page.locator('.fr button', { hasText: 'Keep another' }).click();
     await page.waitForSelector('.fr-pick button');
@@ -70,22 +68,26 @@ const PASSWORD = 'correct horse battery';
     await pic('p1-firstrun-keep-another');
     await page.locator('.fr .fr-enough button').click();
     await page.waitForSelector('.fr[data-step="standard"]');
-    await page.locator('.fr .fr-btn', { hasText: 'Open my library' }).click();
+    await page.locator('.fr .fr-btn', { hasText: 'Open Interfaces' }).click();
     await until('first run done', async () => !(await page.locator('.fr').count()));
     const mine = (await state()).entries.filter(e => e.project === 'Interfaces');
     assert.equal(mine.length, 2, 'both kept, across a reload');
     assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('ghast.firstrun')).length), 0, 'a finished first run leaves nothing behind');
-    step('the first run resumes after a reload, keeps what was kept, and always offers a way to finish');
+    step('3-step onboarding resumes after a reload, keeps craft-matched starters, and lands directly in the new project');
 
-    // MARK: Addresses, Back, Forward and reload
+    // MARK: Addresses, Back, Forward, Board, and reload
 
-    await until('the library has an address', async () => (await where()) === '/app/library');
-    await page.locator('.chan-card', { hasText: 'Interfaces' }).first().click();
-    await until('the project has one', async () => (await where()) === '/app/p/Interfaces');
+    await until('landed directly in the new project', async () => (await where()) === '/app/p/Interfaces');
     await page.locator('.content .tabs button', { hasText: 'Timeline' }).click();
     await until('a project view has one', async () => (await where()) === '/app/p/Interfaces/timeline');
     await page.goBack();
-    await until('Back to the blocks', async () => (await where()) === '/app/p/Interfaces' && (await page.locator('.content .tabs button.on').innerText()) === 'Blocks');
+    await until('Back to References', async () => (await where()) === '/app/p/Interfaces' && (await page.locator('.content .tabs > button.on').innerText()) === 'References');
+    // Toggle Grid / Board right beside References
+    await page.locator('.content .tabs .ref-mode button', { hasText: 'Board' }).click();
+    await until('Board has an address', async () => (await where()) === '/app/p/Interfaces/board');
+    await page.waitForSelector('.board');
+    await page.locator('.content .tabs .ref-mode button', { hasText: 'Grid' }).click();
+    await until('Back to Grid', async () => (await where()) === '/app/p/Interfaces');
     const one = mine[0];
     await page.locator(`.block[data-id="${one.id}"]`).click();
     await until('an item has one', async () => (await where()) === `/app/i/${encodeURIComponent(one.id)}`);
@@ -94,17 +96,17 @@ const PASSWORD = 'correct horse battery';
     assert.equal(await page.locator('.focus .f-why').inputValue(), one.rationale, 'a reload opens the same item');
     await page.goBack();
     await until('Back from the item to its project', async () => (await where()) === '/app/p/Interfaces' && !(await page.locator('.focus').count()));
+    await page.locator('.dock .tile.lib').click();
+    await until('Library has an address', async () => (await where()) === '/app/library' && (await page.locator('.lib-head').count()) > 0);
     await page.goBack();
-    await until('Back again to the library', async () => (await where()) === '/app/library' && (await page.locator('.lib-head').count()) > 0);
-    await page.goForward();
-    await until('Forward to the project', async () => (await where()) === '/app/p/Interfaces' && (await page.locator('.content .tabs').count()) > 0);
+    await until('Back to the project', async () => (await where()) === '/app/p/Interfaces' && (await page.locator('.content .tabs').count()) > 0);
     await page.goto(base + '/app/p/Interfaces/timeline');
-    await until('a deep link opens where it says', async () => (await page.locator('.content .tabs button.on').innerText().catch(() => '')) === 'Timeline');
-    for (const p of ['/app/p/Interfaces/timeline', '/app/library/everything', `/app/i/${one.id}`, '/app/rooms/x', '/app/settings', '/app/p/Interfaces/board']) {
+    await until('a deep link opens where it says', async () => (await page.locator('.content .tabs > button.on').innerText().catch(() => '')) === 'Timeline');
+    for (const p of ['/app/p/Interfaces/timeline', '/app/library/everything', `/app/i/${one.id}`, '/app/rooms/x', '/app/settings', '/app/p/Interfaces/board', '/app/shared', '/app/search']) {
       const r = await fetch(base + p); assert.equal(r.status, 200, p); assert.match(await r.text(), /<div id="root">/, p);
     }
     assert.equal((await fetch(base + '/app/nope.js')).status, 404, 'a missing file is still missing');
-    step('places, project views and items have addresses; Back, Forward, reload and deep links work');
+    step('places, project views, Board and items have addresses; Back, Forward, reload and deep links work');
 
     // MARK: A why keeps itself
 
@@ -172,15 +174,13 @@ const PASSWORD = 'correct horse battery';
     const tryMenu = async (trigger, pop, label) => { await page.locator(trigger).first().click(); await page.waitForSelector(pop); await near(trigger, pop, label); await page.keyboard.press('Escape'); await until(`${label} closes`, async () => !(await page.locator(pop).count())); };
     for (const width of [1280, 820]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto(base + '/app/p/Interfaces'); await page.waitForSelector('.content .tabs .views-more');
-      await tryMenu('.content .tabs .views-more', '.pop.views-menu', `More views at ${width}`);
+      await page.goto(base + '/app/p/Interfaces'); await page.waitForSelector('.content .tabs');
+      assert.equal(await page.locator('.content .tabs .views-more').count(), 0, 'only three project tabs, no More views overflow');
       await tryMenu('.topbar .tools .more', '.pop.project-menu', `the project menu at ${width}`);
       await tryMenu('.topbar .filter-btn', '.pop.filter-menu', `the filter at ${width}`);
       await tryMenu('.dock .tile.me', '.pop.me-menu', `You at ${width}`);
-      await tryMenu('.dock .tile.proj', '.pop.switcher', `the project switcher at ${width}`);
+      await tryMenu('.topbar .crumbs .proj-switch', '.pop.switcher', `the project switcher at ${width}`);
       assert.equal(await page.locator('.content .tabs .deck-more').count(), 0, 'one overflow menu for a project');
-      await page.goto(base + '/app/library'); await page.waitForSelector('.content .tabs .views-more');
-      await tryMenu('.content .tabs .views-more', '.pop.views-menu', `the library's More at ${width}`);
       await page.goto(base + '/app/rooms/r1'); await page.waitForSelector('.room-acts .icon-btn');
       await page.locator('.room-acts .icon-btn').click(); await page.waitForSelector('.pop.room-pop');
       await near('.room-acts .icon-btn', '.pop.room-pop', `the room's ··· at ${width}`); await page.keyboard.press('Escape');
@@ -189,14 +189,14 @@ const PASSWORD = 'correct horse battery';
     await page.goto(base + '/app/p/Interfaces'); await page.waitForSelector('.block');
     // A right-click near the right edge: the menu is held on the screen, and Move to… opens beside it, not over it.
     const card = page.locator('.block').last(); await card.click({ button: 'right' }); await page.waitForSelector('.pop.menu');
-    await page.locator('.pop.menu .pop-row', { hasText: 'Move to…' }).click(); await page.waitForSelector('.pop.menu.sub');
+    await page.locator('.pop.menu .pop-row', { hasText: 'Move to project…' }).click(); await page.waitForSelector('.pop.menu.sub');
     { const m = await page.locator('.pop.menu:not(.sub)').boundingBox(), s = await page.locator('.pop.menu.sub').boundingBox();
-      assert.ok(s.x >= m.x + m.width - 1 || s.x + s.width <= m.x + 1, 'Move to… is beside the menu');
+      assert.ok(s.x >= m.x + m.width - 1 || s.x + s.width <= m.x + 1, 'Move to project… is beside the menu');
       assert.ok(s.x >= 0 && s.x + s.width <= 1280 && m.x + m.width <= 1280); }
     await pic('p1-move-to'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
-    step('every menu opens next to its trigger and inside the window, at two widths; Move to… opens beside the menu');
+    step('every menu opens next to its trigger and inside the window, at two widths; Move to project… opens beside the menu');
 
-    // MARK: A photo lands on the Saved sheet
+    // MARK: A photo lands on the Saved sheet, with "+ New project" in reach
 
     const demo = path.join(root, '..', 'Resources', 'Demo', 'images', 'moser-roses.jpg'), old = path.join(tmp, 'old-photo.jpg');
     fs.copyFileSync(demo, old); fs.utimesSync(old, new Date('2019-05-01'), new Date('2019-05-01')); // a photo taken years ago
@@ -208,12 +208,12 @@ const PASSWORD = 'correct horse battery';
     await (await chooser).setFiles(old);
     await page.waitForSelector('.saved-sheet .saved-things img');
     assert.match(await page.locator('.saved-where').innerText(), /Kept in Interfaces/);
-    assert.ok(await page.locator('.saved-sheet .saved-chips button').count() >= 1);
+    assert.equal(await page.locator('.saved-sheet .chip-new').count(), 1, '+ New project chip is in reach');
     await page.locator('.saved-sheet textarea').fill('Roses as a pattern, not a picture.');
     await pic('p1-photo-saved');
     await page.keyboard.press('Enter');
     await until('the photo is kept with its why', async () => (await state()).entries.some(e => e.imageFile && e.rationale === 'Roses as a pattern, not a picture.'));
-    step('a photo, even an old one, lands on the Saved sheet: the picture, where it went, and an optional why');
+    step('a photo, even an old one, lands on the Saved sheet: the picture, where it went, + New project, and an optional why');
 
     // MARK: A returning browser
 

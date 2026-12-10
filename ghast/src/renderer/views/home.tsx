@@ -117,6 +117,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
           {shipped.map(s => chan(s))}
         </section>
       )}
+      {view === 'projects' && onWeb && <HomeScreenHint />}
       {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Monthly recap</button></p>}
 
       {/* Shared: what you share, who you follow, and your teams, on one page. */}
@@ -292,6 +293,42 @@ function RoomContext({ room, kind, count, setKind, onClose, toast }: { room: Roo
           <button className="btn primary" onClick={async () => { await call('roomContext', room.id, true); toast(`${count} copied as ${kindWord(kind)}`); onClose(); }}><Icon d={I.copy} size={14} />Copy</button>
         </footer>
       </div>
+    </div>
+  );
+}
+
+const A2HS_KEY = 'ghast.a2hsDismissed';
+
+/** Quiet one-line hint on mobile web (never shown once installed as a home-screen app or once dismissed). */
+function HomeScreenHint() {
+  const [dismissed, setDismissed] = useState(() => {
+    try { return localStorage.getItem(A2HS_KEY) === '1'; } catch { return false; }
+  });
+  const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches);
+  const [prompt, setPrompt] = useState<any>(null);
+  useEffect(() => {
+    if (typeof matchMedia === 'undefined') return;
+    const m = matchMedia('(max-width: 640px)'), f = () => setNarrow(m.matches);
+    m.addEventListener('change', f);
+    const onPrompt = (e: Event) => { e.preventDefault(); setPrompt(e); };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => { m.removeEventListener('change', f); window.removeEventListener('beforeinstallprompt', onPrompt); };
+  }, []);
+  const installed = typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+  if (!narrow || dismissed || installed) return null;
+  const ios = typeof navigator !== 'undefined' && /iP(hone|ad|od)/i.test(navigator.userAgent);
+  const hide = () => { setDismissed(true); try { localStorage.setItem(A2HS_KEY, '1'); } catch {} };
+  const install = async () => {
+    if (!prompt) return;
+    prompt.prompt();
+    try { await prompt.userChoice; } catch {}
+    setPrompt(null); hide();
+  };
+  return (
+    <div className="a2hs-hint" role="note">
+      <span>{prompt ? 'Add Ghast to your home screen to share from any app.' : ios ? 'Add Ghast to your home screen from Safari’s Share menu for one-tap saving.' : 'Add Ghast to your home screen to share links and photos from any app.'}</span>
+      {prompt && <button className="btn quiet" onClick={install}>Add</button>}
+      <button className="icon" onClick={hide} aria-label="Dismiss home screen hint" title="Dismiss"><Icon d={I.close} size={12} /></button>
     </div>
   );
 }

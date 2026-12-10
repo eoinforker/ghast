@@ -40,6 +40,7 @@ import { voiceClock } from '../core/voice';
 import { Cmd, Palette, rememberAsked } from './views/palette';
 import { AccountSheet, ProjectSheet, SettingsPage } from './views/sheets';
 import { ArenaSheet } from './views/arena';
+import { GranolaSheet } from './views/granola';
 import { Tell } from './views/tell';
 import { MemoryPage } from './views/memory';
 import { JoinSheet, TeamPage, TeamsPop } from './views/team';
@@ -118,7 +119,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   }, [focus]);
   const [thread, setThread] = useState<string | null>(null);
   const [lens, setLens] = useState<LensID>('agent');
-  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | null>(null);
+  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'granola' | null>(null);
   const [keys, setKeys] = useState(false);
   const goKey = useRef(0);
   // Settings is a page of its own, so a sheet (signing in) can open over it.
@@ -290,7 +291,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
     }
   };
   // Shared from another app (the phone's share sheet, through the manifest's share_target): kept at once, in the project
-  // in use, and the Saved sheet says where it went and asks the optional why. Then the address is the app's again.
+  // in use, and the Saved sheet says where it went and asks the optional why. Supports both links/notes and images/videos.
   const shared = useRef(onWeb && location.pathname === '/app/share' ? new URLSearchParams(location.search) : null);
   useEffect(() => {
     const q = shared.current;
@@ -299,9 +300,29 @@ export function App({ initialRoute }: { initialRoute: string }) {
     const into = state.settings.currentProject, said = [q.get('url'), q.get('text'), q.get('title')].map(x => (x ?? '').trim());
     const link = said.map(x => detectURL(x) ?? (x.match(/https?:\/\/\S+/)?.[0] ? detectURL(x.match(/https?:\/\/\S+/)![0]) : null)).find(Boolean) ?? null;
     const words = said.filter(Boolean).join('\n').slice(0, 100_000);
+    const hasFiles = q.get('shared') === '1' && Number(q.get('files') || 0) > 0;
     history.replaceState(null, '', '/app/');
-    if (!into || (!link && !words)) return;
+    if (!into) return;
     (async () => {
+      if (hasFiles && typeof caches !== 'undefined') {
+        try {
+          const sc = await caches.open('ghast-share-v1');
+          const keys = await sc.keys();
+          const ids: string[] = [];
+          for (const req of keys) {
+            const res = await sc.match(req);
+            if (!res) continue;
+            const buf = await res.arrayBuffer();
+            const type = res.headers.get('content-type') || 'image/jpeg';
+            const name = decodeURIComponent(res.headers.get('x-ghast-name') || 'shared.jpg');
+            const made = await call<Entry | null>('keepPicture', into, name, buf, type, words);
+            if (made?.id) ids.push(made.id);
+          }
+          await caches.delete('ghast-share-v1');
+          if (ids.length) { setWhyFor({ ids, into, ...(words ? { why: words } : {}) }); setPop('why'); return; }
+        } catch { /* fall through to text/link share */ }
+      }
+      if (!link && !words) return;
       const made = await call<Entry | null>('addNote', into, link ? { kind: 'link', link, label: (q.get('title') || link.replace(/^https?:\/\//i, '')).slice(0, 200) } : { kind: 'note', body: words });
       if (made?.id) { setWhyFor({ ids: [made.id], into }); setPop('why'); }
     })();
@@ -629,8 +650,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
     try { localStorage.removeItem(WELCOME); localStorage.removeItem('ghast.start.closed'); } catch { /* private window */ }
     setWelcome(false);
     if (!onWeb) call('saveSettings', { onboarded: true, firstRun: undefined });
-    if (project) call('saveSettings', { currentProject: project });
-    setView('home'); setLib('projects'); setRoom(null);
+    if (project) {
+      open(project);
+    } else {
+      setView('home'); setLib('projects'); setRoom(null);
+    }
     if (account) setSheet('account');
   };
   if (!state.settings.onboarded) return <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`}><FirstRun state={state} welcome onAccount={() => firstDone(null, true)} onDone={p => firstDone(p)} /></div>;
@@ -837,6 +861,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           // Import: what is brought in from elsewhere, all in one place. More sources join this list as they arrive.
           <Pop className="add add-sheet sources" label="Import" onClose={() => setPop(null)}>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span>Are.na</span><em>A channel, with its pictures and words</em></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('granola'); }}><Icon d={I.note} size={18} /><span>Granola</span><em>Meeting notes, decisions and reasons</em></button>
             {!onPhone && <button className="pop-row" onClick={() => {
               setPop(null);
               const runImport = async () => {
@@ -900,6 +925,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {joinLink && state.account && <JoinSheet state={state} link={joinLink} onClose={() => { setJoinLink(null); history.replaceState(null, '', location.pathname + location.search); }} onJoined={id => { setJoinLink(null); history.replaceState(null, '', location.pathname + location.search); setTeamOpen(id); }} toast={toast} />}
       {sheet === 'account' && <AccountSheet state={state} onClose={() => setSheet(null)} toast={toast} />}
       {sheet === 'arena' && <ArenaSheet state={state} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
+      {sheet === 'granola' && <GranolaSheet state={state} current={current} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
       {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}
       <GridLayer entries={state.entries} projects={names} rooms={rooms} current={current} onOpen={id => setFocus(id)} />

@@ -682,3 +682,7 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .add-sheet.sources .pop-row em { flex-basis: 100%; padding-left: 30px; font-style: normal; font-size: 12px; color: var(--ink3); }
 :root .chan-card.cover-card .cc-art.new-art.new-art { display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: var(--r); color: var(--ink3); }
 @media (hover: hover) and (pointer: fine) { :root .chan-card.cover-card.new:hover .cc-art.new-art.new-art { border-color: var(--ink3); color: var(--ink); } }
+/* Quiet one-line hint on mobile web to add Ghast to the home screen. */
+.a2hs-hint { display: flex; align-items: center; gap: var(--s2); margin: var(--s5) 0 0; padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--fill); color: var(--ink2); font: 400 13px/1.4 var(--sans); }
+.a2hs-hint span { flex: 1; min-width: 0; }
+.a2hs-hint .icon { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); }

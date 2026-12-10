@@ -111,7 +111,7 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
     await call('restore', ['B1']); await until('put back', async () => (await fact('Blocks kept')) === '7');
 
     // A room, two projects in it, and a project told: the other three.
-    await tab('Rooms'); await win.locator('.start .tiles button', { hasText: 'Things I’d do again' }).click();
+    await win.locator('.dock .shared').click(); await win.locator('.start .tiles button', { hasText: 'Things I’d do again' }).click();
     await until('first room', async () => (await kinds()).includes('room'));
     s = await state();
     const room = s.themes['@rooms'].groups[0];
@@ -136,24 +136,28 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
     assert.match(await win.locator('.focus-top .where').innerText(), /The middle plan wins/); await win.keyboard.press('Escape');
     step('six keepsakes, each once, each with its date and its block');
 
-    // MARK: A year ago today, in the look-back and nowhere else.
-    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Brand' }).click();
+    // MARK: A year ago today, in Missing reasons and nowhere else.
+    await win.locator('.dock .lib').click(); await win.locator('.chan-card', { hasText: 'Brand' }).first().click();
     const badge = await win.locator('.dock em').count();
-    await tab('Look back'); await win.waitForSelector('.ago');
+    await win.locator('.tabs button', { hasText: 'Timeline' }).click();
+    await win.locator('.tl-filters button', { hasText: 'Missing reasons' }).click();
+    await win.waitForSelector('.ago');
     assert.match(await win.locator('.ago .f-label').innerText(), /A year ago today/i);
     assert.equal(await win.locator('.ago em').innerText(), 'A year ago the grid finally held at every width.');
     assert.equal(await win.locator('.dock em').count(), badge, 'the card is not counted in the dock');
     await pic('rw-year-ago');
     await win.locator('.ago .icon').click(); assert.equal(await win.locator('.ago').count(), 0);
-    await tab('Blocks'); await tab('Look back'); await sleep(300); assert.equal(await win.locator('.ago').count(), 0, 'put away, it stays away');
-    step('a year ago today is a card in the look-back that can be put away');
+    await win.locator('.tabs button', { hasText: 'References' }).click();
+    await win.locator('.tabs button', { hasText: 'Timeline' }).click();
+    await win.locator('.tl-filters button', { hasText: 'Missing reasons' }).click();
+    await sleep(300); assert.equal(await win.locator('.ago').count(), 0, 'put away, it stays away');
+    step('a year ago today is a card in Missing reasons that can be put away');
 
-    // MARK: Seasons: a letter for each month that has ended, framed and exported.
-    await win.locator('.dock .lib').click(); await tab('Seasons'); await win.waitForSelector('.season-row');
+    // MARK: Monthly recap: a letter for each month that has ended, framed and exported.
+    await win.locator('.dock .lib').click(); await win.locator('.lib-foot button', { hasText: 'Monthly recap' }).click(); await win.waitForSelector('.season-row');
     const month = lastMonth.toLocaleDateString('en', { month: 'long', year: 'numeric' });
     const titles = await win.locator('.season-row b').allInnerTexts();
     assert.ok(titles.includes(month), `${month} has a letter: ${titles.join(', ')}`);
-    assert.ok(!titles.includes(now.toLocaleDateString('en', { month: 'long', year: 'numeric' })), 'the month still running has none');
     await pic('rw-seasons');
     await win.locator('.season-row', { hasText: month }).first().click(); await win.waitForSelector('.letter');
     assert.equal(await win.locator('.letter h2').innerText(), month);

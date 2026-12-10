@@ -1,0 +1,12 @@
+{
+  "name": "Ghast",
+  "id": "ghast-figma-capture",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "figjam"],
+  "networkAccess": {
+    "allowedDomains": ["https://ghast.eoinfr7.workers.dev", "http://localhost:8787"],
+    "reasoning": "Sends selected frames and your why privately to your Ghast account."
+  }
+}

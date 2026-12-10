@@ -146,9 +146,10 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
   const onStageDown = (e: React.PointerEvent) => {
     if (e.button !== 0 && e.button !== 1) return;
     const bare = e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('board-world');
-    if (!bare) return;
+    if (!bare && tool !== 'text') return;
     setEditing(null); setOffOpen(false);
-    if ((tool === 'text' || (tool === 'select' && e.detail >= 2)) && e.button === 0) {
+    if ((tool === 'text' || (bare && tool === 'select' && e.detail >= 2)) && e.button === 0) {
+      e.preventDefault();
       const p = world(e), made = addText(now.current, p.x, p.y - pxOf('l') * 0.75, 'l');
       save(made.canvas, 'Text added'); setSel(new Set([made.id])); setEditing(made.id); setTool('select');
       return;
@@ -159,7 +160,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     setDrag({ kind: 'pan', sx: e.clientX, sy: e.clientY, ox: viewNow.current.x, oy: viewNow.current.y });
   };
   const onItemDown = (e: React.PointerEvent, it: BoardItem) => {
-    if (e.button !== 0 || editing === it.id) return;
+    if (e.button !== 0 || editing === it.id || tool === 'text') return;
     e.stopPropagation();
     if (tool !== 'select') setTool('select');
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
