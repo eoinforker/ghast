@@ -302,6 +302,23 @@ export function App({ initialRoute }: { initialRoute: string }) {
       setProjectNow(r.project); setViewNow('project'); setTabNow(TABS.some(t => t.id === r.view) ? r.view as Tab : 'blocks');
     }
   };
+  // Shared from another app (the phone's share sheet, through the manifest's share_target): kept at once, in the project
+  // in use, and the Saved sheet says where it went and asks the optional why. Then the address is the app's again.
+  const shared = useRef(onWeb && location.pathname === '/app/share' ? new URLSearchParams(location.search) : null);
+  useEffect(() => {
+    const q = shared.current;
+    if (!q || !state) return;
+    shared.current = null;
+    const into = state.settings.currentProject, said = [q.get('url'), q.get('text'), q.get('title')].map(x => (x ?? '').trim());
+    const link = said.map(x => detectURL(x) ?? (x.match(/https?:\/\/\S+/)?.[0] ? detectURL(x.match(/https?:\/\/\S+/)![0]) : null)).find(Boolean) ?? null;
+    const words = said.filter(Boolean).join('\n').slice(0, 100_000);
+    history.replaceState(null, '', '/app/');
+    if (!into || (!link && !words)) return;
+    (async () => {
+      const made = await call<Entry | null>('addNote', into, link ? { kind: 'link', link, label: (q.get('title') || link.replace(/^https?:\/\//i, '')).slice(0, 200) } : { kind: 'note', body: words });
+      if (made?.id) { setWhyFor({ ids: [made.id], into }); setPop('why'); }
+    })();
+  }, [!!state]);
   useEffect(() => {
     if (!onWeb || !state || routed.current) return;
     routed.current = true;

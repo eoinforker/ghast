@@ -156,8 +156,12 @@ async function sessionOver() {
   // No session is needed to be told to let go of what the browser cached.
   await fetch('/api/web/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
   await forget();
+  // The service clears this site's storage on the way out (Clear-Site-Data); that this browser has been signed in is
+  // written back, so the sign-in page welcomes it back.
+  remember();
   location.replace('/app/');
 }
+const remember = () => { try { localStorage.setItem(RETURNING, '1'); } catch { /* private window */ } };
 /** A worker that is installing, once it has installed or failed, or after two seconds. */
 function settled(w: ServiceWorker) {
   return new Promise<void>(done => {
@@ -802,8 +806,8 @@ const api: Record<string, Handler> = {
 
   // The account
   signOut: () => signOut(),
-  signOutEverywhere: () => guarded(async () => { await req('POST', '/api/logout/all', {}); await forget(); location.replace('/app/'); }),
-  deleteAccount: () => guarded(async () => { await req('DELETE', '/api/me'); await forget(); location.replace('/app/'); }),
+  signOutEverywhere: () => guarded(async () => { await req('POST', '/api/logout/all', {}); await forget(); remember(); location.replace('/app/'); }),
+  deleteAccount: () => guarded(async () => { await req('DELETE', '/api/me'); await forget(); remember(); location.replace('/app/'); }),
   serviceStatus: () => guarded(async () => { const r = await req<any>('GET', '/api/status'); return { email: r?.email === true, reportReasons: Array.isArray(r?.reportReasons) ? r.reportReasons.filter((x: unknown) => typeof x === 'string').slice(0, 12) : [] }; }),
   myAccount: () => guarded(async () => { const r = await req<any>('GET', '/api/me'); return { email: text(r.email, 200), emailVerified: r.emailVerified === true, usage: r.usage, limits: r.limits }; }),
   sendVerify: () => guarded(async () => ({ emailVerified: (await req<any>('POST', '/api/verify/send', {})).emailVerified === true })),
@@ -971,7 +975,7 @@ async function begin(who: Account, cached?: { archive?: any; sync?: SyncState })
   for (const [name, blob] of await store.allFiles()) { blobs.set(name, blob); urls.set(name, URL.createObjectURL(blob)); }
   tidy(); look();
   store.set('account', who);
-  try { localStorage.setItem(RETURNING, '1'); } catch { /* private window: a new visitor each time */ }
+  remember();
   status = { state: 'receiving' };
   setPhase('app');
   emit('state', snapshot());
@@ -1035,6 +1039,9 @@ async function signOut() {
   ending = true;
   await fetch('/api/web/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json', ...(csrf ? { 'x-ghast-csrf': csrf } : {}) }, body: '{}' }).catch(() => {});
   await forget();
+  // The service clears this site's storage on the way out (Clear-Site-Data); that this browser has been signed in is
+  // written back, so the sign-in page welcomes it back.
+  remember();
   location.replace('/app/');
 }
 

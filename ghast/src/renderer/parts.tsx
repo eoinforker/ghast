@@ -628,7 +628,8 @@ function MenuRows({ items, open, onClose }: { items: (MenuItem | null)[]; open: 
 function SubMenu({ title, items, row, onBack, onClose }: { title: string; items: (MenuItem | null)[]; row: HTMLElement; onBack: () => void; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useLayer(box, onBack, { rows: '.pop-row' });
-  useAnchored(box, row, 'beside');
+  // Beside the menu's own edge (not the row's, which sits inside its padding), level with the row.
+  useAnchored(box, () => { const r = row.getBoundingClientRect(), m = (row.closest('.pop.menu') ?? row).getBoundingClientRect(); return { left: m.left, right: m.right, top: r.top, bottom: r.bottom, width: m.width, height: r.height }; }, 'beside');
   useEffect(() => { box.current?.querySelector<HTMLElement>('.pop-row')?.focus(); }, []);
   return (
     <div ref={box} tabIndex={-1} role="menu" aria-label={title} className="pop menu sub" onMouseDown={e => e.stopPropagation()}
