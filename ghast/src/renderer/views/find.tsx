@@ -85,7 +85,7 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
           <button className={f.deadEnd ? 'on' : ''} aria-pressed={!!f.deadEnd} onClick={() => set({ deadEnd: !f.deadEnd })}>Tried and dropped</button>
           <button className={f.when === 'week' ? 'on' : ''} aria-pressed={f.when === 'week'} onClick={() => set({ when: f.when === 'week' ? 'any' : 'week' })}>Past week</button>
         </div>
-        <p className="find-count" role="status">{shown.length ? <><b>{shown.length} reference{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} projects` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} found by their why` : ''}</> : !q.trim() && !activeFilter ? 'Type to search every title and why, or pick a filter.' : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
+        <p className="find-count" role="status">{shown.length ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} found by their why` : ''}</> : !q.trim() && !activeFilter ? 'Type to search every title and why, or pick a filter.' : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
       </header>
       <div className="find-body">
         <aside className="find-filters" aria-label="Filters">

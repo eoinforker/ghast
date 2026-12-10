@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { projectStats } from '../../core/sense';
 import { Entry, ProjectMeta, RoomKind, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
 import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
-import { AppState, call, fmtDay, media, onWeb } from '../api';
+import { Connected } from '../../core/rewards';
+import { AppState, call, fmtDay, media, onWeb, picture } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
-import { Block, Empty, Icon, I, Pop, Thumb, press } from '../parts';
+import { Block, Empty, Icon, I, Pop, Skeleton, Thumb, press } from '../parts';
 import { CoverArt, coverItems } from '../cover';
 import { waitingForWhy } from '../../core/why';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
+import { ConnectedLines } from './profile';
 import { Seasons } from './seasons';
 import { TeamSpaces } from './team';
 import { ShareSheet, whoCanSee } from './share';
@@ -43,7 +45,7 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject }: {
+export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onImportArena }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
@@ -64,6 +66,8 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   onRenameProject?: (from: string, to: string) => Promise<void> | void;
   onDeleteProject?: (name: string) => Promise<void> | void;
   onShareProject?: (name: string) => void;
+  /** Opens the Are.na import sheet, optionally pre-filled with a public channel URL. */
+  onImportArena?: (url?: string) => void;
 }) {
   const names = projects.filter(p => !p.archived).map(p => p.name);
   // The shipped examples are shown, marked, and never counted: every figure here is the person's own work.
@@ -255,10 +259,16 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
           <p className="quiet small">Standards and a design memory shared with the people you work with.</p>
         </section>}
         <section className="shared-sec people" aria-labelledby="sh-people"><h2 id="sh-people" className="shelf-h">People</h2>
-          <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />
+          {where.at === 'explore'
+            ? <ExploreView state={state} go={go} onAccount={onAccount} onImportArena={onImportArena} phoneNewcomer={phoneNewcomer} />
+            : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
         </section>
       </>}
-      {view === 'people' && <section className="people"><People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} /></section>}
+      {view === 'people' && <section className="people">
+        {where.at === 'explore'
+          ? <ExploreView state={state} go={go} onAccount={onAccount} onImportArena={onImportArena} phoneNewcomer={phoneNewcomer} />
+          : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
+      </section>}
       {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
 
       {view === 'blocks' && (all.length ? <BlockList list={all} view={opts} onOpen={onOpen} onMenu={onMenu} />
@@ -468,6 +478,201 @@ function HomeScreenHint() {
       {prompt && <button className="btn quiet" onClick={install}>Add</button>}
       <button className="icon" onClick={hide} aria-label="Dismiss home screen hint" title="Dismiss"><Icon d={I.close} size={12} /></button>
     </div>
+  );
+}
+
+interface ExploreRoom { handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[] }
+interface ArenaChannelHit { id: number | string; slug: string; title: string; author: string; length: number; updatedAt: string; url: string }
+type ExploreTrouble = 'unreachable' | 'signed-out' | 'missing' | 'refused';
+
+const exploreHost = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const isLocalHost = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
+const countWords = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Shared -> Explore: curated public Ghast gardens (excluding raw inbox rooms) with instant local filtering
+ * and debounced live search across public Are.na channels for 1-click import.
+ */
+function ExploreView({ state, go, onAccount, onImportArena, phoneNewcomer }: {
+  state: AppState; go: (w: Where) => void; onAccount: () => void; onImportArena?: (url?: string) => void; phoneNewcomer?: boolean;
+}) {
+  const [tick, setTick] = useState(0);
+  const [ended, setEnded] = useState(false);
+  const [online, setOnline] = useState(navigator.onLine);
+  const [res, setRes] = useState<{ key: string; rooms: ExploreRoom[] | null; error: string | null; code: ExploreTrouble | null }>({ key: '', rooms: null, error: null, code: null });
+  const [connected, setConnected] = useState<Connected[]>([]);
+  const [search, setSearch] = useState('');
+  const [arenaHits, setArenaHits] = useState<ArenaChannelHit[]>([]);
+  const [arenaBusy, setArenaBusy] = useState(false);
+  const [arenaDone, setArenaDone] = useState(false);
+
+  const signedIn = !!state.account;
+  const base = state.account?.url || state.serviceURL;
+  const offline = !online && !isLocalHost(base);
+
+  useEffect(() => {
+    const f = () => setOnline(navigator.onLine);
+    window.addEventListener('online', f); window.addEventListener('offline', f);
+    return () => { window.removeEventListener('online', f); window.removeEventListener('offline', f); };
+  }, []);
+  const wasOnline = useRef(online);
+  useEffect(() => { if (online && !wasOnline.current) setTick(t => t + 1); wasOnline.current = online; }, [online]);
+  useEffect(() => { if (signedIn) setEnded(false); }, [signedIn]);
+
+  const fetchKey = base && !offline ? `/api/explore#${tick}` : '';
+  useEffect(() => {
+    if (!fetchKey) return;
+    let live = true;
+    call('remote', '/api/explore').then((r: any) => {
+      if (r?.code === 'signed-out') setEnded(true);
+      if (!live) return;
+      if (r?.error) setRes({ key: fetchKey, rooms: null, error: r.error, code: r.code ?? 'refused' });
+      else setRes({ key: fetchKey, rooms: Array.isArray(r?.rooms) ? r.rooms : [], error: null, code: null });
+    });
+    return () => { live = false; };
+  }, [fetchKey]);
+
+  useEffect(() => {
+    if (!signedIn || offline) return;
+    let live = true;
+    call('remote', '/api/connections').then((r: any) => {
+      if (!live || r?.error || !Array.isArray(r?.connections) || !r.connections.length) return;
+      setConnected(r.connections.map((c: any) => ({ ...c, id: `${c.handle}/${c.slug}/${c.block}` })));
+      call('connectionsSeen', r.until);
+    });
+    return () => { live = false; };
+  }, [signedIn, offline]);
+
+  const q = search.trim();
+  useEffect(() => {
+    if (q.length < 2 || !signedIn || offline || !base) {
+      setArenaHits([]); setArenaBusy(false); setArenaDone(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    setArenaBusy(true); setArenaDone(false);
+    const timer = window.setTimeout(async () => {
+      try {
+        const endpoint = onWeb ? `/api/arena/search?q=${encodeURIComponent(q)}` : `${base}/api/arena/search?q=${encodeURIComponent(q)}`;
+        const r = await fetch(endpoint, { credentials: 'same-origin', signal: ctrl.signal });
+        if (!r.ok) { if (!ctrl.signal.aborted) { setArenaHits([]); setArenaDone(true); } return; }
+        const body = await r.json().catch(() => null);
+        if (!ctrl.signal.aborted) {
+          setArenaHits(Array.isArray(body?.channels) ? body.channels : []);
+          setArenaDone(true);
+        }
+      } catch {
+        if (!ctrl.signal.aborted) { setArenaHits([]); setArenaDone(true); }
+      } finally {
+        if (!ctrl.signal.aborted) setArenaBusy(false);
+      }
+    }, 350);
+    return () => { window.clearTimeout(timer); ctrl.abort(); };
+  }, [q, signedIn, offline, base]);
+
+  if (!base) return (
+    <Empty title="Not connected to a Ghast service">
+      <p className="quiet">Public rooms live on a Ghast service. Sign in with its address to see other people’s rooms and publish your own. Everything else in Ghast works without one.</p>
+      <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>
+    </Empty>
+  );
+
+  const me = state.account;
+  const bar = (
+    <div className="people-bar">
+      {!phoneNewcomer && <div className="seg people-seg">
+        <button className="on" onClick={() => go({ at: 'explore' })}>Explore</button>
+        <button onClick={() => go({ at: 'following' })}>Following</button>
+      </div>}
+      {offline ? <span className="people-state"><i className="off" />Offline</span>
+        : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{exploreHost(me.url)}</span>}</button>
+        : <span className="people-state"><i />{onWeb ? 'Browsing without an account' : `Looking around ${exploreHost(base)} without an account`}<button className="link" onClick={onAccount}>Sign in</button></span>}
+    </div>
+  );
+
+  if (offline) return <>{bar}<Empty title="No connection">
+    <p className="quiet">Other people’s rooms are on {exploreHost(base)}, and this computer is offline. Your own projects, rooms and blocks are all here and work as usual. This page fills in again when the connection is back.</p>
+    <button className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
+  </Empty></>;
+  if ((ended || state.sessionEnded) && !signedIn) return <>{bar}<Empty title="Signed out">
+    <p className="quiet">{exploreHost(base)} no longer recognises this computer’s session. Nothing was lost: your rooms stay here, and the public ones stay public.</p>
+    <button className="btn primary" onClick={onAccount}>Sign in again</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); setTick(t => t + 1); }}>Look around instead</button>
+  </Empty></>;
+
+  const loading = !!fetchKey && res.key !== fetchKey;
+  if (!loading && res.error) return <>{bar}<Empty title={res.code === 'unreachable' ? `Couldn’t reach ${exploreHost(base)}` : 'The service said no'}>
+    <p className="quiet">{res.error}{res.code === 'unreachable' ? ' Nothing of yours depends on it: your archive is on this computer.' : ''}</p>
+    <button className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
+  </Empty></>;
+  if (loading || !res.rooms) return <>{bar}<Skeleton kind="covers" n={6} label={`Fetching from ${exploreHost(base)}`} /></>;
+
+  const curated = res.rooms.filter(r => r.slug !== 'inbox');
+  const ql = q.toLowerCase();
+  const gardens = ql
+    ? curated.filter(r => `${r.title} ${r.handle} ${r.name} ${r.note}`.toLowerCase().includes(ql))
+    : curated;
+
+  return (
+    <>
+      {bar}
+      <ConnectedLines list={connected} go={go} />
+      <label className="explore-search">
+        <Icon d={I.search} size={15} />
+        <input
+          value={search}
+          aria-label="Search Ghast gardens and public Are.na channels"
+          placeholder="Search Ghast gardens & public Are.na channels…"
+          spellCheck={false}
+          onChange={e => setSearch(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
+        />
+        {search && <button type="button" className="icon" onClick={() => setSearch('')} aria-label="Clear search" title="Clear"><Icon d={I.close} size={11} /></button>}
+      </label>
+
+      {gardens.length > 0 ? (
+        <section className="chans" aria-label="Public Ghast gardens">
+          {gardens.map(r => (
+            <div className="chan" key={r.handle + r.slug}>
+              <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
+                <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={picture} empty="Nothing in it yet." />
+                <span className="cc-body"><b>{r.title}</b><span className="cc-meta">@{r.handle} · {countWords(r.count, 'block')}</span></span>
+              </button>
+            </div>
+          ))}
+        </section>
+      ) : q ? (
+        <p className="explore-none">No Ghast gardens match “{q}”.</p>
+      ) : (
+        <Empty title="No public rooms yet">
+          <p className="quiet">Make one of your rooms public and it’s the first.</p>
+        </Empty>
+      )}
+
+      {q.length >= 2 && (
+        <section className="explore-arena" aria-label="Public channels on Are.na">
+          <h3 className="explore-sub">Public channels on Are.na</h3>
+          {!signedIn ? (
+            <p className="explore-arena-note">Sign in to search and import public Are.na channels. <button type="button" className="link" onClick={onAccount}>Sign in</button></p>
+          ) : arenaBusy ? (
+            <p className="explore-arena-note" role="status">Searching Are.na…</p>
+          ) : arenaHits.length > 0 ? (
+            <ul className="arena-hits">
+              {arenaHits.map(ch => (
+                <li key={String(ch.id)} className="arena-hit">
+                  <div className="arena-hit-copy">
+                    <b className="arena-hit-title">{ch.title}</b>
+                    <span className="arena-hit-meta">@{ch.author} · {countWords(ch.length, 'block')}</span>
+                  </div>
+                  <button type="button" className="arena-import-btn" onClick={() => onImportArena?.(ch.url)}>Import</button>
+                </li>
+              ))}
+            </ul>
+          ) : arenaDone ? (
+            <p className="explore-arena-note">No public Are.na channels found for “{q}”.</p>
+          ) : null}
+        </section>
+      )}
+    </>
   );
 }
 

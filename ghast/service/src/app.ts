@@ -551,7 +551,7 @@ export function createApp(env: Env, opts: Options = {}) {
       ids: rows.map(r => r.id), next: more ? cursor(last.updated_at, last.id) : undefined,
     };
   }
-  const explore = (page: Page) => roomsOf(['EXISTS (SELECT 1 FROM blocks b WHERE b.room_id = r.id)'], [], page);
+  const explore = (page: Page) => roomsOf(['EXISTS (SELECT 1 FROM blocks b WHERE b.room_id = r.id)', "r.slug != 'inbox'"], [], page);
   async function profile(handle: string, viewer: User | null, page: Page, own = false): Promise<Profile | null> {
     const u = await one<User>('SELECT * FROM users WHERE handle = ?', handle);
     if (!u || (u.suspended_at && !own)) return null;

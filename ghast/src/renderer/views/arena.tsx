@@ -17,12 +17,12 @@ const SKIP_LABEL: Record<ArenaSkipped['reason'], string> = {
  * paste its address, choose whether descriptions become whys, and see every
  * item that couldn't come over if anything was skipped.
  */
-export function ArenaSheet({ state, project, onClose, onOpen, toast }: {
-  state: AppState; project?: string | null; onClose: () => void; onOpen: (project: string) => void; toast: (t: string) => void;
+export function ArenaSheet({ state, project, initialChannel, onClose, onOpen, toast }: {
+  state: AppState; project?: string | null; initialChannel?: string; onClose: () => void; onOpen: (project: string) => void; toast: (t: string) => void;
 }) {
   const names = state.projects.filter(p => !p.archived && !p.example).map(p => p.name);
   const initialInto = project && names.includes(project) ? project : '';
-  const [channel, setChannel] = useState('');
+  const [channel, setChannel] = useState(initialChannel ?? '');
   const [token, setToken] = useState('');
   const [into, setInto] = useState(initialInto);
   const [asWhy, setAsWhy] = useState(true);
@@ -32,6 +32,7 @@ export function ArenaSheet({ state, project, onClose, onOpen, toast }: {
   const [done, setDone] = useState<ArenaSummary | null>(null);
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
+  useEffect(() => { if (initialChannel) setChannel(initialChannel); }, [initialChannel]);
   useEffect(() => ghast.on('arena:progress', (p: ArenaProgress) => { if (live.current) setRun(p); }), []);
 
   const slug = channelSlug(channel);

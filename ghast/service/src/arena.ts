@@ -6,6 +6,7 @@
 //   GET /api/arena/v3/channels/:slug                      a channel
 //   GET /api/arena/v3/channels/:slug/contents?per&page    a page of its blocks
 //   GET /api/arena/picture?u=https://images.are.na/…      one picture
+//   GET /api/arena/search?q=<query>                       public channel search
 //
 // GET only, for a signed-in account, counted per account and per caller. A
 // personal access token for a private channel comes in the X-Arena-Token
@@ -73,6 +74,49 @@ export function arenaTarget(parts: string[], url: URL): { kind: 'api' | 'picture
 export function arenaProxy(d: Deps) {
   return async function api(req: Request, parts: string[], url: URL): Promise<Response> {
     if (req.method !== 'GET') return say(405, 'Only reading is passed on to Are.na.');
+    if (parts.length === 1 && parts[0] === 'search') {
+      const user = await d.need(req);
+      await d.hit(req, 'arenaUser', user.id);
+      await d.hit(req, 'arenaIP');
+      const q = (url.searchParams.get('q') ?? '').trim();
+      if (q.length < 2 || q.length > 120) return say(400, 'Search needs 2 to 120 characters.');
+      let res: Response;
+      try {
+        res = await d.fetch(`${ARENA_API}/v2/search/channels?q=${encodeURIComponent(q)}&per=12`, {
+          method: 'GET', redirect: 'manual',
+          headers: { accept: 'application/json', 'user-agent': d.userAgent },
+        });
+      } catch { return say(502, 'Are.na couldn’t be reached.'); }
+      const headers: Record<string, string> = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
+      if (res.status >= 300 && res.status < 400) return say(502, 'Are.na sent Ghast somewhere else.');
+      if (!res.ok) { await res.body?.cancel().catch(() => {}); return new Response(JSON.stringify({ channels: [] }), { status: res.status >= 500 ? 502 : 200, headers }); }
+      const raw = await upTo(res, JSON_MAX);
+      if (!raw) return new Response(JSON.stringify({ channels: [] }), { status: 200, headers });
+      let parsed: any;
+      try { parsed = JSON.parse(new TextDecoder().decode(raw)); } catch { return new Response(JSON.stringify({ channels: [] }), { status: 200, headers }); }
+      const list: unknown[] = Array.isArray(parsed?.channels) ? parsed.channels : Array.isArray(parsed?.data) ? parsed.data : [];
+      const channels: { id: number | string; slug: string; title: string; author: string; length: number; updatedAt: string; url: string }[] = [];
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const c = item as Record<string, any>;
+        if (c.status === 'private' || c.private === true) continue;
+        const length = typeof c.length === 'number' && Number.isFinite(c.length) ? Math.max(0, Math.round(c.length)) : 0;
+        if (length <= 0) continue;
+        const slug = typeof c.slug === 'string' && SLUG.test(c.slug) ? c.slug : '';
+        const title = typeof c.title === 'string' ? c.title.trim().slice(0, 200) : '';
+        if (!slug || !title) continue;
+        const userObj = c.user && typeof c.user === 'object' ? c.user : null;
+        const authorSlug = typeof userObj?.slug === 'string' && SLUG.test(userObj.slug) ? userObj.slug : typeof c.owner_slug === 'string' && SLUG.test(c.owner_slug) ? c.owner_slug : '';
+        const rawAuthor = (typeof userObj?.username === 'string' && userObj.username.trim()) || (typeof userObj?.full_name === 'string' && userObj.full_name.trim()) || authorSlug || 'are.na';
+        const author = rawAuthor.replace(/^@+/, '').slice(0, 80) || 'are.na';
+        const id = typeof c.id === 'number' || typeof c.id === 'string' ? c.id : slug;
+        const updatedAt = typeof c.updated_at === 'string' ? c.updated_at : typeof c.updatedAt === 'string' ? c.updatedAt : '';
+        const channelUrl = authorSlug ? `https://www.are.na/${authorSlug}/${slug}` : `https://www.are.na/channels/${slug}`;
+        channels.push({ id, slug, title, author, length, updatedAt, url: channelUrl });
+        if (channels.length >= 12) break;
+      }
+      return new Response(JSON.stringify({ channels }), { status: 200, headers });
+    }
     const target = arenaTarget(parts, url);
     if (!target) return say(404, 'That isn’t something Ghast asks Are.na for.');
     const user = await d.need(req);
