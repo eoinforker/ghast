@@ -71,19 +71,31 @@
     win.addEventListener('pagehide', shut);
   });
 
-  // Which computer. Phones get told Ghast is a desktop app, not a dead button.
+  // Which computer. A phone, a tablet or any screen with only touch is a 'phone': there Ghast is the browser app.
   var ua = navigator.userAgent, plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-  var os = /iPhone|iPad|iPod|Android/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1) ? 'phone'
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1), android = /Android/i.test(ua);
+  var touchOnly = !!(win.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+  var os = ios || android || touchOnly ? 'phone'
     : /Win/i.test(plat) ? 'win' : /Mac/i.test(plat) ? 'mac' : /Linux|X11|CrOS/i.test(plat + ua) ? 'linux' : '';
   if (os) root.setAttribute('data-os', os);
   var names = { mac: 'Mac', win: 'Windows', linux: 'Linux' };
   each('.get[data-os="' + os + '"]', function (el) { el.classList.add('on'); });
+  // On a phone every Get Ghast is Open Ghast, straight to the browser app's sign-up (the address the page was built with,
+  // in data-open), and one quiet line under it says how to keep it on the home screen.
+  var openAt = $('[data-open]');
+  if (os === 'phone' && openAt) {
+    var to = openAt.getAttribute('data-open');
+    each('[data-get][data-open]', function (el) { el.textContent = 'Open Ghast'; el.setAttribute('href', el.getAttribute('data-open')); });
+    each('a.soft[href="/download/"]', function (el) { el.setAttribute('href', to); var w = $('span', el); if (w) w.textContent = 'open ghast'; });
+    var keep = ios ? 'Keep it on your home screen: Share \u2192 Add to Home Screen.' : android ? 'Keep it on your home screen: menu \u2192 Install app.' : '';
+    if (keep) each('[data-a2hs]', function (el) { el.textContent = keep; el.hidden = false; });
+  }
   // "Download" is only said once there is something to download: the page was built knowing of a release, or has found one.
   var released = function () {
     root.setAttribute('data-released', '');
     each('[data-unreleased]', function (el) { el.hidden = true; });
     each('[data-when-released]', function (el) { el.hidden = false; });
-    each('[data-get]', function (el) { el.textContent = names[os] ? 'Download for ' + names[os] : 'Download Ghast'; });
+    if (os !== 'phone' || !openAt) each('[data-get]', function (el) { el.textContent = names[os] ? 'Download for ' + names[os] : 'Download Ghast'; });
   };
   if (root.hasAttribute('data-released')) released();
   // The double tap is Ctrl away from a Mac.

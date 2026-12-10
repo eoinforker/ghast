@@ -34,6 +34,7 @@
   <nav class="bar-pills" aria-label="Site">
     <a class="bar-word" href="/manifesto/">Manifesto</a>
     <a class="bar-word" href="/pricing/">Pricing</a>
+    <a class="bar-word bar-quiet" href="/compare/">How it&rsquo;s different</a>
     <details class="menu" data-menu>
       <summary class="bar-word">Menu</summary>
       <div class="menu-veil" data-menu-veil></div>
@@ -45,11 +46,11 @@
           <li><a href="/changelog/">Changelog</a></li>
           <li><a href="/colophon/">Colophon</a></li>
         </ul>
-        <a class="pill go menu-get" href="/download/" data-get>Get Ghast</a>{{signin_menu}}
+        <a class="pill go menu-get" href="/download/" data-get{{open_attr}}>Get Ghast</a><p class="a2hs" data-a2hs hidden></p>{{signin_menu}}
         <p class="menu-small"><a href="https://github.com/{{repo}}">Source</a><label class="theme">Theme <select data-theme-pick aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
       </div>
     </details>{{signin}}
-    <a class="pill go" href="/download/" data-get>Get Ghast</a>
+    <a class="pill go" href="/download/" data-get{{open_attr}}>Get Ghast</a>
   </nav>
 </header>
 

@@ -20,6 +20,56 @@ class: s-home
   </ul>
 </section>
 
+<section class="s-does" aria-labelledby="does-h">
+  <div class="s-does-in" data-r>
+  <div class="s-head">
+    <h2 id="does-h">what it does</h2>
+  </div>
+  <ul class="s-tiles">
+    <li><button type="button" class="tile t-keep" data-sheet="sh-keep"><b>keep the why</b>{{cut:dresser-horn-jug|A yellow jug by Christopher Dresser, about 1894, shaped like a horn.}}<span>one line with every capture, typed while you still know it.</span></button></li>
+    <li><button type="button" class="tile t-std" data-sheet="sh-std"><b>your standards</b>{{cut:dresser-bottle|A blue bottle vase by Christopher Dresser, about 1882, its glaze crackled like lichen.}}<span>principles, colours, decisions and dead ends, written from your own reasons.</span></button></li>
+    <li><button type="button" class="tile t-pub" data-sheet="sh-pub"><b>publish</b>{{cut:dresser-pitcher|An amber pitcher by Christopher Dresser, about 1880, with a spout like a pipe and a handle in one arc.}}<span>a room for the work, with its reasons if you choose.</span></button></li>
+    <li><button type="button" class="tile t-agt" data-sheet="sh-agt"><b>your agents</b>{{cut:dresser-jug|A dark green jug by Christopher Dresser, about 1880, streaked with blue.}}<span>the tools you build with read your standards first.</span></button></li>
+  </ul>
+  </div>
+  <dialog class="sheet t-keep" id="sh-keep" aria-labelledby="sh-keep-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-keep-h">keep the why</h3><div class="sheet-say"><p>double-tap command, draw round anything on your screen and type a sentence about why.</p><p>it works over figma, a browser, a deck or a chat, and versions from figma and commits from a repository come in too.</p></div>
+    <figure>{{shot:block|One block open in Ghast: Jane Avril by Toulouse-Lautrec, its why in italic, where it came from and what it connects to.}}</figure></div>
+  </dialog>
+  <dialog class="sheet t-std" id="sh-std" aria-labelledby="sh-std-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-std-h">your standards</h3><div class="sheet-say"><p>ghast reads your captures and their reasons and writes your standards from them. every line points back to the work it came from.</p><p>correct a line, publish it as a room, or export it as markdown.</p></div>
+    <figure>{{shot:evolution|Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it.}}</figure></div>
+  </dialog>
+  <dialog class="sheet t-pub" id="sh-pub" aria-labelledby="sh-pub-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-pub-h">publish</h3><div class="sheet-say"><p>a room is a page that looks like the work, with its reasons behind it if you choose.</p><p>everything is private until you publish it, and comes back when you say.</p></div>
+    <figure>{{shot:web-room|A room from the example project, published and read in a browser: Glasshouse references, each with its why.}}</figure></div>
+  </dialog>
+  <dialog class="sheet t-agt" id="sh-agt" aria-labelledby="sh-agt-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-agt-h">your agents</h3><div class="sheet-say"><p>claude code, cursor or any mcp client can read a project&rsquo;s principles, decisions and reasons before it builds, and check a plan against them.</p><p>it answers only while you switch it on, with a token you can revoke and a record of every read.</p></div>
+    <div class="mcp-live" data-mcp>
+      <div class="mcp-bar" role="tablist" aria-label="MCP tools">
+        <button type="button" role="tab" aria-selected="true" data-mcp-tab="standards">get_standards</button>
+        <button type="button" role="tab" aria-selected="false" data-mcp-tab="check">check_plan</button>
+        <button type="button" role="tab" aria-selected="false" data-mcp-tab="dead">dead_ends</button>
+        <button type="button" class="mcp-copy" data-mcp-copy>copy mcp config</button>
+      </div>
+      <pre class="mcp-out" data-mcp-out>ghast.get_standards({ project: "Glasshouse" })
+
+principles:
+  - One flower in red does more than a bed of them.  [Folly or Saintliness, Reed]
+  - Every colour has a job.                          [Euclid, Byrne]
+  - Every leaf is one shape, with no line round it.  [Botanical Study, Delany]
+
+direction: Cut paper (chosen) · Botanical line (let go)</pre>
+    </div>
+    <figure>{{still:agent|What Ghast hands an agent for Glasshouse: where the design stands, what was decided and why, and what not to try again.}}</figure></div>
+  </dialog>
+</section>
+
 <section class="s-say" aria-label="Why Ghast exists">
   <img class="s-bleed" src="/photos/forker-summit.webp" width="1500" height="1600" alt="Walkers on a rocky summit at sunrise, above a sea of pink and gold mist." loading="lazy">
   <p data-settle>every choice had a reason. write it down while you still know&nbsp;it.</p>
@@ -119,55 +169,6 @@ class: s-home
   <p class="s-pile-read" data-pile-read aria-live="polite" hidden></p>
 </section>
 
-<section class="s-does" aria-labelledby="does-h">
-  <div class="s-does-in" data-r>
-  <div class="s-head">
-    <h2 id="does-h">what it does</h2>
-  </div>
-  <ul class="s-tiles">
-    <li><button type="button" class="tile t-keep" data-sheet="sh-keep"><b>keep the why</b>{{cut:dresser-horn-jug|A yellow jug by Christopher Dresser, about 1894, shaped like a horn.}}<span>one line with every capture, typed while you still know it.</span></button></li>
-    <li><button type="button" class="tile t-std" data-sheet="sh-std"><b>your standards</b>{{cut:dresser-bottle|A blue bottle vase by Christopher Dresser, about 1882, its glaze crackled like lichen.}}<span>principles, colours, decisions and dead ends, written from your own reasons.</span></button></li>
-    <li><button type="button" class="tile t-pub" data-sheet="sh-pub"><b>publish</b>{{cut:dresser-pitcher|An amber pitcher by Christopher Dresser, about 1880, with a spout like a pipe and a handle in one arc.}}<span>a room for the work, with its reasons if you choose.</span></button></li>
-    <li><button type="button" class="tile t-agt" data-sheet="sh-agt"><b>your agents</b>{{cut:dresser-jug|A dark green jug by Christopher Dresser, about 1880, streaked with blue.}}<span>the tools you build with read your standards first.</span></button></li>
-  </ul>
-  </div>
-  <dialog class="sheet t-keep" id="sh-keep" aria-labelledby="sh-keep-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-keep-h">keep the why</h3><div class="sheet-say"><p>double-tap command, draw round anything on your screen and type a sentence about why.</p><p>it works over figma, a browser, a deck or a chat, and versions from figma and commits from a repository come in too.</p></div>
-    <figure>{{shot:block|One block open in Ghast: Jane Avril by Toulouse-Lautrec, its why in italic, where it came from and what it connects to.}}</figure></div>
-  </dialog>
-  <dialog class="sheet t-std" id="sh-std" aria-labelledby="sh-std-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-std-h">your standards</h3><div class="sheet-say"><p>ghast reads your captures and their reasons and writes your standards from them. every line points back to the work it came from.</p><p>correct a line, publish it as a room, or export it as markdown.</p></div>
-    <figure>{{shot:evolution|Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it.}}</figure></div>
-  </dialog>
-  <dialog class="sheet t-pub" id="sh-pub" aria-labelledby="sh-pub-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-pub-h">publish</h3><div class="sheet-say"><p>a room is a page that looks like the work, with its reasons behind it if you choose.</p><p>everything is private until you publish it, and comes back when you say.</p></div>
-    <figure>{{shot:web-room|A room from the example project, published and read in a browser: Glasshouse references, each with its why.}}</figure></div>
-  </dialog>
-  <dialog class="sheet t-agt" id="sh-agt" aria-labelledby="sh-agt-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-agt-h">your agents</h3><div class="sheet-say"><p>claude code, cursor or any mcp client can read a project&rsquo;s principles, decisions and reasons before it builds, and check a plan against them.</p><p>it answers only while you switch it on, with a token you can revoke and a record of every read.</p></div>
-    <div class="mcp-live" data-mcp>
-      <div class="mcp-bar" role="tablist" aria-label="MCP tools">
-        <button type="button" role="tab" aria-selected="true" data-mcp-tab="standards">get_standards</button>
-        <button type="button" role="tab" aria-selected="false" data-mcp-tab="check">check_plan</button>
-        <button type="button" role="tab" aria-selected="false" data-mcp-tab="dead">dead_ends</button>
-        <button type="button" class="mcp-copy" data-mcp-copy>copy mcp config</button>
-      </div>
-      <pre class="mcp-out" data-mcp-out>ghast.get_standards({ project: "Glasshouse" })
-
-principles:
-  - One flower in red does more than a bed of them.  [Folly or Saintliness, Reed]
-  - Every colour has a job.                          [Euclid, Byrne]
-  - Every leaf is one shape, with no line round it.  [Botanical Study, Delany]
-
-direction: Cut paper (chosen) · Botanical line (let go)</pre>
-    </div>
-    <figure>{{still:agent|What Ghast hands an agent for Glasshouse: where the design stands, what was decided and why, and what not to try again.}}</figure></div>
-  </dialog>
-</section>
 
 <section class="s-film" aria-label="A film of a mountain above the clouds at dawn">
   <figure>{{ofilm:dawn}}<figcaption><i class="why">Cloud fills every valley, and the peak is the one thing still clear of it.</i><span>A mountain above the clouds at dawn, a film. Supplied by Eoin Forker.</span></figcaption></figure>
@@ -186,6 +187,7 @@ direction: Cut paper (chosen) · Botanical line (let go)</pre>
 
 <section class="s-call" aria-label="Get Ghast">
   <a class="soft" href="/download/">get ghast</a>
+  <p class="a2hs" data-a2hs hidden></p>
   <p>free, with more storage at cost.</p>
   <p class="s-credit">in the button, 12 matcha by <a class="by" href="https://carlosbocai.works">Carlos Bocai</a></p>
 </section>

@@ -242,11 +242,11 @@ describe('website', () => {
   it('prints no address that is somebody’s own, and takes the service’s from the build', () => {
     const mine = walk(site).filter(f => !f.includes('node_modules') && /\.(html|mjs|cjs|js|css|md|py|jsonc|txt)$/.test(f) && !/OFL\.txt$/.test(f));
     // The one address the built pages may carry is the browser app's, from APP_URL at build time: never one in the source.
-    for (const f of mine) expect(read(f).replace(f.startsWith(pub) ? /href="https:\/\/[\w.-]+\/app\/"/g : /^\b$/g, ''), path.relative(site, f)).not.toMatch(/workers\.dev|pages\.dev/);
-    // As committed, the bar signs in to the browser app, and the download page says it is there.
+    for (const f of mine) expect(read(f).replace(f.startsWith(pub) ? /(href|data-open)="https:\/\/[\w.-]+\/app\/(\?signup)?"/g : /^\b$/g, ''), path.relative(site, f)).not.toMatch(/workers\.dev|pages\.dev/);
+    // As committed, the bar signs in to the browser app, and the download page leads with it, opening on sign-up.
     const signin = /<a class="bar-word bar-signin" href="(https:\/\/[\w.-]+\/app\/)">Sign in<\/a>/;
     expect(read(path.join(pub, 'index.html'))).toMatch(signin);
-    expect(read(path.join(pub, 'download', 'index.html'))).toMatch(/In a browser[\s\S]*Open Ghast in your browser/);
+    expect(read(path.join(pub, 'download', 'index.html'))).toMatch(/Use it in your browser[\s\S]*<a class="pill go big" href="https:\/\/[\w.-]+\/app\/\?signup">Open Ghast in your browser<\/a>/);
     // As committed, no service is configured: a placeholder address in the demo, and no Explore link to nowhere.
     const home = read(path.join(pub, 'index.html'));
     // No made-up address on the home page: the room is shown as the real page, read in a browser.
@@ -473,10 +473,10 @@ describe('website', () => {
     expect([...wall.matchAll(/<figure class="wk"[^>]*>[\s\S]*?<i class="why">[^<]+<\/i>[\s\S]*?<\/figure>/g)].length).toBeGreaterThanOrEqual(8);
   });
 
-  it('opens on the hero and one line, then the captures row: references kept with a line of why, labelled in brackets', () => {
+  it('opens on the hero, then what it does (a glimpse of the app behind each tile), the one line, then the captures row: references kept with a line of why, labelled in brackets', () => {
     const home = read(path.join(pub, 'index.html'));
     const sections = [...home.matchAll(/<section class="([\w -]+)"/g)].map(m => m[1]);
-    expect(sections.slice(0, 3)).toEqual(['s-hero', 's-say', 's-row']);
+    expect(sections.slice(0, 4)).toEqual(['s-hero', 's-does', 's-say', 's-row']);
     const row = home.match(/<section class="s-row"[\s\S]*?<\/section>/)![0];
     const labels = [...row.matchAll(/<figcaption>\(([a-z ]+)\)(?: <a class="by"[^>]*>[^<]+<\/a>)?<\/figcaption>/g)].map(m => m[1]);
     expect(labels.length).toBeGreaterThanOrEqual(8);
@@ -503,7 +503,7 @@ describe('website', () => {
       const list = menu.match(/<ul class="menu-list">[\s\S]*?<\/ul>/)![0];
       // The pages, and only the pages: Get Ghast is the one green button under them, then Source and the theme, small.
       expect([...list.matchAll(/href="([^"]+)"/g)].map(m => m[1])).toEqual(['/manifesto/', '/pricing/', '/compare/', '/changelog/', '/colophon/']);
-      expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get>Get Ghast<\/a>\s*(<a class="pill menu-get menu-signin" href="https:\/\/[\w.-]+\/app\/">Sign in<\/a>\s*)?<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
+      expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get( data-open="https:\/\/[\w.-]+\/app\/\?signup")?>Get Ghast<\/a>(<p class="a2hs" data-a2hs hidden><\/p>)?\s*(<a class="pill menu-get menu-signin" href="https:\/\/[\w.-]+\/app\/">Sign in<\/a>\s*)?<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
       expect((menu.match(/class="pill go/g) || []).length).toBe(1);
       // The page you are on is marked, for the eye and for a screen reader; a page inside a section marks the section.
       const marked = [...list.matchAll(/href="([^"]+)" aria-current="(page|true)"/g)].map(m => m[1]);

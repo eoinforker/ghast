@@ -1,22 +1,21 @@
 title: Get Ghast
-description: Ghast is a desktop app for Mac, Windows and Linux. [[released: Builds are published on the project's GitHub releases. || No build has been released yet: until one is, it runs from source.]]
+description: Use Ghast in your browser, with nothing to install, or get the desktop apps for Mac, Windows and Linux[[released: from the project's GitHub releases. || , coming this week.]]
 path: /download/
 ---
 <section class="page-hero">
   <h1>Get Ghast.</h1>
+  {{browser_lead}}
   <figure class="object app-pic">{{shot:room|Ghast on a computer: a room called Brand guidelines, its colours, type and marks as blocks, each with the reason it was kept.}}</figure>
-  <p class="lede">One app for Mac, Windows and Linux. [[released: Builds are published on the project&rsquo;s releases page on GitHub. || <span data-unreleased>Builds will be published on the project&rsquo;s releases page on GitHub.</span><span data-when-released hidden>Builds are published on the project&rsquo;s releases page on GitHub.</span>]]</p>
-  <p class="fine" data-release="{{repo}}">v{{version}}[[released:  ||  &middot; not released yet]]</p>
 </section>
 <section class="page">
-  <p class="phone">Ghast is a desktop app. Open this page on your computer, or send yourself the link.{{phone_browser}}</p>
+  {{phone_browser}}
 
-  <div class="notice" data-unreleased[[released:  hidden || ]]>
-    <h2>Where it stands</h2>
-    <p><b>Version {{version}} has not been released.</b> There is nothing to download yet. Until there is, Ghast runs from source, and the files below are what the first release will carry.</p>
-    <span class="notice-btns"><a class="pill go" href="https://github.com/{{repo}}#readme">Run it from source</a><a class="pill" href="https://github.com/{{repo}}/releases">Releases</a></span>
+  <div class="desk-head" id="desktop">
+    <h2>Desktop apps for Mac, Windows and Linux</h2>
+    <p>They add what a browser cannot: capturing anything on your screen with a double tap, and following the files you work on.</p>
+    <p class="fine" data-release="{{repo}}">v{{version}}[[released:  &middot; <a href="https://github.com/{{repo}}/releases">releases page</a> || <span data-unreleased> &middot; coming this week on the <a href="https://github.com/{{repo}}/releases">releases page</a></span><span data-when-released hidden> &middot; <a href="https://github.com/{{repo}}/releases">releases page</a></span>]]</p>
+    <p class="fine" data-unreleased[[released:  hidden || ]]>Version {{version}} has not been released yet, so the files below are names for now.</p>
   </div>
-
   <div class="gets">
     <div class="get" data-os="mac">
       <span class="here">This computer</span><h2>Mac</h2>
@@ -43,7 +42,6 @@ path: /download/
     </div>
   </div>
 
-{{browser}}
   <div class="prose">
     <h2>The first time you open it</h2>
     <p>Early builds may not be signed with a developer certificate. Each release says on its page whether it is. If yours is not, your computer will be cautious about it, once.</p>

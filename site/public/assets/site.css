@@ -118,6 +118,7 @@ code { font-family: var(--mono); font-size: .88em; }
 @media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink-2); } }
 .bar-pills { display: flex; align-items: center; gap: 2px; }
 .bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; }
+.bar-quiet { color: var(--ink-3); }
 .bar-word[aria-current] { background: var(--ink); color: var(--paper); } @media (hover: hover) and (pointer: fine) { .bar-word:hover { background: var(--raised); color: var(--ink); } .bar-word[aria-current]:hover { background: var(--ink-2); color: var(--paper); } }
 .bar-pills .pill { margin-left: 6px; }
 /* The menu: on a phone the words fold into one, Menu, which opens a calm sheet of the site's pages under the bar,
@@ -433,10 +434,11 @@ html:has(.menu[open]) { overflow: hidden; }
 .page-hero h1 { font-size: clamp(40px, 5.4vw, 76px); max-width: 12em; }
 .page-hero .object.print { width: min(520px, 76vw); margin-top: 28px; }
 .page-hero .object.print img { border-radius: var(--r); }
-.page-hero .app-pic { width: min(880px, 100%); margin: 36px auto 0; }
 .page-hero .app-pic img, .log-pic img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
 .page-hero h1.serif { font-family: var(--argue); font-weight: 400; letter-spacing: -.025em; line-height: .96; }
 .page-hero .object { width: min(560px, 70vw); margin-top: calc(-1 * clamp(8px, 1.6vw, 24px)); }
+/* A picture of the app sits under the words, never over the heading: it comes after the generic object so its margin wins. */
+.page-hero .object.app-pic { width: min(880px, 100%); margin: 44px auto 0; }
 .page-hero .lede { margin-top: 28px; }
 .prose { max-width: calc(38rem + 40px); margin: 0 auto; padding: 96px 20px 40px; }
 .prose h2 { margin: 56px 0 12px; font-size: 30px; font-weight: 400; letter-spacing: -.034em; line-height: 1.04; }
@@ -525,6 +527,15 @@ html:has(.menu[open]) { overflow: hidden; }
 .get .here { display: none; color: var(--go); font-size: 13px; font-weight: 500; }
 .get.on { background: var(--tint); }
 .get.on .here { display: block; }
+/* The download page leads with the browser; the desktop apps follow, quietly. */
+.hero-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 26px; }
+.desk-head { max-width: 860px; margin: 56px auto 0; padding: 0 20px; text-align: center; }
+.desk-head h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -.036em; line-height: 1.04; }
+.desk-head > p:not(.fine) { max-width: 34em; margin: 14px auto 0; color: var(--ink-2); }
+.desk-head .fine a { color: var(--ink-2); }
+/* Under Open Ghast on a phone, one quiet line on keeping it on the home screen (filled by site.js for iPhone or Android). */
+.a2hs { margin: 10px auto 0; max-width: 30em; color: var(--ink-3); font-size: 13px; line-height: 1.35; text-align: center; }
+.menu-sheet .a2hs { color: color-mix(in srgb, var(--go-ink) 80%, var(--go)); }
 .notice { max-width: 860px; margin: 40px auto 0; padding: 20px 22px; border-radius: var(--r); background: var(--fill); text-align: left; }
 .notice h2 { margin-bottom: 6px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .notice p { color: var(--ink-2); }
