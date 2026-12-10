@@ -224,8 +224,11 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
     repo: REPO, service_host: SERVICE_HOST, version, year: '2026',
     signin: APP ? `\n    <a class="bar-word bar-signin" href="${APP}">Sign in</a>` : '',
     signin_menu: APP ? `\n        <a class="pill menu-get menu-signin" href="${APP}">Sign in</a>` : '',
-    browser: APP ? `\n  <div class="notice in-browser">\n    <h2>In a browser</h2>\n    <p>Your archive is also on the web, with nothing to install: read it, add notes, links and pictures with their why, arrange them and share. Capturing the screen and following files need the app.</p>\n    <span class="notice-btns"><a class="pill" href="${APP}">Open Ghast in your browser</a></span>\n  </div>` : '',
-    phone_browser: APP ? ` Or <a href="${APP}">use it in your browser</a>.` : '',
+    // On a phone or any touch-only screen, site.js turns every Get Ghast into Open Ghast, pointed at the browser app's sign-up
+    // (ghast/src/web/gate.tsx opens on "new account" for ?signup), and fills the quiet Add to Home Screen line under it.
+    open_attr: APP ? ` data-open="${APP}?signup"` : '',
+    browser_lead: APP ? `<p class="lede">Use it in your browser, with nothing to install. Add pictures, links and notes with their why, arrange them and share.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
+    phone_browser: APP ? '<p class="phone">The desktop apps below are for a computer, where they capture your screen.</p>' : '<p class="phone">The desktop apps are for a computer. Open this page there, or send yourself the link.</p>',
     explore: SERVICE ? `\n        <li><a href="${SERVICE}/">Explore</a></li>` : '', released: RELEASED ? ' data-released' : '',
     title: esc(meta.title), description: esc(meta.description), path,
     canonical: SITE && meta.robots !== 'noindex' ? `<link rel="canonical" href="${SITE}${path}">\n<meta property="og:url" content="${SITE}${path}">` : '',

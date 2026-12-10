@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Get Ghast</title>
-<meta name="description" content="Ghast is a desktop app for Mac, Windows and Linux. No build has been released yet: until one is, it runs from source.">
+<meta name="description" content="Use Ghast in your browser, with nothing to install, or get the desktop apps for Mac, Windows and Linux, coming this week.">
 
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ghast">
 <meta property="og:title" content="Get Ghast">
-<meta property="og:description" content="Ghast is a desktop app for Mac, Windows and Linux. No build has been released yet: until one is, it runs from source.">
+<meta property="og:description" content="Use Ghast in your browser, with nothing to install, or get the desktop apps for Mac, Windows and Linux, coming this week.">
 <meta property="og:image" content="/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -34,6 +34,7 @@
   <nav class="bar-pills" aria-label="Site">
     <a class="bar-word" href="/manifesto/">Manifesto</a>
     <a class="bar-word" href="/pricing/">Pricing</a>
+    <a class="bar-word bar-quiet" href="/compare/">How it&rsquo;s different</a>
     <details class="menu" data-menu>
       <summary class="bar-word">Menu</summary>
       <div class="menu-veil" data-menu-veil></div>
@@ -45,32 +46,33 @@
           <li><a href="/changelog/">Changelog</a></li>
           <li><a href="/colophon/">Colophon</a></li>
         </ul>
-        <a class="pill go menu-get" href="/download/" data-get>Get Ghast</a>
+        <a class="pill go menu-get" href="/download/" data-get data-open="https://ghast.eoinfr7.workers.dev/app/?signup">Get Ghast</a><p class="a2hs" data-a2hs hidden></p>
         <a class="pill menu-get menu-signin" href="https://ghast.eoinfr7.workers.dev/app/">Sign in</a>
         <p class="menu-small"><a href="https://github.com/eoinforker/ghast">Source</a><label class="theme">Theme <select data-theme-pick aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
       </div>
     </details>
     <a class="bar-word bar-signin" href="https://ghast.eoinfr7.workers.dev/app/">Sign in</a>
-    <a class="pill go" href="/download/" data-get>Get Ghast</a>
+    <a class="pill go" href="/download/" data-get data-open="https://ghast.eoinfr7.workers.dev/app/?signup">Get Ghast</a>
   </nav>
 </header>
 
 <main id="main">
 <section class="page-hero">
   <h1>Get Ghast.</h1>
+  <p class="lede">Use it in your browser, with nothing to install. Add pictures, links and notes with their why, arrange them and share.</p>
+  <p class="hero-go"><a class="pill go big" href="https://ghast.eoinfr7.workers.dev/app/?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>
+  <p class="a2hs" data-a2hs hidden></p>
   <figure class="object app-pic"><picture><source srcset="/shots/room-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/room-light.webp" width="2040" height="1290" loading="lazy" alt="Ghast on a computer: a room called Brand guidelines, its colours, type and marks as blocks, each with the reason it was kept."></picture></figure>
-  <p class="lede">One app for Mac, Windows and Linux. <span data-unreleased>Builds will be published on the project&rsquo;s releases page on GitHub.</span><span data-when-released hidden>Builds are published on the project&rsquo;s releases page on GitHub.</span></p>
-  <p class="fine" data-release="eoinforker/ghast">v0.7.0 &middot; not released yet</p>
 </section>
 <section class="page">
-  <p class="phone">Ghast is a desktop app. Open this page on your computer, or send yourself the link. Or <a href="https://ghast.eoinfr7.workers.dev/app/">use it in your browser</a>.</p>
+  <p class="phone">The desktop apps below are for a computer, where they capture your screen.</p>
 
-  <div class="notice" data-unreleased>
-    <h2>Where it stands</h2>
-    <p><b>Version 0.7.0 has not been released.</b> There is nothing to download yet. Until there is, Ghast runs from source, and the files below are what the first release will carry.</p>
-    <span class="notice-btns"><a class="pill go" href="https://github.com/eoinforker/ghast#readme">Run it from source</a><a class="pill" href="https://github.com/eoinforker/ghast/releases">Releases</a></span>
+  <div class="desk-head" id="desktop">
+    <h2>Desktop apps for Mac, Windows and Linux</h2>
+    <p>They add what a browser cannot: capturing anything on your screen with a double tap, and following the files you work on.</p>
+    <p class="fine" data-release="eoinforker/ghast">v0.7.0<span data-unreleased> &middot; coming this week on the <a href="https://github.com/eoinforker/ghast/releases">releases page</a></span><span data-when-released hidden> &middot; <a href="https://github.com/eoinforker/ghast/releases">releases page</a></span></p>
+    <p class="fine" data-unreleased>Version 0.7.0 has not been released yet, so the files below are names for now.</p>
   </div>
-
   <div class="gets">
     <div class="get" data-os="mac">
       <span class="here">This computer</span><h2>Mac</h2>
@@ -97,12 +99,6 @@
     </div>
   </div>
 
-
-  <div class="notice in-browser">
-    <h2>In a browser</h2>
-    <p>Your archive is also on the web, with nothing to install: read it, add notes, links and pictures with their why, arrange them and share. Capturing the screen and following files need the app.</p>
-    <span class="notice-btns"><a class="pill" href="https://ghast.eoinfr7.workers.dev/app/">Open Ghast in your browser</a></span>
-  </div>
   <div class="prose">
     <h2>The first time you open it</h2>
     <p>Early builds may not be signed with a developer certificate. Each release says on its page whether it is. If yours is not, your computer will be cautious about it, once.</p>

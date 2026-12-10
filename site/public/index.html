@@ -34,6 +34,7 @@
   <nav class="bar-pills" aria-label="Site">
     <a class="bar-word" href="/manifesto/">Manifesto</a>
     <a class="bar-word" href="/pricing/">Pricing</a>
+    <a class="bar-word bar-quiet" href="/compare/">How it&rsquo;s different</a>
     <details class="menu" data-menu>
       <summary class="bar-word">Menu</summary>
       <div class="menu-veil" data-menu-veil></div>
@@ -45,13 +46,13 @@
           <li><a href="/changelog/">Changelog</a></li>
           <li><a href="/colophon/">Colophon</a></li>
         </ul>
-        <a class="pill go menu-get" href="/download/" data-get>Get Ghast</a>
+        <a class="pill go menu-get" href="/download/" data-get data-open="https://ghast.eoinfr7.workers.dev/app/?signup">Get Ghast</a><p class="a2hs" data-a2hs hidden></p>
         <a class="pill menu-get menu-signin" href="https://ghast.eoinfr7.workers.dev/app/">Sign in</a>
         <p class="menu-small"><a href="https://github.com/eoinforker/ghast">Source</a><label class="theme">Theme <select data-theme-pick aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
       </div>
     </details>
     <a class="bar-word bar-signin" href="https://ghast.eoinfr7.workers.dev/app/">Sign in</a>
-    <a class="pill go" href="/download/" data-get>Get Ghast</a>
+    <a class="pill go" href="/download/" data-get data-open="https://ghast.eoinfr7.workers.dev/app/?signup">Get Ghast</a>
   </nav>
 </header>
 
@@ -71,6 +72,56 @@
     <li class="k3" data-drift-y="110"><figure class="hk"><img src="/photos/forker-poppy.webp" width="512" height="366" alt="A field of orange poppies through grey-green grass under a pale pink sky." draggable="false"><i class="why">Orange through grey-green under a pink sky. Not a palette I would pick on purpose.</i></figure></li>
     <li class="k4" data-drift-y="190"><figure class="hk"><img src="/photos/malevich-suprematism.webp" width="961" height="1200" alt="Malevich's composition of tilted coloured bars on white: a blue square, a green bar, a purple band and scattered yellow, red and black strips." draggable="false"><i class="why">Everything tilts the same way, so it reads as one movement.</i></figure></li>
   </ul>
+</section>
+
+<section class="s-does" aria-labelledby="does-h">
+  <div class="s-does-in" data-r>
+  <div class="s-head">
+    <h2 id="does-h">what it does</h2>
+  </div>
+  <ul class="s-tiles">
+    <li><button type="button" class="tile t-keep" data-sheet="sh-keep"><b>keep the why</b><img class="cut" src="/photos/dresser-horn-jug.webp" width="356" height="720" alt="A yellow jug by Christopher Dresser, about 1894, shaped like a horn." loading="lazy" draggable="false"><span>one line with every capture, typed while you still know it.</span></button></li>
+    <li><button type="button" class="tile t-std" data-sheet="sh-std"><b>your standards</b><img class="cut" src="/photos/dresser-bottle.webp" width="357" height="720" alt="A blue bottle vase by Christopher Dresser, about 1882, its glaze crackled like lichen." loading="lazy" draggable="false"><span>principles, colours, decisions and dead ends, written from your own reasons.</span></button></li>
+    <li><button type="button" class="tile t-pub" data-sheet="sh-pub"><b>publish</b><img class="cut" src="/photos/dresser-pitcher.webp" width="720" height="555" alt="An amber pitcher by Christopher Dresser, about 1880, with a spout like a pipe and a handle in one arc." loading="lazy" draggable="false"><span>a room for the work, with its reasons if you choose.</span></button></li>
+    <li><button type="button" class="tile t-agt" data-sheet="sh-agt"><b>your agents</b><img class="cut" src="/photos/dresser-jug.webp" width="591" height="720" alt="A dark green jug by Christopher Dresser, about 1880, streaked with blue." loading="lazy" draggable="false"><span>the tools you build with read your standards first.</span></button></li>
+  </ul>
+  </div>
+  <dialog class="sheet t-keep" id="sh-keep" aria-labelledby="sh-keep-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-keep-h">keep the why</h3><div class="sheet-say"><p>double-tap command, draw round anything on your screen and type a sentence about why.</p><p>it works over figma, a browser, a deck or a chat, and versions from figma and commits from a repository come in too.</p></div>
+    <figure><picture><source srcset="/shots/block-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/block-light.webp" width="2040" height="1290" loading="lazy" alt="One block open in Ghast: Jane Avril by Toulouse-Lautrec, its why in italic, where it came from and what it connects to."></picture></figure></div>
+  </dialog>
+  <dialog class="sheet t-std" id="sh-std" aria-labelledby="sh-std-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-std-h">your standards</h3><div class="sheet-say"><p>ghast reads your captures and their reasons and writes your standards from them. every line points back to the work it came from.</p><p>correct a line, publish it as a room, or export it as markdown.</p></div>
+    <figure><picture><source srcset="/shots/evolution-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/evolution-light.webp" width="2040" height="1290" loading="lazy" alt="Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it."></picture></figure></div>
+  </dialog>
+  <dialog class="sheet t-pub" id="sh-pub" aria-labelledby="sh-pub-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-pub-h">publish</h3><div class="sheet-say"><p>a room is a page that looks like the work, with its reasons behind it if you choose.</p><p>everything is private until you publish it, and comes back when you say.</p></div>
+    <figure><picture><source srcset="/shots/web-room-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/web-room-light.webp" width="2040" height="1360" loading="lazy" alt="A room from the example project, published and read in a browser: Glasshouse references, each with its why."></picture></figure></div>
+  </dialog>
+  <dialog class="sheet t-agt" id="sh-agt" aria-labelledby="sh-agt-h">
+    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
+    <div class="sheet-in"><h3 id="sh-agt-h">your agents</h3><div class="sheet-say"><p>claude code, cursor or any mcp client can read a project&rsquo;s principles, decisions and reasons before it builds, and check a plan against them.</p><p>it answers only while you switch it on, with a token you can revoke and a record of every read.</p></div>
+    <div class="mcp-live" data-mcp>
+      <div class="mcp-bar" role="tablist" aria-label="MCP tools">
+        <button type="button" role="tab" aria-selected="true" data-mcp-tab="standards">get_standards</button>
+        <button type="button" role="tab" aria-selected="false" data-mcp-tab="check">check_plan</button>
+        <button type="button" role="tab" aria-selected="false" data-mcp-tab="dead">dead_ends</button>
+        <button type="button" class="mcp-copy" data-mcp-copy>copy mcp config</button>
+      </div>
+      <pre class="mcp-out" data-mcp-out>ghast.get_standards({ project: "Glasshouse" })
+
+principles:
+  - One flower in red does more than a bed of them.  [Folly or Saintliness, Reed]
+  - Every colour has a job.                          [Euclid, Byrne]
+  - Every leaf is one shape, with no line round it.  [Botanical Study, Delany]
+
+direction: Cut paper (chosen) · Botanical line (let go)</pre>
+    </div>
+    <figure><img src="/shots/agent.webp" width="1800" height="873" loading="lazy" alt="What Ghast hands an agent for Glasshouse: where the design stands, what was decided and why, and what not to try again."></figure></div>
+  </dialog>
 </section>
 
 <section class="s-say" aria-label="Why Ghast exists">
@@ -172,55 +223,6 @@
   <p class="s-pile-read" data-pile-read aria-live="polite" hidden></p>
 </section>
 
-<section class="s-does" aria-labelledby="does-h">
-  <div class="s-does-in" data-r>
-  <div class="s-head">
-    <h2 id="does-h">what it does</h2>
-  </div>
-  <ul class="s-tiles">
-    <li><button type="button" class="tile t-keep" data-sheet="sh-keep"><b>keep the why</b><img class="cut" src="/photos/dresser-horn-jug.webp" width="356" height="720" alt="A yellow jug by Christopher Dresser, about 1894, shaped like a horn." loading="lazy" draggable="false"><span>one line with every capture, typed while you still know it.</span></button></li>
-    <li><button type="button" class="tile t-std" data-sheet="sh-std"><b>your standards</b><img class="cut" src="/photos/dresser-bottle.webp" width="357" height="720" alt="A blue bottle vase by Christopher Dresser, about 1882, its glaze crackled like lichen." loading="lazy" draggable="false"><span>principles, colours, decisions and dead ends, written from your own reasons.</span></button></li>
-    <li><button type="button" class="tile t-pub" data-sheet="sh-pub"><b>publish</b><img class="cut" src="/photos/dresser-pitcher.webp" width="720" height="555" alt="An amber pitcher by Christopher Dresser, about 1880, with a spout like a pipe and a handle in one arc." loading="lazy" draggable="false"><span>a room for the work, with its reasons if you choose.</span></button></li>
-    <li><button type="button" class="tile t-agt" data-sheet="sh-agt"><b>your agents</b><img class="cut" src="/photos/dresser-jug.webp" width="591" height="720" alt="A dark green jug by Christopher Dresser, about 1880, streaked with blue." loading="lazy" draggable="false"><span>the tools you build with read your standards first.</span></button></li>
-  </ul>
-  </div>
-  <dialog class="sheet t-keep" id="sh-keep" aria-labelledby="sh-keep-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-keep-h">keep the why</h3><div class="sheet-say"><p>double-tap command, draw round anything on your screen and type a sentence about why.</p><p>it works over figma, a browser, a deck or a chat, and versions from figma and commits from a repository come in too.</p></div>
-    <figure><picture><source srcset="/shots/block-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/block-light.webp" width="2040" height="1290" loading="lazy" alt="One block open in Ghast: Jane Avril by Toulouse-Lautrec, its why in italic, where it came from and what it connects to."></picture></figure></div>
-  </dialog>
-  <dialog class="sheet t-std" id="sh-std" aria-labelledby="sh-std-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-std-h">your standards</h3><div class="sheet-say"><p>ghast reads your captures and their reasons and writes your standards from them. every line points back to the work it came from.</p><p>correct a line, publish it as a room, or export it as markdown.</p></div>
-    <figure><picture><source srcset="/shots/evolution-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/evolution-light.webp" width="2040" height="1290" loading="lazy" alt="Two directions in Ghast, side by side: Cut paper, chosen, and Botanical line, let go, each with its latest reference and the reason given on it."></picture></figure></div>
-  </dialog>
-  <dialog class="sheet t-pub" id="sh-pub" aria-labelledby="sh-pub-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-pub-h">publish</h3><div class="sheet-say"><p>a room is a page that looks like the work, with its reasons behind it if you choose.</p><p>everything is private until you publish it, and comes back when you say.</p></div>
-    <figure><picture><source srcset="/shots/web-room-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/web-room-light.webp" width="2040" height="1360" loading="lazy" alt="A room from the example project, published and read in a browser: Glasshouse references, each with its why."></picture></figure></div>
-  </dialog>
-  <dialog class="sheet t-agt" id="sh-agt" aria-labelledby="sh-agt-h">
-    <form method="dialog"><button class="round" aria-label="Close">&times;</button></form>
-    <div class="sheet-in"><h3 id="sh-agt-h">your agents</h3><div class="sheet-say"><p>claude code, cursor or any mcp client can read a project&rsquo;s principles, decisions and reasons before it builds, and check a plan against them.</p><p>it answers only while you switch it on, with a token you can revoke and a record of every read.</p></div>
-    <div class="mcp-live" data-mcp>
-      <div class="mcp-bar" role="tablist" aria-label="MCP tools">
-        <button type="button" role="tab" aria-selected="true" data-mcp-tab="standards">get_standards</button>
-        <button type="button" role="tab" aria-selected="false" data-mcp-tab="check">check_plan</button>
-        <button type="button" role="tab" aria-selected="false" data-mcp-tab="dead">dead_ends</button>
-        <button type="button" class="mcp-copy" data-mcp-copy>copy mcp config</button>
-      </div>
-      <pre class="mcp-out" data-mcp-out>ghast.get_standards({ project: "Glasshouse" })
-
-principles:
-  - One flower in red does more than a bed of them.  [Folly or Saintliness, Reed]
-  - Every colour has a job.                          [Euclid, Byrne]
-  - Every leaf is one shape, with no line round it.  [Botanical Study, Delany]
-
-direction: Cut paper (chosen) · Botanical line (let go)</pre>
-    </div>
-    <figure><img src="/shots/agent.webp" width="1800" height="873" loading="lazy" alt="What Ghast hands an agent for Glasshouse: where the design stands, what was decided and why, and what not to try again."></figure></div>
-  </dialog>
-</section>
 
 <section class="s-film" aria-label="A film of a mountain above the clouds at dawn">
   <figure><video data-play-seen width="1920" height="1080" muted loop playsinline preload="none" poster="/photos/forker-dawn.webp" aria-label="A mountain standing clear of a sea of cloud at dawn, under a pink sky, with a dark wooded slope below." disablepictureinpicture><source src="/photos/forker-dawn.mp4" type="video/mp4"></video><figcaption><i class="why">Cloud fills every valley, and the peak is the one thing still clear of it.</i><span>A mountain above the clouds at dawn, a film. Supplied by Eoin Forker.</span></figcaption></figure>
@@ -239,6 +241,7 @@ direction: Cut paper (chosen) · Botanical line (let go)</pre>
 
 <section class="s-call" aria-label="Get Ghast">
   <a class="soft" href="/download/"><video class="soft-ph" width="1082" height="864" muted loop playsinline preload="none" poster="/photos/guests/bocai-12-matcha.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/photos/guests/bocai-12-matcha.mp4" type="video/mp4"></video><span>get ghast</span></a>
+  <p class="a2hs" data-a2hs hidden></p>
   <p>free, with more storage at cost.</p>
   <p class="s-credit">in the button, 12 matcha by <a class="by" href="https://carlosbocai.works">Carlos Bocai</a></p>
 </section>

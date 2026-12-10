@@ -58,7 +58,7 @@ grey words under them. Its own styles and script are `assets/home.css` and
 7. **Choose one direction. Keep the other.**: directions as fanned piles,
    with the owner's long-tailed bird, cut out of its sky, flying off from
    the line and drifting a little with the scroll.
-8. **What it does**: four quiet tiles (keep, standards, publish, agents), each
+8. **What it does** (now straight after the hero, so the app is one tap away in the first two screens): four quiet tiles (keep, standards, publish, agents), each
    with a Dresser pot; pointed at, a tile floods with its own colour in 200ms;
    opened, a sheet in that colour with a round close button and a real still
    of the app.
@@ -251,9 +251,15 @@ address is relative (`/og.png`), which most link previews will not follow.
 
 ## Downloads
 
-Nothing has been released yet, and the site says so: as built, the home page
-and `/download/` say the version is not released and that Ghast runs from
-source, and the files a release will carry are listed as names, not links.
+`/download/` leads with Ghast in the browser (its button opens the app's
+sign-up, `APP_URL?signup`, which `ghast/src/web/gate.tsx` reads), then the
+desktop apps for Mac, Windows and Linux. Until a release is published they
+are "coming this week" on the releases page, and the files a release will
+carry are listed as names, not links. On a phone or any touch-only screen,
+`site.js` turns every Get Ghast (the bar, the menu, the home page's big
+button) into Open Ghast, pointed at that sign-up, with one quiet line under
+it on keeping it on the home screen (iPhone: Share, Add to Home Screen;
+Android: menu, Install app). The bar carries a quiet "How it's different".
 
 On the download page the script asks the GitHub API for the recent releases
 and takes the newest published one that carries Ghast files (drafts and
