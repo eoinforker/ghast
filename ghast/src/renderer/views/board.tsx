@@ -235,7 +235,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     if (hiddenRefs.length <= 1) setOffOpen(false);
   };
 
-  if (!entries.length && !items.length) return <Empty title="Nothing to arrange yet"><p className="quiet">Add a reference and it appears here, ready to place.</p></Empty>;
+  if (!entries.length && !items.length) return <Empty title="Nothing to arrange yet"><p className="quiet">Add an item and it appears here, ready to place.</p></Empty>;
 
   return (
     <div className={`board tool-${tool} ${drag?.kind === 'pan' ? 'panning' : ''}`}>
@@ -291,7 +291,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
             <button className="b-pct" onClick={() => fit()} title="Fit everything (0)" aria-label={`Zoom ${Math.round((view.k || 1) * 100)}%. Fit everything`}>{Math.round((view.k || 1) * 100)}%</button>
             <button onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in (+)"><Icon d="M3.5 8h9M8 3.5v9" size={14} /></button>
           </span>}
-        {hiddenRefs.length > 0 && <><i className="sep" aria-hidden /><button className={offOpen ? 'on' : ''} aria-expanded={offOpen} onClick={() => setOffOpen(v => !v)} title="References taken off the board"><Icon d={I.plus} size={13} /><span>Off ({hiddenRefs.length})</span></button></>}
+        {hiddenRefs.length > 0 && <><i className="sep" aria-hidden /><button className={offOpen ? 'on' : ''} aria-expanded={offOpen} onClick={() => setOffOpen(v => !v)} title="Items taken off the board"><Icon d={I.plus} size={13} /><span>Off ({hiddenRefs.length})</span></button></>}
         {selected.length > 0 && !phone && <><i className="sep" aria-hidden /><button onClick={() => takeOff([...sel])} title="Take off the board (Delete)" aria-label="Take off the board"><Icon d={I.close} size={13} /></button></>}
       </div>
     </div>

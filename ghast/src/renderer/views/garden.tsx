@@ -97,7 +97,7 @@ export function Garden({ entries, rooms, onOpen, onProject, onCompose }: {
   if (!graph.counts.total) {
     return (
       <Empty title="Your garden is quiet">
-        <p className="quiet">Keep a reference, write a note, or link two thoughts with <code>[[Title]]</code>.</p>
+        <p className="quiet">Keep an item, write a note, or link two thoughts with <code>[[Title]]</code>.</p>
         <button className="btn primary" onClick={onCompose}>Write a note</button>
       </Empty>
     );

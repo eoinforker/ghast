@@ -1,0 +1,704 @@
+/* Ghast, the website, after Brand v6: made by people (ghast/docs/BRAND.md), set in the
+   system chosen in site/lab/home.html. The page follows one reference's structure
+   section for section (site/REFERENCE.md), in Ghast's own words, pictures, type and colour.
+   - ABC Diatype says things, crisp and close: the hero and display headings. Allo carries
+     calm body and interface reading. ABC Gramercy Fine argues them: the statements, upright;
+     its italic is only ever a person's own words (a why). Paper Mono only for machine data.
+   - Crisp editorial white by day, architectural black ink; pure dark charcoal by night.
+     Malachite green is the one accent, always flat.
+   - Hairlines, not boxes. Two radii: --r (10px) and fully round. One shadow, --float,
+     only for what floats over the page (the island).
+   - Motion is quiet (ghast/docs/MOTION.md): fades and colour, short, never a spring, a lift
+     or a lean. It is tied to the reader, and only under html.motion, which site.js sets when
+     nobody asked for less. Without the script everything is there. */
+@font-face { font-family: "ABC Diatype"; src: url("/fonts/diatype-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "ABC Diatype"; src: url("/fonts/diatype-medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Allo"; src: url("/fonts/allo-variable.woff2") format("woff2"); font-weight: 300 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Paper Mono"; src: url("/fonts/paper-mono.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "ABC Gramercy Fine"; src: url("/fonts/gramercy-fine.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "ABC Gramercy Fine"; src: url("/fonts/gramercy-fine-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --sans: "Allo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Paper Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  /* Says things: crisp editorial grotesque for hero and display headings. */
+  --say: "ABC Diatype", "Allo", system-ui, sans-serif;
+  /* Argues them, upright; its italic is a person's own words. */
+  --argue: "ABC Gramercy Fine", "Iowan Old Style", Georgia, serif;
+  /* Crisp editorial white paper, architectural black ink, and subtle raised grey. */
+  --paper: #ffffff;
+  --bg: #fefefe;
+  --card: #ffffff;
+  --raised: #f4f4f2;
+  --fill: #f4f4f2;
+  --fill-2: #e8e8e5;
+  --fill-3: #dadad6;
+  /* Quiet architectural surfaces with AA+ grey ink. */
+  --soft: #ebebea;
+  --soft-ink: #4a4a48;
+  /* The veil over the soft button's photograph: the page's own colour, thin, so the word reads on it. */
+  --veil: rgba(255, 255, 255, .45); --veil-press: rgba(218, 218, 214, .55);
+  --ink: #000000;
+  --ink-2: #222222;
+  --ink-3: #555555;
+  --line: rgba(0, 0, 0, .14);
+  --line-2: rgba(0, 0, 0, .28);
+  /* Malachite, flat. On crisp editorial white the deep one carries white words at AA (5.38:1). */
+  --go: #0c7a57;
+  --go-ink: #ffffff;
+  --go-hover: #096347;
+  --go-press: #074f39;
+  --soft-2: #dededc;
+  --garden: #0c7a57;
+  --tint: #e6f3ec;
+  --r: 10px;
+  /* The one shadow, for what floats. */
+  --float: 0 18px 44px -18px rgba(0, 0, 0, .34);
+  /* Motion, the same tokens as the app's (ghast/docs/MOTION.md). Nothing outside this block
+     writes a raw time or curve. --t-reveal is the site's own: a line coming up as it is read. */
+  --t-instant: 0ms; --t-quick: 120ms; --t-gentle: 200ms; --t-reveal: 300ms;
+  --ease: cubic-bezier(.2, .8, .2, 1); --ease-swap: cubic-bezier(.4, 0, .2, 1); --ease-exit: cubic-bezier(.4, 0, 1, 1);
+  /* The site's controls: every hover is a colour or a fill in --t-hover on --ease-hover; a press is one step darker at
+     once. The big button fades its pour in over --t-fill. A line waiting to be read sits at --dim. */
+  --t-hover: 150ms; --ease-hover: cubic-bezier(.2, 0, 0, 1); --t-swap: 180ms; --t-fill: 360ms; --dim: .38;
+  /* The one living detail: the ghost draws itself once and opens its eyes. */
+  --t-draw: 1.4s; --hold-draw: .4s; --ease-draw: cubic-bezier(.6, 0, .3, 1); --t-blink: .5s; --hold-blink: 2s; --type-char: 28ms;
+  /* The four works round the hero's stone come up one after another, after the ghost has drawn itself. */
+  --hold-kept: 1.2s; --step-kept: .25s;
+}
+/* Architectural dark: the page at night. It follows the system unless the footer's picker says otherwise. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0a0a0a; --bg: #0a0a0a; --card: #141414; --raised: #1a1a1a; --fill: #1c1c1c; --fill-2: #282828; --fill-3: #343434; --soft: #242424; --soft-2: #303030; --soft-ink: #b0b0ae; --veil: rgba(10, 10, 10, .62); --veil-press: rgba(10, 10, 10, .74);
+    --ink: #ffffff; --ink-2: #d4d4d2; --ink-3: #a3a3a0;
+    --line: rgba(255, 255, 255, .16); --line-2: rgba(255, 255, 255, .30);
+    --go: #3ddba4; --go-ink: #07120d; --go-hover: #62e4b6; --go-press: #8aedc9; --tint: #13281e;
+    --float: 0 18px 44px -18px rgba(0, 0, 0, .75);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0a0a0a; --bg: #0a0a0a; --card: #141414; --raised: #1a1a1a; --fill: #1c1c1c; --fill-2: #282828; --fill-3: #343434; --soft: #242424; --soft-2: #303030; --soft-ink: #b0b0ae; --veil: rgba(10, 10, 10, .62); --veil-press: rgba(10, 10, 10, .74);
+  --ink: #ffffff; --ink-2: #d4d4d2; --ink-3: #a3a3a0;
+  --line: rgba(255, 255, 255, .16); --line-2: rgba(255, 255, 255, .30);
+  --go: #3ddba4; --go-ink: #07120d; --go-hover: #62e4b6; --go-press: #8aedc9; --tint: #13281e;
+  --float: 0 18px 44px -18px rgba(0, 0, 0, .75);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.5 var(--sans); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, video, svg { display: block; max-width: 100%; }
+img { height: auto; }
+/* A link in running text is set apart by weight and ink, never underlined; pointed at, it turns green; pressed, a
+   shade deeper. Links with a class (pills, the bar, lists) answer in their own way. */
+a { color: inherit; text-decoration: none; }
+a:not([class]) { color: var(--ink); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { a:not([class]):hover { color: var(--go); } }
+a:not([class]):active { color: var(--go-press); }
+h1, h2, h3 { margin: 0; font-weight: 500; text-wrap: balance; }
+p { margin: 0; }
+code { font-family: var(--mono); font-size: .88em; }
+:focus-visible { outline: 2px solid var(--go); outline-offset: 3px; }
+::selection { background: var(--go); color: var(--go-ink); }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: 8px; top: 8px; z-index: 40; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: 14px; transform: translateY(-160%); }
+.skip:focus { transform: none; }
+.label { color: var(--ink-3); font-size: 14px; }
+/* The two faces. */
+.hero h1, .page-hero h1, .feat-say h2, .f-agents h2, .turn p, .std-name, .soft, .lost h1, .cmp h2, .get h2, .prose h2, .log h2 { font-family: var(--say); font-optical-sizing: auto; }
+.state, .serif { font-family: var(--argue); font-weight: 400; letter-spacing: -.01em; font-optical-sizing: auto; }
+.why { display: block; font: italic 400 16.5px/1.38 var(--argue); letter-spacing: 0; color: var(--ink-2); font-optical-sizing: auto; }
+
+/* The bar: the mark and the name in pure ink, calm navigation words, one green pill. */
+.bar { view-transition-name: site-bar; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; padding: 0 clamp(16px, 2.2vw, 28px); background: var(--bg); }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font: 500 20px/1 var(--say); letter-spacing: -.03em; }
+@media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink-2); } }
+.bar-pills { display: flex; align-items: center; gap: 2px; }
+.bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; }
+.bar-quiet { color: var(--ink-3); }
+.bar-word[aria-current] { background: var(--ink); color: var(--paper); } @media (hover: hover) and (pointer: fine) { .bar-word:hover { background: var(--raised); color: var(--ink); } .bar-word[aria-current]:hover { background: var(--ink-2); color: var(--paper); } }
+.bar-pills .pill { margin-left: 6px; }
+/* The menu: on a phone the words fold into one, Menu, which opens a calm sheet of the site's pages under the bar,
+   on the page's own colour. The pages at a reading size; the one you are on carries a small green dot. Get Ghast
+   is the one green button, at the foot, with Source and the theme small beneath. A thin veil of the page's own
+   colour covers the rest; tapping it closes the sheet. */
+.menu { display: none; }
+.menu summary { list-style: none; cursor: pointer; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu[open] summary { background: var(--fill); color: var(--ink); }
+.menu-veil { position: fixed; z-index: 18; inset: 60px 0 0; background: var(--veil); }
+.menu-sheet { position: fixed; z-index: 19; top: 60px; left: 0; right: 0; max-height: calc(100dvh - 60px); overflow: auto; overscroll-behavior: contain; padding: 6px 4px 22px; background: var(--bg); border-radius: 0 0 var(--r) var(--r); box-shadow: var(--float); }
+.menu-list { margin: 0; padding: 0; list-style: none; }
+.menu-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0 12px; border-radius: var(--r); color: var(--ink-2); font: 600 22px/1.15 var(--say); letter-spacing: -.03em; }
+.menu-list a[aria-current] { color: var(--ink); }
+.menu-list a[aria-current]::after { content: ""; flex: none; width: 7px; height: 7px; border-radius: 999px; background: var(--go); }
+@media (hover: hover) and (pointer: fine) { .menu-list a:hover { background: var(--fill); color: var(--ink); } }
+.menu-list a:active { background: var(--fill-2); color: var(--ink); }
+.menu-sheet .menu-get { display: flex; justify-content: center; height: 48px; margin: 14px 12px 0; font-size: 16px; }
+.menu-sheet .menu-signin { margin-top: 8px; }
+.in-browser { margin-top: 28px; }
+.menu-small { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 12px 0; color: var(--ink-3); font-size: 14px; }
+.menu-small > a { color: var(--ink-3); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .menu-small > a:hover { color: var(--ink); } }
+.menu-small > a:active { color: var(--go-press); }
+/* While the sheet is open, the page under it stays put, and the bar's own green button steps aside for the sheet's. */
+html:has(.menu[open]) { overflow: hidden; }
+.bar-pills:has(.menu[open]) > .pill.go { visibility: hidden; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 15px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; cursor: pointer; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .pill:hover { background: var(--ink-2); color: var(--paper); } }
+.pill.go { background: var(--go); color: var(--go-ink); }
+@media (hover: hover) and (pointer: fine) { .pill.go:hover { background: var(--go-hover); color: var(--go-ink); } }
+.pill:active { background: var(--ink-3); color: var(--paper); }
+.pill.go:active { background: var(--go-press); color: var(--go-ink); }
+.bar-word:active { background: var(--fill-2); color: var(--ink); }
+.pill.big { height: 42px; padding: 0 19px; font-size: 15.5px; }
+.chip { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 14px/1 var(--sans); }
+.chip.file { font: 400 13px/1 var(--mono); letter-spacing: 0; color: var(--ink-3); }
+/* A file name is only there while it follows a pointer: never a still sticker, on a phone or with motion off. */
+.chip.file { display: none; } .motion .chip.file.follow { display: inline-flex; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 12.5px/1 var(--sans); letter-spacing: 0; }
+.tag.dead { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+
+/* A block, as the app draws one: the picture at its own shape on the page, its name, the why in italic. */
+.blk { margin: 0; text-align: left; }
+.blk img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; background: var(--card); }
+@media (hover: hover) and (pointer: fine) { .blk:hover img { outline-color: var(--ink-3); } }
+.blk .tag { margin-top: 10px; }
+.blk figcaption { margin-top: 10px; display: grid; gap: 3px; }
+.blk figcaption b { font-weight: 500; font-size: 14px; color: var(--ink); }
+.blk figcaption > span { color: var(--ink-3); font-size: 14px; line-height: 1.4; }
+.works, .prose .works { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.works :is(a, .own) { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 6px; border-radius: var(--r); color: var(--ink-3); font-size: 14px; line-height: 1.4; font-weight: 400; }
+.works img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--r); }
+.works b { color: var(--ink); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .works a:hover { background: var(--fill); color: var(--ink-2); } }
+.works a:active { background: var(--fill-2); }
+/* A decision: the garden's green, its title upright, its words the designer's own. */
+.dec { margin: 0; padding: 18px 20px 20px; border-radius: var(--r); background: var(--garden); color: #fff; text-align: left; }
+.dec .tag { background: #095c42; color: #fff; }
+.dec b { display: block; margin: 12px 0 8px; font: 400 23px/1.12 var(--argue); letter-spacing: -.01em; }
+.dec .why { color: #eef8f3; font-size: 17px; }
+
+/* One screen each, centred, with a lot of air. */
+.hero, .app, .mani, .call, .turn, .feat, .close, .page-hero { padding-left: 20px; padding-right: 20px; text-align: center; }
+
+/* The hero: the line, the stone under its last words, the ghost on the stone. */
+.stage { padding-top: clamp(40px, 7vh, 90px); }
+.hero h1, .page-hero h1 { position: relative; max-width: 10.4em; margin: 0 auto; font-size: clamp(46px, 8.6vw, 140px); line-height: .92; letter-spacing: -.036em; font-weight: 400; }
+.object { position: relative; z-index: 1; margin: 0 auto; }
+.hero .object { width: min(600px, 58vw, 42svh * 1.6); margin-top: calc(-1 * clamp(14px, 2.6vw, 42px)); }
+.object .chip { position: absolute; white-space: nowrap; }
+.chip-at { position: absolute; right: -.15em; top: .92em; }
+.hero .chip { white-space: nowrap; letter-spacing: 0; }
+.perch { position: relative; z-index: 2; display: inline-block; width: 0; height: 0; vertical-align: top; }
+.perch .sketch { position: absolute; left: -.2em; top: -.3em; width: .42em; max-width: none; }
+.sketch { width: 100%; height: auto; overflow: visible; }
+.sk-body { fill: var(--bg); stroke: var(--ink); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.sk-eye { fill: var(--ink); transform-box: fill-box; transform-origin: center; }
+/* One headline. The outcome is the first line of the small caption under the stone, in ink; the lede follows it in grey. */
+.hero .two { max-width: 26em; margin: 24px auto 0; color: var(--ink); font: 500 18px/1.4 var(--sans); letter-spacing: -.015em; text-wrap: balance; }
+.hero .two + .lede { margin-top: 4px; }
+.lede { max-width: 30em; margin: 30px auto 0; color: var(--ink-3); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.32; letter-spacing: -.02em; }
+.fine { margin-top: 14px; color: var(--ink-3); font-size: 14px; }
+
+
+/* Around the stone, on a wide screen: four of the example designer's references at their own shapes, each with
+   the line they kept it with. Flat and still, never tilted; they come up once, in a fade, where they are. */
+.kept { display: none; }
+@media (min-width: 1180px) and (min-height: 760px) {
+  .stage { position: relative; }
+  .kept { display: block; position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+  .kept li { position: absolute; width: 190px; text-align: left; }
+  .kept .hk { margin: 0; }
+  .kept img { width: auto; max-width: 100%; max-height: 180px; border-radius: var(--r); }
+  .kept .why { margin-top: 8px; color: var(--ink-3); font-size: 14px; line-height: 1.35; }
+  .kept .k1 { left: max(24px, calc(50% - 640px)); top: 40%; width: 150px; }
+  .kept .k2 { left: max(110px, calc(50% - 560px)); top: 77%; width: 190px; }
+  .kept .k3 { right: max(24px, calc(50% - 650px)); top: 44%; width: 210px; }
+  .kept .k4 { right: max(170px, calc(50% - 470px)); top: 70%; width: 120px; }
+}
+
+/* Words for screen readers only. */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The second screen: the app itself, large, in the light, and the island typing a why over its corner. */
+.app { padding-top: clamp(56px, 8vh, 100px); }
+.app-stage { position: relative; max-width: 1080px; margin: 0 auto; padding-bottom: 40px; }
+.app-shot { margin: 0; }
+.app-shot img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
+.app .isle { position: absolute; right: clamp(-12px, -1vw, 0px); bottom: 0; width: min(480px, 56%); margin: 0; }
+
+/* The manifesto: one narrow column; the reasons in the serif, and each statement alone on its screen. */
+.mani { max-width: calc(29rem + 40px); margin: 0 auto; padding-top: 10vh; }
+.mani p { margin: 0 0 22px; color: var(--ink-2); font: 400 clamp(21px, 1.8vw, 25px)/1.38 var(--argue); letter-spacing: -.005em; }
+.mani a { color: var(--ink); }
+.mani .say { padding: 11svh 0; margin: 0 -5rem; color: var(--ink); font: 400 clamp(34px, 3.9vw, 58px)/1.08 var(--argue); letter-spacing: -.02em; text-wrap: balance; }
+.mani .say.big { font-size: clamp(52px, 7.2vw, 112px); line-height: 1; letter-spacing: -.03em; }
+.mani .say + .say { padding-top: 0; margin-top: -12svh; }
+.home .mani .say { padding: 7svh 0 0; }
+.mani-more { margin-top: 36px; text-align: center; }
+.mani-more a { font: 500 18px/1.4 var(--sans); letter-spacing: -.015em; }
+
+/* The big button: ready at rest, flat malachite with its word in white. Pointed at, focused or pressed, an old print of
+   water fades in behind the word (Hiroshige's whirlpool at Naruto) and drifts very slowly while it is held, so the water
+   seems to turn; the word takes the colour of the print's foam. Its edge never moves: no scale, no lift. */
+.call { padding-top: 120px; padding-bottom: 40px; }
+.soft { --soft-lit: #fff8e6; --soft-veil: rgba(0, 14, 6, .32); position: relative; display: inline-grid; place-items: center; overflow: hidden; isolation: isolate; padding: .14em .68em .2em; border-radius: var(--r); background: var(--go); color: var(--go-ink); font-size: clamp(44px, 5vw, 72px); font-weight: 400; letter-spacing: -.036em; line-height: 1.05; text-decoration: none; }
+.soft span { color: var(--soft-word, var(--go-ink)); text-shadow: 0 1px 3px var(--soft-shade, transparent); }
+/* The pour, seen from inside the cup: the clip's middle, two and a half times over, so the whole pill is green moving
+   through white. A little larger than the pill, so no edge of it shows at the rounded corners. */
+.soft-ph { position: absolute; inset: -2px; z-index: -1; width: calc(100% + 4px); height: calc(100% + 4px); max-width: none; object-fit: cover; object-position: 50% 62%; scale: 2.6; opacity: 0; pointer-events: none; }
+.soft::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--soft-veil); opacity: 0; }
+.soft:focus-visible, .soft:active { --soft-word: var(--soft-lit); --soft-shade: rgba(0, 0, 0, .55); }
+.soft:focus-visible .soft-ph, .soft:active .soft-ph, .soft:focus-visible::after, .soft:active::after { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .soft:hover { --soft-word: var(--soft-lit); --soft-shade: rgba(0, 0, 0, .55); } .soft:hover .soft-ph, .soft:hover::after { opacity: 1; } }
+.soft:active { background-color: var(--go-press); }
+.call p { margin-top: 18px; color: var(--ink-3); font-size: 15px; }
+.call.last { padding-top: 56px; padding-bottom: 96px; }
+
+.turn { display: grid; place-items: center; padding-top: 56px; }
+.turn p { max-width: 15em; margin: 0 auto; color: var(--ink-3); font-size: clamp(34px, 4vw, 60px); font-weight: 500; line-height: .98; letter-spacing: -.038em; }
+
+/* A feature: a heading in the middle, real blocks around it, and a pill. */
+.feat { position: relative; padding-top: 88px; overflow: hidden; }
+.feat-say h2, .f-agents h2 { max-width: 12em; margin: 0 auto; color: var(--ink); font-size: clamp(32px, 3.6vw, 54px); font-weight: 400; line-height: .98; letter-spacing: -.036em; }
+.feat-say p, .feat-end p { max-width: 24em; margin: 18px auto 0; color: var(--ink-3); font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
+.feat-say .pill, .feat-end .pill { margin-top: 22px; }
+.feat-end { margin-top: 30px; }
+/* A second part of a job: one plain line, the size of the reading text, and the thing itself. */
+.f-decide { padding-top: 64px; }
+.sub-say { max-width: 30em; margin: 0 auto; color: var(--ink-3); font: 400 18px/1.4 var(--sans); letter-spacing: -.015em; }
+.f-decide .acc { margin-top: 32px; }
+
+/* Capture: the island types a real why, and the block lands in the row. */
+.isle { width: min(560px, 100%); margin: 44px auto 0; padding: 14px 16px 16px; border-radius: var(--r); background: #141514; color: #ededea; box-shadow: var(--float); text-align: left; }
+.isle-top { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #c6c7c3; }
+.isle-top img { width: 64px; height: 40px; object-fit: cover; border-radius: var(--r); }
+.isle-top b { display: block; color: #3ddba4; font-weight: 500; }
+.isle-field { margin-top: 12px; padding: 10px 14px; border-radius: var(--r); background: rgba(237, 237, 234, .08); min-height: 50px; }
+.isle .why { color: #fff; font-size: 20px; }
+.wall { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 40px clamp(20px, 2.2vw, 32px); max-width: 1400px; margin: 52px auto 0; text-align: left; }
+.wall .blk { width: min-content; }
+.wall .blk img { width: auto; max-width: none; height: clamp(190px, 16vw, 230px); }
+.wall .blk figcaption b { font-size: 13.5px; color: var(--ink-3); font-weight: 500; }
+.wall .why { min-width: 9.5em; color: var(--ink); font-size: 16.5px; line-height: 1.35; }
+
+/* Decisions: the parts, one open at a time, each with the real picture beside it. */
+.acc { display: grid; grid-template-columns: minmax(240px, 330px) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; max-width: 1180px; margin: 56px auto 0; text-align: left; }
+.acc-list { display: grid; gap: 2px; }
+.acc-list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 12px 14px; border-radius: var(--r); cursor: pointer; color: var(--ink); }
+.acc-list button b { display: block; font: 600 17px/1.25 var(--sans); letter-spacing: -.015em; }
+.acc-list button span { display: block; margin-top: 4px; color: var(--ink-3); font-size: 15.5px; line-height: 1.4; }
+.acc-list button:focus-visible { outline: 2px solid var(--go); outline-offset: -2px; }
+.js .acc-list button[aria-expanded="false"] span { display: none; }
+.js .acc-list button[aria-expanded="true"] { background: var(--tint); }
+.acc-list button[aria-expanded="false"] { color: var(--ink-2); }
+@media (hover: hover) and (pointer: fine) { .acc-list button[aria-expanded="false"]:hover { background: var(--fill); color: var(--ink); } }
+.acc-list button:active { background: var(--fill-2); color: var(--ink); }
+.js .acc-list button[aria-expanded="true"]:active { background: var(--tint); }
+.acc-list .pill { justify-self: start; margin: 14px 0 0 14px; }
+.acc-pic { position: relative; padding-bottom: 48px; }
+.acc-shot { margin: 0; }
+.acc-shot img { border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; view-transition-name: swap; }
+.acc-dec { position: absolute; left: -28px; bottom: 0; width: min(300px, 46%); }
+
+/* Find, folded into the capture job: one line, the field typing a half-remembered reason beside the capture it finds. */
+.find { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto auto; align-items: end; gap: 16px 32px; width: min(820px, 100%); margin: 36px auto 0; text-align: left; }
+.find-say { grid-column: 1; margin: 0 0 0 24px; color: var(--ink-3); font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
+.find .field { grid-column: 1; align-self: start; }
+.find-hit { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+.field { display: flex; align-items: center; gap: 14px; width: 100%; height: 66px; padding: 0 24px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font-size: clamp(20px, 2vw, 26px); letter-spacing: -.03em; text-align: left; white-space: nowrap; overflow: hidden; }
+.field svg { flex: none; color: var(--ink-3); }
+.motion .field [data-type]::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -.12em; background: var(--go); }
+
+/* Your standards, as a person's page: the principles as plain sentences beside the work each was said on, a few
+   colours with the works they are in, the face as its own specimen, two decisions and a dead end. Plain section names,
+   no numbers, no counts, no codes. The page is white on Gesso, so it keeps the faintest edge (TASTE.md). */
+.std { max-width: 1060px; margin: 48px auto 0; padding: clamp(28px, 4.4vw, 60px) clamp(20px, 5.4vw, 76px) clamp(24px, 3.4vw, 48px); border-radius: var(--r); background: var(--card); outline: 1px solid var(--line); outline-offset: -1px; text-align: left; }
+.std-top { display: grid; gap: 12px; margin-bottom: clamp(16px, 3vw, 32px); }
+.std-name { font: 400 clamp(44px, 5.4vw, 76px)/.94 var(--say); letter-spacing: -.036em; }
+.std-made { max-width: 34em; color: var(--ink-3); font-size: 16px; line-height: 1.45; }
+.std-sec { display: grid; gap: 16px; align-content: start; padding: clamp(18px, 2vw, 26px) 0; min-width: 0; }
+.std-sec h3 { color: var(--ink-3); font: 500 15px/1.2 var(--sans); letter-spacing: -.01em; }
+.std-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 72px); }
+.std-ps, .std-rows, .std-sws { margin: 0; padding: 0; list-style: none; }
+.std-ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(28px, 5vw, 72px); }
+.std-ps li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: start; }
+.std-say { color: var(--ink); font: 400 clamp(21px, 2vw, 26px)/1.3 var(--argue); letter-spacing: -.012em; text-wrap: pretty; font-optical-sizing: auto; }
+.std-th { width: 64px; height: 64px; object-fit: cover; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
+.std-sws { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
+.std-sws li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 10px 10px; min-width: 0; }
+.std-sws .sw { grid-column: 1 / -1; }
+.sw { display: block; aspect-ratio: 3 / 2; border-radius: var(--r); background: var(--sw); outline: 1px solid var(--line); outline-offset: -1px; }
+.std-from { width: 28px; height: 28px; object-fit: cover; border-radius: var(--r); }
+.std-in { color: var(--ink-3); font-size: 13px; line-height: 1.3; }
+.std-face { display: grid; gap: 14px; margin: 0; }
+.std-face img { width: 100%; max-height: 200px; object-fit: cover; object-position: 50% 0; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
+.std-face b { display: block; color: var(--ink); font: 400 30px/1.1 var(--argue); letter-spacing: -.015em; }
+.std-face .why { margin-top: 4px; }
+.std-rows { display: grid; gap: 20px; }
+.std-rows li { display: grid; gap: 6px; }
+.std-dt { color: var(--ink); font: 400 22px/1.2 var(--argue); letter-spacing: -.01em; }
+.std-rows .why { font-size: 16.5px; }
+.std-rows.dead .std-dt, .std-rows.dead .why { color: var(--ink-3); }
+.std-rows.dead s { text-decoration-thickness: 1px; }
+
+/* Agents: the one flat green band. */
+.f-agents { padding: 96px 0 0; }
+.band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding: clamp(64px, 10vh, 110px) max(20px, calc((100% - 1180px) / 2)); background: var(--garden); color: #fff; }
+.f-agents h2 { margin: 0; color: #fff; font-size: clamp(40px, 5vw, 76px); max-width: 9em; }
+.f-agents .feat-say p { margin: 20px 0 0; max-width: 28em; color: #eef8f3; }
+.f-agents .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.f-agents code { padding: 5px 10px; border-radius: 999px; background: #095c42; color: #fff; font-size: 13px; }
+.f-agents .pill { background: #fff; color: #0a6b4c; }
+@media (hover: hover) and (pointer: fine) { .f-agents .pill:hover { background: #e1f1e9; color: #095c42; } }
+.f-agents .pill:active { background: #cfe8dc; color: #095c42; }
+.agent img { border-radius: var(--r); }
+
+/* Publish: a room from the example project as it is read on the web, the real page. */
+.room-shot { max-width: 880px; margin: 48px auto 0; }
+.room-shot img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
+
+/* Together, folded into Publish: what is there now, and what is coming in grey, said in a few plain lines. */
+.together { display: grid; gap: 14px; max-width: 40rem; margin: 56px auto 0; text-align: left; }
+.together p { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4px 24px; color: var(--ink-2); font-size: 16.5px; line-height: 1.45; }
+.together p > b:first-child { color: var(--ink); font-weight: 600; }
+.together span b { color: var(--ink); font-weight: 500; }
+.together .tg-later, .together .tg-later > b:first-child { color: var(--ink-3); }
+.together .tg-none { display: block; margin-top: 8px; color: var(--ink-3); }
+
+/* The quiet column: a sixth of the way in, small headings, hairlines between. */
+.quiet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(32px, 6vw, 96px); max-width: 1180px; margin: 110px auto 0; padding: 0 clamp(20px, 4vw, 56px); }
+.q-row > * { max-width: 36rem; }
+.q-row h2 { margin-bottom: 18px; font: 600 17px/1.3 var(--sans); letter-spacing: -.015em; }
+.define ol { margin: 0 0 22px; padding: 0; list-style: none; font: 400 clamp(23px, 2.1vw, 30px)/1.25 var(--argue); }
+.define li { display: flex; gap: 16px; align-items: baseline; padding: 4px 0; }
+.define li > span { width: 1.1em; flex: none; color: var(--ink-3); }
+.define li button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font: 400 22px/1 var(--sans); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .define li button:hover { background: var(--fill-2); color: var(--ink); } }
+.define li button:active { background: var(--fill-3); color: var(--ink); }
+.define input { all: unset; min-width: 0; width: 100%; max-width: 18em; padding: 0 12px; border-radius: var(--r); background: var(--fill); font: inherit; }
+.define input::placeholder { color: var(--ink-3); }
+.define > p, .q-row > p { color: var(--ink-2); }
+.beliefs { margin: 0; padding: 0 0 0 1.3em; display: grid; gap: 14px; color: var(--ink-2); }
+.beliefs b { color: var(--ink); font-weight: 600; }
+.prices { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 18px; }
+.prices li { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; }
+.prices span { color: var(--ink-3); font-size: 16px; }
+.prices span b { display: block; color: var(--ink); font-size: 18px; font-weight: 600; }
+.prices li > b { font-weight: 500; white-space: nowrap; }
+
+/* The film: a small card in the second screen opens it in a dialog, with the browser's own controls and nothing else. */
+.film-card { display: inline-flex; align-items: center; gap: 16px; margin: 20px auto 0; padding: 8px 20px 8px 8px; border-radius: var(--r); background: var(--fill); color: var(--ink); text-align: left; text-decoration: none; }
+.film-card img { width: 112px; height: 70px; object-fit: cover; border-radius: var(--r); outline: 1px solid transparent; outline-offset: -1px; }
+.film-card span { display: grid; gap: 2px; color: var(--ink-3); font-size: 14px; line-height: 1.35; }
+.film-card b { color: var(--ink); font-weight: 600; font-size: 16px; }
+@media (hover: hover) and (pointer: fine) { .film-card:hover { background: var(--fill-2); } .film-card:hover img { outline-color: var(--ink-3); } }
+.film-card:active { background: var(--fill-3); }
+.film-dlg { width: min(1100px, calc(100vw - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: var(--r); background: var(--bg); color: var(--ink); overflow: auto; }
+.film-dlg::backdrop { background: rgba(18, 19, 18, .72); }
+.film-dlg form { display: flex; justify-content: flex-end; padding: 10px; }
+.film-dlg video { width: 100%; height: auto; }
+.by-night { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .by-day { display: none; } :root:not([data-theme="light"]) .by-night { display: block; } }
+:root[data-theme="dark"] .by-day { display: none; }
+:root[data-theme="dark"] .by-night { display: block; }
+
+.close { max-width: calc(26em + 40px); margin: 0 auto; padding-top: 80px; }
+.close p { margin-bottom: 14px; color: var(--ink-3); font-size: 17px; line-height: 1.4; }
+.close .close-last { margin-top: 30px; color: var(--ink); font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--argue); letter-spacing: -.015em; }
+
+/* The footer: a hairline, the mark and the name on the left with one line, four short columns, then the type line and the theme on one row. No panel: the public pages draw the same footer. */
+.foot { max-width: 1180px; margin: 0 auto; padding: 0 clamp(20px, 3vw, 40px) 28px; }
+.foot-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px clamp(32px, 6vw, 96px); padding-top: 56px; }
+.foot-brand .brand { color: var(--ink); }
+.foot-note { max-width: 24em; margin: 12px 0 0; color: var(--ink-3); font-size: 14.5px; line-height: 1.45; }
+.foot-cols { display: grid; grid-template-columns: repeat(4, max-content); gap: 12px clamp(28px, 4vw, 64px); }
+.foot-cols ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; align-content: start; }
+.foot-cols a { color: var(--ink-3); text-decoration: none; font-size: 15px; letter-spacing: -.01em; }
+@media (hover: hover) and (pointer: fine) { .foot-cols a:hover { color: var(--ink); } }
+.foot-cols a:active { color: var(--go-press); }
+.foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; margin-top: 48px; color: var(--ink-3); font-size: 13.5px; }
+.foot-set { max-width: 44em; }
+.theme { display: none; align-items: center; gap: 8px; }
+.js .theme { display: inline-flex; }
+.theme select { height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--fill); color: var(--ink); font: 500 13.5px/1 var(--sans); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .theme select:hover { background: var(--fill-2); } }
+.foot-legal { margin-top: 12px; color: var(--ink-3); font-size: 13px; }
+
+/* The other pages: a big line, sometimes a photograph, then one quiet column. */
+.page-hero { padding-top: clamp(40px, 7vh, 90px); }
+.page-hero h1 { font-size: clamp(40px, 5.4vw, 76px); max-width: 12em; }
+.page-hero .object.print { width: min(520px, 76vw); margin-top: 28px; }
+.page-hero .object.print img { border-radius: var(--r); }
+.page-hero .app-pic img, .log-pic img { width: 100%; border-radius: var(--r); outline: 1px solid var(--line); outline-offset: -1px; }
+.page-hero h1.serif { font-family: var(--argue); font-weight: 400; letter-spacing: -.025em; line-height: .96; }
+.page-hero .object { width: min(560px, 70vw); margin-top: calc(-1 * clamp(8px, 1.6vw, 24px)); }
+/* A picture of the app sits under the words, never over the heading: it comes after the generic object so its margin wins. */
+.page-hero .object.app-pic { width: min(880px, 100%); margin: 44px auto 0; }
+.page-hero .lede { margin-top: 28px; }
+.prose { max-width: calc(38rem + 40px); margin: 0 auto; padding: 96px 20px 40px; }
+.prose h2 { margin: 56px 0 12px; font-size: 30px; font-weight: 400; letter-spacing: -.034em; line-height: 1.04; }
+.prose h2:first-child { margin-top: 0; }
+.prose h3 { margin: 26px 0 6px; font-size: 18px; font-weight: 600; }
+.prose p, .prose li { color: var(--ink-2); }
+.prose p + p { margin-top: 14px; }
+.prose ul, .prose ol { margin: 12px 0 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.prose .first { font-size: 21px; line-height: 1.4; color: var(--ink); letter-spacing: -.02em; }
+.prose .say { margin: 72px 0; color: var(--ink); font: 400 clamp(28px, 3vw, 40px)/1.12 var(--argue); letter-spacing: -.015em; text-align: center; }
+.prose .say.big { font-size: clamp(52px, 6.4vw, 96px); line-height: .96; }
+.prose .center { text-align: center; }
+/* A photograph (or one of the owner's films) in the column, at its own shape, with one short grey line under it. */
+.prose .pic, .cmp .pic { margin: 56px 0; }
+.prose .pic :is(img, video), .cmp .pic img { display: block; width: 100%; height: auto; border-radius: var(--r); }
+.prose .pic.tall, .cmp .pic.tall { width: min(340px, 100%); margin-left: auto; margin-right: auto; }
+.prose .pic figcaption, .cmp .pic figcaption { max-width: 30em; margin-top: 12px; color: var(--ink-3); font-size: 14px; line-height: 1.4; }
+.draft { margin-bottom: 28px; padding: 14px 16px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font-size: 15px; }
+.draft .label { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #ffe270; color: #3d3000; font-weight: 500; font-size: 13px; }
+.gap { padding: 0 3px; background: #fff3c2; color: #3d3000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gap { background: #4a3f12; color: #fff3c2; } }
+:root[data-theme="dark"] .gap { background: #4a3f12; color: #fff3c2; }
+
+/* Compare pages: two short entries per question, the pill at the end of each. */
+.cmp { max-width: calc(38rem + 40px); margin: 0 auto; padding: 0 20px; }
+.cmp section { padding: 72px 0 0; }
+.cmp h2 { font-size: clamp(28px, 2.8vw, 38px); font-weight: 400; letter-spacing: -.036em; line-height: 1.04; color: var(--ink); text-align: center; }
+.cmp dl { margin: 26px 0 0; display: grid; gap: 18px; }
+.cmp dt { font-weight: 500; }
+.cmp dd { margin: 4px 0 0; color: var(--ink-2); }
+.cmp section > .pill { display: flex; width: max-content; margin: 26px auto 0; }
+.cmp .better { padding: 16px 18px; border-radius: var(--r); background: var(--fill); }
+/* One example followed all the way through: what was kept and let go with its why, the standard it fed, and what an agent reads. */
+.chain { max-width: 880px; margin: 44px auto 0; display: grid; gap: 44px; text-align: left; }
+.ch-intro { max-width: 34em; margin: 0 auto; color: var(--ink-2); font-size: 17px; line-height: 1.45; text-align: center; text-wrap: pretty; }
+.ch-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 4vw, 48px); align-items: start; justify-items: center; }
+.ch-pair .blk img { width: auto; max-width: 100%; max-height: 460px; }
+.ch-pair > div { width: 100%; }
+.ch-k { display: block; margin-bottom: 10px; color: var(--ink-3); font-size: 14px; letter-spacing: 0; }
+.ch-step { max-width: 40rem; width: 100%; margin: 0 auto; }
+.ch-step h2 { margin: 0 0 12px; color: var(--ink-3); font: 500 15px/1.3 var(--sans); letter-spacing: 0; }
+.ch-step .std-say { margin: 0; }
+.ch-from { margin: 12px 0 0; color: var(--ink-3); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.ch-agent { margin: 0; padding: 18px 20px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font: 400 13.5px/1.6 var(--mono); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmp .only { gap: 6px; }
+.cmp .only dt:not(:first-child) { margin-top: 18px; }
+.cmp .only dt { font: 400 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
+.cmp .say { margin: 26px 0 0; color: var(--ink-2); }
+.cmp-quiet { margin: 18px 0 0; color: var(--ink-3); font-size: 16px; }
+.rows { margin-top: 26px; display: grid; gap: 30px; }
+.rows h3 { margin: 0 0 6px; font: 400 clamp(19px, 1.8vw, 22px)/1.15 var(--say); letter-spacing: -.03em; }
+.rows p { margin: 6px 0 0; color: var(--ink-2); }
+.rows p b, .both p b { font-weight: 500; color: var(--ink); }
+.both figure { width: min(420px, 80%); margin: 30px auto 0; }
+.both figure.blk { width: 100%; }
+.both figure img { display: block; width: 100%; height: auto; }
+.both p { margin: 22px 0 0; color: var(--ink-2); }
+.both .cmp-quiet { color: var(--ink-3); font-size: 16px; }
+/* Other comparisons: a ruled list, the question, one line, an arrow. */
+.others { max-width: 760px; margin: 56px auto 0; padding: 0 20px; list-style: none; }
+.others { display: grid; gap: 4px; }
+.others a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 20px; align-items: center; padding: 18px 20px; border-radius: var(--r); color: var(--ink); font-weight: 400; text-decoration: none; }
+.others b { font: 400 clamp(20px, 2vw, 26px)/1.1 var(--say); letter-spacing: -.035em; }
+.others span { grid-column: 1; color: var(--ink-3); font-size: 16px; }
+.others i { grid-column: 2; grid-row: 1 / 3; font-style: normal; color: var(--ink-3); font-size: 20px; }
+@media (hover: hover) and (pointer: fine) { .others a:hover { background: var(--fill); color: var(--ink); } .others a:hover i { color: var(--ink); } }
+.others a:active { background: var(--fill-2); color: var(--ink); }
+.others a:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+
+/* Pricing: the home page's ruled list, then what each includes in two ruled columns. No cards, no ticks. */
+.price-list { max-width: 860px; margin: 56px auto 0; padding: 0 20px; }
+.includes { max-width: 860px; margin: 64px auto 0; padding: 0 20px; }
+.includes h2 { font: 400 clamp(24px, 2.4vw, 32px)/1.1 var(--say); letter-spacing: -.035em; }
+.inc-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 22px; }
+.inc-cols h3 { padding-bottom: 6px; font: 600 17px/1.3 var(--sans); letter-spacing: -.015em; }
+.inc-cols ul { margin: 0; padding: 0; list-style: none; }
+.inc-cols li { padding: 7px 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.4; }
+@media (max-width: 700px) { .inc-cols { grid-template-columns: 1fr; gap: 28px; } }
+
+/* Download. */
+.gets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1040px; margin: 56px auto 0; padding: 0 20px; }
+.get { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: var(--r); background: var(--fill); }
+.get h2 { font-size: 34px; font-weight: 400; letter-spacing: -.036em; line-height: 1.04; }
+.get p { color: var(--ink-2); font-size: 15.5px; }
+.get .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.get .here { display: none; color: var(--go); font-size: 13px; font-weight: 500; }
+.get.on { background: var(--tint); }
+.get.on .here { display: block; }
+/* The download page leads with the browser; the desktop apps follow, quietly. */
+.hero-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 26px; }
+.desk-head { max-width: 860px; margin: 56px auto 0; padding: 0 20px; text-align: center; }
+.desk-head h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 400; letter-spacing: -.036em; line-height: 1.04; }
+.desk-head > p:not(.fine) { max-width: 34em; margin: 14px auto 0; color: var(--ink-2); }
+.desk-head .fine a { color: var(--ink-2); }
+/* Under Open Ghast on a phone, one quiet line on keeping it on the home screen (filled by site.js for iPhone or Android). */
+.a2hs { margin: 10px auto 0; max-width: 30em; color: var(--ink-3); font-size: 13px; line-height: 1.35; text-align: center; }
+.menu-sheet .a2hs { color: color-mix(in srgb, var(--go-ink) 80%, var(--go)); }
+.notice { max-width: 860px; margin: 40px auto 0; padding: 20px 22px; border-radius: var(--r); background: var(--fill); text-align: left; }
+.notice h2 { margin-bottom: 6px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.notice p { color: var(--ink-2); }
+.notice-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.notice .pill { background: var(--ink); color: var(--paper); }
+.notice .pill.go { background: var(--go); color: var(--go-ink); }
+.phone { display: none; max-width: 30em; margin: 24px auto 0; padding: 0 20px; color: var(--ink-2); text-align: center; }
+[data-os="phone"] .phone { display: block; }
+
+/* Changelog. */
+.log { max-width: calc(44rem + 40px); margin: 0 auto; padding: 80px 20px 40px; }
+.log article { display: grid; grid-template-columns: 9rem 1fr; gap: 24px; padding: 32px 0; }
+.log-pic { margin: 0 0 24px; }
+.log-more { margin-top: 18px; }
+.log-more summary { display: inline-flex; align-items: center; height: 34px; padding: 0 15px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 14.5px/1 var(--sans); cursor: pointer; list-style: none; }
+.log-more summary::-webkit-details-marker { display: none; }
+@media (hover: hover) and (pointer: fine) { .log-more summary:hover { background: var(--fill-2); color: var(--ink); } }
+.log-more summary:active { background: var(--fill-3); color: var(--ink); }
+.log header b { display: block; font-family: var(--mono); font-weight: 400; font-size: 15px; }
+.log header .label { color: var(--ink-3); font-size: 14px; }
+.log h2 { font-size: 28px; font-weight: 400; letter-spacing: -.034em; line-height: 1.06; }
+.log h3 { margin: 22px 0 6px; font-size: 17px; font-weight: 600; }
+.log p, .log li { color: var(--ink-2); font-size: 17px; }
+.log ul { padding-left: 1.2em; display: grid; gap: 6px; margin: 8px 0 0; }
+
+/* The colophon, built from Ghast's own blocks. */
+.made { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; max-width: 1040px; margin: 64px auto 0; padding: 0 20px; }
+.made .blk figcaption { margin-top: 10px; }
+.made .kind { text-align: left; font: 400 15px/1.4 var(--sans); }
+.blk img.photo { outline: 0; background: none; }
+
+/* Nothing here: the one empty page, with the ghost. */
+.lost { min-height: 70vh; display: grid; place-items: center; padding: 40px 20px; text-align: center; }
+.lost .ghost { margin: 0 auto 24px; color: var(--ink); --eye: var(--bg); }
+.lost h1 { font-size: clamp(44px, 6.4vw, 88px); font-weight: 400; letter-spacing: -.036em; line-height: .96; }
+.lost .lede { margin-top: 16px; }
+.lost .pills { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
+.lost-pic { width: min(320px, 72vw); margin: 32px auto 0; }
+.lost-pic img { display: block; width: 100%; height: auto; border-radius: var(--r); }
+.lost-pic figcaption { max-width: 24em; margin: 12px auto 0; color: var(--ink-3); font-size: 14px; line-height: 1.4; }
+.ghost .e-arc, .ghost .e-shut, .ghost .g-zzz { display: none; }
+.ghost.sleepy .e-open { display: none; }
+.ghost.sleepy .e-shut, .ghost.sleepy .g-zzz { display: inline; }
+
+/* Motion. Every rule below is under html.motion: quiet, short, and tied to the reader. Nothing springs, drops,
+   lifts or slides; new things fade in where they are; controls answer in colour. */
+/* Everything that answers the pointer answers in colour or fill, in --t-hover, both ways. A press is one step
+   darker at once: the :active rules set no transition of their own, so the darker fill lands in the first frame. */
+.motion a, .motion button, .motion summary, .motion .pill, .motion select { transition: color var(--t-hover) var(--ease-hover), background-color var(--t-hover) var(--ease-hover), outline-color var(--t-hover) var(--ease-hover); }
+.motion .blk img, .motion .film-card img { transition: outline-color var(--t-hover) var(--ease-hover); }
+.motion a:active, .motion button:active, .motion summary:active, .motion .pill:active { transition-duration: var(--t-instant); }
+/* A page changes by crossfading in place: the old leaves quickly, the new comes in gently; the bar stays. */
+@view-transition { navigation: auto; }
+.motion::view-transition-old(root) { animation: fade-out var(--t-quick) var(--ease-exit) both; }
+.motion::view-transition-new(root) { animation: fade-in var(--t-gentle) var(--ease-swap) both; }
+.motion::view-transition-group(site-bar) { animation: none; }
+@keyframes fade-in { from { opacity: 0; } }
+/* Choosing a part of a feature crossfades only its picture; the theme and the page crossfade whole. */
+.motion.swapping::view-transition-old(root), .motion.swapping::view-transition-new(root) { animation: none; }
+.motion::view-transition-old(swap) { animation: fade-out var(--t-quick) var(--ease-exit) both; }
+.motion::view-transition-new(swap) { animation: fade-in var(--t-gentle) var(--ease-swap) both; }
+/* The menu fades in where it is, and out again. */
+.motion .menu[open] .menu-sheet, .motion .menu[open] .menu-veil { animation: fade-in var(--t-gentle) var(--ease) both; }
+.motion .menu.closing .menu-sheet, .motion .menu.closing .menu-veil { animation: fade-out var(--t-quick) var(--ease-exit) both; }
+@keyframes fade-out { to { opacity: 0; } }
+/* The works round the stone come up once, one after another, in place. */
+.motion .kept li { animation: fade-in var(--t-reveal) var(--ease) both; }
+.motion .kept .k1 { animation-delay: var(--hold-kept); } .motion .kept .k3 { animation-delay: calc(var(--hold-kept) + var(--step-kept)); } .motion .kept .k2 { animation-delay: calc(var(--hold-kept) + 2 * var(--step-kept)); } .motion .kept .k4 { animation-delay: calc(var(--hold-kept) + 3 * var(--step-kept)); }
+/* A line comes up to full as it reaches the middle of the screen. */
+.motion [data-fade] { opacity: var(--dim); transition: opacity var(--t-reveal) var(--ease); }
+.motion [data-fade].in { opacity: 1; }
+/* The ghost draws itself and opens its eyes once; then its eyes follow the pointer, a pixel or two (site.js). It never lifts or tilts. */
+.motion .sk-body { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw var(--t-draw) var(--hold-draw) var(--ease-draw) forwards; }
+.motion .sk-eye { animation: blink var(--t-blink) var(--hold-blink) both; translate: var(--ex, 0) var(--ey, 0); transition: translate var(--t-quick) var(--ease); }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes blink { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(.1); } }
+/* The file name follows the pointer over the stone. */
+.motion .chip.follow { position: fixed; z-index: 30; left: 0; top: 0; right: auto; pointer-events: none; opacity: 0; transition: opacity var(--t-quick) var(--ease); }
+.motion .chip.follow.on { opacity: 1; }
+/* The big button: the pour fades in on the site's ease and plays while it shows (site.js); nothing in it drifts.
+   A press shows it at once. */
+.motion .soft::after { transition: opacity var(--t-fill) var(--ease); }
+.motion .soft-ph { transition: opacity var(--t-fill) var(--ease); }
+.motion .soft span { transition: color var(--t-fill) var(--ease), text-shadow var(--t-fill) var(--ease); }
+.motion .soft:active .soft-ph, .motion .soft:active::after, .motion .soft:active span { transition-duration: var(--t-instant); }
+.motion .isle .why.typing::after { content: ""; display: inline-block; width: 1.5px; height: .9em; margin-left: 2px; vertical-align: -.08em; background: #3ddba4; }
+/* The search's find fades in once the reason is typed. */
+.motion .find-hit:not(.on) { opacity: 0; }
+.motion .find-hit { transition: opacity var(--t-gentle) var(--ease); }
+/* Where the browser can tie animation to the scroll: the stone rises into the line, and the
+   manifesto's statements fill word by word as they pass the middle of the screen. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 701px) and (min-height: 600px) {
+    .motion .hero { height: 115svh; view-timeline: --hero block; }
+    .motion .stage { position: sticky; top: 60px; height: calc(100svh - 60px); overflow: clip; }
+    .motion .hero .object { animation: rise linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%; }
+  }
+  .motion .mani [data-words] span { opacity: var(--dim); animation: fill linear both; animation-timeline: view(); animation-range: entry 30% cover 48%; }
+}
+@keyframes rise { to { transform: translateY(-9svh) scale(1.06); } }
+@keyframes fill { to { opacity: 1; } }
+
+@media (max-width: 1100px) {
+  .gets { grid-template-columns: 1fr; max-width: 560px; }
+  .made { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .band { grid-template-columns: 1fr; }
+  .quiet { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 800px) {
+  .std-pair, .std-ps { grid-template-columns: minmax(0, 1fr); }
+  .together p { grid-template-columns: minmax(0, 1fr); }
+  .acc { grid-template-columns: 1fr; }
+  .acc-dec { position: static; width: auto; max-width: 340px; margin: -40px 0 0 16px; }
+  .acc-pic { padding-bottom: 0; }
+}
+@media (max-width: 700px) {
+  .find { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .find-say { margin: 0; }
+  .wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 18px; }
+  .wall .blk { width: auto; }
+  .wall .blk img { width: 100%; height: auto; }
+  .wall .why { min-width: 0; font-size: 15.5px; }
+  .std-ps li { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
+  .std-th { width: 48px; height: 48px; }
+  .std-sws li { grid-template-columns: minmax(0, 1fr); }
+  .std-sws .std-from { display: none; }
+  .find-hit { grid-column: 1; grid-row: auto; width: min(260px, 78vw); }
+  body { font-size: 17px; }
+  .bar-pills > .bar-word { display: none; }
+  .menu { display: block; }
+  .mani .say { margin-left: 0; margin-right: 0; padding: 30svh 0; }
+  .hero .object { width: 84vw; }
+  .app-stage { padding-bottom: 0; }
+  .app .isle { position: relative; right: auto; width: calc(100% - 24px); margin: -28px auto 0; }
+  .chip-at { right: 0; top: 1.05em; }
+  .perch .sketch { width: .62em; top: .12em; left: .1em; }
+  .foot-main { grid-template-columns: minmax(0, 1fr); }
+  .foot-cols { grid-template-columns: repeat(2, max-content); justify-content: start; }
+  .log article { grid-template-columns: 1fr; gap: 8px; }
+  .made { grid-template-columns: 1fr; }
+  .feat, .f-agents { padding-top: 96px; }
+  .close { padding-top: 120px; }
+  .prices li { flex-direction: column; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.prose ul + p, .prose ol + p { margin-top: 14px; }
+.log h2 + p { margin-top: 10px; }
+
+/* The menu on a phone takes the screen in one colour wash (STANDARD.md, second recording): the bar and the sheet
+   turn malachite together, the pages are set large in the wash's own ink, and nothing is ruled off. It fades in. */
+.bar:has(.menu[open]) { background: var(--go); }
+.bar:has(.menu[open]) .brand, .bar:has(.menu[open]) .bar-word { color: var(--go-ink); }
+.bar:has(.menu[open]) .menu summary { background: color-mix(in srgb, var(--go-ink) 16%, transparent); color: var(--go-ink); }
+.menu-veil { background: var(--go); }
+.menu-sheet { inset: 60px 0 0; height: calc(100dvh - 60px); max-height: none; padding: 14px 8px 28px; background: var(--go); color: var(--go-ink); border-radius: 0; box-shadow: none; }
+.menu-list a { min-height: 62px; color: color-mix(in srgb, var(--go-ink) 74%, var(--go)); font: 400 clamp(34px, 10vw, 46px)/1 var(--say); letter-spacing: -.045em; }
+.menu-list a[aria-current] { color: var(--go-ink); }
+.menu-list a[aria-current]::after { background: var(--go-ink); }
+@media (hover: hover) and (pointer: fine) { .menu-list a:hover { background: color-mix(in srgb, var(--go-ink) 10%, transparent); color: var(--go-ink); } }
+.menu-list a:active { background: color-mix(in srgb, var(--go-ink) 16%, transparent); color: var(--go-ink); }
+.menu-sheet .menu-get { height: 54px; margin-top: 22px; background: var(--go-ink); color: var(--go); font-size: 17px; }
+.menu-sheet .menu-get:active { background: var(--go-ink); color: var(--go-press); }
+.menu-small, .menu-small > a { color: color-mix(in srgb, var(--go-ink) 80%, var(--go)); }
+.menu-sheet .menu-signin { background: color-mix(in srgb, var(--go-ink) 14%, transparent); color: var(--go-ink); }

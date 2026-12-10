@@ -332,13 +332,18 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .gate-th.on { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .gate-th-dot { display: block; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--edge); flex: none; }
 @media (hover: hover) and (pointer: fine) { .gate-th:not(.on):hover { color: var(--ink); } }
-.gate .gate-stage { grid-template-columns: minmax(0, 340px) minmax(0, 400px); gap: clamp(52px, 8vw, 116px); }
+.gate .gate-stage { grid-template-columns: minmax(0, 350px) minmax(0, 400px); gap: clamp(52px, 8vw, 116px); }
+.gate-side { display: grid; gap: var(--s6); align-content: start; }
 .gate-work { position: relative; }
 .gate-frame { position: relative; display: inline-block; max-width: 100%; }
-.gate-work img { border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
+.gate-work img { max-height: 36vh; border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
 .gate-perch { position: absolute; right: -24px; top: -54px; z-index: 1; }
 .gate-perch .gh { width: 66px; height: 66px; }
 .gate-work .why { font: italic 400 18.5px/1.35 var(--argue); color: var(--ink); }
+.gate-props { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.gate-props li { display: grid; gap: 2px; }
+.gate-props b { font: 500 13.5px/1.35 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.gate-props span { font: 400 13px/1.45 var(--sans); color: var(--ink3); text-wrap: pretty; }
 .gate h1 { margin: 0 0 var(--s5); font: 360 clamp(38px, 4.2vw, 56px)/.98 var(--display); letter-spacing: -.042em; font-optical-sizing: auto; }
 .gate .acct input.wide { height: 48px; padding: 0 var(--s4); border-radius: var(--r); font-size: 15.5px; caret-color: var(--go); }
 .gate .btn.gate-go { height: 48px; margin-top: var(--s4); background: var(--go); color: var(--on-accent); font-weight: 500; font-size: 15.5px; }
@@ -445,6 +450,8 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .fr-prog { width: min(140px, 38vw); gap: 4px; }
   .fr-body { justify-content: flex-start; padding: var(--s5) var(--s4) max(var(--s7), env(safe-area-inset-bottom)); }
   .fr-si, .gate .gate-stage { grid-template-columns: 1fr; gap: var(--s5); padding-top: var(--s2); }
+  .gate-side { gap: var(--s4); }
+  .gate-props { gap: var(--s2); text-align: left; }
   .fr-work, .gate-work { max-width: 220px; margin: 0 auto; text-align: center; }
   .fr-work img, .gate-work img { width: auto; max-width: 100%; height: auto; max-height: 28vh; margin: 0 auto; }
   .fr-perch, .gate-perch { right: -16px; top: -40px; } .fr-perch .gh, .gate-perch .gh { width: 48px; height: 48px; }

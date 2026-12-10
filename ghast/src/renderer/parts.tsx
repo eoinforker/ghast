@@ -146,7 +146,7 @@ export function shaped(entry: Pick<Entry, 'id' | 'width' | 'height' | 'tiny' | '
   const out: Record<string, unknown> = { 'data-entry': entry.id, 'data-file': entry.imageFile, ...(tiny ? { 'data-tiny': '' } : {}) };
   const style: Record<string, string> = tiny ? { '--tiny': `url("${tiny}")` } : {};
   const tone = entry.colours?.find(c => HEX6.test(c));
-  if (tone) style['--mat'] = `color-mix(in srgb, ${tone} 10%, var(--card-2))`;
+  if (tone) style['--mat'] = `color-mix(in srgb, ${tone} 26%, var(--card-2))`;
   if (entry.width && entry.height) {
     style.aspectRatio = `${entry.width} / ${entry.height}`;
     if (box) out.className = entry.width / entry.height >= box ? 'fill-w' : 'fill-h';

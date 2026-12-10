@@ -81,8 +81,8 @@ const PASSWORD = 'correct horse battery';
     await page.locator('.content .tabs button', { hasText: 'Timeline' }).click();
     await until('a project view has one', async () => (await where()) === '/app/p/Interfaces/timeline');
     await page.goBack();
-    await until('Back to References', async () => (await where()) === '/app/p/Interfaces' && (await page.locator('.content .tabs > button.on').innerText()) === 'References');
-    // Toggle Grid / Board right beside References
+    await until('Back to Items', async () => (await where()) === '/app/p/Interfaces' && (await page.locator('.content .tabs > button.on').innerText()) === 'Items');
+    // Toggle Grid / Board right beside Items
     await page.locator('.content .tabs .ref-mode button', { hasText: 'Board' }).click();
     await until('Board has an address', async () => (await where()) === '/app/p/Interfaces/board');
     await page.waitForSelector('.board');

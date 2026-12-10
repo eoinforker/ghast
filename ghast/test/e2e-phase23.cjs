@@ -80,7 +80,7 @@ const PASSWORD = 'correct horse battery';
     step('Standards Brand Tool shows all sections, adds Brand colour with live WCAG contrast');
 
     // Board view: toggle to Board, add display text note, publish as public garden
-    await page.locator('.content > .tabs > button', { hasText: 'References' }).click();
+    await page.locator('.content > .tabs > button', { hasText: 'Items' }).click();
     await page.locator('.content > .tabs .ref-mode button', { hasText: 'Board' }).click();
     await page.waitForSelector('.board .board-world');
     await page.locator('.board-bar button', { hasText: 'Text' }).click();

@@ -1,7 +1,8 @@
 // Assembles site/src into site/public: one layout, a page per file.
 // No dependencies. Run: node build.mjs   (SITE_URL=https://example.com to
 // emit canonical links and absolute Open Graph addresses).
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -213,6 +214,30 @@ const fill = (text, vars) => text
   .replace(/\{\{sketch\}\}/g, () => sketch())
   .replace(/\{\{(\w+)\}\}/g, (all, k) => k in vars ? vars[k] : all);
 
+// Content-hash site/home CSS and JS so browsers and CDNs never pair new HTML with stale cached assets.
+// Canonical filenames stay intact for tests; fingerprinted copies are emitted beside them and cleaned on rebuild.
+const ASSET_DIR = join(pub, 'assets');
+const FINGERPRINTS = Object.fromEntries(
+  ['site.css', 'site.js', 'home.css', 'home.js'].map((file) => {
+    const buf = readFileSync(join(ASSET_DIR, file));
+    const hash = createHash('sha256').update(buf).digest('hex').slice(0, 8);
+    const dot = file.lastIndexOf('.');
+    const hashed = `${file.slice(0, dot)}.${hash}${file.slice(dot)}`;
+    return [file, { buf, hashed }];
+  }),
+);
+if (out === pub) {
+  const keep = new Set(Object.values(FINGERPRINTS).map((x) => x.hashed));
+  for (const existing of readdirSync(ASSET_DIR)) {
+    if (/^(site|home)\.[0-9a-f]{8}\.(css|js)$/.test(existing) && !keep.has(existing)) {
+      unlinkSync(join(ASSET_DIR, existing));
+    }
+  }
+  for (const { buf, hashed } of Object.values(FINGERPRINTS)) {
+    writeFileSync(join(ASSET_DIR, hashed), buf);
+  }
+}
+
 const layout = readFileSync(join(src, 'layout.html'), 'utf8');
 
 for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.html'))) {
@@ -227,7 +252,7 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
     // On a phone or any touch-only screen, site.js turns every Get Ghast into Open Ghast, pointed at the browser app's sign-up
     // (ghast/src/web/gate.tsx opens on "new account" for ?signup), and fills the quiet Add to Home Screen line under it.
     open_attr: APP ? ` data-open="${APP}?signup"` : '',
-    browser_lead: APP ? `<p class="lede">Use it in your browser, with nothing to install. Add pictures, links and notes with their why, arrange them and share.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
+    browser_lead: APP ? `<p class="lede">Use it in your browser right now &mdash; free forever, 10 GB synced, with nothing to install. Works on iPhone, Android, Mac, Windows, and Linux: save from anywhere, arrange boards and public gardens, and keep the why.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
     phone_browser: APP ? '<p class="phone">The desktop apps below are for a computer, where they capture your screen.</p>' : '<p class="phone">The desktop apps are for a computer. Open this page there, or send yourself the link.</p>',
     explore: SERVICE ? `\n        <li><a href="${SERVICE}/">Explore</a></li>` : '', released: RELEASED ? ' data-released' : '',
     title: esc(meta.title), description: esc(meta.description), path,
@@ -236,6 +261,8 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
     og_image: `${SITE}/og.png`, body_class: meta.class || '',
   };
   let html = fill(fill(layout, { ...vars, content: rest.join('---').trim() }), vars);
+  // Rewrite /assets/(site|home).(css|js) to their SHA-256 content-hashed filenames for guaranteed cache busting.
+  html = html.replace(/\/assets\/((?:site|home)\.(?:css|js))/g, (_, name) => `/assets/${FINGERPRINTS[name].hashed}`);
   // The bar and the menu mark the page you are on (and the section, for a page inside one).
   html = html.replace(/<header class="bar">[\s\S]*?<\/header>/, (bar) => bar.replace(/<a (class="bar-word" )?href="(\/[^"]*)">/g, (a, c, h) =>
     h === path ? `<a ${c || ''}href="${h}" aria-current="page">` : h !== '/' && path.startsWith(h) ? `<a ${c || ''}href="${h}" aria-current="true">` : a));

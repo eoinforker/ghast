@@ -237,7 +237,7 @@ export function AddToSheet({ ids, currentProject, projects, entries, onPick, onN
                 </span>
                 <span className="addto-copy">
                   <b>{c.name}</b>
-                  <small>{c.count} {c.count === 1 ? 'reference' : 'references'}{c.priv ? ' · Private' : ' · Shared'}</small>
+                  <small>{c.count} {c.count === 1 ? 'item' : 'items'}{c.priv ? ' · Private' : ' · Shared'}</small>
                 </span>
                 <span className={`addto-check ${on ? 'on' : ''}`} aria-hidden>{on && <Icon d={CHECK} size={12} />}</span>
               </button>

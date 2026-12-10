@@ -228,7 +228,7 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
     if (!r) return 'That didn’t go through. Try again.';
     if (r.error) return r.error as string;
     if (how === 'link' && was !== 'link') call('copy', r.url);
-    toast(r.dropped ? `Shared, with its newest ${r.count} references. A shared page holds no more.` : was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'This collection is public');
+    toast(r.dropped ? `Shared, with its newest ${r.count} items. A shared page holds no more.` : was === how ? 'The page is up to date' : how === 'link' ? 'Shared by link. The link is copied' : 'This collection is public');
   };
   const showWork = async (on: boolean) => {
     setBusy('work'); const r = await call('shareProject', project.name, 'public', on); setBusy('');
@@ -303,14 +303,14 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
       {confirmDelete ? (
         <div className="sh-ask" role="group" aria-label="Confirm delete collection">
           <p className="sh-q">Delete “{project.name}”?</p>
-          <p className="sh-note">This permanently removes {count} {count === 1 ? 'reference' : 'references'} and their files. This can’t be undone.</p>
+          <p className="sh-note">This permanently removes {count} {count === 1 ? 'item' : 'items'} and their files. This can’t be undone.</p>
           <div className="row">
             <button type="button" className="btn danger" onClick={async () => { await call('removeProject', project.name); onDeleted(); }}>Delete forever</button>
             <button type="button" className="btn quiet" onClick={() => setConfirmDelete(false)}>Cancel</button>
           </div>
         </div>
       ) : (
-        <Row label="Delete this collection" hint={`${count} ${count === 1 ? 'reference' : 'references'} and their files. This can’t be undone.`}>
+        <Row label="Delete this collection" hint={`${count} ${count === 1 ? 'item' : 'items'} and their files. This can’t be undone.`}>
           <button type="button" className="btn danger" onClick={() => setConfirmDelete(true)}>Delete collection</button>
         </Row>
       )}

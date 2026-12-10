@@ -61,14 +61,25 @@ describe('standalone site mode', () => {
       const html = (await call('GET', url)).data as string;
       expect(html).toContain('class="nav nav-site"');
       expect(html).toContain('Mira Okafor');
-      expect(html).toContain('>Rooms</a>');
-      expect(html).toContain('>Garden</a>');
-      expect(html).toContain('>Feed</a>');
+      expect(html).not.toContain('>Feed</a>');
       expect(html).toContain('Tended with Ghast');
       expect(html).not.toContain('>Explore</a>');
       expect(html).not.toContain('class="foot-main"');
       expect(html).not.toMatch(/<script/i);
     }
+    // Standalone profile keeps the inline Collections / Garden / Saved switcher and quiet footer RSS link.
+    const siteProfile = (await call('GET', '/mira?site=1')).data as string;
+    expect(siteProfile).toContain('class="tabs"');
+    expect(siteProfile).toContain('>Collections</a>');
+    expect(siteProfile).toContain('>Garden</a>');
+    expect(siteProfile).toContain('>Saved</a>');
+    expect(siteProfile).toContain('href="/mira/feed.xml">RSS</a>');
+    // Individual collection page keeps RSS/JSON out of the masthead facts row and uses calm phrasing.
+    const siteRoom = (await call('GET', '/mira/type?site=1')).data as string;
+    expect(siteRoom).toContain('<span class="label">Items</span><b>1</b>');
+    expect(siteRoom).toContain('· collection</span>');
+    expect(siteRoom).not.toContain('<span class="label">Follow</span>');
+    expect(siteRoom).toContain('href="/mira/type/feed.xml">RSS</a>');
 
     // Persisting siteMode: true switches profile, room, and block permanently without ?site=1.
     const patched = (await call('PATCH', '/api/me', { siteMode: true }, mira)).data;
@@ -112,14 +123,15 @@ describe('public garden view & readable note pages', () => {
     expect(gardenPage).toContain('<h2>Evergreen <small>1</small></h2>');
     expect(gardenPage).toContain('<h2>Growing <small>1</small></h2>');
     expect(gardenPage).toContain('<h2>Seeds <small>1</small></h2>');
-    expect(gardenPage).toContain('<h2>Notes &amp; references <small>1</small></h2>');
+    expect(gardenPage).toContain('<h2>Items <small>1</small></h2>');
     expect(gardenPage).toContain('Always set left');
     expect(gardenPage).toContain('<i>Never centred.</i>');
     expect(gardenPage).toContain('Archive plate');
-    // Order of sections: Evergreen -> Growing -> Seeds -> Notes & references.
+    expect(gardenPage).not.toContain('gd-dot');
+    // Order of sections: Evergreen -> Growing -> Seeds -> Items.
     expect(gardenPage.indexOf('Evergreen')).toBeLessThan(gardenPage.indexOf('Growing'));
     expect(gardenPage.indexOf('Growing')).toBeLessThan(gardenPage.indexOf('Seeds'));
-    expect(gardenPage.indexOf('Seeds')).toBeLessThan(gardenPage.indexOf('Notes &amp; references'));
+    expect(gardenPage.indexOf('Seeds')).toBeLessThan(gardenPage.indexOf('<h2>Items '));
     expect(gardenPage.replace(/<style>[\s\S]*?<\/style>/, '')).not.toMatch(/follower|likes?/i);
     expect(gardenPage).not.toMatch(/<script/i);
   });

@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { avatarSVG } from '../src/core/avatar';
+import { monogramAvatarSVG } from '../service/src/pages';
 import { cleanFacts, cleanKeepsakes, createApp } from '../service/src/app';
 import { localEnv, readMigrations, sqliteDB } from '../service/src/local';
 import { migrate } from '../service/src/migrate';
@@ -82,15 +82,15 @@ describe('service: the profile', () => {
     expect(cleanKeepsakes('x')).toBeNull(); expect(cleanKeepsakes([])).toEqual([]);
   });
 
-  it('the page for /:handle is the same profile: the ghost, the words, where from, the facts, and no count of followers', async () => {
+  it('the page for /:handle is the same profile: the monogram avatar, the words, where from, the facts, and no count of followers', async () => {
     const { call, mira, jon } = await make();
     await call('PUT', '/api/follow/mira', {}, jon);
     await call('PATCH', '/api/me', { bio: 'Type, <mostly>.', place: 'Lagos', link: 'https://mira.example/work' }, mira);
     let page = (await call('GET', '/mira')).data as string;
-    expect(page).toContain(avatarSVG('mira', 2, 112)); // the same ghost the app draws, grown by what is public
+    expect(page).toContain(monogramAvatarSVG('Example designer', 'mira', 112));
     expect(page).toContain('<p class="words">Type, &lt;mostly&gt;.</p>');
     expect(page).toContain('<span>Lagos</span>'); expect(page).toContain('<a href="https://mira.example/work" rel="nofollow noopener me">mira.example/work</a>');
-    // Without the archive's facts, the page keeps no score: its name is set on the paper, and its rooms say what there is.
+    // Without the archive's facts, the page keeps no score: its name is set on the paper, and its collections say what there is.
     expect(page).not.toMatch(/Public blocks|With a why<\/span>|Here since/);
     // The cover's colour is only lent to the frame behind the prints: never a field behind the name.
     expect(page).toMatch(/<header class="pf" style="--cover:#[0-9a-f]{6}"/); expect(page).not.toMatch(/<header class="pf" style="[^"]*background/);
@@ -98,8 +98,10 @@ describe('service: the profile', () => {
     expect(page.replace(/<style>[\s\S]*?<\/style>/, '')).not.toMatch(/follower/i);
     await call('PATCH', '/api/me', { facts: { kept: 1204, whys: 96, rooms: 4, since: '2024-02-03T10:00:00Z' } }, mira);
     page = (await call('GET', '/mira')).data as string;
-    expect(page).toMatch(/Blocks kept<\/span><b>1,204<\/b>.*Whys written<\/span><b>96<\/b>.*Rooms open<\/span><b>4<\/b>.*Since<\/span><b>Feb 2024<\/b>/s);
-    expect(page).toContain(avatarSVG('mira', 1204, 112)); // and the ghost has grown with the archive
+    expect(page).toMatch(/Items<\/span><b>1,204<\/b>.*Whys written<\/span><b>96<\/b>.*Collections<\/span><b>4<\/b>.*Since<\/span><b>Feb 2024<\/b>/s);
+    expect(page).toContain(monogramAvatarSVG('Example designer', 'mira', 112));
+    // Identical monogram avatar on the Garden tab too.
+    expect((await call('GET', '/mira?show=garden')).data as string).toContain(monogramAvatarSVG('Example designer', 'mira', 112));
     // The number is told to its owner alone, and to nobody else, app or page.
     expect('followers' in (await call('GET', '/api/u/mira')).data).toBe(false); expect('followers' in (await call('GET', '/api/u/mira', undefined, jon)).data).toBe(false);
     expect((await call('GET', '/api/me', undefined, mira)).data.followers).toBe(1);

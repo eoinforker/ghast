@@ -56,13 +56,13 @@ import { APPEARANCES, applyLook } from '../core/look';
 import { projectWhys, waitingForWhy } from '../core/why';
 
 type Tab = 'blocks' | 'board' | 'standards' | 'timeline' | 'versions' | 'decisions' | 'dropped' | 'missing' | 'export';
-/** A project has three tabs; References shows as a grid or as the Board. */
-const TABS: { id: Tab; name: string }[] = [{ id: 'blocks', name: 'References' }, { id: 'standards', name: 'Standards' }, { id: 'timeline', name: 'Timeline' }];
+/** A project has three tabs; Items shows as a grid or as the Board. */
+const TABS: { id: Tab; name: string }[] = [{ id: 'blocks', name: 'Items' }, { id: 'standards', name: 'Standards' }, { id: 'timeline', name: 'Timeline' }];
 /** The Timeline's filters: every one is an address of its own (/timeline, /versions, …), so Back and a reload keep it. */
 const TIMELINE: { id: Tab; name: string }[] = [{ id: 'timeline', name: 'All' }, { id: 'versions', name: 'Versions' }, { id: 'decisions', name: 'Decisions' }, { id: 'dropped', name: 'Tried and dropped' }, { id: 'missing', name: 'Missing reasons' }];
 const VIEWS: Tab[] = ['blocks', 'board', 'standards', 'timeline', 'versions', 'decisions', 'dropped', 'missing', 'export'];
 /** Addresses from before the views had plain names: each still opens where it went. */
-const WAS: Record<string, Tab> = { evolution: 'versions', lookback: 'missing', review: 'missing', themes: 'board', tell: 'export', references: 'blocks', grid: 'blocks', deadends: 'dropped' };
+const WAS: Record<string, Tab> = { evolution: 'versions', lookback: 'missing', review: 'missing', themes: 'board', tell: 'export', references: 'blocks', items: 'blocks', grid: 'blocks', deadends: 'dropped' };
 const tabOf = (v: string): Tab => (VIEWS as string[]).includes(v) ? v as Tab : WAS[v] ?? 'blocks';
 /** The tab a view sits under. */
 const groupOf = (t: Tab): Tab => t === 'board' ? 'blocks' : TIMELINE.some(x => x.id === t) ? 'timeline' : t;
@@ -689,9 +689,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
     const mac = state.platform === 'darwin', go = (t: Tab) => () => { setAsked(null); setFound(null); setView('project'); setTab(t); setFocus(null); };
     const lib_ = (v: LibView) => () => { setAsked(null); setFound(null); setLib(v); setRoom(null); setView('home'); setFocus(null); if (v === 'shared') setWhere({ at: 'following' }); };
     const counts = new Map<string, number>(); for (const e of state.entries) counts.set(e.project, (counts.get(e.project) ?? 0) + 1);
-    const blocks = (n: number) => n ? `${n} reference${n === 1 ? '' : 's'}` : 'Empty';
-    const VIEW_NAMES: [Tab, string][] = [['blocks', 'References'], ['board', 'Board'], ['standards', 'Standards'], ['timeline', 'Timeline'], ['versions', 'Versions'], ['decisions', 'Decisions'], ['dropped', 'Tried and dropped'], ['missing', 'Missing reasons'], ['export', 'Export for…']];
-    const PLACES: [LibView, string, string][] = [['projects', 'Library', 'library projects inbox home'], ['blocks', 'All references', 'library everything all'], ['shared', 'Shared', 'shared collections people following teams'], ['recap', 'Monthly recap', 'month recap letter year']];
+    const blocks = (n: number) => n ? `${n} item${n === 1 ? '' : 's'}` : 'Empty';
+    const VIEW_NAMES: [Tab, string][] = [['blocks', 'Items'], ['board', 'Board'], ['standards', 'Standards'], ['timeline', 'Timeline'], ['versions', 'Versions'], ['decisions', 'Decisions'], ['dropped', 'Tried and dropped'], ['missing', 'Missing reasons'], ['export', 'Export for…']];
+    const PLACES: [LibView, string, string][] = [['projects', 'Library', 'library collections projects inbox home'], ['blocks', 'Everything', 'library everything all items references'], ['shared', 'Shared', 'shared collections people following teams'], ['recap', 'Monthly recap', 'month recap letter year']];
     const look = state.settings.appearance;
     return [
       ...state.projects.filter(p => !p.archived).map((p): Cmd => ({ id: 'project:' + p.name, kind: 'project', title: p.name, sub: blocks(counts.get(p.name) ?? 0) + (p.name === state.settings.currentProject ? ' · captures land here' : ''), words: 'project ' + (p.about ?? ''), run: () => open(p.name) })),
@@ -753,7 +753,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const everything = lib !== 'blocks' ? '' : (() => {
     const mine = state.entries.filter(e => !e.example), all = mine.length ? mine : state.entries;
     const n = all.length, w = all.filter(hasWhy).length, p = new Set(all.map(e => e.project)).size;
-    return n ? `${n.toLocaleString()} reference${n === 1 ? '' : 's'} in ${p} project${p === 1 ? '' : 's'} · ${w.toLocaleString()} with a why` : 'Nothing kept yet';
+    return n ? `${n.toLocaleString()} item${n === 1 ? '' : 's'} in ${p} collection${p === 1 ? '' : 's'} · ${w.toLocaleString()} with a why` : 'Nothing kept yet';
   })();
   // Projects by when something last went into them: the chips a saved thing can be moved to in one tap.
   const recentNames = (() => { const at = new Map<string, string>(); for (const e of state.entries) if (!e.example && (at.get(e.project) ?? '') < e.createdAt) at.set(e.project, e.createdAt); return names.filter(n => !state.projects.find(p => p.name === n)?.example).sort((x, y) => (at.get(y) ?? '').localeCompare(at.get(x) ?? '')).slice(0, 6); })();
@@ -771,9 +771,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
     // As many projects as there are tiles of the person's own under it: an empty Inbox is a tile too. The examples
     // are in a band of their own and aren't counted.
     const n = all.length, p = state.projects.filter(x => !x.archived && !x.example).length, w = waitingN;
-    return [`${p} project${p === 1 ? '' : 's'}`, `${n.toLocaleString()} reference${n === 1 ? '' : 's'}`, ...(w ? [`${w} waiting for a why`] : [])].join(' · ');
+    return [`${p} collection${p === 1 ? '' : 's'}`, `${n.toLocaleString()} item${n === 1 ? '' : 's'}`, ...(w ? [`${w} waiting for a why`] : [])].join(' · ');
   })();
-  const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'All references', recap: 'Monthly recap', shared: 'Shared', rooms: 'Shared', people: 'Shared' };
+  const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'Everything', recap: 'Monthly recap', shared: 'Shared', rooms: 'Shared', people: 'Shared' };
   const libTitle = LIB_NAME[lib] ?? 'Library';
   const libHead = <LibHead title={lib === 'blocks' || lib === 'recap' ? 'Library' : libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : lib === 'shared' ? 'Shared collections, the people you follow, and your teams' : undefined} />;
   const goLib = (id: LibView) => { setAsked(null); setFound(null); setLib(id); setRoom(null); };
@@ -783,12 +783,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
     <nav className="tabs" aria-label="Project views">
       {TABS.map(t => <button key={t.id} className={group === t.id && !asked ? 'on' : ''} aria-current={group === t.id && !asked ? 'page' : undefined} onClick={() => goTab(t.id === 'blocks' && tab === 'board' ? 'board' : t.id)}>{t.name}</button>)}
       {tab === 'export' && <button className="on" aria-current="page">Export for…</button>}
-      {/* References as a grid, or laid out by hand on the Board. */}
-      {group === 'blocks' && <div className="seg ref-mode" role="radiogroup" aria-label="Show references as">
+      {/* Items as a grid, or laid out by hand on the Board. */}
+      {group === 'blocks' && <div className="seg ref-mode" role="radiogroup" aria-label="Show items as">
         <button role="radio" aria-checked={tab === 'blocks'} className={tab === 'blocks' ? 'on' : ''} onClick={() => goTab('blocks')}>Grid</button>
         <button role="radio" aria-checked={tab === 'board'} className={tab === 'board' ? 'on' : ''} onClick={() => goTab('board')}>Board</button>
       </div>}
-      {tab === 'blocks' && <span className="tabs-count">{shownCount.toLocaleString()} reference{shownCount === 1 ? '' : 's'}</span>}
+      {tab === 'blocks' && <span className="tabs-count">{shownCount.toLocaleString()} item{shownCount === 1 ? '' : 's'}</span>}
       {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} />}
     </nav>
   );
@@ -798,11 +798,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {TIMELINE.map(t => <button key={t.id} className={tab === t.id ? 'on' : ''} aria-pressed={tab === t.id} onClick={() => goTab(t.id)}>{t.name}{t.id === 'missing' && asks > 0 && tab !== 'missing' ? <em>{asks}</em> : null}</button>)}
     </nav>
   );
-  // In the library, Everything is a filter of it, not a place: the projects, or every reference in them.
+  // In the library, Everything is a filter of it, not a place: the collections, or every item in them.
   const libTabs = (lib === 'projects' || lib === 'blocks' || lib === 'recap') && (
     <nav className="tabs" aria-label="Library views">
-      <button className={lib === 'projects' && !asked ? 'on' : ''} aria-current={lib === 'projects' && !asked ? 'page' : undefined} onClick={() => goLib('projects')}>Projects</button>
-      <button className={lib === 'blocks' && !asked ? 'on' : ''} aria-current={lib === 'blocks' && !asked ? 'page' : undefined} onClick={() => goLib('blocks')}>All references</button>
+      <button className={lib === 'projects' && !asked ? 'on' : ''} aria-current={lib === 'projects' && !asked ? 'page' : undefined} onClick={() => goLib('projects')}>Collections</button>
+      <button className={lib === 'blocks' && !asked ? 'on' : ''} aria-current={lib === 'blocks' && !asked ? 'page' : undefined} onClick={() => goLib('blocks')}>Everything</button>
       {lib === 'recap' && <button className="on" aria-current="page">Monthly recap</button>}
     </nav>
   );
@@ -996,7 +996,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             {pop === 'note' ? (
               <>
                 <input className="cp-title" aria-label="Title (optional)" placeholder="Title (optional)" value={draftTitle} onChange={e => setDraftTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
-                <textarea autoFocus className="cp-note" rows={5} aria-label="A note" placeholder="A note, a thought, or a diary of the project. [[A title]] links to another reference." value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
+                <textarea autoFocus className="cp-note" rows={5} aria-label="A note" placeholder="A note, a thought, or a diary of the collection. [[A title]] links to another item." value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
               </>
             ) : (
               <>

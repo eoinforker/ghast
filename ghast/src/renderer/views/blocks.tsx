@@ -137,7 +137,7 @@ export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onI
         </div>
       )}
       <div className="starter-fg">
-        <p className="starter-lead">Save references with a line of why — Ghast builds this collection’s palette, principles, and shareable Board.</p>
+        <p className="starter-lead">Save anything that catches your eye, with a line of why — arrange a Board, share a garden, or let your standards emerge.</p>
         <div className="blocks starter-grid">
           <button type="button" className="starter-card" onClick={() => onPhoto ? onPhoto() : onSources()}>
             <Icon d={I.photo} size={17} />

@@ -29,7 +29,7 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
 }) {
   const kept = entries.length, whys = entries.filter(hasWhy).length;
   const first = entries[0];
-  const facts = [kept ? `${kept.toLocaleString()} reference${kept === 1 ? '' : 's'}` : 'Empty', ...(kept ? [`${whys.toLocaleString()} with a why`] : []), ...(first ? [`since ${day(first.createdAt)}`] : [])].join(' · ');
+  const facts = [kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty', ...(kept ? [`${whys.toLocaleString()} with a why`] : []), ...(first ? [`since ${day(first.createdAt)}`] : [])].join(' · ');
   const standards = doc.principles.filter(p => !p.struck && p.cites.length).slice(0, 3);
   const swatches = doc.palette.slice(0, 5);
   const showTaste = kept >= 2 && (swatches.length > 0 || standards.length > 0 || whys > 0 || !meta.example);
@@ -81,7 +81,7 @@ export function LibHead({ title, facts, children }: { title: string; facts?: str
 /** "Showing the captures behind a standard", with the way back to all of them. */
 export function OnlyLine({ label, n, onAll }: { label: string; n: number; onAll: () => void }) {
   return (
-    <p className="only-line" role="status"><span>{n} reference{n === 1 ? '' : 's'} behind <i>{label}</i></span><button onClick={onAll}>Show all</button></p>
+    <p className="only-line" role="status"><span>{n} item{n === 1 ? '' : 's'} behind <i>{label}</i></span><button onClick={onAll}>Show all</button></p>
   );
 }
 

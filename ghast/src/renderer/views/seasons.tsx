@@ -98,7 +98,7 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
         <header>
           <span className="f-label">Year in review{yearReview.inProgress ? ' · so far' : ''}</span>
           <h2>My {yearReview.year}</h2>
-          <p className="lt-open">{yearReview.kept.toLocaleString()} references kept across {yearReview.projects.length} {yearReview.projects.length === 1 ? 'collection' : 'collections'}, over {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}. {yearReview.whys.toLocaleString()} with a why in your own words.</p>
+          <p className="lt-open">{yearReview.kept.toLocaleString()} items kept across {yearReview.projects.length} {yearReview.projects.length === 1 ? 'collection' : 'collections'}, over {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}. {yearReview.whys.toLocaleString()} with a why in your own words.</p>
           {yearReview.palette.length > 0 && (
             <div style={{ display: 'flex', height: 22, borderRadius: 'var(--r)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--line)', margin: '14px 0 16px' }} aria-label="Colours of the year">
               {yearReview.palette.map(hex => <span key={hex} style={{ flex: 1, background: hex }} title={hex} />)}
@@ -161,7 +161,7 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
 
   if (!list.length && !live && !yearReview) return (
     <Empty title="No recap yet">
-      <p className="quiet">Keep a few references with a line of why each, and your monthly recap and Year in Review gather them here — what you kept, and what you kept saying.</p>
+      <p className="quiet">Keep a few items with a line of why each, and your monthly recap and Year in Review gather them here — what you kept, and what you kept saying.</p>
     </Empty>
   );
   return (

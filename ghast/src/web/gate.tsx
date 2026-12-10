@@ -104,7 +104,7 @@ export function Gate() {
   const line = forgot === 'off' ? `${host} can’t send email, so a password can’t be reset here. Whoever runs it can help.`
     : forgot === 'sent' ? `${said} The link opens a page to choose a new password, once, for a short while.`
     : forgot === 'ask' ? 'We’ll email you a link to choose a new one.'
-    : web.note || '';
+    : web.note || (mode === 'new' ? 'A calm home for everything you collect — and why you kept it.' : '');
   return (
     <div className="gate">
       <header className="gate-top">
@@ -124,14 +124,30 @@ export function Gate() {
         </div>
       </header>
       <div className="gate-stage">
-        {/* One real block from the example: the work at its own shape, and the line the designer wrote under it. */}
-        <figure className="gate-work">
-          <div className="gate-frame">
-            <img src="/app/example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
-            <span className="gate-perch"><Mascot /></span>
-          </div>
-          <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Lozenge Composition, Mondrian</span></figcaption>
-        </figure>
+        {/* One real block from the example beside the three things Ghast promises. */}
+        <div className="gate-side">
+          <figure className="gate-work">
+            <div className="gate-frame">
+              <img src="/app/example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
+              <span className="gate-perch"><Mascot /></span>
+            </div>
+            <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Lozenge Composition, Mondrian</span></figcaption>
+          </figure>
+          <ul className="gate-props" aria-label="Why Ghast">
+            <li>
+              <b>Free forever · 10 GB synced free</b>
+              <span>Extra storage at cost ($0.05/GB/mo) — vs $7–$12/mo elsewhere.</span>
+            </li>
+            <li>
+              <b>Save from anywhere</b>
+              <span>Photos, videos, links, Are.na, Instagram, Pinterest, bookmarks.</span>
+            </li>
+            <li>
+              <b>Private until you publish</b>
+              <span>Arrange a board, share a garden, or turn your whys into standards.</span>
+            </li>
+          </ul>
+        </div>
         <main className="gate-form" key={forgot ? 'forgot' : 'in'}>
           <h1>{title}</h1>
           {line && <p className="gate-say">{line}</p>}
@@ -154,7 +170,7 @@ export function Gate() {
               {err}
               <button className="btn primary gate-go" disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
               <p className="gate-alt"><button type="button" className="gate-quiet gate-switch" onClick={() => switchTo(mode === 'new' ? 'in' : 'new')}>{mode === 'new' ? 'I have an account' : 'Create an account'}</button></p>
-              <p className="gate-pledge">Local-first · No feeds · No follower counts · Export anytime</p>
+              <p className="gate-pledge">Free forever · 10 GB synced free · No feeds or follower counts · Export anytime</p>
             </form>
           </>}
         </main>

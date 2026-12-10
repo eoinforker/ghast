@@ -17,16 +17,16 @@ export { firstStandard };
  * cleanly by keyboard on desktop and by thumb on phones.
  */
 export type Step = 'welcome' | 'make' | 'capture' | 'standard';
-export interface MakeItem { id: string; name: string; note: string; color: string; tint: string; icon: string }
+export interface MakeItem { id: string; craft?: string; name: string; note: string; color: string; tint: string; icon: string }
 export const MAKES: MakeItem[] = [
-  { id: 'posters', name: 'Posters and print', note: 'Layout, ink & paper', color: '#c2410c', tint: 'rgba(194, 65, 12, .11)', icon: 'M3 2.5h10v11H3ZM5.5 5.5h5M5.5 8h5M5.5 10.5h3' },
-  { id: 'interfaces', name: 'Interfaces', note: 'Flows, states & craft', color: '#1d4ed8', tint: 'rgba(29, 78, 216, .11)', icon: 'M2 3.5h12v9H2ZM2 6.5h12M6 6.5v6' },
-  { id: 'type', name: 'Type', note: 'Letters & proportion', color: '#a16207', tint: 'rgba(161, 98, 7, .12)', icon: 'M3 13 6.8 3h.4L11 13M4.4 9.5h5.2M11.5 13h2' },
-  { id: 'brand', name: 'A brand', note: 'Identity & voice', color: '#0c7a57', tint: 'rgba(12, 122, 87, .12)', icon: 'M8 2.2 13.5 8 8 13.8 2.5 8ZM8 6.2v3.6M6.2 8h3.6' },
-  { id: 'art', name: 'Art', note: 'Studies & references', color: '#be185d', tint: 'rgba(190, 24, 93, .11)', icon: 'M8 2.5a5.5 5.5 0 1 0 5.5 5.5c0-1.1-.8-1.8-1.8-1.8h-1a1.5 1.5 0 0 1-1.5-1.5v-.7A1.5 1.5 0 0 0 8 2.5ZM5.4 7h.01M7.8 5.2h.01M5.8 10h.01' },
-  { id: 'garden', name: 'A digital garden', note: 'Notes, links & essays', color: '#15803d', tint: 'rgba(21, 128, 61, .12)', icon: 'M8 13.5V7M8 8.5c0-3 2.3-5 5-5 0 2.7-2 5-5 5ZM8 9.5c0-2.6-2-4.3-4.5-4.3 0 2.4 1.8 4.3 4.5 4.3Z' },
-  { id: 'spaces', name: 'Spaces', note: 'Light & materials', color: '#475569', tint: 'rgba(71, 85, 105, .13)', icon: 'M3.5 13.5V7a4.5 4.5 0 0 1 9 0v6.5M2 13.5h12M6.5 13.5v-3h3v3' },
-  { id: 'film', name: 'Film', note: 'Frames & pacing', color: '#4338ca', tint: 'rgba(67, 56, 202, .11)', icon: 'M2.5 3.5h11v9h-11ZM5 3.5v9M11 3.5v9M2.5 6.5H5M2.5 9.5H5M11 6.5h2.5M11 9.5h2.5' },
+  { id: 'visual', craft: 'art', name: 'A visual collection', note: 'Images, moods & taste', color: '#be185d', tint: 'rgba(190, 24, 93, .11)', icon: 'M2.5 3.5h11v9h-11ZM2.5 10.5l3-3 3 3 2-2 3 3M10.5 6.2h.01' },
+  { id: 'film', craft: 'film', name: 'Photography & film', note: 'Frames, light & pacing', color: '#4338ca', tint: 'rgba(67, 56, 202, .11)', icon: 'M2.5 3.5h11v9h-11ZM5 3.5v9M11 3.5v9M2.5 6.5H5M2.5 9.5H5M11 6.5h2.5M11 9.5h2.5' },
+  { id: 'garden', craft: 'garden', name: 'A digital garden', note: 'Notes, links & essays', color: '#15803d', tint: 'rgba(21, 128, 61, .12)', icon: 'M8 13.5V7M8 8.5c0-3 2.3-5 5-5 0 2.7-2 5-5 5ZM8 9.5c0-2.6-2-4.3-4.5-4.3 0 2.4 1.8 4.3 4.5 4.3Z' },
+  { id: 'brand', craft: 'brand', name: 'A brand', note: 'Identity, colour & voice', color: '#0c7a57', tint: 'rgba(12, 122, 87, .12)', icon: 'M8 2.2 13.5 8 8 13.8 2.5 8ZM8 6.2v3.6M6.2 8h3.6' },
+  { id: 'reading', craft: 'type', name: 'Reading & notes', note: 'Quotes, books & ideas', color: '#a16207', tint: 'rgba(161, 98, 7, .12)', icon: 'M3 3h10v10H3ZM5.5 6h5M5.5 8.5h5M5.5 11h3' },
+  { id: 'interfaces', craft: 'interfaces', name: 'Interfaces', note: 'Flows, states & craft', color: '#1d4ed8', tint: 'rgba(29, 78, 216, .11)', icon: 'M2 3.5h12v9H2ZM2 6.5h12M6 6.5v6' },
+  { id: 'spaces', craft: 'spaces', name: 'Spaces & objects', note: 'Rooms, materials & form', color: '#475569', tint: 'rgba(71, 85, 105, .13)', icon: 'M3.5 13.5V7a4.5 4.5 0 0 1 9 0v6.5M2 13.5h12M6.5 13.5v-3h3v3' },
+  { id: 'posters', craft: 'posters', name: 'Print & art', note: 'Posters, ink & paper', color: '#c2410c', tint: 'rgba(194, 65, 12, .11)', icon: 'M3 2.5h10v11H3ZM5.5 5.5h5M5.5 8h5M5.5 10.5h3' },
 ];
 const PAPER_SWATCHES: { id: Exclude<Appearance, 'system' | 'custom'>; name: string; bg: string; ink: string; accent: string }[] = [
   { id: 'light', name: 'Light', bg: '#ffffff', ink: '#111111', accent: '#0c7a57' },
@@ -96,7 +96,8 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const pool = usePool(state);
   const box = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const project = make ? MAKES.find(m => m.id === make)!.name : 'First project';
+  const selectedMake = make ? MAKES.find(m => m.id === make) ?? null : null;
+  const project = selectedMake ? selectedMake.name : 'First collection';
   const perch = onWeb
     ? { src: '/app/example.jpg', title: 'Lozenge Composition, Mondrian', why: 'Four colours and a lot of white, and none of it is decoration.' }
     : pool.find(w => /mondrian|lozenge/i.test(w.title) || /mondrian/i.test(w.file || '')) ?? pool[0];
@@ -162,7 +163,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
       else if (work.svg || work.src.startsWith('data:image/svg+xml')) {
         bytes = await svgToPng(work.src, work.w ?? 800, work.h ?? 620);
         if (!bytes) {
-          bytes = new TextEncoder().encode(work.svg ?? decodeURIComponent(work.src.replace(/^data:image\/svg\+xml;charset=utf-8,/, '')));
+          bytes = new TextEncoder().encode(work.svg ?? decodeURIComponent(work.src.replace(/^data:image\/svg+xml;charset=utf-8,/, '')));
           type = 'image/svg+xml'; ext = 'svg';
         }
       } else if (!onWeb && work.file) {
@@ -175,7 +176,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         bytes = await blob.arrayBuffer(); type = blob.type || 'image/jpeg'; ext = type.includes('webp') ? 'webp' : type.includes('png') ? 'png' : 'jpg';
       }
       if (!bytes) return;
-      const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Reference'}.${ext}`, bytes, type, w);
+      const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Item'}.${ext}`, bytes, type, w);
       if (made) { k.id = made.id; setKept(list => list.map(x => x === k ? { ...k } : x)); }
     } catch { /* it is shown here all the same; the project says what was kept */ }
   };
@@ -191,15 +192,16 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
     setOfferKept(true);
   };
 
-  // Craft-matched starters: Art blends curated classic prints from the example pool; every other craft gets bespoke studies.
+  // Craft-matched starters: Visual collections blend curated classic prints from the example pool; every other craft gets bespoke studies.
+  const craftId = selectedMake?.craft ?? make;
   const craftStarters: Work[] = useMemo(() => {
-    const bespoke: Work[] = startersFor(make).map(s => ({ src: s.src, title: s.title, hint: s.hint, w: s.w, h: s.h, svg: s.svg }));
-    if (make === 'art' && pool.length) {
+    const bespoke: Work[] = startersFor(craftId).map(s => ({ src: s.src, title: s.title, hint: s.hint, w: s.w, h: s.h, svg: s.svg }));
+    if (craftId === 'art' && pool.length) {
       const curated = [...pool.filter(w => PREFERRED_ART.test(w.file || w.src)), ...pool.filter(w => !PREFERRED_ART.test(w.file || w.src))];
       return [...curated.slice(0, 4), ...bespoke.slice(0, 2)];
     }
     return bespoke;
-  }, [make, pool]);
+  }, [craftId, pool]);
   const used = new Set(kept.map(k => k.work.src));
   const picks = craftStarters.filter(w => !used.has(w.src)).slice(0, 6);
   const n = kept.length;
@@ -230,8 +232,8 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
               <figcaption><i className="why">{perch.why}</i><span>{perch.title}</span></figcaption>
             </figure>
             <div className="fr-form">
-              <h1 tabIndex={-1}>keep why you made it that way.</h1>
-              <p className="fr-pledge">Local-first archive for what you make and collect. No feeds, no follower counts, no ads. Export everything anytime.</p>
+              <h1 tabIndex={-1}>keep what moves you, and why.</h1>
+              <p className="fr-pledge">Free forever with 10 GB synced free. Save from anywhere, private until you publish, export everything anytime.</p>
               <div className="fr-welcome-acts">
                 <button className="fr-btn" onClick={next}>Start</button>
                 {onAccount && <button className="fr-link" onClick={() => { onAccount(); }}>I have an account</button>}
@@ -241,17 +243,17 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         )}
         {step === 'welcome' && !perch && (
           <section className="fr-q">
-            <h1 tabIndex={-1}>keep why you made it that way.</h1>
-            <p className="fr-pledge center">Local-first archive for what you make and collect. No feeds, no follower counts, no ads. Export everything anytime.</p>
+            <h1 tabIndex={-1}>keep what moves you, and why.</h1>
+            <p className="fr-pledge center">Free forever with 10 GB synced free. Save from anywhere, private until you publish, export everything anytime.</p>
             <div className="fr-acts center"><button className="fr-btn" onClick={next}>Start</button></div>
           </section>
         )}
 
         {step === 'make' && (
           <section className="fr-q">
-            <h1 tabIndex={-1}>what do you make?</h1>
-            <p className="fr-sub center">Save references with your why — Ghast turns them into your palette, principles, and a shareable Board.</p>
-            <div className="fr-choices" role="group" aria-label="What do you make?">
+            <h1 tabIndex={-1}>what are you collecting?</h1>
+            <p className="fr-sub center">Save from anywhere with a line of why — arrange a board, share a garden, or let your standards emerge.</p>
+            <div className="fr-choices" role="group" aria-label="What are you collecting?">
               {MAKES.map(m => (
                 <button key={m.id} className={`fr-soft${make === m.id ? ' on' : ''}`} onClick={() => pickCraft(m.id)}>
                   <span className="fr-craft-ico" style={{ background: m.tint, color: m.color }} aria-hidden="true">
@@ -276,14 +278,14 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
               </div>
             )}
             <div className="fr-acts center"><button className="fr-link" onClick={next}>Skip</button></div>
-            <p className="fr-pledge center">Local-first. No feeds, no follower counts, no ads. Export everything anytime.</p>
+            <p className="fr-pledge center">Free forever · 10 GB synced free · Extra storage at cost ($0.05/GB/mo) · Private until you publish.</p>
           </section>
         )}
 
         {step === 'capture' && (
           <section className="fr-capture">
             <div className="fr-cap-head">
-              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'keep a reference, and say why.'}</h1>
+              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'keep an item, and say why.'}</h1>
               {!cur && (
                 <p className="fr-sub">
                   Pick a starter for <b>{project}</b>, drop a picture, paste one, or{' '}
@@ -322,7 +324,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                   ) : (
                     <div className="fr-acts fr-pin-bottom">
                       <button className="fr-btn" onClick={keep}>Keep</button>
-                      <button className="fr-link" onClick={() => setCur(null)}>Another reference</button>
+                      <button className="fr-link" onClick={() => setCur(null)}>Another item</button>
                     </div>
                   )}
                 </div>
@@ -356,7 +358,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
             ) : whys.length ? (
               <><p className="fr-lbl">Said once</p><h1 className="fr-line inked" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Say it again in another why, and it becomes a principle.</p></>
             ) : (
-              <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few references with a line each, and principles appear here.</p></>
+              <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few items with a line each, and principles appear here.</p></>
             )}
             {kept.length > 0 && (
               <div className="fr-kept">

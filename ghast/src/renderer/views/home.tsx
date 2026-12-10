@@ -30,7 +30,7 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
         <CoverArt seed={r.title} files={face.map(e => e.imageFile!).filter(Boolean)} items={items} theme={r.look} empty="Nothing yet. Add something to it." />
         <span className="cc-body">
           <b className="cc-name">{r.title}{r.pub && <span className="pub">{r.pub.how === 'link' ? 'By link' : 'Public'}</span>}</b>
-          <span className="cc-meta">{ROOM_KINDS.find(k => k.id === kindOf(r))!.name} · {list.length} reference{list.length === 1 ? '' : 's'}</span>
+          <span className="cc-meta">{ROOM_KINDS.find(k => k.id === kindOf(r))!.name} · {list.length} item{list.length === 1 ? '' : 's'}</span>
           {!list.length && r.note && <span className="cc-note">{r.note}</span>}
         </span>
       </button>
@@ -139,7 +139,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
                 {pub && <span className="pub">{pub.how === 'link' ? 'By link' : 'Public'}</span>}
               </b>
             )}
-            {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'reference')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
+            {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'item')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
             {s.count > 0 && <span className="cc-when">{fmtDay(s.from!) === fmtDay(s.to!) ? fmtDay(s.from!) : `${fmtDay(s.from!)} – ${fmtDay(s.to!)}`}</span>}
           </span>
         </button>
@@ -160,7 +160,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
           <div className="chan-pop pop" role="menu" aria-label={`Actions for ${s.name}`} onClick={e => e.stopPropagation()}>
             {isConfirm ? (
               <div className="chan-confirm" role="group" aria-label="Confirm delete collection">
-                <p>Delete <b>{s.name}</b>? {s.count > 0 ? `${plural(s.count, 'reference')} will be removed.` : 'This empty collection will be removed.'}</p>
+                <p>Delete <b>{s.name}</b>? {s.count > 0 ? `${plural(s.count, 'item')} will be removed.` : 'This empty collection will be removed.'}</p>
                 <div className="row">
                   <button type="button" className="btn danger" onClick={async () => { setCardMenu(null); setConfirmDel(null); await onDeleteProject?.(s.name); }}>Delete forever</button>
                   <button type="button" className="btn quiet" onClick={() => setConfirmDel(null)}>Cancel</button>
@@ -187,7 +187,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
     <div className="chan" key="+new">
       {!onNewSheet && naming && onNew
         ? <div className="chan-card cover-card new naming"><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span>
-            <input autoFocus className="cc-new-name" aria-label="Name the new project" placeholder="Name it" onBlur={e => { if (!e.target.value.trim()) setNaming(false); }}
+            <input autoFocus className="cc-new-name" aria-label="Name the new collection" placeholder="Name it" onBlur={e => { if (!e.target.value.trim()) setNaming(false); }}
               onKeyDown={e => { if (e.key === 'Enter') { const v = (e.target as HTMLInputElement).value; if (v.trim()) { setNaming(false); onNew(v); } } else if (e.key === 'Escape') { e.stopPropagation(); setNaming(false); } }} /></div>
         : <button className="chan-card cover-card new new-project" onClick={() => onNewSheet ? onNewSheet() : setNaming(true)}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Give it a name</span></span></button>}
     </div>
@@ -196,15 +196,15 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   return (
     <div className="home">
       {view === 'projects' && ownWhys < 5 && (
-        <section className="goal-tile" aria-label="First standards goal">
+        <section className="goal-tile" aria-label="First whys goal">
           <button
             type="button"
             className="goal-card"
             onClick={ev => waiting.length ? onOpen(waiting[0].id, ev) : onAddFirst?.()}
           >
             <span className="goal-copy">
-              <b>Write 5 whys to unlock standards</b>
-              <span>{waiting.length ? 'Add a line to your next reference' : 'Save something with a one-line why'}</span>
+              <b>Add 5 whys to shape your space</b>
+              <span>{waiting.length ? 'Add a line to your next item' : 'Save something with a one-line why'}</span>
             </span>
             <span className="goal-prog" aria-label={`${ownWhys} of 5 whys written`}>
               <em>{ownWhys} / 5</em>
@@ -223,14 +223,14 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
               : <span key={e.id} className="waiting-dot">{displayTitle(e).slice(0, 1)}</span>)}
           </span>
           <span className="waiting-copy">
-            <b>{waiting.length} {waiting.length === 1 ? 'reference' : 'references'} waiting for a why</b>
-            <span>Tap to add a line and build your standards</span>
+            <b>{waiting.length} {waiting.length === 1 ? 'item' : 'items'} waiting for a why</b>
+            <span>Tap to add a line and shape your space</span>
           </span>
           <Icon d={I.right} size={15} />
         </button>
       </section>}
       {view === 'projects' && (
-        <section className="chans" aria-label="Projects">
+        <section className="chans" aria-label="Collections">
           {inboxStat && chan(inboxStat, true)}
           {rest.map(s => chan(s))}
           {newTile}
@@ -307,7 +307,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
       if (how === 'link' && was !== 'link') call('copy', r.url);
       const word = how === 'link' ? 'Shared by link' : 'Public';
       // What didn't go is said: a picture too large or not a picture, and anything past the most blocks a shared room holds.
-      toast(r.kept ? `${word}, without ${r.kept} reference${r.kept === 1 ? '' : 's'} of a project kept on this computer only.` : r.dropped ? `${word}, with its first ${r.count} references. A shared collection holds no more; ${r.dropped} were left out.` : r.skipped ? `${word}. ${r.skipped} picture${r.skipped === 1 ? '' : 's'} couldn’t be sent.` : was === how ? (how === 'link' ? 'Shared page updated' : 'Public collection updated') : how === 'link' ? 'Shared by link. The link is copied' : 'This collection is public');
+      toast(r.kept ? `${word}, without ${r.kept} item${r.kept === 1 ? '' : 's'} of a collection kept on this computer only.` : r.dropped ? `${word}, with its first ${r.count} items. A shared collection holds no more; ${r.dropped} were left out.` : r.skipped ? `${word}. ${r.skipped} picture${r.skipped === 1 ? '' : 's'} couldn’t be sent.` : was === how ? (how === 'link' ? 'Shared page updated' : 'Public collection updated') : how === 'link' ? 'Shared by link. The link is copied' : 'This collection is public');
     };
     const unpublish = async () => {
       if (!room.pub || !account) return;
@@ -345,11 +345,11 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
             {/* One Share: who can see it, its page, its teams and what AI tools are handed, in one sheet. The rest is one menu. */}
             <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setConfirmClose(false); setSharing(true); }}><Icon d={I.out} size={14} />Share</button>
             <button className={`btn glass icon-btn ${roomPop === 'more' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'more'} aria-label="More for this collection" title="More" onClick={() => { setConfirmClose(false); setRoomPop(roomPop === 'more' ? null : 'more'); }}><Icon d={I.more} size={14} /></button>
-            <p className="quiet small room-count">{whoCanSee('room', room.pub ? (linked ? 'link' : 'public') : 'private')} {list.length} reference{list.length === 1 ? '' : 's'}.</p>
+            <p className="quiet small room-count">{whoCanSee('room', room.pub ? (linked ? 'link' : 'public') : 'private')} {list.length} item{list.length === 1 ? '' : 's'}.</p>
             {roomPop === 'more' && <Pop className="room-pop more-pop" label="More for this collection" anchor=".room > header .room-acts .icon-btn" onClose={() => { setRoomPop(null); setConfirmClose(false); }}>
               {confirmClose ? (
                 <div className="chan-confirm" role="group" aria-label="Confirm close collection">
-                  <p>Close <b>{room.title}</b>? {room.pub ? `Its ${linked ? 'shared' : 'public'} page is taken down too; your references stay in their collections.` : 'Your references stay in their collections.'}</p>
+                  <p>Close <b>{room.title}</b>? {room.pub ? `Its ${linked ? 'shared' : 'public'} page is taken down too; your items stay in their collections.` : 'Your items stay in their collections.'}</p>
                   <div className="row">
                     <button type="button" className="btn danger" disabled={busy} onClick={close}>{busy ? 'Closing…' : 'Close collection'}</button>
                     <button type="button" className="btn quiet" onClick={() => setConfirmClose(false)}>Cancel</button>
@@ -365,7 +365,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
           </div>
         </header>
         {list.length ? <BlockList list={list} view={opts} onOpen={onOpen} onMenu={onMenu} />
-          : <Empty title="An empty collection"><p className="quiet">Right-click any reference and choose Add to collection, or open it and tick this collection. A reference can sit in as many collections as you like.</p></Empty>}
+          : <Empty title="An empty collection"><p className="quiet">Right-click any item and choose Add to collection, or open it and tick this collection. An item can sit in as many collections as you like.</p></Empty>}
         {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
           blocked={list.length || room.pub ? undefined : 'An empty collection has no page to give. Put something in it first.'}
           setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast}
@@ -383,14 +383,14 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
   }
   if (!rooms.length) return (
     <div className="start shared-empty">
-      <p>Gather references from any project into one link you can share.</p>
+      <p>Gather items from any collection into one link you can share.</p>
       <div className="tiles doors">{STARTER_ROOMS.map(r => <button key={r.title} className="door" onClick={() => make(r.title, r.note, r.kind)}><Icon d={I.plus} size={15} /><b>{r.title}</b></button>)}</div>
     </div>
   );
   return (
     <section className="chans">
       {rooms.map(r => roomCard(r, entries, () => setOpen(r.id)))}
-      <div className="chan"><button className="chan-card cover-card new" onClick={() => make('New collection')}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Gather references to share</span></span></button></div>
+      <div className="chan"><button className="chan-card cover-card new" onClick={() => make('New collection')}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Gather items to share</span></span></button></div>
     </section>
   );
 }

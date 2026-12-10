@@ -34,15 +34,16 @@ body.s-home {
 .s-note { max-width: none; margin-top: 20px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* The hero: the line, huge and tight, and a real object standing in front of its last words. */
-.s-hero { position: relative; padding: clamp(28px, 6.5vh, 76px) 0 0; }
-.s-hero h1 { position: relative; z-index: 1; margin: 0 auto; color: var(--ink); font: 400 clamp(44px, 8.2vw, 152px)/.88 var(--say); letter-spacing: -.036em; font-optical-sizing: auto; white-space: nowrap; }
+/* The hero: the line, huge and tight, a real object standing in front of its last words, and an 8-work kinetic constellation. */
+.s-hero { position: relative; padding: 0 0 clamp(14px, 2.2vh, 26px); }
+.s-hero-stage { position: relative; padding: clamp(22px, 4.8vh, 56px) 0 clamp(20px, 3vh, 34px); }
+.s-hero h1 { position: relative; z-index: 2; margin: 0 auto; color: var(--ink); font: 400 clamp(44px, 7.6vw, 140px)/.88 var(--say); letter-spacing: -.036em; font-optical-sizing: auto; white-space: nowrap; }
 .s-hero h1 > span { display: block; }
 .mark-why { position: relative; display: inline-block; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mark-why::before { content: ""; position: absolute; z-index: -1; left: -.04em; right: .02em; top: .14em; bottom: .02em; background: var(--tint-why); }
 .mark-why:focus-visible { outline: 2px solid var(--ink); outline-offset: .12em; border-radius: .06em; }
 .s-hero.why-on .mark-why::before { left: -.1em; right: -.08em; top: .06em; bottom: -.07em; background: var(--tint-why-on); }
-.why-note { --nx: 50%; --ny: 0px; position: absolute; z-index: 4; left: var(--nx); top: var(--ny); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(21rem, calc(100vw - 32px)); margin: 0; padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--bg); box-shadow: 0 14px 34px -18px var(--shadow), 0 0 0 1px var(--line); text-align: left; translate: -50% calc(-100% - 12px); opacity: 0; visibility: hidden; pointer-events: none; }
+.why-note { --nx: 50%; --ny: 0px; position: absolute; z-index: 5; left: var(--nx); top: var(--ny); display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(21rem, calc(100vw - 32px)); margin: 0; padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--bg); box-shadow: 0 14px 34px -18px var(--shadow), 0 0 0 1px var(--line); text-align: left; translate: -50% calc(-100% - 12px); opacity: 0; visibility: hidden; pointer-events: none; }
 .why-note img { flex: none; width: 44px; height: 44px; object-fit: cover; border-radius: 3px; }
 .why-note .why { display: block; color: var(--ink); font-size: 16px; line-height: 1.3; }
 .why-note span { display: block; margin-top: 4px; color: var(--s-grey); font: 400 12px/1.2 var(--sans); }
@@ -51,28 +52,46 @@ body.s-home {
 .motion .mark-why::before { transition: left var(--t-gentle) var(--ease), right var(--t-gentle) var(--ease), top var(--t-gentle) var(--ease), bottom var(--t-gentle) var(--ease), background-color var(--t-gentle) var(--ease); }
 .motion .why-note { transition: opacity var(--t-gentle) var(--ease), visibility var(--t-instant) linear var(--t-gentle); }
 .motion .s-hero.why-on .why-note { transition: opacity var(--t-gentle) var(--ease), visibility var(--t-instant); }
-/* The drawing set stands about 420px tall at most; --ar is its width over its height, and a wide one is capped. */
-.s-obj { --ar: 1.2837; --H: min(410px, 29vw, 45svh); position: relative; z-index: 2; width: min(calc(var(--H) * var(--ar)), min(660px, 46vw)); margin: calc(-1 * clamp(4px, .55vw, 10px)) auto 0; }
+/* The drawing set stands about 370px tall at most; --ar is its width over its height, and a wide one is capped. */
+.s-obj { --ar: 1.2837; --H: min(370px, 26vw, 41svh); position: relative; z-index: 2; width: min(calc(var(--H) * var(--ar)), min(560px, 42vw)); margin: calc(-1 * clamp(4px, .55vw, 10px)) auto 0; }
 .s-lift { position: relative; }
 .s-lift::after { content: ""; position: absolute; z-index: -1; left: 16%; right: 16%; bottom: 2%; height: 9%; border-radius: 50%; background: var(--shadow); filter: blur(18px); opacity: .55; }
 .cut { width: 100%; height: auto; filter: drop-shadow(0 22px 26px rgba(0, 0, 0, .12)); }
-.s-perch { --gw: clamp(34px, 4.4vw, 64px); position: absolute; z-index: 3; left: calc(38% - var(--gw) / 2); top: calc(66% - var(--gw)); width: var(--gw); }
+.s-perch { --gw: clamp(34px, 4.2vw, 60px); position: absolute; z-index: 3; left: calc(38% - var(--gw) / 2); top: calc(66% - var(--gw)); width: var(--gw); }
 .s-perch .sketch { width: 100%; }
-.s-sub { margin-top: clamp(18px, 2.8vh, 32px); color: var(--h-grey); font: 400 clamp(22px, 1.85vw, 30px)/1.08 var(--say); letter-spacing: -.032em; }
+.s-sub { position: relative; z-index: 2; margin-top: clamp(16px, 2.4vh, 28px); color: var(--h-grey); font: 400 clamp(22px, 1.85vw, 30px)/1.08 var(--say); letter-spacing: -.032em; }
 
-/* Round the line, a few things kept with their line of why, as the app keeps them. */
-.s-kept { position: absolute; inset: 0; z-index: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.s-kept li { position: absolute; text-align: left; }
+/* Telescope × Cosmos kinetic constellation: 8 curated museum photographs & works orbiting the centered opener. */
+.s-kept { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.s-kept li { position: absolute; text-align: left; pointer-events: auto; }
+.motion .s-kept li { opacity: 0; transition: opacity var(--t-reveal, 300ms) var(--ease); will-change: translate, opacity; }
+.motion .s-kept li.is-in { opacity: 1; }
+.paused .s-kept li { opacity: 1 !important; translate: none !important; }
 .hk { margin: 0; }
-.hk img { display: block; width: auto; max-width: 100%; max-height: 170px; border-radius: 2px; outline: 1px solid var(--line); outline-offset: -1px; box-shadow: 0 18px 36px -24px var(--shadow); }
-.hk .why { display: block; margin-top: 9px; color: var(--s-grey); font-size: 13.5px; line-height: 1.34; }
-.s-kept .k1 { left: max(28px, calc(50% - 680px)); top: 36%; width: 150px; }
-.s-kept .k2 { left: max(150px, calc(50% - 520px)); top: 68%; width: 160px; }
-.s-kept .k3 { right: max(28px, calc(50% - 690px)); top: 33%; width: 180px; }
-.s-kept .k4 { right: max(170px, calc(50% - 500px)); top: 66%; width: 128px; }
-.s-kept .k3 img { max-height: 130px; }
-.s-hero h1, .s-obj, .s-sub { position: relative; }
-.s-sub { z-index: 1; }
+.hk img { display: block; width: auto; max-width: 100%; max-height: 132px; border-radius: 2px; outline: 1px solid var(--line); outline-offset: -1px; box-shadow: 0 18px 36px -24px var(--shadow); }
+.hk .why { display: block; margin-top: 6px; color: var(--s-grey); font-size: 12px; line-height: 1.28; transition: color var(--t-gentle) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .s-kept li:hover .hk .why { color: var(--ink); } }
+.s-kept .k5 { left: max(20px, calc(50% - 704px)); top: 1%; width: 146px; }
+.s-kept .k5 img { max-height: 86px; }
+.s-kept .k1 { left: max(22px, calc(50% - 690px)); top: 32%; width: 126px; }
+.s-kept .k1 img { max-height: 128px; }
+.s-kept .k2 { left: max(172px, calc(50% - 516px)); top: 49%; width: 132px; }
+.s-kept .k2 img { max-height: 118px; }
+.s-kept .k8 { left: max(20px, calc(50% - 708px)); top: 73%; width: 144px; }
+.s-kept .k8 img { max-height: 88px; }
+.s-kept .k6 { right: max(20px, calc(50% - 704px)); top: 1%; width: 118px; }
+.s-kept .k6 img { max-height: 94px; }
+.s-kept .k3 { right: max(22px, calc(50% - 696px)); top: 36%; width: 156px; }
+.s-kept .k3 img { max-height: 100px; }
+.s-kept .k4 { right: max(194px, calc(50% - 506px)); top: 49%; width: 118px; }
+.s-kept .k4 img { max-height: 126px; }
+.s-kept .k7 { right: max(20px, calc(50% - 704px)); top: 71%; width: 114px; }
+.s-kept .k7 img { max-height: 116px; }
+
+/* Calm Swiss value-prop trio directly under the opener: pure typography, zero badges. */
+.s-props { position: relative; z-index: 2; max-width: 980px; margin: clamp(20px, 3vh, 34px) auto 0; padding: 0 clamp(20px, 3vw, 32px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3.2vw, 44px); text-align: left; }
+.s-props dt { color: var(--ink); font: 500 15.5px/1.25 var(--say); letter-spacing: -.022em; }
+.s-props dd { margin: 6px 0 0; color: var(--s-grey); font: 400 14px/1.44 var(--sans); letter-spacing: -.01em; }
 
 /* The why: one grey line that settles into ink as it is read. */
 .s-say { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 58vh; padding: 0 20px; }
@@ -322,6 +341,17 @@ html:has(.sheet[open]) { overflow: hidden; }
 .s-why .why-rest { color: transparent; }
 .motion .s-why .why.typed { transition: color var(--t-gentle) var(--ease); }
 
+@media (max-width: 1200px) {
+  .s-kept .k5, .s-kept .k6, .s-kept .k7, .s-kept .k8 { display: none; }
+}
+
+@media (max-width: 980px) {
+  .s-kept { position: static; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; gap: 18px; max-width: 52rem; margin: 28px auto 0; padding: 0 20px; }
+  .s-kept li[class] { position: static; width: auto; translate: none !important; }
+  .s-kept .k1, .s-kept .k2, .s-kept .k3, .s-kept .k4 { display: block; }
+  .hk img, .s-kept .k3 img { max-height: 132px; }
+}
+
 @media (max-width: 900px) {
   .sp-wrap { grid-template-columns: 1fr; gap: 36px; }
   .sp-lead { position: static; }
@@ -329,7 +359,8 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 /* A phone: clean single-column rhythm, zero overflow down to 320px. */
 @media (max-width: 700px) {
-  .s-hero { padding-top: 24px; }
+  .s-hero-stage { padding-top: 24px; padding-bottom: 12px; }
+  .s-props { grid-template-columns: 1fr; gap: 18px; margin-top: 24px; padding: 0 18px; }
   .s-tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
   .tile { aspect-ratio: 4 / 5.4; padding: 16px; gap: 16px; border-radius: 16px; }
   .tile span { font-size: 13px; }
@@ -343,7 +374,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .s-sub { margin-top: 24px; font-size: 22px; }
   .s-kept { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; max-width: 30rem; margin: 28px auto 0; padding: 0 16px; }
   .s-kept li[class] { position: static; width: auto; translate: none !important; }
-  .s-kept .k2 { display: none; }
+  .s-kept .k2, .s-kept .k5, .s-kept .k6, .s-kept .k7, .s-kept .k8 { display: none; }
   .hk img, .s-kept .k3 img { max-height: 116px; }
   .hk .why { font-size: 11.5px; line-height: 1.3; margin-top: 7px; }
   .s-say { min-height: 46vh; }
@@ -382,7 +413,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mark-why::before { animation: none; opacity: 1; }
-  .motion [data-r] { opacity: 1; transition: none; }
+  .motion [data-r], .motion .s-kept li { opacity: 1; transition: none; translate: none !important; }
   .ed-w { --lit: 1 !important; color: var(--ink) !important; }
   .s-home main .s-exhibit { min-height: 76vh; }
   .ex-stage { position: relative; top: auto; height: auto; min-height: 76vh; max-height: none; }
