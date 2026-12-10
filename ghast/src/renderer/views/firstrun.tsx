@@ -269,8 +269,8 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
               <figcaption><p className="fr-why-plain">{perch.why}</p><span>{perch.title}</span></figcaption>
             </figure>
             <div className="fr-form">
-              <h1 tabIndex={-1}>keep what moves you, and why.</h1>
-              <p className="fr-sub">Save images, links, notes, and clips from anywhere — private until you publish, export everything anytime.</p>
+              <h1 tabIndex={-1}>keep what moves you.</h1>
+              <p className="fr-sub">A calm place for images, films, links, and notes — private by default, free to export anytime.</p>
               <div className="fr-acts">
                 <button type="button" className="fr-btn" onClick={next}>Start</button>
                 {onAccount && <button type="button" className="fr-link" onClick={() => { onAccount(); }}>I have an account</button>}
@@ -281,8 +281,8 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         )}
         {step === 'welcome' && !perch && (
           <section className="fr-q">
-            <h1 tabIndex={-1}>keep what moves you, and why.</h1>
-            <p className="fr-sub center">Save images, links, notes, and clips from anywhere — private until you publish, export everything anytime.</p>
+            <h1 tabIndex={-1}>keep what moves you.</h1>
+            <p className="fr-sub center">A calm place for images, films, links, and notes — private by default, free to export anytime.</p>
             <div className="fr-acts center"><button type="button" className="fr-btn" onClick={next}>Start</button></div>
             <p className="fr-pledge center">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
           </section>
@@ -291,7 +291,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         {step === 'make' && (
           <section className="fr-q">
             <h1 tabIndex={-1}>name your first collection.</h1>
-            <p className="fr-sub center">Start with a title of your own, or pick a craft below to jump straight in.</p>
+            <p className="fr-sub center">Give your first collection a name, or pick a starting point below.</p>
 
             <div className="fr-name-stage">
               <label className="sr" htmlFor="fr-collection-name">First collection name</label>
@@ -389,11 +389,11 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                 <figure className="fr-land"><img src={cur.work.src} alt={cur.work.title} /></figure>
                 <div className="fr-side">
                   <p className="fr-item-title">{cur.work.title}</p>
-                  {done ? <p className="fr-said">{kept[kept.length - 1]?.why || <span className="quiet">Kept, without a why.</span>}</p>
+                  {done ? <p className="fr-said">{kept[kept.length - 1]?.why || <span className="quiet">Kept in {project}.</span>}</p>
                     : <>
-                      <label className="sr" htmlFor="fr-why">Why this?</label>
-                      <textarea id="fr-why" rows={3} placeholder={cur.work.hint ? `Why this? e.g. ${cur.work.hint}` : 'Why did you keep this?'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} />
-                      <span className="fr-enter-hint">Press Enter to keep</span>
+                      <label className="sr" htmlFor="fr-why">Add a note (optional)</label>
+                      <textarea id="fr-why" rows={3} placeholder={cur.work.hint ? `Optional note — e.g. ${cur.work.hint}` : 'Add a line if you like (optional)'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} />
+                      <span className="fr-enter-hint">Press Enter to keep — a note is always optional</span>
                     </>}
                   {done ? (
                     <div className="fr-acts fr-pin-bottom">
@@ -423,10 +423,10 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         {step === 'standard' && (
           <section className="fr-std">
             {standard && !standard.offered ? (
-              <><p className="fr-lbl">Your first principle</p><h1 className="fr-line" tabIndex={-1}>{standard.text}</h1><p className="fr-from">Emerged from {standard.from} whys in {project}</p></>
+              <><p className="fr-lbl">Your first principle</p><h1 className="fr-line" tabIndex={-1}>{standard.text}</h1><p className="fr-from">Emerged from {standard.from} notes in {project}</p></>
             ) : standard?.offered ? (
               <>
-                <p className="fr-lbl">These {standard.from} whys point to a shared thread. Keep it as a principle?</p>
+                <p className="fr-lbl">These {standard.from} notes share a thread. Keep it as a principle?</p>
                 {offerKept
                   ? <><h1 className="fr-line" tabIndex={-1}>{offerText || standard.text}</h1><p className="fr-from">Kept in {project}’s Standards</p></>
                   : <>
@@ -436,9 +436,9 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                   </>}
               </>
             ) : whys.length ? (
-              <><p className="fr-lbl">First note kept</p><h1 className="fr-line" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Keep another like it and your principles start to form in {project}.</p></>
+              <><p className="fr-lbl">First note kept</p><h1 className="fr-line" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Add more notes whenever you want, and patterns will start to surface in {project}.</p></>
             ) : (
-              <><p className="fr-lbl">Your space is open</p><h1 className="fr-line" tabIndex={-1}>{project} is set up.</h1><p className="fr-from">Add a 1-line why whenever something sticks — your standards gather here over time.</p></>
+              <><p className="fr-lbl">Your space is open</p><h1 className="fr-line" tabIndex={-1}>{project} is set up.</h1><p className="fr-from">Save anything freely. Add a short note whenever something clicks — never required.</p></>
             )}
 
             {kept.length > 0 && (
@@ -450,7 +450,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
             <div className="fr-tip">
               <div className="fr-tip-copy">
                 <b>{isPhone ? 'Add Ghast to your Home Screen' : 'Save from anywhere with the browser extension'}</b>
-                <span>{isPhone ? 'Open Share → Add to Home Screen for instant full-screen collecting on the go.' : 'Clip images, links, and 1-line whys from any tab — or paste directly into your library anytime.'}</span>
+                <span>{isPhone ? 'Open Share → Add to Home Screen for instant full-screen collecting on the go.' : 'Save images, links, and optional notes from any tab — or paste directly into your library anytime.'}</span>
               </div>
               {!isPhone && (
                 <a className="fr-tip-link" href="https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip" target="_blank" rel="noopener">Download (.zip)</a>

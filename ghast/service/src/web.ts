@@ -65,11 +65,11 @@ export const APP_POLICY = [
 ].join('; ');
 const TYPES: Record<string, string> = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', map: 'application/json; charset=utf-8', json: 'application/json; charset=utf-8',
-  webmanifest: 'application/manifest+json; charset=utf-8', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8', ico: 'image/x-icon',
+  webmanifest: 'application/manifest+json; charset=utf-8', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4', webm: 'video/webm', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8', ico: 'image/x-icon',
 };
 /** A file of the app named for its own contents never changes; the page, the manifest and the worker are asked for again each time. */
 const cacheFor = (path: string) => /-[A-Z0-9]{8}\.(js|css)$/.test(path) || path.startsWith('/app/fonts/') ? 'public, max-age=31536000, immutable'
-  : /\.(png|jpg|webp|svg|ico)$/.test(path) ? 'public, max-age=86400' : 'no-cache';
+  : /\.(png|jpg|webp|mp4|webm|svg|ico)$/.test(path) ? 'public, max-age=86400' : 'no-cache';
 
 /**
  * A place inside the app, as its address bar names it (src/web/routes.ts): the library, a room, a project and its

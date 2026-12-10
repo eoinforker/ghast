@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { projectStats } from '../../core/sense';
 import { reorder } from '../../core/select';
-import { Entry, ProjectMeta, RoomKind, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
+import { Entry, ProjectMeta, RoomKind, ThemeBoard, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
 import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
 import { AppState, call, fmtDay, media, onWeb, picture } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
 import { Block, Empty, Icon, I, Pop, Skeleton, Thumb, press } from '../parts';
 import { CoverArt, coverItems } from '../cover';
-import { waitingForWhy } from '../../core/why';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
 import { ConnectedLines } from './profile';
@@ -18,6 +17,24 @@ import { ShareSheet, whoCanSee } from './share';
 
 /** Key in state.themes holding the person's custom Library order of user collections. */
 export const PROJECTS_ORDER_KEY = '__ghast_projects__';
+
+const GOAL_DISMISSED_KEY = 'ghast.goal.dismissed';
+
+/**
+ * Orders a collection's items by its saved drag-and-drop sequence (`board.order`) first,
+ * followed by any unplaced items newest-first.
+ */
+export function orderProjectEntries(list: Entry[], board?: ThemeBoard): Entry[] {
+  const newest = [...list].sort(byTime).reverse();
+  const order = board?.order;
+  if (!order?.length) return newest;
+  const rank = new Map<string, number>();
+  for (const id of order) if (!rank.has(id)) rank.set(id, rank.size);
+  return newest
+    .map((e, idx) => ({ e, k: rank.get(e.id) ?? rank.size + idx }))
+    .sort((a, b) => a.k - b.k)
+    .map(x => x.e);
+}
 
 /**
  * The library's views: its projects (Inbox first), every reference (a filter of it), and the monthly recap; and Shared,
@@ -82,10 +99,19 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   const examples = useMemo(() => new Set(projects.filter(p => p.example).map(p => p.name)), [projects]);
   const { stats } = useMemo(() => projectStats(entries, names), [entries, names.join('|')]);
   const recent = useMemo(() => {
+    const byProj = new Map<string, Entry[]>();
+    for (const e of entries) {
+      if (isAutomatic(e)) continue;
+      let l = byProj.get(e.project);
+      if (!l) { l = []; byProj.set(e.project, l); }
+      l.push(e);
+    }
     const m = new Map<string, Entry[]>();
-    for (const e of [...entries].sort(byTime).reverse()) { if (isAutomatic(e)) continue; const l = m.get(e.project) ?? []; if (l.length < 4) { l.push(e); m.set(e.project, l); } }
+    for (const [proj, list] of byProj) {
+      m.set(proj, orderProjectEntries(list, state.themes[proj]).slice(0, 4));
+    }
     return m;
-  }, [entries]);
+  }, [entries, state.themes]);
   const covers = useMemo(() => new Map(projects.filter(p => p.cover?.file).map(p => [p.name, p.cover!.file])), [projects]);
   const all = useMemo(() => view === 'blocks' ? applyView(entries, opts, query) : [], [entries, opts, query, view]);
   const plural = (n: number, one: string) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
@@ -225,7 +251,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
                 {pub && <span className="pub">{pub.how === 'link' ? 'By link' : 'Public'}</span>}
               </b>
             )}
-            {s.count > 0 ? <span className="cc-meta">{`${plural(s.count, 'item')} · ${s.whys} with a why`}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
+            {s.count > 0 ? <span className="cc-meta">{s.whys > 0 ? `${plural(s.count, 'item')} · ${plural(s.whys, 'note')}` : plural(s.count, 'item')}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
             {s.count > 0 && <span className="cc-when">{fmtDay(s.from!) === fmtDay(s.to!) ? fmtDay(s.from!) : `${fmtDay(s.from!)} – ${fmtDay(s.to!)}`}</span>}
           </span>
         </button>
@@ -264,8 +290,14 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       </div>
     );
   };
-  // Where to start: what was kept lately with no why yet (Things' Today). The newest first, at most six, none automatic.
-  const waiting = useMemo(() => waitingForWhy(entries, projects).sort(byTime).reverse(), [entries, projects]);
+  const [goalDismissed, setGoalDismissed] = useState(() => {
+    try { return localStorage.getItem(GOAL_DISMISSED_KEY) === '1'; } catch { return false; }
+  });
+  const dismissGoal = (ev: React.MouseEvent) => {
+    ev.stopPropagation();
+    setGoalDismissed(true);
+    try { localStorage.setItem(GOAL_DISMISSED_KEY, '1'); } catch { /* private window */ }
+  };
   const newTile = (onNewSheet || onNew) && (
     <div className="chan" key="+new">
       {!onNewSheet && naming && onNew
@@ -276,46 +308,41 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
     </div>
   );
 
-  const goalTile = ownWhys < 5 && (
+  const goalTile = !goalDismissed && mine.length < 10 && (
     <div className="chan goal-tile" key="+goal">
       <button
         type="button"
         className="goal-card"
-        aria-label={`Add 5 whys to shape your space, ${ownWhys} of 5 written`}
-        onClick={ev => waiting.length ? onOpen(waiting[0].id, ev) : onAddFirst?.()}
+        aria-label="Make it yours — save anything freely"
+        onClick={() => onAddFirst?.()}
       >
-        <span className="goal-art">
-          <span className="goal-top">
-            <span className="goal-count">{ownWhys} / 5</span>
-            <span className="goal-steps" aria-hidden="true">
-              {[0, 1, 2, 3, 4].map(n => <span key={n} className={n < ownWhys ? 'on' : ''} />)}
+        <span className="goal-art" style={{ background: 'var(--card)', color: 'var(--ink)', boxShadow: 'inset 0 0 0 1px var(--line)' }}>
+          <span className="goal-top" style={{ paddingRight: 28 }}>
+            <span className="goal-count" style={{ color: 'var(--ink3)' }}>
+              {ownWhys > 0 ? `Your space · ${plural(ownWhys, 'note')}` : 'Your space'}
             </span>
           </span>
           <span className="goal-copy">
-            <b>Add 5 whys to shape your space</b>
-            <span>{waiting.length ? 'Add a line to your next item' : 'Save something with a one-line why'}</span>
+            <b style={{ color: 'var(--ink)' }}>Make it yours</b>
+            <span style={{ color: 'var(--ink3)' }}>Save anything freely — add a line whenever something clicks</span>
           </span>
         </span>
+      </button>
+      <button
+        type="button"
+        className="icon"
+        aria-label="Dismiss studio note"
+        title="Dismiss"
+        onClick={dismissGoal}
+        style={{ position: 'absolute', top: 10, right: 10, width: 28, height: 28, color: 'var(--ink3)', borderRadius: 'var(--r)', zIndex: 2 }}
+      >
+        <Icon d={I.close} size={12} />
       </button>
     </div>
   );
 
   return (
     <div className="home">
-      {view === 'projects' && ownWhys >= 5 && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
-        <button type="button" className="waiting-bar" onClick={ev => onOpen(waiting[0].id, ev)}>
-          <span className="waiting-thumbs" aria-hidden>
-            {waiting.slice(0, 3).map(e => e.imageFile
-              ? <img key={e.id} src={media(e.imageFile)} alt="" />
-              : <span key={e.id} className="waiting-dot">{displayTitle(e).slice(0, 1)}</span>)}
-          </span>
-          <span className="waiting-copy">
-            <b>{waiting.length} {waiting.length === 1 ? 'item' : 'items'} waiting for a why</b>
-            <span>Tap to add a line and shape your space</span>
-          </span>
-          <Icon d={I.right} size={15} />
-        </button>
-      </section>}
       {view === 'projects' && (
         <section className="chans" aria-label="Collections">
           {inboxStat && chan(inboxStat, true)}

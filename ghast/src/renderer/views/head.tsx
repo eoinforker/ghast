@@ -26,7 +26,7 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onS
   onStandards?: () => void; onBoard?: () => void; onShare?: () => void;
 }) {
   const kept = entries.length, whys = entries.filter(hasWhy).length;
-  const facts = [kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty', ...(kept && whys ? [`${whys.toLocaleString()} with a why`] : [])].join(' · ');
+  const facts = [kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty', ...(kept && whys ? [`${whys.toLocaleString()} noted`] : [])].join(' · ');
   const standards = doc.principles.filter(p => !p.struck && p.cites.length).slice(0, 3);
   const swatches = doc.palette.slice(0, 5);
   const showTaste = kept >= 2 && (swatches.length > 0 || standards.length > 0 || (!meta.example && !!onShare));

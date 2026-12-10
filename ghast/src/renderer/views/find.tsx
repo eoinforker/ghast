@@ -1,8 +1,9 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FIND_COLORS, FIND_KINDS, FIND_WHEN, MAX_FIND_COLORS, SEARCH_OPERATORS,
-  FindFilters, FindKind, FindWhen, Found, SearchOperator,
-  findEntries, hsvToRgb, parseHex, parseSearchQuery, resolveActiveColors, rgbToHex, rgbToHsv,
+  FIND_COLORS, FIND_KINDS, FIND_WHEN, MAX_FIND_COLORS,
+  FindFilters, FindKind, FindWhen, Found, SearchSuggestion, SearchSuggestionsResult,
+  applySearchSuggestion, findEntries, hsvToRgb, parseHex, parseSearchQuery,
+  resolveActiveColors, rgbToHex, rgbToHsv, suggestSearchItems,
 } from '../../core/find';
 import { Entry, isImageFile } from '../../core/types';
 import { layered } from '../dialog';
@@ -12,22 +13,26 @@ import './find.css';
 
 export interface FindState { q: string; scope: string | null; seq: number }
 
-const WHEEL_DOTS: readonly { cx: number; cy: number; fill: string }[] = [
-  { cx: 10, cy: 3.6, fill: '#e5484d' },
-  { cx: 14.5, cy: 5.5, fill: '#f76b15' },
-  { cx: 16.4, cy: 10, fill: '#e5b800' },
-  { cx: 14.5, cy: 14.5, fill: '#30a46c' },
-  { cx: 10, cy: 16.4, fill: '#00a2c7' },
-  { cx: 5.5, cy: 14.5, fill: '#3e63dd' },
-  { cx: 3.6, cy: 10, fill: '#6e56cf' },
-  { cx: 5.5, cy: 5.5, fill: '#d6409f' },
+const GHAST_SWATCH_TILES: readonly { x: number; y: number; fill: string }[] = [
+  { x: 3, y: 3, fill: 'var(--ink)' },
+  { x: 10, y: 3, fill: '#c45335' },
+  { x: 3, y: 10, fill: '#d69b3a' },
+  { x: 10, y: 10, fill: '#0c7a57' },
 ];
 
-function ColorWheelIcon() {
+function ColorSwatchIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      {WHEEL_DOTS.map((dot, idx) => (
-        <circle key={idx} cx={dot.cx} cy={dot.cy} r="1.8" fill={dot.fill} />
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      {GHAST_SWATCH_TILES.map((tile, idx) => (
+        <rect
+          key={idx}
+          x={tile.x}
+          y={tile.y}
+          width="5"
+          height="5"
+          rx="1.2"
+          fill={tile.fill}
+        />
       ))}
     </svg>
   );
@@ -295,88 +300,136 @@ function ColorPickerPopover({
   );
 }
 
-function OperatorsPopover({
-  onInsert,
-  onClose,
+function SearchAutocompleteTray({
+  suggestions,
+  activeIdx,
+  onHover,
+  onPick,
 }: {
-  onInsert: (op: SearchOperator) => void;
-  onClose: () => void;
+  suggestions: SearchSuggestionsResult;
+  activeIdx: number;
+  onHover: (idx: number) => void;
+  onPick: (item: SearchSuggestion) => void;
 }) {
-  const [idx, setIdx] = useState(0);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const { items, emptyMode } = suggestions;
 
-  useEffect(() => {
-    menuRef.current?.focus({ preventScroll: true });
-  }, []);
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      e.stopPropagation();
-      setIdx(i => (i + 1) % SEARCH_OPERATORS.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      e.stopPropagation();
-      setIdx(i => (i - 1 + SEARCH_OPERATORS.length) % SEARCH_OPERATORS.length);
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      e.stopPropagation();
-      setIdx(0);
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      e.stopPropagation();
-      setIdx(SEARCH_OPERATORS.length - 1);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      e.stopPropagation();
-      onInsert(SEARCH_OPERATORS[idx]);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      onClose();
-    }
-  };
+  if (emptyMode) {
+    const colItems = items.filter(it => it.group === 'collections');
+    const filterItems = items.filter(it => it.group === 'filters');
+    return (
+      <div
+        id="find-suggest-list"
+        className="find-suggest"
+        role="listbox"
+        aria-label="Search suggestions"
+        onMouseDown={e => e.preventDefault()}
+        onClick={e => e.stopPropagation()}
+      >
+        {colItems.length > 0 && (
+          <div className="find-ac-group">
+            <div className="find-ac-head">
+              <span>Collections</span>
+            </div>
+            <div className="find-ac-pills">
+              {colItems.map(item => {
+                const flatIdx = items.indexOf(item);
+                const active = flatIdx === activeIdx;
+                return (
+                  <button
+                    key={item.id}
+                    id={`find-ac-${flatIdx}`}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    className={`find-ac-pill${active ? ' active' : ''}`}
+                    onMouseEnter={() => onHover(flatIdx)}
+                    onClick={() => onPick(item)}
+                  >
+                    <span className="find-ac-pill-label">{item.label}</span>
+                    <span className="find-ac-pill-meta">{item.detail}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        {filterItems.length > 0 && (
+          <div className="find-ac-group">
+            <div className="find-ac-head">
+              <span>Search filters</span>
+              <span className="find-ac-hint">↑↓ · Tab · Enter</span>
+            </div>
+            <div className="find-ac-pills">
+              {filterItems.map(item => {
+                const flatIdx = items.indexOf(item);
+                const active = flatIdx === activeIdx;
+                return (
+                  <button
+                    key={item.id}
+                    id={`find-ac-${flatIdx}`}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    className={`find-ac-pill find-ac-filter-pill${active ? ' active' : ''}`}
+                    title={item.detail}
+                    onMouseEnter={() => onHover(flatIdx)}
+                    onClick={() => onPick(item)}
+                  >
+                    <span className="find-ac-pill-tok">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
-      ref={menuRef}
-      tabIndex={-1}
-      className="find-ops-pop"
-      role="menu"
-      aria-label="Search operators"
+      id="find-suggest-list"
+      className="find-suggest"
+      role="listbox"
+      aria-label="Search suggestions"
+      onMouseDown={e => e.preventDefault()}
       onClick={e => e.stopPropagation()}
-      onKeyDown={handleKeyDown}
     >
-      <div className="find-ops-head">
-        <span>Search operators</span>
-        <span className="find-ops-hint">↑↓ · Enter</span>
+      <div className="find-ac-head">
+        <span>{suggestions.inValueMode ? 'Filter values' : 'Search filters'}</span>
+        <span className="find-ac-hint">↑↓ · Tab · Enter</span>
       </div>
-      <div className="find-ops-list">
-        {SEARCH_OPERATORS.map((op, i) => (
-          <button
-            key={op.token}
-            type="button"
-            role="menuitem"
-            className={`find-ops-row${i === idx ? ' active' : ''}`}
-            onMouseEnter={() => setIdx(i)}
-            onClick={() => onInsert(op)}
-          >
-            <span className="find-ops-tok">{op.token}</span>
-            <span className="find-ops-copy">
-              <b>{op.description}</b>
-              <em>{op.values}</em>
-            </span>
-          </button>
-        ))}
+      <div className="find-ac-list">
+        {items.map((item, i) => {
+          const active = i === activeIdx;
+          return (
+            <button
+              key={item.id}
+              id={`find-ac-${i}`}
+              type="button"
+              role="option"
+              aria-selected={active}
+              className={`find-ac-row${active ? ' active' : ''}`}
+              onMouseEnter={() => onHover(i)}
+              onClick={() => onPick(item)}
+            >
+              <span className="find-ac-tok">
+                {item.swatch && <i className="find-color-dot" style={{ background: item.swatch }} />}
+                <span>{item.label}</span>
+              </span>
+              <span className="find-ac-detail">{item.detail}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
 }
 
 /**
- * Search as a page (Are.na's search + Cosmos visual colour picker): the words at the top, large and still editable;
- * chromatic 2D multi-colour popover and interactive operator menu right in the bar; quiet chips for Ghast's own
- * dimensions; results held smoothly between keystrokes with matched words marked right in the serif why.
+ * Search as a page: large editable search field with unified inline collections & operator autocomplete directly
+ * underneath, Ghast's geometric 2×2 swatch button opening the 2D canvas multi-colour picker, quiet chips and side
+ * filters, and smooth result holding between keystrokes.
  */
 export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, onQuery }: {
   find: FindState; entries: Entry[]; blocked: boolean;
@@ -384,10 +437,20 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
 }) {
   const [f, setF] = useState<FindFilters>({ project: find.scope, when: 'any' });
   const [q, setQ] = useState(find.q);
-  const [openPop, setOpenPop] = useState<'color' | 'ops' | null>(null);
+  const [cursor, setCursor] = useState(find.q.length);
+  const [colorOpen, setColorOpen] = useState(false);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const [acIdx, setAcIdx] = useState(-1);
   const dq = useDeferredValue(q);
-  useEffect(() => { setQ(find.q); setF({ project: find.scope, when: 'any' }); setOpenPop(null); }, [find.seq]);
-  useEffect(() => { setQ(find.q); }, [find.q]);
+  useEffect(() => {
+    setQ(find.q);
+    setCursor(find.q.length);
+    setF({ project: find.scope, when: 'any' });
+    setColorOpen(false);
+    setTrayOpen(false);
+    setAcIdx(-1);
+  }, [find.seq]);
+  useEffect(() => { setQ(find.q); setCursor(find.q.length); }, [find.q]);
   const mine = entries;
   useColours(mine);
   const readingColours = useMemo(() => mine.some(e => isImageFile(e.imageFile) && !e.colours && !/\.(heic|avif|bmp)$/i.test(e.imageFile!)), [mine]);
@@ -395,6 +458,27 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   const parsedQuery = useMemo(() => parseSearchQuery(dq), [dq]);
   const pickerColors = useMemo(() => resolveActiveColors(f), [f.colors, f.color]);
   const allActiveColors = useMemo(() => resolveActiveColors(f, parsedQuery.filters.colors), [f.colors, f.color, parsedQuery.filters.colors]);
+
+  const allCollections = useMemo(() => {
+    const by = new Map<string, number>();
+    for (const e of mine) {
+      if (!e.project) continue;
+      by.set(e.project, (by.get(e.project) ?? 0) + 1);
+    }
+    return [...by]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({ name, count }));
+  }, [mine]);
+
+  const suggestions = useMemo(
+    () => suggestSearchItems(q, cursor, allCollections, { activeProject: f.project }),
+    [q, cursor, allCollections, f.project],
+  );
+  const showTray = trayOpen && !colorOpen && suggestions.items.length > 0;
+
+  useEffect(() => {
+    setAcIdx(suggestions.inValueMode && suggestions.items.length > 0 ? 0 : -1);
+  }, [q, cursor, suggestions.inValueMode, suggestions.items.length]);
 
   const activeFilter = !!(
     f.kind || (f.why && f.why !== 'any') || f.deadEnd || f.source ||
@@ -438,15 +522,18 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!openPop) return;
+    if (!colorOpen && !trayOpen) return;
     const onDown = (e: PointerEvent) => {
-      if (barRef.current && !barRef.current.contains(e.target as Node)) setOpenPop(null);
+      if (barRef.current && !barRef.current.contains(e.target as Node)) {
+        setColorOpen(false);
+        setTrayOpen(false);
+      }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && colorOpen) {
         e.preventDefault();
         e.stopPropagation();
-        setOpenPop(null);
+        setColorOpen(false);
         field.current?.focus();
       }
     };
@@ -456,18 +543,18 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('keydown', onKey, true);
     };
-  }, [openPop]);
+  }, [colorOpen, trayOpen]);
 
   useEffect(() => {
     if (blocked) return;
     const key = (e: KeyboardEvent) => {
-      if (layered() || openPop || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (layered() || colorOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Escape' && !(e.target as HTMLElement).closest?.('input')) { e.preventDefault(); onDismiss(); }
       if (e.key === '/' && !/INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName)) { e.preventDefault(); field.current?.focus(); }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [blocked, openPop]);
+  }, [blocked, colorOpen, onDismiss]);
 
   const set = (o: FindFilters) => setF(x => ({ ...x, ...o }));
 
@@ -483,7 +570,7 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
       if (pickerColors.length < MAX_FIND_COLORS) setColors([...pickerColors, norm]);
       else setColors([...pickerColors.slice(0, MAX_FIND_COLORS - 1), norm]);
     }
-    if (closeAfter) setOpenPop(null);
+    if (closeAfter) setColorOpen(false);
   };
 
   const toggleSwatch = (hex: string) => {
@@ -497,16 +584,24 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
     setColors(pickerColors.filter(c => c !== hex));
   };
 
-  const insertOperator = (op: SearchOperator) => {
-    const needsSpace = q.length > 0 && !/\s$/.test(q);
-    const next = `${q}${needsSpace ? ' ' : ''}${op.insert}`;
-    setQ(next);
-    setOpenPop(null);
+  const pickSuggestion = (item: SearchSuggestion) => {
+    if (item.action === 'scope' && item.project) {
+      set({ project: item.project });
+      setTrayOpen(false);
+      setAcIdx(-1);
+      requestAnimationFrame(() => { field.current?.focus(); });
+      return;
+    }
+    const { nextQuery, nextCursor } = applySearchSuggestion(q, suggestions, item);
+    setQ(nextQuery);
+    setCursor(nextCursor);
+    setTrayOpen(!!item.keepOpen);
+    setAcIdx(-1);
     requestAnimationFrame(() => {
       const el = field.current;
       if (!el) return;
       el.focus();
-      el.setSelectionRange(next.length, next.length);
+      el.setSelectionRange(nextCursor, nextCursor);
     });
   };
 
@@ -549,81 +644,133 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             <input
               ref={field}
               value={q}
+              role="combobox"
               aria-label="Search"
+              aria-autocomplete="list"
+              aria-expanded={showTray}
+              aria-controls={showTray ? 'find-suggest-list' : undefined}
+              aria-activedescendant={showTray && acIdx >= 0 ? `find-ac-${acIdx}` : undefined}
               spellCheck={false}
               placeholder={f.project || pickerColors.length > 0 ? 'Search…' : 'Search everything…'}
-              onChange={e => setQ(e.target.value)}
-              onBlur={() => q.trim() && onQuery(q.trim())}
+              onFocus={e => {
+                setColorOpen(false);
+                setCursor(e.currentTarget.selectionStart ?? e.currentTarget.value.length);
+                setTrayOpen(true);
+              }}
+              onClick={e => {
+                setCursor(e.currentTarget.selectionStart ?? e.currentTarget.value.length);
+                setTrayOpen(true);
+              }}
+              onChange={e => {
+                const nextVal = e.target.value;
+                setQ(nextVal);
+                setCursor(e.target.selectionStart ?? nextVal.length);
+                setTrayOpen(true);
+                if (colorOpen) setColorOpen(false);
+              }}
+              onKeyUp={e => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+                  setCursor(e.currentTarget.selectionStart ?? e.currentTarget.value.length);
+                }
+              }}
+              onBlur={() => {
+                setTrayOpen(false);
+                if (q.trim()) onQuery(q.trim());
+              }}
               onKeyDown={e => {
+                if (e.key === 'ArrowDown') {
+                  if (showTray) {
+                    e.preventDefault();
+                    setAcIdx(i => (i + 1) % suggestions.items.length);
+                  } else if (!colorOpen && suggestions.items.length > 0) {
+                    e.preventDefault();
+                    setTrayOpen(true);
+                    setAcIdx(0);
+                  }
+                  return;
+                }
+                if (e.key === 'ArrowUp' && showTray) {
+                  e.preventDefault();
+                  setAcIdx(i => (i <= 0 ? suggestions.items.length - 1 : i - 1));
+                  return;
+                }
+                if (e.key === 'Tab' && showTray) {
+                  e.preventDefault();
+                  const pick = suggestions.items[acIdx >= 0 ? acIdx : 0];
+                  if (pick) pickSuggestion(pick);
+                  return;
+                }
                 if (e.key === 'Escape') {
                   e.preventDefault();
                   e.stopPropagation();
-                  if (openPop) setOpenPop(null);
-                  else if (q) setQ('');
+                  if (colorOpen) setColorOpen(false);
+                  else if (showTray) setTrayOpen(false);
+                  else if (q) { setQ(''); setCursor(0); }
                   else onDismiss();
+                  return;
                 }
                 if (e.key === 'Backspace' && !q) {
                   if (pickerColors.length) setColors(pickerColors.slice(0, -1));
                   else if (f.project) set({ project: null });
+                  return;
                 }
-                if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                if (e.key === 'Enter') {
+                  if (showTray && acIdx >= 0 && suggestions.items[acIdx]) {
+                    e.preventDefault();
+                    pickSuggestion(suggestions.items[acIdx]);
+                    return;
+                  }
+                  setTrayOpen(false);
+                  (e.target as HTMLInputElement).blur();
+                }
               }}
             />
             <div className="find-q-tools" onClick={e => e.stopPropagation()}>
               <button
                 type="button"
-                className={`find-tool-btn find-ops-btn${openPop === 'ops' ? ' on' : ''}`}
-                title="Search operators"
-                aria-label="Search operators"
-                aria-expanded={openPop === 'ops'}
-                aria-haspopup="menu"
-                onClick={() => setOpenPop(p => p === 'ops' ? null : 'ops')}
-              >
-                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M2.5 4h11M4.5 8h7M6.5 12h3" />
-                </svg>
-                <span>Operators</span>
-              </button>
-              <button
-                type="button"
-                className={`find-tool-btn find-color-btn${openPop === 'color' || pickerColors.length > 0 ? ' on' : ''}`}
+                className={`find-tool-btn find-color-btn${colorOpen || pickerColors.length > 0 ? ' on' : ''}`}
                 title="Color search"
                 aria-label="Color search"
-                aria-expanded={openPop === 'color'}
+                aria-expanded={colorOpen}
                 aria-haspopup="dialog"
-                onClick={() => setOpenPop(p => p === 'color' ? null : 'color')}
+                onClick={() => {
+                  setColorOpen(o => !o);
+                  setTrayOpen(false);
+                }}
               >
-                <ColorWheelIcon />
+                <ColorSwatchIcon />
                 {pickerColors.length > 0 && <em className="find-color-badge">{pickerColors.length}</em>}
               </button>
             </div>
           </div>
 
-          {openPop === 'color' && (
+          {showTray && (
+            <SearchAutocompleteTray
+              suggestions={suggestions}
+              activeIdx={acIdx}
+              onHover={setAcIdx}
+              onPick={pickSuggestion}
+            />
+          )}
+
+          {colorOpen && (
             <ColorPickerPopover
               activeColors={pickerColors}
               onAddColor={addColor}
               onToggleSwatch={toggleSwatch}
               onClearColors={() => setColors([])}
-              onClose={() => setOpenPop(null)}
-            />
-          )}
-
-          {openPop === 'ops' && (
-            <OperatorsPopover
-              onInsert={insertOperator}
-              onClose={() => { setOpenPop(null); field.current?.focus(); }}
+              onClose={() => setColorOpen(false)}
             />
           )}
         </div>
 
         <div className="find-chips" role="group" aria-label="Quick filters">
-          <button className={f.why === 'no' ? 'on' : ''} aria-pressed={f.why === 'no'} onClick={() => set({ why: f.why === 'no' ? 'any' : 'no' })}>Missing reasons</button>
+          <button className={f.why === 'no' ? 'on' : ''} aria-pressed={f.why === 'no'} onClick={() => set({ why: f.why === 'no' ? 'any' : 'no' })}>No notes</button>
           <button className={f.kind === 'decision' ? 'on' : ''} aria-pressed={f.kind === 'decision'} onClick={() => set({ kind: f.kind === 'decision' ? null : 'decision' })}>Decisions</button>
           <button className={f.deadEnd ? 'on' : ''} aria-pressed={!!f.deadEnd} onClick={() => set({ deadEnd: !f.deadEnd })}>Tried and dropped</button>
           <button className={f.when === 'week' ? 'on' : ''} aria-pressed={f.when === 'week'} onClick={() => set({ when: f.when === 'week' ? 'any' : 'week' })}>Past week</button>
         </div>
-        <p className="find-count" role="status">{shown.length ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} found by their why` : ''}</> : !q.trim() && !activeFilter ? 'Type to search every title and why, or pick a filter.' : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
+        <p className="find-count" role="status">{shown.length ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} matched in notes` : ''}</> : !q.trim() && !activeFilter ? 'Type to search titles and notes, or pick a filter.' : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
       </header>
       <div className="find-body">
         <aside className="find-filters" aria-label="Filters">
@@ -636,10 +783,10 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             {projects.slice(0, 12).map(([p, n]) => opt(f.project === p, p, n, () => set({ project: f.project === p ? null : p }), 'p:' + p))}
             {f.project && !projects.some(([p]) => p === f.project) && opt(true, f.project, 0, () => set({ project: null }), 'p:' + f.project)}
           </div>}
-          <div role="group" aria-label="Why"><h4>Why</h4>
-            {opt(!f.why || f.why === 'any', 'With or without', null, () => set({ why: 'any' }))}
-            {opt(f.why === true || f.why === 'yes', 'With a why', whys, () => set({ why: (f.why === true || f.why === 'yes') ? 'any' : 'yes' }))}
-            {opt(f.why === 'no', 'Waiting for a why', noWhys, () => set({ why: f.why === 'no' ? 'any' : 'no' }))}
+          <div role="group" aria-label="Notes"><h4>Notes</h4>
+            {opt(!f.why || f.why === 'any', 'All items', null, () => set({ why: 'any' }))}
+            {opt(f.why === true || f.why === 'yes', 'With notes', whys, () => set({ why: (f.why === true || f.why === 'yes') ? 'any' : 'yes' }))}
+            {opt(f.why === 'no', 'No notes', noWhys, () => set({ why: f.why === 'no' ? 'any' : 'no' }))}
           </div>
           <div role="group" aria-label="When"><h4>When</h4>
             {FIND_WHEN.map(w => opt((f.when ?? 'any') === w.id, w.name, null, () => set({ when: w.id as FindWhen }), w.id))}
@@ -650,10 +797,10 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             <Block entry={x.e} why highlight={dq} onClick={() => onOpen(x.e.id)} />
             <span className="find-why">{[where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ')}</span>
           </div>)}
-        </div> : <div className="find-empty"><p>{allActiveColors.length > 0 && readingColours ? 'Reading the colours of your kept pictures…' : q.trim() ? 'Try fewer words, an operator like what:image, or the start of a word.' : allActiveColors.length > 0 ? 'No kept pictures match those colours closely yet.' : ''}</p></div>}
+        </div> : <div className="find-empty"><p>{allActiveColors.length > 0 && readingColours ? 'Reading the colours of your kept pictures…' : q.trim() ? 'Try fewer words, a filter like what:image, or the start of a word.' : allActiveColors.length > 0 ? 'No kept pictures match those colours closely yet.' : ''}</p></div>}
       </div>
     </div>
   );
 }
 
-const where = (x: Found) => x.in === 'why' ? 'Found in its why' : x.in === 'words' ? 'Found in its details' : '';
+const where = (x: Found) => x.in === 'why' ? 'Matched in notes' : x.in === 'words' ? 'Matched in details' : '';

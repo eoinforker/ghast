@@ -63,7 +63,7 @@
     var modeMeta = {
       grid: { phrase: 'the reason it stays', title: 'A rough sea with gulls · film', why: 'Grey waves breaking hard on dark stone, and the gulls hold the one open band of sky.' },
       board: { phrase: 'how works sit beside each other', title: 'Natural System of Colours, Harris', why: 'Take the pairs from opposite sides of the wheel. Red on green for June.' },
-      standards: { phrase: 'standards written from your words', title: 'Living standards · distilled automatically', why: 'Every principle traces straight back to the work and the line you wrote on it.' }
+      standards: { phrase: 'standards grown from your notes', title: 'Living standards · from your optional notes', why: 'Whenever you leave a line, every principle traces straight back to the piece behind it.' }
     };
 
     var setPhrase = function (next) {

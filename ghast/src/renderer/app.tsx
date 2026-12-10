@@ -53,7 +53,7 @@ import { DeadEnds, LibHead, MoreIcon, OnlyLine, ProjectHead, useStandards } from
 import { YouMenu } from './views/you';
 import { SORTS, TYPES, applyFilter, filterLabel, typeCounts } from '../core/filter';
 import { APPEARANCES, applyLook } from '../core/look';
-import { projectWhys, waitingForWhy } from '../core/why';
+import { projectWhys } from '../core/why';
 
 type Tab = 'blocks' | 'board' | 'standards' | 'timeline' | 'versions' | 'decisions' | 'dropped' | 'missing' | 'export';
 /** A project has three tabs; Items shows as a grid or as the Board. */
@@ -286,6 +286,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       const sig = JSON.stringify({
         about: p.about ?? '',
         items: items.map(e => [e.id, e.title, e.rationale, e.body, e.imageFile ?? '', !!e.neverShare, e.stage ?? '']),
+        order: state.themes[p.name]?.order ?? null,
         board: state.themes[p.name]?.canvas ?? null,
       });
       next.set(p.name, sig);
@@ -844,13 +845,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const everything = lib !== 'blocks' ? '' : (() => {
     const mine = state.entries.filter(e => !e.example), all = mine.length ? mine : state.entries;
     const n = all.length, w = all.filter(hasWhy).length, p = new Set(all.map(e => e.project)).size;
-    return n ? `${n.toLocaleString()} item${n === 1 ? '' : 's'} in ${p} collection${p === 1 ? '' : 's'} · ${w.toLocaleString()} with a why` : 'Nothing kept yet';
+    return n ? [`${n.toLocaleString()} item${n === 1 ? '' : 's'} in ${p} collection${p === 1 ? '' : 's'}`, ...(w ? [`${w.toLocaleString()} noted`] : [])].join(' · ') : 'Nothing kept yet';
   })();
   // Projects by when something last went into them: the chips a saved thing can be moved to in one tap.
   const recentNames = (() => { const at = new Map<string, string>(); for (const e of state.entries) if (!e.example && (at.get(e.project) ?? '') < e.createdAt) at.set(e.project, e.createdAt); return names.filter(n => !state.projects.find(p => p.name === n)?.example).sort((x, y) => (at.get(y) ?? '').localeCompare(at.get(x) ?? '')).slice(0, 6); })();
   const toLibrary = () => { setAsked(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setLib('projects'); setView('home'); };
-  // What was kept lately without a why, across the person's own work: said on the library, never counted as a badge.
-  const waitingN = waitingForWhy(state.entries, state.projects).length;
   // The grid's filter is there wherever the grid is.
   const gridShown = !asked && !found && ((view === 'project' && tab === 'blocks') || (view === 'home' && lib === 'blocks'));
   const shownCount = view === 'project' && (tab === 'blocks' || tab === 'board') ? applyFilter(entries, opts, { board: state.themes[current ?? ''], only: opts.only?.ids }).length : 0;
@@ -861,8 +860,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
     const mineE = state.entries.filter(e => !e.example), all = mineE.length ? mineE : state.entries;
     // As many projects as there are tiles of the person's own under it: an empty Inbox is a tile too. The examples
     // are in a band of their own and aren't counted.
-    const n = all.length, p = state.projects.filter(x => !x.archived && !x.example).length, w = waitingN;
-    return [`${p} collection${p === 1 ? '' : 's'}`, `${n.toLocaleString()} item${n === 1 ? '' : 's'}`, ...(w ? [`${w} waiting for a why`] : [])].join(' · ');
+    const n = all.length, p = state.projects.filter(x => !x.archived && !x.example).length;
+    return [`${p} collection${p === 1 ? '' : 's'}`, `${n.toLocaleString()} item${n === 1 ? '' : 's'}`].join(' · ');
   })();
   const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'Everything', recap: 'Monthly recap', shared: 'Shared', rooms: 'Shared', people: 'Shared' };
   const libTitle = LIB_NAME[lib] ?? 'Library';
@@ -1142,7 +1141,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
               </>
             )}
             {/* The why, in the same card: optional, in the person's italic, kept with the note or the link by the same key. */}
-            {pop === 'link' && <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Why this?" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>}
+            {pop === 'link' && <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Add a note (optional)" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>}
             {/* Where it goes is a choice, not a label: the project on screen first, then the ones used lately, plus + New project. */}
             {current && <div className="saved-chips cp-into" role="radiogroup" aria-label="Into project">
               {[draftInto ?? current, current, ...recentNames].filter((p, i, a) => p && a.indexOf(p) === i).slice(0, 6).map(p => { const on = (draftInto ?? current) === p; return <button key={p} type="button" role="radio" aria-checked={on} className={on ? 'on' : ''} onClick={() => setDraftInto(p)}>{p}</button>; })}
@@ -1201,6 +1200,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
           currentProject={addToIds.length === 1 ? byId.get(addToIds[0])?.project : undefined}
           projects={state.projects}
           entries={state.entries}
+          themes={state.themes}
           onPick={name => moveIDs(addToIds, name)}
           onNewCollection={() => { movingInto.current = addToIds; setAddToIds(null); setSheet('newCollection'); }}
           onClose={() => setAddToIds(null)}
@@ -1352,7 +1352,7 @@ function SavedSheet({ kept, items, projects, onMove, onNewProject, onDone, start
         {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}
         {onNewProject && <NewProjectChip onTouch={() => setTouched(true)} onCreate={onNewProject} />}
       </div>
-      {!noWhy && <textarea rows={1} className="cp-why-line" aria-label="Why this? Optional" placeholder="Why this?" value={why} onFocus={() => setTouched(true)} onChange={e => { setWhy(e.target.value); setTouched(true); }} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onDone(why); } }} />}
+      {!noWhy && <textarea rows={1} className="cp-why-line" aria-label="Add a note (optional)" placeholder="Add a note (optional)" value={why} onFocus={() => setTouched(true)} onChange={e => { setWhy(e.target.value); setTouched(true); }} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); onDone(why); } }} />}
       <div className="row"><span /><button className="btn primary" onClick={() => onDone(why)}>Done</button></div>
     </Pop>
   );

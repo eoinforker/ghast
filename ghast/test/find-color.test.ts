@@ -1,7 +1,10 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   COLOR_MATCH_THRESHOLD, FIND_COLORS, MAX_FIND_COLORS, SEARCH_OPERATORS,
-  colorDistance, findEntries, highlightParts, hsvToRgb, parseHex, parseSearchQuery, rgbToHex, rgbToHsv,
+  applySearchSuggestion, colorDistance, findEntries, highlightParts, hsvToRgb,
+  parseHex, parseSearchQuery, rgbToHex, rgbToHsv, suggestSearchItems,
 } from '../src/core/find';
 import { Entry, newEntry } from '../src/core/types';
 
@@ -442,3 +445,101 @@ describe('findEntries Are.na-grade operator execution', () => {
     expect(findEntries(archive, 'status:chosen channel:Glasshouse').map(h => h.e.id).sort()).toEqual(['decision-svg', 'img-png']);
   });
 });
+
+describe('suggestSearchItems (unified inline search autocomplete)', () => {
+  const collections = [
+    { name: 'Glasshouse', count: 14 },
+    { name: 'Editorial Archive', count: 9 },
+    { name: 'Interfaces', count: 6 },
+    { name: 'Field Notes', count: 3 },
+  ];
+  const now = Date.UTC(2026, 5, 15, 12, 0, 0);
+
+  it('shows collections (1-click scope) and starter filters when input is empty', () => {
+    const res = suggestSearchItems('', 0, collections, { now });
+    expect(res.emptyMode).toBe(true);
+    expect(res.inValueMode).toBe(false);
+    const cols = res.items.filter(i => i.group === 'collections');
+    expect(cols.map(c => c.project)).toEqual(['Glasshouse', 'Editorial Archive', 'Interfaces', 'Field Notes']);
+    expect(cols.every(c => c.action === 'scope')).toBe(true);
+
+    const filters = res.items.filter(i => i.group === 'filters');
+    expect(filters.map(f => f.label)).toEqual([
+      'what:image', 'channel:…', 'file:…', 'after:…', 'before:…', 'fields:why', 'sort:old',
+    ]);
+
+    // Excludes active project scope from collection suggestions
+    const scoped = suggestSearchItems('', 0, collections, { activeProject: 'Glasshouse', now });
+    expect(scoped.items.filter(i => i.group === 'collections').map(c => c.project)).not.toContain('Glasshouse');
+  });
+
+  it('suggests matching operators for partial prefixes and hides for normal non-matching words', () => {
+    expect(suggestSearchItems('wh', 2, collections, { now }).items.map(i => i.label)).toEqual(['what:', 'why:']);
+    expect(suggestSearchItems('ch', 2, collections, { now }).items.map(i => i.label)).toEqual(['channel:']);
+    expect(suggestSearchItems('fi', 2, collections, { now }).items.map(i => i.label)).toEqual(['file:', 'fields:', 'channel:"Field Notes"']);
+    expect(suggestSearchItems('so', 2, collections, { now }).items.map(i => i.label)).toEqual(['sort:']);
+    expect(suggestSearchItems('st', 2, collections, { now }).items.map(i => i.label)).toEqual(['status:']);
+    expect(suggestSearchItems('af', 2, collections, { now }).items.map(i => i.label)).toEqual(['after:']);
+    expect(suggestSearchItems('be', 2, collections, { now }).items.map(i => i.label)).toEqual(['before:']);
+    expect(suggestSearchItems('co', 2, collections, { now }).items.map(i => i.label)).toEqual(['color:']);
+
+    // Collection name match without operator prefix
+    expect(suggestSearchItems('gl', 2, collections, { now }).items.map(i => i.label)).toEqual(['channel:Glasshouse']);
+
+    // Ordinary search words and URLs return zero suggestions so the results grid leads unobstructed
+    expect(suggestSearchItems('brutalist', 9, collections, { now }).items).toEqual([]);
+    expect(suggestSearchItems('ceramic', 7, collections, { now }).items).toEqual([]);
+    expect(suggestSearchItems('https://are.na/studio', 21, collections, { now }).items).toEqual([]);
+  });
+
+  it('dynamically suggests operator values, collections (with auto-quoting), dates, and colours', () => {
+    const whatAll = suggestSearchItems('what:', 5, collections, { now });
+    expect(whatAll.inValueMode).toBe(true);
+    expect(whatAll.items.map(i => i.label)).toEqual([
+      'what:image', 'what:video', 'what:note', 'what:link', 'what:quote', 'what:decision', 'what:all',
+    ]);
+    expect(suggestSearchItems('what:im', 7, collections, { now }).items.map(i => i.label)).toEqual(['what:image']);
+    // Exact unambiguous value hides tray cleanly
+    expect(suggestSearchItems('what:image', 10, collections, { now }).items).toEqual([]);
+
+    const fileVals = suggestSearchItems('file:', 5, collections, { now });
+    expect(fileVals.items.map(i => i.label)).toEqual(expect.arrayContaining(['file:mp4', 'file:png', 'file:pdf']));
+
+    const chVals = suggestSearchItems('channel:ed', 10, collections, { now });
+    expect(chVals.items.map(i => i.label)).toEqual(['channel:"Editorial Archive"']);
+    expect(chVals.items[0].insert).toBe('channel:"Editorial Archive" ');
+
+    const afterVals = suggestSearchItems('after:', 6, collections, { now });
+    expect(afterVals.items.map(i => i.label)).toEqual(['after:2026-06-08', 'after:2026-05-16', 'after:2026-01-01']);
+
+    const colorVals = suggestSearchItems('color:ter', 9, collections, { now });
+    expect(colorVals.items[0]).toMatchObject({ label: 'color:terracotta', swatch: '#c45335' });
+  });
+
+  it('chains remaining operators after a trailing space and replaces mid-query tokens cleanly', () => {
+    const afterSpace = suggestSearchItems('what:image ', 11, collections, { now });
+    expect(afterSpace.emptyMode).toBe(true);
+    expect(afterSpace.items.map(i => i.label)).not.toContain('what:image');
+    expect(afterSpace.items.map(i => i.label)).toContain('channel:…');
+    expect(afterSpace.items.map(i => i.label)).toContain('sort:old');
+
+    const mid = suggestSearchItems('what:im poster', 7, collections, { now });
+    const applied = applySearchSuggestion('what:im poster', mid, mid.items[0]);
+    expect(applied.nextQuery).toBe('what:image poster');
+    expect(applied.nextCursor).toBe('what:image '.length);
+  });
+
+  it('ships Ghast original 2x2 colour swatch icon with zero Operators button and zero pushy why copy', () => {
+    const findTsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'find.tsx'), 'utf8');
+    const findCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'find.css'), 'utf8');
+    expect(findTsx).not.toMatch(/find-ops-btn|OperatorsPopover|WHEEL_DOTS|ColorWheelIcon/);
+    expect(findTsx).not.toMatch(/Missing reasons|Waiting for a why/);
+    expect(findTsx).toMatch(/viewBox="0 0 18 18"/);
+    expect(findTsx).toContain("fill: 'var(--ink)'");
+    expect(findTsx).toContain('#c45335');
+    expect(findTsx).toContain('#d69b3a');
+    expect(findTsx).toContain('#0c7a57');
+    expect(findCss).toMatch(/\.find-swatch\s*\{[^}]*inset 0 0 0 1px var\(--edge\)/);
+  });
+});
+

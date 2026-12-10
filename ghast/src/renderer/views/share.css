@@ -1,14 +1,16 @@
-/* The one sharing sheet (share.tsx): one sentence of who can see it, then the page, the teams and the agents.
-   Separated by space and type, no rules; the chosen reach is a pale fill and a filled dot, nothing that moves. */
+/* The one sharing sheet (share.tsx): crisp status pill, 3-row visibility radios, compact 1-line confirm bar,
+   clean link box, and collapsed AI tools & MCP disclosure. Separated by space and type, zero rules. */
 
-.sh { display: grid; gap: 26px; padding-top: 4px; }
-.sh-who { display: flex; gap: 12px; align-items: flex-start; margin: 0; font: 400 25px/1.2 var(--argue); letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
-.sh-who svg { flex: none; margin-top: 5px; color: var(--ink2); }
-.sh .sh-sec { display: grid; gap: 8px; margin: 0; max-width: none; }
+.sh { display: grid; gap: 18px; padding-top: 2px; }
+.sh > * { min-width: 0; }
+.sh-who { display: inline-flex; align-items: center; gap: 7px; justify-self: start; margin: 0; padding: 5px 11px; border-radius: 999px; background: var(--fill); font: 500 12.5px/1.25 var(--sans); color: var(--ink2); }
+.sh-who svg { flex: none; color: var(--ink3); }
+.sh .sh-sec { display: grid; gap: 10px; margin: 0; max-width: none; }
+.sh .sh-sec > * { min-width: 0; }
 .sh-sec h4 { margin: 0; font: 500 12.5px/1.3 var(--sans); color: var(--ink3); }
-.sh-note { margin: 0; font: 400 12.5px/1.5 var(--sans); color: var(--ink3); }
+.sh-note { margin: 0; font: 400 12.5px/1.45 var(--sans); color: var(--ink3); }
 .sh-inline { font: inherit; color: var(--ink); text-decoration: none; font-weight: 500; }
-@media (hover: hover) and (pointer: fine) { .sh-inline:hover { color: var(--g-deep); } }
+@media (hover: hover) and (pointer: fine) { .sh-inline:hover { color: var(--ink2); } }
 
 .sh-reach { display: grid; gap: 2px; margin: 0 -10px; }
 .sh-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border-radius: var(--r); text-align: left; color: var(--ink); transition: background-color var(--t-quick) var(--ease); }
@@ -16,34 +18,44 @@
 .sh-opt:active { background: var(--fill2); }
 .sh-opt.on { background: var(--fill); }
 .sh-opt:disabled { opacity: .6; cursor: default; }
-.sh-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--fill); color: var(--ink2); }
+.sh-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--fill); color: var(--ink2); }
 .sh-opt.on .sh-ic { background: var(--ink); color: var(--paper); }
 .sh-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.sh-t b { font: 500 13.5px/1.35 var(--sans); }
-.sh-t em { font: 400 12.5px/1.4 var(--sans); font-style: normal; color: var(--ink3); }
+.sh-t b { font: 500 13.5px/1.3 var(--sans); color: var(--ink); }
+.sh-t em { font: 400 12.5px/1.35 var(--sans); font-style: normal; color: var(--ink3); }
 .sh-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--edge); transition: box-shadow var(--t-quick) var(--ease-swap); }
 .sh-opt.on .sh-dot { box-shadow: inset 0 0 0 5px var(--accent); }
 
-.sh-link { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 6px 6px 6px 12px; border-radius: var(--r); background: var(--fill); }
-.sh-url { flex: 1; min-width: 0; font: 400 12.5px/1.4 var(--mono); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Compact 1-line confirmation bar under the chosen reach. */
+.sh-ask { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: var(--r); background: var(--fill); }
+.sh-q { margin: 0; font: 500 13px/1.35 var(--sans); color: var(--ink); }
+.sh-ask .row { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+.sh-link { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; padding: 6px 6px 6px 12px; border-radius: var(--r); background: var(--fill); }
+.sh-url { flex: 1 1 140px; min-width: 0; font: 400 12px/1.4 var(--mono); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-link-acts { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
 .sh-link .btn:not(.quiet) { background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); }
 
 .sh .share-teams { margin: 0; }
 .sh .set-row { padding: 6px 0; }
+
+/* Collapsed AI tools & MCP disclosure: stays completely out of the way until opened. */
+.sh-more { display: grid; gap: 10px; }
+.sh-more > summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; cursor: pointer; list-style: none; font: 500 12.5px/1.3 var(--sans); color: var(--ink3); user-select: none; transition: color var(--t-quick) var(--ease); }
+.sh-more > summary::-webkit-details-marker { display: none; }
+.sh-more > summary::before { content: "\25B8"; font-size: 11px; transition: rotate var(--t-quick) var(--ease); }
+.sh-more[open] > summary::before { rotate: 90deg; }
+@media (hover: hover) and (pointer: fine) { .sh-more > summary:hover { color: var(--ink); } }
+.sh-more-body { padding-top: 2px; }
+
 .sh-agents { display: grid; gap: 10px; }
-.sh-agents .seg { justify-self: start; }
-.sh-agents .row { display: flex; gap: 6px; flex-wrap: wrap; }
-.sh > * { min-width: 0; }
-.sh-agents .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.sh-agents .seg { justify-self: start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .sh-agents .seg button { flex: none; }
-/* Asked in the sheet, under the choice: the question, what goes, and one button that does it. */
-.sh-ask { display: grid; gap: 6px; margin-top: 4px; padding: 12px; border-radius: var(--r); background: var(--fill); }
-.sh-q { margin: 0; font: 500 13.5px/1.35 var(--sans); color: var(--ink); }
-.sh-ask .row { display: flex; gap: 6px; margin-top: 6px; }
-.sh-error { margin: 0; font: 400 12.5px/1.5 var(--sans); color: var(--danger, #b3261e); }
+.sh-agents .row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.sh-error { margin: 0; font: 400 12.5px/1.45 var(--sans); color: var(--danger, #b3261e); }
 .sh-prog { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r); background: var(--fill); }
 .sh-prog-row { display: flex; justify-content: space-between; align-items: baseline; font: 500 12.5px/1.3 var(--sans); color: var(--ink2); }
 .sh-prog-row em { font-style: normal; color: var(--ink3); font-variant-numeric: tabular-nums; }
-.sh-bar { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.sh-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width var(--t-quick) var(--ease); }
-.sh .sh-sec > * { min-width: 0; } .sh-link { min-width: 0; max-width: 100%; }
+.sh-bar { height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.sh-bar i { display: block; height: 100%; border-radius: 999px; background: var(--ink); transition: width var(--t-quick) var(--ease); }

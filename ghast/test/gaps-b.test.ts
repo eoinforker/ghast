@@ -132,8 +132,10 @@ describe('the merely correct screens, raised', () => {
     expect(read('src/renderer/directions.css')).toMatch(/\.dl-dirs\.none \.dir-card\.new \.dir-state, \.dl-dirs\.none \.dir-card\.new \.dir-meta \{ display: none; \}/);
   });
 
-  it('the Library says what waits for a why, and All references says what it holds', () => {
-    expect(read('src/renderer/views/home.tsx')).toMatch(/className="waiting" aria-label="Waiting for a why"/);
+  it('the Library stays calm without a waiting-for-a-why banner, syncs covers to custom order, and Everything says what it holds', () => {
+    const home = read('src/renderer/views/home.tsx');
+    expect(home).not.toMatch(/className="waiting"|waiting for a why/i);
+    expect(home).toMatch(/orderProjectEntries\(list, state\.themes\[proj\]\)/);
     expect(read('src/renderer/app.tsx')).toMatch(/<LibHead title=\{lib === 'blocks' \|\| lib === 'recap' \? 'Library' : libTitle\} facts=\{lib === 'blocks' \? everything : lib === 'projects' \? libFacts :/);
   });
 

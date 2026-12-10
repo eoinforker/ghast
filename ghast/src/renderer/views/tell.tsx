@@ -1,121 +1,243 @@
 import { useMemo, useState } from 'react';
-import { LENSES, LensID, Skeleton, renderMarkdown, skeleton, sourceOf } from '../../core/story';
-import { Entry, KIND_LABEL, displayTitle, isAutomatic } from '../../core/types';
+import { LensID, sourceOf } from '../../core/story';
+import { Entry, KIND_LABEL, byTime, displayTitle, isVideoFile } from '../../core/types';
 import { call, fmtDay, media, onWeb } from '../api';
-import { OnComputer } from '../web';
 import { Empty, Icon, I, press } from '../parts';
 
+type ExportFormat = 'md' | 'json' | 'txt' | 'ai';
+
+const FORMATS: { id: ExportFormat; label: string; ext: string; mime: string }[] = [
+  { id: 'md', label: 'Markdown', ext: 'md', mime: 'text/markdown;charset=utf-8' },
+  { id: 'json', label: 'JSON', ext: 'json', mime: 'application/json;charset=utf-8' },
+  { id: 'txt', label: 'Plain text', ext: 'txt', mime: 'text/plain;charset=utf-8' },
+  { id: 'ai', label: 'Context for AI', ext: 'md', mime: 'text/markdown;charset=utf-8' },
+];
+
+const oneLine = (s: string) => s.replace(/\s*\n+\s*/g, ' ').trim();
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'collection';
+const fmtBytes = (n: number) => n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`;
+
+function toMarkdown(project: string, list: Entry[]): string {
+  const lines: string[] = [`# ${project}`, '', `${list.length} ${list.length === 1 ? 'item' : 'items'}`, ''];
+  for (const e of list) {
+    const src = sourceOf(e);
+    lines.push(`## ${displayTitle(e)}`);
+    const meta = [KIND_LABEL[e.kind], fmtDay(e.createdAt), src?.label].filter(Boolean).join(' · ');
+    lines.push(`_${meta}_`, '');
+    if (e.imageFile) lines.push(`![${displayTitle(e).replace(/[\[\]]/g, '')}](${e.imageFile})`, '');
+    if (e.mediaFile && isVideoFile(e.mediaFile)) lines.push(`[Video](${e.mediaFile})`, '');
+    if (e.body.trim() && e.body.trim() !== displayTitle(e)) {
+      lines.push(e.kind === 'text' ? e.body.trim().split('\n').map(l => `> ${l}`).join('\n') : e.body.trim(), '');
+    }
+    if (e.rationale.trim()) lines.push(e.rationale.trim(), '');
+    if (e.alternatives.trim()) lines.push(`Also considered: ${oneLine(e.alternatives)}`, '');
+    if (src?.href) lines.push(`Source: ${src.href}`, '');
+  }
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+function toJSON(project: string, list: Entry[]): string {
+  const items = list.map(e => {
+    const src = sourceOf(e);
+    const out: Record<string, unknown> = {
+      id: e.id,
+      title: displayTitle(e),
+      kind: e.kind,
+      createdAt: e.createdAt,
+    };
+    if (e.rationale.trim()) out.note = e.rationale.trim();
+    if (e.body.trim() && e.body.trim() !== displayTitle(e)) out.body = e.body.trim();
+    if (src?.href) out.url = src.href;
+    if (e.imageFile) out.image = e.imageFile;
+    if (e.mediaFile && isVideoFile(e.mediaFile)) out.media = e.mediaFile;
+    if (e.tags?.length) out.tags = e.tags;
+    if (e.status) out.status = e.status;
+    if (e.alternatives.trim()) out.alternatives = e.alternatives.trim();
+    return out;
+  });
+  return JSON.stringify({ collection: project, count: items.length, items }, null, 2) + '\n';
+}
+
+function toPlainText(project: string, list: Entry[]): string {
+  const lines: string[] = [`${project} (${list.length} ${list.length === 1 ? 'item' : 'items'})`, ''];
+  list.forEach((e, i) => {
+    const src = sourceOf(e);
+    lines.push(`${i + 1}. ${displayTitle(e)} (${KIND_LABEL[e.kind]}, ${fmtDay(e.createdAt)})`);
+    if (e.body.trim() && e.body.trim() !== displayTitle(e)) lines.push(`   ${oneLine(e.body)}`);
+    if (e.rationale.trim()) lines.push(`   Note: ${oneLine(e.rationale)}`);
+    if (src?.href) lines.push(`   Link: ${src.href}`);
+    lines.push('');
+  });
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+function toAIContext(project: string, list: Entry[]): string {
+  const shareable = list.filter(e => !e.neverShare);
+  const decisions = shareable.filter(e => e.kind === 'decision' || e.pivot || e.status === 'chosen');
+  const dropped = shareable.filter(e => e.verdict === 'deadEnd' || e.status === 'dropped');
+  const lines: string[] = [
+    `# Context: ${project}`,
+    '',
+    `${shareable.length} ${shareable.length === 1 ? 'item' : 'items'} exported from Ghast. Use the titles, notes, and links below as reference context.`,
+    '',
+  ];
+  if (decisions.length) {
+    lines.push('## Key choices', '');
+    for (const e of decisions) {
+      lines.push(`- ${displayTitle(e)}${e.rationale.trim() ? ` — ${oneLine(e.rationale)}` : ''}`);
+    }
+    lines.push('');
+  }
+  lines.push('## Items', '');
+  shareable.forEach((e, i) => {
+    const src = sourceOf(e);
+    lines.push(`${i + 1}. ${displayTitle(e)} [${KIND_LABEL[e.kind].toLowerCase()}, ${fmtDay(e.createdAt)}]`);
+    if (e.rationale.trim()) lines.push(`   Note: ${oneLine(e.rationale)}`);
+    if (e.body.trim() && e.body.trim() !== displayTitle(e)) lines.push(`   Text: ${oneLine(e.body).slice(0, 500)}`);
+    if (src?.href) lines.push(`   Source: ${src.href}`);
+    if (e.imageFile) lines.push(`   Image: ${e.imageFile}`);
+    if (e.alternatives.trim()) lines.push(`   Also considered: ${oneLine(e.alternatives)}`);
+  });
+  if (dropped.length) {
+    lines.push('', '## Dropped', '');
+    for (const e of dropped) {
+      lines.push(`- ${displayTitle(e)}${e.rationale.trim() ? ` — ${oneLine(e.rationale)}` : ''}`);
+    }
+  }
+  return lines.join('\n').trimEnd() + '\n';
+}
+
+function downloadFile(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /**
- * Telling it. The same archive, cut for whoever it's for: a coding
- * agent, this week's stakeholders, a startup, a larger company. Ghast
- * picks the moments and the order and quotes your reasons. Where a
- * reason is missing it says so; it doesn't write one.
+ * Export studio for a collection: Markdown, JSON, Plain text, and Context for AI.
+ * Clean live preview, 1-tap Copy & Download, and optional item browser without nagging.
  */
 export function Tell({ project, entries, onOpen, toast, lens, setLens }: { project: string; entries: Entry[]; onOpen: (id: string) => void; toast: (t: string) => void; lens: LensID; setLens: (l: LensID) => void }) {
-  const [days, setDays] = useState(7);
+  const [format, setFormat] = useState<ExportFormat>(() => lens === 'agent' ? 'ai' : 'md');
+  const [view, setView] = useState<'preview' | 'items'>('preview');
   const [busy, setBusy] = useState(false);
   const [mcp, setMcp] = useState<{ json: string; claudeCode: string } | null>(null);
-  const now = useMemo(() => entries.reduce((m, e) => Math.max(m, Date.parse(e.createdAt)), 0) || Date.now(), [entries]);
-  const since = lens === 'update' ? now - days * 86400_000 : undefined;
-  const s: Skeleton = useMemo(() => skeleton(lens, project, entries, { since, now }), [lens, project, entries, since]);
 
-  if (!entries.length) return <Empty title="Nothing to tell yet"><p className="quiet">Once the project has captures, Ghast can cut it for an agent, a team or a case study.</p></Empty>;
+  const list = useMemo(() => entries.filter(e => e.project === project).sort(byTime), [entries, project]);
 
-  const save = async (format: 'md' | 'html') => {
-    setBusy(true);
-    const r = await call('tell', project, lens, format, since);
-    setBusy(false);
-    toast(format === 'html' ? 'Opened as a page' : `Saved to ${r.folder}`);
+  const output = useMemo(() => {
+    if (format === 'json') return toJSON(project, list);
+    if (format === 'txt') return toPlainText(project, list);
+    if (format === 'ai') return toAIContext(project, list);
+    return toMarkdown(project, list);
+  }, [format, project, list]);
+
+  const fmt = FORMATS.find(f => f.id === format)!;
+  const filename = `${slugify(project)}${format === 'ai' ? '-context' : ''}.${fmt.ext}`;
+  const lineCount = useMemo(() => output.split('\n').length - 1, [output]);
+  const byteSize = useMemo(() => new Blob([output]).size, [output]);
+
+  if (!list.length) {
+    return <Empty title="Nothing to export yet"><p className="quiet">Add items to {project} to export as Markdown, JSON, plain text, or AI context.</p></Empty>;
+  }
+
+  const pickFormat = (next: ExportFormat) => {
+    setFormat(next);
+    if (next === 'ai' && lens !== 'agent') setLens('agent');
+    else if (next !== 'ai' && lens === 'agent') setLens('decisions');
   };
+
+  const copyOut = async () => {
+    await call('copy', output);
+    toast(`Copied ${fmt.label}`);
+  };
+
+  const downloadOut = () => {
+    downloadFile(filename, output, fmt.mime);
+    toast(`Downloaded ${filename}`);
+  };
+
   const handoff = async (agent: string) => {
     setBusy(true);
     const r = await call('handoff', project, { agent });
     setBusy(false);
-    toast(`${r.files} files handed off · prompt copied`);
+    toast(`${r.files} files exported · prompt copied`);
   };
 
   return (
-    <div className="tell">
-      <nav className="lenses">
-        <h4>Cut it for</h4>
-        {LENSES.map(l => (
-          <button key={l.id} className={l.id === lens ? 'on' : ''} onClick={() => setLens(l.id)}>
-            <span className="t">{l.name}</span><span className="m">{l.for}</span>
-          </button>
-        ))}
-        <p className="note">One archive, many tellings. Capturing is one job; this is the other.</p>
-      </nav>
+    <div className="exp">
+      <header className="exp-head">
+        <div className="exp-title">
+          <h2>Export</h2>
+          <p className="exp-meta">{project} · {list.length} {list.length === 1 ? 'item' : 'items'}</p>
+        </div>
+        <div className="exp-acts">
+          <button className="btn primary" disabled={busy} onClick={copyOut}><Icon d={I.copy} size={13} />Copy</button>
+          <button className="btn" disabled={busy} onClick={downloadOut}><Icon d={I.arena} size={13} />Download</button>
+          {!onWeb && format === 'ai' && <button className="btn quiet" disabled={busy} onClick={() => handoff('folder')}><Icon d={I.folder} size={13} />Folder</button>}
+        </div>
+      </header>
 
-      <div className="tell-main">
-        <header>
-          <div>
-            <h2>{s.lens.name}</h2>
-            <p>{s.lens.blurb}</p>
+      <div className="exp-bar">
+        <div className="seg" role="tablist" aria-label="Export format">
+          {FORMATS.map(f => (
+            <button key={f.id} role="tab" aria-selected={format === f.id} className={format === f.id ? 'on' : ''} onClick={() => pickFormat(f.id)}>{f.label}</button>
+          ))}
+        </div>
+        <div className="seg exp-view" role="tablist" aria-label="Export view">
+          <button role="tab" aria-selected={view === 'preview'} className={view === 'preview' ? 'on' : ''} onClick={() => setView('preview')}>Preview</button>
+          <button role="tab" aria-selected={view === 'items'} className={view === 'items' ? 'on' : ''} onClick={() => setView('items')}>Items</button>
+        </div>
+      </div>
+
+      {view === 'preview' ? (
+        <div className="exp-sheet mem-preview">
+          <div className="exp-sheet-bar">
+            <span className="exp-file">{filename}</span>
+            <span className="exp-stats">{lineCount} lines · {fmtBytes(byteSize)}</span>
           </div>
-          <div className="tell-actions">
-            {lens === 'update' && <div className="seg">{[7, 14, 30].map(d => <button key={d} className={days === d ? 'on' : ''} onClick={() => setDays(d)}>{d} days</button>)}</div>}
-            <button className="btn" disabled={busy} onClick={() => { call('copy', renderMarkdown(s, { bare: lens === 'agent' })); toast('Copied as Markdown'); }}><Icon d={I.copy} />Copy</button>
-            {!onWeb && lens !== 'agent' && <button className="btn" disabled={busy} onClick={() => save('html')}>Open as a page</button>}
-            {!onWeb && lens !== 'agent' && <button className="btn" disabled={busy} onClick={() => save('md')}>Save Markdown</button>}
-            {!onWeb && lens === 'agent' && <button className="btn" disabled={busy} onClick={() => handoff('folder')}><Icon d={I.folder} />Hand off folder</button>}
-            {!onWeb && lens === 'agent' && <button className="btn primary" disabled={busy} onClick={() => handoff('claude')}>Open in Claude Code</button>}
-          </div>
-        </header>
+          <pre className="exp-code">{output}</pre>
+        </div>
+      ) : (
+        <div className="exp-grid">
+          {list.map(e => {
+            const src = sourceOf(e);
+            return (
+              <figure key={e.id} className="exp-card" {...press(() => onOpen(e.id), displayTitle(e))}>
+                {e.imageFile
+                  ? <img src={media(e.imageFile)} loading="lazy" alt="" />
+                  : <div className="exp-words">{(e.kind === 'text' ? `“${e.body}”` : e.body || e.prompt || displayTitle(e)).slice(0, 220)}</div>}
+                <figcaption>
+                  <b>{displayTitle(e)}</b>
+                  <span className="m">{KIND_LABEL[e.kind]} · {fmtDay(e.createdAt)}{src ? ` · ${src.label}` : ''}</span>
+                  {e.rationale.trim() && <em>{e.rationale.trim()}</em>}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      )}
 
-        <p className="coverage">
-          <b>{s.explained} of {s.used}</b> moments here have a reason in your words.
-          {s.used > s.explained && <> The rest are marked <mark>yours to write</mark>.</>}
-        </p>
-
-        {onWeb && <OnComputer className="tell-web">{lens === 'agent' ? 'Handing a folder to a coding agent, and letting it ask Ghast directly, need the files on a computer.' : 'Saving this as a page or a file with its pictures needs the files on a computer.'} Copy works here.</OnComputer>}
-        {lens === 'agent' && !onWeb && (
+      {format === 'ai' && !onWeb && (
+        <details className="sh-more exp-mcp">
+          <summary>MCP server setup</summary>
           <div className="agent-box">
-            <p><b>Skip the handoff: let your agent ask Ghast directly.</b> Ghast ships a small MCP server, so Claude Code, Cursor or Codex can pull this context, look at a capture, or see how something evolved, without you dragging screenshots in. It answers only while the <b>Agents on this computer</b> switch is on (Settings, Agents), and turning it off stops it at once.</p>
-            {!mcp ? <button className="btn" onClick={async () => setMcp(await call('mcpConfig'))}>Show setup</button> : <>
+            <p>Connect Claude Code, Cursor, or Codex directly to this library via MCP.</p>
+            {!mcp ? <button className="btn" onClick={async () => setMcp(await call('mcpConfig'))}>Show config</button> : <>
               <label>Claude Code</label>
-              <pre {...press(() => { call('copy', mcp.claudeCode); toast('Command copied'); }, 'Copy the command')}>{mcp.claudeCode}</pre>
-              <label>Cursor, Codex and others (mcp.json)</label>
-              <pre {...press(() => { call('copy', mcp.json); toast('Config copied'); }, 'Copy the configuration')}>{mcp.json}</pre>
+              <pre {...press(() => { call('copy', mcp.claudeCode); toast('Command copied'); }, 'Copy command')}>{mcp.claudeCode}</pre>
+              <label>Cursor, Codex &amp; others (mcp.json)</label>
+              <pre {...press(() => { call('copy', mcp.json); toast('Config copied'); }, 'Copy config')}>{mcp.json}</pre>
             </>}
           </div>
-        )}
-
-        {!s.sections.length && <Empty title="Not enough for this cut yet"><p className="quiet">{lens === 'update' ? 'Nothing was decided or changed in this stretch. Try a longer one.' : 'This cut needs more of the kind of moments it’s built from.'}</p></Empty>}
-
-        {s.sections.map(sec => (
-          <section className="sk-section" key={sec.heading}>
-            <h3>{sec.heading}</h3>
-            {sec.ask && <p className="ask">{lens !== 'agent' && <mark>Yours to write</mark>} {sec.ask}</p>}
-            {(sec.threads ?? []).map(t => {
-              const pics = t.entries.filter(e => e.imageFile);
-              return (
-                <div className="sk-thread" key={t.id}>
-                  <h4>{t.title} <span>{t.entries.length} versions · {fmtDay(t.entries[0].createdAt)} → {fmtDay(t.entries[t.entries.length - 1].createdAt)}</span></h4>
-                  <div className="sk-strip">{pics.map(e => <figure key={e.id} {...press(() => onOpen(e.id), `Open the version from ${fmtDay(e.createdAt)}`)}><img src={media(e.imageFile)} loading="lazy" alt="" /><figcaption>{fmtDay(e.createdAt)}{e.rationale.trim() && <em>{e.rationale.trim()}</em>}</figcaption></figure>)}</div>
-                </div>
-              );
-            })}
-            {!!sec.entries.length && (
-              <div className="sk-grid">
-                {sec.entries.map(e => {
-                  const src = sourceOf(e);
-                  return (
-                    <figure key={e.id} {...press(() => onOpen(e.id))}>
-                      {e.imageFile ? <img src={media(e.imageFile)} loading="lazy" alt="" /> : <div className="sk-words">{(e.kind === 'text' ? `“${e.body}”` : e.body || e.prompt || '').slice(0, 240)}</div>}
-                      <figcaption>
-                        <b>{displayTitle(e)}</b>
-                        <span className="m">{KIND_LABEL[e.kind]} · {fmtDay(e.createdAt)}{src ? ` · ${src.label}` : ''}</span>
-                        {e.rationale.trim() ? <em>{e.rationale.trim()}</em> : (!isAutomatic(e) && e.kind !== 'text' && <span><mark>Why: yours to write</mark></span>)}
-                        {e.alternatives.trim() && <span className="alt">Also considered: {e.alternatives.trim()}</span>}
-                      </figcaption>
-                    </figure>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        ))}
-      </div>
+        </details>
+      )}
     </div>
   );
 }

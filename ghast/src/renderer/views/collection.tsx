@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { StarterWork, startersFor } from '../../core/starters';
-import { Entry, ProjectMeta, byTime, displayTitle, isAutomatic, validProjectName } from '../../core/types';
+import { Entry, ProjectMeta, ThemeBoard, byTime, displayTitle, isAutomatic, validProjectName } from '../../core/types';
 import { call, media } from '../api';
 import { useLayer, useLeave, useScrim, useSheetDrag } from '../dialog';
 import { Mark } from '../ghost';
 import { Icon, I } from '../parts';
+import { orderProjectEntries } from './home';
 import './collection.css';
 
 const CHECK = 'M3.2 8.4 6.6 11.8 12.8 4.4';
@@ -193,8 +194,8 @@ export function SuggestedFill({ project, allEntries, onAdd }: {
  * Cosmos-inspired "Add to…" collection picker sheet for phone & desktop:
  * Create new collection at top, then each collection with its thumbnail, count, and circular check.
  */
-export function AddToSheet({ ids, currentProject, projects, entries, onPick, onNewCollection, onClose }: {
-  ids: string[]; currentProject?: string; projects: ProjectMeta[]; entries: Entry[];
+export function AddToSheet({ ids, currentProject, projects, entries, themes, onPick, onNewCollection, onClose }: {
+  ids: string[]; currentProject?: string; projects: ProjectMeta[]; entries: Entry[]; themes?: Record<string, ThemeBoard>;
   onPick: (projectName: string) => Promise<void> | void;
   onNewCollection: () => void;
   onClose: () => void;
@@ -208,11 +209,11 @@ export function AddToSheet({ ids, currentProject, projects, entries, onPick, onN
   const list = useMemo(() => {
     const active = projects.filter(p => !p.archived && !p.example);
     return active.map(p => {
-      const items = entries.filter(e => e.project === p.name && !isAutomatic(e));
+      const items = orderProjectEntries(entries.filter(e => e.project === p.name && !isAutomatic(e)), themes?.[p.name]);
       const pic = p.cover?.file ?? items.find(e => e.imageFile)?.imageFile;
       return { name: p.name, count: items.length, pic, priv: !p.pub };
     });
-  }, [projects, entries]);
+  }, [projects, entries, themes]);
 
   return (
     <div className="scrim nc-scrim" ref={scrim} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -277,7 +278,7 @@ export function ExtensionSheet({ onClose, toast }: { onClose: () => void; toast:
         <div className="ext-body">
           <div className="ext-item">
             <b>Browser extension (Chrome, Arc, Brave, Edge &amp; Firefox)</b>
-            <p>Right-click any image, quote, or link anywhere on the web to save it straight into your collections, or click the toolbar icon to add a one-line why.</p>
+            <p>Right-click any image, quote, or link anywhere on the web to save it straight into your collections, or click the toolbar icon to add an optional note.</p>
             <div className="ext-acts">
               <a className="btn primary" href="https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip" download="ghast-extension.zip">Download extension (.zip)</a>
             </div>

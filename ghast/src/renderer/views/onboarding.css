@@ -308,7 +308,7 @@
   letter-spacing: -.004em;
 }
 
-/* Right half: full-bleed gallery alcove with staggered 3-print collage + bottom-left attribution */
+/* Right half: full-bleed gallery alcove with alive motion hero + 2 contemporary stills */
 .gate.gate-v2 .gate-gallery {
   position: relative;
   display: flex;
@@ -323,8 +323,8 @@
 
 .gate.gate-v2 .gate-collage {
   position: relative;
-  width: min(468px, 100%);
-  height: min(500px, 64vh);
+  width: min(492px, 100%);
+  height: min(520px, 66vh);
   margin: auto;
   overflow: visible;
   animation: fade-in var(--t-gentle) var(--ease) both;
@@ -346,25 +346,42 @@
 }
 
 .gate.gate-v2 .gate-plate-hero {
-  top: 14%;
-  left: 4%;
-  width: 54%;
+  top: 12%;
+  left: 3%;
+  width: 56%;
+  aspect-ratio: 4 / 5;
   z-index: 2;
   padding: 0;
   overflow: visible;
+  background: var(--ink);
 }
 
+.gate.gate-v2 .gate-media-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.gate.gate-v2 .gate-plate-hero video,
 .gate.gate-v2 .gate-plate-hero img {
-  height: auto;
-  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
 }
 
 .gate.gate-v2 .gate-perch {
   position: absolute;
-  left: 14px;
+  left: 16px;
   right: auto;
   top: -54px;
-  z-index: 2;
+  z-index: 4;
   display: block;
   line-height: 0;
   pointer-events: none;
@@ -378,27 +395,27 @@
 
 .gate.gate-v2 .gate-plate-top {
   top: 2%;
-  right: 3%;
-  width: 33%;
-  aspect-ratio: 3 / 4;
+  right: 2%;
+  width: 34%;
+  aspect-ratio: 2 / 3;
   z-index: 1;
-  opacity: .88;
+  opacity: .94;
 }
 
 .gate.gate-v2 .gate-plate-bot {
   bottom: 2%;
-  right: 6%;
-  width: 45%;
-  aspect-ratio: 4 / 3;
+  right: 4%;
+  width: 47%;
+  aspect-ratio: 3 / 2;
   z-index: 3;
-  opacity: .96;
+  opacity: 1;
 }
 
 .gate.gate-v2 .gate-caption {
   flex: none;
   display: grid;
   gap: 3px;
-  max-width: 42ch;
+  max-width: 52ch;
 }
 
 .gate.gate-v2 .gate-why-line {
@@ -453,7 +470,8 @@
 
   .gate.gate-v2 .gate-collage {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
     gap: var(--s3);
     width: 100%;
     height: auto;
@@ -464,30 +482,39 @@
   .gate.gate-v2 .gate-plate {
     position: static;
     width: 100%;
-    aspect-ratio: 4 / 3;
     opacity: 1;
     padding: 0;
   }
 
   .gate.gate-v2 .gate-plate-hero {
+    grid-column: 1;
+    grid-row: 1 / span 2;
     position: relative;
     top: auto;
     left: auto;
     right: auto;
     bottom: auto;
+    aspect-ratio: auto;
+    min-height: 224px;
     overflow: visible;
   }
 
-  .gate.gate-v2 .gate-plate-hero img {
-    height: 100%;
-    object-fit: cover;
+  .gate.gate-v2 .gate-plate-top {
+    grid-column: 2;
+    grid-row: 1;
+    aspect-ratio: 4 / 3;
+  }
+
+  .gate.gate-v2 .gate-plate-bot {
+    grid-column: 2;
+    grid-row: 2;
+    aspect-ratio: 4 / 3;
   }
 
   .gate.gate-v2 .gate-perch {
-    left: 50%;
+    left: 12px;
     right: auto;
     top: -36px;
-    transform: translateX(-50%);
   }
 
   .gate.gate-v2 .gate-perch .gh {
@@ -537,10 +564,9 @@
   }
 
   .gate.gate-v2 .gate-perch {
-    left: 50%;
+    left: 12px;
     right: auto;
     top: -34px;
-    transform: translateX(-50%);
   }
 
   .gate.gate-v2 .gate-perch .gh {

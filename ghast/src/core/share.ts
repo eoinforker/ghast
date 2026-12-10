@@ -38,3 +38,15 @@ export function shareAsk(what: ShareWhat, title: string, to: How, from: How, cou
   const after = from === 'private' ? (what === 'standards' ? '' : to === 'link' ? ' Nothing else is shared.' : ' Nothing else is made public.') : to === 'link' ? ' Its public address stops working.' : ' The link that was shared stops working.';
   return { question: to === 'link' ? `Share ${name} by link?` : `Make ${name} public?`, detail: what_ + after, go: to === 'link' ? 'Share by link' : 'Make public' };
 }
+
+/** Concise one-line confirmation shown in the sharing sheet before changing visibility. */
+export interface ShareConfirm { label: string; go: string }
+
+export function shareConfirm(what: ShareWhat, to: How, from: How, count?: number): ShareConfirm | null {
+  if (to === from) return null;
+  if (to === 'private') return { label: 'Make private? The live link stops working.', go: 'Make private' };
+  const n = count === undefined ? '' : ` ${count} ${count === 1 ? 'item' : 'items'}`;
+  if (to === 'link') return { label: what === 'standards' ? 'Share standards by link?' : `Share${n} by link?`, go: 'Share link' };
+  return { label: what === 'standards' ? 'Publish standards publicly?' : `Publish${n}?`, go: 'Publish' };
+}
+

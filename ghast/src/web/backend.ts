@@ -1014,7 +1014,15 @@ const api: Record<string, Handler> = {
   shareProject: (name: string, how?: 'public' | 'link', work?: boolean) => guarded(async () => {
     const p = archive.projects.find(x => x.name === name);
     if (!p) throw new Error('That project is gone.');
-    const entries = archive.entries.filter(e => e.project === name && !e.example).sort(byTime).reverse();
+    const newest = archive.entries.filter(e => e.project === name && !e.example).sort(byTime).reverse();
+    const order = archive.themes[name]?.order;
+    const entries = order?.length
+      ? (() => {
+          const rank = new Map<string, number>();
+          for (const id of order) if (!rank.has(id)) rank.set(id, rank.size);
+          return newest.map((e, idx) => ({ e, k: rank.get(e.id) ?? rank.size + idx })).sort((a, b) => a.k - b.k).map(x => x.e);
+        })()
+      : newest;
     const visibility = how === 'link' || how === 'public' ? how : p.pub?.how === 'link' ? 'link' : 'public';
     // Its process goes on its page only while the person shows it, and only on a public page.
     const shown = visibility === 'public' && (typeof work === 'boolean' ? work : !!p.pub?.work);

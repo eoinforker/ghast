@@ -52,7 +52,7 @@ export const SEARCH_OPERATORS: readonly SearchOperator[] = [
   { token: 'fields:', insert: 'fields:', values: 'why, title, content, url, all', description: 'Limit where words are matched' },
   { token: 'sort:', insert: 'sort:', values: 'new, old, title, random, relevance', description: 'Order matching items' },
   { token: 'status:', insert: 'status:', values: 'chosen, exploring, dropped', description: 'Filter by decision status' },
-  { token: 'why:', insert: 'why:', values: 'yes, no', description: 'Items with or missing a reason' },
+  { token: 'why:', insert: 'why:', values: 'yes, no', description: 'Items with or without notes' },
   { token: 'color:', insert: 'color:', values: '#c45335 (repeatable)', description: 'Match dominant image colour' },
 ];
 
@@ -684,3 +684,407 @@ export function findEntries(entries: Entry[], query: string, f: FindFilters = {}
       return out.sort((a, b) => b.score - a.score || (a.e.createdAt < b.e.createdAt ? 1 : -1));
   }
 }
+
+export interface SearchCollection {
+  name: string;
+  count: number;
+}
+
+export interface SearchSuggestion {
+  id: string;
+  group: 'collections' | 'filters' | 'values';
+  action: 'scope' | 'insert';
+  label: string;
+  detail: string;
+  project?: string;
+  insert?: string;
+  keepOpen?: boolean;
+  swatch?: string;
+}
+
+export interface SearchSuggestionsResult {
+  replaceStart: number;
+  replaceEnd: number;
+  inValueMode: boolean;
+  emptyMode: boolean;
+  items: SearchSuggestion[];
+}
+
+const OP_VALUE_CATALOG: Record<string, readonly { value: string; detail: string }[]> = {
+  what: [
+    { value: 'image', detail: 'Pictures & images' },
+    { value: 'video', detail: 'Films & videos' },
+    { value: 'note', detail: 'Notes & text' },
+    { value: 'link', detail: 'Saved links' },
+    { value: 'quote', detail: 'Quotes' },
+    { value: 'decision', detail: 'Decisions' },
+    { value: 'all', detail: 'All items' },
+  ],
+  file: [
+    { value: 'mp4', detail: 'MP4 video' },
+    { value: 'png', detail: 'PNG image' },
+    { value: 'webp', detail: 'WebP image' },
+    { value: 'jpg', detail: 'JPEG image' },
+    { value: 'gif', detail: 'Animated GIF' },
+    { value: 'pdf', detail: 'PDF document' },
+    { value: 'svg', detail: 'Vector SVG' },
+    { value: 'mp3', detail: 'MP3 audio' },
+  ],
+  fields: [
+    { value: 'why', detail: 'Notes only' },
+    { value: 'title', detail: 'Titles only' },
+    { value: 'content', detail: 'Body & prompts' },
+    { value: 'url', detail: 'Links & URLs' },
+    { value: 'all', detail: 'Every field' },
+  ],
+  sort: [
+    { value: 'old', detail: 'Oldest first' },
+    { value: 'new', detail: 'Newest first' },
+    { value: 'random', detail: 'Shuffled order' },
+    { value: 'title', detail: 'Alphabetical A–Z' },
+    { value: 'updated', detail: 'Recently updated' },
+    { value: 'relevance', detail: 'Best match' },
+  ],
+  status: [
+    { value: 'chosen', detail: 'Chosen direction' },
+    { value: 'exploring', detail: 'Still exploring' },
+    { value: 'dropped', detail: 'Tried and dropped' },
+  ],
+  why: [
+    { value: 'yes', detail: 'With notes' },
+    { value: 'no', detail: 'No notes' },
+  ],
+};
+
+const STARTER_FILTERS: readonly {
+  id: string;
+  opKey: string;
+  repeatable?: boolean;
+  label: string;
+  insert: string;
+  detail: string;
+  keepOpen?: boolean;
+}[] = [
+  { id: 'f:what:image', opKey: 'what', label: 'what:image', insert: 'what:image ', detail: 'Pictures & images' },
+  { id: 'f:channel', opKey: 'channel', repeatable: true, label: 'channel:…', insert: 'channel:', detail: 'Collection', keepOpen: true },
+  { id: 'f:file', opKey: 'file', repeatable: true, label: 'file:…', insert: 'file:', detail: 'File extension', keepOpen: true },
+  { id: 'f:after', opKey: 'after', label: 'after:…', insert: 'after:', detail: 'Saved after date', keepOpen: true },
+  { id: 'f:before', opKey: 'before', label: 'before:…', insert: 'before:', detail: 'Saved before date', keepOpen: true },
+  { id: 'f:fields:why', opKey: 'fields', label: 'fields:why', insert: 'fields:why ', detail: 'Search in notes' },
+  { id: 'f:sort:old', opKey: 'sort', label: 'sort:old', insert: 'sort:old ', detail: 'Oldest first' },
+];
+
+function formatChannelValue(name: string): string {
+  const clean = name.replace(/"/g, '').trim();
+  return /\s/.test(clean) ? `"${clean}"` : clean;
+}
+
+function isoDateUtc(ms: number): string {
+  const d = new Date(ms);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function dateSuggestions(op: 'after' | 'before', now: number): { value: string; detail: string }[] {
+  const day = 864e5;
+  const d = new Date(now);
+  const yearStart = `${d.getUTCFullYear()}-01-01`;
+  if (op === 'after') {
+    return [
+      { value: isoDateUtc(now - 7 * day), detail: 'Past 7 days' },
+      { value: isoDateUtc(now - 30 * day), detail: 'Past 30 days' },
+      { value: yearStart, detail: 'This year' },
+    ];
+  }
+  return [
+    { value: isoDateUtc(now), detail: 'Today' },
+    { value: isoDateUtc(now - 7 * day), detail: 'A week ago' },
+    { value: isoDateUtc(now - 30 * day), detail: '30 days ago' },
+  ];
+}
+
+function extractActiveToken(query: string, cursor: number): { token: string; start: number; end: number } {
+  const pos = Math.max(0, Math.min(cursor, query.length));
+  let i = 0;
+  while (i < query.length) {
+    while (i < query.length && /\s/.test(query[i])) i++;
+    if (i >= query.length) break;
+    const start = i;
+    let colon = i;
+    while (colon < query.length && /[a-z]/i.test(query[colon])) colon++;
+    if (colon > i && query[colon] === ':') {
+      let j = colon + 1;
+      if (j < query.length && (query[j] === '"' || query[j] === "'")) {
+        const quote = query[j++];
+        while (j < query.length && query[j] !== quote) j++;
+        if (j < query.length && query[j] === quote) j++;
+      } else {
+        while (j < query.length && !/\s/.test(query[j])) j++;
+      }
+      if (start <= pos && pos <= j) return { token: query.slice(start, j), start, end: j };
+      i = j;
+      continue;
+    }
+    let j = start;
+    if (query[j] === '"' || query[j] === "'") {
+      const quote = query[j++];
+      while (j < query.length && query[j] !== quote) j++;
+      if (j < query.length && query[j] === quote) j++;
+    } else {
+      while (j < query.length && !/\s/.test(query[j])) j++;
+    }
+    if (start <= pos && pos <= j) return { token: query.slice(start, j), start, end: j };
+    i = j;
+  }
+  return { token: '', start: pos, end: pos };
+}
+
+function usedOperatorKeys(query: string): Set<string> {
+  const used = new Set<string>();
+  for (const m of query.matchAll(/(?:^|\s)([a-z]+):/gi)) {
+    const k = m[1].toLowerCase();
+    if (k === 'order') used.add('sort');
+    else if (k === 'field') used.add('fields');
+    else if (k === 'ext') used.add('file');
+    else if (k === 'in' || k === 'collection') used.add('channel');
+    else if (k === 'colour') used.add('color');
+    else used.add(k);
+  }
+  return used;
+}
+
+/**
+ * Pure unified inline autocomplete for Ghast's search input:
+ * - Empty input: matching collections (1-click scope) + starter search filters.
+ * - After a space: compact unused search filters to chain cleanly.
+ * - Inside `op:` / `op:val`: matching operator values, collection names, dates, or colour swatches.
+ * - Typing a partial token: matching operator prefixes or matching collection names; returns empty for ordinary words.
+ */
+export function suggestSearchItems(
+  query: string,
+  cursor: number,
+  collections: readonly SearchCollection[],
+  opts: { activeProject?: string | null; now?: number } = {},
+): SearchSuggestionsResult {
+  const now = opts.now ?? Date.now();
+  const { token, start, end } = extractActiveToken(query, cursor);
+
+  // 1. Completely empty search input: show Collections + compact Search filters.
+  if (!query.trim()) {
+    const items: SearchSuggestion[] = [];
+    for (const c of collections) {
+      if (opts.activeProject && c.name === opts.activeProject) continue;
+      items.push({
+        id: `scope:${c.name}`,
+        group: 'collections',
+        action: 'scope',
+        label: c.name,
+        detail: `${c.count} item${c.count === 1 ? '' : 's'}`,
+        project: c.name,
+      });
+      if (items.length >= 6) break;
+    }
+    for (const f of STARTER_FILTERS) {
+      items.push({
+        id: f.id,
+        group: 'filters',
+        action: 'insert',
+        label: f.label,
+        detail: f.detail,
+        insert: f.insert,
+        keepOpen: f.keepOpen,
+      });
+    }
+    return { replaceStart: 0, replaceEnd: query.length, inValueMode: false, emptyMode: true, items };
+  }
+
+  // 2. Trailing space (empty active token after existing query): suggest remaining operators cleanly.
+  if (!token) {
+    const used = usedOperatorKeys(query);
+    const items: SearchSuggestion[] = [];
+    for (const f of STARTER_FILTERS) {
+      if (!f.repeatable && used.has(f.opKey)) continue;
+      items.push({
+        id: f.id,
+        group: 'filters',
+        action: 'insert',
+        label: f.label,
+        detail: f.detail,
+        insert: f.insert,
+        keepOpen: f.keepOpen,
+      });
+    }
+    return { replaceStart: start, replaceEnd: end, inValueMode: false, emptyMode: true, items };
+  }
+
+  // 3. Operator value mode (`op:` or `op:partial`).
+  const colonMatch = /^([a-z]+):(.*)$/i.exec(token);
+  if (colonMatch) {
+    const rawOp = colonMatch[1].toLowerCase();
+    const rawVal = colonMatch[2];
+    if (!KNOWN_OPS.has(rawOp)) {
+      return { replaceStart: start, replaceEnd: end, inValueMode: false, emptyMode: false, items: [] };
+    }
+    const valQuery = rawVal.replace(/^["']|["']$/g, '').trim().toLowerCase();
+    const canonicalOp =
+      rawOp === 'ext' ? 'file'
+        : rawOp === 'field' ? 'fields'
+          : rawOp === 'order' ? 'sort'
+            : rawOp === 'colour' ? 'color'
+              : rawOp;
+
+    if (canonicalOp === 'channel' || canonicalOp === 'in' || canonicalOp === 'collection') {
+      const prefix = `${rawOp}:`;
+      const matched = collections
+        .filter(c => !valQuery || c.name.toLowerCase().includes(valQuery))
+        .sort((a, b) => {
+          const as = a.name.toLowerCase().startsWith(valQuery) ? 0 : 1;
+          const bs = b.name.toLowerCase().startsWith(valQuery) ? 0 : 1;
+          return as - bs || b.count - a.count || a.name.localeCompare(b.name);
+        })
+        .slice(0, 8);
+      if (
+        matched.length === 1 &&
+        valQuery &&
+        matched[0].name.toLowerCase() === valQuery &&
+        token.toLowerCase() === `${prefix}${formatChannelValue(matched[0].name)}`.toLowerCase()
+      ) {
+        return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items: [] };
+      }
+      const items: SearchSuggestion[] = matched.map(c => {
+        const formatted = `${prefix}${formatChannelValue(c.name)}`;
+        return {
+          id: `val:${prefix}${c.name}`,
+          group: 'values',
+          action: 'insert',
+          label: formatted,
+          detail: `${c.count} item${c.count === 1 ? '' : 's'}`,
+          insert: `${formatted} `,
+        };
+      });
+      return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items };
+    }
+
+    if (canonicalOp === 'color') {
+      const prefix = `${rawOp}:`;
+      const matched = FIND_COLORS.filter(sw =>
+        !valQuery || sw.name.toLowerCase().includes(valQuery) || sw.hex.toLowerCase().includes(valQuery),
+      );
+      if (matched.length === 1 && valQuery && (matched[0].name.toLowerCase() === valQuery || matched[0].hex.toLowerCase() === valQuery)) {
+        return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items: [] };
+      }
+      const items: SearchSuggestion[] = matched.slice(0, 8).map(sw => ({
+        id: `val:color:${sw.hex}`,
+        group: 'values',
+        action: 'insert',
+        label: `${prefix}${sw.name.toLowerCase()}`,
+        detail: `${sw.name} · ${sw.hex.toUpperCase()}`,
+        insert: `${prefix}${sw.name.toLowerCase()} `,
+        swatch: sw.hex,
+      }));
+      return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items };
+    }
+
+    if (canonicalOp === 'after' || canonicalOp === 'before') {
+      const prefix = `${canonicalOp}:`;
+      const presets = dateSuggestions(canonicalOp, now).filter(p =>
+        !valQuery || p.value.startsWith(valQuery) || p.detail.toLowerCase().includes(valQuery),
+      );
+      if (valQuery && /^\d{4}-\d{2}-\d{2}$/.test(valQuery)) {
+        return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items: [] };
+      }
+      const items: SearchSuggestion[] = presets.map(p => ({
+        id: `val:${prefix}${p.value}`,
+        group: 'values',
+        action: 'insert',
+        label: `${prefix}${p.value}`,
+        detail: p.detail,
+        insert: `${prefix}${p.value} `,
+      }));
+      return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items };
+    }
+
+    const list = OP_VALUE_CATALOG[canonicalOp] ?? [];
+    const prefix = `${rawOp}:`;
+    const matched = list.filter(v =>
+      !valQuery || v.value.startsWith(valQuery) || v.detail.toLowerCase().includes(valQuery),
+    );
+    if (matched.length === 1 && valQuery && matched[0].value === valQuery) {
+      return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items: [] };
+    }
+    const items: SearchSuggestion[] = matched.map(v => ({
+      id: `val:${prefix}${v.value}`,
+      group: 'values',
+      action: 'insert',
+      label: `${prefix}${v.value}`,
+      detail: v.detail,
+      insert: `${prefix}${v.value} `,
+    }));
+    return { replaceStart: start, replaceEnd: end, inValueMode: true, emptyMode: false, items };
+  }
+
+  // 4. Partial token without colon: match operator prefixes (w, wh, ch, fi, af, be, so, st, co) + matching collections.
+  const low = token.toLowerCase();
+  const items: SearchSuggestion[] = [];
+
+  for (const op of SEARCH_OPERATORS) {
+    const name = op.token.slice(0, -1);
+    if (name.startsWith(low)) {
+      items.push({
+        id: `op:${op.token}`,
+        group: 'filters',
+        action: 'insert',
+        label: op.token,
+        detail: op.description,
+        insert: op.insert,
+        keepOpen: true,
+      });
+    }
+  }
+
+  const matchedCollections = collections
+    .filter(c => {
+      const cn = c.name.toLowerCase();
+      if (cn.startsWith(low)) return true;
+      if (low.length < 2) return false;
+      return cn.split(/[\s/_-]+/).some(w => w.startsWith(low));
+    })
+    .sort((a, b) => {
+      const as = a.name.toLowerCase().startsWith(low) ? 0 : 1;
+      const bs = b.name.toLowerCase().startsWith(low) ? 0 : 1;
+      return as - bs || b.count - a.count || a.name.localeCompare(b.name);
+    })
+    .slice(0, 4);
+
+  for (const c of matchedCollections) {
+    const formatted = `channel:${formatChannelValue(c.name)}`;
+    items.push({
+      id: `col:${c.name}`,
+      group: 'collections',
+      action: 'insert',
+      label: formatted,
+      detail: `${c.count} item${c.count === 1 ? '' : 's'}`,
+      insert: `${formatted} `,
+    });
+  }
+
+  return { replaceStart: start, replaceEnd: end, inValueMode: false, emptyMode: false, items };
+}
+
+/** Replaces the active token slice in `query` with a selected suggestion and returns the next query + caret position. */
+export function applySearchSuggestion(
+  query: string,
+  res: Pick<SearchSuggestionsResult, 'replaceStart' | 'replaceEnd'>,
+  item: Pick<SearchSuggestion, 'insert'>,
+): { nextQuery: string; nextCursor: number } {
+  const ins = item.insert ?? '';
+  const before = query.slice(0, res.replaceStart);
+  let after = query.slice(res.replaceEnd);
+  if (ins.endsWith(' ') && after.startsWith(' ')) after = after.slice(1);
+  const nextQuery = `${before}${ins}${after}`;
+  const nextCursor = before.length + ins.length;
+  return { nextQuery, nextCursor };
+}
+

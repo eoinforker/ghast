@@ -41,6 +41,10 @@ fs.copyFileSync('../Resources/Demo/images/mondrian-lozenge.jpg', `${web}/example
 fs.mkdirSync(`${web}/example`, { recursive: true });
 const small = new Set(fs.readdirSync('../Resources/Demo/web'));
 for (const f of small) fs.copyFileSync(`../Resources/Demo/web/${f}`, `${web}/example/${f}`);
+// Contemporary motion and photography shown on the Welcome Gate (src/web/gate.tsx).
+for (const f of ['forker-sunset.mp4', 'forker-sunset.webp', 'forker-bookshop-door.webp', 'forker-rain-crowd.webp']) {
+  fs.copyFileSync(`../site/public/photos/${f}`, `${web}/example/${f}`);
+}
 const glasshouse = JSON.parse(fs.readFileSync('../Resources/Demo/entries.json', 'utf8')).filter(e => e.project === 'Glasshouse')
   .filter(e => !e.imageFile || small.has(e.imageFile.replace(/^demo-/, '').replace(/\.\w+$/, '.webp'))).map(({ mediaFile, ...e }) => e);
 fs.writeFileSync(`${web}/example/glasshouse.json`, JSON.stringify(glasshouse));

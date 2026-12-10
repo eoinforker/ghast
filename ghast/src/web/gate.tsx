@@ -46,11 +46,20 @@ export function Gate() {
   const [handle, setHandle] = useState(''); const [email, setEmail] = useState(''); const [name, setName] = useState(''); const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [wrong, setWrong] = useState<Field | null>(null);
   const refs = { name: useRef<HTMLInputElement>(null), handle: useRef<HTMLInputElement>(null), email: useRef<HTMLInputElement>(null), password: useRef<HTMLInputElement>(null) };
+  const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => { document.title = mode === 'new' && !forgot ? 'Create an account · Ghast' : 'Sign in · Ghast'; }, [mode, forgot]);
   useEffect(() => {
     applyGateTheme(theme);
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* private window */ }
   }, [theme]);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { v.pause(); return; }
+    v.play().catch(() => { /* autoplay blocked: crisp poster frame remains visible */ });
+  }, []);
   const fail = (message: string, field: Field | null = null) => { setError(message); setWrong(field); if (field) refs[field].current?.focus(); };
   const switchTo = (m: 'in' | 'new') => { setMode(m); setError(''); setWrong(null); };
 
@@ -105,7 +114,7 @@ export function Gate() {
   const line = forgot === 'off' ? `${host} can’t send email, so a password can’t be reset here. Whoever runs it can help.`
     : forgot === 'sent' ? `${said} The link opens a page to choose a new password, once, for a short while.`
     : forgot === 'ask' ? 'We’ll email you a link to choose a new one.'
-    : web.note || (mode === 'new' ? 'A calm home for everything you collect — and why you kept it.' : 'Pick up where your library left off.');
+    : web.note || (mode === 'new' ? 'A calm home for images, films, links, and notes.' : 'Pick up where your library left off.');
 
   const themeControls = (
     <>
@@ -164,23 +173,37 @@ export function Gate() {
         </footer>
       </section>
 
-      <aside className="gate-gallery" aria-label="From the Ghast example collection">
+      <aside className="gate-gallery" aria-label="From a Ghast collection">
         <div className="gate-collage">
           <figure className="gate-plate gate-plate-top" aria-hidden="true">
-            <img src="/app/example/dow-lily.webp" width={223} height={560} alt="" />
+            <img src="/app/example/forker-bookshop-door.webp" width={1066} height={1600} alt="" />
           </figure>
           <figure className="gate-plate gate-plate-hero">
-            <img src="/app/example.jpg" width={900} height={900} alt="Lozenge Composition, Piet Mondrian: a diamond canvas of white with crisp black lines and four primary colour planes" />
+            <div className="gate-media-frame">
+              <video
+                ref={videoRef}
+                src="/app/example/forker-sunset.mp4"
+                poster="/app/example/forker-sunset.webp"
+                width={720}
+                height={1280}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-label="Late afternoon sun shimmering across dark water"
+              />
+            </div>
             <span className="gate-perch"><Mascot /></span>
           </figure>
           <figure className="gate-plate gate-plate-bot" aria-hidden="true">
-            <img src="/app/example/hokusai-summit.webp" width={560} height={382} alt="" />
+            <img src="/app/example/forker-rain-crowd.webp" width={1600} height={1066} alt="" />
           </figure>
         </div>
 
         <div className="gate-caption">
-          <span className="gate-why-line">{EXAMPLE_WHY}</span>
-          <span className="gate-credit">Lozenge Composition, Mondrian · kept with a why</span>
+          <span className="gate-why-line">Late light on the crossing, rain on the steps.</span>
+          <span className="gate-credit">Field study · motion &amp; 35mm</span>
         </div>
       </aside>
     </div>
