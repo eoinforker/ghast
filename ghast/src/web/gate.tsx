@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThemeID } from '../core/look';
-import { Mark, Mascot } from '../renderer/ghost';
+import { type GhostMood, Mark, Mascot } from '../renderer/ghost';
 import '../renderer/views/onboarding.css';
 import { RETURNING, canMail, forgotPassword, signIn, signUp, web } from './backend';
 
@@ -45,8 +45,12 @@ export function Gate() {
   const [said, setSaid] = useState('');
   const [handle, setHandle] = useState(''); const [email, setEmail] = useState(''); const [name, setName] = useState(''); const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [wrong, setWrong] = useState<Field | null>(null);
+  const [wink, setWink] = useState(false);
+  const [hoverGhost, setHoverGhost] = useState(false);
+  const winkTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const refs = { name: useRef<HTMLInputElement>(null), handle: useRef<HTMLInputElement>(null), email: useRef<HTMLInputElement>(null), password: useRef<HTMLInputElement>(null) };
   const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => () => { if (winkTimer.current) clearTimeout(winkTimer.current); }, []);
   useEffect(() => { document.title = mode === 'new' && !forgot ? 'Create an account · Ghast' : 'Sign in · Ghast'; }, [mode, forgot]);
   useEffect(() => {
     applyGateTheme(theme);
@@ -62,6 +66,11 @@ export function Gate() {
   }, []);
   const fail = (message: string, field: Field | null = null) => { setError(message); setWrong(field); if (field) refs[field].current?.focus(); };
   const switchTo = (m: 'in' | 'new') => { setMode(m); setError(''); setWrong(null); };
+  const sayHello = () => {
+    if (winkTimer.current) clearTimeout(winkTimer.current);
+    setWink(true);
+    winkTimer.current = setTimeout(() => { setWink(false); winkTimer.current = null; }, 900);
+  };
 
   /** What is still missing, in the order the fields are on the page. */
   const missing = (): [string, Field] | null => {
@@ -73,6 +82,7 @@ export function Gate() {
     return null;
   };
   const ready = missing() === null;
+  const ghostMood: GhostMood = wink ? 'wink' : (ready || name.trim() || handle.trim()) ? 'happy' : hoverGhost ? 'wink' : 'idle';
 
   const go = async () => {
     const gap = missing();
@@ -194,7 +204,20 @@ export function Gate() {
                 aria-label="Late afternoon sun shimmering across dark water"
               />
             </div>
-            <span className="gate-perch"><Mascot /></span>
+            <span
+              className="gate-perch"
+              role="button"
+              tabIndex={0}
+              aria-label="Say hello to Ghast"
+              onClick={sayHello}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sayHello(); }
+              }}
+              onPointerEnter={e => { if (e.pointerType === 'mouse') setHoverGhost(true); }}
+              onPointerLeave={() => setHoverGhost(false)}
+            >
+              <Mascot mood={ghostMood} />
+            </span>
           </figure>
           <figure className="gate-plate gate-plate-bot" aria-hidden="true">
             <img src="/app/example/forker-rain-crowd.webp" width={1600} height={1066} alt="" />

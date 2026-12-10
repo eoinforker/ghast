@@ -214,9 +214,19 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // select all, which mean text in a field and blocks anywhere else. Outside a field they are replayed as the key.
   // A few words from behind the window (in a browser: what a paste was kept as), said where everything else is said.
   // Words from behind the window; with blocks named, Undo takes them back (the phone's share sheet says what it kept so).
+  const [dockHappy, setDockHappy] = useState(false);
+  const dockHappyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const celebrateSave = () => {
+    if (dockHappyTimer.current) clearTimeout(dockHappyTimer.current);
+    setDockHappy(true);
+    dockHappyTimer.current = setTimeout(() => { setDockHappy(false); dockHappyTimer.current = null; }, 1600);
+  };
+  useEffect(() => () => { if (dockHappyTimer.current) clearTimeout(dockHappyTimer.current); }, []);
+  useEffect(() => { if (pop === 'why') celebrateSave(); }, [pop]);
   useEffect(() => ghast.on('said', (words: string, made?: unknown) => {
     if (typeof words !== 'string' || !words) return;
     const ids = Array.isArray(made) ? made.filter((x): x is string => typeof x === 'string') : [];
+    if (ids.length) celebrateSave();
     toast(words, ids.length ? { label: 'Undo', run: async () => { await call('remove', ids); toast(ids.length === 1 ? 'Taken back' : `${ids.length} taken back`); } } : undefined);
   }), []);
   useEffect(() => ghast.on('menu', (what: string) => {
@@ -493,7 +503,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const onDrop = async (e: React.DragEvent) => {
     e.preventDefault(); setDropping(false);
     const paths = [...e.dataTransfer.files].map(f => ghast.pathOf(f)).filter(Boolean);
-    if (paths.length && current) { const n = await call('importPaths', current, paths); toast(`${n} brought into ${current}`); }
+    if (paths.length && current) { const n = await call<number>('importPaths', current, paths); if (n) celebrateSave(); toast(`${n} brought into ${current}`); }
   };
   const onSearch = (v: string) => {
     setQuery(v);
@@ -525,6 +535,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
     else made = await call<Entry | null>('addNote', into, { kind: 'note', ...(title ? { title } : {}), body: text });
     const note = pop === 'note';
     setDraft(''); setDraftTitle(''); setDraftWhy(''); setDraftInto(null);
+    celebrateSave();
     // Every add ends on the same small Saved sheet: where it went, the projects it can move to, and the why.
     if (made?.id) { setWhyFor({ ids: [made.id], into, why: why.rationale, note }); setPop('why'); }
     else { setPop(null); toast(why.rationale ? `Kept in ${into}, with its why` : `Kept in ${into}`); }
@@ -537,6 +548,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
     const into = current, had = new Set((await call<{ entries: Entry[] }>('state')).entries.map(e => e.id));
     const n = await call<number>('pickFiles', current, from);
     if (!n) return;
+    celebrateSave();
     // What just came in, whatever day it was made (a photo carries the day it was taken): the Saved sheet says where it
     // went and asks the why once, for all of it. An empty one keeps them as they are.
     const fresh = (await call<{ entries: Entry[] }>('state')).entries.filter(e => !had.has(e.id) && e.project === into && !hasWhy(e));
@@ -1010,7 +1022,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {phone ? (
       <nav className="dock bar" aria-label="Places">
         <div className="dock-pill">
-          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={21} /><span>Library</span></button>
+          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={21} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
           <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog"><Icon d={I.search} size={20} /><span>Search</span></button>
           <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={SHARED_ICON} size={20} /><span>Shared</span></button>
           <button className={`tile me ${here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
@@ -1020,7 +1032,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       ) : (
       <div className="dock-wrap">
         <nav className="dock" aria-label="Places">
-          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring data-drop={inbox ? `project:${inbox}` : undefined} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={18} /><span>Library</span></button>
+          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring data-drop={inbox ? `project:${inbox}` : undefined} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={18} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
           <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog" title="Search everything (/ or Ctrl K)"><Icon d={I.search} size={18} /><span>Search</span></button>
           <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} data-spring aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={SHARED_ICON} size={18} /><span>Shared</span></button>
           <button className={`tile me ${pop === 'me' || pop === 'teams' || teamOpen || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, AI tools, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
@@ -1115,7 +1127,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 try {
                   const r = await call<{ projects: string[]; files: number } | null>('importFolder');
                   setActivity(null);
-                  if (r?.projects.length) { toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); if (r.projects.length === 1) open(r.projects[0]); else toLibrary(); }
+                  if (r?.projects.length) { celebrateSave(); toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); if (r.projects.length === 1) open(r.projects[0]); else toLibrary(); }
                 } catch {
                   setActivity({ label: 'Folder import failed', error: 'Folder import failed', retry: runImport });
                 }
@@ -1347,7 +1359,7 @@ function SavedSheet({ kept, items, projects, onMove, onNewProject, onDone, start
         {items.slice(0, 4).map(e => e.imageFile ? <img key={e.id} src={media(e.imageFile)} alt={displayTitle(e)} /> : <span key={e.id} className="saved-thing-word">{displayTitle(e)}</span>)}
         {items.length > 4 && <em>+{items.length - 4}</em>}
       </div>}
-      <p className="saved-where" role="status"><span>{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></span></p>
+      <p className="saved-where" role="status"><Mark size={18} mood="happy" style={{ color: 'var(--ink)' }} /><span>{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></span></p>
       <div className="saved-chips" role="radiogroup" aria-label="Move to">
         {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}
         {onNewProject && <NewProjectChip onTouch={() => setTouched(true)} onCreate={onNewProject} />}

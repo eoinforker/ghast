@@ -43,6 +43,82 @@ const ghost = (mood = 'happy', size = 96) => {
 // The ghost drawn as a line, once, perched on the hero's stone: the outline draws itself, the eyes
 // open, and it lifts a little when pointed at. It is decoration, so it is hidden from screen readers.
 const sketch = () => `<svg class="sketch" width="64" height="64" viewBox="8 4 104 108" aria-hidden="true"><path class="sk-body" pathLength="1" d="${BODY}"/><ellipse class="sk-eye" cx="46" cy="54" rx="6" ry="8"/><ellipse class="sk-eye" cx="74" cy="54" rx="6" ry="8"/></svg>`;
+// Six official Ghost moods for /brand/ specimens (never uses class="ghost ", which stays exclusive to 404.html).
+const moodSvg = (name, size = 76) => {
+  const stroke = 'fill="none" stroke="var(--br-eye)" stroke-width="5.5" stroke-linecap="round"';
+  const eyes = {
+    idle: '<ellipse cx="46" cy="54" rx="8" ry="10" fill="var(--br-eye)"/><ellipse cx="74" cy="54" rx="8" ry="10" fill="var(--br-eye)"/>',
+    happy: `<path d="M38 58q8-11 16 0" ${stroke}/><path d="M66 58q8-11 16 0" ${stroke}/>`,
+    curious: '<ellipse cx="51" cy="52" rx="8" ry="10" fill="var(--br-eye)"/><ellipse cx="79" cy="52" rx="8" ry="10" fill="var(--br-eye)"/>',
+    wink: `<ellipse cx="46" cy="54" rx="8" ry="10" fill="var(--br-eye)"/><path d="M66 58q8-11 16 0" ${stroke}/>`,
+    sleepy: `<path d="M38 53q8 9 16 0" ${stroke}/><path d="M66 53q8 9 16 0" ${stroke}/>`,
+    shy: '<ellipse cx="46" cy="45" rx="7.2" ry="8.5" fill="var(--br-eye)"/><ellipse cx="74" cy="45" rx="7.2" ry="8.5" fill="var(--br-eye)"/>',
+  }[name];
+  if (!eyes) throw new Error(`Unknown ghost mood: ${name}`);
+  return `<svg class="br-ghost" width="${size}" height="${size}" viewBox="8 4 104 108" aria-hidden="true"><path d="${BODY}" fill="currentColor"/>${eyes}</svg>`;
+};
+// Peeking shy Ghost for 404.html: the exact silhouette tucked behind a quiet shelf line, eyes peering over.
+const shyPeek = () => `<svg class="ghost shy" width="184" height="114" viewBox="0 0 184 114" role="img" aria-label="A shy Ghast peeking over a shelf"><defs><clipPath id="ghast-shelf-clip"><rect x="0" y="0" width="184" height="94"/></clipPath></defs><g clip-path="url(#ghast-shelf-clip)"><g transform="translate(32 22)"><path d="${BODY}" fill="currentColor"/><ellipse cx="46" cy="45" rx="7.2" ry="8.5" fill="var(--eye)"/><ellipse cx="74" cy="45" rx="7.2" ry="8.5" fill="var(--eye)"/></g></g><line x1="16" y1="94" x2="168" y2="94" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round"/><line x1="28" y1="102" x2="54" y2="102" stroke="currentColor" stroke-opacity="0.12" stroke-width="1.5" stroke-linecap="round"/><line x1="130" y1="102" x2="156" y2="102" stroke="currentColor" stroke-opacity="0.12" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+// Architectural construction blueprint of the Ghost mark for /brand/ Section 01.
+const blueprint = () => {
+  const vx = []; for (let x = 28; x <= 652; x += 24) vx.push(`<line x1="${x}" y1="20" x2="${x}" y2="340"/>`);
+  const hy = []; for (let y = 36; y <= 324; y += 24) hy.push(`<line x1="20" y1="${y}" x2="660" y2="${y}"/>`);
+  return `<svg class="br-blueprint" viewBox="0 0 680 360" role="img" aria-label="Architectural construction blueprint of the Ghast ghost mark detailing the Arch, Twin Eyes, and Three-Wave Hem">
+  <rect x="20" y="20" width="640" height="320" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1"/>
+  <g stroke="currentColor" stroke-opacity="0.06" stroke-width="1">${vx.join('')}${hy.join('')}</g>
+  <g stroke="currentColor" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 3" fill="none">
+    <line x1="340" y1="34" x2="340" y2="326"/>
+    <line x1="253.6" y1="42" x2="253.6" y2="306"/>
+    <line x1="426.4" y1="42" x2="426.4" y2="306"/>
+    <line x1="214" y1="65.6" x2="466" y2="65.6"/>
+    <line x1="226" y1="161.6" x2="466" y2="161.6"/>
+    <line x1="226" y1="180.8" x2="452" y2="180.8"/>
+    <line x1="226" y1="260" x2="452" y2="260"/>
+    <line x1="226" y1="283" x2="466" y2="283"/>
+    <circle cx="340" cy="152" r="86.4"/>
+  </g>
+  <g stroke="currentColor" stroke-opacity="0.34" stroke-width="1" fill="none">
+    <line x1="253.6" y1="46" x2="426.4" y2="46"/>
+    <line x1="253.6" y1="41" x2="253.6" y2="51"/>
+    <line x1="426.4" y1="41" x2="426.4" y2="51"/>
+  </g>
+  <text x="340" y="40" text-anchor="middle" fill="currentColor" fill-opacity="0.58" font-family="var(--mono)" font-size="10.5">72u</text>
+  <g transform="translate(196 32) scale(2.4)">
+    <path d="${BODY}" fill="currentColor" fill-opacity="0.07"/>
+    <path d="${BODY}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+    <ellipse cx="46" cy="54" rx="8" ry="10" fill="currentColor"/>
+    <ellipse cx="74" cy="54" rx="8" ry="10" fill="currentColor"/>
+  </g>
+  <g stroke="var(--go)" stroke-width="1.25" fill="none">
+    <line x1="284" y1="84" x2="204" y2="84"/>
+    <line x1="392.8" y1="161.6" x2="476" y2="161.6"/>
+    <line x1="412" y1="281" x2="476" y2="281"/>
+  </g>
+  <g fill="var(--go)">
+    <circle cx="284" cy="84" r="3.5"/>
+    <circle cx="392.8" cy="161.6" r="3.5"/>
+    <circle cx="412" cy="281" r="3.5"/>
+  </g>
+  <g font-family="var(--say)" font-size="13.5" font-weight="500" fill="currentColor">
+    <text x="194" y="81" text-anchor="end">01 &middot; The Arch</text>
+    <text x="486" y="158">02 &middot; Twin Eyes</text>
+    <text x="486" y="277">03 &middot; Three-Wave Hem</text>
+  </g>
+  <g font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.56">
+    <text x="194" y="98" text-anchor="end">r = 36u &middot; quiet frame</text>
+    <text x="486" y="175">8&times;10u &middot; &plusmn;14u axis</text>
+    <text x="486" y="294">3 waves &middot; 10.5u hem</text>
+    <text x="40" y="324" fill-opacity="0.44">GHAST MARK &middot; SPEC 01</text>
+    <text x="640" y="324" text-anchor="end" fill-opacity="0.44">72 &times; 91.5u &middot; 2.4:1</text>
+  </g>
+</svg>`;
+};
+// Brand kit preview marks (inline SVGs using the exact BODY path and real loaded ABC Diatype).
+const brandAsset = (kind, colour) => {
+  const markPath = `${BODY}M46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z`;
+  if (kind === 'mark') return `<svg class="br-asset-svg" width="64" height="66" viewBox="8 4 104 108" aria-hidden="true"><path fill="${colour}" fill-rule="evenodd" d="${markPath}"/></svg>`;
+  return `<svg class="br-asset-word" width="212" height="76" viewBox="0 0 236 84" aria-hidden="true"><g transform="translate(-4 2.5) scale(0.68)"><path fill="${colour}" fill-rule="evenodd" d="${markPath}"/></g><text x="78" y="60" fill="${colour}" font-family="var(--say)" font-size="52" font-weight="500" letter-spacing="-1.6">Ghast</text></svg>`;
+};
 // How large a WebP is, read from its header, so pictures hold their place before they load.
 const size = (file) => {
   const b = readFileSync(join(pub, file)), kind = b.toString('latin1', 12, 16);
@@ -210,6 +286,10 @@ const fill = (text, vars) => text
   .replace(/\{\{fig:([\w-]+)\|([^}]*)\}\}/g, (_, n, a) => fig(n, a))
   .replace(/\{\{asset:([^|}]*)\|([^}]*)\}\}/g, (_, l, p) => asset(l, p))
   .replace(/\{\{ghost:(\w+):(\d+)\}\}/g, (_, m, s) => ghost(m, +s))
+  .replace(/\{\{mood:(\w+):(\d+)\}\}/g, (_, m, s) => moodSvg(m, +s))
+  .replace(/\{\{shy-peek\}\}/g, () => shyPeek())
+  .replace(/\{\{blueprint\}\}/g, () => blueprint())
+  .replace(/\{\{brand-asset:(\w+)\|(#[0-9a-fA-F]{6})\}\}/g, (_, k, c) => brandAsset(k, c))
   .replace(/\{\{mark:(\d+)\}\}/g, (_, s) => mark(+s))
   .replace(/\{\{sketch\}\}/g, () => sketch())
   .replace(/\{\{(\w+)\}\}/g, (all, k) => k in vars ? vars[k] : all);

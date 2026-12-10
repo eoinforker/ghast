@@ -11,7 +11,7 @@
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 
 const WIDTHS = [1440, 1280, 1024, 768, 430, 390, 360, 320];
-const PAGES = ['/', '/download/', '/pricing/', '/manifesto/', '/colophon/', '/compare/', '/compare/are-na/', '/compare/sublime/', '/compare/figma/', '/changelog/', '/privacy/', '/terms/', '/404.html'];
+const PAGES = ['/', '/brand/', '/download/', '/pricing/', '/manifesto/', '/colophon/', '/compare/', '/compare/are-na/', '/compare/sublime/', '/compare/figma/', '/changelog/', '/privacy/', '/terms/', '/404.html'];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
 
 /** A Chromium Playwright can drive, or null: the full package first, then the core one Ghast's tests use. */

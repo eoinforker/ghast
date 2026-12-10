@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AppState, call, ghast } from '../api';
-import { Icon, I } from '../parts';
+import { Icon, I, Mark } from '../parts';
 import { Sheet } from './sheets';
 import { ShareToTeam, useTeams } from './team';
 import { can } from '../../core/teams';
@@ -71,7 +71,7 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
   return createPortal(
     <Sheet title={`Share ${title}`} onClose={onClose}>
       <div className="sh">
-        <p className="sh-who" role="status"><Icon d={how === 'public' ? I.globe : how === 'link' ? I.link : teams.length ? I.people : I.lock} size={14} />{whoCanSee(what, how, teams)}</p>
+        <p className="sh-who" role="status">{how === 'private' && !teams.length ? <Mark size={16} mood="shy" /> : <Icon d={how === 'public' ? I.globe : how === 'link' ? I.link : I.people} size={14} />}{whoCanSee(what, how, teams)}</p>
 
         <section className="sh-sec" aria-label="Visibility">
           {blocked ? <p className="sh-note">{blocked}</p> : <div className="sh-reach" role="radiogroup" aria-label="Visibility">

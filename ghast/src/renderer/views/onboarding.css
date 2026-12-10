@@ -277,7 +277,8 @@
 
 .gate.gate-v2 .btn.primary.gate-go:focus-visible,
 .gate.gate-v2 .gate-quiet:focus-visible,
-.gate.gate-v2 .gate-th:focus-visible {
+.gate.gate-v2 .gate-th:focus-visible,
+.gate.gate-v2 .gate-perch:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -384,7 +385,10 @@
   z-index: 4;
   display: block;
   line-height: 0;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  border-radius: var(--r-float);
 }
 
 .gate.gate-v2 .gate-perch .gh {

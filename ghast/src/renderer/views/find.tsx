@@ -7,7 +7,7 @@ import {
 } from '../../core/find';
 import { Entry, isImageFile } from '../../core/types';
 import { layered } from '../dialog';
-import { Block, Icon, I } from '../parts';
+import { Block, Icon, I, Mark } from '../parts';
 import { useColours } from './memory';
 import './find.css';
 
@@ -797,7 +797,24 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             <Block entry={x.e} why highlight={dq} onClick={() => onOpen(x.e.id)} />
             <span className="find-why">{[where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ')}</span>
           </div>)}
-        </div> : <div className="find-empty"><p>{allActiveColors.length > 0 && readingColours ? 'Reading the colours of your kept pictures…' : q.trim() ? 'Try fewer words, a filter like what:image, or the start of a word.' : allActiveColors.length > 0 ? 'No kept pictures match those colours closely yet.' : ''}</p></div>}
+        </div> : (() => {
+          const searching = Boolean(q.trim() || activeFilter || f.project);
+          const msg = allActiveColors.length > 0 && readingColours
+            ? 'Reading the colours of your kept pictures…'
+            : q.trim()
+              ? 'Try fewer words, a filter like what:image, or the start of a word.'
+              : allActiveColors.length > 0
+                ? 'No kept pictures match those colours closely yet.'
+                : activeFilter
+                  ? 'Try clearing a filter to see more of your library.'
+                  : '';
+          return (
+            <div className="find-empty" style={searching ? { display: 'grid', justifyItems: 'start', gap: 12, paddingTop: 4 } : undefined}>
+              {searching && <Mark size={28} mood="curious" style={{ color: 'var(--ink2)' }} />}
+              <p>{msg}</p>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

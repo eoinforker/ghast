@@ -118,7 +118,7 @@ export function CoverArt({ seed, files, items, theme, picture, src = media, clas
           : it.file
           ? <img key={it.file + i} className={`p${i}`} data-file={it.file} src={src(it.file)} alt="" loading="lazy" decoding="async" draggable={false} />
           : <span key={'w' + i} className={`p${i} cc-word k-${it.kind ?? 'note'}`}><span>{it.text}</span></span>)}</span>
-        : empty !== undefined ? <span className="cc-empty"><Mark size={24} />{empty ? <span className="cc-empty-label">{empty}</span> : null}</span>
+        : empty !== undefined ? <span className="cc-empty"><Mark size={26} mood="sleepy" />{empty ? <span className="cc-empty-label">{empty}</span> : null}</span>
         : say ? <span className="cc-say" aria-hidden>{say}</span> : null}
       {children}
     </span>
