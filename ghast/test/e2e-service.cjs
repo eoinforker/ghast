@@ -190,8 +190,9 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     // Jon looks after his account from Settings: the address, the password, and in the end deleting it.
     await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: /Sign in/ }).click();
     { const f = win.locator('.acct input'); await f.nth(0).fill('jon'); await f.nth(1).fill('correct horse battery'); await win.locator('.acct .btn.primary').click(); await until('jon signed in', async () => !(await win.locator('.sheet').count())); }
-    await win.keyboard.press('Control+,'); await win.waitForSelector('.settings'); await win.locator('.set-nav button', { hasText: 'Account' }).click();
-    const acct = win.locator('#set-account');
+    await win.keyboard.press('Control+,'); await win.waitForSelector('.settings'); await win.locator('.set-nav button', { hasText: 'General' }).click();
+    // Account upkeep now sits under General, beside the profile and theme.
+    const acct = win.locator('#set-general');
     await until('his address is shown', async () => /jon@example\.com/.test(await acct.innerText()));
     assert.match(await acct.innerText(), /doesn’t send email/); assert.equal(await acct.locator('.btn', { hasText: 'Send the link again' }).count(), 0); await sleep(500); await pic('svc-account');
     await acct.locator('.btn', { hasText: 'Change…' }).click(); await win.waitForSelector('.sheet[aria-label="Change password"]');
@@ -207,7 +208,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     await win.locator('.sheet .acct input').fill('jon'); await pic('svc-delete'); await win.locator('.sheet .btn.danger').click();
     await until('account deleted', async () => (await win.evaluate(() => window.ghast.call('state'))).account === null);
     assert.equal((await fetch(base + '/api/u/jon')).status, 404); assert.equal((await login('staple battery horse')).status, 401);
-    await until('settings says not signed in', async () => /Not signed in/.test(await acct.innerText())); step('delete an account; what is on the computer stays');
+    await until('settings says not signed in', async () => /Sign in or create account/.test(await acct.innerText())); step('delete an account; what is on the computer stays');
     await win.keyboard.press('Escape');
     errors.splice(0, errors.length, ...errors.filter(e => !/401|403/.test(e)));
     assert.deepEqual(errors, []);

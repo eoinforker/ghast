@@ -256,7 +256,7 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 /* The themes map: a plain surface with small piles of pictures on it, like a wall you pinned things to. */
 .content:has(.themes.as-map) { display: flex; flex-direction: column; overflow: hidden; }
 .themes.as-map { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; } .themes.as-map .th-bar { padding: 0 64px 12px; position: static; background: none; justify-content: flex-start; } .themes .th-bar p { flex: 1; } .themes .th-bar { justify-content: flex-start; }
-.map { position: relative; flex: 1; min-height: 0; overflow: clip; cursor: grab; touch-action: none; background: var(--canvas); --canvas: #efeeea; }
+.map { position: relative; flex: 1; min-height: clamp(460px, 64vh, 900px); overflow: clip; cursor: grab; touch-action: none; background: var(--canvas); --canvas: #efeeea; }
 @media (prefers-color-scheme: dark) { .map { --canvas: #0c0d10; } }
 .map.panning { cursor: grabbing; } .map-world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; will-change: transform; }
 .map-lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; } .map-lines path { fill: none; stroke-linecap: round; }
