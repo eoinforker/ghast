@@ -1,22 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { APPEARANCES } from '../../core/look';
+import { Appearance } from '../../core/look';
 import { buildStandards } from '../../core/standards';
 import { Entry, newEntry, validProjectName } from '../../core/types';
 import { AppState, call, media, onWeb } from '../api';
 import { Avatar, AvatarPicker } from '../avatar';
-import { I, Icon, Mark, Mascot, Seg } from '../parts';
+import { I, Icon, Mark, Mascot } from '../parts';
 
 /**
- * The first run, in the site's own voice: welcome, making it yours (picture, name and look with a live dock preview),
- * what you make, the act shown once, then your own first captures, each with a line of why, and the first standard they
- * add up to, worked out by the same logic as the Standards page. Every step can be skipped (Skip, or Escape to leave),
- * everything is a real button or field, nothing points at the interface, and under reduced motion each moment is simply
- * finished. What is kept here is kept for real, at once.
+ * The first run, in Ghast's own editorial voice: welcome, making it yours (badge/photo + visual paper swatches
+ * with a live studio sheet preview), what you make (crisp hairline tiles), the act shown once, your own first
+ * captures from a paper contact sheet, and the first standard they add up to.
+ * Every step can be skipped (Skip, or Escape to leave), works cleanly by keyboard on desktop and by thumb on phones,
+ * and respects reduced motion.
  */
 export type Step = 'welcome' | 'you' | 'make' | 'demo' | 'capture' | 'standard';
-export const MAKES: [string, string][] = [['posters', 'Posters and print'], ['interfaces', 'Interfaces'], ['type', 'Type'], ['brand', 'A brand'], ['art', 'Art'], ['garden', 'A digital garden'], ['spaces', 'Spaces'], ['film', 'Film']];
+export const MAKES: [string, string, string][] = [
+  ['posters', 'Posters and print', 'Layout, ink & paper'],
+  ['interfaces', 'Interfaces', 'Flows, states & craft'],
+  ['type', 'Type', 'Letters & proportion'],
+  ['brand', 'A brand', 'Identity & voice'],
+  ['art', 'Art', 'Studies & references'],
+  ['garden', 'A digital garden', 'Notes, links & essays'],
+  ['spaces', 'Spaces', 'Light & materials'],
+  ['film', 'Film', 'Frames & pacing'],
+];
+const PAPER_SWATCHES: { id: Exclude<Appearance, 'system' | 'custom'>; name: string; bg: string; ink: string; accent: string }[] = [
+  { id: 'light', name: 'Light', bg: '#fafaf8', ink: '#141514', accent: '#0c7a57' },
+  { id: 'dark', name: 'Dark', bg: '#121312', ink: '#ededea', accent: '#3ddba4' },
+  { id: 'dusk', name: 'Dusk', bg: '#1e1915', ink: '#f3e7d7', accent: '#46d3a0' },
+  { id: 'dawn', name: 'Dawn', bg: '#f6f3ee', ink: '#1a2030', accent: '#0c7a57' },
+];
 const DEMO_WHY = 'Yellow paper doing the work of light.';
-const ROOM_ICON = 'M2.5 2.5h4.5v4.5H2.5ZM9 2.5h4.5v4.5H9ZM2.5 9h4.5v4.5H2.5ZM9 9h4.5v4.5H9Z';
+const ROOM_ICON = 'M3.5 14V7.5a4.5 4.5 0 0 1 9 0V14M2 14h12M6.5 14v-3.5h3V14';
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms: number) => new Promise(r => setTimeout(r, still() ? 0 : ms));
 
@@ -132,8 +147,8 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
       onDragOver={e => { if (step === 'capture' && e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}
       onDrop={e => { if (step !== 'capture') return; e.preventDefault(); e.stopPropagation(); setOver(false); use(e.dataTransfer.files[0]); }}>
       <header className="fr-top">
-        <span className="fr-brand"><Mark size={20} />Ghast</span>
-        <div className="fr-dots" aria-hidden>
+        <span className="fr-brand"><Mark size={19} />Ghast</span>
+        <div className="fr-prog" aria-hidden>
           {steps.map((s, i) => <i key={s} className={i === stepIndex ? 'on' : i < stepIndex ? 'past' : ''} />)}
         </div>
         <div className="fr-top-acts">
@@ -142,87 +157,196 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         </div>
       </header>
       <div className="fr-body" key={step + (cur ? 'c' : '') + (done ? 'd' : '')}>
-        {step === 'welcome' && perch && <section className="fr-si">
-          <figure className="fr-work"><img src={perch.src} alt={perch.title} /><span className="fr-perch"><Mascot /></span><figcaption><i className="why">{perch.why}</i><span>{perch.title}</span></figcaption></figure>
-          <div className="fr-form"><h1 tabIndex={-1}>keep why you made it that way.</h1>
-            <button className="fr-btn" onClick={next}>Start</button>
-            {onAccount && <p className="fr-alt"><button className="fr-link" onClick={() => { onAccount(); }}>I have an account</button></p>}</div>
-        </section>}
-        {step === 'welcome' && !perch && <section className="fr-q"><h1 tabIndex={-1}>keep why you made it that way.</h1><div className="fr-acts center"><button className="fr-btn" onClick={next}>Start</button></div></section>}
+        {step === 'welcome' && perch && (
+          <section className="fr-si">
+            <figure className="fr-work">
+              <div className="fr-frame">
+                <img src={perch.src} alt={perch.title} />
+                <span className="fr-perch"><Mascot /></span>
+              </div>
+              <figcaption><i className="why">{perch.why}</i><span>{perch.title}</span></figcaption>
+            </figure>
+            <div className="fr-form">
+              <h1 tabIndex={-1}>keep why you made it that way.</h1>
+              <p className="fr-pledge">Local-first archive for what you make and collect. No feeds, no follower counts, no ads. Export everything anytime.</p>
+              <div className="fr-welcome-acts">
+                <button className="fr-btn" onClick={next}>Start</button>
+                {onAccount && <button className="fr-link" onClick={() => { onAccount(); }}>I have an account</button>}
+              </div>
+            </div>
+          </section>
+        )}
+        {step === 'welcome' && !perch && (
+          <section className="fr-q">
+            <h1 tabIndex={-1}>keep why you made it that way.</h1>
+            <p className="fr-pledge center">Local-first archive for what you make and collect. No feeds, no follower counts, no ads. Export everything anytime.</p>
+            <div className="fr-acts center"><button className="fr-btn" onClick={next}>Start</button></div>
+          </section>
+        )}
 
-        {step === 'you' && <section className="fr-you" onKeyDown={e => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229 && e.target instanceof HTMLInputElement && e.target.classList.contains('av-name')) {
-            e.preventDefault();
-            next();
-          }
-        }}>
-          <div className="fr-you-ctrl">
-            <h1 tabIndex={-1}>make it yours.</h1>
-            <p className="fr-sub">Add a picture or pick a badge so You stands apart from your Library, and choose a look.</p>
-            <AvatarPicker handle={state.account?.handle ?? ''} name={displayName} picture={prof?.picture} preset={prof?.avatarPreset}
-              onChange={patch => call('saveSettings', { profile: patch })} />
-            <div className="fr-look">
-              <span className="fr-look-lbl">Appearance</span>
-              <Seg label="Appearance" value={appearance === 'custom' ? 'system' : appearance} options={APPEARANCES} set={a => call('saveSettings', { appearance: a })} />
-            </div>
-            <div className="fr-acts">
-              <span className="fr-go-wrap">
-                <button className="fr-btn" onClick={next}>Continue</button>
-                <kbd className="fr-kbd" aria-hidden="true">Enter ↵</kbd>
-              </span>
-              <button className="fr-link" onClick={next}>Skip for now</button>
-            </div>
-            <p className="fr-pledge">Local-first. No feeds, no follower counts, no ads. Export everything anytime.</p>
-          </div>
-          <div className="fr-you-stage" aria-hidden>
-            <div className="fr-card-prev">
-              <div className="fr-card-who">
-                <Avatar handle={state.account?.handle ?? ''} kept={0} size={46} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} />
-                <div>
-                  <b>{displayName || (state.account ? `@${state.account.handle}` : 'You')}</b>
-                  <span>Your archive · Private on this computer</span>
+        {step === 'you' && (
+          <section className="fr-you" onKeyDown={e => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229 && e.target instanceof HTMLInputElement && e.target.classList.contains('av-name')) {
+              e.preventDefault();
+              next();
+            }
+          }}>
+            <div className="fr-you-ctrl">
+              <h1 tabIndex={-1}>make it yours.</h1>
+              <p className="fr-sub">Choose a badge or photo, and pick the paper you like working on.</p>
+
+              <AvatarPicker handle={state.account?.handle ?? ''} name={displayName} picture={prof?.picture} preset={prof?.avatarPreset}
+                onChange={patch => call('saveSettings', { profile: patch })} />
+
+              <div className="fr-look">
+                <div className="fr-look-head">
+                  <span className="fr-look-lbl">Paper</span>
+                  <button type="button" className={`fr-sys ${appearance === 'system' ? 'on' : ''}`}
+                    aria-pressed={appearance === 'system'}
+                    onClick={() => call('saveSettings', { appearance: 'system' })}>Match system</button>
+                </div>
+                <div className="fr-papers" role="radiogroup" aria-label="Appearance">
+                  {PAPER_SWATCHES.map(sw => (
+                    <button key={sw.id} type="button" role="radio" aria-checked={appearance === sw.id}
+                      className={`fr-paper ${appearance === sw.id ? 'on' : ''}`}
+                      onClick={() => call('saveSettings', { appearance: sw.id })}>
+                      <span className="fr-sw" style={{ background: sw.bg }}>
+                        <i className="fr-sw-bar" style={{ background: sw.ink }} />
+                        <i className="fr-sw-dot" style={{ background: sw.accent }} />
+                      </span>
+                      <span className="fr-sw-name">{sw.name}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
-              {perch && <div className="fr-card-sample"><img src={perch.src} alt="" /><p className="why">{perch.why}</p></div>}
-              <div className="fr-dock-prev">
-                <span className="fr-dp on"><Mark size={16} /><em>Library</em></span>
-                <span className="fr-dp"><Icon d={I.folder} size={16} /><em>Glasshouse</em></span>
-                <span className="fr-dp"><Icon d={ROOM_ICON} size={16} /><em>Rooms</em></span>
-                <span className="fr-dp me"><Avatar handle={state.account?.handle ?? ''} kept={0} size={16} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} /><em>You</em></span>
+
+              <div className="fr-acts fr-pin-bottom">
+                <span className="fr-go-wrap">
+                  <button className="fr-btn" onClick={next}>Continue</button>
+                  <kbd className="fr-kbd" aria-hidden="true">Enter ↵</kbd>
+                </span>
+                <button className="fr-link" onClick={next}>Skip for now</button>
+              </div>
+              <p className="fr-pledge">Local-first. No feeds, no follower counts, no ads. Export everything anytime.</p>
+            </div>
+
+            <div className="fr-you-stage" aria-hidden>
+              <div className="fr-sheet">
+                <div className="fr-sheet-head">
+                  <Avatar handle={state.account?.handle ?? ''} kept={0} size={44} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} />
+                  <div>
+                    <b>{displayName || (state.account ? `@${state.account.handle}` : 'You')}</b>
+                    <span>Personal archive · On this device</span>
+                  </div>
+                </div>
+                <div className="fr-sheet-grid">
+                  {perch && (
+                    <figure className="fr-sheet-print">
+                      <img src={perch.src} alt="" />
+                      <figcaption className="why">{perch.why}</figcaption>
+                    </figure>
+                  )}
+                  <div className="fr-sheet-note">
+                    <p>Keep the turns, not every step. What still feels right a week later becomes a standard.</p>
+                    <span className="why">Why I keep a studio log.</span>
+                  </div>
+                </div>
+                <div className="fr-dock-prev">
+                  <span className="fr-dp on"><Mark size={16} /><em>Library</em></span>
+                  <span className="fr-dp"><Icon d={I.folder} size={16} /><em>Glasshouse</em></span>
+                  <span className="fr-dp"><Icon d={ROOM_ICON} size={16} /><em>Rooms</em></span>
+                  <span className="fr-dp me"><Avatar handle={state.account?.handle ?? ''} kept={0} size={16} picture={prof?.picture} preset={prof?.avatarPreset} name={displayName} /><em>You</em></span>
+                </div>
               </div>
             </div>
-          </div>
-        </section>}
+          </section>
+        )}
 
-        {step === 'make' && <section className="fr-q"><h1 tabIndex={-1}>what do you make?</h1>
-          <div className="fr-choices" role="group" aria-label="What do you make?">{MAKES.map(([id, name]) => <button key={id} className="fr-soft" onClick={() => { setMake(id); go('demo'); }}>{name}</button>)}
-            <button className="fr-link" onClick={next}>Skip</button></div></section>}
+        {step === 'make' && (
+          <section className="fr-q">
+            <h1 tabIndex={-1}>what do you make?</h1>
+            <p className="fr-sub center">We’ll start your first project with it — you can rename or add more anytime.</p>
+            <div className="fr-choices" role="group" aria-label="What do you make?">
+              {MAKES.map(([id, name, note]) => (
+                <button key={id} className="fr-soft" onClick={() => { setMake(id); go('demo'); }}>
+                  <b>{name}</b>
+                  <span>{note}</span>
+                </button>
+              ))}
+            </div>
+            <div className="fr-acts center"><button className="fr-link" onClick={next}>Skip</button></div>
+          </section>
+        )}
 
         {step === 'demo' && <Demo work={demo} onNext={next} />}
 
-        {step === 'capture' && <section className="fr-capture">
-          <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'your turn.'}</h1>
-          {!cur ? <div className="fr-drop"><p>Drop a picture, paste one, or pick one.</p>
-              <div className="fr-pick" role="group" aria-label="Pick a work">{picks.map(w => <button key={w.src} onClick={() => { setCur({ work: w, why: '' }); setDone(false); setWhy(''); }} aria-label={w.title}><img src={w.src} alt="" /></button>)}</div>
-              <button className="fr-link" onClick={() => file.current?.click()}>Choose a file</button>
-              <input ref={file} type="file" accept="image/*" hidden onChange={e => use(e.target.files?.[0])} /></div>
-            : <div className="fr-cap"><figure className="fr-land"><img src={cur.work.src} alt={cur.work.title} /></figure><div className="fr-side">
-                {done ? <p className="fr-said inked">{kept[kept.length - 1]?.why || <span className="quiet">Kept, without a why.</span>}</p>
-                  : <><label className="sr" htmlFor="fr-why">Why this?</label><textarea id="fr-why" rows={2} placeholder="Why this?" spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} /></>}
-                <span className="fr-gh"><Mascot smile={done && !!kept[kept.length - 1]?.why} label={done ? 'The ghost smiles' : undefined} /></span>
-                {done ? <div className="fr-acts">{n < 3 && <button className={n >= 2 ? 'fr-soft' : 'fr-btn'} onClick={() => { setCur(null); setDone(false); }}>Keep another</button>}{n >= 2 && <button className="fr-btn" onClick={() => go('standard')}>See what they add up to</button>}{n < 2 && <button className="fr-link" onClick={() => go('standard')}>That’s enough</button>}</div>
-                  : <div className="fr-acts"><button className="fr-btn" onClick={keep}>Keep</button><button className="fr-link" onClick={() => setCur(null)}>Another picture</button></div>}
-              </div></div>}
-          {kept.length > (done ? 1 : 0) && <div className="fr-kept">{(done ? kept.slice(0, -1) : kept).map((k, i) => <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>)}</div>}
-        </section>}
+        {step === 'capture' && (
+          <section className="fr-capture">
+            <div className="fr-cap-head">
+              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'your turn.'}</h1>
+              {!cur && (
+                <p className="fr-sub">
+                  Pick a reference below, drop a picture, paste one, or{' '}
+                  <button type="button" className="fr-inline-link" onClick={() => file.current?.click()}>choose a file</button>.
+                </p>
+              )}
+              <input ref={file} type="file" accept="image/*" hidden onChange={e => use(e.target.files?.[0])} />
+            </div>
+            {!cur ? (
+              <div className="fr-drop">
+                <div className="fr-pick" role="group" aria-label="Pick a work">
+                  {picks.map(w => (
+                    <button key={w.src} onClick={() => { setCur({ work: w, why: '' }); setDone(false); setWhy(''); }} aria-label={w.title}>
+                      <img src={w.src} alt="" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="fr-cap">
+                <figure className="fr-land"><img src={cur.work.src} alt={cur.work.title} /></figure>
+                <div className="fr-side">
+                  {done ? <p className="fr-said inked">{kept[kept.length - 1]?.why || <span className="quiet">Kept, without a why.</span>}</p>
+                    : <><label className="sr" htmlFor="fr-why">Why this?</label><textarea id="fr-why" rows={2} placeholder="Why this?" spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} /></>}
+                  <span className="fr-gh"><Mascot smile={done && !!kept[kept.length - 1]?.why} label={done ? 'The ghost smiles' : undefined} /></span>
+                  {done ? (
+                    <div className="fr-acts fr-pin-bottom">
+                      {n < 3 && <button className={n >= 2 ? 'fr-soft-pill' : 'fr-btn'} onClick={() => { setCur(null); setDone(false); }}>Keep another</button>}
+                      {n >= 2 && <button className="fr-btn" onClick={() => go('standard')}>See what they add up to</button>}
+                      {n < 2 && <button className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
+                    </div>
+                  ) : (
+                    <div className="fr-acts fr-pin-bottom">
+                      <button className="fr-btn" onClick={keep}>Keep</button>
+                      <button className="fr-link" onClick={() => setCur(null)}>Another picture</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            {kept.length > (done ? 1 : 0) && (
+              <div className="fr-kept">
+                {(done ? kept.slice(0, -1) : kept).map((k, i) => (
+                  <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
-        {step === 'standard' && <section className="fr-std">
-          {standard ? <><p className="fr-lbl">Your first standard</p><h1 className="fr-line inked" tabIndex={-1}>{standard.text}</h1><p className="fr-from">from {standard.from} whys</p></>
-            : whys.length ? <><p className="fr-lbl">Said once</p><h1 className="fr-line inked" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Say it again in another why, and it becomes a standard.</p></>
-            : <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few things with a line each, and they add up here.</p></>}
-          {kept.length > 0 && <div className="fr-kept">{kept.map((k, i) => <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>)}</div>}
-          <div className="fr-acts"><button className="fr-btn" onClick={finish}>Open my library</button></div>
-        </section>}
+        {step === 'standard' && (
+          <section className="fr-std">
+            {standard ? <><p className="fr-lbl">Your first standard</p><h1 className="fr-line inked" tabIndex={-1}>{standard.text}</h1><p className="fr-from">from {standard.from} whys</p></>
+              : whys.length ? <><p className="fr-lbl">Said once</p><h1 className="fr-line inked" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Say it again in another why, and it becomes a standard.</p></>
+              : <><p className="fr-lbl">Your standards</p><h1 className="fr-line inked" tabIndex={-1}>They come from your whys.</h1><p className="fr-from">Keep a few things with a line each, and they add up here.</p></>}
+            {kept.length > 0 && (
+              <div className="fr-kept">
+                {kept.map((k, i) => <figure key={i}><img src={k.work.src} alt={k.work.title} />{k.why && <figcaption className="why">{k.why}</figcaption>}</figure>)}
+              </div>
+            )}
+            <div className="fr-acts fr-pin-bottom"><button className="fr-btn" onClick={finish}>Open my library</button></div>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -244,13 +368,14 @@ function Demo({ work, onNext }: { work?: Work; onNext: () => void }) {
     return () => { live = false; };
   }, []);
   return (
-    <section className="fr-demo"><h1 tabIndex={-1}>keep a picture, and say why in one line.</h1>
+    <section className="fr-demo">
+      <h1 tabIndex={-1}>keep a picture, and say why in one line.</h1>
       <div className={`fr-stage ${typed ? 'typed' : ''} ${inked ? 'done' : ''}`} aria-hidden>
         {work && <figure className="fr-land"><img src={work.src} alt="" /></figure>}
         <p className="fr-field">{!typed && <span className="fr-ph">Why this?</span>}<span className={`fr-why ${inked ? 'inked' : ''}`}>{typed}</span><i className="fr-caret" /></p>
       </div>
       <p className="sr">A poster arrives, and its why is written under it: {why}</p>
-      <div className="fr-acts center"><button className="fr-btn" onClick={onNext}>Try it</button></div>
+      <div className="fr-acts center fr-pin-bottom"><button className="fr-btn" onClick={onNext}>Try it</button></div>
     </section>
   );
 }

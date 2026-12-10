@@ -58,6 +58,8 @@ async function until(what, fn, ms = 8000) {
   assert.deepEqual(await win.locator('.fr h1').evaluate(el => [el, ...el.querySelectorAll('*')].map(x => getComputedStyle(x).fontStyle).filter(x => x !== 'normal')), [], 'a headline is Ghast’s words, so none of it is in the serif italic');
   await pic(win, 'e2e-first-run');
   await win.locator('.fr .fr-btn', { hasText: 'Start' }).click();
+  await win.waitForSelector('.fr[data-step="you"]');
+  await win.locator('.fr .fr-btn', { hasText: 'Continue' }).click();
   await win.waitForSelector('.fr[data-step="make"]');
   await win.locator('.fr-choices .fr-soft', { hasText: 'Posters and print' }).click();
   await win.waitForSelector('.fr[data-step="demo"]');

@@ -83,8 +83,10 @@ export function Gate() {
       <div className="gate-stage">
         {/* One real block from the example: the work at its own shape, and the line the designer wrote under it. */}
         <figure className="gate-work">
-          <span className="gate-perch"><Mascot /></span>
-          <img src="example.jpg" width={843} height={1232} alt="Ambassadeurs: Aristide Bruant, a poster by Henri de Toulouse-Lautrec, 1892: a man in a black hat and coat with a red scarf thrown round his neck" />
+          <div className="gate-frame">
+            <img src="example.jpg" width={843} height={1232} alt="Ambassadeurs: Aristide Bruant, a poster by Henri de Toulouse-Lautrec, 1892: a man in a black hat and coat with a red scarf thrown round his neck" />
+            <span className="gate-perch"><Mascot /></span>
+          </div>
           <figcaption><i className="why">{EXAMPLE_WHY}</i><span>Ambassadeurs, Toulouse-Lautrec</span></figcaption>
         </figure>
         <main className="gate-form" key={forgot ? 'forgot' : 'in'}>
@@ -109,6 +111,7 @@ export function Gate() {
               {err}
               <button className="btn primary gate-go" disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
               <p className="gate-alt"><button type="button" className="gate-quiet gate-switch" onClick={() => switchTo(mode === 'new' ? 'in' : 'new')}>{mode === 'new' ? 'I have an account' : 'Create an account'}</button></p>
+              <p className="gate-pledge">Local-first · No feeds · No follower counts · Export anytime</p>
             </form>
           </>}
         </main>
