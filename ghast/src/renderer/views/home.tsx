@@ -101,8 +101,18 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   return (
     <div className="home">
       {view === 'projects' && waiting.length > 0 && <section className="waiting" aria-label="Waiting for a why">
-        <div className="waiting-say"><b>Waiting for a why</b></div>
-        <div className="table">{waiting.slice(0, 6).map(e => <Thumb key={e.id} entry={e} height={84} caption onClick={ev => onOpen(e.id, ev)} />)}{waiting.length > 6 && <span className="more">and {waiting.length - 6} more</span>}</div>
+        <button type="button" className="waiting-bar" onClick={ev => onOpen(waiting[0].id, ev)}>
+          <span className="waiting-thumbs" aria-hidden>
+            {waiting.slice(0, 3).map(e => e.imageFile
+              ? <img key={e.id} src={media(e.imageFile)} alt="" />
+              : <span key={e.id} className="waiting-dot">{displayTitle(e).slice(0, 1)}</span>)}
+          </span>
+          <span className="waiting-copy">
+            <b>{waiting.length} {waiting.length === 1 ? 'reference' : 'references'} waiting for a why</b>
+            <span>Tap to add a line and build your standards</span>
+          </span>
+          <Icon d={I.right} size={15} />
+        </button>
       </section>}
       {view === 'projects' && (
         <section className="chans" aria-label="Projects">

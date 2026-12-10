@@ -41,6 +41,7 @@ import { Cmd, Palette, rememberAsked } from './views/palette';
 import { AccountSheet, ProjectSheet, SettingsPage } from './views/sheets';
 import { ArenaSheet } from './views/arena';
 import { GranolaSheet } from './views/granola';
+import { UniversalImportSheet } from './views/import';
 import { Tell } from './views/tell';
 import { MemoryPage } from './views/memory';
 import { JoinSheet, TeamPage, TeamsPop } from './views/team';
@@ -119,7 +120,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   }, [focus]);
   const [thread, setThread] = useState<string | null>(null);
   const [lens, setLens] = useState<LensID>('agent');
-  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'granola' | null>(null);
+  const [sheet, setSheet] = useState<'project' | 'share' | 'account' | 'arena' | 'granola' | 'bookmarks' | 'csv' | 'markdown' | null>(null);
   const [keys, setKeys] = useState(false);
   const goKey = useRef(0);
   // Settings is a page of its own, so a sheet (signing in) can open over it.
@@ -760,6 +761,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         : view === 'home' ? <div className="content" key={'lib' + lib}>{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} inbox={inbox} onRecap={() => goLib('recap')} /></div> : current && meta && (
           <div className="content" key={current + tab}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
+              onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onShare={() => setSheet('share')}
               onStandard={(label, ids) => { setOpts(o => o.only?.label === label ? { ...o, only: undefined } : { ...o, only: { label, ids } }); setTab('blocks'); }} />
             {projectTabs}
             {timelineFilters}
@@ -864,9 +866,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
           </Pop>
         )}
         {pop === 'sources' && (
-          // Import: what is brought in from elsewhere, all in one place. More sources join this list as they arrive.
+          // Import: what is brought in from elsewhere, all in one place.
           <Pop className="add add-sheet sources" label="Import" onClose={() => setPop(null)}>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na</b><em>A channel, with its pictures and words</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('bookmarks'); }}><Icon d={I.link} size={18} /><span className="src-copy"><b>Browser bookmarks</b><em>Chrome, Safari, Arc, or Firefox (.html)</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('csv'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>CSV bookmarks</b><em>Raindrop, Readwise, Pocket, or Pinterest (.csv)</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('markdown'); }}><Icon d={I.note} size={18} /><span className="src-copy"><b>Markdown &amp; notes</b><em>Notion, Obsidian, or plain text (.md, .txt)</em></span></button>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('granola'); }}><Icon d={I.note} size={18} /><span className="src-copy"><b>Granola</b><em>Meeting notes, decisions and reasons</em></span></button>
             {!(phone || onPhone) && <button className="pop-row" onClick={() => {
               setPop(null);
@@ -895,7 +900,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 <textarea autoFocus className="cp-note" rows={5} aria-label="A note" placeholder="A note, a thought, or a diary of the project. [[A title]] links to another reference." value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveDraft(); }} />
               </>
             ) : (
-              <input autoFocus className="cp-link" aria-label="A link" placeholder="https://" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveDraft(); }} />
+              <>
+                <input autoFocus className="cp-link" aria-label="A link" placeholder="https://" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveDraft(); }} />
+                <p className="cp-sites">Works with YouTube, X, Instagram, TikTok, Figma, Spotify, Are.na, Cosmos, Pinterest, Dribbble, Behance + 12 more.</p>
+              </>
             )}
             {/* The why, in the same card: optional, in the person's italic, kept with the note or the link by the same key. */}
             {pop === 'link' && <label className="cp-why"><textarea rows={1} aria-label="Why this?" placeholder="Why this?" value={draftWhy} onChange={e => setDraftWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveDraft(); } }} /></label>}
@@ -932,6 +940,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {sheet === 'account' && <AccountSheet state={state} onClose={() => setSheet(null)} toast={toast} />}
       {sheet === 'arena' && <ArenaSheet state={state} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
       {sheet === 'granola' && <GranolaSheet state={state} current={current} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
+      {(sheet === 'bookmarks' || sheet === 'csv' || sheet === 'markdown') && <UniversalImportSheet kind={sheet} project={current ?? inbox ?? 'Inbox'} onDone={name => open(name)} onClose={() => setSheet(null)} toast={toast} />}
       {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}
       <GridLayer entries={state.entries} projects={names} rooms={rooms} current={current} onOpen={id => setFocus(id)} />

@@ -22,14 +22,17 @@ export function useStandards(state: AppState | null, scope: string | null): Doc 
  * facts, and, set quietly to the side, the standards its whys add up to. A standard is a way into the grid: choosing it
  * shows only the captures behind it.
  */
-export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout }: {
+export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onStandards, onBoard, onShare }: {
   meta: ProjectMeta; entries: Entry[]; doc: Doc; only?: string | null;
   onStandard: (label: string, ids: string[]) => void; onAbout: () => void;
+  onStandards?: () => void; onBoard?: () => void; onShare?: () => void;
 }) {
   const kept = entries.length, whys = entries.filter(hasWhy).length;
   const first = entries[0];
   const facts = [kept ? `${kept.toLocaleString()} reference${kept === 1 ? '' : 's'}` : 'Empty', ...(kept ? [`${whys.toLocaleString()} with a why`] : []), ...(first ? [`since ${day(first.createdAt)}`] : [])].join(' · ');
   const standards = doc.principles.filter(p => !p.struck && p.cites.length).slice(0, 3);
+  const swatches = doc.palette.slice(0, 5);
+  const showTaste = kept >= 2 && (swatches.length > 0 || standards.length > 0 || whys > 0 || !meta.example);
   return (
     <header className="head proj-head">
       <div className="head-main">
@@ -37,6 +40,20 @@ export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout }: {
         {meta.about ? <p className="head-about" {...press(onAbout, `About this project: ${meta.about}. Change it`)}>{meta.about}</p>
           : <p className="head-about none" {...press(onAbout, 'Say what this project is, in your words')}>What is it, in your words?</p>}
         <p className="head-meta">{facts}</p>
+        {showTaste && (
+          <div className="taste-strip" role="group" aria-label="Project taste and garden">
+            {swatches.length > 0 && (
+              <button type="button" className="ts-pal" onClick={onStandards} title="View extracted palette in Standards">
+                {swatches.map(s => <i key={s.hex} style={{ background: s.hex }} />)}
+              </button>
+            )}
+            <button type="button" className="ts-pill" onClick={onStandards}>
+              {standards.length ? `${standards.length} principle${standards.length === 1 ? '' : 's'}` : whys ? 'View standards' : 'Add whys → standards'}
+            </button>
+            {onBoard && <button type="button" className="ts-pill" onClick={onBoard}>Arrange Board</button>}
+            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? 'Shared garden' : 'Share garden'}</button>}
+          </div>
+        )}
       </div>
       {standards.length > 0 && <aside className="head-std" aria-label="Standards from your whys">
         <h2><b>Standards</b> from your whys</h2>

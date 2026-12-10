@@ -250,7 +250,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         {step === 'make' && (
           <section className="fr-q">
             <h1 tabIndex={-1}>what do you make?</h1>
-            <p className="fr-sub center">We’ll start your first project with matching references. You can rename it or add more anytime.</p>
+            <p className="fr-sub center">Save references with your why — Ghast turns them into your palette, principles, and a shareable Board.</p>
             <div className="fr-choices" role="group" aria-label="What do you make?">
               {MAKES.map(m => (
                 <button key={m.id} className={`fr-soft${make === m.id ? ' on' : ''}`} onClick={() => pickCraft(m.id)}>

@@ -148,19 +148,34 @@ export function byName<T>(from?: Record<string, T> | null): Record<string, T> {
   return Object.assign(Object.create(null), from ?? {});
 }
 
+/** Raw device/camera-roll filenames (e.g. 1796771601234, IMG_4821, PXL_20261210, UUIDs) read as noise in the grid. */
+export function isRawFilename(s: string): boolean {
+  const clean = s.trim().replace(/\.[a-z0-9]{2,5}$/i, '');
+  if (!clean) return true;
+  if (/^\d{6,}$/.test(clean)) return true;
+  if (/^(img|pxl|dsc|dji|mov|vid|mvi|dcim|photo|image|video|picture|screenshot|screen[\s_-]?shot|capture|untitled|file)[_\s-]*\d[\d_\s-]*$/i.test(clean)) return true;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean)) return true;
+  if (/^[0-9a-f]{16,}$/i.test(clean)) return true;
+  return false;
+}
+
 export function displayTitle(e: Entry): string {
-  if (t(e.title)) return t(e.title);
+  const media = !!(e.imageFile || e.kind === 'capture' || e.kind === 'inspiration' || e.kind === 'recording');
+  const human = (s?: string) => { const v = t(s); return v && !(media && isRawFilename(v)) ? v : ''; };
+  if (human(e.title)) return human(e.title);
   if (t(e.prompt)) {
     const line = t(e.prompt).split(/\r?\n/)[0];
     return line.length > 120 ? line.slice(0, 118) + '…' : line;
   }
-  if (t(e.label)) return t(e.label);
+  if (human(e.label)) return human(e.label);
   const named = t(e.ai?.title);
   if (e.kind === 'text' && named) return named;
   const first = t((e.body ?? '').split('\n')[0]);
   if (first) return first.length > 140 ? first.slice(0, 138) + '…' : first;
   if (named) return named;
-  if (t(e.windowTitle)) return t(e.windowTitle);
+  if (human(e.windowTitle)) return human(e.windowTitle);
+  if (e.kind === 'recording' || (e.imageFile && isVideoFile(e.imageFile))) return 'Video';
+  if (e.imageFile && (e.kind === 'inspiration' || e.kind === 'capture')) return 'Photo';
   return KIND_LABEL[e.kind] ?? 'Capture';
 }
 

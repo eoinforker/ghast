@@ -122,6 +122,7 @@ export function Start({ project, onSources, onAdd, onPhoto, onImport, phone, fre
 }) {
   return (
     <section className="channel starter-empty" aria-label={`Start ${project}`}>
+      <p className="starter-lead">Save references with a line of why — Ghast builds this project’s palette, principles, and shareable Board.</p>
       <div className="blocks grid starter-grid">
         <button type="button" className="starter-card" onClick={() => onPhoto ? onPhoto() : onSources()}>
           <Icon d={I.photo} size={17} />
@@ -134,7 +135,7 @@ export function Start({ project, onSources, onAdd, onPhoto, onImport, phone, fre
           <Icon d={I.link} size={17} />
           <span className="starter-body">
             <b className="starter-title">Paste a link</b>
-            <span className="starter-desc">Keep a site, article, or video with your why.</span>
+            <span className="starter-desc">YouTube, X, Instagram, Figma, Are.na + 18 more.</span>
           </span>
         </button>
         <button type="button" className="starter-card" onClick={() => onAdd('note')}>
@@ -147,8 +148,8 @@ export function Start({ project, onSources, onAdd, onPhoto, onImport, phone, fre
         <button type="button" className="starter-card" onClick={() => onImport ? onImport() : onSources()}>
           <Icon d={I.folder} size={17} />
           <span className="starter-body">
-            <b className="starter-title">{phone ? 'Import…' : 'Import or connect'}</b>
-            <span className="starter-desc">{phone ? 'Bring in an Are.na channel or Granola notes.' : 'Import Are.na, Granola, or a folder.'}</span>
+            <b className="starter-title">Import…</b>
+            <span className="starter-desc">Are.na, bookmarks, CSV, Notion, or Granola.</span>
           </span>
         </button>
       </div>

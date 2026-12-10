@@ -8,16 +8,12 @@ export interface AvatarPreset { id: string; tint: Tint; label: string }
 
 const tintById = (id: string) => TINTS.find(t => t.id === id) ?? TINTS[2];
 
-/** Curated studio monogram swatches: calm paper and ink tones. Never a ghost or novelty icon. */
+/** Four curated studio monogram tones: calm paper and ink, never cluttered. */
 export const AVATAR_PRESETS: AvatarPreset[] = [
   { id: 'mono:paper', tint: tintById('paper'), label: 'Paper' },
+  { id: 'mono:night', tint: tintById('night'), label: 'Ink' },
   { id: 'mono:sage', tint: tintById('sage'), label: 'Sage' },
   { id: 'mono:clay', tint: tintById('clay'), label: 'Clay' },
-  { id: 'mono:sky', tint: tintById('sky'), label: 'Slate' },
-  { id: 'mono:night', tint: tintById('night'), label: 'Ink' },
-  { id: 'mono:moss', tint: tintById('moss'), label: 'Forest' },
-  { id: 'mono:ember', tint: tintById('ember'), label: 'Espresso' },
-  { id: 'mono:dusk', tint: tintById('dusk'), label: 'Midnight' },
 ];
 
 /** Center-crops and compresses any chosen image file to a crisp 256×256 JPEG data URL. */

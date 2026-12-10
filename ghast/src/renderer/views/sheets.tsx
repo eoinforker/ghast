@@ -1,5 +1,4 @@
 import { APPEARANCES } from '../../core/look';
-import { CustomThemeEditor } from './you';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { updateRow } from '../../core/update';
@@ -72,7 +71,6 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const [key, setKey] = useState(s.ai.key ?? '');
   const [figma, setFigma] = useState(s.figmaToken ?? '');
   const [apps, setApps] = useState(s.workApps.join(', '));
-  const [customOpen, setCustomOpen] = useState(s.appearance === 'custom');
   const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 600px)').matches);
   const SECTIONS = onWeb && narrow ? BASE_SECTIONS.filter(([id]) => id !== 'agents') : BASE_SECTIONS;
   const [at, setAt] = useState<SectionID>(SECTIONS[0][0]);
@@ -124,9 +122,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
 
           {Section({ id: 'general', note: 'Your profile, paper theme, and private account sync.', children: <>
             <Row label="Profile" hint="Name and photo shown in the dock and on your page."><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
-            <Row label="Theme" hint="Light, Dark, Dusk, Dawn, or match your system."><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => { setCustomOpen(false); save({ appearance: a }); }} /></Row>
-            <Row label="Custom paper & accent" hint="Fine-tune your own paper and accent within WCAG AA contrast."><button type="button" className="btn" aria-expanded={customOpen} onClick={() => setCustomOpen(v => !v)}>{customOpen ? 'Hide' : s.appearance === 'custom' ? 'Edit custom' : 'Customize…'}</button></Row>
-            {customOpen && <CustomThemeEditor value={s.customTheme} active={s.appearance === 'custom'} onChange={customTheme => save({ appearance: 'custom', customTheme })} />}
+            <Row label="Theme" hint="Light, Dark, Dusk, Dawn, or match your system."><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
             {state.account ? <>
               <Row label={`@${state.account.handle}`} hint={onWeb ? 'Your public profile and shared pages.' : `Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
               {!onWeb && <Row label="Private cloud sync" hint={s.sync === true ? `${statusLine(state.sync) || 'On'}. Synced privately across your devices.` : `Off. Archive stays on this computer only.`}>

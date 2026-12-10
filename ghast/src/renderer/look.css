@@ -747,3 +747,40 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .app.web .pop.add-sheet, .app.web .pop.add-sheet.sources { width: auto; }
   .shared-sec { margin-bottom: var(--s6); }
 }
+
+/* Compact Waiting-for-a-why bar: keeps Projects front and center above the fold. */
+.home .waiting { margin: 0 0 var(--s5); }
+.waiting-bar { width: 100%; display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .waiting-bar:hover { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); } }
+.waiting-thumbs { display: flex; align-items: center; flex: none; }
+.waiting-thumbs img, .waiting-thumbs .waiting-dot { width: 32px; height: 32px; object-fit: cover; border-radius: var(--r); box-shadow: 0 0 0 1px var(--paper), 0 0 0 2px var(--line); margin-left: -6px; background: var(--raised); }
+.waiting-thumbs img:first-child, .waiting-thumbs .waiting-dot:first-child { margin-left: 0; }
+.waiting-thumbs .waiting-dot { display: grid; place-items: center; font: 500 12px/1 var(--sans); color: var(--ink2); }
+.waiting-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.waiting-copy b { font: 500 13.5px/1.25 var(--sans); color: var(--ink); }
+.waiting-copy span { font: 400 12.5px/1.3 var(--sans); color: var(--ink3); }
+.waiting-bar svg { flex: none; color: var(--ink3); }
+
+/* Live Day-1 Taste Strip: extracted palette, principles, Board, and shareable garden at a glance. */
+.taste-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s4); }
+.ts-pal { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 8px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--t-quick) var(--ease); }
+.ts-pal i { display: block; width: 12px; height: 12px; border-radius: var(--r); box-shadow: inset 0 0 0 1px var(--line); }
+.ts-pill { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink2); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .ts-pal:hover, .ts-pill:hover { background: var(--fill2); color: var(--ink); } }
+
+/* Empty project clarity & 23-platform paste hint. */
+.starter-lead { margin: 0 0 var(--s4); max-width: 50ch; font: 400 14px/1.45 var(--sans); color: var(--ink3); }
+.cp-sites { margin: -2px 0 var(--s1); font: 400 12px/1.4 var(--sans); color: var(--ink3); }
+
+/* Universal local-first importer sheet (bookmarks, CSV, Markdown). */
+.imp-sheet { display: grid; gap: var(--s4); }
+.imp-preview { display: grid; gap: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.imp-count { margin: 0; font: 400 14px/1.4 var(--sans); color: var(--ink2); }
+.imp-count b { font-weight: 600; color: var(--ink); }
+.imp-opt { display: flex; align-items: center; gap: var(--s2); font: 400 13.5px/1.35 var(--sans); color: var(--ink); cursor: pointer; }
+.imp-field { display: grid; gap: 6px; font: 500 13px/1.2 var(--sans); color: var(--ink2); }
+.imp-sample { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.imp-sample li { display: grid; gap: 2px; padding: var(--s2) var(--s3); border-radius: var(--r); background: var(--fill); }
+.imp-sample b { font: 500 13px/1.3 var(--sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-sample em { font: italic 400 13px/1.3 var(--argue); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-sample span { font: 400 12px/1.3 var(--sans); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
