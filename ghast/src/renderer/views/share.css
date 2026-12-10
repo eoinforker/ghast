@@ -41,3 +41,4 @@
 .sh-q { margin: 0; font: 500 13.5px/1.35 var(--sans); color: var(--ink); }
 .sh-ask .row { display: flex; gap: 6px; margin-top: 6px; }
 .sh-error { margin: 0; font: 400 12.5px/1.5 var(--sans); color: var(--danger, #b3261e); }
+.sh .sh-sec > * { min-width: 0; } .sh-link { min-width: 0; max-width: 100%; }

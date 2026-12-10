@@ -171,6 +171,15 @@ describe('the app at /app', () => {
     expect((await send('GET', '/app/manifest.webmanifest')).headers.get('content-type')).toContain('application/manifest+json');
   });
 
+  it('answers a place in the app (a project, a view, an item, a room) with the app\'s page, so a deep link and a reload open it', async () => {
+    const { send } = make();
+    for (const p of ['/app/library', '/app/library/everything', '/app/p/Posters%20and%20print', '/app/p/Posters/timeline', '/app/p/Posters/board', '/app/i/abc123', '/app/rooms/r1', '/app/settings', '/app/share']) {
+      const r = await send('GET', p);
+      expect(r.status, p).toBe(200); expect(r.headers.get('content-type'), p).toBe('text/html; charset=utf-8'); expect(r.headers.get('content-security-policy'), p).toBe(APP_POLICY);
+    }
+    for (const p of ['/app/p/x/../../schema.sql', '/app/p/%2e%2e/x', '/app/i/a%2fb', '/app/somewhere', '/app/p//x']) expect((await send('GET', p)).status, p).toBe(404);
+  });
+
   it('has nothing at any other path, and takes nothing but a read', async () => {
     const { send } = make();
     for (const p of ['/app/nope.js', '/app/../schema.sql', '/app/%2e%2e/x', '/app/index.html/x', '/app//etc/passwd']) expect((await send('GET', p)).status, p).toBe(404);
