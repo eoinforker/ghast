@@ -153,10 +153,10 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const keepsakes: Keepsake[] = useMemo(() => mine ? keepsakesFrom(state.settings.keepsakes) : [], [mine, state.settings.keepsakes]);
   const kept = own ? own.kept : p?.facts ? p.facts.kept : p?.open?.blocks ?? 0;
   const facts: [string, string, string?][] = own
-    ? [['Blocks kept', own.kept.toLocaleString()], ['Whys written', own.whys.toLocaleString()], ['Rooms open', own.rooms.toLocaleString()], ['Since', month(own.since) || 'Not yet'],
-       ['Weeks tended', own.weeks.toLocaleString(), 'Weeks in which anything was kept. A week away changes nothing: it only ever goes up.']]
-    : p?.facts ? [['Blocks kept', p.facts.kept.toLocaleString()], ['Whys written', p.facts.whys.toLocaleString()], ['Rooms open', p.facts.rooms.toLocaleString()], ['Since', month(p.facts.since) || month(p.joined)]]
-    : [['Public blocks', (p?.open?.blocks ?? 0).toLocaleString()], ['With a why', (p?.open?.whys ?? 0).toLocaleString()], ['Public rooms', String(p?.roomCount ?? p?.rooms.length ?? 0)], ['Here since', month(p?.joined ?? '')]];
+    ? [['Items kept', own.kept.toLocaleString()], ['Notes written', own.whys.toLocaleString()], ['Collections', own.rooms.toLocaleString()], ['Since', month(own.since) || 'Today']]
+    : p?.facts ? [['Items kept', p.facts.kept.toLocaleString()], ['Notes written', p.facts.whys.toLocaleString()], ['Collections', p.facts.rooms.toLocaleString()], ['Since', month(p.facts.since) || month(p.joined)]]
+    : [['Public items', (p?.open?.blocks ?? 0).toLocaleString()], ['Notes', (p?.open?.whys ?? 0).toLocaleString()], ['Collections', String(p?.roomCount ?? p?.rooms.length ?? 0)], ['Here since', month(p?.joined ?? '')]];
+  const showFactGrid = mine ? Boolean(shown.showFacts) : Boolean(p?.facts);
 
   const pickBanner = async (file?: File) => {
     if (!file) return;
@@ -421,8 +421,14 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             </div>
             {bio ? <p className="g-note">{bio}</p> : mine && signedIn && p && <p className="g-note none">Add a short line about your work.</p>}
             {(p?.place || shownLinks.length > 0) && <p className="pf-from">{p?.place && <span>{p.place}</span>}{shownLinks.map(u => <button key={u} className="link" onClick={() => call('openExternal', /^https?:\/\//i.test(u) ? u : `https://${u}`)}>{linkLabel(u)}</button>)}</p>}
-            {!mine && p && !p.facts && (
-              <p className="pf-summary">{sortedRooms.length} {sortedRooms.length === 1 ? 'collection' : 'collections'}{(p.open?.blocks ?? 0) > 0 ? ` · ${(p.open?.blocks ?? 0).toLocaleString()} items` : ''}{p.joined ? ` · since ${month(p.joined)}` : ''}</p>
+            {!showFactGrid && (
+              <p className="pf-summary">
+                {mine
+                  ? `${sortedRooms.length} ${sortedRooms.length === 1 ? 'public collection' : 'public collections'} · ${kept.toLocaleString()} ${kept === 1 ? 'item' : 'items'}`
+                  : p
+                    ? `${sortedRooms.length} ${sortedRooms.length === 1 ? 'collection' : 'collections'}${(p.open?.blocks ?? 0) > 0 ? ` · ${(p.open?.blocks ?? 0).toLocaleString()} items` : ''}${p.joined ? ` · since ${month(p.joined)}` : ''}`
+                    : ''}
+              </p>
             )}
             {mine && !signedIn && <p className="quiet pf-local">This page is on this device only. Sign in to claim a handle and shareable garden link.</p>}
             <div className="row pf-acts">
@@ -452,7 +458,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
       </div>
     </header>
 
-    {(mine || p?.facts) && <dl className="pf-facts">{facts.map(([k, v, tip]) => <div key={k} title={tip}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    {showFactGrid && <dl className="pf-facts">{facts.map(([k, v, tip]) => <div key={k} title={tip}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
 
     {mine ? <Shelf keepsakes={keepsakes} entries={state.entries} onOpen={onOpen} note={signedIn ? (shown.showKeepsakes ? 'Shown on your public page.' : 'Only you see the shelf.') : undefined} />
       : <Shelf keepsakes={p?.keepsakes ?? []} />}

@@ -947,8 +947,8 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .pf-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf-tabs { display: flex; width: 100%; margin: var(--s4) 0 var(--s4); }
   .pf-tabs button { flex: 1; justify-content: center; text-align: center; }
-  .pf-empty-card { max-width: none; min-height: 272px; padding: 44px 20px; margin-top: 4px; }
-  .pf-head .me-edit { max-width: none; width: 100%; gap: 16px; }
+  .pf-empty-card { max-width: none; min-height: 256px; padding: 40px 20px; margin: 4px 0 96px; }
+  .pf-head .me-edit { max-width: none; width: 100%; gap: 16px; padding-bottom: 120px; }
   .pf-head .me-edit .pf-input,
   .pf-head .me-edit input.pf-input.pf-input-name,
   .pf-head .me-edit textarea.pf-input.pf-textarea,
