@@ -543,7 +543,7 @@ describe('website', () => {
   });
 
   it('gives every inner page its own object and a headline smaller than the home page’s', () => {
-    for (const [f, pic] of [['pricing/index.html', '/photos/forker-cafe-window.webp'], ['compare/index.html', '/photos/forker-ferry.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/photos/forker-bookshop-door.webp'], ['compare/sublime/index.html', '/photos/forker-bookshop-window.webp'], ['compare/figma/index.html', '/photos/forker-pond.webp'], ['manifesto/index.html', '/photos/forker-grass.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
+    for (const [f, pic] of [['pricing/index.html', '/photos/forker-cafe-window.webp'], ['compare/index.html', '/photos/forker-ferry.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/photos/forker-bookshop-door.webp'], ['compare/sublime/index.html', '/photos/forker-bookshop-window.webp'], ['compare/figma/index.html', '/photos/forker-pond.webp'], ['manifesto/index.html', '/photos/forker-grass.webp'], ['changelog/index.html', '/shots/explore-light.webp']])
       expect(read(path.join(pub, f)).match(/<section class="page-hero">[\s\S]*?<\/section>|<article>[\s\S]*?<\/article>/g)!.join(''), f).toContain(pic);
     const css = read(path.join(pub, 'assets', 'site.css'));
     expect(css).toMatch(/\.page-hero h1 \{ font-size: clamp\(40px, 5\.4vw, 76px\);/);
