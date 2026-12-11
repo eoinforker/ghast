@@ -84,8 +84,6 @@ const gwin = (name, mood = 'idle', cls = '') => {
   if (!w) throw new Error(`No work called ${name} in works.json`);
   return `<div class="gwin ${cls}"><div class="gwin-m"><img src="/photos/${name}.webp" alt="" loading="lazy" draggable="false"></div>${gwinEyes(mood)}</div>`;
 };
-// The footer's wordmark moment: the name, very large and quiet, with the ghost looking over it.
-const footWord = () => `<div class="foot-word" aria-hidden="true"><span class="fw-name">ghast<span class="fw-ghost">${moodSvg('curious', 120).replace('class="br-ghost"', 'class="fw-g"')}</span></span></div>`;
 
 // Architectural construction blueprint of the Ghost mark for /brand/.
 const blueprint = () => {
@@ -320,7 +318,6 @@ const fill = (text, vars) => text
   .replace(/\{\{gwin-mask\}\}/g, () => GWIN_MASK)
   .replace(/\{\{gwin-eyes:(\w+)\}\}/g, (_, m) => gwinEyes(m))
   .replace(/\{\{gwin:([\w-]+):(\w+)(?::([\w-]+))?\}\}/g, (_, n, m, c) => gwin(n, m, c || ''))
-  .replace(/\{\{foot-word\}\}/g, () => footWord())
   .replace(/\{\{brand-asset:(\w+)\|(#[0-9a-fA-F]{6})\}\}/g, (_, k, c) => brandAsset(k, c))
   .replace(/\{\{mark:(\d+)\}\}/g, (_, s) => mark(+s))
   .replace(/\{\{sketch\}\}/g, () => sketch())
