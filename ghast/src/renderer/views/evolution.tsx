@@ -22,8 +22,8 @@ export function Evolution({ threads, active, setActive, onOpen, meta, entries }:
   const firstPair = dirs.length >= 2 ? `dirs:${dirs[dirs.length - 2].id}:${dirs[dirs.length - 1].id}` : null;
   if (!thread && !(pair && meta && entries)) {
     if (firstPair && meta && entries) return <Evolution threads={threads} active={firstPair} setActive={setActive} onOpen={onOpen} meta={meta} entries={entries} />;
-    return <Empty title="Nothing has a second version yet">
-      <p>When you capture the same Figma frame, page or file again, or name captures alike (“Card v1”, “Card v2”), Ghast lines the versions up here.</p>
+    return <Empty title="No versions yet">
+      <p>Save updated versions of the same piece (like “Poster v1”, “Poster v2”) and they’ll line up side by side here.</p>
     </Empty>;
   }
   return (

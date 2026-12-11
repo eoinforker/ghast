@@ -7,6 +7,32 @@
 .ghost { flex: none; overflow: visible; color: var(--ghost, var(--ink)); --eye: var(--ghost-eye, var(--paper)); }
 .ghost .g-zzz { opacity: .45; }
 .mark { flex: none; }
+.mark[data-mood="curious"] { animation: gh-curious var(--t-gh-float) var(--ease-swap) infinite; }
+.mark[data-mood="sleepy"] { animation: gh-sleep var(--t-gh-breathe) var(--ease-swap) infinite; }
+.mark[data-mood="happy"], .ghost[data-mood="happy"] { animation: gh-hop var(--t-gh-hop) var(--ease) both; }
+.mark[data-mood="shy"] { animation: gh-shy var(--t-gh-breathe) var(--ease-swap) infinite; }
+@keyframes gh-curious {
+  0%, 100% { transform: translate(0, 0); }
+  28% { transform: translate(1.5px, -2px); }
+  58% { transform: translate(-1.5px, -1px); }
+  82% { transform: translate(0.5px, -2px); }
+}
+@keyframes gh-sleep {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes gh-hop {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+@keyframes gh-shy {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark[data-mood], .ghost[data-mood] { animation: none !important; }
+}
 
 /* Type */
 body { letter-spacing: -.003em; font-feature-settings: "ss01", "cv11"; }

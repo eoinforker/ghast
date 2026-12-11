@@ -534,7 +534,7 @@ describe('suggestSearchItems (unified inline search autocomplete)', () => {
     const findCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'find.css'), 'utf8');
     expect(findTsx).not.toMatch(/find-ops-btn|OperatorsPopover|WHEEL_DOTS|ColorWheelIcon/);
     expect(findTsx).not.toMatch(/Missing reasons|Waiting for a why/);
-    expect(findTsx).toMatch(/viewBox="0 0 18 18"/);
+    expect(findTsx).toMatch(/viewBox="0 0 20 20"/);
     expect(findTsx).toContain("fill: 'var(--ink)'");
     expect(findTsx).toContain('#c45335');
     expect(findTsx).toContain('#d69b3a');

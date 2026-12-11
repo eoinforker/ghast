@@ -124,11 +124,11 @@ export function Standards({ state, scope, onOpen, onMemory, onAccount, toast }: 
         <header className="std-head">
           <h1>{titleOf(s)}</h1>
           {scope && <CoverMeta brand={brand} onSave={saveBrand} />}
-          {s.about ? <p className="std-lede said">{s.about}</p> : <p className="std-lede">Principles and brand standards drawn from your whys, and the references behind them.</p>}
+          {s.about ? <p className="std-lede said">{s.about}</p> : <p className="std-lede">Notes, palettes, and themes gathered from this collection.</p>}
           <Strip s={s} />
           <p className="std-made">{howMade(s)}{s.example ? ' An example that came with Ghast.' : ''}</p>
           <nav className="std-toc" aria-label="Sections">{tocItems.map(x => <a key={x.id} href={`#std-${x.id}`} onClick={e => { e.preventDefault(); go(x.id); }}>{x.name}</a>)}</nav>
-          {next && <p className="std-next" role="status">{next}</p>}
+          {next && <p className="std-next" role="status">{!live.length ? 'Add notes to items that click — recurring themes and principles will gather here.' : next}</p>}
         </header>
 
         {Sec({ i: 0, children: <>
@@ -303,7 +303,7 @@ function CoverMeta({ brand, onSave }: { brand: BrandSpec; onSave: (patch: Partia
   if (editing) {
     return (
       <div className="std-cover-edit" role="region" aria-label="Brand cover details">
-        <input value={client} placeholder="Client or brand name" aria-label="Client" onChange={e => setClient(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }} />
+        <input value={client} placeholder="Collection, brand, or client" aria-label="Client" onChange={e => setClient(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }} />
         <input className="ver" value={version} placeholder="v1.0" aria-label="Version" onChange={e => setVersion(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }} />
         <div className="std-pills" role="group" aria-label="Approval status">
           {BRAND_APPROVALS.map(([id, label]) => (
@@ -325,7 +325,7 @@ function CoverMeta({ brand, onSave }: { brand: BrandSpec; onSave: (patch: Partia
           {brand.approval && <span className={`std-cover-app app-${brand.approval}`}>{APPROVAL_LABEL[brand.approval]}</span>}
         </div>
       )}
-      <button type="button" className="std-cover-btn" onClick={openEdit}>{hasAny ? 'Edit cover' : '+ Client & version'}</button>
+      <button type="button" className="std-cover-btn" onClick={openEdit}>{hasAny ? 'Edit details' : '+ Details & version'}</button>
     </div>
   );
 }

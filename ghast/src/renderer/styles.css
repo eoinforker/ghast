@@ -53,6 +53,7 @@
   /* The few timings that are not a transition: a stagger step, the hello's pause, a why's ink settling, and the one
      breathing dot that shows work the person asked for. */
   --t-step: 60ms; --hold-hello: 400ms; --t-settle: 600ms; --hold-settle: 300ms; --t-breathe: 1.2s;
+  --t-gh-float: 3.6s; --t-gh-breathe: 4.2s; --t-gh-hop: 360ms;
   /* Nothing that arrives sooner than this shows a skeleton first. */
   --wait-skeleton: 300ms;
 }
@@ -169,11 +170,18 @@ mark { background: var(--mark); color: var(--mark-ink); padding: 1px 5px; border
 /* Timeline */
 .timeline { padding: 0 24px 80px; }
 .tl-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 12px 0; background: color-mix(in srgb, var(--paper) 92%, transparent); flex-wrap: wrap; }
-.zoom { display: flex; align-items: center; gap: 10px; } .zl { font: 11px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums }
-.zoom-track { display: flex; background: var(--fill); border-radius: var(--r); padding: 3px; gap: 2px; }
+.zoom { display: flex; align-items: center; gap: 10px; max-width: 100%; } .zl { font: 11px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums }
+.zoom-track { display: flex; background: var(--fill); border-radius: var(--r); padding: 3px; gap: 2px; max-width: 100%; }
 .zoom-track button { padding: 4px 12px; border-radius: var(--r); font-size: 12px; color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); white-space: nowrap; }
 .zoom-track button.on { background: var(--ink); color: var(--paper); font-weight: 500; }
 .tl-filters { display: flex; gap: 6px; margin-left: auto; }
+@media (max-width: 640px) {
+  .tl-bar { gap: 10px; }
+  .zoom { width: 100%; }
+  .zoom-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .zoom-track button { padding: 6px 4px; text-align: center; }
+  .tl-filters { margin-left: 0; }
+}
 .tl-count { font: 12px var(--sans); color: var(--ink3); padding: 4px 0 10px; font-variant-numeric: tabular-nums }
 .day { display: grid; grid-template-columns: 168px 1fr; gap: 0 20px; padding: 18px 0 22px; content-visibility: auto; contain-intrinsic-size: auto 260px; }
 .day header { position: sticky; top: 56px; align-self: start; display: grid; gap: 2px; }

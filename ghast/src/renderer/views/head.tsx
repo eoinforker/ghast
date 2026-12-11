@@ -89,7 +89,7 @@ export function OnlyLine({ label, n, onAll }: { label: string; n: number; onAll:
 
 /** What was tried and let go: the Timeline's "Tried and dropped", so nobody walks back into it. */
 export function DeadEnds({ list, byId, onOpen, all }: { list: StdDeadEnd[]; byId: Map<string, Entry>; onOpen: (id: string, e: React.MouseEvent) => void; /** Every one, as a page of its own. */ all?: boolean }) {
-  if (!list.length) return all ? <Empty title="Nothing tried and dropped yet"><p className="quiet">When a reason says something was dropped, or a decision names what wasn’t chosen, it shows here.</p></Empty> : null;
+  if (!list.length) return all ? <Empty title="Nothing tried and dropped yet"><p className="quiet">Mark any item Dropped to keep track of ideas you explored and set aside.</p></Empty> : null;
   return (
     <section className="dead-ends" aria-labelledby="dead-h">
       <h2 id="dead-h" className="sec-h">Tried and dropped</h2>

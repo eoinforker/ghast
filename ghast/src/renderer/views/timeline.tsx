@@ -11,10 +11,10 @@ import { useShown } from '../selection';
 const LONG = 300, RUN = 48;
 
 const LEVELS: { zoom: Zoom; name: string; hint: string }[] = [
-  { zoom: 0, name: 'Every step', hint: 'Everything, in order' },
-  { zoom: 1, name: 'Key moments', hint: 'Decisions, turning points and anything with a why' },
+  { zoom: 0, name: 'Steps', hint: 'Everything, in order' },
+  { zoom: 1, name: 'Moments', hint: 'Notes, decisions, and turning points' },
   { zoom: 2, name: 'Chapters', hint: 'Stretches of work, by theme' },
-  { zoom: 3, name: 'Whole project', hint: 'Week by week' },
+  { zoom: 3, name: 'Weeks', hint: 'Week by week' },
 ];
 
 export interface TimelineProps {
@@ -54,25 +54,25 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
   useShown(useMemo(() => byDay ? dayList.flatMap(d => d.entries.map(e => e.id)) : null, [dayList, byDay]));
   const long = visible.length > LONG;
 
-  if (!entries.length && onWeb) return <Empty title="Nothing here yet"><p>What is added to this project is set out here in the order it was made.</p></Empty>;
+  if (!entries.length && onWeb) return <Empty title="Nothing here yet"><p>What is added to this collection appears here in order.</p></Empty>;
   if (!entries.length) {
     return <Empty title="Nothing here yet">
       <p>Tap <kbd>{gesture}</kbd> anywhere to keep what you’re looking at. Select a frame, some text or a link first and Ghast keeps it as what it is.</p>
-      <p className="quiet">Or just work. Ghast keeps a picture when your design moves on, and picks up the screenshots you already take.</p>
+      <p className="quiet">Or just work. Ghast keeps a picture when your work moves on, and picks up the screenshots you already take.</p>
     </Empty>;
   }
 
   return (
     <div className="timeline">
       <div className="tl-bar">
-        <div className="zoom" role="group" aria-label="How close">
+        <div className="zoom" role="group" aria-label="Timeline view">
           <div className="zoom-track">
             {LEVELS.map(l => <button key={l.zoom} className={zoom === l.zoom ? 'on' : ''} title={l.hint} onClick={() => setZoom(l.zoom)}>{l.name}</button>)}
           </div>
         </div>
         <div className="tl-filters">
           <button className={`chip ${filter === 'fav' ? 'on' : ''}`} onClick={() => setFilter(filter === 'fav' ? 'all' : 'fav')}>★ Favourites</button>
-          <button className={`chip ${filter === 'nowhy' ? 'on' : ''}`} onClick={() => setFilter(filter === 'nowhy' ? 'all' : 'nowhy')}>No why yet</button>
+          <button className={`chip ${filter === 'nowhy' ? 'on' : ''}`} onClick={() => setFilter(filter === 'nowhy' ? 'all' : 'nowhy')}>Unnoted</button>
           {zoom === 0 && autoCount > 0 && !searching && <button className={`chip ${showAuto ? 'on' : ''}`} onClick={() => setShowAuto(!showAuto)}>{showAuto ? 'Hide' : 'Show'} {autoCount} automatic</button>}
         </div>
       </div>

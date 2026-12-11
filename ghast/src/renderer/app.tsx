@@ -902,7 +902,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // The Timeline's filters, under its tab: each is a view of its own, with its own address.
   const timelineFilters = group === 'timeline' && (
     <nav className="tl-filters" aria-label="Show on the timeline">
-      {TIMELINE.map(t => <button key={t.id} className={tab === t.id ? 'on' : ''} aria-pressed={tab === t.id} onClick={() => goTab(t.id)}>{t.name}{t.id === 'missing' && asks > 0 && tab !== 'missing' ? <em>{asks}</em> : null}</button>)}
+      {TIMELINE.map(t => <button key={t.id} className={tab === t.id ? 'on' : ''} aria-pressed={tab === t.id} onClick={() => goTab(t.id)}>{t.name}</button>)}
     </nav>
   );
   // In the library, Everything is a filter of it, not a place: the collections, or every item in them.

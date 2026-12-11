@@ -13,27 +13,29 @@ import './find.css';
 
 export interface FindState { q: string; scope: string | null; seq: number }
 
-const GHAST_SWATCH_TILES: readonly { x: number; y: number; fill: string }[] = [
-  { x: 3, y: 3, fill: 'var(--ink)' },
-  { x: 10, y: 3, fill: '#c45335' },
-  { x: 3, y: 10, fill: '#d69b3a' },
-  { x: 10, y: 10, fill: '#0c7a57' },
+const GHAST_LOUPE_TILES: readonly { x: number; y: number; fill: string }[] = [
+  { x: 4.5, y: 4.5, fill: 'var(--ink)' },
+  { x: 9.2, y: 4.5, fill: '#c45335' },
+  { x: 4.5, y: 9.2, fill: '#d69b3a' },
+  { x: 9.2, y: 9.2, fill: '#0c7a57' },
 ];
 
-function ColorSwatchIcon() {
+function ColorLoupeIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-      {GHAST_SWATCH_TILES.map((tile, idx) => (
+    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="9" cy="9" r="6.75" stroke="currentColor" strokeWidth="1.5" />
+      {GHAST_LOUPE_TILES.map((tile, idx) => (
         <rect
           key={idx}
           x={tile.x}
           y={tile.y}
-          width="5"
-          height="5"
-          rx="1.2"
+          width="3.8"
+          height="3.8"
+          rx="1"
           fill={tile.fill}
         />
       ))}
+      <path d="M14.1 14.1L17.6 17.6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   );
 }
@@ -742,8 +744,8 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             <button
               type="button"
               className={`find-color-pill${colorOpen || pickerColors.length > 0 ? ' on' : ''}`}
-              title="Filter by colour"
-              aria-label="Color search"
+              title="Search by colour"
+              aria-label="Search by colour"
               aria-expanded={colorOpen}
               aria-haspopup="dialog"
               onClick={e => {
@@ -752,9 +754,12 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
                 setTrayOpen(false);
               }}
             >
-              <ColorSwatchIcon />
-              <span>Color</span>
-              {pickerColors.length > 0 && <em className="find-pill-count">{pickerColors.length}</em>}
+              <ColorLoupeIcon />
+              {pickerColors.length > 0 && (
+                <span className="find-pill-dots" aria-hidden="true">
+                  {pickerColors.map(hex => <i key={hex} className="find-color-dot" style={{ background: hex }} />)}
+                </span>
+              )}
             </button>
             <button
               type="button"

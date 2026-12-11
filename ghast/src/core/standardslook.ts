@@ -26,14 +26,13 @@ export const STANDARDS_CSS = `
 .std-strip span{flex-basis:0;min-width:20px}
 .std-lede{max-width:36ch;font:400 clamp(21px,2.4vw,30px)/1.28 var(--argue);letter-spacing:-.006em;color:var(--ink2);text-wrap:pretty}
 .std-lede.said{font:italic 400 clamp(22px,2.5vw,31px)/1.28 var(--serif);color:var(--ink)}
-.std-made{font:400 13px/1.55 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink3);max-width:74ch;letter-spacing:-.01em}
+.std-made{font:400 13.5px/1.5 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3);max-width:74ch}
 .std-made b{font-weight:500;color:var(--ink2)}
 .std-toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:6px}
 .std-toc a{display:inline-flex;gap:7px;align-items:baseline;height:30px;padding:0 13px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font:500 13px/30px var(--sans);color:var(--ink2);transition:color var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease)}
 @media(hover:hover) and (pointer:fine){.std-toc a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,var(--paper))}}
 .std-toc a span{font:500 12px/1 var(--mono);color:var(--ink3);font-variant-numeric:tabular-nums}
-.std-next{display:flex;gap:10px;align-items:baseline;padding:14px 0 0;font:400 14.5px/1.5 var(--sans);color:var(--ink2)}
-.std-next::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.std-next{padding:12px 0 0;font:400 14px/1.5 var(--sans);color:var(--ink3)}
 
 /* Swiss Two-Column Manual Sections */
 .std-sec{display:grid;grid-template-columns:minmax(0,256px) minmax(0,1fr);gap:24px clamp(32px,5vw,72px);padding:68px 0 28px;scroll-margin-top:68px}

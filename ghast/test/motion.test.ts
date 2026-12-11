@@ -123,7 +123,7 @@ describe('motion is quiet', () => {
     for (const [name, sheet] of parsed) sheet.walkAtRules(/keyframes$/, a => {
       if (!name.startsWith('ghast/src/')) return;
       let moves = false; a.walkDecls(/^(transform|translate|scale|rotate|top|left|bottom|right)$/, () => { moves = true; });
-      if (moves && !['rise-in', 'grow-in'].includes(a.params)) moving.push(`${name} @keyframes ${a.params}`);
+      if (moves && !['rise-in', 'grow-in', 'gh-curious', 'gh-sleep', 'gh-hop', 'gh-shy'].includes(a.params)) moving.push(`${name} @keyframes ${a.params}`);
     });
     expect(moving).toEqual([]);
     // A capture arriving fades in (pick 4); a view changes by crossfading in place (pick 6).
