@@ -10,7 +10,7 @@ import { Entry, EntryStatus, displayTitle, isImageFile, isVideoFile } from './ty
 export type FindKind = 'picture' | 'film' | 'note' | 'link' | 'decision';
 export type FindWhat = FindKind | 'quote';
 export const FIND_KINDS: { id: FindKind; name: string }[] = [
-  { id: 'picture', name: 'Pictures' }, { id: 'film', name: 'Films' }, { id: 'note', name: 'Notes' }, { id: 'link', name: 'Links' }, { id: 'decision', name: 'Decisions' },
+  { id: 'picture', name: 'Pictures' }, { id: 'film', name: 'Films' }, { id: 'note', name: 'Notes' }, { id: 'link', name: 'Links' },
 ];
 export type FindWhen = 'any' | 'week' | 'month' | 'year';
 export const FIND_WHEN: { id: FindWhen; name: string; days: number }[] = [
@@ -44,14 +44,13 @@ export interface SearchOperator {
 }
 
 export const SEARCH_OPERATORS: readonly SearchOperator[] = [
-  { token: 'what:', insert: 'what:', values: 'image, video, note, link, quote, decision, all', description: 'Filter by kind of block' },
+  { token: 'what:', insert: 'what:', values: 'image, video, note, link, quote, all', description: 'Filter by kind of block' },
   { token: 'channel:', insert: 'channel:', values: '"Collection name" (repeatable)', description: 'Match items in listed collections' },
   { token: 'file:', insert: 'file:', values: 'png, webp, jpg, mp4, gif, pdf, svg, mp3', description: 'Filter by file extension' },
   { token: 'after:', insert: 'after:', values: 'YYYY-MM-DD', description: 'Saved on or after this date' },
   { token: 'before:', insert: 'before:', values: 'YYYY-MM-DD', description: 'Saved on or before this date' },
   { token: 'fields:', insert: 'fields:', values: 'why, title, content, url, all', description: 'Limit where words are matched' },
   { token: 'sort:', insert: 'sort:', values: 'new, old, title, random, relevance', description: 'Order matching items' },
-  { token: 'status:', insert: 'status:', values: 'chosen, exploring, dropped', description: 'Filter by decision status' },
   { token: 'why:', insert: 'why:', values: 'yes, no', description: 'Items with or without notes' },
   { token: 'color:', insert: 'color:', values: '#c45335 (repeatable)', description: 'Match dominant image colour' },
 ];
@@ -64,7 +63,6 @@ export interface FindFilters {
   channels?: string[];
   /** Backwards-compatible boolean (`true` means with a why) or explicit `'any' | 'yes' | 'no'`. */
   why?: boolean | FindWhy;
-  deadEnd?: boolean;
   source?: string | null;
   when?: FindWhen;
   /** Single colour filter (backward-compatible; merged with `colors`). */
@@ -371,7 +369,6 @@ export function parseSearchQuery(raw: string): { query: string; filters: Partial
     take(/\b(?:waiting for a why|no why yet|no why|without a why)\b/i, () => { filters.why = 'no'; });
     if (filters.why === undefined) take(/\b(?:with a why|has a? ?why)\b/i, () => { filters.why = 'yes'; });
   }
-  take(/\b(?:dead ends?|abandoned)\b/i, () => { filters.deadEnd = true; });
   take(/\b(?:past|last|this) week\b/i, () => { filters.when = 'week'; });
   take(/\b(?:past|last|this) month\b/i, () => { filters.when = 'month'; });
   take(/\b(?:past|last|this) year\b/i, () => { filters.when = 'year'; });
@@ -525,13 +522,12 @@ export function findEntries(entries: Entry[], query: string, f: FindFilters = {}
   const effKind: FindWhat | null = f.kind ?? parsed.filters.kind ?? null;
   const effProject: string | null = f.project ?? null;
   const effWhy: FindWhy = whyModeOf(f.why) !== 'any' ? whyModeOf(f.why) : whyModeOf(parsed.filters.why);
-  const effDeadEnd = !!(f.deadEnd ?? parsed.filters.deadEnd ?? false);
   const effSource = f.source ?? parsed.filters.source ?? null;
   const effWhen: FindWhen = (f.when && f.when !== 'any') ? f.when : (parsed.filters.when ?? 'any');
 
   const tokens = parsed.query.toLowerCase().split(/\s+/).filter(Boolean);
   const hasFilter = !!(
-    effKind || allFlag || channels.length || effWhy !== 'any' || effDeadEnd || effSource ||
+    effKind || allFlag || channels.length || effWhy !== 'any' || effSource ||
     (effWhen && effWhen !== 'any') || targetLabs.length || fileExts.length ||
     beforeMs !== null || afterMs !== null || status || hasExplicitSort
   );
@@ -552,7 +548,6 @@ export function findEntries(entries: Entry[], query: string, f: FindFilters = {}
     }
     if (effWhy === 'yes' && !e.rationale?.trim()) continue;
     if (effWhy === 'no' && e.rationale?.trim()) continue;
-    if (effDeadEnd && e.closes?.how !== 'abandoned' && !/\b(dead end|dropped|ruled out|abandoned)\b/i.test(`${e.rationale} ${e.alternatives}`)) continue;
     if (effKind && !matchesKind(e, effKind)) continue;
     if (status && e.status !== status) continue;
     if (effSource) {
@@ -717,7 +712,6 @@ const OP_VALUE_CATALOG: Record<string, readonly { value: string; detail: string 
     { value: 'note', detail: 'Notes & text' },
     { value: 'link', detail: 'Saved links' },
     { value: 'quote', detail: 'Quotes' },
-    { value: 'decision', detail: 'Decisions' },
     { value: 'all', detail: 'All items' },
   ],
   file: [
@@ -744,11 +738,6 @@ const OP_VALUE_CATALOG: Record<string, readonly { value: string; detail: string 
     { value: 'title', detail: 'Alphabetical A–Z' },
     { value: 'updated', detail: 'Recently updated' },
     { value: 'relevance', detail: 'Best match' },
-  ],
-  status: [
-    { value: 'chosen', detail: 'Chosen direction' },
-    { value: 'exploring', detail: 'Still exploring' },
-    { value: 'dropped', detail: 'Tried and dropped' },
   ],
   why: [
     { value: 'yes', detail: 'With notes' },

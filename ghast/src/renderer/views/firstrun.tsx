@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { firstStandard } from '../../core/firstrun';
 import { Appearance } from '../../core/look';
 import { startersFor } from '../../core/starters';
 import { Entry, validProjectName } from '../../core/types';
 import { AppState, call, media, onWeb } from '../api';
 import { Icon, Mark } from '../parts';
 import './onboarding.css';
-
-export { firstStandard };
 
 /**
  * The first run, in three focused Cosmos-caliber editorial steps:

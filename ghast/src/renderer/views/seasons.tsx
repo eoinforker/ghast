@@ -98,14 +98,14 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
         <header>
           <span className="f-label">Year in review{yearReview.inProgress ? ' · so far' : ''}</span>
           <h2>My {yearReview.year}</h2>
-          <p className="lt-open">{yearReview.kept.toLocaleString()} items kept across {yearReview.projects.length} {yearReview.projects.length === 1 ? 'collection' : 'collections'}, over {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}. {yearReview.whys.toLocaleString()} with a why in your own words.</p>
+          <p className="lt-open">{yearReview.kept.toLocaleString()} items kept across {yearReview.projects.length} {yearReview.projects.length === 1 ? 'collection' : 'collections'}, over {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}. {yearReview.whys.toLocaleString()} with a note in your own words.</p>
           {yearReview.palette.length > 0 && (
             <div style={{ display: 'flex', height: 22, borderRadius: 'var(--r)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--line)', margin: '14px 0 16px' }} aria-label="Colours of the year">
               {yearReview.palette.map(hex => <span key={hex} style={{ flex: 1, background: hex }} title={hex} />)}
             </div>
           )}
           <div className="row">
-            <button type="button" className="btn primary" onClick={downloadYearHTML}><Icon d={I.out} size={14} />Download poster (.html)</button>
+            <button type="button" className="btn primary" onClick={downloadYearHTML}><Icon d={I.download} size={14} />Download poster (.html)</button>
             <button type="button" className="btn" onClick={() => window.print()}>Print / Save PDF</button>
           </div>
         </header>
@@ -113,18 +113,18 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
           <section className="lt-why" key={h.id}>
             {h.imageFile && <figure {...press(() => onOpen(h.id), `Open ${h.title}`)}><img src={media(h.imageFile)} loading="lazy" alt={h.title} /></figure>}
             {h.why && <blockquote>{h.why}</blockquote>}
-            <cite>{h.pivot && <span className="turn">Turning point</span>}{fmtDay(h.at)} · <button onClick={() => onOpen(h.id)}>{h.title}</button> · {h.project}</cite>
+            <cite>{fmtDay(h.at)} · <button onClick={() => onOpen(h.id)}>{h.title}</button> · {h.project}</cite>
           </section>
         ))}
         <dl className="lt-ends">
           {yearReview.projects.slice(0, 5).map(p => (
             <div key={p.name} style={{ display: 'contents' }}>
               <dt>{p.name}</dt>
-              <dd>{p.count} kept · {p.whys} with a why</dd>
+              <dd>{p.count} kept · {p.whys} with a note</dd>
             </div>
           ))}
         </dl>
-        <footer><p className="quiet small">Put together locally from your own saves, whys, and colours. Nothing was sent anywhere to make it.</p></footer>
+        <footer><p className="quiet small">Put together locally from your own saves, notes, and colours. Nothing was sent anywhere to make it.</p></footer>
       </article>
     );
   }
@@ -138,40 +138,39 @@ export function Seasons({ entries, frame, onOpen, toast }: { entries: Entry[]; f
           <span className="f-label">{open === 'now' ? 'This month so far' : `Monthly recap · the ${s.kind}`}</span>
           <h2>{s.title}</h2>
           <p className="lt-open">{letter.opening}</p>
-          <div className="row"><button className="btn lt-frame" disabled={busy} onClick={async () => { setBusy(true); try { setPage({ bitmap: await letterPage(letter), title: letterName(s) }); } catch { toast('The recap couldn’t be drawn.'); } setBusy(false); }}><Icon d={I.frame} size={14} />{busy ? 'Drawing…' : 'Frame for sharing'}</button></div>
+          <div className="row"><button className="btn lt-frame" disabled={busy} onClick={async () => { setBusy(true); try { setPage({ bitmap: await letterPage(letter), title: letterName(s) }); } catch { toast('The recap couldn’t be drawn.'); } setBusy(false); }}><Icon d={I.cover} size={14} />{busy ? 'Drawing…' : 'Frame for sharing'}</button></div>
         </header>
         {letter.whys.map(w => (
           <section className="lt-why" key={w.id}>
             {w.imageFile && <figure {...press(() => onOpen(w.id), `Open ${w.title}`)}><img src={media(w.imageFile)} loading="lazy" alt={w.title} /></figure>}
             <blockquote>{w.words}</blockquote>
-            <cite>{w.pivot && <span className="turn">Turning point</span>}{fmtDay(w.at)} · <button onClick={() => onOpen(w.id)}>{w.title}</button> · {w.project}</cite>
+            <cite>{fmtDay(w.at)} · <button onClick={() => onOpen(w.id)}>{w.title}</button> · {w.project}</cite>
           </section>
         ))}
-        {!letter.whys.length && <p className="quiet lt-open">No why was written in this {s.kind}. The pictures are here; the reasons are still only yours to write.</p>}
+        {!letter.whys.length && <p className="quiet lt-open">No note was written in this {s.kind}. The pictures are here; the notes are still only yours to write.</p>}
         {letter.pictures.length > 0 && <section className="lt-also"><span className="f-label">{letter.whys.length ? 'Also kept' : 'Kept'}</span><div>{letter.pictures.map(p => <img key={p.id} src={media(p.imageFile)} loading="lazy" alt={p.title} title={`${fmtDay(p.at)} · ${p.title}`} {...press(() => onOpen(p.id), `Open ${p.title}`)} />)}</div></section>}
         <dl className="lt-ends">
           {letter.first && <><dt>It began with</dt><dd><button onClick={() => onOpen(letter.first!.id)}>{letter.first.title}</button><small>{fmtDay(letter.first.at)}</small></dd></>}
           {letter.last && <><dt>The last thing kept</dt><dd><button onClick={() => onOpen(letter.last!.id)}>{letter.last.title}</button><small>{fmtDay(letter.last.at)}</small></dd></>}
-          {letter.figures.turns > 0 && <><dt>Turning points</dt><dd>{letter.figures.turns}</dd></>}
         </dl>
-        <footer><p className="quiet small">Put together locally from your own whys and pictures. Nothing in it was written for you, and nothing was sent anywhere to make it.</p></footer>
+        <footer><p className="quiet small">Put together locally from your own notes and pictures. Nothing in it was written for you, and nothing was sent anywhere to make it.</p></footer>
       </article>
     );
   }
 
   if (!list.length && !live && !yearReview) return (
     <Empty title="No recap yet">
-      <p className="quiet">Keep a few items with a line of why each, and your monthly recap and Year in Review gather them here — what you kept, and what you kept saying.</p>
+      <p className="quiet">Keep a few items with a note each, and your monthly recap and Year in Review gather them here — what you kept, and what you noted.</p>
     </Empty>
   );
   return (
     <div className="seasons">
-      <p className="quiet">A quiet recap for each month and your Year in Review, made locally from your own saves and whys.</p>
+      <p className="quiet">A quiet recap for each month and your Year in Review, made locally from your own saves and notes.</p>
       <div className="season-list">
         {yearReview && (
           <button key="year" className="season-row year" onClick={() => setOpen('year')}>
             <span><span className="f-label">Year in review{yearReview.inProgress ? ' · so far' : ''}</span><b>My {yearReview.year}</b></span>
-            <p>{yearReview.kept.toLocaleString()} kept · {yearReview.whys.toLocaleString()} whys · {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}</p>
+            <p>{yearReview.kept.toLocaleString()} kept · {yearReview.whys.toLocaleString()} notes · {yearReview.weeks} active {yearReview.weeks === 1 ? 'week' : 'weeks'}</p>
             <span className="season-pics">{yearReview.highlights.filter(h => h.imageFile).slice(0, 4).map(h => <img key={h.id} src={media(h.imageFile!)} loading="lazy" alt="" />)}</span>
           </button>
         )}

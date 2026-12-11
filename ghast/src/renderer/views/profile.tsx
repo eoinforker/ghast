@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { KEEPSAKES, Keepsake, KeepsakeKind, Connected, connectedLine, factsOf, keepsakesFrom, linkLabel, weeksEver } from '../../core/rewards';
 import { Room } from '../../core/rooms';
-import { buildStaticGarden } from '../../core/staticgarden';
 import { Entry, PROFILE_FONTS, ProfileFont, byTime, validProfileBanner, validProfileFont, validProfilePicture } from '../../core/types';
 import { AppState, call, fmtDay, picture } from '../api';
 import { AVATAR_PRESETS, Avatar, KeepsakeArt, cropAvatarFile } from '../avatar';
 import { Block, Empty, Icon, I, Mark } from '../parts';
 import { CoverArt } from '../cover';
-import { PWork, WorkCards } from './process';
 
 interface Via { handle: string; slug: string; id: string }
 export interface PRoom { handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[] }
@@ -17,11 +15,9 @@ export interface PProfile {
   place?: string; link?: string; links?: string[]; pinned?: string[]; siteMode?: boolean; open?: { blocks: number; whys: number }; roomCount?: number;
   facts?: { kept: number; whys: number; rooms: number; since: string }; keepsakes?: { kind: string; at: string; title?: string }[];
   font?: ProfileFont; picture?: string; banner?: string;
-  /** Public projects shown with their process, under Work. */
-  work?: PWork[];
 }
 interface Fan { handle: string; name: string; since?: string; followed?: boolean }
-export type PWhere = { at: 'person'; handle: string } | { at: 'room'; handle: string; slug: string } | { at: 'block'; handle: string; slug: string; id: string } | { at: 'process'; handle: string; slug: string } | { at: 'explore' };
+export type PWhere = { at: 'person'; handle: string } | { at: 'room'; handle: string; slug: string } | { at: 'block'; handle: string; slug: string; id: string } | { at: 'explore' };
 type Tab = 'rooms' | 'kept' | 'following' | 'followers';
 
 const pic = picture;
@@ -99,8 +95,8 @@ export function Shelf({ keepsakes, entries, onOpen, note }: { keepsakes: { kind:
 /**
  * Someone's page, yours or another person's: their banner, avatar, typeface voice, name, handle, bio, up to 5 links, and pinned Shelves.
  */
-export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, again }: {
-  p: PProfile | null; mine: boolean; state: AppState; rooms: Room[]; go: (w: PWhere) => void; onAccount: () => void; onOpen: (id: string) => void; toast: (t: string) => void; again: () => void;
+export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, onSettings, toast, again }: {
+  p: PProfile | null; mine: boolean; state: AppState; rooms: Room[]; go: (w: PWhere) => void; onAccount: () => void; onOpen: (id: string) => void; onSettings?: () => void; toast: (t: string) => void; again: () => void;
 }) {
   const signedIn = !!state.account, handle = p?.handle ?? state.account?.handle ?? '';
   const [tab, setTab] = useState<Tab>('rooms');
@@ -199,16 +195,6 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
     setEditing(false); toast('Profile updated');
   };
   const cancel = () => { setEditing(false); reset(); };
-  const exportGarden = (label: string) => {
-    const html = buildStaticGarden({ title: `${label}’s garden`, bio: p?.bio ?? '', handle: handle || undefined, entries: state.entries, rooms });
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `${(handle || 'ghast-garden').replace(/[^a-z0-9_-]/gi, '-')}.html`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('Static garden downloaded');
-  };
 
   const localKept = useMemo(() => mine ? state.entries.filter(e => e.via).sort(byTime).reverse() : [], [mine, state.entries]);
   const theirs = useList<{ blocks: PKept[] }>(!mine && tab === 'kept' && p ? `/api/kept/${p.handle}` : null);
@@ -250,9 +236,6 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
     try { await navigator.clipboard.writeText(profileUrl); toast('Profile link copied'); }
     catch { call('openExternal', profileUrl); }
   };
-  const openSettings = () => {
-    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ',', metaKey: true, bubbles: true, cancelable: true }));
-  };
   const openLibrary = () => {
     document.querySelector<HTMLButtonElement>('.dock .tile.lib')?.click();
   };
@@ -269,8 +252,8 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
               <Icon d={I.share} size={17} />
             </button>
           ) : <span />}
-          {mine && (
-            <button type="button" className="pf-circle-btn" onClick={openSettings} aria-label="Settings" title="Settings">
+          {mine && onSettings && (
+            <button type="button" className="pf-circle-btn" onClick={onSettings} aria-label="Settings" title="Settings">
               <Icon d={I.gear} size={17} />
             </button>
           )}
@@ -404,11 +387,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
                 </div>
               </div>
             )}
-            <div className="row pf-save-row">
-              <button className="btn primary pf-touch" disabled={(signedIn && !f.name.trim()) || busy}>{busy ? 'Saving…' : 'Save'}</button>
-              <button type="button" className="btn quiet pf-touch" onClick={cancel}>Cancel</button>
-              {signedIn && <span className="quiet small">Shown on your public page. Your handle, @{handle}, stays as it is.</span>}
-            </div>
+            {signedIn && <p className="quiet small pf-save-note">Shown on your public page. Your handle, @{handle}, stays as it is.</p>}
           </form>
         ) : (
           <div className="pf-words">
@@ -430,14 +409,13 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
                     : ''}
               </p>
             )}
-            {mine && !signedIn && <p className="quiet pf-local">This page is on this device only. Sign in to claim a handle and shareable garden link.</p>}
+            {mine && !signedIn && <p className="quiet pf-local">This page is on this device only. Sign in to claim a handle and shareable public link.</p>}
             <div className="row pf-acts">
               {mine ? (
                 signedIn ? (
                   <>
                     {p && publicBase && <button className="btn primary" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />Public page</button>}
-                    {p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>}
-                    {!p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>}
+                    <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>
                   </>
                 ) : (
                   <>
@@ -448,10 +426,9 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
               ) : (
                 <>
                   <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>
-                  {p && publicBase && <button className="btn" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />Open garden</button>}
+                  {p && publicBase && <button className="btn" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />Public page</button>}
                 </>
               )}
-              {mine && <button className="btn quiet pf-export" onClick={() => exportGarden(name)}>Export HTML</button>}
             </div>
           </div>
         )}
@@ -462,8 +439,6 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
 
     {mine ? <Shelf keepsakes={keepsakes} entries={state.entries} onOpen={onOpen} note={signedIn ? (shown.showKeepsakes ? 'Shown on your public page.' : 'Only you see the shelf.') : undefined} />
       : <Shelf keepsakes={p?.keepsakes ?? []} />}
-
-    {p && (signedIn || !mine) && <WorkCards handle={p.handle} work={p.work ?? []} mine={mine} open={slug => go({ at: 'process', handle: p.handle, slug })} />}
 
     <nav className="pf-tabs" role="tablist" aria-label={`${name}’s page`}>
       {tabs.map(([id, label]) => (

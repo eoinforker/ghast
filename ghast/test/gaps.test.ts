@@ -43,10 +43,9 @@ describe('examples are not the person’s work', () => {
     expect(main).toContain('.map(e => ({ ...e, example: true }))');
     expect(main).toContain('removeExamples: () => removeExamples()');
     expect(main).toContain('restoreExamples: () => restoreExamples()');
-    // The weekly look-back's count, the library's figures and the look-back's questions all go through own().
+    // The weekly look-back's count and the library's figures go through own().
     expect(read('src/main/sources.ts')).toContain('own(this.archive.entries)');
     expect(read('src/renderer/views/home.tsx')).toContain('const mine = useMemo(() => own(entries), [entries]);');
-    expect(read('src/renderer/views/lookback.tsx')).toContain('own(props.entries)');
   });
 
   it('nothing in the library keeps score', () => {

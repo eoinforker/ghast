@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chapter, Zoom, chapters, days } from '../../core/sense';
 import { findBlocks } from '../../core/palette';
-import { Entry, displayTitle, hasWhy, isAutomatic, isKeyMoment } from '../../core/types';
+import { Entry, displayTitle, isAutomatic, isKeyMoment } from '../../core/types';
 import { fmtDay, fmtLong, onWeb } from '../api';
 import { Empty, Thumb, press } from '../parts';
 import { Near, chunks } from '../near';
@@ -12,7 +12,7 @@ const LONG = 300, RUN = 48;
 
 const LEVELS: { zoom: Zoom; name: string; hint: string }[] = [
   { zoom: 0, name: 'Steps', hint: 'Everything, in order' },
-  { zoom: 1, name: 'Moments', hint: 'Notes, decisions, and turning points' },
+  { zoom: 1, name: 'Moments', hint: 'Noted and favourite items' },
   { zoom: 2, name: 'Chapters', hint: 'Stretches of work, by theme' },
   { zoom: 3, name: 'Weeks', hint: 'Week by week' },
 ];
@@ -28,7 +28,7 @@ export interface TimelineProps {
  */
 export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: TimelineProps) {
   const [showAuto, setShowAuto] = useState(false);
-  const [filter, setFilter] = useState<'all' | 'fav' | 'nowhy'>('all');
+  const [filter, setFilter] = useState<'all' | 'fav'>('all');
   const userPickedZoom = useRef(false);
 
   const filtered = useMemo(() => {
@@ -36,7 +36,6 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
     const found = query.trim() ? new Set(findBlocks(entries, query).map(e => e.id)) : null;
     return entries.filter(e => {
       if (filter === 'fav' && !e.favorite) return false;
-      if (filter === 'nowhy' && (hasWhy(e) || isAutomatic(e) || e.kind === 'text')) return false;
       return !found || found.has(e.id);
     });
   }, [entries, query, filter]);
@@ -80,7 +79,6 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
         </div>
         <div className="tl-filters">
           <button className={`chip ${filter === 'fav' ? 'on' : ''}`} onClick={() => setFilter(filter === 'fav' ? 'all' : 'fav')}>★ Favourites</button>
-          <button className={`chip ${filter === 'nowhy' ? 'on' : ''}`} onClick={() => setFilter(filter === 'nowhy' ? 'all' : 'nowhy')}>Unnoted</button>
           {zoom === 0 && autoCount > 0 && !searching && <button className={`chip ${showAuto ? 'on' : ''}`} onClick={() => setShowAuto(!showAuto)}>{showAuto ? 'Hide' : 'Show'} {autoCount} automatic</button>}
         </div>
       </div>

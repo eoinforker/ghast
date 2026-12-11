@@ -22,30 +22,18 @@ describe('who can see it, in one sentence', () => {
     expect(whoCanSee('standards', 'public', ['Studio North'])).toBe('Anyone can find these standards.');
   });
 
-  it('is one sheet for a project, a room and the standards, in place of three controls', () => {
-    const home = read('src/renderer/views/home.tsx'), sheets = read('src/renderer/views/sheets.tsx'), std = read('src/renderer/views/standards.tsx');
-    for (const f of [home, sheets, std]) expect(f).toMatch(/<ShareSheet /);
+  it('is one sheet for a project and a room, in place of multiple controls', () => {
+    const home = read('src/renderer/views/home.tsx'), sheets = read('src/renderer/views/sheets.tsx');
+    for (const f of [home, sheets]) expect(f).toMatch(/<ShareSheet /);
     expect(home).not.toMatch(/ShareToTeam|agents-pop|share-pop|>Agents</);
     expect(sheets).not.toMatch(/<ShareToTeam|Who can see this project/);
-    expect(std).not.toMatch(/className="pop std-pub|<Pop /);
   });
 });
 
-describe('the Standards view', () => {
-  it('says the name once, with no label over it, in the app and on the published page', () => {
-    const std = read('src/renderer/views/standards.tsx'), body = read('src/core/standards.ts'), look = read('src/core/standardslook.ts');
-    expect(std).not.toMatch(/std-kicker/); expect(body).not.toMatch(/std-kicker/); expect(look).not.toMatch(/std-kicker/);
-    expect(read('src/renderer/look.css')).toMatch(/\.head \+ \.tabs \+ \.standards \.std-head h1, \.head \+ \.tabs \+ \.standards \.std-lede \{ display: none; \}/);
-    expect(read('src/renderer/app.tsx')).toMatch(/tab === 'standards' && <Standards /);
-  });
-
-  it('keeps Copy, Markdown and Page as quiet words, and Publish as its one button, in the accent', () => {
-    const std = read('src/renderer/views/standards.tsx');
-    const acts = std.slice(std.indexOf('<div className="std-out-acts">'), std.indexOf('</div>', std.indexOf('<div className="std-out-acts">')));
-    expect(acts.match(/className="std-act"/g)).toHaveLength(3);
-    expect(acts.match(/className="btn[ "]/g)).toHaveLength(1);
-    expect(acts).toMatch(/className="btn accent std-publish"/);
-    expect(read('src/renderer/views/standards.css')).toMatch(/\.btn\.accent \{ background: var\(--accent\); color: var\(--on-accent\);/);
+describe('the Standards core', () => {
+  it('says the name once, with no label over it, on the published page', () => {
+    const body = read('src/core/standards.ts'), look = read('src/core/standardslook.ts');
+    expect(body).not.toMatch(/std-kicker/); expect(look).not.toMatch(/std-kicker/);
   });
 
   it('separates principles, rows and sections with space, not rules', () => {
@@ -120,18 +108,6 @@ describe('search, as a page of results', () => {
 });
 
 describe('the merely correct screens, raised', () => {
-  it('Memory for a new person shows three principles from the example, labelled, until their own has three', () => {
-    const m = read('src/renderer/views/memory.tsx');
-    expect(m).toMatch(/scope === null && own < 3 && example \? buildMemory\(/);
-    expect(m).toMatch(/className="mem-glimpse" aria-label=\{`What Ghast learned from \$\{example\}, an example`\}/);
-  });
-
-  it('Decisions leads with the log while there are no directions, and opening one is a quiet line under it', () => {
-    const d = read('src/renderer/views/decisions.tsx');
-    expect(d).toMatch(/\{dirs\.length \? <>[\s\S]*dl-dirs[\s\S]*dl-log[\s\S]*<\/> : <>[\s\S]*dl-log[\s\S]*dl-dirs[\s\S]*<\/>\}/);
-    expect(read('src/renderer/directions.css')).toMatch(/\.dl-dirs\.none \.dir-card\.new \.dir-state, \.dl-dirs\.none \.dir-card\.new \.dir-meta \{ display: none; \}/);
-  });
-
   it('the Library stays calm without a waiting-for-a-why banner, syncs covers to custom order, and Everything says what it holds', () => {
     const home = read('src/renderer/views/home.tsx');
     expect(home).not.toMatch(/className="waiting"|waiting for a why/i);
@@ -155,12 +131,10 @@ describe('the merely correct screens, raised', () => {
     expect(web).not.toMatch(/\.gate[^{]*\{[^}]*text-decoration: underline/);
   });
 
-  it('underlines no link at rest: a link, the way to a memory, the prompt for what a project is, the way to the computer', () => {
+  it('underlines no link at rest: a link and the way to the computer', () => {
     // An underline may come on hover; at rest a link is set apart by colour or weight (TASTE: no underlined links).
     const rest = (file: string, sel: string) => { const m = read(file).match(new RegExp('(^|[\\s}])' + sel.replace(/[.]/g, '\\.') + ' \\{([^}]*)\\}')); expect(m, sel).toBeTruthy(); return m![2]; };
     expect(rest('src/renderer/styles.css', '.link')).not.toMatch(/underline/);
-    expect(rest('src/renderer/views/memory.css', '.mem-link')).not.toMatch(/underline/);
-    expect(rest('src/renderer/occasion.css', '.deck-about.none')).not.toMatch(/underline/);
     expect(rest('src/web/web.css', '.on-computer a')).not.toMatch(/text-decoration: underline/);
   });
 });

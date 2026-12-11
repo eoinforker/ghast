@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { sourceOf } from '../core/story';
-import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
-import { Thread, moveCard, relatedOrNear } from '../core/sense';
+import { Thread, relatedOrNear } from '../core/sense';
 import { playerOf } from '../core/embed';
 import { colorDistance, highlightParts } from '../core/find';
 import { findBacklinks, outgoingMentions, toggleLink } from '../core/links';
-import { ENTRY_STATUSES, Entry, EntryStatus, KIND_LABEL, STAGES, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
+import { Entry, KIND_LABEL, ThemeBoard, displayTitle, isAutomatic, isVideoFile, validTiny } from '../core/types';
 import { ago, call, fmtDay, fmtTime, media, onWeb, thumb } from './api';
 import { OnComputer } from './web';
 import { layered, useLayer, useSheetDrag } from './dialog';
@@ -25,31 +23,84 @@ import type { Trim } from '../core/film';
 import type { FrameStyle } from '../core/frame';
 import type { ProjectMeta } from '../core/types';
 
+function sourceOf(e: Entry): { label: string; href?: string; path?: string } | null {
+  if (e.link) {
+    if (/figma\.com/.test(e.link)) return { label: e.label ? `${e.label} in Figma` : 'Open in Figma', href: e.link };
+    let host = e.link;
+    try { host = new URL(e.link).hostname.replace(/^www\./, ''); } catch { /* keep */ }
+    return { label: host, href: e.link };
+  }
+  if (e.previewURL) return { label: 'Running build', href: e.previewURL };
+  if (e.snapshot && e.codeRoot) return { label: `Commit ${e.snapshot.slice(0, 7)} in ${e.codeRoot.split(/[\\/]/).pop()}`, path: e.codeRoot };
+  if (e.sourcePath) return { label: e.sourcePath.split(/[\\/]/).pop()!, path: e.sourcePath };
+  return null;
+}
+
+function keptLine(e: Entry, entries: Entry[], p?: ProjectMeta | null): string {
+  if (!e.rationale?.trim()) return '';
+  const d = e.direction ? p?.directions?.find(x => x.id === e.direction) ?? null : null;
+  const together = e.commit ? entries.filter(x => x.commit === e.commit).length : 1;
+  return ['Kept with a reason', together > 1 ? `together with ${together - 1} other${together === 2 ? '' : 's'}` : '', d ? `on ${d.name}` : ''].filter(Boolean).join(' · ');
+}
+
 export const Icon = ({ d, size = 16 }: { d: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
+
+const LOUPE_TILES: readonly { x: number; y: number; fill: string }[] = [
+  { x: 4.5, y: 4.5, fill: 'var(--ink)' },
+  { x: 9.2, y: 4.5, fill: '#c45335' },
+  { x: 4.5, y: 9.2, fill: '#d69b3a' },
+  { x: 9.2, y: 9.2, fill: '#0c7a57' },
+];
+
+/** Shared 4-quadrant Ghast Colour Loupe icon used across Topbar, Search, and Explore. */
+export function ColorLoupeIcon({ size = 18 }: { size?: number } = {}) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="9" cy="9" r="6.75" stroke="currentColor" strokeWidth="1.5" />
+      {LOUPE_TILES.map((tile, idx) => (
+        <rect
+          key={idx}
+          x={tile.x}
+          y={tile.y}
+          width="3.8"
+          height="3.8"
+          rx="1"
+          fill={tile.fill}
+        />
+      ))}
+      <path d="M14.1 14.1L17.6 17.6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export const I = {
   lock: 'M4.5 7.5h7v6h-7Zm1.5 0V5.5a2 2 0 0 1 4 0v2',
   globe: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM2 8h12M8 2c1.8 1.9 2.5 3.9 2.5 6S9.8 12.1 8 14M8 2C6.2 3.9 5.5 5.9 5.5 8s.7 4.1 2.5 6',
   people: 'M6 7.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6ZM1.8 13c.4-2.3 2.1-3.6 4.2-3.6s3.8 1.3 4.2 3.6M10.5 3.2a2.2 2.2 0 0 1 0 4.2M12 9.6c1.2.5 2 1.6 2.2 3.4',
   search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10Zm3.6-1.4L14 14',
   back: 'M13 8H3m4-4L3 8l4 4', more: 'M3.5 8h.01M8 8h.01M12.5 8h.01',
-  inbox: 'M2 9l2-5.5h8L14 9v3.5H2V9Zm0 0h3.5a2.5 2.5 0 0 0 5 0H14',
   note: 'M3 4h10M3 8h10M3 12h6',
   link: 'M6.6 9.4a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8M9.4 6.6a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8',
   clip: 'M13 7.5 8 12.5A3 3 0 0 1 3.5 8l5-5a2 2 0 0 1 3 3l-5 5A1 1 0 0 1 5 9.5L9.5 5',
   shuffle: 'M2 4h2.5c3 0 4 8 7 8H14m-2-2 2 2-2 2M2 12h2.5c1 0 1.8-.9 2.5-2M14 4h-2.5c-1 0-1.800.9-2.500 2M12 2l2 2-2 2',
-  rec: 'M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z', git: 'M5 5.500v5M5 5.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3Zm0 5a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3Zm6-3a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3Zm0 0c0 2-6 1-6 3', arrow: 'M3 8h10m-4-4 4 4-4 4',
+  rec: 'M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z', git: 'M5 5.500v5M5 5.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3Zm0 5a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0 3Zm6-3a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3Zm0 0c0 2-6 1-6 3', arrow: 'M3 8h10m-4-4 4 4-4 4',
   close: 'M3.5 3.5l9 9m0-9l-9 9',
   check: 'M3.5 8.5l3 3 6-7',
   left: 'M10 3 5 8l5 5', right: 'M6 3l5 5-5 5',
   star: 'M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z',
   out: 'M6.5 3.5h-3v9h9v-3M9 2.5h4.5V7M13 3 7.5 8.5',
+  download: 'M8 2.5v7.5m-3-3 3 3 3-3M2.5 10.5v3h11v-3',
+  signOut: 'M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 5l3 3-3 3M13.5 8H6',
+  signIn: 'M9.5 2.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3M7 5l3 3-3 3M10 8H2.5',
+  cover: 'M2.5 3h11v10h-11ZM4.5 5h7v6h-7Z',
+  trim: 'M4.5 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM4.5 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM13.5 4.5 5.7 11.1M5.7 4.9l7.8 6.6',
   copy: 'M5.5 5.5v-3h8v8h-3m-8-5h8v8h-8Z',
   trash: 'M3 4.5h10M6.5 4V2.5h3V4m-5 .5.5 9h6l.5-9',
   plus: 'M8 3v10M3 8h10',
   arena: 'M8 2v8m-3-3 3 3 3-3M2.5 10.5v3h11v-3',
-  gear: 'M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4ZM8 1.5v2m0 9v2m6.5-6.5h-2m-9 0h-2m11.1-4.6-1.4 1.4m-6.4 6.4-1.4 1.4m9.2 0-1.4-1.4M4.8 4.8 3.4 3.4',
+  gear: 'M8 10.1a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2ZM7.1 1.8H8.9L9.3 3.3 10.7 3.9 11.8 2.9 13.1 4.2 12.1 5.3 12.7 6.7 14.2 7.1V8.9L12.7 9.3 12.1 10.7 13.1 11.8 11.8 13.1 10.7 12.1 9.3 12.7 8.9 14.2H7.1L6.7 12.7 5.3 12.1 4.2 13.1 2.9 11.8 3.9 10.7 3.3 9.3 1.8 8.9V7.1L3.3 6.7 3.9 5.3 2.9 4.2 4.2 2.9 5.3 3.9 6.7 3.3Z',
   play: 'M5 3.5v9l7.5-4.5Z',
   folder: 'M2 4.5h4l1.5 1.5H14v6.5H2Z',
   camera: 'M2 5h2.5l1-1.5h5l1 1.5H14v7.5H2ZM8 11a2.3 2.3 0 1 0 0-4.6A2.3 2.3 0 0 0 8 11Z',
@@ -58,7 +109,6 @@ export const I = {
   agent: 'M3 3.5h10v7H8.5L5.5 13v-2.5H3Z',
   frame: 'M4.5 1.5v13m7-13v13M1.5 4.5h13m-13 7h13',
   crop: 'M4 1.5V12h10.5M1.5 4H12v10.5',
-  pivot: 'M8 2.2 13.8 8 8 13.8 2.2 8Z',
   share: 'M8 10V2.5M5 5.5l3-3 3 3M3.5 8.5v5h9v-5',
   never: 'M2 8s2.2-4.5 6-4.5S14 8 14 8s-2.2 4.5-6 4.5S2 8 2 8Zm6 1.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6ZM3 13 13 3',
 };
@@ -126,7 +176,6 @@ export function Thumb({ entry, height, onClick, selected, caption, why, draggabl
         {body}
         {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="badge"><Icon d={I.play} size={10} />{entry.duration ? `${Math.round(entry.duration)}s` : ''}</span>}
         {(entry.frames?.length ?? 0) > 1 && <span className="badge">{entry.frames!.length} frames</span>}
-        {entry.pivot && <span className="pivot" title="Turning point">◆</span>}
         {entry.favorite && <span className="fav">★</span>}
       </div>
       {caption && (
@@ -251,9 +300,9 @@ export function Block({ entry, onClick, onQuickAdd, selected, why, pure, count, 
   // Pure visual grids stay museum-quiet: no status/provider/duration clutter over artwork (video pause mark lives inside HoverVideo).
   const hasMarks = purePrint
     ? (entry.frames?.length ?? 0) > 1
-    : (entry.pivot || entry.status === 'chosen' || entry.status === 'dropped' || (entry.frames?.length ?? 0) > 1 || entry.kind === 'recording' || video || (!small && entry.embed && playerOf(entry.link)));
+    : ((entry.frames?.length ?? 0) > 1 || entry.kind === 'recording' || video || (!small && entry.embed && playerOf(entry.link)));
   return (
-    <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${isPrint ? 'print' : 'card'}${purePrint ? ' pure' : ''}${entry.status ? ` st-${entry.status}` : ''}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
+    <figure className={`block ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''} ${small ? 'small' : ''} ${isPrint ? 'print' : 'card'}${purePrint ? ' pure' : ''}`} onClick={onClick} {...reach(entry, title, onClick)} data-id={entry.id}>
       <div className="b-pic" style={picStyle}>
         {video ? <HoverVideo file={entry.mediaFile!} poster={entry.imageFile ? thumb(entry.imageFile, 280) : undefined} aspect={entry.width && entry.height ? `${entry.width} / ${entry.height}` : undefined} />
           : entry.imageFile ? <BlockImage entry={entry} title={title} small={small} />
@@ -261,11 +310,8 @@ export function Block({ entry, onClick, onQuickAdd, selected, why, pure, count, 
           : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
         {/* What marks a block sits quietly in one row; pure visual grids omit metadata pills so artwork breathes. */}
         {hasMarks && <span className="b-marks">
-          {!purePrint && !small && entry.status === 'chosen' && <span className="b-tag b-st-chosen">Chosen</span>}
-          {!purePrint && !small && entry.status === 'dropped' && <span className="b-tag b-st-dropped">Dropped</span>}
           {(entry.frames?.length ?? 0) > 1 && <span className="b-tag">{entry.frames!.length}</span>}
           {!purePrint && !small && entry.embed && playerOf(entry.link) && <span className="b-tag"><Icon d={I.play} size={9} />{playerOf(entry.link)!.provider}</span>}
-          {!purePrint && entry.pivot && <span className="b-pivot" title="Turning point">◆</span>}
           {!purePrint && (entry.kind === 'recording' || video) && (
             <span className="b-vid" aria-label={entry.duration && entry.duration > 0 ? `Video, ${fmtDur(entry.duration)}` : 'Video'}>
               <span className="b-play" aria-hidden="true">
@@ -410,26 +456,24 @@ export function WhyField({ id, value, kept, onChange, inputRef }: {
   );
 }
 
-/** One capture, big, with its why and the way back to the real thing. */
-export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, phoneNewcomer, onAddTo, handle, onStoryCard }: {
-  entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board: ThemeBoard; projects: string[];
+/** One capture, big, with its note and the way back to the real thing. */
+export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onClose, onGo, onProject, onDelete, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, onAddTo, onColor }: {
+  entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board?: ThemeBoard; projects?: string[];
   rooms: Room[]; saveRooms: (r: Room[]) => void; onRoom: (id: string) => void;
-  onClose: () => void; onGo: (id: string) => void; onEvolution: (threadID: string) => void;
-  onProject: (name: string) => void; onThemes: () => void; toast: (t: string) => void;
-  /** Deleting and moving go through the app, so they can be undone. */
-  onDelete: (id: string) => void; onMove: (id: string, project: string) => void;
+  onClose: () => void; onGo: (id: string) => void; onEvolution?: (threadID: string) => void;
+  onProject: (name: string) => void; onThemes?: () => void; toast: (t: string) => void;
+  /** Deleting goes through the app, so it can be undone. */
+  onDelete: (id: string) => void; onMove?: (id: string, project: string) => void;
   /** For the export studio: the block's project, how the last picture was framed, and a block to open straight into it. */
   meta?: ProjectMeta; frame?: FrameStyle; frameFirst?: string | null;
-  /** Opened with W: put the cursor straight into the serif why field. */
+  /** Opened with W: put the cursor straight into the serif note field. */
   whyFirst?: string | null;
-  /** Hide Stage pills on phone until the user has written 10 whys. */
   phoneNewcomer?: boolean;
-  /** Opens the Cosmos-style Add to collection sheet for this entry. */
+  /** Opens the Add to collection sheet for this entry. */
   onAddTo?: (id: string) => void;
-  /** Signed-in handle for Story Card attribution. */
+  /** Searches or filters matching items by colour when a palette swatch is clicked. */
+  onColor?: (hex: string) => void;
   handle?: string;
-  /** Optional custom handler for opening Story Card (shortcut S). */
-  onStoryCard?: () => void;
   /** Something done that can be taken back (Ctrl/⌘Z) and done again. */
   did?: (label: string, undo: () => Promise<string | void> | string | void, redo?: () => Promise<string | void> | string | void) => void;
 }) {
@@ -442,7 +486,6 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   const [title, setTitle] = useState(entry.title);
   const [body, setBody] = useState(entry.body);
   const [why, setWhy] = useState(entry.rationale);
-  const [alt, setAlt] = useState(entry.alternatives);
   const [frame, setFrame] = useState(0);
   const [connecting, setConnecting] = useState(false);
   const [linkQ, setLinkQ] = useState('');
@@ -495,7 +538,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     document.fonts?.ready?.then(sizeTitle).catch(() => {});
     return () => { ro?.disconnect(); window.removeEventListener('resize', sizeTitle); };
   }, [title, entry.id, sizeTitle]);
-  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setTrimming(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(focusNoteField, 20); }, [entry.id, whyFirst, focusNoteField]);
+  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setTrimming(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(focusNoteField, 20); }, [entry.id, whyFirst, focusNoteField]);
   // The cut as it was last sent. What comes back from the archive is taken only once it has caught up with that, so
   // keys pressed quickly are never undone by a slower reply; a change from elsewhere (an undo) is taken at once.
   const sent = useRef<Trim | null>(null);
@@ -510,10 +553,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   const prev = i > 0 ? list[i - 1] : null, next = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
   const save = (patch: Partial<Entry>) => call('update', entry.id, patch);
   const src = sourceOf(entry);
-  // A why kept with it makes it a commit: said under the why, with when and on which direction.
+  // A note kept with it makes it a commit: said under the note, with when and on which direction.
   const kept = keptLine(entry, all, meta);
   const near = useMemo(() => relatedOrNear(all, entry.id, 12), [all, entry.id]);
-  const group = board.groups.find(g => g.ids.includes(entry.id) && g.id !== 'unsorted' && g.title.trim().toLowerCase() !== 'unsorted');
   const mine = roomsWith(rooms, entry.id);
   const inProject = useMemo(() => all.reduce((n, e) => n + (e.project === entry.project ? 1 : 0), 0), [all, entry.project]);
 
@@ -797,10 +839,21 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     setSwipeX(0);
   };
 
+  const moreLikeLocal = useMemo(() => {
+    const seen = new Set(localVisual.map(e => e.id));
+    const merged = [...localVisual];
+    for (const e of near) {
+      if (seen.has(e.id)) continue;
+      seen.add(e.id);
+      merged.push(e);
+      if (merged.length >= 12) break;
+    }
+    return merged;
+  }, [localVisual, near]);
+
   const image = frames ? frames[frame]?.imageFile : entry.imageFile;
   const film = isVideoFile(entry.mediaFile) ? entry.mediaFile : null;
   const live = entry.kind === 'link' && entry.mediaFile && /\.html?$/i.test(entry.mediaFile) ? entry.mediaFile : null;
-  const connect = (groupID: string) => { call('saveThemes', entry.project, moveCard(board, entry.id, groupID)); setConnecting(false); toast('Connected'); };
   // A still picture can be framed for sharing, and so can a recording's poster. A live page is left as it is.
   const framable = image && !live ? image : null;
   canFrame.current = !!framable;
@@ -950,9 +1003,13 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
                     type="button"
                     className="f-swatch"
                     style={{ background: hex }}
-                    title={`Copy ${hex}`}
-                    aria-label={`Copy colour ${hex}`}
-                    onClick={() => { navigator.clipboard?.writeText(hex).catch(() => {}); toast(`Copied ${hex}`); }}
+                    title={onColor ? `Find colour ${hex}` : `Copy ${hex}`}
+                    aria-label={onColor ? `Find colour ${hex}` : `Copy colour ${hex}`}
+                    onClick={() => {
+                      if (onColor) { onColor(hex); return; }
+                      navigator.clipboard?.writeText(hex).catch(() => {});
+                      toast(`Copied ${hex}`);
+                    }}
                   />
                 ))}
               </div>
@@ -994,10 +1051,6 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
                   return <button key={o.id} className={`pop-row check ${linked ? 'on' : ''}`} onClick={() => { save({ links: toggleLink(entry.links, o.id) }); toast(linked ? 'Unlinked' : `Linked to ${displayTitle(o)}`); }}><span>{displayTitle(o)}</span><em>{o.project}</em></button>;
                 }) : <p className="quiet small" style={{ padding: '4px 8px', margin: 0 }}>No matching items</p>;
               })()}
-              <label className="f-label">Board groups in {entry.project}</label>
-              {board.groups.map(g => <button key={g.id} className={`pop-row ${g.id === group?.id ? 'on' : ''}`} onClick={() => connect(g.id)}><span>{g.title}</span><em>{g.ids.length}</em></button>)}
-              {projects.filter(p => p !== entry.project).length > 0 && <label className="f-label">Move to</label>}
-              {projects.filter(p => p !== entry.project).map(p => <button key={p} className="pop-row" onClick={() => { setConnecting(false); onMove(entry.id, p); }}><span>{p}</span></button>)}
             </div>
           )}
 
@@ -1019,54 +1072,15 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {entry.width && entry.height ? <span> · {entry.width} × {entry.height}</span> : null}
           </p>
 
-          <details className="f-details">
-            <summary>Details</summary>
-            <div className="f-det-list">
-              <div className="f-det-row">
-                <span className="f-det-k">Status</span>
-                <div className="f-decision" role="group" aria-label="Decision status">
-                  {ENTRY_STATUSES.map(([id, label]) => (
-                    <button key={id} type="button" className={entry.status === id ? `on st-${id}` : ''} aria-pressed={entry.status === id}
-                      onClick={() => {
-                        const next: EntryStatus | undefined = entry.status === id ? undefined : id;
-                        save({ status: next });
-                        toast(next === 'chosen' ? 'Marked Chosen' : next === 'dropped' ? 'Marked Dropped' : next === 'exploring' ? 'Marked Exploring' : 'Status cleared');
-                      }}>{label}</button>
-                  ))}
-                </div>
-              </div>
-              {!phoneNewcomer && (
-                <div className="f-det-row">
-                  <span className="f-det-k">Stage</span>
-                  <div className="f-stages" role="group" aria-label="Growth stage">
-                    {STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}
-                  </div>
-                </div>
-              )}
-              <div className="f-det-pills">
-                <button type="button" className={`f-opt-pill${entry.pivot ? ' on' : ''}`} aria-pressed={!!entry.pivot} onClick={() => save({ pivot: !entry.pivot })}>{entry.pivot ? '◆ Turning point' : 'Turning point'}</button>
-                <button type="button" className={`f-opt-pill${entry.neverShare ? ' on' : ''}`} aria-pressed={!!entry.neverShare} onClick={() => { const next = !entry.neverShare; save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}>{entry.neverShare ? 'Never share' : 'Shareable'}</button>
-              </div>
-              {entry.crop && <dl className="meta f-crop-note"><dt>Cropped</dt><dd>The original is kept</dd></dl>}
-            </div>
-            <div className="f-details-alt">
-              <label className="f-label">Also considered</label>
-              <textarea className="f-alt" value={alt} placeholder="What else was on the table?" rows={2}
-                onChange={e => setAlt(e.target.value)} onBlur={() => alt !== entry.alternatives && save({ alternatives: alt })} />
-            </div>
-          </details>
-
           {(() => {
             const cited = findBacklinks(entry, all), refs = outgoingMentions(entry, all);
             return <>
               <div className="f-conns-head">
-                <h3 className="f-head">Collections <em>{1 + mine.length + (group ? 1 : 0) + (thread ? 1 : 0) + cited.length + refs.length}</em></h3>
+                <h3 className="f-head">Collections <em>{1 + mine.length + cited.length + refs.length}</em></h3>
               </div>
               <div className="f-conns">
                 <button onClick={() => { onProject(entry.project); }}><span>{entry.project}</span><em>{inProject}</em><i>Collection</i></button>
                 {mine.map(r => <button key={r.id} onClick={() => onRoom(r.id)}><span>{r.title}</span><em>{r.ids.length}</em><i>Collection</i></button>)}
-                {group && <button onClick={onThemes}><span>{group.title}</span><em>{group.ids.length}</em><i>Group</i></button>}
-                {thread && <button onClick={() => onEvolution(thread.id)}><span>{thread.title}</span><em>{thread.entries.length}</em><i>Snapshots</i></button>}
                 {refs.map(r => <button key={'m:' + r.id} onClick={() => onGo(r.id)}><span>{displayTitle(r)}</span><i>Mentions</i></button>)}
                 {cited.map(c => <button key={'c:' + c.id} onClick={() => onGo(c.id)}><span>{displayTitle(c)}</span><i>Cited by</i></button>)}
               </div>
@@ -1090,14 +1104,13 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {more && createPortal(
               <AnchoredDiv anchor={moreAt === 'bar' ? '.focus .f-mobile-bar .f-mb-more' : '.focus .f-actions .f-more'} className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
                 <button className="pop-row" role="menuitem" onClick={shareItem}><Icon d={I.share} size={14} /><span>Share</span></button>
-                {film && <button className="pop-row" role="menuitem" onClick={() => setTrimming(t => !t)}><Icon d={I.crop} size={14} /><span>{trimming ? 'Hide clip trimmer' : 'Trim & export clip'}</span></button>}
+                {film && <button className="pop-row" role="menuitem" onClick={() => setTrimming(t => !t)}><Icon d={I.trim} size={14} /><span>{trimming ? 'Hide clip trimmer' : 'Trim & export clip'}</span></button>}
                 {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
-                {croppable && entry.crop && <button className="pop-row f-uncrop" role="menuitem" onClick={uncrop} title="Show the whole picture again"><Icon d={I.crop} size={14} /><span>Take the crop off</span></button>}
-                {framable && !film && <button className="pop-row" role="menuitem" onClick={() => setFraming(true)} title="Export framed PNG (E)"><Icon d={I.frame} size={14} /><span>Export framed…</span><kbd>E</kbd></button>}
-                {!(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} size={14} /><span>Copy for AI tool</span></button>}
-                <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
+                {croppable && entry.crop && <button className="pop-row f-uncrop" role="menuitem" onClick={uncrop} title="Show the whole picture again"><Icon d={I.close} size={14} /><span>Take the crop off</span></button>}
+                {framable && !film && <button className="pop-row" role="menuitem" onClick={() => setFraming(true)} title="Export framed PNG (E)"><Icon d={I.cover} size={14} /><span>Export framed…</span><kbd>E</kbd></button>}
+                <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: stays private' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
                 {image && <button className="pop-row" role="menuitem" onClick={() => { call('copyImage', image); toast('Picture copied'); }}><Icon d={I.copy} size={14} /><span>Copy picture</span></button>}
-                {image && <button className="pop-row" role="menuitem" onClick={async () => { if (await call('saveImage', image, displayTitle(entry))) toast('Picture saved'); }}><Icon d={I.out} size={14} /><span>Save picture</span></button>}
+                {image && <button className="pop-row" role="menuitem" onClick={async () => { if (await call('saveImage', image, displayTitle(entry))) toast('Picture saved'); }}><Icon d={I.download} size={14} /><span>Save picture</span></button>}
                 {!onWeb && (entry.imageFile || entry.mediaFile) && <button className="pop-row" role="menuitem" onClick={() => call('reveal', entry.mediaFile ?? entry.imageFile)}><Icon d={I.folder} size={14} /><span>Show file</span></button>}
                 <hr />
                 <button className="pop-row danger" role="menuitem" onClick={() => onDelete(entry.id)}><Icon d={I.trash} size={14} /><span>Delete</span></button>
@@ -1107,23 +1120,26 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           </div>
         </aside>
       </div>
-      {(localVisual.length > 0 || discoverHits.length > 0) && (
-        <section className="f-more-like" aria-label="More like this">
-          <div className="f-ml-head">
-            <h3 className="f-head">More like this</h3>
-            {primaryHex && <span className="f-ml-cue"><i className="f-ml-dot" style={{ background: primaryHex }} aria-hidden="true" />Visual matches</span>}
-          </div>
+      <section className="f-more-like" aria-label="More like this">
+        <div className="f-ml-head">
+          <h3 className="f-head">More like this</h3>
+          {primaryHex && (localVisual.length > 0 || discoverHits.length > 0) && <span className="f-ml-cue"><i className="f-ml-dot" style={{ background: primaryHex }} aria-hidden="true" />Visual matches</span>}
+        </div>
+        {moreLikeLocal.length > 0 || discoverHits.length > 0 ? (
           <div className="f-ml-grid">
-            {localVisual.map(m => {
+            {moreLikeLocal.map(m => {
               const mTone = m.colours?.find(c => HEX6.test(c));
               const mStyle: React.CSSProperties | undefined = mTone ? { backgroundColor: `color-mix(in srgb, ${mTone} 18%, var(--raised))` } : undefined;
               const mVid = isVideoFile(m.mediaFile);
+              const mVisual = mVid || !!m.imageFile;
               return (
-                <button key={`loc:${m.id}`} type="button" className="f-ml-card" style={mStyle} onClick={() => onGo(m.id)} aria-label={`Open ${displayTitle(m)}`}>
+                <button key={`loc:${m.id}`} type="button" className={`f-ml-card${mVisual ? '' : ' is-text'}`} style={mStyle} onClick={() => onGo(m.id)} aria-label={`Open ${displayTitle(m)}`}>
                   {mVid
                     ? <HoverVideo file={m.mediaFile!} poster={m.imageFile ? thumb(m.imageFile, 280) : undefined} />
-                    : m.imageFile ? <img ref={el => { if (el?.complete && el.naturalWidth > 0) el.classList.add('loaded'); }} src={thumb(m.imageFile, 280)} loading="lazy" decoding="async" alt={displayTitle(m)} onLoad={e => e.currentTarget.classList.add('loaded')} onError={e => e.currentTarget.classList.add('loaded')} /> : null}
-                  <span className="f-ml-veil" aria-hidden="true"><span>{displayTitle(m)}</span></span>
+                    : m.imageFile
+                      ? <img ref={el => { if (el?.complete && el.naturalWidth > 0) el.classList.add('loaded'); }} src={thumb(m.imageFile, 280)} loading="lazy" decoding="async" alt={displayTitle(m)} onLoad={e => e.currentTarget.classList.add('loaded')} onError={e => e.currentTarget.classList.add('loaded')} />
+                      : <span className={`b-words k-${m.kind}`}><p>{displayTitle(m)}</p></span>}
+                  {mVisual && <span className="f-ml-veil" aria-hidden="true"><span>{displayTitle(m)}</span></span>}
                 </button>
               );
             })}
@@ -1156,12 +1172,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
               );
             })}
           </div>
-        </section>
-      )}
-      <section className="related" aria-label="Related">
-        <h3 className="f-head">Related</h3>
-        {near.length ? <div className="blocks">{near.map(e => <Block key={e.id} entry={e} why onClick={() => onGo(e.id)} />)}</div>
-          : <p className="quiet">Nothing else is kept in {entry.project} yet. What you keep next will sit here.</p>}
+        ) : (
+          <p className="quiet">Nothing else is kept in {entry.project} yet. What you keep next will sit here.</p>
+        )}
       </section>
       <div className="f-mobile-bar" role="toolbar" aria-label="Actions">
         <button

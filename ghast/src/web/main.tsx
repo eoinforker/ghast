@@ -5,7 +5,6 @@ import { Component, ReactNode, useEffect, useState, useSyncExternalStore } from 
 import { createRoot } from 'react-dom/client';
 import '../renderer/styles.css';
 import '../renderer/ghast.css';
-import '../renderer/onboarding.css';
 import '../renderer/palette.css';
 import '../renderer/grid.css';
 import '../renderer/places.css';
@@ -16,7 +15,6 @@ import '../renderer/chrome.css';
 import '../renderer/rewards.css';
 import '../renderer/media.css';
 import '../renderer/cover.css';
-import '../renderer/directions.css';
 import './web.css';
 import '../renderer/occasion.css';
 import '../renderer/surfaces.css';

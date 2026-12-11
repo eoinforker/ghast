@@ -84,7 +84,7 @@ describe('waiting', () => {
 
 describe('toasts', () => {
   it('clear when the screen changes, keep what the change itself said, and can be closed when they carry an action', () => {
-    expect(app).toMatch(/useEffect\(\(\) => \{ toastIs\.clear\(\); \}, \[view, tab, lib, room, project, !!focus, settings, !!memory, teamOpen, where\]\);/);
+    expect(app).toMatch(/useEffect\(\(\) => \{ toastIs\.clear\(\); \}, \[view, tab, lib, room, project, !!focus, settings/);
     const parts = read('src/renderer/parts.tsx');
     expect(parts).toMatch(/const clear = \(now = false\) => \{ if \(!now && Date\.now\(\) - at\.current < TOAST_OWN_MS\) return;/);
     expect(app).toMatch(/\{toastAct && <button className="toast-x" onClick=\{\(\) => toastIs\.clear\(true\)\} aria-label="Close"/);
@@ -94,10 +94,6 @@ describe('toasts', () => {
 
 describe('what was still open after the gaps passes', () => {
   const web = read('src/web/web.css');
-  it('on a phone, the toast rises clear of the Getting started pill, and an open card steps aside for it', () => {
-    expect(web).toMatch(/\.app\.web:has\(\.fab-wrap \.started-pill\) \.toast\.toast \{ bottom: calc\(var\(--bar\) \+ 66px\); \}/);
-    expect(web).toMatch(/\.app\.web:has\(\.toast:not\(\.leaving\)\) \.fab-wrap \.started \{ opacity: 0; pointer-events: none;/);
-  });
   it('a field being typed in on the sign-in page darkens its edge only slightly, never a heavy border', () => {
     const focus = [...web.matchAll(/\.gate \.acct input\.wide:focus[^{]*\{([^}]*)\}/g)].map(m => m[1]);
     expect(focus.length).toBeGreaterThan(0);
@@ -115,7 +111,7 @@ describe('what was still open after the gaps passes', () => {
     expect(backend).toMatch(/if \(r\.active\) await told\(r\.active\);/);
     expect(backend).toMatch(/for \(let i = 0; i < 5; i\+\+\) \{ const keys = await caches\.keys\(\); if \(!keys\.length\) break;/);
   });
-  it('the Standards page names its sections in words, with no 01, 02, 03 before them', () => {
-    for (const f of ['src/core/standards.ts', 'src/renderer/views/standards.tsx']) expect(read(f), f).not.toMatch(/padStart\(2, '0'\)|std-num/);
+  it('the Standards core names its sections in words, with no 01, 02, 03 before them', () => {
+    expect(read('src/core/standards.ts')).not.toMatch(/padStart\(2, '0'\)|std-num/);
   });
 });

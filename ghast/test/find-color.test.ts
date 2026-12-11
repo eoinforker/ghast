@@ -266,8 +266,9 @@ describe('parseSearchQuery (Are.na-grade operators)', () => {
   it('exposes the full operator catalog for the UI dropdown', () => {
     const tokens = SEARCH_OPERATORS.map(o => o.token);
     expect(tokens).toEqual(expect.arrayContaining([
-      'what:', 'channel:', 'file:', 'after:', 'before:', 'fields:', 'sort:', 'status:', 'why:', 'color:',
+      'what:', 'channel:', 'file:', 'after:', 'before:', 'fields:', 'sort:', 'why:', 'color:',
     ]));
+    expect(tokens).not.toContain('status:');
   });
 });
 
@@ -478,7 +479,7 @@ describe('suggestSearchItems (unified inline search autocomplete)', () => {
     expect(suggestSearchItems('ch', 2, collections, { now }).items.map(i => i.label)).toEqual(['channel:']);
     expect(suggestSearchItems('fi', 2, collections, { now }).items.map(i => i.label)).toEqual(['file:', 'fields:', 'channel:"Field Notes"']);
     expect(suggestSearchItems('so', 2, collections, { now }).items.map(i => i.label)).toEqual(['sort:']);
-    expect(suggestSearchItems('st', 2, collections, { now }).items.map(i => i.label)).toEqual(['status:']);
+    expect(suggestSearchItems('st', 2, collections, { now }).items.map(i => i.label)).toEqual([]);
     expect(suggestSearchItems('af', 2, collections, { now }).items.map(i => i.label)).toEqual(['after:']);
     expect(suggestSearchItems('be', 2, collections, { now }).items.map(i => i.label)).toEqual(['before:']);
     expect(suggestSearchItems('co', 2, collections, { now }).items.map(i => i.label)).toEqual(['color:']);
@@ -496,7 +497,7 @@ describe('suggestSearchItems (unified inline search autocomplete)', () => {
     const whatAll = suggestSearchItems('what:', 5, collections, { now });
     expect(whatAll.inValueMode).toBe(true);
     expect(whatAll.items.map(i => i.label)).toEqual([
-      'what:image', 'what:video', 'what:note', 'what:link', 'what:quote', 'what:decision', 'what:all',
+      'what:image', 'what:video', 'what:note', 'what:link', 'what:quote', 'what:all',
     ]);
     expect(suggestSearchItems('what:im', 7, collections, { now }).items.map(i => i.label)).toEqual(['what:image']);
     // Exact unambiguous value hides tray cleanly
@@ -531,14 +532,16 @@ describe('suggestSearchItems (unified inline search autocomplete)', () => {
 
   it('ships Ghast original 2x2 colour swatch icon with zero Operators button and zero pushy why copy', () => {
     const findTsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'find.tsx'), 'utf8');
+    const partsTsx = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'parts.tsx'), 'utf8');
     const findCss = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'find.css'), 'utf8');
     expect(findTsx).not.toMatch(/find-ops-btn|OperatorsPopover|WHEEL_DOTS|ColorWheelIcon/);
     expect(findTsx).not.toMatch(/Missing reasons|Waiting for a why/);
-    expect(findTsx).toMatch(/viewBox="0 0 20 20"/);
-    expect(findTsx).toContain("fill: 'var(--ink)'");
-    expect(findTsx).toContain('#c45335');
-    expect(findTsx).toContain('#d69b3a');
-    expect(findTsx).toContain('#0c7a57');
+    expect(findTsx).toContain('<ColorLoupeIcon');
+    expect(partsTsx).toMatch(/viewBox="0 0 20 20"/);
+    expect(partsTsx).toContain("fill: 'var(--ink)'");
+    expect(partsTsx).toContain('#c45335');
+    expect(partsTsx).toContain('#d69b3a');
+    expect(partsTsx).toContain('#0c7a57');
     expect(findCss).toMatch(/\.find-swatch\s*\{[^}]*inset 0 0 0 1px var\(--edge\)/);
   });
 });

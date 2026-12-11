@@ -2,8 +2,7 @@
 // Absent in a browser (shell.ts says so), so nothing here runs there.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, I } from '../renderer/parts';
-import { call, keepShared, projectNames, currentProject, Shared1, tell, tellUndo, web } from './backend';
-import { keepWhy } from '../core/directions';
+import { call, keepShared, keepWhy, projectNames, currentProject, Shared1, tell, tellUndo, web } from './backend';
 import { onPhone, shell, Waiting } from './shell';
 
 const RECENT = 'ghast.phone.recent', HELD = 'ghast.phone.held';
@@ -126,7 +125,7 @@ export function Phone({ phase }: { phase: 'boot' | 'gate' | 'app' }) {
   }} />;
   if (phase === 'gate' && waiting.length && !hidden) return (
     <div className="ps-banner" role="status">
-      <Icon d={I.inbox} size={16} />
+      <Icon d={I.download} size={16} />
       <div><b>What you shared is saved on this phone.</b><span>Sign in and it goes into your archive.</span></div>
       <button className="icon" aria-label="Hide" onClick={() => setHidden(true)}><Icon d={I.close} size={12} /></button>
     </div>

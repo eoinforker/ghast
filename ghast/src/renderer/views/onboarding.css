@@ -1441,100 +1441,51 @@
 }
 
 /* ==========================================================================
-   3. EMPTY LIBRARY START & GETTING STARTED (start-web.tsx)
+   3. EMPTY PROJECT STARTER CARDS & FIRST-RUN EXTRAS (folded from onboarding.css)
    ========================================================================== */
 
-.lib-start.lib-v2 {
-  max-width: 720px;
-  margin: var(--s6) auto 0;
-  padding: 0 var(--s6) var(--s8);
-  text-align: left;
+.fr-go-wrap { display: inline-flex; align-items: center; gap: var(--s3); }
+.fr .fr-acts kbd.fr-kbd, .app .fr .fr-acts kbd.fr-kbd { display: inline-flex; align-items: center; height: 26px; padding: 0 var(--s2); border: 0; border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink3); font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+.fr-pledge { margin: var(--s6) 0 0; max-width: 40ch; font: 400 14.5px/1.5 var(--argue); color: var(--ink3); }
+@media (hover: none), (pointer: coarse), (max-width: 760px) {
+  .fr .fr-acts kbd.fr-kbd, .app .fr .fr-acts kbd.fr-kbd { display: none; }
 }
 
-.lib-start.lib-v2 h2 {
-  margin: 0 0 var(--s2);
-  font: 400 clamp(28px, 3vw, 38px)/1.06 var(--display);
-  letter-spacing: -.032em;
-  color: var(--ink);
-}
-
-.lib-start.lib-v2 > p {
-  margin: 0 0 var(--s6);
-  font: 400 14.5px/1.5 var(--sans);
-  color: var(--ink3);
-}
-
-.lib-start.lib-v2 .lib-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s3);
-}
-
-.lib-start.lib-v2 .lib-tile {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  min-height: 64px;
-  padding: var(--s4);
-  border-radius: var(--r-float);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--ink);
-  text-align: left;
-  transition: background-color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
-}
-
-.lib-start.lib-v2 .lib-tile svg {
-  color: var(--ink3);
-  flex: none;
-  transition: color var(--t-quick) var(--ease);
-}
-
-.lib-start.lib-v2 .lib-tile b {
-  font: 500 14.5px/1.25 var(--sans);
-  color: var(--ink);
-}
-
+/* Empty project: four balanced, actionable starter cards directly on the paper grid. */
+.starter-empty { padding-bottom: var(--s8); }
+.starter-grid { gap: var(--s4) !important; }
+.starter-card { min-height: 156px; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--s4); padding: var(--s5); border: 0; border-radius: var(--r); background: var(--paper); box-shadow: inset 0 0 0 1px var(--frame); color: var(--ink); text-align: left; cursor: pointer; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.starter-card svg { color: var(--ink3); flex: none; transition: color var(--t-quick) var(--ease); }
+.starter-body { display: grid; gap: var(--s1); margin-top: auto; }
+.starter-title { font: 500 15.5px/1.3 var(--sans); letter-spacing: -.012em; color: var(--ink); }
+.starter-desc { font: 400 13px/1.45 var(--sans); color: var(--ink3); }
+.starter-card:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  .lib-start.lib-v2 .lib-tile:hover {
-    background: var(--fill);
-    box-shadow: inset 0 0 0 1px var(--ink3);
-  }
-
-  .lib-start.lib-v2 .lib-tile:hover svg {
-    color: var(--ink);
-  }
+  .starter-card:hover { box-shadow: inset 0 0 0 1px var(--ink3); background: var(--fill); }
+  .starter-card:hover svg { color: var(--ink); }
 }
-
-.lib-start.lib-v2 .lib-tile.lib-example {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  align-items: center;
-  gap: 2px var(--s4);
-  padding: var(--s3) var(--s4);
-  background: var(--raised);
+.starter-example { margin-top: var(--s6); }
+.starter-example-btn { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); padding: var(--s3) var(--s4); border: 0; border-radius: var(--r); background: var(--paper); box-shadow: inset 0 0 0 1px var(--frame); color: var(--ink); text-align: left; cursor: pointer; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.starter-example-btn b { font: 500 14px/1.3 var(--sans); color: var(--ink); }
+.starter-example-btn span { font: 400 13.5px/1.3 var(--sans); color: var(--ink3); }
+.starter-example-btn:focus-visible { box-shadow: inset 0 0 0 1px var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .starter-example-btn:hover { box-shadow: inset 0 0 0 1px var(--ink3); background: var(--fill); }
 }
-
-.lib-start.lib-v2 .lib-tile.lib-example img {
-  grid-row: 1 / span 2;
-  width: 56px;
-  height: 56px;
-  object-fit: cover;
-  border-radius: 0;
-  box-shadow: 0 0 0 1px var(--line);
+@media (max-width: 640px) {
+  .starter-grid { gap: var(--s3) !important; }
+  .starter-card { min-height: 128px; gap: var(--s3); padding: var(--s4); }
+  .starter-title { font-size: 14.5px; }
+  .starter-desc { font-size: 12.5px; }
 }
-
-.lib-start.lib-v2 .lib-tile.lib-example span {
-  font: 400 13px/1.35 var(--sans);
-  color: var(--ink3);
-}
-
-.started.started-v2 li i.on {
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: none;
-}
+.fr-drop .fr-enough { margin-top: 18px; justify-content: flex-start; }
+.fr-paper-strip { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+.fr-paper-lbl { font: 500 12px/1 var(--sans); color: var(--ink3); margin-right: var(--s1); }
+.fr-chip-sw { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--fill); color: var(--ink2); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.fr-chip-sw i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.fr-chip-sw.on { background: var(--ink); color: var(--paper); }
+.fr-offer-edit { width: min(560px, 100%); margin: 0 auto; border: 0; border-radius: var(--r); background: var(--fill); padding: 12px 16px; font: italic 400 clamp(22px, 3vw, 32px)/1.25 var(--serif); color: var(--ink); text-align: center; resize: none; field-sizing: content; }
+.fr-offer-edit:focus-visible { outline: 2px solid var(--g-deep); outline-offset: 2px; }
 
 /* ==========================================================================
    4. RESPONSIVE & REDUCED MOTION
@@ -1664,10 +1615,6 @@
   .fr.fr-v2 .fr-pin-bottom .fr-link {
     text-align: center;
     padding: var(--s2) 0;
-  }
-
-  .lib-start.lib-v2 .lib-tiles {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .fr.fr-v2 .fr-skip-explore {

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ROLE_SAYS, RETENTION_CHOICES, Role, can, inviteToken } from '../../core/teams';
 import { PLANS, PRICING_WORDS } from '../../core/plans';
-import { agentConfigs } from '../../core/memorytools';
 import { AppState, ago, call, fmtDay, onWeb, teamPicture } from '../api';
 import { CoverArt, CoverItem, coverItems } from '../cover';
 import { useLayer } from '../dialog';
@@ -405,7 +404,14 @@ function TeamTokens({ state, id, projects, toast }: { state: AppState; id: strin
     if (r?.error) return toast(r.error);
     setMade(r.token); setName(''); load();
   };
-  const cfg = made && state.account ? agentConfigs({ remote: { url: state.account.url, token: made } }) : null;
+  const sh = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
+  const cfg = made && state.account ? (() => {
+    const url = `${state.account.url.replace(/\/+$/, '')}/api/memory/mcp`, auth = `Bearer ${made}`;
+    return {
+      claudeCode: `claude mcp add --transport http ghast-memory ${sh(url)} --header ${sh(`Authorization: ${auth}`)}`,
+      cursor: JSON.stringify({ mcpServers: { 'ghast-memory': { url, headers: { Authorization: auth } } } }, null, 2),
+    };
+  })() : null;
   return <>
     <div className="ti-row">
       <input aria-label="Which agent it is for" placeholder="Which agent, e.g. Cursor" value={name} onChange={e => setName(e.target.value)} />

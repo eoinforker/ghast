@@ -7,38 +7,11 @@ import {
 } from '../../core/find';
 import { Entry, isImageFile } from '../../core/types';
 import { layered } from '../dialog';
-import { Block, Icon, I, Mark } from '../parts';
-import { useColours } from './memory';
+import { Block, ColorLoupeIcon, Icon, I, Mark } from '../parts';
+import { useColours } from '../colours';
 import './find.css';
 
 export interface FindState { q: string; scope: string | null; color?: string; seq: number }
-
-const GHAST_LOUPE_TILES: readonly { x: number; y: number; fill: string }[] = [
-  { x: 4.5, y: 4.5, fill: 'var(--ink)' },
-  { x: 9.2, y: 4.5, fill: '#c45335' },
-  { x: 4.5, y: 9.2, fill: '#d69b3a' },
-  { x: 9.2, y: 9.2, fill: '#0c7a57' },
-];
-
-function ColorLoupeIcon() {
-  return (
-    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="9" cy="9" r="6.75" stroke="currentColor" strokeWidth="1.5" />
-      {GHAST_LOUPE_TILES.map((tile, idx) => (
-        <rect
-          key={idx}
-          x={tile.x}
-          y={tile.y}
-          width="3.8"
-          height="3.8"
-          rx="1"
-          fill={tile.fill}
-        />
-      ))}
-      <path d="M14.1 14.1L17.6 17.6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 const SV_W = 280;
 const SV_H = 150;
@@ -436,9 +409,10 @@ interface RemoteGardenHit { handle: string; name: string; slug: string; title: s
  * underneath, Ghast's geometric 2×2 swatch button opening the 2D canvas multi-colour picker, live People & Public
  * Gardens matching, quiet chips and side filters, and smooth result holding between keystrokes.
  */
-export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu, onDismiss, onQuery, onOpenProfile, onOpenGarden, onOpenExplore }: {
+export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu, onDismiss, onQuery, onColor, onOpenProfile, onOpenGarden, onOpenExplore }: {
   find: FindState; entries: Entry[]; blocked: boolean; baseUrl?: string;
   onOpen: (id: string) => void; onMenu: (id: string, e: React.MouseEvent) => void; onDismiss: () => void; onQuery: (q: string) => void;
+  onColor?: (hex: string | undefined) => void;
   onOpenProfile?: (handle: string) => void; onOpenGarden?: (handle: string, slug: string) => void; onOpenExplore?: (q: string) => void;
 }) {
   const [f, setF] = useState<FindFilters>(() => ({ project: find.scope, when: 'any', ...(find.color ? { colors: [find.color.toLowerCase()] } : {}) }));
@@ -460,7 +434,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   }, [find.seq]);
   useEffect(() => { setQ(find.q); setCursor(find.q.length); }, [find.q]);
 
-  // Live People & Public Gardens search across Ghast when typing a query (debounced, abortable).
+  // Live People & Public Collections search across Ghast when typing a query (debounced, abortable).
   useEffect(() => {
     const clean = dq.trim();
     if (!clean || clean.length < 2 || (!onOpenProfile && !onOpenGarden)) {
@@ -514,9 +488,9 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   }, [q, cursor, suggestions.inValueMode, suggestions.items.length]);
 
   const activeFilter = !!(
-    f.kind || (f.why && f.why !== 'any') || f.deadEnd || f.source ||
+    f.kind || (f.why && f.why !== 'any') || f.source ||
     (f.when && f.when !== 'any') || allActiveColors.length ||
-    f.status || f.file || f.before || f.after || f.channels?.length || f.sort ||
+    f.file || f.before || f.after || f.channels?.length || f.sort ||
     Object.keys(parsedQuery.filters).length > 0
   );
 
@@ -597,6 +571,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   const setColors = (next: string[]) => {
     const clean = next.slice(0, MAX_FIND_COLORS);
     setF(x => ({ ...x, color: null, colors: clean.length ? clean : undefined }));
+    onColor?.(clean[0]);
   };
 
   const addColor = (hex: string, closeAfter: boolean) => {
@@ -657,13 +632,13 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? ` · ${byWhy} in notes` : ''}</>
               : !q.trim() && !activeFilter ? 'Titles, notes, collections, and colour'
               : (remoteProfiles.length > 0 || remoteGardens.length > 0)
-                ? <>{[remoteProfiles.length ? `${remoteProfiles.length} ${remoteProfiles.length === 1 ? 'person' : 'people'}` : '', remoteGardens.length ? `${remoteGardens.length} ${remoteGardens.length === 1 ? 'garden' : 'gardens'}` : ''].filter(Boolean).join(' · ')} on Ghast</>
+                ? <>{[remoteProfiles.length ? `${remoteProfiles.length} ${remoteProfiles.length === 1 ? 'person' : 'people'}` : '', remoteGardens.length ? `${remoteGardens.length} ${remoteGardens.length === 1 ? 'collection' : 'collections'}` : ''].filter(Boolean).join(' · ')} on Ghast</>
                 : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}
             {(activeFilter || f.project) && (
               <button
                 type="button"
                 className="find-clear-btn"
-                onClick={() => setF({ project: null, when: 'any' })}
+                onClick={() => { setF({ project: null, when: 'any' }); onColor?.(undefined); }}
               >
                 Clear
               </button>
@@ -732,7 +707,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               }}
               onBlur={() => {
                 setTrayOpen(false);
-                if (q.trim()) onQuery(q.trim());
+                onQuery(q.trim());
               }}
               onKeyDown={e => {
                 if (e.key === 'ArrowDown') {
@@ -762,7 +737,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                   e.stopPropagation();
                   if (colorOpen) setColorOpen(false);
                   else if (showTray) setTrayOpen(false);
-                  else if (q) { setQ(''); setCursor(0); }
+                  else if (q) { setQ(''); setCursor(0); onQuery(''); }
                   else onDismiss();
                   return;
                 }
@@ -787,7 +762,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                 type="button"
                 className="find-q-clear"
                 aria-label="Clear search text"
-                onClick={e => { e.stopPropagation(); setQ(''); setCursor(0); field.current?.focus(); }}
+                onClick={e => { e.stopPropagation(); setQ(''); setCursor(0); onQuery(''); field.current?.focus(); }}
               >
                 <Icon d={I.close} size={12} />
               </button>
@@ -805,7 +780,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                 setTrayOpen(false);
               }}
             >
-              <ColorLoupeIcon />
+              <ColorLoupeIcon size={19} />
               {pickerColors.length > 0 && (
                 <span className="find-pill-dots" aria-hidden="true">
                   {pickerColors.map(hex => <i key={hex} className="find-color-dot" style={{ background: hex }} />)}
@@ -856,9 +831,9 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
         </aside>
         <div className="find-main-col">
           {(remoteProfiles.length > 0 || remoteGardens.length > 0) && (
-            <section className="find-community" aria-label="People and public gardens">
+            <section className="find-community" aria-label="People and public collections">
               <div className="find-community-head">
-                <h4>People &amp; gardens on Ghast</h4>
+                <h4>People &amp; collections on Ghast</h4>
                 {onOpenExplore && dq.trim() && (
                   <button type="button" className="link" onClick={() => onOpenExplore(dq.trim())}>
                     See all in Explore →
@@ -879,7 +854,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                       </span>
                       <span className="find-person-meta">
                         <b>{p.name || p.handle}</b>
-                        <span>@{p.handle}{p.roomCount > 0 ? ` · ${p.roomCount} ${p.roomCount === 1 ? 'garden' : 'gardens'}` : ''}</span>
+                        <span>@{p.handle}{p.roomCount > 0 ? ` · ${p.roomCount} ${p.roomCount === 1 ? 'collection' : 'collections'}` : ''}</span>
                       </span>
                     </button>
                   ))}

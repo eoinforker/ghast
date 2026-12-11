@@ -20,10 +20,10 @@ const REACH: { how: How; icon: string; name: string; says: string }[] = [
 type ShareProgress = { phase: 'prepare' | 'files' | 'page'; done: number; total: number };
 
 /**
- * The one sharing sheet, for a collection, room, or standards page: status pill, visibility radios,
- * link controls, optional team sharing, and collapsed AI tools & MCP disclosure.
+ * The one sharing sheet, for a collection or shared collection: status pill, visibility radios,
+ * link controls, and optional team sharing.
  */
-export function ShareSheet({ state, what, title, how, url, busy, setHow, count, team, agents, extra, blocked, onAccount, onClose, toast }: {
+export function ShareSheet({ state, what, title, how, url, busy, setHow, count, team, extra, blocked, onAccount, onClose, toast }: {
   state: AppState; what: ShareWhat; title: string;
   /** Where its page stands now, and its address once it has one. */
   how: How; url?: string; busy?: boolean;
@@ -33,8 +33,8 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
   count?: number;
   /** Sharing it with a team, when supported. */
   team?: { what: 'project' | 'room'; refName: string };
-  /** What AI tools can access, tucked inside the collapsed disclosure. */
-  agents: React.ReactNode;
+  /** @deprecated No longer rendered. */
+  agents?: React.ReactNode;
   /** Optional controls tied to the published page. */
   extra?: React.ReactNode;
   /** Reason publishing is unavailable (e.g. local-only or empty). */
@@ -110,11 +110,6 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
             <ShareToTeam bare state={state} what={team.what} refName={team.refName} title={title} toast={toast} onShared={setTeams} />
             <p className="sh-note">Shared privately from your copy.</p>
           </section>}
-
-          {!(typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <details className="sh-more">
-            <summary>AI tools &amp; MCP</summary>
-            <div className="sh-more-body">{agents}</div>
-          </details>}
         </div>
       </Sheet>, document.querySelector('.app') ?? document.body)}
   </>;

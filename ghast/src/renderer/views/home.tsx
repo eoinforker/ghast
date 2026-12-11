@@ -3,19 +3,18 @@ import { createPortal, flushSync } from 'react-dom';
 import { FIND_COLORS } from '../../core/find';
 import { projectStats } from '../../core/sense';
 import { reorder } from '../../core/select';
-import { Entry, ProjectMeta, RoomKind, ThemeBoard, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
+import { Entry, ProjectMeta, RoomKind, ThemeBoard, byTime, displayTitle, isAutomatic, own } from '../../core/types';
 import { ROOM_KINDS, Room, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
 import { AppState, call, fmtDay, media, onWeb, picture } from '../api';
-import { useLayer, useLeave, useScrim } from '../dialog';
-import { Block, Empty, Icon, I, Pop, Skeleton, Thumb, press } from '../parts';
+import { useLayer, useScrim } from '../dialog';
+import { ColorLoupeIcon, Empty, Icon, I, Pop, Skeleton, press } from '../parts';
 import { CoverArt, coverItems } from '../cover';
 import { ArenaSheet } from './arena';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
 import { ConnectedLines } from './profile';
 import { Seasons } from './seasons';
-import { TeamSpaces, useTeams } from './team';
 import { ShareSheet, whoCanSee } from './share';
 
 /** Key in state.themes holding the person's custom Library order of user collections. */
@@ -67,23 +66,19 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  * with its latest blocks beside it; Everything is one grid across all of
  * them; Throughlines is what keeps coming back.
  */
-export function Home({ state, where, go, onAccount, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, showWhys = false, onProject, onOpen, onMenu, onRemoveExamples, onTeam, onTeams, onNew, onNewSheet, onAddFirst, inbox, onRecap, phoneNewcomer, onRenameProject, onDeleteProject, onShareProject, onReorderProjects, onSaveOpenWork }: {
-  state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; frame?: import('../../core/frame').FrameStyle;
+export interface ExploreInit { q?: string; color?: string; colorOpen?: boolean; seq: number }
+
+export function Home({ state, where, go, onAccount, onSettings, exploreInit, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, showWhys = false, onProject, onOpen, onMenu, onRemoveExamples, onNew, onNewSheet, inbox, onRecap, onRenameProject, onDeleteProject, onShareProject, onReorderProjects }: {
+  state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; onSettings?: () => void; exploreInit?: ExploreInit | null; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions; showWhys?: boolean;
   onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
-  /** Opens a team's page, from its card among the team spaces; and the list of teams, to start or join one. */
-  onTeam?: (id: string) => void; onTeams?: () => void;
   /** Starts a project by name, from the New project tile. */
   onNew?: (name: string) => void;
   /** Opens the Cosmos-inspired New Collection modal sheet. */
   onNewSheet?: () => void;
-  /** Opens the Add sheet when library is empty from the 5-whys goal tile. */
-  onAddFirst?: () => void;
   /** Where things land when nothing else is said: it comes first. */
   inbox?: string | null;
   onRecap?: () => void;
-  /** True on phone until the user has written 10 whys: keeps Teams & Explore out of the way. */
-  phoneNewcomer?: boolean;
   /** Direct collection management from Library cards. */
   onRenameProject?: (from: string, to: string) => Promise<void> | void;
   onDeleteProject?: (name: string) => Promise<void> | void;
@@ -94,10 +89,8 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   onSaveOpenWork?: (work: OpenArchiveWork) => Promise<boolean>;
 }) {
   const names = projects.filter(p => !p.archived).map(p => p.name);
-  const teams = useTeams(state);
   // The shipped examples are shown, marked, and never counted: every figure here is the person's own work.
   const mine = useMemo(() => own(entries), [entries]);
-  const ownWhys = useMemo(() => mine.filter(hasWhy).length, [mine]);
   const examples = useMemo(() => new Set(projects.filter(p => p.example).map(p => p.name)), [projects]);
   const { stats } = useMemo(() => projectStats(entries, names), [entries, names.join('|')]);
   const recent = useMemo(() => {
@@ -308,7 +301,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
         <section className="chans" aria-label="Collections">
           {inboxStat && chan(inboxStat, true)}
           {rest.map(s => chan(s))}
-          {newTile}
+          {yours.length < 4 && newTile}
           {shipped.length > 0 && <div className="ex-band" role="group" aria-label="Example projects">
             <span className="f-label">Examples</span>
             <p>To look around in. Not your work, and never counted.</p>
@@ -320,53 +313,19 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       {view === 'projects' && onWeb && <HomeScreenHint />}
       {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Recap &amp; Year in review</button></p>}
 
-      {/* Explore: visual discovery first; Following, Shared collections and Teams cleanly accessible. */}
-      {view === 'shared' && (() => {
-        const hasRooms = rooms.length > 0;
-        const hasTeams = !!(state.account && teams?.length);
-        const makeShared = () => { const made = addRoom(rooms, 'New collection', ''); saveRooms(made.rooms); setRoom(made.room.id); };
-        const discover = (
-          <section className="shared-sec shared-discover people" aria-labelledby="sh-people">
-            <h2 id="sh-people" className="shared-sr">Explore</h2>
-            {where.at === 'explore'
-              ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} />
-              : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} />}
-          </section>
-        );
-        const colls = hasRooms ? (
-          <section className="shared-sec" aria-labelledby="sh-colls">
-            <h2 id="sh-colls" className="shelf-h">Shared collections</h2>
-            <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />
-          </section>
-        ) : (
-          <section className="shared-sec shared-compact" aria-labelledby="sh-colls">
-            <div className="shared-quiet-lead">
-              <h2 id="sh-colls" className="shelf-h">Shared collections</h2>
-              <span className="shared-quiet-copy">No shared collections yet</span>
-            </div>
-            <button type="button" className="btn" onClick={makeShared}><Icon d={I.plus} size={13} />New shared collection</button>
-          </section>
-        );
-        const teamSec = !phoneNewcomer && (hasTeams ? (
-          <section className="shared-sec shared-teams" aria-labelledby="sh-teams">
-            <h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}</h2>
-            <div className="chans">{onTeam && <TeamSpaces state={state} onOpen={onTeam} />}</div>
-          </section>
-        ) : (
-          <section className="shared-sec shared-compact shared-teams" aria-labelledby="sh-teams">
-            <div className="shared-quiet-lead">
-              <h2 id="sh-teams" className="shelf-h">Teams</h2>
-            </div>
-            {onTeams && <button type="button" className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}
-          </section>
-        ));
-        const hasQuiet = !hasRooms || (!hasTeams && !phoneNewcomer);
-        return <>{discover}{hasRooms && colls}{hasTeams && teamSec}{hasQuiet && <div className="shared-shelf">{!hasRooms && colls}{!hasTeams && teamSec}</div>}</>;
-      })()}
+      {/* Explore: pure visual discovery and Following. */}
+      {view === 'shared' && (
+        <section className="shared-sec shared-discover people" aria-labelledby="sh-people">
+          <h2 id="sh-people" className="shared-sr">Explore</h2>
+          {where.at === 'explore'
+            ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} exploreInit={exploreInit} />
+            : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} onSettings={onSettings} toast={toast} />}
+        </section>
+      )}
       {view === 'people' && <section className="people">
         {where.at === 'explore'
-          ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} />
-          : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} />}
+          ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} exploreInit={exploreInit} />
+          : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} onSettings={onSettings} toast={toast} />}
       </section>}
       {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
 
@@ -388,15 +347,12 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
   onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; toast: (t: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [showing, setShowing] = useState(false);
   const [roomPop, setRoomPop] = useState<'more' | null>(null);
   const [confirmClose, setConfirmClose] = useState(false);
   const [sharing, setSharing] = useState(false);
   useEffect(() => { setRoomPop(null); setConfirmClose(false); setSharing(false); }, [open]);
   // A menu goes with Escape or a press anywhere outside the row it came from; nothing is laid over the page to catch that press.
   useEffect(() => { if (!roomPop) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setRoomPop(null); setConfirmClose(false); } }, p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.room-acts')) { setRoomPop(null); setConfirmClose(false); } }; window.addEventListener('keydown', k); window.addEventListener('pointerdown', p, true); return () => { window.removeEventListener('keydown', k); window.removeEventListener('pointerdown', p, true); }; }, [roomPop]);
-  // The sheet belongs to the room it was opened on; a room closed or gone from under it takes the sheet with it.
-  useEffect(() => { if (showing && !rooms.some(r => r.id === open)) setShowing(false); }, [open, rooms]);
   const make = (title: string, note = '', kind?: RoomKind) => { const made = addRoom(rooms, title, note, kind); save(made.rooms); setOpen(made.room.id); };
   const room = rooms.find(r => r.id === open);
   if (room) {
@@ -433,7 +389,6 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
       save(rooms.filter(r => r.id !== room.id)); setOpen(null);
       toast(`Closed “${room.title}”`);
     };
-    const kind = kindOf(room);
     return (
       <section className="room" key={room.id}>
         {/* The collection's head is its cover: its name and note set on the colour its pictures give, the pictures beside them. */}
@@ -448,7 +403,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
             {room.pub && <span className="pub-pill">{linked ? 'By link' : 'Public'} · {room.pub.url.replace(/^https?:\/\//, '')}</span>}
           </div>
           <div className="row room-acts">
-            <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setConfirmClose(false); setSharing(true); }}><Icon d={I.out} size={14} />Share</button>
+            <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setConfirmClose(false); setSharing(true); }}><Icon d={I.share} size={14} />Share</button>
             <button className={`btn glass icon-btn ${roomPop === 'more' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'more'} aria-label="More for this collection" title="More" onClick={() => { setConfirmClose(false); setRoomPop(roomPop === 'more' ? null : 'more'); }}><Icon d={I.more} size={14} /></button>
             <p className="quiet small room-count">{whoCanSee('room', room.pub ? (linked ? 'link' : 'public') : 'private')} {list.length} item{list.length === 1 ? '' : 's'}.</p>
             {roomPop === 'more' && <Pop className="room-pop more-pop" label="More for this collection" anchor=".room > header .room-acts .icon-btn" onClose={() => { setRoomPop(null); setConfirmClose(false); }}>
@@ -473,15 +428,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
           : <Empty title="Empty collection"><p className="quiet">Add items from any collection’s menu or detail view.</p></Empty>}
         {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
           blocked={list.length || room.pub ? undefined : 'An empty collection has no page to give. Put something in it first.'}
-          setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast}
-          agents={<div className="sh-agents">
-            <p className="sh-note">Optional: copy this collection as plain text or connect an AI tool via MCP.</p>
-            <div className="row">
-              <button className="btn" disabled={!list.length} onClick={async () => { await call('roomContext', room.id, true); toast(`${list.length} copied`); }}><Icon d={I.agent} size={14} />Copy for AI tool</button>
-              <button className="btn quiet" disabled={!list.length} onClick={() => { setSharing(false); setShowing(true); }}>Preview</button>
-            </div>
-          </div>} />}
-        {showing && <RoomContext room={room} kind={kind} count={list.length} setKind={k => patch({ kind: k })} onClose={() => setShowing(false)} toast={toast} />}
+          setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast} />}
       </section>
     );
   }
@@ -496,46 +443,6 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
       {rooms.map(r => roomCard(r, entries, () => setOpen(r.id)))}
       <div className="chan"><button className="chan-card cover-card new" onClick={() => make('New collection')}><span className="cc-art new-art"><span className="cc-plus"><Icon d={I.plus} size={18} /></span></span><span className="cc-body"><b>New collection</b><span className="cc-meta">Gather items to share</span></span></button></div>
     </section>
-  );
-}
-
-const kindWord = (k: RoomKind) => k === 'guidelines' ? 'guidelines' : k === 'references' ? 'references' : 'context';
-
-/**
- * What an agent receives when this room is handed over, word for word.
- * The lines are the text that is copied and that the agent server gives;
- * they are only dressed here: the person's own reasons in the serif.
- */
-function RoomContext({ room, kind, count, setKind, onClose, toast }: { room: Room; kind: RoomKind; count: number; setKind: (k: RoomKind) => void; onClose: () => void; toast: (t: string) => void }) {
-  const [text, setText] = useState<string | null>(null);
-  useEffect(() => { let live = true; call<string | null>('roomContext', room.id).then(t => { if (live) setText(t ?? ''); }); return () => { live = false; }; }, [room.id, kind, room.note, room.title, room.ids.join()]);
-  const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null);
-  useLayer(box, onClose);
-  useScrim(.46);
-  useLeave(scrim);
-  const lines = (text ?? '').split('\n'), gap = lines.indexOf('');
-  const cls = (l: string, i: number) => i < gap || gap < 0 ? 'say' : /^\d+\. /.test(l) ? 'n' : /^ {3}(Why|Note|Decided|Also considered): /.test(l) ? 'why' : /^ {3}/.test(l) ? 'k' : l ? 'say' : 'sp';
-  const words = (text ?? '').split(/\s+/).filter(Boolean).length;
-  return (
-    <div className="scrim" ref={scrim} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={box} tabIndex={-1} className="sheet wide ctx-sheet" role="dialog" aria-modal aria-label="What an agent receives">
-        <header><h2>What an agent receives</h2><button className="icon" onClick={onClose} aria-label="Close"><Icon d={I.close} /></button></header>
-        <div className="ctx-kind">
-          <div className="seg">{ROOM_KINDS.map(k => <button key={k.id} className={kind === k.id ? 'on' : ''} onClick={() => kind !== k.id && setKind(k.id)}>{k.name}</button>)}</div>
-          <p className="quiet small">{ROOM_KINDS.find(k => k.id === kind)!.says}</p>
-        </div>
-        <div className="ctx" tabIndex={0}>
-          {text === null ? <p className="quiet">Reading the room…</p> : lines.map((l, i) => {
-            const c = cls(l, i), why = c === 'why';
-            return <div key={i} className={c}>{why ? <><span>{l.trim().split(': ')[0]}</span><em>{l.trim().split(': ').slice(1).join(': ')}</em></> : c === 'k' ? <><span>{l.trim().split(': ')[0]}</span><i>{l.trim().split(': ').slice(1).join(': ')}</i></> : l}</div>;
-          })}
-        </div>
-        <footer>
-          <span className="quiet small">{count} block{count === 1 ? '' : 's'} · {words} words · pictures go as file paths on this computer, in the room’s order. The same words are given when an agent reads this room by name.</span>
-          <button className="btn primary" onClick={async () => { await call('roomContext', room.id, true); toast(`${count} copied as ${kindWord(kind)}`); onClose(); }}><Icon d={I.copy} size={14} />Copy</button>
-        </footer>
-      </div>
-    </div>
   );
 }
 
@@ -624,9 +531,9 @@ interface DiscoverArenaChannel {
   length: number;
   url: string;
 }
-type DiscoverSource = 'all' | 'gardens' | 'arena' | 'film' | 'open';
+type DiscoverSource = 'all' | 'gardens' | 'arena' | 'open';
 type ExploreTrouble = 'unreachable' | 'signed-out' | 'missing' | 'refused';
-type DiscoverTopic = { id: string; label: string; kind: 'featured' | 'garden' | 'arena' };
+type DiscoverTopic = { id: string; label: string; kind: 'featured' | 'garden' };
 
 const DISCOVER_TOPICS: readonly DiscoverTopic[] = [
   { id: 'featured', label: 'Featured', kind: 'featured' },
@@ -638,14 +545,12 @@ const DISCOVER_TOPICS: readonly DiscoverTopic[] = [
   { id: 'objects', label: 'Objects', kind: 'garden' },
   { id: 'nature', label: 'Nature', kind: 'garden' },
   { id: 'type', label: 'Type', kind: 'garden' },
-  { id: 'arena', label: 'Are.na', kind: 'arena' },
 ];
 
 const DISCOVER_SOURCES: readonly { id: DiscoverSource; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'gardens', label: 'Gardens' },
   { id: 'arena', label: 'Are.na' },
-  { id: 'film', label: 'Film' },
   { id: 'open', label: 'Museums' },
 ];
 
@@ -692,34 +597,6 @@ const resolveDiscoverUrl = (raw: string | undefined, base: string) => {
   if (/^https?:\/\//i.test(raw)) return raw;
   return onWeb ? raw : `${base.replace(/\/$/, '')}${raw.startsWith('/') ? '' : '/'}${raw}`;
 };
-
-const GHAST_LOUPE_TILES: readonly { x: number; y: number; fill: string }[] = [
-  { x: 4.5, y: 4.5, fill: 'var(--ink)' },
-  { x: 9.2, y: 4.5, fill: '#c45335' },
-  { x: 4.5, y: 9.2, fill: '#d69b3a' },
-  { x: 9.2, y: 9.2, fill: '#0c7a57' },
-];
-
-/** 4-swatch Ghast Colour Loupe magnifying glass matching Find and public /explore 100%. */
-function ExploreColorLoupeIcon() {
-  return (
-    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="9" cy="9" r="6.75" stroke="currentColor" strokeWidth="1.5" />
-      {GHAST_LOUPE_TILES.map((tile, idx) => (
-        <rect
-          key={idx}
-          x={tile.x}
-          y={tile.y}
-          width="3.8"
-          height="3.8"
-          rx="1"
-          fill={tile.fill}
-        />
-      ))}
-      <path d="M14.1 14.1L17.6 17.6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 type AiFilterMode = 'show' | 'blur' | 'hide';
 const AI_FILTER_KEY = 'ghast.aiFilter';
@@ -988,17 +865,6 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
             <span>{canGoBack ? 'Back' : 'Back to Explore'}</span>
           </button>
           <div className="disc-detail-bar-right">
-            {item.sourceUrl && (
-              <a
-                className="disc-detail-ext"
-                href={item.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                onClick={e => { e.preventDefault(); call('openExternal', item.sourceUrl); }}
-              >
-                Open source ↗
-              </a>
-            )}
             <button type="button" className="disc-detail-close" onClick={onClose} aria-label="Close detail">
               <Icon d={I.close} size={14} />
             </button>
@@ -1163,13 +1029,14 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
  */
 const DISCOVER_PAGE_SIZE = 36;
 
-function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
+function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreInit }: {
   state: AppState;
   go: (w: Where) => void;
   onAccount: () => void;
   onProject: (name: string) => void;
   toast: (t: string) => void;
   inbox?: string | null;
+  exploreInit?: ExploreInit | null;
 }) {
   const [tick, setTick] = useState(0);
   const [ended, setEnded] = useState(false);
@@ -1186,14 +1053,27 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
 
   // Discovery filter state
   const [search, setSearch] = useState(() => {
+    if (exploreInit?.q) return exploreInit.q;
     try { return new URLSearchParams(location.search).get('q') ?? ''; } catch { return ''; }
   });
   const [garden, setGarden] = useState('');
-  const [color, setColor] = useState('');
+  const [color, setColor] = useState(() => {
+    if (exploreInit?.color && HEX6.test(exploreInit.color)) return exploreInit.color.toLowerCase();
+    try { const c = new URLSearchParams(location.search).get('color') ?? ''; return HEX6.test(c) ? c.toLowerCase() : ''; } catch { return ''; }
+  });
   const [customColor, setCustomColor] = useState('#356b9c');
   const [source, setSource] = useState<DiscoverSource>('all');
   const [similar, setSimilar] = useState<{ id: string; title: string } | null>(null);
-  const [colorOpen, setColorOpen] = useState(false);
+  const [colorOpen, setColorOpen] = useState(() => {
+    if (exploreInit?.colorOpen) return true;
+    try { return new URLSearchParams(location.search).get('colorOpen') === '1'; } catch { return false; }
+  });
+  useEffect(() => {
+    if (!exploreInit) return;
+    if (exploreInit.q !== undefined) setSearch(exploreInit.q);
+    if (exploreInit.color && HEX6.test(exploreInit.color)) setColor(exploreInit.color.toLowerCase());
+    if (exploreInit.colorOpen) setColorOpen(true);
+  }, [exploreInit?.seq]);
 
   // Discovery payload & pagination state
   const [staffGardens, setStaffGardens] = useState<DiscoverGarden[]>(() => [...DEFAULT_STAFF_GARDENS]);
@@ -1564,12 +1444,6 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
       setSource('all');
       return;
     }
-    if (t.kind === 'arena') {
-      setGarden('');
-      setSource(prev => (prev === 'arena' ? 'all' : 'arena'));
-      return;
-    }
-    if (source === 'arena') setSource('all');
     setGarden(prev => (prev === t.id ? '' : t.id));
   };
 
@@ -1638,8 +1512,8 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
         <button onClick={() => go({ at: 'following' })}>Following</button>
       </div>
       {offline ? <span className="people-state">Offline</span>
-        : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page">@{me.handle}{!onWeb && <span>{exploreHost(me.url)}</span>}</button>
-        : <span className="people-state">Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>}
+        : !me ? <span className="people-state">Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>
+        : null}
     </div>
   );
 
@@ -1681,10 +1555,8 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
       <nav className="disc-topics" aria-label="Explore topics">
         {DISCOVER_TOPICS.map(t => {
           const on = t.kind === 'featured'
-            ? (!garden && source !== 'arena' && !similar)
-            : t.kind === 'arena'
-              ? (source === 'arena' && !garden)
-              : garden === t.id;
+            ? (!garden && !similar)
+            : garden === t.id;
           return (
             <button
               key={t.id}
@@ -1728,7 +1600,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
               title="Filter by colour"
               onClick={() => setColorOpen(o => !o)}
             >
-              <ExploreColorLoupeIcon />
+              <ColorLoupeIcon size={19} />
               {color && <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />}
             </button>
           </div>

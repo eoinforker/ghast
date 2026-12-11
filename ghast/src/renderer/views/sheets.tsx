@@ -2,15 +2,16 @@ import { Appearance } from '../../core/look';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { updateRow } from '../../core/update';
+import { roomsOf } from '../../core/rooms';
+import { buildStaticGarden } from '../../core/staticgarden';
 import { AiContentFilter, ProjectMeta, Settings, validProjectName } from '../../core/types';
-import { AppState, call, onWeb } from '../api';
+import { AppState, call, downloadPage, onWeb } from '../api';
 import { Avatar } from '../avatar';
 import { OnComputer } from '../web';
 import { useLayer, useLeave, useScrim, useSheetDrag } from '../dialog';
 import { frontSays } from '../../core/front';
 import { statusLine } from '../../core/syncstatus';
 import { Choose, Icon, I, Mark, Seg } from '../parts';
-import { AgentAccess } from './memory';
 import { TeamsRows } from './team';
 import { How, ShareSheet, whoCanSee } from './share';
 
@@ -145,7 +146,7 @@ interface AccountInfo {
 /**
  * Settings: calm floating rounded cards on warm stone paper. Every change saves immediately.
  */
-export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImport, onExtension }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImport?: () => void; onExtension?: () => void }) {
+export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onEverything, onTeam, onArena, onImport, onExtension }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onEverything?: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImport?: () => void; onExtension?: () => void }) {
   const s = state.settings;
   const [justSaved, setJustSaved] = useState(false);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -245,6 +246,29 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
     }
   };
 
+  const exportGardenHTML = () => {
+    try {
+      const handle = state.account?.handle ?? '';
+      const html = buildStaticGarden({
+        title: `${displayName}’s archive`,
+        bio: s.profile?.note ?? '',
+        handle: handle || undefined,
+        entries: state.entries,
+        rooms: roomsOf(state.themes),
+      });
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(handle || 'ghast-garden').replace(/[^a-z0-9_-]/gi, '-')}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('HTML archive downloaded');
+    } catch {
+      toast('Could not export HTML archive');
+    }
+  };
+
   const coreAppearance = s.appearance === 'system' || s.appearance === 'light' || s.appearance === 'dark' ? s.appearance : '';
   const appearanceLabel = s.appearance === 'custom' ? 'Custom' : s.appearance.charAt(0).toUpperCase() + s.appearance.slice(1);
   const usageNote = acctInfo?.limits?.archiveBytes
@@ -277,7 +301,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
               </span>
             </button>
 
-            <button type="button" className="sc-bento-card" onClick={onClose}>
+            <button type="button" className="sc-bento-card" onClick={onEverything ?? onClose}>
               <StudioGridIcon />
               <span className="sc-bento-copy">
                 <b>All items</b>
@@ -414,10 +438,18 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                 </a>
               ))}
               <button type="button" className="sc-nav-row" onClick={exportArchive}>
-                <span className="sc-ico" aria-hidden><Icon d={I.out} size={17} /></span>
+                <span className="sc-ico" aria-hidden><Icon d={I.download} size={17} /></span>
                 <span className="sc-row-body">
                   <b>Export archive</b>
                   <p>Download library JSON</p>
+                </span>
+                <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+              </button>
+              <button type="button" className="sc-nav-row" onClick={exportGardenHTML}>
+                <span className="sc-ico" aria-hidden><Icon d={I.download} size={17} /></span>
+                <span className="sc-row-body">
+                  <b>Export HTML garden</b>
+                  <p>Download a standalone HTML file of your collections</p>
                 </span>
                 <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
               </button>
@@ -454,16 +486,13 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             </section>
           )}
 
-          {/* 6. AI tools & MCP */}
-          {!(onWeb && narrow) && (
-            <section className="sc-group" aria-labelledby="sc-h-agents">
-              <h2 id="sc-h-agents" className="sc-label">AI tools &amp; MCP</h2>
+          {/* 6. AI descriptions (desktop) */}
+          {!onWeb && (
+            <section className="sc-group" aria-labelledby="sc-h-ai">
+              <h2 id="sc-h-ai" className="sc-label">AI descriptions</h2>
               <div className="sc-card">
-                <AgentAccess state={state} toast={toast} />
-                {!onWeb && <>
-                  <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off · Local only' : 'Uses your API key'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
-                  {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
-                </>}
+                <Row label="Provider" hint={s.ai.provider === 'none' ? 'Off · Local only' : 'Uses your API key'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
+                {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
               </div>
             </section>
           )}
@@ -481,7 +510,6 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                 <>
                   <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button type="button" className="btn" onClick={() => call('openPath', state.archivePath)}>Open</button></Row>
                   <Row label="Contents" hint={inIt(state)} />
-                  <Row label="Margin archive" hint="Import without modifying originals"><button type="button" className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} items imported`); }}>Import…</button></Row>
                   <Row label="Figma token" hint={`Personal read token · ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
                 </>
               )}
@@ -515,7 +543,14 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                 </Row>
               )}
               {onWeb && (
-                <Row label="Desktop app" hint="Global capture and local folders" />
+                <a className="sc-nav-row" href={downloadPage() || '/download/'} target="_blank" rel="noopener noreferrer">
+                  <span className="sc-ico" aria-hidden><Icon d={I.download} size={17} /></span>
+                  <span className="sc-row-body">
+                    <b>Desktop app</b>
+                    <p>Global capture and local folders</p>
+                  </span>
+                  <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+                </a>
               )}
             </div>
           </section>
@@ -556,27 +591,15 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
     if (how === 'link' && was !== 'link') call('copy', r.url);
     toast(r.dropped ? `Shared newest ${r.count} items.` : was === how ? 'Page updated' : how === 'link' ? 'Link copied' : 'Collection is public');
   };
-  const showWork = async (on: boolean) => {
-    setBusy('work'); const r = await call('shareProject', project.name, 'public', on); setBusy('');
-    toast(r?.error ?? (on ? 'Process shown on page' : 'Process hidden'));
-  };
   const report = (r: any, what: string) => { setBusy(''); if (!r) return; toast(r.error ? r.error : r.added ? `${r.added} ${what} imported` : 'Nothing new'); };
 
   const how: How = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private';
   const hasBoard = !!(state.themes[project.name]?.canvas?.items?.length);
   if (sharing) return (
-    <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share' || busy === 'work'} setHow={share} count={count}
+    <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share'} setHow={share} count={count}
       blocked={project.localOnly ? 'Stored on this computer only.' : count ? undefined : 'Add an item before sharing.'}
       team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in to publish a shareable page.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
-      extra={<>
-        {hasBoard && <p className="sh-note">Your Board arrangement becomes the live garden page visitors see.</p>}
-        {project.pub && project.pub.how !== 'link' && <Row label="Show process" hint={project.pub.work ? 'Timeline and notes are live on the page.' : 'Include timeline and notes on the public page.'}>
-          {project.pub.work && <button className="btn quiet" onClick={() => call('openExternal', `${project.pub!.url}/process`)}>Open</button>}
-          <Toggle label="Show process" on={!!project.pub.work} set={v => { if (!busy) showWork(v); }} />
-        </Row>}
-      </>}
-      agents={<div className="sh-agents"><p className="sh-note">{project.localOnly ? 'Optional: readable locally via MCP. Nothing leaves this computer.' : 'Optional: connect an AI tool via MCP. Private items stay out.'}</p>
-        <div className="row"><button className="btn" onClick={async () => { const n = await call<number>('copyContext', project.name, state.entries.filter(e => e.project === project.name).map(e => e.id)); toast(`${n ?? 0} copied for AI tool`); }}><Icon d={I.agent} size={13} />Copy for AI tool</button></div></div>} />
+      extra={hasBoard ? <p className="sh-note">Your Board arrangement becomes the live page visitors see.</p> : undefined} />
   );
 
   const dirtyName = name.replace(/\s+/g, ' ').trim() !== project.name;
@@ -622,7 +645,7 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
       </Row>
       </>}
       {!project.localOnly && <Row label="Share" hint={whoCanSee('project', how)}>
-        <button className="btn" onClick={() => setSharing(true)}><Icon d={I.out} size={13} />Share…</button>
+        <button className="btn" onClick={() => setSharing(true)}><Icon d={I.share} size={13} />Share…</button>
       </Row>}
 
       <h3>Danger</h3>

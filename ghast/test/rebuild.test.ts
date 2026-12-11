@@ -100,11 +100,11 @@ describe('one short filter and sort', () => {
   const dec = mk({ id: 'dec', kind: 'decision', title: 'Two inks only', createdAt: '2026-12-05T10:00:00Z' });
   const all = [img, note, link, vid, dec];
 
-  it('has six types and three sorts, and classifies every block cleanly', () => {
-    expect(TYPES.map(t => t[1])).toEqual(['All', 'Images', 'Notes', 'Links', 'Video', 'Decisions']);
+  it('has five types and three sorts, and classifies every block cleanly', () => {
+    expect(TYPES.map(t => t[1])).toEqual(['All', 'Images', 'Notes', 'Links', 'Video']);
     expect(SORTS.map(s => s[1])).toEqual(['Newest', 'Oldest', 'Your order']);
-    expect(all.map(typeOf)).toEqual(['images', 'notes', 'links', 'video', 'decisions']);
-    expect(typeCounts(all)).toEqual({ all: 5, images: 1, notes: 1, links: 1, video: 1, decisions: 1 });
+    expect(all.map(typeOf)).toEqual(['images', 'notes', 'links', 'video', 'notes']);
+    expect(typeCounts(all)).toEqual({ all: 5, images: 1, notes: 2, links: 1, video: 1 });
     expect(cleanFilter({ type: 'video', sort: 'old' })).toEqual({ type: 'video', sort: 'old' });
     expect(cleanFilter({ type: 'bogus', sort: 'random' })).toEqual(DEFAULT_FILTER);
     expect(filterLabel({ type: 'all', sort: 'new' })).toBe('Newest');
@@ -114,7 +114,7 @@ describe('one short filter and sort', () => {
   it('orders newest, oldest, and Your order (placed first, then unplaced newest first)', () => {
     expect(applyFilter(all, { type: 'all', sort: 'new' }).map(e => e.id)).toEqual(['dec', 'vid', 'link', 'note', 'img']);
     expect(applyFilter(all, { type: 'all', sort: 'old' }).map(e => e.id)).toEqual(['img', 'note', 'link', 'vid', 'dec']);
-    expect(applyFilter(all, { type: 'notes', sort: 'new' }).map(e => e.id)).toEqual(['note']);
+    expect(applyFilter(all, { type: 'notes', sort: 'new' }).map(e => e.id)).toEqual(['dec', 'note']);
     const board = { groups: [{ id: 'g1', title: 'First', ids: ['note', 'img'] }] };
     expect(applyFilter(all, { type: 'all', sort: 'yours' }, { board }).map(e => e.id)).toEqual(['note', 'img', 'dec', 'vid', 'link']);
   });
@@ -316,12 +316,12 @@ describe('rich link embeds', () => {
 });
 
 describe('storage at cost, no fake checkout', () => {
-  it('shows a quiet storage line in You and a single Storage row in Settings with no fake checkout', () => {
+  it('shows a single Storage row in Settings with no fake checkout', () => {
     const you = read('src/renderer/views/you.tsx');
     const sheets = read('src/renderer/views/sheets.tsx');
-    expect(you).toContain('<span>Storage</span>');
+    expect(you).not.toContain('you-store');
     expect(sheets).toContain('label="Storage"');
-    expect(sheets).toContain('$0.05/GB/mo extra');
+    expect(sheets).toContain('$0.05/GB/mo');
     expect(you + sheets).not.toMatch(/checkout|stripe|credit card/i);
   });
 });

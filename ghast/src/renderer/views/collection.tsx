@@ -78,7 +78,7 @@ export function NewCollectionSheet({ existing, canShare, onCreate, onClose }: {
           <button type="button" role="switch" aria-checked={priv} className="nc-priv" onClick={() => setPriv(v => !v)}>
             <span>
               <b>Make private</b>
-              <small>{priv ? 'Only you can see it until you share.' : canShare ? 'Starts as a live public garden you can share.' : 'Private until you sign in to share.'}</small>
+              <small>{priv ? 'Only you can see it until you share.' : canShare ? 'Starts as a public collection you can share.' : 'Private until you sign in to share.'}</small>
             </span>
             <span className={`toggle ${priv ? 'on' : ''}`} aria-hidden><i /></span>
           </button>

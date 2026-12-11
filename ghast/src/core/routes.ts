@@ -8,8 +8,8 @@
 //   /app/shared/people              someone's page, or your own
 //   /app/rooms/<room id>            one shared collection
 //   /app/p/<project>                a project's references
-//   /app/p/<project>/<view>         one of its views (board, standards, timeline, versions, decisions, dropped, missing;
-//                                   any word, so a view added later needs no change here)
+//   /app/p/<project>/<view>         one of its views (board, timeline; any non-legacy word so a view added later needs
+//                                   no change here)
 //   /app/i/<item id>                one item, wherever it lives
 //   /app/settings                   settings
 //
@@ -18,7 +18,7 @@
 export type Route =
   | { at: 'library'; lib: string }
   | { at: 'shared'; people?: boolean }
-  | { at: 'search' }
+  | { at: 'search'; q?: string; color?: string }
   | { at: 'room'; room: string }
   | { at: 'project'; project: string; view: string }
   | { at: 'item'; id: string }
@@ -28,21 +28,38 @@ export type Route =
 export const APP_BASE = '/app/';
 
 /** The library's views by their names in the app, and the words their addresses use. */
-const LIB_SLUG: Record<string, string> = { projects: '', blocks: 'everything', lines: 'throughlines' };
+const LIB_SLUG: Record<string, string> = { projects: '', blocks: 'everything' };
 const SLUG_LIB: Record<string, string> = Object.fromEntries(Object.entries(LIB_SLUG).filter(([, v]) => v).map(([k, v]) => [v, k]));
+/** Retired legacy views and routes that are no longer valid destinations. */
+const DEAD_ROUTES = new Set(['standards', 'dropped', 'deadends', 'throughlines', 'export', 'tell', 'review']);
 
 const enc = (s: string) => encodeURIComponent(s);
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return null; } };
 const word = (s: string) => /^[a-z][a-z0-9-]{0,30}$/.test(s);
+const cleanColor = (raw: string | null | undefined): string | undefined => {
+  if (typeof raw !== 'string') return undefined;
+  const m = /^#?([0-9a-f]{6})$/i.exec(raw.trim());
+  return m ? `#${m[1].toLowerCase()}` : undefined;
+};
 
 /** The address of a place. */
 export function pathOf(r: Route): string {
   switch (r.at) {
     case 'library': { const s = r.lib in LIB_SLUG ? LIB_SLUG[r.lib] : r.lib; return `${APP_BASE}library${s ? '/' + enc(s) : ''}`; }
     case 'shared': return `${APP_BASE}shared${r.people ? '/people' : ''}`;
-    case 'search': return `${APP_BASE}search`;
+    case 'search': {
+      const params = new URLSearchParams();
+      if (r.q?.trim()) params.set('q', r.q.trim());
+      const hex = cleanColor(r.color);
+      if (hex) params.set('color', hex);
+      const qs = params.toString();
+      return `${APP_BASE}search${qs ? '?' + qs : ''}`;
+    }
     case 'room': return `${APP_BASE}rooms/${enc(r.room)}`;
-    case 'project': return `${APP_BASE}p/${enc(r.project)}${r.view && r.view !== 'blocks' ? '/' + enc(r.view) : ''}`;
+    case 'project': {
+      const v = r.view && r.view !== 'blocks' && !DEAD_ROUTES.has(r.view) ? r.view : '';
+      return `${APP_BASE}p/${enc(r.project)}${v ? '/' + enc(v) : ''}`;
+    }
     case 'item': return `${APP_BASE}i/${enc(r.id)}`;
     case 'settings': return `${APP_BASE}settings`;
     default: return APP_BASE;
@@ -50,23 +67,33 @@ export function pathOf(r: Route): string {
 }
 
 /** The place an address names, or { at: 'none' } for the app's own front door and anything it doesn't know. */
-export function routeOf(pathname: string): Route {
+export function routeOf(input: string, search?: string): Route {
+  const qIdx = input.indexOf('?');
+  const pathname = qIdx >= 0 ? input.slice(0, qIdx) : input;
+  const qs = search !== undefined ? search : (qIdx >= 0 ? input.slice(qIdx) : '');
   if (!pathname.startsWith(APP_BASE)) return { at: 'none' };
   const parts = pathname.slice(APP_BASE.length).split('/').filter(Boolean);
   const [head, a, b] = parts;
+  if (!head || DEAD_ROUTES.has(head)) return { at: 'none' };
   // What were library views of their own: rooms and people are Shared now, and the views that went open the library.
   if (head === 'library' && (a === 'rooms' || a === 'people') && parts.length === 2) return { at: 'shared', ...(a === 'people' ? { people: true } : {}) };
   if (head === 'shared' && (!a || (a === 'people' && parts.length === 2))) return { at: 'shared', ...(a ? { people: true } : {}) };
-  if (head === 'search' && parts.length === 1) return { at: 'search' };
+  if (head === 'search' && parts.length === 1) {
+    if (!qs) return { at: 'search' };
+    const params = new URLSearchParams(qs);
+    const q = params.get('q')?.trim() || undefined;
+    const color = cleanColor(params.get('color'));
+    return { at: 'search', ...(q ? { q } : {}), ...(color ? { color } : {}) };
+  }
   if (head === 'library') {
     if (!a) return { at: 'library', lib: 'projects' };
     const s = dec(a);
-    return s && word(s) && parts.length === 2 ? { at: 'library', lib: SLUG_LIB[s] ?? s } : { at: 'none' };
+    return s && word(s) && !DEAD_ROUTES.has(s) && parts.length === 2 ? { at: 'library', lib: SLUG_LIB[s] ?? s } : { at: 'none' };
   }
   if (head === 'rooms' && a && parts.length === 2) { const id = dec(a); return id ? { at: 'room', room: id } : { at: 'none' }; }
   if (head === 'p' && a && parts.length <= 3) {
     const project = dec(a), view = b ? dec(b) : 'blocks';
-    return project && view && word(view) ? { at: 'project', project, view } : { at: 'none' };
+    return project && view && word(view) && !DEAD_ROUTES.has(view) ? { at: 'project', project, view } : { at: 'none' };
   }
   if (head === 'i' && a && parts.length === 2) { const id = dec(a); return id ? { at: 'item', id } : { at: 'none' }; }
   if (head === 'settings' && parts.length === 1) return { at: 'settings' };
@@ -80,5 +107,7 @@ export function stepKind(from: string, to: string): 'same' | 'push' | 'replace' 
   if (from === APP_BASE || from === APP_BASE.slice(0, -1)) return 'replace';
   // Walking from one item to the next (the arrow keys) is one stop, so Back goes to where the items were opened from.
   if (routeOf(from).at === 'item' && routeOf(to).at === 'item') return 'replace';
+  // Updating live search query/colour filters replaces in place so Back leaves Search cleanly.
+  if (routeOf(from).at === 'search' && routeOf(to).at === 'search') return 'replace';
   return 'push';
 }

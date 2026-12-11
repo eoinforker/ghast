@@ -184,16 +184,22 @@ describe('Offered principles (core/standards.ts)', () => {
 });
 
 describe('Phase 2 routes (core/routes.ts)', () => {
-  it('maps the four places and project views to clean /app/ addresses and back', () => {
+  it('maps the four places, search ?color= params, and project views to clean /app/ addresses and back', () => {
     expect(pathOf({ at: 'shared' })).toBe('/app/shared');
     expect(routeOf('/app/shared')).toEqual({ at: 'shared' });
     expect(routeOf('/app/library/rooms')).toEqual({ at: 'shared' });
     expect(pathOf({ at: 'search' })).toBe('/app/search');
     expect(routeOf('/app/search')).toEqual({ at: 'search' });
-    for (const view of ['board', 'standards', 'timeline', 'versions', 'decisions', 'dropped', 'missing']) {
+    expect(pathOf({ at: 'search', color: '#C45335' })).toBe('/app/search?color=%23c45335');
+    expect(routeOf('/app/search?color=%23c45335')).toEqual({ at: 'search', color: '#c45335' });
+    expect(routeOf('/app/search', '?q=poster&color=1d6f52')).toEqual({ at: 'search', q: 'poster', color: '#1d6f52' });
+    for (const view of ['board', 'timeline']) {
       const p = pathOf({ at: 'project', project: 'My Garden', view });
       expect(p).toBe(`/app/p/My%20Garden/${view}`);
       expect(routeOf(p)).toEqual({ at: 'project', project: 'My Garden', view });
+    }
+    for (const dead of ['/app/p/My%20Garden/standards', '/app/p/My%20Garden/dropped', '/app/p/My%20Garden/deadends', '/app/p/My%20Garden/export', '/app/p/My%20Garden/tell', '/app/p/My%20Garden/review', '/app/library/throughlines']) {
+      expect(routeOf(dead), dead).toEqual({ at: 'none' });
     }
   });
 });

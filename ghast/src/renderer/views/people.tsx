@@ -7,14 +7,13 @@ import { ContextMenu, Empty, Icon, I, MenuItem, Skeleton } from '../parts';
 import { CoverArt } from '../cover';
 import { ConnectedLines, Profile } from './profile';
 import { ReportSheet } from './sheets';
-import { ProcessView } from './process';
 
 interface Via { handle: string; slug: string; id: string }
 interface RBlock { id: string; title: string; why: string; kind: string; body: string; link: string; project: string; madeAt: string; file: string; w?: number; h?: number; via?: Via; connections?: number }
 interface RRoom { handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[]; blocks?: RBlock[] }
 interface RRef { id: string; title: string; kind: string; body: string; file: string }
 interface RView { room: RRoom; block: RBlock; index: number; total: number; prev?: RRef; next?: RRef; rooms: { handle: string; name: string; slug: string; title: string; id: string }[] }
-export type Where = { at: 'explore' } | { at: 'following' } | { at: 'me' } | { at: 'person'; handle: string } | { at: 'room'; handle: string; slug: string } | { at: 'block'; handle: string; slug: string; id: string } | { at: 'process'; handle: string; slug: string };
+export type Where = { at: 'explore' } | { at: 'following' } | { at: 'me' } | { at: 'person'; handle: string } | { at: 'room'; handle: string; slug: string } | { at: 'block'; handle: string; slug: string; id: string };
 type Trouble = 'unreachable' | 'signed-out' | 'missing' | 'refused';
 
 const pic = picture;
@@ -65,7 +64,7 @@ const Chan = ({ r, owner, go }: { r: RRoom; owner: boolean; go: (w: Where) => vo
  * archive, marked with whose it was. Without a connection, or without an
  * account, the page says which it is and what still works.
  */
-export function People({ state, where, go, rooms, onAccount, onOpen, toast, phoneNewcomer }: { state: AppState; where: Where; go: (w: Where) => void; rooms: Room[]; onAccount: () => void; onOpen: (id: string) => void; toast: (t: string) => void; phoneNewcomer?: boolean }) {
+export function People({ state, where, go, rooms, onAccount, onOpen, onSettings, toast, phoneNewcomer }: { state: AppState; where: Where; go: (w: Where) => void; rooms: Room[]; onAccount: () => void; onOpen: (id: string) => void; onSettings?: () => void; toast: (t: string) => void; phoneNewcomer?: boolean }) {
   const [tick, setTick] = useState(0);
   const [menu, setMenu] = useState<{ block: RBlock; x: number; y: number } | null>(null);
   const [reporting, setReporting] = useState(false);
@@ -76,7 +75,6 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
   const mineHere = where.at === 'me' || (where.at === 'person' && where.handle === state.account?.handle);
   const path = where.at === 'explore' ? '/api/explore' : where.at === 'following' ? (signedIn ? '/api/following' : null) : where.at === 'me' ? (signedIn ? `/api/u/${state.account!.handle}` : null) : where.at === 'person' ? `/api/u/${where.handle}`
     : where.at === 'block' ? `/api/u/${where.handle}/${where.slug}/${enc(where.id)}`
-    : where.at === 'process' ? null
     : `/api/u/${where.handle}/${where.slug}`;
   const [ended, setEnded] = useState(false);
   const { data, error, code, loading } = useRemote<any>(base && !offline ? path : null, tick, () => setEnded(true));
@@ -99,7 +97,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
     });
     return () => { live = false; };
   }, [signedIn, offline]);
-  const lines = where.at === 'block' || where.at === 'room' || where.at === 'process' ? null : <ConnectedLines list={connected} go={go} />;
+  const lines = where.at === 'block' || where.at === 'room' ? null : <ConnectedLines list={connected} go={go} />;
 
   // What was last read of your own page stays on screen while it is read again, so saving or following doesn't blank it.
   const lastMine = useRef<any>(null);
@@ -110,7 +108,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
     return <>
       {lines}
       {signedIn && error && <p className="quiet small pf-note">{code === 'unreachable' ? 'Offline — showing your local copy.' : error}</p>}
-      <Profile key={`me:${state.account?.handle ?? ''}`} p={p} mine state={state} rooms={rooms} go={go} onAccount={onAccount} onOpen={onOpen} toast={toast} again={() => setTick(t => t + 1)} />
+      <Profile key={`me:${state.account?.handle ?? ''}`} p={p} mine state={state} rooms={rooms} go={go} onAccount={onAccount} onOpen={onOpen} onSettings={onSettings} toast={toast} again={() => setTick(t => t + 1)} />
     </>;
   }
   if (!base) return (
@@ -139,8 +137,6 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
     <p className="quiet">Sign in again to sync. Nothing was lost.</p>
     <button className="btn primary" onClick={onAccount}>Sign in</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); go({ at: 'explore' }); }}>Browse Explore</button>
   </Empty></>;
-  // A project's process reads its own address, and says itself when it isn't there.
-  if (where.at === 'process') return <>{bar}<ProcessView key={where.handle + '/' + where.slug} handle={where.handle} slug={where.slug} state={state} back={() => go({ at: 'person', handle: where.handle })} /></>;
   if (where.at === 'following' && !signedIn) return <>{bar}<Empty title="Sign in to follow people"><p className="quiet">Follow people to see their published gardens here.</p><button className="btn primary" onClick={onAccount}>Sign in</button></Empty></>;
   if (error) return <>{bar}{
     code === 'missing' ? <Empty title={where.at === 'person' ? 'Nobody by that name' : where.at === 'block' ? 'Item no longer public' : 'Collection no longer public'}><p className="quiet">It may have been made private, renamed, or removed.</p><button className="btn" onClick={() => go(where.at === 'block' ? { at: 'room', handle: where.handle, slug: where.slug } : where.at === 'room' ? { at: 'person', handle: where.handle } : { at: 'explore' })}>{where.at === 'block' ? 'Back to collection' : where.at === 'room' ? `See @${where.handle}` : 'Back to Explore'}</button></Empty>
@@ -171,7 +167,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
     </>;
   }
 
-  if (where.at === 'person') return <>{lines}<Profile key={data.handle} p={data} mine={false} state={state} rooms={rooms} go={go} onAccount={onAccount} onOpen={onOpen} toast={toast} again={() => setTick(t => t + 1)} /></>;
+  if (where.at === 'person') return <>{lines}<Profile key={data.handle} p={data} mine={false} state={state} rooms={rooms} go={go} onAccount={onAccount} onOpen={onOpen} onSettings={onSettings} toast={toast} again={() => setTick(t => t + 1)} /></>;
 
   const keep = async (block: RBlock, from: RRoom, roomID?: string) => {
     const res = await call('keepRemote', block, { handle: from.handle, slug: from.slug, title: from.title }, roomID);

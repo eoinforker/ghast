@@ -25,18 +25,13 @@
 @media (hover: hover) and (pointer: fine) { .f-actions > button.primary:hover { background: var(--edge); color: var(--ink); } }
 .f-actions > button.f-more { width: 38px; height: 38px; border-radius: 999px; box-shadow: none; background: none; } .f-actions > button.f-more.on { background: var(--fill2); } @media (hover: hover) and (pointer: fine) { .f-actions > button.f-more:hover { background: var(--fill2); } }
 .f-actions .pop.f-menu { left: 0; right: auto; }
-/* Related, shown at once under a hairline, on the same paper. */
-.focus .related { margin: 0; padding: 8px 64px 160px; border-radius: 0; background: none; box-shadow: none; min-height: 0; }
-.focus .related > .f-head { margin: 0 0 22px; font-size: 18px; }
-.focus .related > .quiet { text-align: left; }
-.focus .related .b-words { --fade: var(--card); }
 
 /* Menus: one column of icons, short groups between hairlines, keys said in grey at the right rather than drawn as caps. */
 .pop.menu { min-width: 236px; padding: 5px; }
 .pop.menu .pop-row { min-height: 32px; padding: 6px 9px; font-size: 13.5px; }
 .pop.menu .ic { color: var(--ink2); } .pop.menu .pop-row.danger .ic { color: var(--danger); }
 .pop .pop-row kbd { padding: 0; border: 0; background: none; font: 400 12px var(--sans); color: var(--ink3); }
-.pop .pop-row em, .dir-pop .pop-row em { font: 400 12px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink3); }
+.pop .pop-row em { font: 400 12px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink3); }
 .pop.menu .pop-row.on:not(.radio):not(.check) { background: none; font-weight: 400; }
 .pop.menu .pop-row.on:not(.radio):not(.check)::after { content: ""; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--accent); flex: none; }
 @media (hover: hover) and (pointer: fine) { .pop.menu .pop-row.on:not(.radio):not(.check):hover { background: var(--fill2); } }
@@ -76,48 +71,6 @@
 .share-pop > .quiet.small:last-child { margin-top: 2px; }
 .share-pop .row { margin-top: 4px; }
 
-/* The memory: principles as ruled rows on the paper, not cards; where each comes from in grey words. */
-.memory .mem-principles { gap: 0; margin-top: 12px; }
-.memory .mem-p { padding: 16px 0 14px; border-radius: 0; background: none; box-shadow: none; }
-.memory .mem-p.pinned { box-shadow: none; }
-.memory .mem-p.pinned .mem-p-head > p::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--accent); vertical-align: middle; }
-.memory .mem-p.struck { background: none; box-shadow: none; }
-.memory .mem-p-acts .btn { background: none; color: var(--ink2); border-radius: 999px; } @media (hover: hover) and (pointer: fine) { .memory .mem-p-acts .btn:hover { background: var(--fill2); color: var(--ink); } }
-.memory .mem-p-acts .btn.on { color: var(--g-deep); }
-.memory .mem-date { font: 400 12px/1.6 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink3); }
-.memory .mem-basis { font: 400 12.5px/1.5 var(--sans); color: var(--ink3); }
-.memory .mem-cites { border-top: 0; padding-top: 2px; }
-.memory .mem-kind { font: 400 12px var(--sans); color: var(--ink3); }
-.memory .mem-tag.pivot { font: 500 11.5px var(--sans); border-radius: 999px; }
-.memory .mem-chip { box-shadow: inset 0 0 0 1px var(--line); background: none; } .memory .mem-chip em { font: 400 12px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; }
-.memory .mem-swatch { box-shadow: 0 0 0 1px var(--line); }
-
-/* The Decisions tab: the title says what the page is, no label over it; the ways out are quiet words; directions sit on
-   the paper like covers on a shelf (prints on a mat, words under them); a reason is the person's italic, with no rule
-   beside it. */
-.dl-head { align-items: flex-end; padding-bottom: 22px; margin-bottom: 30px; }
-.dl-head h2 { font: 700 clamp(32px, 3.6vw, 46px)/1.02 var(--display); letter-spacing: -.04em; margin: 0 0 10px; }
-.dl-out { gap: 2px 4px; }
-.dl-out .btn { background: none; color: var(--ink2); border-radius: 999px; padding: 6px 10px; }
-@media (hover: hover) and (pointer: fine) { .dl-out .btn:hover { background: var(--fill2); color: var(--ink); } }
-.dl-out .btn.dl-frame { background: var(--fill2); color: var(--ink); font-weight: 500; }
-.dl-sub h3 { font-size: 22px; }
-.dir-cards { gap: 30px 22px; }
-.dir-card { background: none; box-shadow: none; overflow: visible; border-radius: 0; } @media (hover: hover) and (pointer: fine) { .dir-card:hover { background: none; box-shadow: none; overflow: visible; border-radius: 0; } }
-.dir-prints { height: auto; aspect-ratio: 16 / 7; padding: 10px; gap: 3px; border-radius: var(--r); background: var(--card-2, var(--raised)); box-shadow: 0 0 0 1px var(--line); margin: 0; }
-.dir-prints.none { aspect-ratio: auto; height: 0; padding: 0; box-shadow: none; }
-.dir-card.merged .dir-prints { background: var(--g-tint); }
-.dir-card.current .dir-prints { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
-.dir-card.picked .dir-prints { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
-.dir-card.current, .dir-card.picked { box-shadow: none; }
-.dir-body { padding: 12px 0 0; }
-.dir-body blockquote.said, .dl-item blockquote.said { padding-left: 0; border-left: 0; }
-.dir-card.new { box-shadow: none; }
-.dir-card.new .dir-body { padding-top: 14px; }
-.dir-card.new input { background: none; border-radius: 0; padding: 0; height: 40px; border-bottom: 1px solid var(--edge); }
-.dir-card.new input:focus { box-shadow: none; border-bottom-color: var(--accent); }
-.dl-ev img, .dl-ev .ph { border-radius: 0; }
-
 /* A team's page: names and roles are words, so they are in the interface's face; pictures keep square corners. */
 .team-page .tp-who em, .team-page .ti-guest em, .team-page .team-card em, .team-page .dir-chip i { font: 400 12px var(--sans); font-style: normal; color: var(--ink3); }
 .team-page .tp-role { font: 500 12px var(--sans); }
@@ -149,7 +102,6 @@
 .app .toast > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .app .toast:focus > span { white-space: normal; }
 @media (max-width: 640px) { .app.web .toast, .app.web:has(.askbar) .toast { top: auto; } }
-.dl-out .btn { box-shadow: none; }
 
 /* The export studio: the panel's words in the interface's face (the shape names are words, not data); its title in the
    display face; the size of what is made stays as figures. */
@@ -163,16 +115,8 @@
 @media (max-width: 640px) {
   .app.web .focus-side { display: flex; flex-direction: column; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .app.web .focus-side > .f-connect { margin-top: 10px; }
-  .app.web .focus .related { padding: 8px 16px calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
 
-/* The capture island: what is typed or heard is the person's why, so it is in their italic; the island's own words are
-   the interface's; the print keeps its square corners. */
-.island form input { font: italic 400 17px/1.3 var(--serif); }
-.island form input::placeholder { font: 400 14px var(--sans); color: rgba(255, 255, 255, .5); }
-.island .said { font: italic 400 15px/1.3 var(--serif); }
-.island .say .hint { font: 400 11.5px var(--sans); }
-.island .commit img, .island .commit .ph { border-radius: 0; }
 .pal-kinds { display: flex; gap: 4px; padding: 8px 12px; overflow-x: auto; scrollbar-width: none; flex: none; }
 .pal-kinds button { flex: none; height: 28px; padding: 0 11px; border-radius: 999px; font: 500 12.5px var(--sans); color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .pal-kinds button:hover { background: var(--fill); color: var(--ink); } } .pal-kinds button.on { background: var(--fill2); color: var(--ink); }

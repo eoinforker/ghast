@@ -350,11 +350,10 @@ describe('the sign-in page', () => {
     expect(app).toContain("toast('Kept in your Inbox')");
   });
 
-  it('promotes Explore in the dock, unblocks mobile Explore, adds Load more pagination, optimistic + Keep, FirstRun escapes, and GettingStarted extension step', () => {
+  it('promotes Explore in the dock, unblocks mobile Explore, adds Load more pagination, optimistic + Keep, and FirstRun escapes', () => {
     const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'app.tsx'), 'utf8');
     const home = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'home.tsx'), 'utf8');
     const fr = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'firstrun.tsx'), 'utf8');
-    const startWeb = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'start-web.tsx'), 'utf8');
 
     // Bottom dock uses Explore label and defaults straight to { at: 'explore' }.
     expect(app).toMatch(/className=\{`tile shared \$\{here === 'shared' \? 'on' : ''\}`\}[\s\S]*?<span>Explore<\/span>/);
@@ -371,10 +370,6 @@ describe('the sign-in page', () => {
     // FirstRun offers prominent 1-click escape to Explore and Are.na/Pinterest import shortcut.
     expect(fr).toContain('Skip straight to Explore');
     expect(fr).toContain('Import from Are.na or Pinterest');
-
-    // GettingStarted includes the browser extension step opening ExtensionSheet.
-    expect(startWeb).toContain('Save from anywhere (browser extension)');
-    expect(startWeb).toContain('<ExtensionSheet');
   });
 });
 

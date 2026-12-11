@@ -13,9 +13,7 @@
 // followed folder, Figma versions, the island) isn't here. Those calls
 // answer with one plain sentence, and the windows don't offer them.
 
-import { answer, Question } from '../core/questions';
 import { ROOMS_KEY, Room, roomContext, roomEntries } from '../core/rooms';
-import { contextBlock } from '../core/story';
 import { FILES, FileRef, Local, SyncState, Wire, apply, diff, newState, outbox, sent, unnamed, waiting, wireOf } from '../core/sync';
 import type { SyncStatus } from '../core/syncstatus';
 import { statusLine } from '../core/syncstatus';
@@ -25,19 +23,13 @@ import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProfileFont, ProjectMeta, Settings
 import { Canvas, shareableCanvas } from '../core/board';
 import * as store from './store';
 import { onPhone, shell } from './shell';
-import { cleanEdits } from '../core/memory';
 import { applyLook, cleanAppearance, cleanCustomTheme } from '../core/look';
 import { groupFolder } from '../core/folders';
 import { EmbedFacts, entryFields, fetchable, fromOEmbed } from '../core/embed';
-import { callMemoryTool, narrow } from '../core/memorytools';
 import { validHex } from '../core/cover';
-import { commitTogether, decisionLog, directionOp, keepWhy, logHTML, logMarkdown, placeOnDirection } from '../core/directions';
 import { toHex } from './hash';
-import { ProjectProcess, blockProcessOf, projectProcessOf } from '../core/process';
 import { teamPathOK } from '../core/teams';
 import { MAX_VOICE, MIN_VOICE, voiceOf, wavSeconds } from '../core/voice';
-import { Standards, scopeOfRoom, shareableStandards, standardsHTML, standardsMarkdown } from '../core/standards';
-import { cleanBrand, designTokensCSS, designTokensJSON } from '../core/brand';
 import { readPictureNote, writePictureNote } from '../core/picmeta';
 import { ArenaIO, importChannel } from '../core/arena';
 
@@ -59,6 +51,11 @@ const text = (v: unknown, n: number) => typeof v === 'string' ? v.slice(0, n) : 
 const addr = (v: unknown) => typeof v === 'string' && /^[\w-]{1,80}$/.test(v) ? v : '';
 const webLink = (v: unknown) => { if (typeof v !== 'string') return ''; try { return /^https?:$/.test(new URL(v).protocol) ? v : ''; } catch { return ''; } };
 const hashBytes = async (bytes: ArrayBuffer) => toHex(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+export const keepWhy = (e: Pick<Entry, 'rationale' | 'keptAt'>, words: string, now: number): Partial<Entry> => {
+  const why = String(words ?? '').trim().slice(0, 4000);
+  if (!why) return { rationale: '' };
+  return { rationale: why, ...(e.keptAt && e.rationale?.trim() ? {} : { keptAt: iso(new Date(now)) }) };
+};
 
 // MARK: What is held
 
@@ -260,7 +257,7 @@ async function importFile(file: File, project: string): Promise<Entry | null> {
   } else { e = newEntry('note', project, when); e.body = name; }
   if (file.name) e.label = name.replace(/\.[^.]+$/, '');
   e.origin = 'import';
-  archive.entries.push(placeOnDirection(e, archive.projects));
+  archive.entries.push(e);
   return e;
 }
 async function importAll(files: File[], project: string): Promise<number> {
@@ -497,7 +494,7 @@ function saveRoom(id: string, patch: Partial<Room>) {
   changed();
 }
 /** Puts a room or project on its page: the pictures the service lacks first, then the blocks as one document. */
-async function share(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project' | 'standards', process?: ProjectProcess, standards?: Standards, board?: Canvas) {
+async function share(title: string, note: string, all: Entry[], address: string, how: 'public' | 'link', what: 'room' | 'project', board?: Canvas) {
   // A block marked never share is never on a shared page.
   const entries = all.filter(e => !e.neverShare);
   emit('share:progress', { phase: 'prepare', done: 0, total: entries.length });
@@ -574,17 +571,11 @@ async function share(title: string, note: string, all: Entry[], address: string,
       ...(e.stage ? { stage: e.stage } : {}),
       ...(e.links?.length ? { links: e.links } : {}),
       ...(e.via && how === 'public' && e.rationale.trim() ? { said: e.rationale.trim().slice(0, 280) } : {}),
-      ...(process ? { process: blockProcessOf(e) } : {}),
     };
   });
-  const r = await req<{ path: string; count: number; dropped?: number; visibility?: string; work?: boolean; standards?: boolean }>('PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(process ? { work: true, process } : {}), ...(standards ? { standards } : {}), ...(board ? { board } : {}) }, undefined, true, 45_000);
-  // A service from before standards would show only their blocks, as a room. Better to take it down and say so.
-  if (standards && !r.standards) {
-    await req('DELETE', `/api/rooms/${address}`).catch(() => {});
-    throw trouble('This service can’t show standards yet, so nothing was published.', 'refused');
-  }
+  const r = await req<{ path: string; count: number; dropped?: number; visibility?: string }>('PUT', `/api/rooms/${address}`, { title, note, blocks, visibility: how, what, ...(board ? { board } : {}) }, undefined, true, 45_000);
   const url = location.origin + r.path;
-  const pub: Shared = { slug: address, url, at: new Date().toISOString(), ...(how === 'link' ? { how: 'link' as const } : {}), ...(process && r.work ? { work: true } : {}) };
+  const pub: Shared = { slug: address, url, at: new Date().toISOString(), ...(how === 'link' ? { how: 'link' as const } : {}) };
   return { url, count: r.count, skipped, dropped: Number(r.dropped) || 0, how, pub };
 }
 
@@ -616,7 +607,7 @@ const arenaIO: ArenaIO = {
   have: () => { const m = new Map<number, string>(); for (const e of archive.entries) if (typeof e.arena?.id === 'number') m.set(e.arena.id, e.project); return m; },
   names: () => archive.projects.map(p => p.name),
   project: name => { if (!archive.projects.some(p => p.name === name)) { archive.projects.push({ name }); changed(); } },
-  add: entries => { for (const e of entries) archive.entries.push(placeOnDirection(e, archive.projects)); changed(); },
+  add: entries => { for (const e of entries) archive.entries.push(e); changed(); },
 };
 
 // MARK: What a window can ask for
@@ -656,65 +647,11 @@ const api: Record<string, Handler> = {
   addNote: (project: string, fields: Partial<Entry>) => {
     const e = newEntry(fields.kind ?? 'note', project);
     Object.assign(e, fields, { origin: 'manual' });
-    archive.entries.push(placeOnDirection(e, archive.projects)); changed();
+    archive.entries.push(e); changed();
     if (e.kind === 'link' && e.link) setTimeout(() => { enrich(e.id).catch(() => {}); }, 0);
     return structuredClone(e);
   },
-  // Design version control: the same rules as on a computer (core/directions.ts).
   keepWhy: (id: string, why: string) => { const e = archive.entries.find(x => x.id === id); if (!e) return null; Object.assign(e, keepWhy(e, String(why ?? ''), Date.now())); changed(); return structuredClone(e); },
-  commit: (ids: string[], why: string) => {
-    const r = commitTogether(archive.entries, Array.isArray(ids) ? ids.map(String) : [], String(why ?? ''), Date.now());
-    if ('error' in r) return r;
-    const by = new Map(archive.entries.map(e => [e.id, e]));
-    for (const { id, patch } of r.patches) { const e = by.get(id); if (e) { Object.assign(e, patch); if (!patch.commit) delete e.commit; } }
-    changed();
-    return { ok: true, id: r.id, n: r.patches.length };
-  },
-  direction: (project: string, op: unknown) => {
-    const p = archive.projects.find(x => x.name === project);
-    if (!p) return { error: 'That project is gone.' };
-    const r = directionOp(p, archive.entries, op, Date.now());
-    if ('error' in r) return r;
-    Object.assign(p, r.patch);
-    if (!p.direction) delete p.direction;
-    if (r.add) archive.entries.push(r.add);
-    changed();
-    return { ok: true, id: r.id ?? r.add?.id ?? null };
-  },
-  // A browser has no Documents folder: the log is downloaded, as Markdown or one page. Never share is left out.
-  logOut: (project: string, format: 'md' | 'html') => {
-    const p = archive.projects.find(x => x.name === project);
-    if (!p) return { error: 'That project is gone.' };
-    const log = decisionLog(p, archive.entries.filter(e => !e.neverShare));
-    const name = `${project.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim() || 'Project'} decision log.${format === 'html' ? 'html' : 'md'}`;
-    download(new Blob([format === 'html' ? logHTML(log) : logMarkdown(log)], { type: format === 'html' ? 'text/html' : 'text/markdown' }), name);
-    return { file: name, items: log.items.length };
-  },
-  // The same for a scope's standards: Markdown, one printable page, or design tokens (JSON / CSS), downloaded. Only what may leave: nothing struck, never share left out.
-  standardsOut: (scope: string | null, format: 'md' | 'html' | 'json' | 'css') => {
-    const made = shareableStandards({ entries: archive.entries, projects: archive.projects, rooms: rooms(), edits: archive.settings.memory }, typeof scope === 'string' && scope ? scope : null);
-    if ('error' in made) return made;
-    const base = (made.doc.scope ?? 'My').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim() || 'My';
-    if (format === 'json') {
-      const name = `${base} tokens.json`;
-      download(new Blob([designTokensJSON(made.doc)], { type: 'application/json' }), name);
-      return { file: name, principles: made.doc.principles.length };
-    }
-    if (format === 'css') {
-      const name = `${base} tokens.css`;
-      download(new Blob([designTokensCSS(made.doc)], { type: 'text/css' }), name);
-      return { file: name, principles: made.doc.principles.length };
-    }
-    const name = `${base} standards.${format === 'html' ? 'html' : 'md'}`;
-    download(new Blob([format === 'html' ? standardsHTML(made.doc) : standardsMarkdown(made.doc)], { type: format === 'html' ? 'text/html' : 'text/markdown' }), name);
-    return { file: name, principles: made.doc.principles.length };
-  },
-  answer: (q: Question, said: string) => {
-    const r = answer(q, said);
-    if (r.patch) { const e = archive.entries.find(x => x.id === r.patch!.id); if (e) Object.assign(e, r.patch.patch); }
-    if (r.add) archive.entries.push(r.add);
-    changed();
-  },
 
   // Projects
   createProject: (name: string) => {
@@ -729,10 +666,8 @@ const api: Record<string, Handler> = {
     if (!p) { p = { name }; archive.projects.push(p); }
     const renamed = patch.name && patch.name !== name && validProjectName(patch.name) ? patch.name.trim() : null;
     // Where a repository or a folder is, is a matter for a computer; a browser has neither.
-    const { repo: _r, folders: _f, localOnly: _l, ...rest } = patch;
-    if ('brand' in rest) { const cleaned = cleanBrand(rest.brand); if (cleaned) rest.brand = cleaned; else delete rest.brand; }
+    const { repo: _r, folders: _f, localOnly: _l, brand: _b, ...rest } = patch;
     Object.assign(p, rest, { name });
-    if ('brand' in patch && !rest.brand) delete p.brand;
     if (renamed && !archive.projects.some(x => x.name === renamed)) {
       p.name = renamed;
       for (const e of archive.entries) if (e.project === name) e.project = renamed;
@@ -756,9 +691,7 @@ const api: Record<string, Handler> = {
   saveSettings: (patch: Partial<Settings>) => {
     if (!patch || typeof patch !== 'object') return;
     // The session is the cookie's, a browser holds no keys, and here the private copy is the archive: none of those is a setting.
-    const { service: _s, ai: _a, figmaToken: _f, sync: _y, onboarded: _o, agents: _g, ...rest } = patch;
-    // A browser has no agent server: only the memory's edits come here, kept as edits may be.
-    if ('memory' in rest) rest.memory = cleanEdits(rest.memory);
+    const { service: _s, ai: _a, figmaToken: _f, sync: _y, onboarded: _o, agents: _g, memory: _m, ...rest } = patch;
     if ('appearance' in rest) rest.appearance = cleanAppearance(rest.appearance);
     if ('customTheme' in rest) rest.customTheme = cleanCustomTheme(rest.customTheme);
     if ('profile' in rest) rest.profile = cleanProfile(rest.profile, archive.settings.profile);
@@ -833,13 +766,12 @@ const api: Record<string, Handler> = {
     e.frames = frames;
     e.rationale = whys.join(' · ').slice(0, 1200);
     e.origin = 'manual';
-    archive.entries.push(placeOnDirection(e, archive.projects));
+    archive.entries.push(e);
     changed();
     return structuredClone(e);
   },
 
   // Telling
-  copyContext: async (project: string, ids: string[]) => { const picked = archive.entries.filter(e => ids.includes(e.id) && !e.neverShare); await copyText(contextBlock(project, picked, () => null)); return picked.length; },
   roomContext: async (roomID: string, copy = false) => {
     const room = rooms().find(r => r.id === roomID);
     if (!room) return null;
@@ -993,14 +925,6 @@ const api: Record<string, Handler> = {
     const room = rooms().find(r => r.id === roomID);
     if (!room) throw new Error('That room is gone.');
     const visibility = how === 'link' || how === 'public' ? how : room.pub?.how === 'link' ? 'link' : 'public';
-    // A room that publishes standards is worked out again as it is sent: the page and its blocks are the standards as they now stand.
-    if (room.standards) {
-      const made = shareableStandards({ entries: archive.entries, projects: archive.projects, rooms: rooms(), edits: archive.settings.memory }, scopeOfRoom(room));
-      if ('error' in made) throw trouble(made.error, 'refused');
-      const r = await share(room.title, room.note ?? '', made.entries, room.pub?.slug ?? slug(room.title), visibility, 'standards', undefined, made.doc);
-      saveRoom(roomID, { pub: r.pub, ids: made.entries.map(e => e.id) });
-      return { ...r, kept: 0 };
-    }
     const list = roomEntries(room, archive.entries);
     const r = await share(room.title, room.note ?? '', list, room.pub?.slug ?? slug(room.title), visibility, 'room');
     saveRoom(roomID, { pub: r.pub });
@@ -1011,7 +935,7 @@ const api: Record<string, Handler> = {
     if (room?.pub) await req('DELETE', `/api/rooms/${room.pub.slug}`).catch(e => { if (e?.code !== 'missing') throw e; });
     saveRoom(roomID, { pub: undefined });
   }),
-  shareProject: (name: string, how?: 'public' | 'link', work?: boolean) => guarded(async () => {
+  shareProject: (name: string, how?: 'public' | 'link') => guarded(async () => {
     const p = archive.projects.find(x => x.name === name);
     if (!p) throw new Error('That project is gone.');
     const newest = archive.entries.filter(e => e.project === name && !e.example).sort(byTime).reverse();
@@ -1024,13 +948,11 @@ const api: Record<string, Handler> = {
         })()
       : newest;
     const visibility = how === 'link' || how === 'public' ? how : p.pub?.how === 'link' ? 'link' : 'public';
-    // Its process goes on its page only while the person shows it, and only on a public page.
-    const shown = visibility === 'public' && (typeof work === 'boolean' ? work : !!p.pub?.work);
     const board = shareableCanvas(archive.themes[name]?.canvas, new Set(entries.filter(e => !e.neverShare).map(e => e.id)));
     const taken = new Set([...archive.projects.filter(x => x.name !== name && x.pub?.slug).map(x => x.pub!.slug), ...rooms().filter(r => r.pub?.slug).map(r => r.pub!.slug)]);
     const cleanSlug = slug(name).slice(0, 60);
     const targetSlug = p.pub?.slug ?? (taken.has(cleanSlug) ? `p-${cleanSlug}`.slice(0, 60) : cleanSlug);
-    const r = await share(name, p.about ?? '', entries, targetSlug, visibility, 'project', shown ? projectProcessOf(p) : undefined, undefined, board);
+    const r = await share(name, p.about ?? '', entries, targetSlug, visibility, 'project', board);
     p.pub = r.pub; changed();
     return r;
   }),
@@ -1042,9 +964,8 @@ const api: Record<string, Handler> = {
 
   // Opening things: a link opens in a new tab, and nothing in it can reach back to this page.
   openExternal: (url: string) => { if (/^https?:/.test(url)) window.open(url, '_blank', 'noopener,noreferrer'); },
-  askPlan: () => null, mcpConfig: () => null,
 
-  // Design memory: the colours read from pictures, what an agent reading the whole account would be given, and the account's tokens and reads.
+  // Extracted colours and placeholder thumbnails.
   setColours: (list: unknown) => {
     if (!Array.isArray(list)) return 0;
     let n = 0;
@@ -1060,22 +981,11 @@ const api: Record<string, Handler> = {
     if (n) changed();
     return n;
   },
-  memoryPreview: (project?: string | null) => guarded(() => {
-    const a = callMemoryTool('get_design_memory', { project: project ?? '' }, { ...narrow({ entries: archive.entries.filter(e => !e.example), projects: archive.projects, rooms: rooms() }, null), edits: archive.settings.memory, allowed: null });
-    return { project: a.project, text: a.text, allowed: false };
-  }),
-  // A browser holds no AI key: the second reading by a model is only in the app.
-  memoryReadAgain: () => ({ error: 'Reading again with AI is only in the Ghast app.' }),
-  memoryReads: () => guarded(async () => ({ local: [], remote: (await req<{ reads: unknown[] }>('GET', '/api/memory/log')).reads, error: '' })),
-  memoryTokens: () => guarded(() => req('GET', '/api/memory/tokens')),
   // Ghast for teams: one door, to the team addresses only (core/teams.ts says which). What the service said beside a refusal comes along, so the page can say what to do.
   teamCall: (method: string, pathname: string, body?: unknown) => Promise.resolve().then(() => {
     if (!/^(GET|POST|PUT|PATCH|DELETE)$/.test(String(method)) || !teamPathOK(pathname)) throw new Error('Ghast doesn’t send that.');
     return req(String(method), pathname, body);
   }).catch(e => ({ ...Object.fromEntries(Object.entries((e as any)?.more ?? {}).filter(([k, v]) => /^(sso|notSynced|limit|email|saml)$/.test(k) && v === true)), ...fault(e) })),
-  memoryTokenCreate: (name: string, projects: string[] | '*', days: number) => guarded(() => req('POST', '/api/memory/tokens', { name: String(name ?? ''), projects: projects === '*' ? '*' : Array.isArray(projects) ? projects.map(String) : [], days: Number(days) })),
-  memoryTokenRevoke: (id: string) => guarded(() => /^[a-f0-9]{24}$/.test(String(id)) ? req('DELETE', `/api/memory/tokens/${id}`) : { error: 'No such token.' }),
-  memoryTokenPreview: (id: string, project?: string) => guarded(() => /^[a-f0-9]{24}$/.test(String(id)) ? req('GET', `/api/memory/tokens/${id}/preview${project ? `?project=${encodeURIComponent(project)}` : ''}`) : { error: 'No such token.' }),
 };
 
 async function backdrop(file?: File): Promise<string | null> {
@@ -1218,7 +1128,7 @@ export async function keepShared(project: string, things: Shared1[], why: string
     else {
       e = newEntry('link' in t ? 'link' : 'note', project);
       Object.assign(e, 'link' in t ? { link: t.link, label: t.label.slice(0, 300) } : { body: t.body.slice(0, 100_000) }, { origin: 'manual' });
-      archive.entries.push(placeOnDirection(e, archive.projects));
+      archive.entries.push(e);
     }
     if (!e) continue;
     Object.assign(e, said);

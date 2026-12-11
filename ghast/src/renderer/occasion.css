@@ -51,13 +51,6 @@
 .deck-chips .chip svg { width: 14px; height: 14px; padding: 0; border-radius: 0; background: none; color: var(--ink3); flex: none; }
 .deck-chips .chip:not(.theme-chip) { color: var(--ink3); } @media (hover: hover) and (pointer: fine) { .deck-chips .chip:not(.theme-chip):hover { color: var(--ink); } }
 .deck-chips .chip.quiet-chip { color: var(--ink3); padding: 0 2px; }
-/* The directions line sits in that row as words too. */
-.deck-chips .dir-bar { width: auto; margin: 0; padding: 0; height: 30px; gap: 6px; flex-wrap: nowrap; border-radius: 0; background: none; box-shadow: none; }
-.deck-chips .dir-bar .deck-more { width: 30px; height: 30px; }
-.deck-chips .dir-now { font-size: 13.5px; color: var(--ink3); white-space: nowrap; } .deck-chips .dir-now em { display: none; }
-.deck-chips .dir-now b { font: 500 13.5px var(--sans); letter-spacing: 0; color: var(--ink); }
-.deck-chips .dir-bar .btn { height: 26px; padding: 0 8px; border-radius: var(--r); font-size: 13px; background: none; box-shadow: none; color: var(--ink3); }
-@media (hover: hover) and (pointer: fine) { .deck-chips .dir-bar .btn:hover { color: var(--ink); background: var(--fill); } }
 
 /* ——— Blocks: a strict grid of the person's own things ———
    Flat (pick 3, Are.na): no mat, no shadow. Each capture sits at its real shape on the paper with a hairline round
@@ -94,7 +87,7 @@
 .b-words.k-decision p { font: 400 24px/1.1 var(--argue); letter-spacing: -.005em; }
 /* A long decision is cut off at the foot of its card by the same fade as words, in its own green, never mid-line at the edge. */
 
-.channel, .home, .timeline, .lookback, .content > .ask, .evo-stage, .tell-main { padding-bottom: 140px; }
+.channel, .home, .timeline { padding-bottom: 140px; }
 
 /* ——— Chrome ——— */
 
@@ -140,14 +133,6 @@
 
 /* ——— The library: a shelf ——— */
 
-.shelf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 40px; margin: 22px 0 34px; padding-bottom: 18px; }
-.greet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; font: 650 44px/1.04 var(--display); letter-spacing: -.026em; color: var(--ink); }
-.greet span { font: 400 15px/1.3 var(--sans); letter-spacing: 0; color: var(--ink3); }
-.pull { display: grid; gap: 2px; text-align: left; max-width: 340px; padding: 0 0 2px 16px; border-left: 1px solid var(--edge); color: var(--ink); background: none; }
-.pull-k { font: 400 12.5px var(--sans); color: var(--ink3); }
-.pull-q { font: 650 24px/1.1 var(--display); letter-spacing: -.016em; }
-.pull-m { font-size: 12.5px; color: var(--ink2); }
-@media (hover: hover) and (pointer: fine) { .pull:hover .pull-q { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .shelf-h { display: flex; align-items: baseline; gap: 16px; margin: 56px 0 20px; padding-top: 18px; font: 650 28px/1 var(--display); letter-spacing: -.018em; color: var(--ink); }
 .shelf-h .link { font: 400 13px var(--sans); }
 .home .chans { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 24px; }
@@ -161,27 +146,6 @@
 .start h2 { font: 650 30px/1.12 var(--display); letter-spacing: -.016em; margin: 0 0 18px; }
 .start > p { font-size: 14px; color: var(--ink2); margin: 10px 0 14px; }
 .start > p.or { margin: 28px 0 8px; font: 500 13px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink); }
-/* What can be done, as ruled rows: an icon, what it does, and a quiet line where one is needed. */
-.start .tiles.doors { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; background: none; border-radius: 0; }
-.start .tiles.doors .door { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; height: auto; min-height: 48px; padding: 12px 4px; border-radius: 0; background: none; box-shadow: none; color: var(--ink); text-align: left; transform: none; }
-@media (hover: hover) and (pointer: fine) { .start .tiles.doors .door:hover { background: var(--fill); box-shadow: none; } }
-.start .tiles.doors .door svg { width: 16px; height: 16px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink2); flex: none; }
-.start .tiles.doors .door b { font: 500 14.5px var(--sans); color: var(--ink); }
-.start .tiles.doors .door > span { font-size: 13px; color: var(--ink3); }
-/* What can be brought in is the same ruled list as the ways in above it; a key is said in grey words in its quiet line. */
-
-/* ——— Caught up: a keepsake card ——— */
-
-.cheer.keepsake-moment { position: relative; display: grid; justify-items: start; text-align: left; margin: 0; max-width: 560px; }
-.keepsake { display: grid; gap: 14px; width: min(340px, 86vw); margin: 0 0 26px; padding: 22px 22px 26px; border-radius: var(--r); color: var(--cover-ink); }
-.keepsake .ks-dates { font: 400 13px var(--sans); color: var(--cover-ink); }
-.keepsake > b { font: 650 32px/1.02 var(--display); letter-spacing: -.02em; margin-top: -8px; }
-.ks-pics { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r); }
-.ks-pics.n3, .ks-pics.n4 { aspect-ratio: auto; height: 150px; }
-.ks-pics img { width: 100%; height: 100%; min-width: 0; object-fit: cover; object-position: top; background: var(--card); }
-.keepsake q { font: italic 19px/1.3 var(--serif); quotes: "“" "”"; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
-.keepsake-moment h2 { font: 650 30px/1.08 var(--display); letter-spacing: -.016em; }
-.keepsake-moment > p { color: var(--ink2); margin: 6px 0 18px; }
 
 /* ——— A room: its head is its cover ——— */
 
@@ -222,59 +186,10 @@
 .room-acts .pop-scrim { position: fixed; inset: 0; z-index: 39; }
 .chan-card.cover-card.new b, .chan-card.cover-card.new .cc-body b { font: 650 19px/1.2 var(--display); }
 
-/* ——— The themes map: a plain table of framed groups ——— */
-
-.map { --canvas: var(--paper); background: var(--paper); }
-@media (prefers-color-scheme: dark) { .map { background: #0e0f12; } }
-.cluster::before { border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1); }
-.cluster.over::before { box-shadow: 0 0 0 2px var(--ink); }
-.cluster h3 { font: 650 calc(26px * var(--t, 1))/1.05 var(--display); letter-spacing: -.02em; color: var(--ink); }
-.cluster header { bottom: calc(100% - 44px); }
-.cluster header::before { content: ""; width: calc(10px * var(--t, 1)); height: calc(10px * var(--t, 1)); border-radius: 0; background: var(--tint, var(--g-deep)); align-self: center; flex: none; }
-.pin img { padding: 0; background: none; border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
-.pin-words { border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1); }
-.pin.lit img { box-shadow: 0 0 0 1px var(--ink3); } @media (hover: hover) and (pointer: fine) { .pin:hover img { box-shadow: 0 0 0 1px var(--ink3); } }
-.pin figcaption span { font-size: 12px; color: var(--ink2); }
-.map-lines .thread { opacity: .5; }
-
-/* ——— The first run: the panel is the new project's cover ——— */
-
-.ob-stage { overflow: hidden; color: var(--cover-ink); border-radius: var(--r); box-shadow: none; transition: background-color var(--t-gentle) var(--ease-swap); }
-.ob-crumb h2, .ob-crumb h2 b { font: 650 44px/1 var(--display); letter-spacing: -.026em; color: var(--cover-ink); }
-.ob-crumb h2 span, .ob-crumb h2 > i:not(.live) { color: var(--cover-ink); font: 400 15px var(--sans); align-self: center; }
-.ob-crumb .sub { color: var(--cover-ink); }
-.ob-caret { border-color: var(--cover-ink); }
-.ob-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 48px; }
-.ob-grid figcaption { display: none; }
-.ob-grid .block .b-pic, .ob-solo .block .b-pic { box-shadow: none; }
-.ob-slot { aspect-ratio: 4 / 3; border: 1.5px dashed var(--cover-ink); border-radius: var(--r); color: var(--cover-ink); background: none; font: 650 17px/1.2 var(--display); text-transform: none; letter-spacing: -.01em; }
-.ob-solo { width: min(380px, 76%); }
-.ob-solo figcaption { margin-top: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--card); box-shadow: none; }
-.ob-draft { color: var(--cover-ink); font-size: 24px; line-height: 1.3; margin-top: 16px; }
-.ob-days { margin: auto 0; padding-bottom: 80px; display: grid; gap: 8px; }
-.ob-dayc { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; padding: 14px 18px 10px; border-radius: var(--r); background: var(--card); color: var(--ink); box-shadow: none; opacity: .7; transform: none; transition: opacity var(--t-gentle) var(--ease); }
-.ob-dayc.on { opacity: 1; box-shadow: 0 0 0 2px var(--ink); }
-.ob-dayc b { font: 650 22px/1 var(--display); letter-spacing: -.016em; } .ob-dayc > span { font-size: 13px; color: var(--ink2); }
-.ob-line-day { grid-column: 1 / -1; position: relative; height: 30px; margin-top: 6px; }
-.ob-line-day::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--edge); }
-.ob-line-day i { position: absolute; top: 50%; translate: -50% -50%; font-style: normal; }
-.ob-line-day .print { width: 20px; height: 15px; border-radius: 0; background: var(--g-deep); }
-.ob-line-day .leaf { width: 7px; height: 7px; border-radius: 50%; background: var(--g-deep); opacity: .55; }
-.ob-line-day .ask { width: 18px; height: 18px; border-radius: var(--r) var(--r) var(--r) 0; display: grid; place-items: center; background: var(--ink); color: var(--paper); font: 600 10.5px var(--sans); translate: -50% -110%; }
-.ob-dayc .ob-hours { grid-column: 1 / -1; color: var(--ink3); }
-.ob-stage.s-ready .ob-grid .block:first-child { grid-column: 1 / span 2; }
-.ob-facts dt { font: 500 12.5px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink2); }
-.ob-step h1 { font-family: var(--display); font-size: 44px; }
-.ob-step.s-hello h1 { font-size: 52px; }
-.ob-ready-why { max-width: 30ch; margin: 30px 0 0; text-align: left; font-size: 24px; }
-
 /* ——— Type ——— */
 
 .home h3, .lanes h3, .lines h3, .seasons h3 { font: 650 28px/1.08 var(--display); letter-spacing: -.018em; color: var(--ink); margin-bottom: 14px; }
 .focus-side .f-label, .home .f-label { letter-spacing: 0; }
-.lb-stats { font: 400 13px var(--sans); color: var(--ink3); }
-.q-ask h2 { font: 650 30px/1.14 var(--display); letter-spacing: -.018em; }
-.evo-stage h2, .tell-main h2 { font-size: 36px; letter-spacing: -.022em; }
 
 /* ——— Phones ——— */
 
@@ -320,13 +235,10 @@
   .app.web .pop-scrim { background: color-mix(in srgb, #000 22%, transparent); animation: fade-in var(--t-gentle) var(--ease); z-index: 30; }
   .app.web .fab-wrap .pop.add .pop-row { min-height: 48px; font-size: 15px; gap: 14px; padding-left: 14px; }
   .app.web .fab-wrap .pop.add::before, .app.web .fab-wrap .pop.compose::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; background: var(--edge); }
-  .app.web .channel, .app.web .home, .app.web .timeline, .app.web .lookback, .app.web .content > .ask { padding-bottom: calc(var(--bar) + 24px); }
+  .app.web .channel, .app.web .home, .app.web .timeline { padding-bottom: calc(var(--bar) + 24px); }
   .app.web .focus-words { padding: 24px 22px 26px; }
   .app.web .focus-words.fw-decision { padding: 28px 24px; min-height: 38vh; } .app.web .focus-words.fw-decision p { font-size: 32px; }
   .app.web .f-actions { flex-wrap: nowrap; }
-  .app.web .shelf-head { grid-template-columns: minmax(0, 1fr); margin: 8px 0 22px; }
-  .app.web .greet { font-size: 34px; }
-  .app.web .pull-q { font-size: 21px; }
   .app.web .home .chans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
   .app.web .home .chans > .ex-band { margin: 6px 0 -6px; }
   .app.web .chan-card.cover-card b, .app.web .chan-card.cover-card .cc-name { font-size: 16px; }
@@ -344,19 +256,3 @@
   .app.web .room .row.room-acts .room-count { flex-basis: 100%; margin: 4px 0 0; }
   .app.web .room-pop, .app.web .room-pop.agents-pop { left: 0; right: 0; width: auto; }
 }
-
-/* ——— Still, when asked ——— */
-
-/* The first run's first screen: on the quiet mat, one real block from the example, the picture at its own shape and the why in italic under it. */
-.ob-stage.s-hello { background: var(--card-2) !important; --cover-ink: var(--ink2) !important; box-shadow: inset 0 0 0 1px var(--line); }
-.ob-example { margin: auto 0; display: grid; gap: 18px; width: min(100%, 560px); align-self: center; }
-.ob-example img { display: block; width: 100%; height: auto; box-shadow: 0 0 0 1px var(--line); }
-.ob-example figcaption { display: grid; gap: 10px; }
-.ob-example q { font: italic 24px/1.3 var(--serif); color: var(--ink); quotes: none; text-wrap: pretty; }
-.ob-example span { font: 400 12.5px var(--sans); color: var(--ink3); }
-/* The library's "today": what was kept lately with no why yet, small, at its shapes, one line to say so. */
-.home .waiting { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 14px 32px; align-items: start; margin: 0 0 48px; max-width: none; }
-.waiting-say { display: grid; gap: 4px; font: 400 13.5px/1.45 var(--sans); color: var(--ink2); }
-.waiting-say b { font: 650 19px/1.2 var(--display); letter-spacing: -.01em; color: var(--ink); }
-.waiting .table { align-items: flex-end; }
-@media (max-width: 760px) { .home .waiting { grid-template-columns: minmax(0, 1fr); margin-bottom: 32px; } .waiting .table { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } }

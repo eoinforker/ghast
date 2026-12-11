@@ -4,17 +4,16 @@
 import { Entry, ThemeBoard, byTime, isAutomatic, isVideoFile } from './types';
 import { isFilmLink } from './embed';
 
-export type TypeID = 'all' | 'images' | 'notes' | 'links' | 'video' | 'decisions';
+export type TypeID = 'all' | 'images' | 'notes' | 'links' | 'video';
 export type SortID = 'new' | 'old' | 'yours';
 export interface Filter { type: TypeID; sort: SortID }
 export const DEFAULT_FILTER: Filter = { type: 'all', sort: 'new' };
 
-export const TYPES: [TypeID, string][] = [['all', 'All'], ['images', 'Images'], ['notes', 'Notes'], ['links', 'Links'], ['video', 'Video'], ['decisions', 'Decisions']];
+export const TYPES: [TypeID, string][] = [['all', 'All'], ['images', 'Images'], ['notes', 'Notes'], ['links', 'Links'], ['video', 'Video']];
 export const SORTS: [SortID, string][] = [['new', 'Newest'], ['old', 'Oldest'], ['yours', 'Your order']];
 
 /** What kind of thing a block is, as the filter names it. */
 export function typeOf(e: Entry): Exclude<TypeID, 'all'> {
-  if (e.kind === 'decision') return 'decisions';
   if (e.kind === 'recording' || isVideoFile(e.mediaFile)) return 'video';
   // A link to a film (YouTube, Vimeo, …) is a video, though what is drawn for it is its poster.
   if (e.kind !== 'note' && e.kind !== 'text' && isFilmLink(e.link)) return 'video';
@@ -37,7 +36,7 @@ export function filterLabel(f: Filter): string {
 
 /** How many of each kind there are, for the menu. */
 export function typeCounts(entries: Entry[]): Record<TypeID, number> {
-  const out: Record<TypeID, number> = { all: 0, images: 0, notes: 0, links: 0, video: 0, decisions: 0 };
+  const out: Record<TypeID, number> = { all: 0, images: 0, notes: 0, links: 0, video: 0 };
   for (const e of entries) { out.all++; out[typeOf(e)]++; }
   return out;
 }

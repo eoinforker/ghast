@@ -1,0 +1,60 @@
+/* Desktop-only capture island and screen-capture overlay styles.
+   Imported exclusively by src/renderer/main.tsx so the web bundle omits all desktop overlay CSS. */
+
+@media (prefers-reduced-motion: reduce) {
+  .island .rec .dot, .island .say .dot { animation: none; }
+}
+
+/* The island: one small dark pill, whatever the theme, like the notch it grows from. */
+body.island-body { background: transparent; }
+.island { position: absolute; top: 0; left: 50%; width: 100%; max-width: 100%; transform: translate(-50%, calc(var(--rise) * -1)); transform-origin: 50% 0; opacity: 0; pointer-events: none; transition: transform var(--t-quick) var(--ease-exit), opacity var(--t-quick) var(--ease-exit); color: #f4f4f4; font: 13px/1.35 var(--sans); padding: 0 10px 14px; --ghost: #fff; --ghost-eye: #0c0d10; }
+/* The island comes down its few pixels as it fades in, and leaves quicker, by fading (MOTION.md 3.17). */
+.island.open { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; transition-duration: var(--t-gentle); transition-timing-function: var(--ease); }
+.island > * { background: #0c0d10; border-radius: 0 0 var(--r) var(--r); box-shadow: var(--sh-3); width: 100%; }
+.island:not(.mac) { padding-top: 2px; }
+.island:not(.mac) > * { border-radius: var(--r); box-shadow: var(--sh-3); }
+.island .row { display: flex; align-items: center; gap: 10px; padding: 12px 16px; min-height: 46px; color: inherit; }
+.island .row .grow { flex: 1; color: inherit; font-weight: 500; }
+.island .row b { margin-left: auto; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+.island .x { color: rgba(255, 255, 255, .5); font-size: 12px; }
+@media (hover: hover) and (pointer: fine) { .island .x:hover { color: #fff; } }
+.island .mark { color: #ffe14d; flex: none; }
+.island .card { padding: 12px 14px 12px; display: grid; gap: 10px; }
+.island .top { display: flex; gap: 11px; align-items: center; }
+.island .top img, .island .ph { width: 62px; height: 44px; object-fit: cover; background: #1c1c1c; flex: none; display: grid; place-items: center; color: rgba(255, 255, 255, .5); font: 16px var(--serif); outline: 1px solid rgba(255, 255, 255, .14); }
+.island .what { display: grid; min-width: 0; flex: 1; gap: 1px; }
+.island .kept { display: flex; align-items: center; gap: 5px; font: 500 12px var(--sans); text-transform: none; letter-spacing: 0; color: var(--g); font-variant-numeric: tabular-nums; }
+.island .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.island .pin { color: rgba(255, 255, 255, .35); width: 28px; height: 28px; border-radius: var(--r); display: grid; place-items: center; font-size: 12px; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .island .pin:hover { background: rgba(255, 255, 255, .1); } }
+.island .pin.on { background: var(--mark); color: var(--mark-ink); }
+.island form { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .08); border-radius: var(--r); padding: 0 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.island form:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+.island form input { flex: 1; background: none; border: 0; padding: 9px 0; color: #fff; font: italic 400 17px/1.3 var(--serif); outline: none; }
+.island form input::placeholder { font: 400 14px var(--sans); font-style: normal; letter-spacing: 0; color: rgba(255, 255, 255, .5); }
+.island .said { font: italic 400 15px/1.3 var(--serif); }
+.island .say .hint { font: 400 11.5px var(--sans); }
+.island .commit img, .island .commit .ph { border-radius: 0; }
+.island kbd { background: rgba(255, 255, 255, .1); border-color: transparent; color: rgba(255, 255, 255, .6); }
+.island .rec .dot { background: var(--rec); width: 9px; height: 9px; animation: breathe var(--t-breathe) ease-in-out infinite; }
+.island .time { font: 13px var(--mono); flex: 1; }
+.island .stop { background: #fff; color: #000; padding: 4px 12px; border-radius: var(--r); font-weight: 600; font-size: 12px; }
+.island .chips { display: flex; flex-wrap: nowrap; gap: var(--s1); overflow-x: auto; scrollbar-width: none; }
+.island .chips button { flex: none; height: 24px; padding: 0 var(--s2); border-radius: 999px; background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .72); font-size: 11.5px; white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.island .chips button.on { background: #fff; color: #0a0a0a; font-weight: 500; }
+
+/* Capture mode overlay */
+body.overlay-body { background: #000; cursor: crosshair; }
+.ov { position: fixed; inset: 0; cursor: crosshair; touch-action: none; }
+.ov-shot { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ov-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .38); pointer-events: none; }
+.ov-sel { position: absolute; outline: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4); pointer-events: none; }
+.ov.record .ov-sel { outline-color: var(--rec); }
+.ov-size { position: absolute; left: 0; top: 100%; margin-top: 6px; font: 10.5px var(--mono); background: rgba(12, 13, 16, .86); color: #fff; padding: 2px 6px; border-radius: var(--r); white-space: nowrap; }
+.ov-bar { position: absolute; bottom: 44px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 14px; background: rgba(12, 13, 16, .94); color: #fff; padding: 8px 14px 8px 8px; border-radius: var(--r); box-shadow: var(--sh-3); cursor: default; animation: rise-in var(--t-gentle) var(--ease); }
+.ov-bar .seg { background: rgba(255, 255, 255, .1); }
+.ov-bar .seg button { color: rgba(255, 255, 255, .7); display: inline-flex; align-items: center; gap: 6px; }
+.ov-bar .seg button.on { background: #fff; color: #0c0d10; box-shadow: none; }
+.ov-bar .dot { background: var(--rec); width: 7px; height: 7px; }
+.ov-hint { font-size: 12px; color: rgba(255, 255, 255, .65); }
+.ov-bar kbd { background: rgba(255, 255, 255, .12); border-color: transparent; color: #fff; }

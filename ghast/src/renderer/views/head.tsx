@@ -1,32 +1,35 @@
 import { useMemo } from 'react';
-import { cleanEdits } from '../../core/memory';
-import { roomsOf } from '../../core/rooms';
-import { StdDeadEnd, Standards as Doc, buildStandards, deadEndKind } from '../../core/standards';
+import { mergePalettes } from '../../core/cover';
 import { Entry, ProjectMeta } from '../../core/types';
-import { AppState } from '../api';
-import { Block, Empty, Icon, press } from '../parts';
+import { useColours } from '../colours';
+import { Icon, I, press } from '../parts';
 
 /** Keeps the person's own capitalisation intact across project and library headings. */
 export const lower = (name: string) => name;
 
-/** A project's standards, worked out once per change from the window's state (the same document as the Standards view). */
-export function useStandards(state: AppState | null, scope: string | null): Doc | null {
-  return useMemo(() => state && scope ? buildStandards({ entries: state.entries, projects: state.projects, rooms: roomsOf(state.themes), edits: cleanEdits(state.settings.memory), scope, audience: 'self' }) : null,
-    [state?.entries, state?.projects, state?.themes, state?.settings.memory, scope]);
-}
-
 /**
  * The head of a collection: its name, item count, optional description,
- * extracted palette swatches (click any colour to filter in Search), and Share / Live garden pill.
+ * extracted palette swatches (click any colour to filter this collection in-place),
+ * removable active colour pill, and Share / Shared pill.
  */
-export function ProjectHead({ meta, entries, doc, onAbout, onStandards, onColor, onShare }: {
-  meta: ProjectMeta; entries: Entry[]; doc: Doc; only?: string | null;
-  onStandard?: (label: string, ids: string[]) => void; onAbout: () => void;
-  onStandards?: () => void; onBoard?: () => void; onColor?: (hex: string) => void; onShare?: () => void;
+export function ProjectHead({ meta, entries, activeColor, filteredCount, onAbout, onColorToggle, onShare }: {
+  meta: ProjectMeta;
+  entries: Entry[];
+  activeColor?: string | null;
+  filteredCount?: number;
+  onAbout: () => void;
+  onColorToggle?: (hex: string) => void;
+  onShare?: () => void;
 }) {
+  useColours(entries);
   const kept = entries.length;
-  const facts = kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty';
-  const swatches = doc.palette.slice(0, 5);
+  const facts = activeColor && filteredCount !== undefined
+    ? `${filteredCount.toLocaleString()} of ${kept.toLocaleString()} item${kept === 1 ? '' : 's'}`
+    : kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty';
+  const swatches = useMemo(
+    () => mergePalettes([...entries].reverse().map(e => e.colours ?? []).filter(c => c.length > 0), 5),
+    [entries],
+  );
   const showTaste = kept >= 1 && (swatches.length > 0 || (!meta.example && !!onShare));
   return (
     <header className="head proj-head">
@@ -34,6 +37,19 @@ export function ProjectHead({ meta, entries, doc, onAbout, onStandards, onColor,
         <div className="head-row">
           <h1 className="head-name"><span>{meta.name}</span>{meta.example && <em className="ex-tag" title="This collection came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
           <p className="head-meta">{facts}</p>
+          {activeColor && onColorToggle && (
+            <button
+              type="button"
+              className="ts-color-chip"
+              onClick={() => onColorToggle(activeColor)}
+              aria-label={`Clear colour filter ${activeColor.toUpperCase()}`}
+              title="Clear colour filter"
+            >
+              <i style={{ background: activeColor }} aria-hidden="true" />
+              <span>{activeColor.toUpperCase()}</span>
+              <Icon d={I.close} size={10} />
+            </button>
+          )}
           {!meta.about && (
             <button type="button" className="head-about none" aria-label="Add a collection description" onClick={onAbout}>Add description</button>
           )}
@@ -43,20 +59,24 @@ export function ProjectHead({ meta, entries, doc, onAbout, onStandards, onColor,
           <div className="taste-strip" role="group" aria-label="Collection palette and sharing">
             {swatches.length > 0 && (
               <div className="ts-pal" role="group" aria-label="Extracted palette">
-                {swatches.map(s => (
-                  <button
-                    key={s.hex}
-                    type="button"
-                    className="ts-sw"
-                    style={{ background: s.hex }}
-                    title={`Search ${s.hex}`}
-                    aria-label={`Search colour ${s.hex}`}
-                    onClick={() => onColor ? onColor(s.hex) : onStandards?.()}
-                  />
-                ))}
+                {swatches.map(hex => {
+                  const active = !!activeColor && activeColor.toLowerCase() === hex.toLowerCase();
+                  return (
+                    <button
+                      key={hex}
+                      type="button"
+                      className={`ts-sw${active ? ' on' : ''}`}
+                      style={{ background: hex }}
+                      aria-pressed={active}
+                      title={active ? `Clear colour filter ${hex.toUpperCase()}` : `Filter by ${hex.toUpperCase()}`}
+                      aria-label={active ? `Clear colour filter ${hex.toUpperCase()}` : `Filter by colour ${hex.toUpperCase()}`}
+                      onClick={() => onColorToggle?.(hex)}
+                    />
+                  );
+                })}
               </div>
             )}
-            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? 'Live garden' : 'Share'}</button>}
+            {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? 'Shared' : 'Share'}</button>}
           </div>
         )}
       </div>
@@ -76,29 +96,6 @@ export function LibHead({ title, facts, children }: { title: string; facts?: str
       </div>
       {children}
     </header>
-  );
-}
-
-/** "Showing the captures behind a standard", with the way back to all of them. */
-export function OnlyLine({ label, n, onAll }: { label: string; n: number; onAll: () => void }) {
-  return (
-    <p className="only-line" role="status"><span>{n} item{n === 1 ? '' : 's'} behind <i>{label}</i></span><button onClick={onAll}>Show all</button></p>
-  );
-}
-
-/** What was tried and let go: the Timeline's "Tried and dropped", so nobody walks back into it. */
-export function DeadEnds({ list, byId, onOpen, all }: { list: StdDeadEnd[]; byId: Map<string, Entry>; onOpen: (id: string, e: React.MouseEvent) => void; /** Every one, as a page of its own. */ all?: boolean }) {
-  if (!list.length) return all ? <Empty title="Nothing tried and dropped yet"><p className="quiet">Mark any item Dropped to keep track of ideas you explored and set aside.</p></Empty> : null;
-  return (
-    <section className="dead-ends" aria-labelledby="dead-h">
-      <h2 id="dead-h" className="sec-h">Tried and dropped</h2>
-      <div className="blocks grid">
-        {list.slice(0, all ? 200 : 12).map(d => {
-          const e = byId.get(d.cite.id);
-          return <div key={d.cite.id + d.how} title={deadEndKind(d.how)}>{e ? <Block entry={e} why onClick={ev => onOpen(e.id, ev)} /> : null}</div>;
-        })}
-      </div>
-    </section>
   );
 }
 
