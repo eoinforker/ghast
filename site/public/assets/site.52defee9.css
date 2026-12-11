@@ -988,13 +988,11 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
   .gwin-hover:hover .gwin-eyes:not(.is-arcs) .gw-arcs { opacity: 1; }
 }
 
-/* The footer's wordmark: the name carved out of a sheet of paper, rendered as a lit picture, edge to edge. */
-.foot-word { margin: 56px 0 0; line-height: 0; user-select: none; pointer-events: none; }
-.foot-word img { display: block; width: 100%; height: auto; }
-.foot-word .fw-d { display: none; }
-:root[data-theme=dark] .foot-word .fw-l { display: none; }
-:root[data-theme=dark] .foot-word .fw-d { display: block; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .foot-word .fw-l { display: none; } :root:not([data-theme=light]) .foot-word .fw-d { display: block; } }
+/* The footer's wordmark: the name very large and quiet, the ghost looking over it */
+.foot-word { position: relative; max-width: 1180px; margin: 8px auto 0; padding: 0 clamp(20px, 3vw, 40px); overflow: hidden; user-select: none; pointer-events: none; }
+.fw-name { position: relative; z-index: 1; isolation: isolate; display: inline-block; font: 400 min(41vw, 500px)/.8 var(--say); letter-spacing: -.065em; color: var(--fill-2, #ececea); padding-top: .2em; padding-bottom: .16em; }
+.fw-ghost { position: absolute; z-index: -1; left: var(--fw-x, 1.5em); top: .205em; width: .3em; color: var(--ink); --br-eye: var(--bg); }
+.fw-g { display: block; width: 100%; height: auto; }
 .br-windows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .br-win { margin: 0; padding: clamp(22px, 3vw, 40px) clamp(18px, 2.4vw, 32px) 18px; border-radius: var(--r); background: var(--fill); display: grid; gap: 18px; --bg: var(--fill); }
 .br-win .gwin { width: min(100%, 220px); margin: 0 auto; }

@@ -338,7 +338,6 @@ describe('website', () => {
       if (src.startsWith('/shots/ex-')) { expect(entries.some((e: any) => e.imageFile === `demo-${src.slice(10, -5)}.jpg`), src).toBe(true); continue; }
       if (src.startsWith('/photos/guests/')) { expect(guests, src).toContain(src.slice(15).replace(/\.\w+$/, '')); continue; }
       if (src.startsWith('/photos/')) { expect(credits, src).toContain('`' + src.slice(8) + '`'); continue; }
-      if (/^\/brand-assets\/foot-(light|dark)-2880\.webp$/.test(src)) continue; // the footer's carved wordmark
       expect(src, 'a picture of the app').toMatch(/^\/shots\/(blocks|evolution|block|themes|web-room|agent)(-light|-dark)?\.webp$/);
     }
     // No made-up screens and no generated tells: no numbered labels, no counts of reasons, no hex codes in visible copy.
