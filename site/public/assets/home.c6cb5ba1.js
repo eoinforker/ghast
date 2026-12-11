@@ -250,12 +250,26 @@
       var isGarden = mode === 'garden';
 
       if (animateSwap && !isGarden && prev !== mode && root.classList.contains('motion')) {
-        vp.classList.add('is-swapping');
+        var items = canvas ? $$('.ly-item', canvas) : [];
+        var first = items.map(function (el) { return el.getBoundingClientRect(); });
         vp.setAttribute('data-ly-state', mode);
+        var last = items.map(function (el) { return el.getBoundingClientRect(); });
+        items.forEach(function (el, i) {
+          var f = first[i], l = last[i];
+          if (!f || !l || !l.width || !l.height) return;
+          var dx = f.left - l.left, dy = f.top - l.top;
+          var sx = f.width / l.width, sy = f.height / l.height;
+          el.style.transition = 'none';
+          el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')';
+        });
         void vp.offsetWidth;
-        requestAnimationFrame(function () { vp.classList.remove('is-swapping'); });
+        requestAnimationFrame(function () {
+          items.forEach(function (el, i) {
+            el.style.transition = 'transform 520ms cubic-bezier(.22, 1, .36, 1) ' + (i * 35) + 'ms';
+            el.style.transform = 'translate3d(0,0,0) scale(1,1)';
+          });
+        });
       } else {
-        vp.classList.remove('is-swapping');
         vp.setAttribute('data-ly-state', mode);
       }
 
@@ -292,7 +306,7 @@
       }
     };
 
-    var demo = { card: card, ms: 3600, step: function () { activate(idx + 1, true); }, lock: null };
+    var demo = { card: card, ms: 3400, step: function () { activate(idx + 1, true); }, lock: null };
     bentoDemos.push(demo);
 
     btns.forEach(function (btn, i) {
@@ -303,72 +317,113 @@
     });
   });
 
-  // Section 3 Card 3: Import in one click clockwise 6-platform orbit (1.8s cycle).
+  // Section 3 Card 3: Import in one click — physical converge-into-Ghast, rotate, & bloom choreography.
   $$('[data-import-card]').forEach(function (card) {
+    var orbit = card.querySelector('.imp-orbit');
     var badges = $$('[data-imp-label]', card);
     var out = card.querySelector('[data-imp-out]');
     var idx = 0;
+    var stepAngle = 0;
     var fadeTimer = 0;
+    var gatherTimer = 0;
 
-    var pick = function (nextIdx, animateOut) {
+    var placeRing = function (offsetSteps) {
+      if (!orbit || !badges.length) return;
+      var radius = orbit.offsetWidth && orbit.offsetWidth < 220 ? 74 : 90;
+      badges.forEach(function (b, i) {
+        var deg = ((i + offsetSteps) * (360 / badges.length)) - 90;
+        var rad = deg * Math.PI / 180;
+        var x = Math.cos(rad) * radius;
+        var y = Math.sin(rad) * radius;
+        b.style.setProperty('--ix', x.toFixed(1) + 'px');
+        b.style.setProperty('--iy', y.toFixed(1) + 'px');
+      });
+    };
+
+    var pick = function (nextIdx, animateOut, withConverge) {
       if (!badges.length) return;
       idx = ((nextIdx % badges.length) + badges.length) % badges.length;
       var b = badges[idx];
       var text = b.getAttribute('data-imp-label') || '';
-      badges.forEach(function (x) {
-        var on = x === b;
-        x.classList.toggle('is-on', on);
-        x.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      if (!out) return;
-      if (animateOut && root.classList.contains('motion')) {
-        clearTimeout(fadeTimer);
-        out.classList.add('is-fading');
-        fadeTimer = setTimeout(function () {
+
+      var applyActive = function () {
+        badges.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle('is-on', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (!out) return;
+        if (animateOut && root.classList.contains('motion')) {
+          clearTimeout(fadeTimer);
+          out.classList.add('is-fading');
+          fadeTimer = setTimeout(function () {
+            out.textContent = text;
+            out.classList.remove('is-fading');
+          }, 90);
+        } else {
           out.textContent = text;
-          out.classList.remove('is-fading');
-        }, 90);
+        }
+      };
+
+      if (withConverge && orbit && root.classList.contains('motion')) {
+        clearTimeout(gatherTimer);
+        orbit.classList.add('is-gathered');
+        gatherTimer = setTimeout(function () {
+          stepAngle += 1;
+          placeRing(stepAngle);
+          applyActive();
+          orbit.classList.remove('is-gathered');
+        }, 620);
       } else {
-        out.textContent = text;
+        clearTimeout(gatherTimer);
+        if (orbit) orbit.classList.remove('is-gathered');
+        applyActive();
       }
     };
 
-    var demo = { card: card, ms: 1800, step: function () { pick(idx + 1, true); }, lock: null };
+    placeRing(0);
+    win.addEventListener('resize', function () { placeRing(stepAngle); });
+
+    var demo = { card: card, ms: 2400, step: function () { pick(idx + 1, true, true); }, lock: null };
     bentoDemos.push(demo);
 
     badges.forEach(function (b, i) {
       b.addEventListener('click', function () {
         if (demo.lock) demo.lock();
-        pick(i, true);
+        pick(i, true, true);
       });
-      b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(i, true); });
-      b.addEventListener('focus', function () { pick(i, false); });
+      b.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse' && (!orbit || !orbit.classList.contains('is-gathered'))) {
+          pick(i, true, false);
+        }
+      });
+      b.addEventListener('focus', function () {
+        if (!orbit || !orbit.classList.contains('is-gathered')) pick(i, false, false);
+      });
     });
+
+    var center = card.querySelector('.imp-center');
+    if (center) {
+      center.addEventListener('click', function () {
+        if (demo.lock) demo.lock();
+        pick(idx + 1, true, true);
+      });
+    }
   });
 
-  // Section 3 Card 4: Hide AI (Show -> Blur -> Hide) segmented toggle (2.6s cycle).
+  // Section 3 Card 4: Hide AI (Show -> Blur -> Hide) smooth flex collapse/expand (2.6s cycle).
   $$('[data-ai-card]').forEach(function (card) {
     var frame = card.querySelector('[data-ai-state]');
     var btns = $$('[data-ai-mode]', card);
     if (!frame) return;
     var idx = 1; // Starts on Blur in static HTML, cycles Show -> Blur -> Hide smoothly.
 
-    var activate = function (nextIdx, animateSwap) {
+    var activate = function (nextIdx) {
       if (!btns.length) return;
       idx = ((nextIdx % btns.length) + btns.length) % btns.length;
       var btn = btns[idx];
-      var prev = frame.getAttribute('data-ai-state');
       var mode = btn.getAttribute('data-ai-mode');
-
-      if (animateSwap && (mode === 'hide' || prev === 'hide') && prev !== mode && root.classList.contains('motion')) {
-        frame.classList.add('is-swapping');
-        frame.setAttribute('data-ai-state', mode);
-        void frame.offsetWidth;
-        requestAnimationFrame(function () { frame.classList.remove('is-swapping'); });
-      } else {
-        frame.classList.remove('is-swapping');
-        frame.setAttribute('data-ai-state', mode);
-      }
+      frame.setAttribute('data-ai-state', mode);
 
       btns.forEach(function (b) {
         var on = b === btn;
@@ -377,13 +432,13 @@
       });
     };
 
-    var demo = { card: card, ms: 2600, step: function () { activate(idx + 1, true); }, lock: null };
+    var demo = { card: card, ms: 2600, step: function () { activate(idx + 1); }, lock: null };
     bentoDemos.push(demo);
 
     btns.forEach(function (btn, i) {
       btn.addEventListener('click', function () {
         if (demo.lock) demo.lock();
-        activate(i, true);
+        activate(i);
       });
     });
   });
