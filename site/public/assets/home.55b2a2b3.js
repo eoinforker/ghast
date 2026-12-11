@@ -218,7 +218,7 @@
       }
     };
 
-    var demo = { card: card, ms: 2800, step: function () { activate(idx + 1, true); }, lock: null };
+    var demo = { card: card, ms: 5800, delay: 1400, step: function () { activate(idx + 1, true); }, lock: null };
     bentoDemos.push(demo);
 
     btns.forEach(function (btn, i) {
@@ -229,7 +229,7 @@
     });
   });
 
-  // Section 3 Card 2: Grid | Board | Garden live switcher (gulls grid film + sunset garden film, 3.6s cycle).
+  // Section 3 Card 2: Grid | Board | Garden live switcher (calm 6.4s cycle, 840ms FLIP glide).
   $$('[data-layout-card]').forEach(function (card) {
     var btns = $$('[data-ly-mode]', card);
     var vp = card.querySelector('[data-ly-state]');
@@ -265,7 +265,7 @@
         void vp.offsetWidth;
         requestAnimationFrame(function () {
           items.forEach(function (el, i) {
-            el.style.transition = 'transform 520ms cubic-bezier(.22, 1, .36, 1) ' + (i * 35) + 'ms';
+            el.style.transition = 'transform 840ms cubic-bezier(.22, 1, .36, 1) ' + (i * 55) + 'ms';
             el.style.transform = 'translate3d(0,0,0) scale(1,1)';
           });
         });
@@ -306,7 +306,7 @@
       }
     };
 
-    var demo = { card: card, ms: 3400, step: function () { activate(idx + 1, true); }, lock: null };
+    var demo = { card: card, ms: 6400, delay: 3600, step: function () { activate(idx + 1, true); }, lock: null };
     bentoDemos.push(demo);
 
     btns.forEach(function (btn, i) {
@@ -317,106 +317,184 @@
     });
   });
 
-  // Section 3 Card 3: Import in one click — physical converge-into-Ghast, rotate, & bloom choreography.
+  // Section 3 Card 3: Import in one click — calm 7.2s spiral converge, overlapping center deck, and bloom.
+  var orbitControllers = [];
   $$('[data-import-card]').forEach(function (card) {
     var orbit = card.querySelector('.imp-orbit');
+    var center = card.querySelector('.imp-center');
     var badges = $$('[data-imp-label]', card);
     var out = card.querySelector('[data-imp-out]');
-    var idx = 0;
-    var stepAngle = 0;
-    var fadeTimer = 0;
-    var gatherTimer = 0;
+    if (!orbit || !badges.length) return;
 
-    var placeRing = function (offsetSteps) {
-      if (!orbit || !badges.length) return;
-      var radius = orbit.offsetWidth && orbit.offsetWidth < 220 ? 74 : 90;
-      badges.forEach(function (b, i) {
-        var deg = ((i + offsetSteps) * (360 / badges.length)) - 90;
-        var rad = deg * Math.PI / 180;
-        var x = Math.cos(rad) * radius;
-        var y = Math.sin(rad) * radius;
-        b.style.setProperty('--ix', x.toFixed(1) + 'px');
-        b.style.setProperty('--iy', y.toFixed(1) + 'px');
-      });
+    // Organic per-badge micro-offsets & tilts when stacked into the center pile (Cosmos-style tactile deck).
+    var stackOffsets = [
+      { x: -6,  y: -13, r: -8 },
+      { x: 12,  y: -8,  r: 7 },
+      { x: 8,   y: 5,   r: -4 },
+      { x: -4,  y: 13,  r: 8 },
+      { x: -14, y: 7,   r: -7 },
+      { x: -15, y: -6,  r: 6 }
+    ];
+    // Smooth cubic ease-in-out (0..1 -> 0..1, zero overshoot).
+    var easeIO = function (t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     };
 
-    var pick = function (nextIdx, animateOut, withConverge) {
-      if (!badges.length) return;
-      idx = ((nextIdx % badges.length) + badges.length) % badges.length;
-      var b = badges[idx];
-      var text = b.getAttribute('data-imp-label') || '';
+    // 7.2s calm breath: 3.1s slow orbital drift -> 1.4s spiral in -> 1.25s stacked hold -> 1.45s spiral out.
+    var CYCLE = 7200;
+    var T_DRIFT = 3100;
+    var T_IN = 4500;
+    var T_HOLD = 5750;
+    var elapsed = 900; // Start slightly into the calm drift so the first gather arrives after ~2.2s on screen.
+    var lastTs = 0;
+    var rafId = 0;
+    var active = false;
+    var topIdx = 2; // Chrome leads the first stack, then advances calmly every cycle.
+    var lastCycle = 0;
+    var fadeTimer = 0;
+    var currentLabelIdx = 0;
 
-      var applyActive = function () {
-        badges.forEach(function (x) {
-          var on = x === b;
-          x.classList.toggle('is-on', on);
-          x.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        if (!out) return;
-        if (animateOut && root.classList.contains('motion')) {
-          clearTimeout(fadeTimer);
-          out.classList.add('is-fading');
-          fadeTimer = setTimeout(function () {
-            out.textContent = text;
-            out.classList.remove('is-fading');
-          }, 90);
-        } else {
+    var setLabel = function (idx, animateOut) {
+      var next = ((idx % badges.length) + badges.length) % badges.length;
+      if (next === currentLabelIdx && out && out.textContent) return;
+      currentLabelIdx = next;
+      var text = badges[next].getAttribute('data-imp-label') || '';
+      badges.forEach(function (b, i) {
+        var on = i === next;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (!out) return;
+      if (animateOut && root.classList.contains('motion')) {
+        clearTimeout(fadeTimer);
+        out.classList.add('is-fading');
+        fadeTimer = setTimeout(function () {
           out.textContent = text;
-        }
-      };
-
-      if (withConverge && orbit && root.classList.contains('motion')) {
-        clearTimeout(gatherTimer);
-        orbit.classList.add('is-gathered');
-        gatherTimer = setTimeout(function () {
-          stepAngle += 1;
-          placeRing(stepAngle);
-          applyActive();
-          orbit.classList.remove('is-gathered');
-        }, 620);
+          out.classList.remove('is-fading');
+        }, 160);
       } else {
-        clearTimeout(gatherTimer);
-        if (orbit) orbit.classList.remove('is-gathered');
-        applyActive();
+        out.textContent = text;
       }
     };
 
-    placeRing(0);
-    win.addEventListener('resize', function () { placeRing(stepAngle); });
+    var renderAt = function (ms) {
+      var cycleNum = Math.floor(ms / CYCLE);
+      if (cycleNum !== lastCycle) {
+        lastCycle = cycleNum;
+        topIdx = (topIdx + 1) % badges.length;
+      }
+      var phase = ms % CYCLE;
+      var baseR = orbit.offsetWidth && orbit.offsetWidth < 200 ? 58 : 72;
+      var gather = 0; // 0 = open hexagonal ring, 1 = tight stacked center deck
+      var angleInCycle = 0; // 0..60deg per calm breath
 
-    var demo = { card: card, ms: 2400, step: function () { pick(idx + 1, true, true); }, lock: null };
-    bentoDemos.push(demo);
+      if (phase < T_DRIFT) {
+        var p = phase / T_DRIFT;
+        gather = 0;
+        angleInCycle = p * 14;
+      } else if (phase < T_IN) {
+        var p = easeIO((phase - T_DRIFT) / (T_IN - T_DRIFT));
+        gather = p;
+        angleInCycle = 14 + p * 23;
+        if (p > 0.55) setLabel(topIdx, true);
+      } else if (phase < T_HOLD) {
+        gather = 1;
+        angleInCycle = 37;
+        setLabel(topIdx, true);
+      } else {
+        var p = easeIO((phase - T_HOLD) / (CYCLE - T_HOLD));
+        gather = 1 - p;
+        angleInCycle = 37 + p * 23;
+      }
+
+      var totalDeg = cycleNum * 60 + angleInCycle;
+      var ringR = baseR * (1 - gather);
+
+      if (center) {
+        var cOp = 0.22 * (1 - Math.min(1, gather * 1.35));
+        var cSc = 1 - gather * 0.28;
+        center.style.opacity = cOp.toFixed(3);
+        center.style.transform = 'scale(' + cSc.toFixed(3) + ')';
+      }
+
+      badges.forEach(function (b, i) {
+        var deg = i * (360 / badges.length) - 90 + totalDeg;
+        var rad = deg * Math.PI / 180;
+        var ox = Math.cos(rad) * ringR;
+        var oy = Math.sin(rad) * ringR;
+        var st = stackOffsets[i % stackOffsets.length];
+        var isTop = i === topIdx;
+        var sx = (isTop ? 2 : st.x) * gather;
+        var sy = (isTop ? 2 : st.y) * gather;
+        var x = ox + sx;
+        var y = oy + sy;
+        var rot = (isTop ? 0 : st.r) * gather;
+        var sc = 1 + (isTop ? 0.08 : -0.04) * gather;
+        // Layer front badge cleanly on top of the stacked pile during gather.
+        var depth = isTop ? 8 : 2 + ((i - topIdx + badges.length) % badges.length);
+        b.style.zIndex = String(depth);
+        b.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
+      });
+    };
+
+    var tick = function (ts) {
+      if (!active) return;
+      if (lastTs) {
+        var dt = Math.min(64, ts - lastTs);
+        elapsed += dt;
+      }
+      lastTs = ts;
+      renderAt(elapsed);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    var ctrl = {
+      card: card,
+      seen: false,
+      sync: function () {
+        var shouldRun = ctrl.seen && !doc.hidden && root.classList.contains('motion');
+        if (shouldRun && !active) {
+          active = true;
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+        } else if (!shouldRun && active) {
+          active = false;
+          cancelAnimationFrame(rafId);
+        }
+      }
+    };
+    orbitControllers.push(ctrl);
+
+    var triggerGatherFor = function (i) {
+      topIdx = ((i % badges.length) + badges.length) % badges.length;
+      setLabel(topIdx, true);
+      if (!root.classList.contains('motion')) return;
+      // Smoothly jump into the start of the spiral-in phase if currently drifting.
+      var curCycle = Math.floor(elapsed / CYCLE);
+      var phase = elapsed % CYCLE;
+      if (phase < T_DRIFT || phase >= T_HOLD) {
+        elapsed = curCycle * CYCLE + T_DRIFT;
+      }
+      renderAt(elapsed);
+    };
 
     badges.forEach(function (b, i) {
-      b.addEventListener('click', function () {
-        if (demo.lock) demo.lock();
-        pick(i, true, true);
-      });
-      b.addEventListener('pointerenter', function (e) {
-        if (e.pointerType === 'mouse' && (!orbit || !orbit.classList.contains('is-gathered'))) {
-          pick(i, true, false);
-        }
-      });
-      b.addEventListener('focus', function () {
-        if (!orbit || !orbit.classList.contains('is-gathered')) pick(i, false, false);
-      });
+      b.addEventListener('click', function () { triggerGatherFor(i); });
+      b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') setLabel(i, true); });
+      b.addEventListener('focus', function () { setLabel(i, false); });
     });
-
-    var center = card.querySelector('.imp-center');
     if (center) {
-      center.addEventListener('click', function () {
-        if (demo.lock) demo.lock();
-        pick(idx + 1, true, true);
-      });
+      center.addEventListener('click', function () { triggerGatherFor(topIdx + 1); });
     }
+    win.addEventListener('resize', function () { if (root.classList.contains('motion')) renderAt(elapsed); });
   });
 
-  // Section 3 Card 4: Hide AI (Show -> Blur -> Hide) smooth flex collapse/expand (2.6s cycle).
+  // Section 3 Card 4: Hide AI (Show -> Blur -> Hide) calm 5.4s cycle.
   $$('[data-ai-card]').forEach(function (card) {
     var frame = card.querySelector('[data-ai-state]');
     var btns = $$('[data-ai-mode]', card);
     if (!frame) return;
-    var idx = 1; // Starts on Blur in static HTML, cycles Show -> Blur -> Hide smoothly.
+    var idx = 1; // Starts on Blur in static HTML, cycles Show -> Blur -> Hide calmly.
 
     var activate = function (nextIdx) {
       if (!btns.length) return;
@@ -432,7 +510,7 @@
       });
     };
 
-    var demo = { card: card, ms: 2600, step: function () { activate(idx + 1); }, lock: null };
+    var demo = { card: card, ms: 5400, delay: 2500, step: function () { activate(idx + 1); }, lock: null };
     bentoDemos.push(demo);
 
     btns.forEach(function (btn, i) {
@@ -552,14 +630,21 @@
   frame();
 
   // Living bento auto-cyclers: run only while visible in viewport and not hovered, focused, or locked by click.
-  if (bentoDemos.length && 'IntersectionObserver' in win) {
+  if ((bentoDemos.length || orbitControllers.length) && 'IntersectionObserver' in win) {
     var cyclers = bentoDemos.map(function (demo) {
-      var state = { demo: demo, seen: false, hovered: false, focused: false, locked: false, timer: 0 };
+      var state = { demo: demo, seen: false, hovered: false, focused: false, locked: false, delayTimer: 0, timer: 0 };
       var sync = function () {
+        clearTimeout(state.delayTimer);
         clearInterval(state.timer);
+        state.delayTimer = 0;
         state.timer = 0;
         if (!state.seen || state.hovered || state.focused || state.locked || doc.hidden) return;
-        state.timer = setInterval(demo.step, demo.ms);
+        var wait = demo.delay || demo.ms;
+        state.delayTimer = setTimeout(function () {
+          if (!state.seen || state.hovered || state.focused || state.locked || doc.hidden) return;
+          demo.step();
+          state.timer = setInterval(demo.step, demo.ms);
+        }, wait);
       };
       state.sync = sync;
       demo.lock = function () { state.locked = true; sync(); };
@@ -574,14 +659,24 @@
     var bio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var c = cyclers.filter(function (x) { return x.demo.card === e.target; })[0];
-        if (!c) return;
-        c.seen = e.isIntersecting;
-        e.target._bentoSeen = e.isIntersecting;
-        c.sync();
+        if (c) {
+          c.seen = e.isIntersecting;
+          e.target._bentoSeen = e.isIntersecting;
+          c.sync();
+        }
+        var o = orbitControllers.filter(function (x) { return x.card === e.target; })[0];
+        if (o) {
+          o.seen = e.isIntersecting;
+          o.sync();
+        }
       });
-    }, { threshold: 0.25 });
+    }, { threshold: 0.2 });
     cyclers.forEach(function (c) { bio.observe(c.demo.card); });
-    doc.addEventListener('visibilitychange', function () { cyclers.forEach(function (c) { c.sync(); }); });
+    orbitControllers.forEach(function (o) { bio.observe(o.card); });
+    doc.addEventListener('visibilitychange', function () {
+      cyclers.forEach(function (c) { c.sync(); });
+      orbitControllers.forEach(function (o) { o.sync(); });
+    });
   }
 
   // Ambient muted videos play only while on screen and while motion is enabled.
