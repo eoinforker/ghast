@@ -41,8 +41,24 @@ fs.copyFileSync('../Resources/Demo/images/mondrian-lozenge.jpg', `${web}/example
 fs.mkdirSync(`${web}/example`, { recursive: true });
 const small = new Set(fs.readdirSync('../Resources/Demo/web'));
 for (const f of small) fs.copyFileSync(`../Resources/Demo/web/${f}`, `${web}/example/${f}`);
-// Contemporary motion and photography shown on the Welcome Gate (src/web/gate.tsx).
-for (const f of ['forker-sunset.mp4', 'forker-sunset.webp', 'forker-bookshop-door.webp', 'forker-rain-crowd.webp']) {
+// Contemporary motion, photography, and modernist prints served same-origin at /app/example/
+// for the Welcome Gate (src/web/gate.tsx) and Curated Staff Gardens (service/src/discover.ts).
+for (const f of [
+  'bodoni-manuale.webp', 'byrne-euclid.webp', 'caslon-specimen.webp',
+  'dow-lily.webp', 'dow-sky-1.webp',
+  'dresser-bottle.webp', 'dresser-pitcher.webp', 'dresser-toast-rack.webp',
+  'forker-blossom.webp', 'forker-bookshop-door.webp', 'forker-bookshop-window.webp',
+  'forker-cafe-window.webp', 'forker-calligraphy.webp', 'forker-coffee.webp',
+  'forker-courtyard.webp', 'forker-crescent.webp',
+  'forker-daisies.mp4', 'forker-daisies.webp',
+  'forker-dawn.mp4', 'forker-dawn.webp',
+  'forker-fisher.webp', 'forker-flock.webp', 'forker-fog-lamps.webp', 'forker-fog-walker.webp',
+  'forker-grass.mp4', 'forker-grass.webp',
+  'forker-gulls.mp4', 'forker-gulls.webp',
+  'forker-leaves.webp', 'forker-pond.webp', 'forker-puddle.webp', 'forker-rain-crowd.webp',
+  'forker-skyline.webp', 'forker-summit.webp',
+  'forker-sunset.mp4', 'forker-sunset.webp',
+]) {
   fs.copyFileSync(`../site/public/photos/${f}`, `${web}/example/${f}`);
 }
 const glasshouse = JSON.parse(fs.readFileSync('../Resources/Demo/entries.json', 'utf8')).filter(e => e.project === 'Glasshouse')

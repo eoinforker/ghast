@@ -98,7 +98,6 @@ export interface DiscoverDeps {
 
 /** Strict allowlist for /api/discover/media?u=... — zero arbitrary host fetching. */
 export const DISCOVER_MEDIA_HOSTS = new Set<string>([
-  'ghast-site.eoinfr7.workers.dev',
   'www.artic.edu',
   'openaccess-cdn.clevelandart.org',
   'images.metmuseum.org',
@@ -347,7 +346,7 @@ interface BuiltInSeed {
 const articThumb = (imageId: string) => `${ARTIC_IIIF}/${imageId}/full/400,/0/default.jpg`;
 const articFull = (imageId: string) => `${ARTIC_IIIF}/${imageId}/full/843,/0/default.jpg`;
 
-const SITE_MEDIA = 'https://ghast-site.eoinfr7.workers.dev/photos/';
+const SITE_MEDIA = '/app/example/';
 const siteImg = (file: string) => `${SITE_MEDIA}${file}`;
 
 const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
@@ -1438,6 +1437,9 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   },
 ];
 
+const directOrProxy = (rawUrl: string): string =>
+  rawUrl.startsWith(SITE_MEDIA) ? rawUrl : mediaProxyUrl(rawUrl);
+
 export const BUILTIN_CATALOG: readonly DiscoveryItem[] = BUILTIN_SEEDS.map(s => ({
   id: s.id,
   title: s.title,
@@ -1446,9 +1448,9 @@ export const BUILTIN_CATALOG: readonly DiscoveryItem[] = BUILTIN_SEEDS.map(s => 
   sourceLabel: `@${s.garden}`,
   sourceUrl: s.sourceUrl,
   kind: s.kind ?? 'image',
-  thumbUrl: mediaProxyUrl(s.thumbRaw),
-  mediaUrl: mediaProxyUrl(s.mediaRaw),
-  ...(s.posterRaw ? { posterUrl: mediaProxyUrl(s.posterRaw) } : {}),
+  thumbUrl: directOrProxy(s.thumbRaw),
+  mediaUrl: directOrProxy(s.mediaRaw),
+  ...(s.posterRaw ? { posterUrl: directOrProxy(s.posterRaw) } : {}),
   width: s.width,
   height: s.height,
   palette: [...s.palette],
@@ -1734,8 +1736,8 @@ function parseArenaBlock(
     sourceLabel: extraTag ? `Are.na · ${extraTag}` : 'Are.na',
     sourceUrl: `https://www.are.na/block/${id}`,
     kind: 'image',
-    thumbUrl: arenaPictureUrl(safeThumb),
-    mediaUrl: arenaPictureUrl(safeMedia),
+    thumbUrl: mediaProxyUrl(safeThumb),
+    mediaUrl: mediaProxyUrl(safeMedia),
     palette: [],
     tags: cleanTags(['arena', garden ?? '', extraTag ?? '', ...q.toLowerCase().split(/\s+/)]),
     ...(garden ? { garden } : {}),

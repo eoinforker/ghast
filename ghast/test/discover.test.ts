@@ -354,11 +354,11 @@ describe('8 Curated Staff Gardens & Day-1 Built-In Catalog', () => {
         expect(item.width).toBeGreaterThan(0);
         expect(item.height).toBeGreaterThan(0);
         expect(item.sourceUrl).toMatch(/^https:\/\//);
-        expect(item.thumbUrl).toMatch(/^\/api\/discover\/media\?u=/);
-        expect(item.mediaUrl).toMatch(/^\/api\/discover\/media\?u=/);
+        expect(item.thumbUrl).toMatch(/^(\/api\/discover\/media\?u=|\/app\/example\/)/);
+        expect(item.mediaUrl).toMatch(/^(\/api\/discover\/media\?u=|\/app\/example\/)/);
         if (handle === 'film') {
           expect(item.kind).toBe('video');
-          expect(item.posterUrl).toMatch(/^\/api\/discover\/media\?u=/);
+          expect(item.posterUrl).toMatch(/^(\/api\/discover\/media\?u=|\/app\/example\/)/);
         }
       }
     }
@@ -372,7 +372,7 @@ describe('8 Curated Staff Gardens & Day-1 Built-In Catalog', () => {
     for (const g of data.gardens) {
       expect(g.covers, g.handle).toHaveLength(3);
       for (const c of g.covers) {
-        expect(c.thumbUrl).toMatch(/^\/api\/discover\/media\?u=/);
+        expect(c.thumbUrl).toMatch(/^(\/api\/discover\/media\?u=|\/app\/example\/)/);
         expect(typeof c.title).toBe('string');
         expect(c.title.length).toBeGreaterThan(0);
         expect(c.palette).toMatch(/^#[0-9a-f]{6}$/);
@@ -437,12 +437,12 @@ describe('Live Multi-Source Federated Discovery & Are.na v2 Search Pass-Through'
     expect(cmaItem.sourceLabel).toBe('Cleveland Museum');
     expect(cmaItem.creator).toBe('French Workshop');
 
-    // Live Are.na public blocks routed through /api/arena/picture?u=... and channels populated
+    // Live Are.na public blocks routed through /api/discover/media?u=... (works logged-out & edge-cached)
     const arenaItem = data.items.find((i: any) => i.source === 'arena');
     expect(arenaItem).toBeDefined();
     expect(arenaItem.sourceLabel).toBe('Are.na');
     expect(arenaItem.sourceUrl).toBe('https://www.are.na/block/77001');
-    expect(arenaItem.thumbUrl).toBe('/api/arena/picture?u=' + encodeURIComponent('https://images.are.na/stairwell-display.jpg'));
+    expect(arenaItem.thumbUrl).toBe('/api/discover/media?u=' + encodeURIComponent('https://images.are.na/stairwell-display.jpg'));
     expect(data.items.some((i: any) => i.id === 'disc-arena-77002')).toBe(false);
 
     expect(data.arenaChannels).toEqual([

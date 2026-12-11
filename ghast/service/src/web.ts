@@ -126,6 +126,7 @@ export function withWeb(inner: (req: Request) => Promise<Response>, o: WebOption
     if (!etag || cacheFor(file) === 'no-cache') { etag = `"${(await sha256(bytes.slice().buffer as ArrayBuffer)).slice(0, 20)}"`; tags.set(file, etag); }
     const headers: Record<string, string> = {
       'content-type': TYPES[ext] ?? asset.type ?? 'application/octet-stream', 'cache-control': cacheFor(file), etag, 'x-content-type-options': 'nosniff',
+      'accept-ranges': 'bytes',
       // Every file of the app carries the policy, so none of them opened on its own can do more than the page can.
       // The worker's own requests are governed by the policy its script arrived with: it may fetch from here, and nothing else.
       'content-security-policy': page ? APP_POLICY : file === '/app/sw.js' ? "default-src 'none'; connect-src 'self'; frame-ancestors 'none'" : "default-src 'none'; frame-ancestors 'none'",
@@ -133,6 +134,23 @@ export function withWeb(inner: (req: Request) => Promise<Response>, o: WebOption
       ...(file === '/app/sw.js' ? { 'service-worker-allowed': '/app/' } : {}),
     };
     if ((req.headers.get('if-none-match') ?? '').split(',').some(t => t.trim().replace(/^W\//, '') === etag)) return new Response(null, { status: 304, headers });
+    const range = req.headers.get('range');
+    if (range && bytes.byteLength > 0) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+      if (m && (m[1] !== '' || m[2] !== '')) {
+        const total = bytes.byteLength;
+        const start = m[1] === '' ? Math.max(0, total - Number(m[2])) : Number(m[1]);
+        const end = m[1] === '' ? total - 1 : m[2] === '' ? total - 1 : Math.min(total - 1, Number(m[2]));
+        if (start >= total || start > end) {
+          return new Response(null, { status: 416, headers: { ...headers, 'content-range': `bytes */${total}` } });
+        }
+        const slice = bytes.subarray(start, end + 1);
+        return new Response(req.method === 'HEAD' ? null : slice as unknown as BodyInit, {
+          status: 206,
+          headers: { ...headers, 'content-range': `bytes ${start}-${end}/${total}`, 'content-length': String(slice.byteLength) },
+        });
+      }
+    }
     return new Response(req.method === 'HEAD' ? null : bytes as unknown as BodyInit, { headers });
   }
 
