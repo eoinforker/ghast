@@ -77,10 +77,32 @@ export interface ArenaChannelHit {
   url: string;
 }
 
+export interface PublicProfileHit {
+  handle: string;
+  name: string;
+  bio: string;
+  avatarUrl?: string;
+  roomCount: number;
+  url: string;
+}
+
+export interface PublicGardenHit {
+  handle: string;
+  name: string;
+  slug: string;
+  title: string;
+  note: string;
+  count: number;
+  covers: string[];
+  url: string;
+}
+
 export interface DiscoveryResponse {
   gardens: StaffGardenMeta[];
   items: DiscoveryItem[];
   arenaChannels: ArenaChannelHit[];
+  profiles?: PublicProfileHit[];
+  publicGardens?: PublicGardenHit[];
   total: number;
   hasMore: boolean;
 }
@@ -1722,9 +1744,14 @@ function parseArenaBlock(
   let thumbHost = '', mediaHost = '';
   try { thumbHost = new URL(safeThumb).hostname.toLowerCase(); mediaHost = new URL(safeMedia).hostname.toLowerCase(); } catch { return null; }
   if (!ARENA_PICTURE_HOSTS.has(thumbHost) || !ARENA_PICTURE_HOSTS.has(mediaHost)) return null;
-  const title = (typeof b.title === 'string' && b.title.trim() ? b.title.trim()
+  const rawTitle = (typeof b.title === 'string' && b.title.trim() ? b.title.trim()
     : typeof b.generated_title === 'string' && b.generated_title.trim() ? b.generated_title.trim()
-      : 'Untitled block').slice(0, 180);
+      : '').slice(0, 180);
+  const looksLikeRawFile = !rawTitle
+    || /^[0-9a-f_-]{12,}(\.[a-z0-9]{2,5})?$/i.test(rawTitle)
+    || /^(img|dsc|pxl|screenshot|image|photo|tumblr|original|large)[_-]?[0-9a-f_-]{4,}/i.test(rawTitle)
+    || /^\d{5,}_[\d_]+/i.test(rawTitle);
+  const title = looksLikeRawFile ? (extraTag ? extraTag : 'Untitled block') : rawTitle.replace(/\.(jpe?g|png|webp|gif|avif|mp4|webm)$/i, '').replace(/[_-]+/g, ' ').trim() || 'Untitled block';
   const creator = (typeof b.user?.username === 'string' && b.user.username.trim() ? b.user.username.trim()
     : typeof b.user?.full_name === 'string' && b.user.full_name.trim() ? b.user.full_name.trim()
       : 'Are.na').slice(0, 120);
@@ -1932,6 +1959,17 @@ async function fetchMet(
     const sourceUrl = typeof obj.objectURL === 'string' && /^https:\/\/(www\.)?metmuseum\.org\//i.test(obj.objectURL)
       ? obj.objectURL : `https://www.metmuseum.org/art/collection/search/${obj.objectID}`;
     const metTags = Array.isArray(obj.tags) ? obj.tags.map((t: any) => (typeof t?.term === 'string' ? t.term : '')) : [];
+    const hay = `${title} ${obj.objectName ?? ''} ${obj.classification ?? ''} ${obj.medium ?? ''} ${obj.department ?? ''} ${metTags.join(' ')}`.toLowerCase();
+    const qTokens = queryContentTokens(q);
+    if (qTokens.length > 0) {
+      const hayWords = tokenizeWords(hay);
+      const matched = qTokens.some(tok => {
+        if (matchesWordList(hayWords, tok)) return true;
+        const syns = VISUAL_SYNONYMS[tok];
+        return syns ? syns.some(s => matchesWordList(hayWords, s)) : false;
+      });
+      if (!matched) continue;
+    }
     out.push({
       id: `disc-met-${obj.objectID}`,
       title,
@@ -1943,7 +1981,7 @@ async function fetchMet(
       thumbUrl: mediaProxyUrl(safeUrl),
       mediaUrl: mediaProxyUrl(safeUrl),
       palette: [],
-      tags: cleanTags([garden ?? '', ...metTags, ...q.toLowerCase().split(/\s+/)]),
+      tags: cleanTags([garden ?? '', obj.classification ?? '', obj.objectName ?? '', ...metTags]),
       ...(garden ? { garden } : {}),
     });
   }
@@ -2801,22 +2839,198 @@ function rowToItem(r: DiscoveryRow): DiscoveryItem | null {
   };
 }
 
-function queryMatchesItem(item: DiscoveryItem, q: string): number {
-  const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!tokens.length) return 1;
-  const title = item.title.toLowerCase();
-  const creator = item.creator.toLowerCase();
-  const garden = (item.garden ?? '').toLowerCase();
-  const label = item.sourceLabel.toLowerCase();
-  const tags = item.tags.map(t => t.toLowerCase());
-  let score = 0;
-  for (const tok of tokens) {
-    if (title.includes(tok)) score += 3;
-    else if (tags.some(t => t.includes(tok))) score += 2.5;
-    else if (creator.includes(tok)) score += 2;
-    else if (garden === tok || label.includes(tok)) score += 1.5;
+const STOP_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'from', 'as', 'is', 'my', 'your']);
+
+const VIDEO_INTENT_WORDS = new Set(['video', 'videos', 'clip', 'clips', 'loop', 'loops', 'motion', 'film', 'films', 'cinema', 'movie', 'gif', 'gifs', 'moving', 'timelapse', 'footage']);
+
+const COLOUR_QUERY_HEX: Record<string, string> = {
+  red: '#c83428', crimson: '#a82024', scarlet: '#d63226', terracotta: '#c45335', rust: '#a8442a',
+  orange: '#d87028', amber: '#d4852a', gold: '#c99732', golden: '#d69b3a', yellow: '#e0b83a', ochre: '#c89038',
+  green: '#2e6f52', emerald: '#0c7a57', forest: '#264d36', olive: '#667038', sage: '#7a9478', moss: '#4a6642',
+  teal: '#2a7370', turquoise: '#2f9694', cyan: '#2c8fa8',
+  blue: '#2a5896', cobalt: '#2553a8', indigo: '#2e3a78', navy: '#1d2d4a', sky: '#6f9ac4', slate: '#51667c',
+  purple: '#6b428a', violet: '#73489c', lavender: '#9d86ba',
+  pink: '#cf6a87', rose: '#c9687e', blush: '#dca2ad', magenta: '#b83276',
+  brown: '#734a2e', earth: '#825b3e', umber: '#5a3d28', beige: '#cfc2a8', cream: '#ece3cf', sand: '#d6c39c',
+  warm: '#d4852a', cool: '#466a8c', dark: '#181a1e', night: '#19222e', noir: '#161618',
+};
+
+const MONO_QUERY_RE = /\b(black\s+and\s+white|b&w|bw|monochrome|grayscale|greyscale)\b/i;
+
+const VISUAL_SYNONYMS: Record<string, readonly string[]> = {
+  brutalism: ['concrete', 'monolith', 'architecture', 'facade', 'modernist', 'geometric', 'stone'],
+  brutalist: ['concrete', 'monolith', 'architecture', 'facade', 'modernist', 'geometric', 'stone'],
+  minimal: ['quiet', 'simple', 'clean', 'geometric', 'monochrome', 'architecture', 'minimalist'],
+  minimalism: ['quiet', 'simple', 'clean', 'geometric', 'monochrome', 'architecture', 'minimal'],
+  forest: ['trees', 'leaves', 'foliage', 'botanical', 'nature', 'moss', 'pine', 'woods', 'green'],
+  woods: ['forest', 'trees', 'leaves', 'foliage', 'nature', 'pine', 'green'],
+  ocean: ['sea', 'waves', 'water', 'coast', 'coastal', 'surf', 'shore', 'horizon'],
+  sea: ['ocean', 'waves', 'water', 'coast', 'coastal', 'gulls', 'horizon'],
+  portrait: ['figure', 'person', 'face', 'silhouette', 'walker', 'human'],
+  street: ['city', 'urban', 'rain', 'night', 'lamp', 'streetlamps', 'facade', 'window', 'umbrella'],
+  typography: ['type', 'lettering', 'alphabet', 'specimen', 'calligraphy', 'print', 'poster', 'serif'],
+  type: ['typography', 'lettering', 'alphabet', 'specimen', 'calligraphy', 'print', 'poster'],
+  ceramic: ['ceramics', 'pottery', 'stoneware', 'vessel', 'bowl', 'vase', 'pitcher', 'glazed', 'craft'],
+  ceramics: ['ceramic', 'pottery', 'stoneware', 'vessel', 'bowl', 'vase', 'pitcher', 'glazed'],
+  pottery: ['ceramic', 'ceramics', 'stoneware', 'vessel', 'bowl', 'vase', 'pitcher', 'glazed'],
+  flowers: ['flower', 'blossom', 'botanical', 'daisy', 'daisies', 'lily', 'flora', 'petal', 'garden'],
+  flower: ['flowers', 'blossom', 'botanical', 'daisy', 'daisies', 'lily', 'flora'],
+  sunset: ['dusk', 'twilight', 'horizon', 'sky', 'amber', 'golden', 'clouds', 'sun', 'light'],
+  sunrise: ['dawn', 'morning', 'sky', 'clouds', 'horizon', 'pink', 'light'],
+  dusk: ['sunset', 'twilight', 'evening', 'skyline', 'amber', 'light'],
+  dawn: ['sunrise', 'morning', 'clouds', 'sky', 'pink', 'light'],
+  coffee: ['cafe', 'cup', 'cups', 'espresso', 'interior', 'table', 'window'],
+  cafe: ['coffee', 'window', 'interior', 'table', 'room'],
+  chair: ['furniture', 'interior', 'interiors', 'room', 'seating', 'design'],
+  fashion: ['textile', 'fabric', 'garment', 'dress', 'editorial', 'costume', 'pattern'],
+  neon: ['glow', 'night', 'sign', 'lamp', 'street', 'light', 'urban'],
+  rain: ['wet', 'puddle', 'umbrella', 'umbrellas', 'fog', 'mist', 'storm', 'street'],
+  clouds: ['sky', 'mist', 'fog', 'dawn', 'sunset', 'horizon', 'weather'],
+  poster: ['posters', 'print', 'lithograph', 'woodblock', 'typography', 'graphic'],
+  architecture: ['building', 'facade', 'courtyard', 'stone', 'arch', 'dome', 'elevation', 'window', 'bridge'],
+  interior: ['interiors', 'room', 'window', 'bookshop', 'cafe', 'chair', 'furniture', 'table'],
+  interiors: ['interior', 'room', 'window', 'bookshop', 'cafe', 'chair', 'furniture'],
+  garden: ['gardens', 'courtyard', 'botanical', 'nature', 'flowers', 'leaves', 'pond'],
+  video: ['film', 'loop', 'motion', 'clip', 'waves', 'clouds', 'sunset'],
+  film: ['video', 'loop', 'motion', '35mm', 'cinema', 'grain', 'photography'],
+};
+
+function tokenizeWords(text: string): string[] {
+  return text.toLowerCase().replace(/^@/, '').split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+function queryContentTokens(q: string): string[] {
+  return tokenizeWords(q).filter(t => !STOP_WORDS.has(t));
+}
+
+function matchesWordList(words: readonly string[], tok: string): boolean {
+  if (!tok) return false;
+  for (const w of words) {
+    if (w === tok) return true;
+    if (tok.length >= 4 && w.startsWith(tok)) return true;
+    if (w.length >= 4 && tok.startsWith(w) && tok.length - w.length <= 2) return true;
   }
-  return score;
+  return false;
+}
+
+function isTechnicalFilenameTitle(title: string): boolean {
+  return /^(aboedit|img|dsc|vid|mov|pxl|mvi)[0-9_-]/i.test(title.trim()) || /\b\d{6,}\b/.test(title);
+}
+
+function isMonochromePalette(palette: readonly string[]): boolean {
+  if (!palette.length) return false;
+  let maxChroma = 0;
+  for (const hex of palette) {
+    const [, a, b] = hexToLab(hex);
+    const c = Math.hypot(a, b);
+    if (c > maxChroma) maxChroma = c;
+  }
+  return maxChroma <= 13;
+}
+
+function extractQueryIntent(q: string): {
+  tokens: string[];
+  wantVideo: boolean;
+  wantMono: boolean;
+  colorLabs: Lab[];
+} {
+  const tokens = queryContentTokens(q);
+  const wantVideo = tokens.some(t => VIDEO_INTENT_WORDS.has(t));
+  const wantMono = MONO_QUERY_RE.test(q);
+  const colorLabs: Lab[] = [];
+  for (const t of tokens) {
+    const hex = COLOUR_QUERY_HEX[t];
+    if (hex) colorLabs.push(hexToLab(hex));
+  }
+  return { tokens, wantVideo, wantMono, colorLabs };
+}
+
+function queryMatchesItem(item: DiscoveryItem, q: string): number {
+  const { tokens, wantVideo, wantMono, colorLabs } = extractQueryIntent(q);
+  if (!tokens.length) return 1;
+
+  const titleWords = tokenizeWords(item.title);
+  const tagWords = item.tags.flatMap(tokenizeWords);
+  const creatorWords = tokenizeWords(item.creator);
+  const gardenWord = (item.garden ?? '').toLowerCase();
+  const labelWords = tokenizeWords(item.sourceLabel);
+
+  let score = 0;
+  let directHits = 0;
+  let anyHits = 0;
+
+  for (const tok of tokens) {
+    if (VIDEO_INTENT_WORDS.has(tok) && item.kind === 'video') {
+      score += 4.5;
+      directHits++;
+      anyHits++;
+      continue;
+    }
+    if (matchesWordList(titleWords, tok)) {
+      score += 4.2;
+      directHits++;
+      anyHits++;
+    } else if (matchesWordList(tagWords, tok)) {
+      score += 3.2;
+      directHits++;
+      anyHits++;
+    } else if (gardenWord === tok || matchesWordList(creatorWords, tok)) {
+      score += 2.6;
+      directHits++;
+      anyHits++;
+    } else if (matchesWordList(labelWords, tok)) {
+      score += 1.6;
+      anyHits++;
+    } else {
+      // Synonym match (weighted below direct match so exact concepts lead)
+      const syns = VISUAL_SYNONYMS[tok];
+      if (syns && syns.some(s => matchesWordList(titleWords, s) || matchesWordList(tagWords, s) || gardenWord === s)) {
+        score += 1.9;
+        anyHits++;
+      }
+    }
+  }
+
+  // CIELAB colour-word matching: e.g. "red", "green forest", "warm light"
+  if (colorLabs.length > 0 && item.palette.length > 0) {
+    let bestDist = Infinity;
+    for (const lab of colorLabs) {
+      const dist = paletteDistance(item.palette, lab);
+      if (dist < bestDist) bestDist = dist;
+    }
+    if (bestDist <= 22) {
+      score += 4.0;
+      anyHits++;
+    } else if (bestDist <= 34) {
+      score += 2.2;
+      anyHits++;
+    } else if (tokens.length === 1 && COLOUR_QUERY_HEX[tokens[0]] && directHits === 0) {
+      // Pure colour query like "red" or "blue" must actually match visually or by whole word
+      return 0;
+    }
+  }
+
+  // Monochrome visual boost for "black and white" / "monochrome"
+  if (wantMono && isMonochromePalette(item.palette)) {
+    score += 3.5;
+    anyHits++;
+  }
+
+  if (anyHits === 0) return 0;
+
+  // Multi-word coherence boost (rewards items matching ALL query concepts, e.g. "green" AND "forest")
+  if (tokens.length > 1) {
+    const coverage = anyHits / tokens.length;
+    if (coverage >= 1) score *= 1.85;
+    else if (coverage < 0.5 && directHits === 0) score *= 0.45;
+  }
+
+  // Video intent boost + studio editorial quality preference
+  if (wantVideo && item.kind === 'video') score += 3.0;
+  if (item.id.startsWith('disc-studio-')) score += 1.4;
+  if (isTechnicalFilenameTitle(item.title)) score -= 2.6;
+
+  return Math.max(0, score);
 }
 
 const JUNK_SEED_RE = /\b(lutheran|methodist|rc church|catford|st\.?\s+(john|januarius|gregory|lawrence)|sacred heart|auferstehungskirche|heilig-kreuz|stiftskirche|kreuzkapelle|marienkapelle|temple beth|covina public library|carnegie public library|court house in riverside|ebel club|tule fog|goes|cave stream|fire pit|superposition|sabelsprinkhaan|insect world|marine snow|educational unit|bazylika|lichfield road|armchair|midwintermexicana|cauliflower teapot)\b/i;
@@ -3126,6 +3340,122 @@ export function createDiscover(d: DiscoverDeps) {
     return out;
   }
 
+  /** Searches live published Ghast profiles and public gardens in D1 so users can jump straight to creators and gardens from Search & Explore. */
+  async function searchProfilesAndGardens(q: string): Promise<{ profiles: PublicProfileHit[]; publicGardens: PublicGardenHit[] }> {
+    const many = async <T = any>(sql: string, ...args: unknown[]): Promise<T[]> => {
+      const stmt = d.db.prepare(sql);
+      const res = await (args.length ? stmt.bind(...args) : stmt).all();
+      return (res.results ?? []) as T[];
+    };
+    const cleanQ = q.trim().replace(/^@+/, '');
+    const like = cleanQ ? `%${cleanQ.toLowerCase()}%` : '';
+    const profiles: PublicProfileHit[] = [];
+    const publicGardens: PublicGardenHit[] = [];
+    const HASH_RE = /^[a-f0-9]{64}$/;
+    try {
+      // 1. Live matching published profiles (users with public gardens, or direct handle/name match when searching)
+      let userRows: any[] = [];
+      try {
+        userRows = cleanQ
+          ? await many<any>(
+              `SELECT u.id, u.handle, u.name, u.bio, u.picture,
+                (SELECT COUNT(*) FROM rooms r WHERE r.user_id = u.id AND r.visibility = 'public' AND r.taken_down_at IS NULL) AS room_count
+               FROM users u
+               WHERE u.suspended_at IS NULL
+                 AND (LOWER(u.handle) LIKE ? OR LOWER(u.name) LIKE ? OR LOWER(u.bio) LIKE ?
+                      OR EXISTS (SELECT 1 FROM rooms r WHERE r.user_id = u.id AND r.visibility = 'public' AND r.taken_down_at IS NULL AND (LOWER(r.title) LIKE ? OR LOWER(r.note) LIKE ?)))
+               ORDER BY CASE WHEN LOWER(u.handle) = ? THEN 0 WHEN LOWER(u.handle) LIKE ? THEN 1 ELSE 2 END, room_count DESC
+               LIMIT 8`,
+              like, like, like, like, like, cleanQ.toLowerCase(), `${cleanQ.toLowerCase()}%`,
+            )
+          : await many<any>(
+              `SELECT u.id, u.handle, u.name, u.bio, u.picture,
+                (SELECT COUNT(*) FROM rooms r WHERE r.user_id = u.id AND r.visibility = 'public' AND r.taken_down_at IS NULL) AS room_count
+               FROM users u
+               WHERE u.suspended_at IS NULL
+                 AND EXISTS (SELECT 1 FROM rooms r WHERE r.user_id = u.id AND r.visibility = 'public' AND r.taken_down_at IS NULL)
+               ORDER BY room_count DESC, u.created_at DESC
+               LIMIT 8`,
+            );
+      } catch {
+        // Fallback for minimal SQLite schemas without u.picture column
+        userRows = cleanQ
+          ? await many<any>(
+              `SELECT u.id, u.handle, u.name, u.bio, '' AS picture,
+                (SELECT COUNT(*) FROM rooms r WHERE r.user_id = u.id AND r.visibility = 'public' AND r.taken_down_at IS NULL) AS room_count
+               FROM users u
+               WHERE u.suspended_at IS NULL
+                 AND (LOWER(u.handle) LIKE ? OR LOWER(u.name) LIKE ? OR LOWER(u.bio) LIKE ?)
+               ORDER BY room_count DESC
+               LIMIT 8`,
+              like, like, like,
+            )
+          : [];
+      }
+
+      for (const u of userRows) {
+        if (!u?.handle) continue;
+        const pic = typeof u.picture === 'string' && HASH_RE.test(u.picture) ? `/files/${u.picture}` : undefined;
+        profiles.push({
+          handle: String(u.handle),
+          name: String(u.name || u.handle),
+          bio: String(u.bio || '').slice(0, 140),
+          ...(pic ? { avatarUrl: pic } : {}),
+          roomCount: Number(u.room_count ?? 0),
+          url: `/${encodeURIComponent(String(u.handle))}`,
+        });
+      }
+
+      // 2. Live matching published public gardens (matches title, note, creator handle/name, or block titles inside the garden)
+      const roomRows = cleanQ
+        ? await many<any>(
+            `SELECT r.id, r.slug, r.title, r.note, u.handle, u.name,
+              (SELECT COUNT(*) FROM blocks b WHERE b.room_id = r.id) AS count
+             FROM rooms r JOIN users u ON u.id = r.user_id
+             WHERE r.visibility = 'public' AND r.taken_down_at IS NULL AND u.suspended_at IS NULL
+               AND (LOWER(r.title) LIKE ? OR LOWER(r.note) LIKE ? OR LOWER(r.slug) LIKE ? OR LOWER(u.handle) LIKE ? OR LOWER(u.name) LIKE ?
+                    OR EXISTS (SELECT 1 FROM blocks b WHERE b.room_id = r.id AND (LOWER(b.title) LIKE ? OR LOWER(b.why) LIKE ?)))
+             ORDER BY CASE WHEN LOWER(r.slug) = 'inbox' THEN 1 ELSE 0 END, count DESC, r.updated_at DESC
+             LIMIT 8`,
+            like, like, like, like, like, like, like,
+          )
+        : await many<any>(
+            `SELECT r.id, r.slug, r.title, r.note, u.handle, u.name,
+              (SELECT COUNT(*) FROM blocks b WHERE b.room_id = r.id) AS count
+             FROM rooms r JOIN users u ON u.id = r.user_id
+             WHERE r.visibility = 'public' AND r.taken_down_at IS NULL AND u.suspended_at IS NULL
+               AND LOWER(r.slug) != 'inbox'
+               AND (SELECT COUNT(*) FROM blocks b WHERE b.room_id = r.id) > 0
+             ORDER BY count DESC, r.updated_at DESC
+             LIMIT 8`,
+          );
+
+      for (const r of roomRows) {
+        if (!r?.id || !r?.handle || !r?.slug) continue;
+        const coverRows = await many<{ file: string }>(
+          `SELECT b.file FROM blocks b LEFT JOIN files f ON f.hash = b.file
+           WHERE b.room_id = ? AND b.file != '' AND (f.type IS NULL OR f.type NOT LIKE 'video/%')
+           ORDER BY b.pos ASC LIMIT 3`,
+          r.id,
+        );
+        const covers = coverRows.map(c => c.file).filter(h => HASH_RE.test(h)).map(h => `/files/${h}`);
+        publicGardens.push({
+          handle: String(r.handle),
+          name: String(r.name || r.handle),
+          slug: String(r.slug),
+          title: String(r.title || r.slug),
+          note: String(r.note || '').slice(0, 140),
+          count: Number(r.count ?? 0),
+          covers,
+          url: `/${encodeURIComponent(String(r.handle))}/${encodeURIComponent(String(r.slug))}`,
+        });
+      }
+    } catch {
+      /* gracefully ignore when discovery runs against an isolated DB without users/rooms tables */
+    }
+    return { profiles, publicGardens };
+  }
+
   async function handleDiscover(req: Request, url: URL): Promise<Response> {
     if (req.method !== 'GET') return say(405, 'Only reading is allowed on discovery.');
     await d.hit(req, 'arenaIP');
@@ -3148,7 +3478,10 @@ export function createDiscover(d: DiscoverDeps) {
     const rawOffset = Number(url.searchParams.get('offset') ?? '0');
     const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.min(10_000, Math.floor(rawOffset))) : 0;
 
-    const gardens = await buildGardenList();
+    const [gardens, community] = await Promise.all([
+      buildGardenList(),
+      similarId ? Promise.resolve({ profiles: [], publicGardens: [] }) : searchProfilesAndGardens(q),
+    ]);
     const gardenMeta = garden ? gardens.find(g => g.handle === garden) : undefined;
 
     // Similarity mode: find target across built-in catalog + D1 and rank all local items by CIELAB + Jaccard tags.
@@ -3171,6 +3504,8 @@ export function createDiscover(d: DiscoverDeps) {
         gardens,
         items: pageItems,
         arenaChannels: [],
+        profiles: [],
+        publicGardens: [],
         total: ranked.length,
         hasMore: offset + pageItems.length < ranked.length,
       };
@@ -3219,6 +3554,7 @@ export function createDiscover(d: DiscoverDeps) {
     const shouldFederate = source !== 'gardens' && (Boolean(q) || Boolean(garden) || Boolean(arenaChannel) || source === 'arena' || source === 'film' || source === 'open');
 
     if (shouldFederate) {
+      const intent = extractQueryIntent(q);
       const effectiveQ = q || gardenMeta?.defaultQuery || (
         source === 'film' ? 'waves clouds rain' : source === 'arena' ? 'visual archive design' : 'architecture light print'
       );
@@ -3247,7 +3583,7 @@ export function createDiscover(d: DiscoverDeps) {
       }
 
       // Metropolitan Museum of Art Open Access CC0
-      if (!arenaChannel && q && (source === 'all' || source === 'open') && garden !== 'film') {
+      if (!arenaChannel && q && (source === 'all' || source === 'open') && garden !== 'film' && !intent.wantVideo) {
         tasks.push(
           fetchMet(d.fetch, d.userAgent, effectiveQ, garden, timeoutMs, offset).then(list => {
             upstreamItems.push(...list);
@@ -3265,8 +3601,8 @@ export function createDiscover(d: DiscoverDeps) {
         );
       }
 
-      // Wikimedia Commons Open Media (videos for film, photos for open/search)
-      if (!arenaChannel && (source === 'film' || garden === 'film')) {
+      // Wikimedia Commons Open Media (videos for film or video-intent queries, photos for open/search)
+      if (!arenaChannel && (source === 'film' || garden === 'film' || (q && intent.wantVideo && source === 'all'))) {
         tasks.push(
           fetchWikimedia(d.fetch, d.userAgent, effectiveQ, 'video', garden ?? 'film', timeoutMs, offset).then(list => {
             upstreamItems.push(...list);
@@ -3316,10 +3652,33 @@ export function createDiscover(d: DiscoverDeps) {
       await Promise.allSettled(tasks);
     }
 
-    // 3. Merge, deduplicate, and optionally rank/filter by CIELAB ΔE colour distance
+    // 3. Merge, deduplicate, score unified search relevance, and optionally rank/filter by CIELAB ΔE colour distance
     let items = dedupeItems([...localItems, ...upstreamItems]);
     if (source === 'film') {
       items = items.filter(i => i.kind === 'video');
+    }
+
+    if (q && !arenaChannel && source !== 'arena') {
+      const intent = extractQueryIntent(q);
+      const rescored = items.map((item, idx) => {
+        const rel = queryMatchesItem(item, q);
+        const upstreamFloor = item.source === 'pexels' || item.source === 'unsplash' || item.source === 'pixabay'
+          ? 4.6
+          : item.source === 'arena'
+            ? 2.2
+            : item.source === 'artic' || item.source === 'cleveland'
+              ? 1.4
+              : 0.6;
+        const base = Math.max(rel, upstreamFloor);
+        const videoBonus = intent.wantVideo && item.kind === 'video' ? 4.0 : 0;
+        const qualityPenalty = isTechnicalFilenameTitle(item.title) ? -3.0 : 0;
+        return { item, idx, score: base + videoBonus + qualityPenalty };
+      });
+      rescored.sort((a, b) => {
+        if (Math.abs(b.score - a.score) > 0.05) return b.score - a.score;
+        return a.idx - b.idx;
+      });
+      items = rescored.map(x => x.item);
     }
 
     if (colorHex) {
@@ -3343,6 +3702,8 @@ export function createDiscover(d: DiscoverDeps) {
       gardens,
       items: pageItems,
       arenaChannels: arenaChannels.slice(0, 6),
+      profiles: community.profiles,
+      publicGardens: community.publicGardens,
       total,
       hasMore: offset + pageItems.length < total,
     };

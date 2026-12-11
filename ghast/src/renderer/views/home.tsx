@@ -1097,7 +1097,9 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   const [connected, setConnected] = useState<Connected[]>([]);
 
   // Discovery filter state
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => {
+    try { return new URLSearchParams(location.search).get('q') ?? ''; } catch { return ''; }
+  });
   const [garden, setGarden] = useState('');
   const [color, setColor] = useState('');
   const [source, setSource] = useState<DiscoverSource>('all');
@@ -1108,6 +1110,8 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   const [staffGardens, setStaffGardens] = useState<DiscoverGarden[]>(() => [...DEFAULT_STAFF_GARDENS]);
   const [items, setItems] = useState<DiscoverItem[]>([]);
   const [arenaChannels, setArenaChannels] = useState<DiscoverArenaChannel[]>([]);
+  const [discProfiles, setDiscProfiles] = useState<{ handle: string; name: string; bio?: string; avatarUrl?: string; roomCount: number; url: string }[]>([]);
+  const [discGardens, setDiscGardens] = useState<{ handle: string; name: string; slug: string; title: string; note?: string; count: number; covers: string[]; url: string }[]>([]);
   const [discBusy, setDiscBusy] = useState(false);
   const [discDone, setDiscDone] = useState(false);
   const [discError, setDiscError] = useState<string | null>(null);
@@ -1247,6 +1251,8 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
         offsetRef.current = list.length;
         setItems(list);
         setArenaChannels(Array.isArray(body?.arenaChannels) ? body.arenaChannels : []);
+        setDiscProfiles(Array.isArray(body?.profiles) ? body.profiles : []);
+        setDiscGardens(Array.isArray(body?.publicGardens) ? body.publicGardens : []);
         const total = typeof body?.total === 'number' ? body.total : null;
         setTotalCount(total);
         const more = typeof body?.hasMore === 'boolean'
@@ -1538,8 +1544,8 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
               <Icon d={I.search} size={16} />
               <input
                 value={search}
-                aria-label="Search light, architecture, Are.na, or colour"
-                placeholder="Search light, architecture, Are.na, or colour…"
+                aria-label="Search photos, films, people, or gardens"
+                placeholder="Search photos, films, people (@handle), or gardens…"
                 spellCheck={false}
                 onChange={e => { setSearch(e.target.value); if (similar) setSimilar(null); }}
                 onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
@@ -1709,6 +1715,55 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
               );
             })}
           </div>
+        </section>
+      )}
+
+      {/* Matching Ghast Profiles & Published Gardens when searching */}
+      {q && (discProfiles.length > 0 || discGardens.length > 0) && (
+        <section className="disc-people" aria-label="People and public gardens">
+          <div className="disc-sec-head">
+            <h3 className="disc-sec-title">People &amp; gardens</h3>
+          </div>
+          {discProfiles.length > 0 && (
+            <div className="disc-people-row">
+              {discProfiles.map(p => (
+                <button
+                  key={p.handle}
+                  type="button"
+                  className="disc-person-pill"
+                  onClick={() => go({ at: 'person', handle: p.handle })}
+                >
+                  <span className="disc-person-av">
+                    {p.avatarUrl ? <img src={resolveDiscoverUrl(p.avatarUrl, base)} alt="" /> : (p.name || p.handle).slice(0, 2).toUpperCase()}
+                  </span>
+                  <span className="disc-person-meta">
+                    <b>{p.name || p.handle}</b>
+                    <span>@{p.handle}{p.roomCount > 0 ? ` · ${countWords(p.roomCount, 'garden')}` : ''}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          {discGardens.length > 0 && (
+            <div className="disc-pub-row">
+              {discGardens.map(g => (
+                <button
+                  key={`${g.handle}/${g.slug}`}
+                  type="button"
+                  className="disc-pub-card"
+                  onClick={() => go({ at: 'room', handle: g.handle, slug: g.slug })}
+                >
+                  <span className="disc-pub-thumb">
+                    {g.covers[0] ? <img src={resolveDiscoverUrl(g.covers[0], base)} alt="" /> : '✦'}
+                  </span>
+                  <span className="disc-pub-copy">
+                    <b>{g.title}</b>
+                    <span>@{g.handle} · {countWords(g.count, 'item')}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

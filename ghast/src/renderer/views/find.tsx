@@ -428,14 +428,18 @@ function SearchAutocompleteTray({
   );
 }
 
+interface RemoteProfileHit { handle: string; name: string; bio?: string; avatarUrl?: string; roomCount: number; url: string }
+interface RemoteGardenHit { handle: string; name: string; slug: string; title: string; note?: string; count: number; covers: string[]; url: string }
+
 /**
  * Search as a page: large editable search field with unified inline collections & operator autocomplete directly
- * underneath, Ghast's geometric 2×2 swatch button opening the 2D canvas multi-colour picker, quiet chips and side
- * filters, and smooth result holding between keystrokes.
+ * underneath, Ghast's geometric 2×2 swatch button opening the 2D canvas multi-colour picker, live People & Public
+ * Gardens matching, quiet chips and side filters, and smooth result holding between keystrokes.
  */
-export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, onQuery }: {
-  find: FindState; entries: Entry[]; blocked: boolean;
+export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu, onDismiss, onQuery, onOpenProfile, onOpenGarden, onOpenExplore }: {
+  find: FindState; entries: Entry[]; blocked: boolean; baseUrl?: string;
   onOpen: (id: string) => void; onMenu: (id: string, e: React.MouseEvent) => void; onDismiss: () => void; onQuery: (q: string) => void;
+  onOpenProfile?: (handle: string) => void; onOpenGarden?: (handle: string, slug: string) => void; onOpenExplore?: (q: string) => void;
 }) {
   const [f, setF] = useState<FindFilters>(() => ({ project: find.scope, when: 'any', ...(find.color ? { colors: [find.color.toLowerCase()] } : {}) }));
   const [q, setQ] = useState(find.q);
@@ -443,6 +447,8 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   const [colorOpen, setColorOpen] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
   const [acIdx, setAcIdx] = useState(-1);
+  const [remoteProfiles, setRemoteProfiles] = useState<RemoteProfileHit[]>([]);
+  const [remoteGardens, setRemoteGardens] = useState<RemoteGardenHit[]>([]);
   const dq = useDeferredValue(q);
   useEffect(() => {
     setQ(find.q);
@@ -453,6 +459,31 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
     setAcIdx(-1);
   }, [find.seq]);
   useEffect(() => { setQ(find.q); setCursor(find.q.length); }, [find.q]);
+
+  // Live People & Public Gardens search across Ghast when typing a query (debounced, abortable).
+  useEffect(() => {
+    const clean = dq.trim();
+    if (!clean || clean.length < 2 || (!onOpenProfile && !onOpenGarden)) {
+      setRemoteProfiles([]);
+      setRemoteGardens([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const prefix = baseUrl ? baseUrl.replace(/\/$/, '') : '';
+        const r = await fetch(`${prefix}/api/discover?q=${encodeURIComponent(clean)}&limit=6`, { credentials: 'same-origin', signal: ctrl.signal });
+        if (!r.ok || ctrl.signal.aborted) return;
+        const body = await r.json().catch(() => null);
+        if (ctrl.signal.aborted || !body) return;
+        setRemoteProfiles(Array.isArray(body.profiles) ? body.profiles.slice(0, 6) : []);
+        setRemoteGardens(Array.isArray(body.publicGardens) ? body.publicGardens.slice(0, 4) : []);
+      } catch {
+        /* offline or aborted */
+      }
+    }, 220);
+    return () => { window.clearTimeout(timer); ctrl.abort(); };
+  }, [dq, baseUrl]);
   const mine = entries;
   useColours(mine);
   const readingColours = useMemo(() => mine.some(e => isImageFile(e.imageFile) && !e.colours && !/\.(heic|avif|bmp)$/i.test(e.imageFile!)), [mine]);
@@ -816,29 +847,88 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
             {FIND_WHEN.map(w => opt((f.when ?? 'any') === w.id, w.name, null, () => set({ when: w.id as FindWhen }), w.id))}
           </div>
         </aside>
-        {shown.length ? <div className="blocks find-grid">
-          {shown.map(x => <div key={x.e.id} className="find-cell" onContextMenu={ev => { ev.preventDefault(); onMenu(x.e.id, ev); }}>
-            <Block entry={x.e} why highlight={dq} onClick={() => onOpen(x.e.id)} />
-            <span className="find-why">{[where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ')}</span>
-          </div>)}
-        </div> : (() => {
-          const searching = Boolean(q.trim() || activeFilter || f.project);
-          const msg = allActiveColors.length > 0 && readingColours
-            ? 'Reading the colours of your kept pictures…'
-            : q.trim()
-              ? 'Try fewer words, a filter like what:image, or the start of a word.'
-              : allActiveColors.length > 0
-                ? 'No kept pictures match those colours closely yet.'
-                : activeFilter
-                  ? 'Try clearing a filter to see more of your library.'
-                  : '';
-          return (
-            <div className="find-empty" style={searching ? { display: 'grid', justifyItems: 'start', gap: 12, paddingTop: 4 } : undefined}>
-              {searching && <Mark size={28} mood="curious" style={{ color: 'var(--ink2)' }} />}
-              <p>{msg}</p>
-            </div>
-          );
-        })()}
+        <div className="find-main-col">
+          {(remoteProfiles.length > 0 || remoteGardens.length > 0) && (
+            <section className="find-community" aria-label="People and public gardens">
+              <div className="find-community-head">
+                <h4>People &amp; gardens on Ghast</h4>
+                {onOpenExplore && dq.trim() && (
+                  <button type="button" className="link" onClick={() => onOpenExplore(dq.trim())}>
+                    See all in Explore →
+                  </button>
+                )}
+              </div>
+              {remoteProfiles.length > 0 && (
+                <div className="find-people-row">
+                  {remoteProfiles.map(p => (
+                    <button
+                      key={p.handle}
+                      type="button"
+                      className="find-person-pill"
+                      onClick={() => onOpenProfile?.(p.handle)}
+                    >
+                      <span className="find-person-av">
+                        {p.avatarUrl ? <img src={p.avatarUrl} alt="" /> : (p.name || p.handle).slice(0, 2).toUpperCase()}
+                      </span>
+                      <span className="find-person-meta">
+                        <b>{p.name || p.handle}</b>
+                        <span>@{p.handle}{p.roomCount > 0 ? ` · ${p.roomCount} ${p.roomCount === 1 ? 'garden' : 'gardens'}` : ''}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {remoteGardens.length > 0 && (
+                <div className="find-gardens-row">
+                  {remoteGardens.map(g => (
+                    <button
+                      key={`${g.handle}/${g.slug}`}
+                      type="button"
+                      className="find-garden-card"
+                      onClick={() => onOpenGarden?.(g.handle, g.slug)}
+                    >
+                      <span className="find-garden-thumb">
+                        {g.covers[0] ? <img src={g.covers[0]} alt="" /> : '✦'}
+                      </span>
+                      <span className="find-garden-copy">
+                        <b>{g.title}</b>
+                        <span>@{g.handle} · {g.count} {g.count === 1 ? 'item' : 'items'}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+          {shown.length ? <div className="blocks find-grid">
+            {shown.map(x => <div key={x.e.id} className="find-cell" onContextMenu={ev => { ev.preventDefault(); onMenu(x.e.id, ev); }}>
+              <Block entry={x.e} why highlight={dq} onClick={() => onOpen(x.e.id)} />
+              <span className="find-why">{[where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ')}</span>
+            </div>)}
+          </div> : (() => {
+            const searching = Boolean(q.trim() || activeFilter || f.project);
+            const msg = allActiveColors.length > 0 && readingColours
+              ? 'Reading the colours of your kept pictures…'
+              : q.trim()
+                ? 'Nothing in your own library matches yet.'
+                : allActiveColors.length > 0
+                  ? 'No kept pictures match those colours closely yet.'
+                  : activeFilter
+                    ? 'Try clearing a filter to see more of your library.'
+                    : '';
+            return (
+              <div className="find-empty" style={searching ? { display: 'grid', justifyItems: 'start', gap: 12, paddingTop: 4 } : undefined}>
+                {searching && <Mark size={28} mood="curious" style={{ color: 'var(--ink2)' }} />}
+                <p>{msg}</p>
+                {q.trim() && onOpenExplore && (
+                  <button type="button" className="btn" onClick={() => onOpenExplore(q.trim())}>
+                    Search “{q.trim()}” in Explore →
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+        </div>
       </div>
     </div>
   );

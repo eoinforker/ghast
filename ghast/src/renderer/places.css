@@ -180,8 +180,30 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .home .people-bar > button.people-state:only-child { margin-left: -10px; }
 
 /* Shared -> Explore: Cosmos-caliber visual discovery in pure Brand v6. */
-.disc-wrap { display: grid; gap: 22px; min-width: 0; }
-.disc-wrap > .people-bar { margin-bottom: 0; }
+.disc-wrap { display: grid; gap: 20px; min-width: 0; }
+.disc-wrap > .people-bar { margin-bottom: 0; padding-top: 2px; }
+.disc-wrap > .people-bar .people-seg { background: transparent; box-shadow: none; padding: 0; gap: 18px; border-radius: 0; }
+.disc-wrap > .people-bar .people-seg button { background: transparent; box-shadow: none; padding: 0 0 4px; border-radius: 0; font: 600 clamp(22px, 2.4vw, 28px)/1.12 var(--display); letter-spacing: -.03em; color: var(--ink3); transition: color var(--t-quick) var(--ease); }
+.disc-wrap > .people-bar .people-seg button.on { background: transparent; box-shadow: none; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .disc-wrap > .people-bar .people-seg button:hover { background: transparent; color: var(--ink); } }
+
+.disc-people { display: grid; gap: 12px; }
+.disc-people-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.disc-person-pill { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 7px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-person-pill:hover { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--ink2); } }
+.disc-person-av { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--float); color: var(--ink); font: 600 12px/1 var(--display); box-shadow: inset 0 0 0 1px var(--line); }
+.disc-person-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.disc-person-meta { display: grid; gap: 1px; text-align: left; }
+.disc-person-meta b { font: 550 14px/1.2 var(--display); color: var(--ink); }
+.disc-person-meta span { font: 400 12px/1.2 var(--sans); color: var(--ink3); }
+.disc-pub-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.disc-pub-card { display: flex; align-items: center; gap: 11px; padding: 8px 12px 8px 8px; border-radius: var(--r); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-pub-card:hover { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--ink2); } }
+.disc-pub-thumb { width: 46px; height: 46px; border-radius: 6px; overflow: hidden; flex: none; background: var(--float); display: grid; place-items: center; color: var(--ink3); }
+.disc-pub-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.disc-pub-copy { display: grid; gap: 2px; min-width: 0; }
+.disc-pub-copy b { font: 550 14px/1.2 var(--display); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.disc-pub-copy span { font: 400 12px/1.2 var(--sans); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 1. Airy Horizontal Topic Bar */
 .disc-topics { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; min-width: 0; }

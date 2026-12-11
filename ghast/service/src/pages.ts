@@ -472,6 +472,10 @@ export function page(s: Site, h: Head, inner: string): string {
     const base = `/${enc(st.handle)}`, q = st.preview ? '?site=1' : '';
     return `<header class="nav nav-site">
   <a class="brand site-brand" href="${base}${q}">${esc(st.name)}</a>
+  <nav class="links" aria-label="Ghast">
+    <a href="/explore">Explore</a>${s.app ? `
+    <a href="/app/${h.open ? `#${esc(h.open)}` : ''}">Open Ghast</a>` : ''}
+  </nav>
 </header>`;
   })() : `<header class="nav">
   <a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a>
@@ -586,10 +590,9 @@ export const prints = (files: string[], types?: Record<string, string>, posters?
 }).join('');
 const firstImageCover = (r?: Pick<PublicRoom, 'covers' | 'coverTypes'>) => r?.covers.find(f => !r.coverTypes?.[f]?.startsWith('video/'));
 const chan = (r: PublicRoom, withOwner: boolean, preview = false) => {
-  const kind = r.what === 'project' ? '<span class="kind-tag">Garden</span>' : '';
   const note = r.note?.trim() ? `<span class="body-note">${esc(cut(r.note, 96))}</span>` : '';
   const n = Math.min(3, r.covers.length);
-  return `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art shelf-cover n${n}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers, r.coverTypes) : `<span class="empty-mark">${mark(34)}</span>`}</span><span class="body"><span class="body-top"><b>${esc(r.title)}${kind}</b><span class="body-meta">${count(r.count, 'item')}</span></span>${withOwner ? `<span class="body-sub">${esc(r.name)}</span>` : ''}${note}</span></a>`;
+  return `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art shelf-cover n${n}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers, r.coverTypes) : `<span class="empty-mark">${mark(34)}</span>`}</span><span class="body"><span class="body-top"><b>${esc(r.title)}</b><span class="body-meta">${count(r.count, 'item')}</span></span>${withOwner ? `<span class="body-sub">${esc(r.name)}</span>` : ''}${note}</span></a>`;
 };
 export const empty = (text: string) => `<div class="none"><p>${text}</p></div>`;
 // Lists come a page at a time; the link carries the marker for the next one.
@@ -702,6 +705,20 @@ const EXPLORE_CSS = `
 .ex-gtop b{font:550 15.5px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink)}
 .ex-gtop span{font:400 12.5px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3);white-space:nowrap}
 .ex-gnote{font:400 13px/1.38 var(--sans);color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-people-stack{display:grid;gap:14px}
+.ex-people-row{display:flex;flex-wrap:wrap;gap:10px}
+.ex-person-pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.ex-person-pill:hover{box-shadow:inset 0 0 0 1px var(--ink2);background:var(--pill-hover)}}
+.ex-person-av{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--pill);color:var(--ink);font:600 13px/1 var(--display);box-shadow:inset 0 0 0 1px var(--line)}
+.ex-person-av img{width:100%;height:100%;object-fit:cover;display:block}
+.ex-person-meta{display:grid;gap:1px;min-width:0}
+.ex-person-meta b{font:550 14px/1.2 var(--display);color:var(--ink);white-space:nowrap}
+.ex-person-meta span{font:400 12px/1.2 var(--sans);color:var(--ink3);white-space:nowrap}
+.ex-pub-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.ex-pub-card{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+@media(hover:hover) and (pointer:fine){.ex-pub-card:hover{box-shadow:inset 0 0 0 1px var(--ink2)}}
+.ex-pub-thumb{width:52px;height:52px;border-radius:7px;overflow:hidden;flex:none;background:var(--pill);display:grid;place-items:center;color:var(--ink3)}
+.ex-pub-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ex-arena-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
 .ex-arena-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
 @media(hover:hover) and (pointer:fine){.ex-arena-card:hover{box-shadow:inset 0 0 0 1px var(--ink2)}}
@@ -828,6 +845,8 @@ export function publicExplorePage(s: Site, opts: PublicExploreOptions): string {
     gardens: initial.gardens ?? [],
     items: initial.items ?? [],
     arenaChannels: initial.arenaChannels ?? [],
+    profiles: initial.profiles ?? [],
+    publicGardens: initial.publicGardens ?? [],
     hasMore: typeof initial.hasMore === 'boolean' ? initial.hasMore : (initial.items?.length ?? 0) >= 24,
   };
   const safeBoot = JSON.stringify(boot).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
@@ -876,7 +895,7 @@ if(!bootEl)return;
 var boot;
 try{boot=JSON.parse(bootEl.textContent||'{}');}catch(_){return;}
 var origin=boot.origin||location.origin;
-var state={q:boot.q||'',color:boot.color||'',garden:boot.garden||'',source:boot.source||'all',items:boot.items||[],gardens:boot.gardens||[],arenaChannels:boot.arenaChannels||[],offset:(boot.items||[]).length,hasMore:!!boot.hasMore,busy:false,loadingMore:false,stack:[],reqId:0};
+var state={q:boot.q||'',color:boot.color||'',garden:boot.garden||'',source:boot.source||'all',items:boot.items||[],gardens:boot.gardens||[],arenaChannels:boot.arenaChannels||[],profiles:boot.profiles||[],publicGardens:boot.publicGardens||[],offset:(boot.items||[]).length,hasMore:!!boot.hasMore,busy:false,loadingMore:false,stack:[],reqId:0};
 var itemMap=new Map();
 for(var i=0;i<state.items.length;i++)itemMap.set(state.items[i].id,state.items[i]);
 
@@ -892,6 +911,9 @@ var topicsEl=document.getElementById('ex-topics');
 var activeEl=document.getElementById('ex-active');
 var shelfSec=document.getElementById('ex-shelf');
 var shelfTrack=document.getElementById('ex-shelf-track');
+var peopleSec=document.getElementById('ex-people');
+var peopleRow=document.getElementById('ex-people-row');
+var pubRow=document.getElementById('ex-pub-row');
 var arenaSec=document.getElementById('ex-arena');
 var arenaRow=document.getElementById('ex-arena-row');
 var masonryEl=document.getElementById('ex-masonry');
@@ -1105,6 +1127,53 @@ function syncChrome(){
   }
   activeEl.hidden=!activeEl.childNodes.length;
 
+  if(peopleSec&&peopleRow&&pubRow){
+    peopleRow.textContent='';
+    pubRow.textContent='';
+    var showPeople=Boolean(state.q)&&((state.profiles&&state.profiles.length)||(state.publicGardens&&state.publicGardens.length));
+    if(showPeople){
+      for(var pi=0;pi<(state.profiles||[]).length;pi++){
+        var pr=state.profiles[pi];
+        var pa=document.createElement('a');
+        pa.className='ex-person-pill';
+        pa.href=safeUrl(pr.url)||('/'+encodeURIComponent(pr.handle));
+        var av=document.createElement('span');av.className='ex-person-av';
+        if(pr.avatarUrl){
+          var pimg=document.createElement('img');pimg.src=safeUrl(pr.avatarUrl);pimg.alt='';av.appendChild(pimg);
+        }else{
+          av.textContent=(pr.name||pr.handle||'?').slice(0,2).toUpperCase();
+        }
+        var pm=document.createElement('span');pm.className='ex-person-meta';
+        var pb=document.createElement('b');pb.textContent=pr.name||pr.handle;
+        var ps=document.createElement('span');ps.textContent='@'+pr.handle+(pr.roomCount>0?' \\u00b7 '+pr.roomCount+(pr.roomCount===1?' garden':' gardens'):'');
+        pm.appendChild(pb);pm.appendChild(ps);pa.appendChild(av);pa.appendChild(pm);
+        peopleRow.appendChild(pa);
+      }
+      peopleRow.hidden=!(state.profiles&&state.profiles.length);
+      for(var gi=0;gi<(state.publicGardens||[]).length;gi++){
+        var gd=state.publicGardens[gi];
+        var ga=document.createElement('a');
+        ga.className='ex-pub-card';
+        ga.href=safeUrl(gd.url)||('/'+encodeURIComponent(gd.handle)+'/'+encodeURIComponent(gd.slug));
+        var th=document.createElement('span');th.className='ex-pub-thumb';
+        if(gd.covers&&gd.covers[0]){
+          var gimg=document.createElement('img');gimg.src=safeUrl(gd.covers[0]);gimg.alt='';th.appendChild(gimg);
+        }else{
+          th.textContent='\\u2726';
+        }
+        var gcopy=document.createElement('span');gcopy.className='ex-arena-copy';
+        var gb=document.createElement('b');gb.textContent=gd.title||gd.slug;
+        var gs=document.createElement('span');gs.textContent='@'+gd.handle+' \\u00b7 '+(gd.count||0)+(gd.count===1?' item':' items');
+        gcopy.appendChild(gb);gcopy.appendChild(gs);ga.appendChild(th);ga.appendChild(gcopy);
+        pubRow.appendChild(ga);
+      }
+      pubRow.hidden=!(state.publicGardens&&state.publicGardens.length);
+      peopleSec.hidden=false;
+    }else{
+      peopleSec.hidden=true;
+    }
+  }
+
   arenaRow.textContent='';
   if(state.arenaChannels&&state.arenaChannels.length){
     for(var k=0;k<state.arenaChannels.length;k++){
@@ -1126,7 +1195,8 @@ function syncChrome(){
     arenaSec.hidden=true;
   }
 
-  emptyEl.hidden=state.items.length>0||state.busy||(state.arenaChannels&&state.arenaChannels.length>0);
+  var hasCommunityHits=Boolean(state.q)&&((state.profiles&&state.profiles.length>0)||(state.publicGardens&&state.publicGardens.length>0));
+  emptyEl.hidden=state.items.length>0||state.busy||(state.arenaChannels&&state.arenaChannels.length>0)||hasCommunityHits;
   moreWrap.hidden=!state.hasMore||state.items.length===0;
   moreBtn.disabled=state.loadingMore;
   moreBtn.textContent=state.loadingMore?'Loading\\u2026':'Load more';
@@ -1172,6 +1242,8 @@ function fetchDiscover(append){
           if(!itemMap.has(incoming[j].id)){itemMap.set(incoming[j].id,incoming[j]);state.items.push(incoming[j]);}
         }
         state.arenaChannels=Array.isArray(data.arenaChannels)?data.arenaChannels:[];
+        state.profiles=Array.isArray(data.profiles)?data.profiles:[];
+        state.publicGardens=Array.isArray(data.publicGardens)?data.publicGardens:[];
         state.offset=incoming.length;
         state.hasMore=typeof data.hasMore==='boolean'?data.hasMore:(incoming.length>=24);
         resetMasonry(state.items);
@@ -1436,7 +1508,7 @@ ${s.icon ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n' : ''}<
     <div class="ex-search-wrap">
       <form id="ex-search-form" class="ex-search-pill" role="search">
         <span class="ex-search-ico">${SEARCH_ICON}</span>
-        <input id="ex-q" class="ex-q" type="search" name="q" value="${esc(query.q)}" placeholder="Search photography, architecture, print, film…" aria-label="Search visual discovery" autocomplete="off">
+        <input id="ex-q" class="ex-q" type="search" name="q" value="${esc(query.q)}" placeholder="Search photos, films, people (@handle), or gardens…" aria-label="Search visual discovery" autocomplete="off">
         <button type="button" id="ex-clear" class="ex-ico-btn" aria-label="Clear search"${query.q || boot.color ? '' : ' hidden'}>${CLOSE_X}</button>
         <button type="button" id="ex-loupe-btn" class="ex-ico-btn" aria-label="Open Colour Loupe" aria-expanded="false" aria-controls="ex-loupe-pop">${boot.color ? `<span class="ex-loupe-dot" style="background:${esc(boot.color)}"></span>` : LOUPE_ICON}</button>
       </form>
@@ -1459,6 +1531,14 @@ ${s.icon ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n' : ''}<
       </div>
     </div>
     <div id="ex-shelf-track" class="ex-shelf-track">${shelfHtml}</div>
+  </section>
+
+  <section id="ex-people" class="ex-sec" aria-label="People and public gardens" hidden>
+    <div class="ex-sec-head"><h2 class="ex-sec-title">People &amp; gardens</h2></div>
+    <div class="ex-people-stack">
+      <div id="ex-people-row" class="ex-people-row" hidden></div>
+      <div id="ex-pub-row" class="ex-pub-row" hidden></div>
+    </div>
   </section>
 
   <section id="ex-arena" class="ex-sec" aria-label="Are.na channels" hidden>
@@ -1581,13 +1661,19 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
   const showingRooms = !kept && !garden;
   const pinnedSet = new Set(p.pinned ?? []);
   const pinnedRooms = showingRooms && pinnedSet.size ? p.rooms.filter(r => pinnedSet.has(r.slug)) : [];
-  const otherRooms = pinnedRooms.length ? p.rooms.filter(r => !pinnedSet.has(r.slug)) : p.rooms;
+  const otherRooms = (pinnedRooms.length ? p.rooms.filter(r => !pinnedSet.has(r.slug)) : [...p.rooms])
+    .sort((a, b) => {
+      const ai = a.slug.toLowerCase() === 'inbox' ? 1 : 0;
+      const bi = b.slug.toLowerCase() === 'inbox' ? 1 : 0;
+      if (ai !== bi) return ai - bi;
+      return b.count - a.count;
+    });
   const shelvesMarkup = pinnedRooms.length
     ? `<section class="shelves-sec" aria-label="Pinned shelves"><div class="shelves-head"><h2>Shelves <small>${pinnedRooms.length}</small></h2></div><div class="shelves-grid">${pinnedRooms.map(r => chan(r, false, preview)).join('\n')}</div></section>`
     : '';
   const colCountAttr = p.roomCount > 0 ? ` data-count="${p.roomCount}"` : '';
   const tabs = `<nav class="tabs" aria-label="${esc(p.name)}"><a href="${esc(link(path))}"${showingRooms ? ' aria-current="page"' : ''}${colCountAttr}>Collections</a><a href="${esc(link(`${path}?show=garden`))}"${garden ? ' aria-current="page"' : ''}>Garden</a><a href="${esc(link(`${path}?show=kept`))}"${kept ? ' aria-current="page"' : ''} rel="nofollow">Saved</a></nav>`;
-  const gardenIndex = showingRooms && p.rooms.length >= 2
+  const gardenIndex = showingRooms && p.rooms.length >= 6
     ? `<nav class="garden-index" aria-label="Collection index"><span class="label">Index</span>${[...p.rooms].sort((a, b) => a.title.localeCompare(b.title)).map(r => `<a href="${link(roomPath(r))}">${esc(cut(r.title, 36))}<small>${r.count}</small></a>`).join('')}</nav>`
     : '';
   const bodyContent = kept
@@ -1744,13 +1830,15 @@ export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | b
     ? (forceBoard ? boardHtml : `<div class="pub-board-auto"><div class="pub-board-desktop">${boardHtml}</div><div class="pub-board-phone"><p class="pub-board-hint"><a href="${link(`${path}?view=board`)}">View arranged Board</a></p>${gridHtml}</div></div>`)
     : gridHtml;
   const keptNotice = kept && s.me ? '<p class="kept-banner" role="status">Kept in your Inbox. It is in Ghast wherever you are signed in.</p>' : '';
+  const shareRoomBtn = `<a class="pill pf-share" href="#share-room">Share</a>`;
+  const shareRoomModal = `<section class="share-pop" id="share-room" aria-label="Share ${esc(r.title)}"><div class="share-card"><div class="share-head"><b>Share ${esc(r.title)}</b><a class="pill round" href="#_" aria-label="Close share dialog">${CLOSE_X}</a></div><code class="share-url" tabindex="0">${esc(s.origin + path)}</code><div class="share-links"><a class="pill" href="${esc(path)}/feed.xml">RSS feed</a><a class="pill" href="${esc(path)}/feed.json">JSON feed</a><a class="pill" href="${esc(link(`/${enc(r.handle)}`))}">@${esc(r.handle)}</a></div></div></section>`;
   return page(s, { title: isSite ? `${r.title} · ${r.name}` : `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'item')} curated by ${r.name} on Ghast.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
     image: cover ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title } : undefined,
     foot: `<li><a href="/report${path}" rel="nofollow">Report</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
     `<div class="top top-room">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'collection'}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Notes</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div></div>${viewSwitch}</div>${keptNotice}</div>
-${body}${dock}${lightboxes}`);
+<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Notes</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div></div><div class="pf-acts">${viewSwitch}${shareRoomBtn}</div></div>${keptNotice}</div>
+${body}${dock}${lightboxes}${shareRoomModal}`);
 }
 
 /**
