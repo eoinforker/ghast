@@ -22,7 +22,7 @@ export function applyView(entries: Entry[], v: ViewOptions, query: string, board
 const WINDOW_FROM = 160;
 interface Geo { cols: number; cell: number; pitch: number; win: Win }
 /** The grid's measures, from the strict scale in look.css: the smallest cell, the gaps, and the caption under each. */
-export const GRID = { min: 196, gapX: 32, gapY: 40, pureGapY: 20, caption: 74, phone: { gapX: 16, gapY: 28, pureGapY: 12 } };
+export const GRID = { min: 224, gapX: 24, gapY: 36, pureGapY: 24, caption: 74, phone: { gapX: 14, gapY: 24, pureGapY: 14 } };
 
 /**
  * Blocks in the one grid: every capture gets the same square, its caption under it at the same height, as on Are.na.

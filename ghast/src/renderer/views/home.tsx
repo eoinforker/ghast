@@ -320,17 +320,17 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       {view === 'projects' && onWeb && <HomeScreenHint />}
       {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Recap &amp; Year in review</button></p>}
 
-      {/* Shared: discovery first; own shared collections and teams tucked cleanly when empty. */}
+      {/* Explore: visual discovery first; Following, Shared collections and Teams cleanly accessible. */}
       {view === 'shared' && (() => {
         const hasRooms = rooms.length > 0;
         const hasTeams = !!(state.account && teams?.length);
         const makeShared = () => { const made = addRoom(rooms, 'New collection', ''); saveRooms(made.rooms); setRoom(made.room.id); };
         const discover = (
           <section className="shared-sec shared-discover people" aria-labelledby="sh-people">
-            <h2 id="sh-people" className="shared-sr">People</h2>
+            <h2 id="sh-people" className="shared-sr">Explore</h2>
             {where.at === 'explore'
-              ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} phoneNewcomer={phoneNewcomer} />
-              : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
+              ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} />
+              : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} />}
           </section>
         );
         const colls = hasRooms ? (
@@ -361,13 +361,12 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
           </section>
         ));
         const hasQuiet = !hasRooms || (!hasTeams && !phoneNewcomer);
-        if (!hasRooms && !hasTeams) return <>{discover}{hasQuiet && <div className="shared-shelf">{colls}{teamSec}</div>}</>;
-        return <>{hasRooms && colls}{hasTeams && teamSec}{discover}{hasQuiet && <div className="shared-shelf">{!hasRooms && colls}{!hasTeams && teamSec}</div>}</>;
+        return <>{discover}{hasRooms && colls}{hasTeams && teamSec}{hasQuiet && <div className="shared-shelf">{!hasRooms && colls}{!hasTeams && teamSec}</div>}</>;
       })()}
       {view === 'people' && <section className="people">
         {where.at === 'explore'
-          ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} phoneNewcomer={phoneNewcomer} />
-          : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
+          ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} />
+          : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} />}
       </section>}
       {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
 
@@ -805,11 +804,11 @@ function DiscoverTile({ item, base, isSaving, isSaved, onOpen, onSave }: {
       <button
         type="button"
         className={`disc-save-pill${isSaved ? ' saved' : ''}`}
-        disabled={isSaving || isSaved}
+        disabled={isSaved || isSaving}
         onClick={e => { e.stopPropagation(); onSave(item); }}
-        aria-label={isSaved ? `Saved ${item.title}` : `Save ${item.title} to library`}
+        aria-label={isSaved ? `Kept ${item.title}` : `Keep ${item.title} in your Ghast`}
       >
-        {isSaving ? 'Saving…' : isSaved ? '✓ Saved' : 'Save'}
+        {isSaved ? '✓ Kept' : '+ Keep'}
       </button>
     </article>
   );
@@ -975,10 +974,10 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, onBack, on
               <button
                 type="button"
                 className={`disc-detail-save${isSaved ? ' saved' : ''}`}
-                disabled={isSaving || isSaved}
+                disabled={isSaved || isSaving}
                 onClick={() => onSave(item)}
               >
-                {isSaving ? 'Saving…' : isSaved ? '✓ Saved' : 'Save to library'}
+                {isSaved ? '✓ Kept' : '+ Keep in Ghast'}
               </button>
               <button
                 type="button"
@@ -1070,14 +1069,15 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, onBack, on
  * 3-slice triptych Staff & Community Garden shelves, zero-clutter 5-column uncropped masonry,
  * and a split-pane Detail Overlay with live "More like this" visual similarity.
  */
-function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewcomer }: {
+const DISCOVER_PAGE_SIZE = 36;
+
+function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   state: AppState;
   go: (w: Where) => void;
   onAccount: () => void;
   onProject: (name: string) => void;
   toast: (t: string) => void;
   inbox?: string | null;
-  phoneNewcomer?: boolean;
 }) {
   const [tick, setTick] = useState(0);
   const [ended, setEnded] = useState(false);
@@ -1093,13 +1093,16 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
   const [similar, setSimilar] = useState<{ id: string; title: string } | null>(null);
   const [colorOpen, setColorOpen] = useState(false);
 
-  // Discovery payload state
+  // Discovery payload & pagination state
   const [staffGardens, setStaffGardens] = useState<DiscoverGarden[]>(() => [...DEFAULT_STAFF_GARDENS]);
   const [items, setItems] = useState<DiscoverItem[]>([]);
   const [arenaChannels, setArenaChannels] = useState<DiscoverArenaChannel[]>([]);
   const [discBusy, setDiscBusy] = useState(false);
   const [discDone, setDiscDone] = useState(false);
   const [discError, setDiscError] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [totalCount, setTotalCount] = useState<number | null>(null);
 
   // Detail overlay history stack & back-to-top state
   const [detailStack, setDetailStack] = useState<DiscoverItem[]>([]);
@@ -1114,6 +1117,9 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
   const topRef = useRef<HTMLDivElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
   const prevQRef = useRef('');
+  const offsetRef = useRef(0);
+  const knownIdsRef = useRef<Set<string>>(new Set());
+  const moreCtrlRef = useRef<AbortController | null>(null);
 
   const signedIn = !!state.account;
   const base = state.account?.url || state.serviceURL;
@@ -1183,8 +1189,23 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
 
   // Federated Discovery Engine (`/api/discover`).
   const q = search.trim();
+  const buildDiscoverUrl = (offset: number) => {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (garden) params.set('garden', garden);
+    if (color) params.set('color', color);
+    if (source && source !== 'all') params.set('source', source);
+    if (similar?.id) params.set('similar', similar.id);
+    params.set('limit', String(DISCOVER_PAGE_SIZE));
+    if (offset > 0) params.set('offset', String(offset));
+    const qs = params.toString();
+    const path = qs ? `/api/discover?${qs}` : '/api/discover';
+    return onWeb ? path : `${base.replace(/\/$/, '')}${path}`;
+  };
+
   useEffect(() => {
     if (!base || offline) return;
+    moreCtrlRef.current?.abort();
     const ctrl = new AbortController();
     const qChanged = prevQRef.current !== q;
     prevQRef.current = q;
@@ -1192,18 +1213,14 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
 
     setDiscBusy(true);
     setDiscError(null);
+    setLoadingMore(false);
+    setHasMore(false);
+    setTotalCount(null);
+    offsetRef.current = 0;
 
     const run = async () => {
       try {
-        const params = new URLSearchParams();
-        if (q) params.set('q', q);
-        if (garden) params.set('garden', garden);
-        if (color) params.set('color', color);
-        if (source && source !== 'all') params.set('source', source);
-        if (similar?.id) params.set('similar', similar.id);
-        const qs = params.toString();
-        const path = qs ? `/api/discover?${qs}` : '/api/discover';
-        const endpoint = onWeb ? path : `${base.replace(/\/$/, '')}${path}`;
+        const endpoint = buildDiscoverUrl(0);
         const r = await fetch(endpoint, { credentials: 'same-origin', signal: ctrl.signal });
         if (ctrl.signal.aborted) return;
         if (!r.ok) {
@@ -1214,8 +1231,19 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
         const body = await r.json().catch(() => null);
         if (ctrl.signal.aborted) return;
         if (Array.isArray(body?.gardens) && body.gardens.length > 0) setStaffGardens(body.gardens);
-        setItems(Array.isArray(body?.items) ? body.items : []);
+        const list: DiscoverItem[] = Array.isArray(body?.items) ? body.items : [];
+        knownIdsRef.current = new Set(list.map(i => i.id));
+        offsetRef.current = list.length;
+        setItems(list);
         setArenaChannels(Array.isArray(body?.arenaChannels) ? body.arenaChannels : []);
+        const total = typeof body?.total === 'number' ? body.total : null;
+        setTotalCount(total);
+        const more = typeof body?.hasMore === 'boolean'
+          ? body.hasMore
+          : total !== null
+            ? list.length < total
+            : list.length >= DISCOVER_PAGE_SIZE;
+        setHasMore(more);
         setDiscDone(true);
       } catch {
         if (!ctrl.signal.aborted) {
@@ -1235,7 +1263,40 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
     return () => { ctrl.abort(); };
   }, [base, offline, tick, q, garden, color, source, similar?.id]);
 
-  // 1-tap Save for any Discovery image, video, or URL with attribution & sourceUrl preserved.
+  const loadMore = async () => {
+    if (loadingMore || discBusy || !hasMore || !base || offline) return;
+    moreCtrlRef.current?.abort();
+    const ctrl = new AbortController();
+    moreCtrlRef.current = ctrl;
+    setLoadingMore(true);
+    try {
+      const endpoint = buildDiscoverUrl(offsetRef.current);
+      const r = await fetch(endpoint, { credentials: 'same-origin', signal: ctrl.signal });
+      if (ctrl.signal.aborted) return;
+      if (!r.ok) { setHasMore(false); return; }
+      const body = await r.json().catch(() => null);
+      if (ctrl.signal.aborted) return;
+      const incoming: DiscoverItem[] = Array.isArray(body?.items) ? body.items : [];
+      const added = incoming.filter(i => !knownIdsRef.current.has(i.id));
+      for (const it of added) knownIdsRef.current.add(it.id);
+      if (added.length > 0) setItems(prev => [...prev, ...added]);
+      offsetRef.current += incoming.length;
+      const total = typeof body?.total === 'number' ? body.total : totalCount;
+      if (typeof body?.total === 'number') setTotalCount(body.total);
+      const serverMore = typeof body?.hasMore === 'boolean'
+        ? body.hasMore
+        : total !== null
+          ? offsetRef.current < total
+          : incoming.length >= DISCOVER_PAGE_SIZE;
+      setHasMore(serverMore && added.length > 0);
+    } catch {
+      /* keep current items intact; user can retry Load more */
+    } finally {
+      if (!ctrl.signal.aborted) setLoadingMore(false);
+    }
+  };
+
+  // Instant optimistic 1-tap Keep for any Discovery image, video, or URL with attribution & sourceUrl preserved.
   const saveDiscoverItem = async (item: DiscoverItem) => {
     if (savingIds.has(item.id) || savedIds.has(item.id)) return;
     if (!signedIn && onWeb) { onAccount(); return; }
@@ -1247,7 +1308,10 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
     const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
     const palette = Array.isArray(item.palette) ? item.palette.filter(h => HEX6.test(h)).slice(0, 6) : [];
 
+    // Instant optimistic ✓ Kept feedback without waiting on a slow media fetch round-trip.
+    setSavedIds(prev => new Set(prev).add(item.id));
     setSavingIds(prev => new Set(prev).add(item.id));
+    toast(`Kept in ${into}`);
     try {
       let made: Entry | null = null;
       const trySaveBinary = async (url: string, allowVideo: boolean) => {
@@ -1301,14 +1365,13 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
         }
       }
 
-      if (made?.id) {
-        setSavedIds(prev => new Set(prev).add(item.id));
-        toast(`Saved to ${into}`);
-      } else {
-        toast('Could not save that item.');
+      if (!made?.id) {
+        setSavedIds(prev => { const next = new Set(prev); next.delete(item.id); return next; });
+        toast('Could not keep that item.');
       }
     } catch {
-      toast('Could not save that item.');
+      setSavedIds(prev => { const next = new Set(prev); next.delete(item.id); return next; });
+      toast('Could not keep that item.');
     } finally {
       setSavingIds(prev => { const next = new Set(prev); next.delete(item.id); return next; });
     }
@@ -1400,10 +1463,10 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
   const me = state.account;
   const bar = (
     <div className="people-bar" ref={topRef}>
-      {!phoneNewcomer && <div className="seg people-seg">
+      <div className="seg people-seg">
         <button className="on" onClick={() => go({ at: 'explore' })}>Explore</button>
         <button onClick={() => go({ at: 'following' })}>Following</button>
-      </div>}
+      </div>
       {offline ? <span className="people-state">Offline</span>
         : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page">@{me.handle}{!onWeb && <span>{exploreHost(me.url)}</span>}</button>
         : <span className="people-state">Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>}
@@ -1692,19 +1755,36 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
           <button type="button" className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
         </Empty>
       ) : items.length > 0 ? (
-        <section className={`disc-masonry${discBusy ? ' busy' : ''}`} aria-label="Visual discovery">
-          {items.map(item => (
-            <DiscoverTile
-              key={item.id}
-              item={item}
-              base={base}
-              isSaving={savingIds.has(item.id)}
-              isSaved={savedIds.has(item.id)}
-              onOpen={it => setDetailStack([it])}
-              onSave={saveDiscoverItem}
-            />
-          ))}
-        </section>
+        <>
+          <section className={`disc-masonry${discBusy ? ' busy' : ''}`} aria-label="Visual discovery">
+            {items.map(item => (
+              <DiscoverTile
+                key={item.id}
+                item={item}
+                base={base}
+                isSaving={savingIds.has(item.id)}
+                isSaved={savedIds.has(item.id)}
+                onOpen={it => setDetailStack([it])}
+                onSave={saveDiscoverItem}
+              />
+            ))}
+          </section>
+          {hasMore && (
+            <div className="disc-more-wrap">
+              <button
+                type="button"
+                className="disc-load-more"
+                disabled={loadingMore || discBusy}
+                onClick={loadMore}
+              >
+                {loadingMore ? 'Loading more…' : 'Load more'}
+              </button>
+              {totalCount !== null && totalCount > items.length && (
+                <span className="disc-more-meta">Showing {items.length.toLocaleString()} of {totalCount.toLocaleString()}</span>
+              )}
+            </div>
+          )}
+        </>
       ) : (
         <Empty title="Nothing matches">
           <p className="quiet">Try a different word, colour, or source.</p>

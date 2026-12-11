@@ -39,7 +39,7 @@ describe('a phone', () => {
 
   it('has one flat labelled bar of four places, with adding as its round button', () => {
     const bar = app.slice(app.indexOf('<nav className="dock bar"'), app.indexOf('</nav>', app.indexOf('<nav className="dock bar"')));
-    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Shared', 'You']);
+    expect([...bar.matchAll(/<span[^>]*>([A-Z][a-z]+)<\/span>/g)].map(m => m[1])).toEqual(['Library', 'Search', 'Explore', 'You']);
     expect(bar).toMatch(/className=\{`round add fab /);
     const look = read('src/renderer/look.css');
     expect(look).toMatch(/\.app\.web \.dock\.bar \{ left: 0; right: 0; bottom: 0; translate: none;/);

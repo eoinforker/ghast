@@ -145,6 +145,7 @@ a.btn { text-decoration: none; }
   .app.web .topbar .tabs::-webkit-scrollbar { display: none; }
   .app.web .topbar .tools { flex: none; }
   .app.web .topbar .search { flex: 0 1 170px; }
+  .app.web .topbar .topbar-search-shell { flex: 0 1 220px; }
   .app.web .tools .icon[aria-label="Random"] { display: none; }
   .app.web .crumb, .app.web .channel, .app.web .home, .app.web .timeline, .app.web .themes, .app.web .lookback, .app.web .content > .ask { padding-left: 24px; padding-right: 24px; }
   .app.web .themes.as-map .th-bar { padding-left: 24px; padding-right: 24px; }

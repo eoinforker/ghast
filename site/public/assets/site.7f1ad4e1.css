@@ -118,6 +118,7 @@ code { font-family: var(--mono); font-size: .88em; }
 @media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink-2); } }
 .bar-pills { display: flex; align-items: center; gap: 2px; }
 .bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.bar-explore { color: var(--ink); }
 .bar-quiet { color: var(--ink-3); }
 .bar-word[aria-current] { background: var(--ink); color: var(--paper); } @media (hover: hover) and (pointer: fine) { .bar-word:hover { background: var(--raised); color: var(--ink); } .bar-word[aria-current]:hover { background: var(--ink-2); color: var(--paper); } }
 .bar-pills .pill { margin-left: 6px; }
@@ -814,6 +815,7 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .pr-list li b { color: var(--ink); font-weight: 500; }
 
 /* Compare matrix & deep-dive cards. */
+.cmp-scroll-hint { display: none; margin: -10px 0 0; color: var(--ink-3); font: 500 13px/1.3 var(--sans); letter-spacing: -.01em; }
 .cmp-matrix-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--r); }
 .cmp-matrix { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 6px 8px; text-align: left; }
 .cmp-matrix th, .cmp-matrix td { padding: 14px 16px; border-radius: var(--r); vertical-align: top; font-size: 14.5px; line-height: 1.42; color: var(--ink-2); background: var(--fill); }
@@ -917,15 +919,18 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
   .sub-split .sub-plate { max-width: 360px; }
   .cl-list article { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
-@media (max-width: 860px) {
-  .bar-word { padding: 0 9px; font-size: 14px; }
+@media (max-width: 900px) {
+  .bar-word { padding: 0 8px; font-size: 13.5px; }
+  .bar-pills .pill { padding: 0 13px; font-size: 13.5px; }
 }
 @media (max-width: 780px) {
   .pr-grid, .cmp-pairs, .dl-notes, .cl-notes, .co-blocks, .doc-grid { grid-template-columns: minmax(0, 1fr); }
   .mf-rules li:last-child { grid-column: auto; }
+  .cmp-scroll-hint { display: block; }
 }
 @media (max-width: 700px) {
   .cl-pills { grid-template-columns: minmax(0, 1fr); }
+  .pr-tier, .sub-row, .cmp-pair, .dl-ext, .dl-note { padding: 20px 18px; }
 }
 
 

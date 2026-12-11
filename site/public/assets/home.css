@@ -317,6 +317,29 @@ body.s-home {
 .hero-cta:active { opacity: .85; }
 .hero-cta:focus-visible { outline: 2px solid var(--go); outline-offset: 3px; }
 
+.hero-explore-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: var(--tint-why);
+  color: var(--ink);
+  font: 500 13px/1.25 var(--sans);
+  letter-spacing: -.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--t-hover) var(--ease-hover), color var(--t-hover) var(--ease-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-explore-cue:hover { background: var(--tint-why-on); color: var(--ink); }
+}
+.hero-explore-cue:active { opacity: .82; }
+.hero-explore-cue:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+
 .hero-truth {
   margin: 0;
   color: var(--s-grey);
@@ -353,6 +376,36 @@ body.s-home {
   justify-items: start;
   gap: 10px;
 }
+.sec-head-split {
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+.sec-head-copy {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.sec-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 500 13.5px/1 var(--sans);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  transition: background-color var(--t-hover) var(--ease-hover), color var(--t-hover) var(--ease-hover), box-shadow var(--t-hover) var(--ease-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sec-link:hover { background: var(--ink); color: var(--bg); box-shadow: none; }
+}
+.sec-link:active { opacity: .84; }
+.sec-link:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
 .s-home main h2 {
   margin: 0;
   color: var(--ink);
@@ -1370,7 +1423,7 @@ html:has(.sheet[open]) { overflow: hidden; }
   .h-plate, .h-media, .tile, .tile > span, .tile::after,
   .sw-loupe, .sw-cluster, .sw-p, .sw-chip, .ly-canvas, .ly-garden, .ly-item, .ly-snap,
   .imp-badge, .imp-ring, .imp-center, .imp-status, .seg-pill button, .ai-cell, .ai-cell img, .ai-veil,
-  .garden-triptych, .garden-btn, .ex-bg, .ex-title, .hero-cta, .hero-wheel, .why-note {
+  .garden-triptych, .garden-btn, .ex-bg, .ex-title, .hero-cta, .hero-wheel, .hero-explore-cue, .sec-link, .why-note {
     transition: none;
     transition-delay: 0ms;
   }

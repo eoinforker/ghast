@@ -1,22 +1,25 @@
 #!/usr/bin/env node
-// Batch 13k-Item Legal Visual Discovery Ingest CLI for Ghast.
+// Batch High-Taste Legal Visual Discovery Ingest CLI for Ghast.
 //
-// Fetches up to 10,000 photos + 3,000 short looping videos across Ghast's 8 Curated
-// Staff Gardens (@light, @architecture, @film, @print, @interiors, @objects,
-// @nature, @type) from legal open-license & attributed API sources:
-//   - Art Institute of Chicago CC0 Open API       (no key needed)
-//   - Cleveland Museum of Art CC0 Open API        (no key needed)
-//   - Wikimedia Commons Open Media (CC0 / CC-BY)  (no key needed; photos & videos)
-//   - Pexels API (photos + short videos)          (PEXELS_API_KEY)
-//   - Pixabay API (photos + short videos)         (PIXABAY_API_KEY)
-//   - Unsplash API (hotlinked photos)             (UNSPLASH_ACCESS_KEY)
+// Fetches curated contemporary photography, architecture, editorial print,
+// industrial objects, interiors, nature, typography, and short quiet looping
+// videos across Ghast's 8 Curated Staff Gardens (@light, @architecture, @film,
+// @print, @interiors, @objects, @nature, @type) from zero-key open-license APIs
+// (plus optional Pexels / Pixabay / Unsplash keys):
+//   - Wikimedia Commons Open Media (CC0 / CC-BY)     (no key needed; photos & videos)
+//   - Metropolitan Museum of Art Open Access CC0     (no key needed; v1.1/search)
+//   - Art Institute of Chicago CC0 Open API          (no key needed)
+//   - Cleveland Museum of Art CC0 Open API           (no key needed)
+//   - Pexels API (photos + short videos)             (PEXELS_API_KEY)
+//   - Pixabay API (photos + short videos)            (PIXABAY_API_KEY)
+//   - Unsplash API (hotlinked photos)                (UNSPLASH_ACCESS_KEY)
 //
 // Zero runtime dependencies (Node 22 built-in fetch + fs + child_process).
 //
 // Usage:
-//   node scripts/ingest-discovery.mjs --photos=10000 --videos=3000 --out=discovery-seed.sql
-//   node scripts/ingest-discovery.mjs --photos=400 --videos=120 --d1=ghast
-//   node scripts/ingest-discovery.mjs --gardens=light,film --photos=80 --videos=40 --out=/tmp/sample.sql
+//   node scripts/ingest-discovery.mjs --photos=700 --videos=45 --sources=wikimedia,met --verify --out=discovery-seed.sql
+//   node scripts/ingest-discovery.mjs --photos=700 --videos=45 --sources=wikimedia,met --verify --json=/tmp/seed.json
+//   node scripts/ingest-discovery.mjs --photos=400 --videos=60 --d1=ghast
 //   node scripts/ingest-discovery.mjs --dry-run
 
 import { execFileSync } from 'node:child_process';
@@ -25,57 +28,188 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const UA = 'Ghast-Discovery-Ingest (+https://github.com/eoinforker/ghast)';
+const UA = 'Ghast (+https://github.com/eoinforker/ghast)';
 const OPEN_LICENSE_RE = /\b(cc0|cc-zero|public domain|pd|cc[\s-]?by)\b/i;
+const VIDEO_MAX_BYTES = 16 * 1024 * 1024;
+const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
+
+// Reject archaic clutter, technical charts, raw camera filenames, and off-taste artifacts
+const REJECT_TITLE_RE = /\b(coin|medal|seal|denarius|tetradrachm|drachm|stater|aureus|solidus|shilling|penny|banknote|currency|postage|stamp|coat of arms|flag of|emblem|logo|icon|favicon|screenshot|diagram|chart|graph|map of|route map|floorplan|census|obituary|newspaper|passport|diploma|certificate|receipt|deed|signature|autograph|mugshot|arrest|grave|tombstone|cemetery|coffin|mummy|sarcophagus|skeleton|skull|crucifixion|martyrdom|corpse|funeral|battle of|war memorial|soldier|regiment|rifle|pistol|cannon|sword|dagger|helmet|armor|armour|shield|spear|arrowhead|fragment of a|sherd|shard|spindle whorl|loom weight|amulet|scarab|bead|beads|earring|brooch|buckle|button|comb|pin|needle|nail|hook|key|lock|hinge|knife|spoon|fork|wedding|selfie|protest|rally|politician|president|senator|minister|chancellor|wikipedia|wikimedia|test image|placeholder|wikimedia commons)\b/i;
+const RAW_CAMERA_RE = /^(img|dsc|dscf|dscn|pxl|mvimg|dji|gopr|p10\d|20\d{6}[_\s-]\d{4,}|photo[_\s-]?\d+|image[_\s-]?\d+|picture[_\s-]?\d+|untitled\s*\d*)$/i;
 
 export const GARDEN_CONFIG = {
   light: {
     palette: ['#e4964c', '#1f2b38', '#f2e7d5'],
-    photoQueries: ['twilight shadow', 'window sunlight', 'moonlight mist', 'rain street lamp', 'golden hour fog'],
+    photoQueries: [
+      'golden hour shadow architecture',
+      'sunlight window interior shadow',
+      'twilight mist fog street lamp',
+      'neon rain night reflection tokyo',
+      'sunset light reflection water minimal',
+      'chiaroscuro shadow staircase light',
+      'morning fog bridge sunrise glow',
+      'blue hour dusk skyline minimal',
+    ],
+    metQueries: [
+      'moonlight landscape',
+      'twilight window light',
+      'night street photograph',
+      'sunlight shadow photograph',
+    ],
     videoQueries: ['sunlight shadows', 'rain window night', 'sunset glow', 'fog street'],
     tags: ['light', 'shadow', 'dusk', 'glow'],
   },
   architecture: {
     palette: ['#8c7d6d', '#3a4654', '#ded6c9'],
-    photoQueries: ['architectural facade', 'brutalist concrete', 'stone arch colonnade', 'courtyard elevation', 'modernist building'],
+    photoQueries: [
+      'brutalist concrete architecture facade',
+      'modernist architecture concrete geometry',
+      'bauhaus dessau architecture facade',
+      'spiral staircase concrete minimal',
+      'japanese modern architecture concrete wood',
+      'nordic minimalist architecture facade',
+      'stone colonnade arch shadow courtyard',
+      'contemporary museum concrete facade',
+    ],
+    metQueries: [
+      'architecture facade',
+      'colonnade courtyard',
+      'bridge photograph',
+      'cathedral dome interior',
+    ],
     videoQueries: ['architecture shadows', 'brutalist concrete', 'city facade'],
-    tags: ['architecture', 'facade', 'stone', 'geometry'],
+    tags: ['architecture', 'facade', 'concrete', 'geometry'],
   },
   film: {
     palette: ['#3d5c6c', '#c8834b', '#1b222a'],
     photoQueries: ['cinematic street night', '35mm film grain', 'ocean mist cinema'],
-    videoQueries: ['ocean waves slow', 'clouds timelapse', 'rain falling', 'wind grass field', 'forest stream', 'city night lights'],
+    metQueries: [],
+    videoQueries: [
+      'ocean waves',
+      'clouds timelapse',
+      'rain',
+      'wind grass',
+      'waterfall stream',
+      'snow falling',
+      'fog mist',
+      'water reflections',
+      'sunset sky',
+      'sea waves shore',
+      'trees wind',
+      'river flow',
+      'night city lights',
+      'fireplace flame',
+    ],
     tags: ['film', 'video', 'loop', 'motion'],
   },
   print: {
     palette: ['#2c4a6b', '#d95436', '#e8d7b5'],
-    photoQueries: ['japanese woodblock print', 'vintage poster lithograph', 'risograph screenprint', 'etching engraving plate'],
+    photoQueries: [
+      'japanese woodblock print hiroshige hokusai',
+      'modernist exhibition poster lithograph',
+      'swiss graphic design poster vintage',
+      'bauhaus exhibition poster print',
+      'art deco travel poster lithograph',
+      'hasui kawase woodblock print',
+      'mid century poster graphic art',
+      'screenprint geometric abstract poster',
+    ],
+    metQueries: [
+      'woodblock print japan',
+      'poster lithograph',
+      'hiroshige landscape',
+      'color etching print',
+    ],
     videoQueries: ['letterpress printing', 'ink water paper'],
-    tags: ['print', 'woodblock', 'poster', 'paper'],
+    tags: ['print', 'poster', 'lithograph', 'paper'],
   },
   interiors: {
     palette: ['#c9a56b', '#4d6a5c', '#e6dfd1'],
-    photoQueries: ['minimalist interior room', 'mid century chair', 'sunlit studio room', 'stained glass window', 'textile interior'],
+    photoQueries: [
+      'minimalist modern interior architecture room',
+      'mid century modern chair lounge design',
+      'japanese tatami room shoji architecture',
+      'bauhaus chair tubular steel furniture',
+      'scandinavian minimalist living room wood',
+      'sunlit art gallery white wall interior',
+      'library wooden interior architecture light',
+      'stained glass modernist window interior',
+    ],
+    metQueries: [
+      'armchair wood furniture',
+      'interior room window',
+      'textile geometric pattern',
+      'stained glass window',
+    ],
     videoQueries: ['sunlight room curtain', 'minimalist interior'],
     tags: ['interiors', 'room', 'chair', 'furniture'],
   },
   objects: {
     palette: ['#9e4e34', '#2c6b64', '#d7cbb9'],
-    photoQueries: ['ceramic tea bowl', 'stoneware vessel', 'industrial design object', 'brass metalwork', 'glass vase still life'],
+    photoQueries: [
+      'braun industrial design',
+      'ceramic tea bowl pottery',
+      'glass vase design',
+      'vintage leica camera',
+      'bauhaus teapot lamp',
+      'porcelain ceramic vase',
+      'mid century table lamp',
+      'stoneware pottery vessel',
+      'modernist chair table design',
+      'japanese pottery ceramic bowl',
+    ],
+    metQueries: [
+      'stoneware tea bowl',
+      'celadon porcelain vase',
+      'silver teapot',
+      'glass vase',
+    ],
     videoQueries: ['pottery wheel ceramic', 'handmade glass object'],
-    tags: ['objects', 'ceramic', 'vessel', 'craft'],
+    tags: ['objects', 'ceramic', 'industrial', 'vessel'],
   },
   nature: {
     palette: ['#3c6b53', '#527894', '#d98a5b'],
-    photoQueries: ['botanical illustration', 'alpine mountain mist', 'water lilies pond', 'wildflower meadow', 'coastal cliffs'],
+    photoQueries: [
+      'iceland coast mist',
+      'alpine mountain fog',
+      'sand dunes shadow',
+      'bamboo forest japan',
+      'botanical illustration flora',
+      'ocean horizon fog',
+      'water lilies pond',
+      'fjord mountain reflection',
+    ],
+    metQueries: [
+      'botanical flower watercolor',
+      'mountain landscape mist',
+      'seascape waves coast',
+      'forest trees photograph',
+    ],
     videoQueries: ['ocean swell', 'forest leaves wind', 'waterfall mist', 'mountain clouds'],
-    tags: ['nature', 'botanical', 'water', 'landscape'],
+    tags: ['nature', 'botanical', 'landscape', 'water'],
   },
   type: {
     palette: ['#1e1d1b', '#c9382a', '#efe8da'],
-    photoQueries: ['typography specimen', 'letterpress alphabet', 'editorial book grid', 'calligraphy lettering', 'constructivist poster'],
+    photoQueries: [
+      'helvetica typography specimen poster',
+      'bauhaus typography graphic design',
+      'letterpress wood type movable',
+      'constructivist poster typography',
+      'type specimen book page',
+      'neon sign night typography',
+      'swiss typography graphic design',
+      'carved stone lettering inscription',
+      'typography poster print',
+      'vintage book typography',
+    ],
+    metQueries: [
+      'alphabet lettering print',
+      'calligraphy ornament',
+      'poster typography',
+      'specimen book page',
+    ],
     videoQueries: ['typography neon sign', 'book pages turning'],
-    tags: ['type', 'typography', 'specimen', 'alphabet'],
+    tags: ['type', 'typography', 'specimen', 'grid'],
   },
 };
 
@@ -132,6 +266,26 @@ export function buildPalette(dominantHex, garden) {
   return [norm, ...fallback.filter(c => c !== norm)].slice(0, 3);
 }
 
+export function isHighTasteItem(item) {
+  if (!item?.title || item.title.length < 3) return false;
+  if (RAW_CAMERA_RE.test(item.title.trim())) return false;
+  if (REJECT_TITLE_RE.test(item.title)) return false;
+  const w = Number(item.width) || 0;
+  const h = Number(item.height) || 0;
+  if (w > 0 && h > 0) {
+    if (item.kind === 'video') {
+      if (w < 480 || h < 270) return false;
+      const ratio = w / h;
+      if (ratio < 0.5 || ratio > 2.4) return false;
+    } else {
+      if (w < 480 || h < 360) return false;
+      const ratio = w / h;
+      if (ratio < 0.48 || ratio > 2.15) return false;
+    }
+  }
+  return true;
+}
+
 export function sqlEscape(v) {
   if (v === null || v === undefined) return 'NULL';
   if (typeof v === 'number') return Number.isFinite(v) ? String(Math.round(v)) : 'NULL';
@@ -163,13 +317,15 @@ export function itemToInsertSql(item) {
 
 export function parseArgs(argv) {
   const opts = {
-    photos: 10000,
-    videos: 3000,
+    photos: 1000,
+    videos: 60,
     gardens: Object.keys(GARDEN_CONFIG),
-    sources: ['artic', 'cleveland', 'wikimedia', 'pexels', 'pixabay', 'unsplash'],
+    sources: ['wikimedia', 'met', 'artic', 'cleveland', 'pexels', 'pixabay', 'unsplash'],
     out: '',
+    json: '',
     d1: '',
     local: false,
+    verify: false,
     dryRun: false,
     help: false,
   };
@@ -177,6 +333,7 @@ export function parseArgs(argv) {
     if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--local') opts.local = true;
+    else if (arg === '--verify') opts.verify = true;
     else if (arg.startsWith('--photos=')) opts.photos = Math.max(0, Number(arg.slice(9)) || 0);
     else if (arg.startsWith('--videos=')) opts.videos = Math.max(0, Number(arg.slice(9)) || 0);
     else if (arg.startsWith('--gardens=')) {
@@ -184,6 +341,7 @@ export function parseArgs(argv) {
     } else if (arg.startsWith('--sources=')) {
       opts.sources = arg.slice(10).split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
     } else if (arg.startsWith('--out=')) opts.out = arg.slice(6).trim();
+    else if (arg.startsWith('--json=')) opts.json = arg.slice(7).trim();
     else if (arg.startsWith('--d1=')) opts.d1 = arg.slice(5).trim();
   }
   return opts;
@@ -191,6 +349,16 @@ export function parseArgs(argv) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const stripHtml = s => (typeof s === 'string' ? s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '');
+
+function cleanTitle(raw) {
+  return String(raw || '')
+    .replace(/^File:/i, '')
+    .replace(/\.[^.]{2,5}$/, '')
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160);
+}
 
 async function getJson(url, headers = {}, timeoutMs = 10000) {
   const controller = new AbortController();
@@ -206,16 +374,74 @@ async function getJson(url, headers = {}, timeoutMs = 10000) {
   }
 }
 
-async function fetchArticPage(q, garden, page, limit = 50) {
+async function checkMediaUrl(url, expectKind, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'HEAD',
+      redirect: 'manual',
+      headers: { accept: 'image/*,video/*', 'user-agent': UA },
+      signal: controller.signal,
+    });
+    if (res.status !== 200) return false;
+    const ct = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    const cl = Number(res.headers.get('content-length') || 0);
+    if (expectKind === 'video') {
+      if (ct !== 'video/webm' && ct !== 'video/mp4') return false;
+      if (cl > VIDEO_MAX_BYTES) return false;
+    } else {
+      if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(ct)) return false;
+      if (cl > IMAGE_MAX_BYTES) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function verifyItems(items, concurrency = 6) {
+  const ok = [];
+  let idx = 0;
+  let checked = 0;
+  async function worker() {
+    while (idx < items.length) {
+      const i = idx++;
+      const item = items[i];
+      const thumbOk = await checkMediaUrl(item.thumbUrl, 'image');
+      if (!thumbOk) { checked++; continue; }
+      const mediaOk = item.mediaUrl === item.thumbUrl
+        ? true
+        : await checkMediaUrl(item.mediaUrl, item.kind);
+      if (!mediaOk) { checked++; continue; }
+      if (item.kind === 'video' && item.posterUrl && item.posterUrl !== item.thumbUrl) {
+        const posterOk = await checkMediaUrl(item.posterUrl, 'image');
+        if (!posterOk) { checked++; continue; }
+      }
+      ok.push(item);
+      checked++;
+      if (checked % 50 === 0) {
+        console.error(`[verify] checked ${checked}/${items.length} (${ok.length} HTTP 200 verified)`);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, worker));
+  return ok;
+}
+
+/** Art Institute of Chicago CC0 Open API */
+async function fetchArticPage(q, garden, page, limit = 40) {
   const url = `https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(q)}&query[term][is_public_domain]=true&fields=id,title,artist_title,image_id,color,artwork_type_title,thumbnail&page=${page}&limit=${limit}`;
   const j = await getJson(url);
   const out = [];
   for (const c of j?.data || []) {
     if (!c?.id || !c?.image_id || !c?.title) continue;
     const dom = c.color && typeof c.color.h === 'number' ? hslToHex(c.color.h, c.color.s, c.color.l) : null;
-    out.push({
+    const item = {
       id: `disc-artic-${c.id}`,
-      title: String(c.title).trim().slice(0, 180),
+      title: String(c.title).trim().slice(0, 160),
       creator: String(c.artist_title || 'Art Institute of Chicago').trim().slice(0, 120),
       source: 'artic',
       sourceLabel: 'Art Institute',
@@ -228,12 +454,14 @@ async function fetchArticPage(q, garden, page, limit = 50) {
       palette: buildPalette(dom, garden),
       tags: [...new Set([garden, ...(GARDEN_CONFIG[garden]?.tags || []), ...q.toLowerCase().split(/\s+/)])].slice(0, 10),
       garden,
-    });
+    };
+    if (isHighTasteItem(item)) out.push(item);
   }
   return out;
 }
 
-async function fetchClevelandPage(q, garden, skip, limit = 50) {
+/** Cleveland Museum of Art CC0 Open API */
+async function fetchClevelandPage(q, garden, skip, limit = 40) {
   const url = `https://openaccess-api.clevelandart.org/api/artworks/?has_image=1&cc0=1&q=${encodeURIComponent(q)}&skip=${skip}&limit=${limit}`;
   const j = await getJson(url);
   const out = [];
@@ -241,9 +469,9 @@ async function fetchClevelandPage(q, garden, skip, limit = 50) {
     const web = c?.images?.web?.url;
     if (!c?.id || !c?.title || !web || !web.startsWith('https://openaccess-cdn.clevelandart.org/')) continue;
     const creator = (c.creators?.[0]?.description || 'Cleveland Museum of Art').split('(')[0].trim().slice(0, 120);
-    out.push({
+    const item = {
       id: `disc-cma-${c.id}`,
-      title: String(c.title).trim().slice(0, 180),
+      title: String(c.title).trim().slice(0, 160),
       creator,
       source: 'cleveland',
       sourceLabel: 'Cleveland Museum',
@@ -256,14 +484,70 @@ async function fetchClevelandPage(q, garden, skip, limit = 50) {
       palette: buildPalette(null, garden),
       tags: [...new Set([garden, ...(GARDEN_CONFIG[garden]?.tags || []), ...q.toLowerCase().split(/\s+/)])].slice(0, 10),
       garden,
-    });
+    };
+    if (isHighTasteItem(item)) out.push(item);
   }
   return out;
 }
 
+/** Metropolitan Museum of Art Open Access CC0 API (v1.1/search + v1/objects/:id) */
+async function fetchMetPage(q, garden, offset = 0, limit = 24) {
+  const searchUrl = `https://collectionapi.metmuseum.org/public/collection/v1.1/search?hasImages=true&isPublicDomain=true&q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}`;
+  const j = await getJson(searchUrl);
+  const ids = Array.isArray(j?.objectIDs) ? j.objectIDs.slice(0, limit) : [];
+  if (!ids.length) return [];
+
+  const out = [];
+  const CONC = 6;
+  let pos = 0;
+  async function worker() {
+    while (pos < ids.length) {
+      const id = ids[pos++];
+      const obj = await getJson(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${id}`, {}, 8000);
+      if (!obj || !obj.isPublicDomain) continue;
+      const img = String(obj.primaryImageSmall || '').trim();
+      if (!img.startsWith('https://images.metmuseum.org/')) continue;
+      const title = String(obj.title || '').trim().replace(/\s+/g, ' ').slice(0, 160);
+      if (!title) continue;
+      const creator = String(obj.artistDisplayName || obj.culture || obj.department || 'The Met').trim().slice(0, 120);
+      const cls = String(obj.classification || obj.objectName || '').toLowerCase();
+      if (/\b(coins?|arms|armor|weapons?|numismatics|seals?)\b/i.test(cls)) continue;
+      const rawTags = [
+        garden,
+        ...(GARDEN_CONFIG[garden]?.tags || []),
+        ...(Array.isArray(obj.tags) ? obj.tags.map(t => String(t?.term || '').toLowerCase()) : []),
+        ...q.toLowerCase().split(/\s+/),
+      ].filter(Boolean);
+      const item = {
+        id: `disc-met-${obj.objectID}`,
+        title,
+        creator,
+        source: 'met',
+        sourceLabel: 'The Met',
+        sourceUrl: obj.objectURL || `https://www.metmuseum.org/art/collection/search/${obj.objectID}`,
+        kind: 'image',
+        thumbUrl: img,
+        mediaUrl: img,
+        width: 800,
+        height: 960,
+        palette: buildPalette(null, garden),
+        tags: [...new Set(rawTags)].slice(0, 10),
+        garden,
+      };
+      if (isHighTasteItem(item)) out.push(item);
+    }
+  }
+  await Promise.all(Array.from({ length: CONC }, worker));
+  return out;
+}
+
+/**
+ * Wikimedia Commons Open Media (CC0 / CC-BY) — uses valid Wikimedia thumbnail step widths
+ * (`500px` for masonry thumbs, `960px` for crisp detail media when source > 1280px).
+ */
 async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
-  const gsrsearch = kind === 'video' ? `filetype:video ${q}` : `filetype:bitmap ${q}`;
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(gsrsearch)}&gsrlimit=${limit}&gsroffset=${offset}&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=640&format=json`;
+  const gsrsearch = kind === 'video' ? `filetype:video filemime:video/webm ${q}` : `filetype:bitmap ${q}`;
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(gsrsearch)}&gsrlimit=${limit}&gsroffset=${offset}&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=500&format=json`;
   const j = await getJson(url);
   const pages = j?.query?.pages ? Object.values(j.query.pages) : [];
   const out = [];
@@ -272,15 +556,27 @@ async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
     if (!info) continue;
     if (kind === 'video' && info.mime !== 'video/webm' && info.mime !== 'video/mp4') continue;
     if (kind === 'image' && info.mime !== 'image/jpeg' && info.mime !== 'image/png' && info.mime !== 'image/webp') continue;
-    if (typeof info.size === 'number' && info.size > 25 * 1024 * 1024) continue;
+    const maxBytes = kind === 'video' ? VIDEO_MAX_BYTES : IMAGE_MAX_BYTES;
+    if (typeof info.size === 'number' && info.size > maxBytes) continue;
     const license = stripHtml(info.extmetadata?.LicenseShortName?.value || '');
     if (license && !OPEN_LICENSE_RE.test(license)) continue;
-    const mediaUrl = String(info.url || '').split('?')[0];
-    const thumbUrl = String(info.thumburl || (kind === 'image' ? mediaUrl : '')).split('?')[0].replace(/^https:\/\/thumb\.wikimedia\.org\//i, 'https://upload.wikimedia.org/');
-    if (!mediaUrl.startsWith('https://upload.wikimedia.org/') || !thumbUrl.startsWith('https://upload.wikimedia.org/')) continue;
-    const title = String(p.title || '').replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim().slice(0, 180);
+    const origUrl = String(info.url || '').split('?')[0];
+    const thumb500 = String(info.thumburl || (kind === 'image' ? origUrl : ''))
+      .split('?')[0]
+      .replace(/^https:\/\/thumb\.wikimedia\.org\//i, 'https://upload.wikimedia.org/');
+    if (!origUrl.startsWith('https://upload.wikimedia.org/') || !thumb500.startsWith('https://upload.wikimedia.org/')) continue;
+
+    // For large images (>1280px wide), derive Wikimedia's valid 960px step thumbnail so detail views load fast
+    let mediaUrl = origUrl;
+    if (kind === 'image' && (info.width || 0) > 1280 && /\/500px-/.test(thumb500)) {
+      mediaUrl = thumb500.replace(/\/500px-/, '/960px-');
+    }
+
+    const title = cleanTitle(p.title);
     if (!title) continue;
-    out.push({
+    const w = Number(info.width) || 960;
+    const h = Number(info.height) || 720;
+    const item = {
       id: `disc-wm-${p.pageid}`,
       title,
       creator: stripHtml(info.extmetadata?.Artist?.value).slice(0, 120) || 'Wikimedia Commons',
@@ -288,15 +584,16 @@ async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
       sourceLabel: 'Wikimedia',
       sourceUrl: info.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title)}`,
       kind,
-      thumbUrl,
+      thumbUrl: thumb500,
       mediaUrl,
-      posterUrl: kind === 'video' ? thumbUrl : '',
-      width: info.width || 960,
-      height: info.height || 720,
+      posterUrl: kind === 'video' ? thumb500 : '',
+      width: w,
+      height: h,
       palette: buildPalette(null, garden),
       tags: [...new Set([garden, kind, ...(GARDEN_CONFIG[garden]?.tags || []), ...q.toLowerCase().split(/\s+/)])].slice(0, 10),
       garden,
-    });
+    };
+    if (isHighTasteItem(item)) out.push(item);
   }
   return out;
 }
@@ -314,7 +611,7 @@ async function fetchPexelsPage(q, garden, kind, page, apiKey) {
       if (!v?.id || !f?.link || !v?.image) continue;
       out.push({
         id: `disc-pexels-v-${v.id}`,
-        title: (String(v.url || '').split('/').filter(Boolean).pop()?.replace(/-\d+$/, '').replace(/-/g, ' ') || q).slice(0, 180),
+        title: (String(v.url || '').split('/').filter(Boolean).pop()?.replace(/-\d+$/, '').replace(/-/g, ' ') || q).slice(0, 160),
         creator: String(v.user?.name || 'Pexels').trim().slice(0, 120),
         source: 'pexels',
         sourceLabel: 'Pexels',
@@ -335,7 +632,7 @@ async function fetchPexelsPage(q, garden, kind, page, apiKey) {
       if (!p?.id || !p?.src?.medium || !p?.src?.large2x) continue;
       out.push({
         id: `disc-pexels-${p.id}`,
-        title: String(p.alt || `Photograph by ${p.photographer || 'Pexels'}`).trim().slice(0, 180),
+        title: String(p.alt || `Photograph by ${p.photographer || 'Pexels'}`).trim().slice(0, 160),
         creator: String(p.photographer || 'Pexels').trim().slice(0, 120),
         source: 'pexels',
         sourceLabel: 'Pexels',
@@ -369,7 +666,7 @@ async function fetchPixabayPage(q, garden, kind, page, apiKey) {
       if (!vid?.url || !vid?.thumbnail) continue;
       out.push({
         id: `disc-pixabay-v-${h.id}`,
-        title: (rawTags.slice(0, 3).join(' · ') || q).slice(0, 180),
+        title: (rawTags.slice(0, 3).join(' · ') || q).slice(0, 160),
         creator: String(h.user || 'Pixabay').trim().slice(0, 120),
         source: 'pixabay',
         sourceLabel: 'Pixabay',
@@ -387,7 +684,7 @@ async function fetchPixabayPage(q, garden, kind, page, apiKey) {
     } else if (h.webformatURL && h.largeImageURL) {
       out.push({
         id: `disc-pixabay-${h.id}`,
-        title: (rawTags.slice(0, 3).join(' · ') || q).slice(0, 180),
+        title: (rawTags.slice(0, 3).join(' · ') || q).slice(0, 160),
         creator: String(h.user || 'Pixabay').trim().slice(0, 120),
         source: 'pixabay',
         sourceLabel: 'Pixabay',
@@ -416,7 +713,7 @@ async function fetchUnsplashPage(q, garden, page, accessKey) {
     const creator = String(p.user?.name || 'Unsplash').trim().slice(0, 120);
     out.push({
       id: `disc-unsplash-${p.id}`,
-      title: String(p.alt_description || p.description || `Photograph by ${creator}`).trim().slice(0, 180),
+      title: String(p.alt_description || p.description || `Photograph by ${creator}`).trim().slice(0, 160),
       creator,
       source: 'unsplash',
       sourceLabel: 'Unsplash',
@@ -435,23 +732,25 @@ async function fetchUnsplashPage(q, garden, page, accessKey) {
 }
 
 function usage() {
-  console.log(`Ghast Discovery Batch Ingest CLI (up to 10,000 photos + 3,000 short videos)
+  console.log(`Ghast Discovery High-Taste Batch Ingest CLI
 
 Usage:
   node scripts/ingest-discovery.mjs [options]
 
 Options:
-  --photos=<N>            Target photo count (default: 10000)
-  --videos=<N>            Target video count (default: 3000)
+  --photos=<N>            Target photo count across image gardens (default: 1000)
+  --videos=<N>            Target looping video count for @film (default: 60)
   --gardens=<list>        Comma-separated gardens (default: all 8 Staff Gardens)
-  --sources=<list>        artic,cleveland,wikimedia,pexels,pixabay,unsplash
+  --sources=<list>        wikimedia,met,artic,cleveland,pexels,pixabay,unsplash
+  --verify                Verify every thumbUrl & mediaUrl returns HTTP 200 (no redirects)
   --out=<file.sql>        Write SQL batch file (CREATE TABLE + INSERT OR REPLACE)
+  --json=<file.json>      Write verified JSON catalog for downstream palette/bundling
   --d1=<db-name>          Execute directly into Cloudflare D1 via wrangler
   --local                 Use --local with wrangler d1 execute (default: --remote)
   --dry-run               Print ingest plan without writing or executing D1
   --help                  Show this help
 
-Environment variables (optional; AIC, Cleveland, and Wikimedia need no keys):
+Environment variables (optional; Wikimedia, Met, AIC, and Cleveland need no keys):
   PEXELS_API_KEY          Enables Pexels photos + short looping MP4 videos
   PIXABAY_API_KEY         Enables Pixabay photos + short looping MP4 videos
   UNSPLASH_ACCESS_KEY     Enables Unsplash hotlinked photos with creator attribution`);
@@ -474,7 +773,7 @@ async function main() {
     if (s === 'pexels') return Boolean(keys.pexels);
     if (s === 'pixabay') return Boolean(keys.pixabay);
     if (s === 'unsplash') return Boolean(keys.unsplash);
-    return ['artic', 'cleveland', 'wikimedia'].includes(s);
+    return ['wikimedia', 'met', 'artic', 'cleveland'].includes(s);
   });
 
   console.error(`[ingest] target: ${opts.photos} photos + ${opts.videos} videos across ${opts.gardens.length} gardens`);
@@ -487,7 +786,8 @@ async function main() {
 
   const seenIds = new Set();
   const seenMedia = new Set();
-  const items = [];
+  const seenTitles = new Set();
+  let items = [];
   let photoCount = 0;
   let videoCount = 0;
 
@@ -495,9 +795,11 @@ async function main() {
     let added = 0;
     for (const item of batch) {
       if ((isVideo ? videoCount : photoCount) >= maxTotal) break;
-      if (seenIds.has(item.id) || seenMedia.has(item.mediaUrl)) continue;
+      const normTitle = item.title.toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (seenIds.has(item.id) || seenMedia.has(item.mediaUrl) || (normTitle.length > 6 && seenTitles.has(normTitle))) continue;
       seenIds.add(item.id);
       seenMedia.add(item.mediaUrl);
+      if (normTitle.length > 6) seenTitles.add(normTitle);
       items.push(item);
       if (isVideo) videoCount++;
       else photoCount++;
@@ -506,22 +808,38 @@ async function main() {
     return added;
   };
 
-  const photosPerGarden = Math.ceil(opts.photos / Math.max(1, opts.gardens.length));
-  const videosPerGarden = Math.ceil(opts.videos / Math.max(1, opts.gardens.length));
+  // Image gardens exclude 'film' so @film stays 100% pure looping video
+  const imageGardens = opts.gardens.filter(g => g !== 'film');
+  const photosPerGarden = Math.ceil(opts.photos / Math.max(1, imageGardens.length));
 
-  // 1. Collect photos across all selected Staff Gardens
-  if (opts.photos > 0) {
-    for (const garden of opts.gardens) {
+  // 1. Collect curated contemporary & open-access photos across the 7 image gardens
+  if (opts.photos > 0 && imageGardens.length > 0) {
+    for (const garden of imageGardens) {
       if (photoCount >= opts.photos) break;
       const cfg = GARDEN_CONFIG[garden];
       const gardenTarget = Math.min(opts.photos, photoCount + photosPerGarden);
+      const metPerGarden = Math.ceil(photosPerGarden * 0.45);
+      let gardenMetAdded = 0;
+
+      // Met Museum Open Access CC0 queries
+      if (activeSources.includes('met') && cfg.metQueries?.length) {
+        for (const mq of cfg.metQueries) {
+          if (photoCount >= gardenTarget || gardenMetAdded >= metPerGarden) break;
+          const batch = await fetchMetPage(mq, garden, 0, 22);
+          const n = addBatch(batch, Math.min(gardenTarget, photoCount + (metPerGarden - gardenMetAdded)), false);
+          gardenMetAdded += n;
+          await sleep(180);
+        }
+      }
+
+      // Wikimedia, AIC, Cleveland, and optional stock APIs
       for (const q of cfg.photoQueries) {
         if (photoCount >= gardenTarget) break;
-        for (let page = 1; page <= 12 && photoCount < gardenTarget; page++) {
+        for (let page = 1; page <= 3 && photoCount < gardenTarget; page++) {
           const batches = await Promise.all([
-            activeSources.includes('artic') ? fetchArticPage(q, garden, page) : [],
-            activeSources.includes('cleveland') ? fetchClevelandPage(q, garden, (page - 1) * 50) : [],
-            activeSources.includes('wikimedia') ? fetchWikimediaPage(q, garden, 'image', (page - 1) * 40) : [],
+            activeSources.includes('wikimedia') ? fetchWikimediaPage(q, garden, 'image', (page - 1) * 30, 30) : [],
+            activeSources.includes('artic') ? fetchArticPage(q, garden, page, 30) : [],
+            activeSources.includes('cleveland') ? fetchClevelandPage(q, garden, (page - 1) * 30, 30) : [],
             activeSources.includes('pexels') ? fetchPexelsPage(q, garden, 'image', page, keys.pexels) : [],
             activeSources.includes('pixabay') ? fetchPixabayPage(q, garden, 'image', page, keys.pixabay) : [],
             activeSources.includes('unsplash') ? fetchUnsplashPage(q, garden, page, keys.unsplash) : [],
@@ -531,35 +849,41 @@ async function main() {
           await sleep(150);
         }
       }
-      console.error(`[ingest] @${garden}: total photos so far = ${photoCount}`);
+      console.error(`[ingest] @${garden}: total photos so far = ${photoCount} (met: ${gardenMetAdded})`);
     }
   }
 
-  // 2. Collect short looping videos (prioritizing @film and matching gardens)
-  if (opts.videos > 0) {
-    const videoGardens = opts.gardens.includes('film')
-      ? ['film', ...opts.gardens.filter(g => g !== 'film')]
-      : opts.gardens;
-    for (const garden of videoGardens) {
+  // 2. Collect short quiet looping videos for @film
+  if (opts.videos > 0 && opts.gardens.includes('film')) {
+    const cfg = GARDEN_CONFIG.film;
+    for (const q of cfg.videoQueries) {
       if (videoCount >= opts.videos) break;
-      const cfg = GARDEN_CONFIG[garden];
-      const share = garden === 'film' ? Math.ceil(opts.videos * 0.4) : videosPerGarden;
-      const gardenTarget = Math.min(opts.videos, videoCount + share);
-      for (const q of cfg.videoQueries) {
-        if (videoCount >= gardenTarget) break;
-        for (let page = 1; page <= 10 && videoCount < gardenTarget; page++) {
-          const batches = await Promise.all([
-            activeSources.includes('wikimedia') ? fetchWikimediaPage(q, garden, 'video', (page - 1) * 40) : [],
-            activeSources.includes('pexels') ? fetchPexelsPage(q, garden, 'video', page, keys.pexels) : [],
-            activeSources.includes('pixabay') ? fetchPixabayPage(q, garden, 'video', page, keys.pixabay) : [],
-          ]);
-          const added = batches.reduce((n, b) => n + addBatch(b, gardenTarget, true), 0);
-          if (added === 0) break;
-          await sleep(150);
-        }
+      for (let page = 1; page <= 3 && videoCount < opts.videos; page++) {
+        const batches = await Promise.all([
+          activeSources.includes('wikimedia') ? fetchWikimediaPage(q, 'film', 'video', (page - 1) * 30, 30) : [],
+          activeSources.includes('pexels') ? fetchPexelsPage(q, 'film', 'video', page, keys.pexels) : [],
+          activeSources.includes('pixabay') ? fetchPixabayPage(q, 'film', 'video', page, keys.pixabay) : [],
+        ]);
+        const added = batches.reduce((n, b) => n + addBatch(b, opts.videos, true), 0);
+        if (added === 0) break;
+        await sleep(150);
       }
-      console.error(`[ingest] @${garden}: total videos so far = ${videoCount}`);
     }
+    console.error(`[ingest] @film: total videos = ${videoCount}`);
+  }
+
+  if (opts.verify && items.length > 0) {
+    console.error(`[verify] verifying ${items.length} candidate URLs (HTTP 200, redirect: manual)...`);
+    items = await verifyItems(items, 12);
+    photoCount = items.filter(i => i.kind === 'image').length;
+    videoCount = items.filter(i => i.kind === 'video').length;
+    console.error(`[verify] passed: ${items.length} items (${photoCount} photos, ${videoCount} videos)`);
+  }
+
+  if (opts.json) {
+    const jsonPath = path.resolve(opts.json);
+    writeFileSync(jsonPath, JSON.stringify(items, null, 2) + '\n', 'utf8');
+    console.error(`[ingest] wrote ${items.length} items to ${jsonPath}`);
   }
 
   const sqlLines = [DISCOVERY_SCHEMA_SQL, ...items.map(itemToInsertSql)];
@@ -573,7 +897,7 @@ async function main() {
 
   if (opts.d1) {
     const tmp = mkdtempSync(path.join(tmpdir(), 'ghast-discover-'));
-    const CHUNK_SIZE = 250;
+    const CHUNK_SIZE = 200;
     try {
       const schemaFile = path.join(tmp, '000-schema.sql');
       writeFileSync(schemaFile, DISCOVERY_SCHEMA_SQL + '\n', 'utf8');
@@ -590,7 +914,7 @@ async function main() {
     }
   }
 
-  if (!opts.out && !opts.d1) {
+  if (!opts.out && !opts.d1 && !opts.json) {
     process.stdout.write(fullSql);
   }
 }

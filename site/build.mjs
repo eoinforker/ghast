@@ -26,6 +26,8 @@ const SERVICE_HOST = SERVICE ? SERVICE.replace(/^https?:\/\//, '') : 'ghast.exam
 const RELEASED = process.env.RELEASED === '1';
 // Where Ghast for the browser is: APP_URL, or the service's /app/. Unset, the pages leave out the ways to it.
 const APP = (process.env.APP_URL || (SERVICE ? `${SERVICE}/app/` : '')).replace(/([^/])$/, '$1/');
+// Public Explore front door, derived from APP_URL (or SERVICE_URL) so zero hostnames are hardcoded in source.
+const EXPLORE = APP ? APP.replace(/\/app\/?$/, '/explore') : '';
 const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
 const version = JSON.parse(readFileSync(join(here, '..', 'ghast', 'package.json'), 'utf8')).version;
 
@@ -327,14 +329,19 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
   const path = meta.path || '/';
   const vars = {
     repo: REPO, service_host: SERVICE_HOST, version, year: '2026',
+    explore_nav: EXPLORE ? `\n    <a class="bar-word bar-explore" href="${EXPLORE}">Explore</a>` : '',
+    explore_menu: EXPLORE ? `\n          <li><a href="${EXPLORE}">Explore</a></li>` : '',
+    explore_url: EXPLORE,
+    explore_form_attrs: EXPLORE ? ` action="${EXPLORE}" method="get" data-explore="${EXPLORE}"` : '',
+    explore_garden_link: EXPLORE ? `<a class="sec-link" href="${EXPLORE}">Browse Explore <span aria-hidden="true">&rarr;</span></a>` : '',
     signin: APP ? `\n    <a class="bar-word bar-signin" href="${APP}">Sign in</a>` : '',
     signin_menu: APP ? `\n        <a class="pill menu-get menu-signin" href="${APP}">Sign in</a>` : '',
     // On a phone or any touch-only screen, site.js turns every Get Ghast into Open Ghast, pointed at the browser app's sign-up
     // (ghast/src/web/gate.tsx opens on "new account" for ?signup), and fills the quiet Add to Home Screen line under it.
     open_attr: APP ? ` data-open="${APP}?signup"` : '',
-    browser_lead: APP ? `<p class="lede">Use it in your browser right now. Free forever with 10 GB synced across web, phone, and desktop, and nothing to install.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
+    browser_lead: APP ? `<p class="lede">Use it in your browser right now. Free forever locally, 10 GB synced free across web, phone, and desktop, zero ads, and nothing to install.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
     phone_browser: APP ? '<p class="phone">The desktop apps below are for a computer, where they capture your screen.</p>' : '<p class="phone">The desktop apps are for a computer. Open this page there, or send yourself the link.</p>',
-    explore: SERVICE ? `\n        <li><a href="${SERVICE}/">Explore</a></li>` : '', released: RELEASED ? ' data-released' : '',
+    explore: SERVICE ? `\n        <li><a href="${SERVICE}/">Explore</a></li>` : EXPLORE ? `\n        <li><a href="${EXPLORE}">Explore</a></li>` : '', released: RELEASED ? ' data-released' : '',
     title: esc(meta.title), description: esc(meta.description), path,
     canonical: SITE && meta.robots !== 'noindex' ? `<link rel="canonical" href="${SITE}${path}">\n<meta property="og:url" content="${SITE}${path}">` : '',
     robots: meta.robots ? `<meta name="robots" content="${meta.robots}">` : '',

@@ -337,4 +337,44 @@ describe('the sign-in page', () => {
     expect(fs.readFileSync(path.join(__dirname, '..', 'build.mjs'), 'utf8')).toMatch(/Resources\/Demo\/images\/mondrian-lozenge\.jpg', `\$\{web\}\/example\.jpg`/);
     expect(gate).not.toMatch(/'A screen', 'A file', 'A note'/);
   });
+
+  it('slims signup with silent handle derivation, Edit handle reveal, ethical value line, and ?keep= preview strip', () => {
+    const gate = fs.readFileSync(path.join(__dirname, '..', 'src', 'web', 'gate.tsx'), 'utf8');
+    const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'app.tsx'), 'utf8');
+    expect(gate).toContain("PENDING_KEEP_KEY = 'ghast.pendingKeep'");
+    expect(gate).toContain('Free forever · 10 GB synced · zero ads · never trained on');
+    expect(gate).toContain('Edit handle');
+    expect(gate).toContain('gate-keep-strip');
+    expect(gate).toContain('in your Ghast');
+    expect(app).toContain("PENDING_KEEP_KEY = 'ghast.pendingKeep'");
+    expect(app).toContain("toast('Kept in your Inbox')");
+  });
+
+  it('promotes Explore in the dock, unblocks mobile Explore, adds Load more pagination, optimistic + Keep, FirstRun escapes, and GettingStarted extension step', () => {
+    const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'app.tsx'), 'utf8');
+    const home = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'home.tsx'), 'utf8');
+    const fr = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'firstrun.tsx'), 'utf8');
+    const startWeb = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'views', 'start-web.tsx'), 'utf8');
+
+    // Bottom dock uses Explore label and defaults straight to { at: 'explore' }.
+    expect(app).toMatch(/className=\{`tile shared \$\{here === 'shared' \? 'on' : ''\}`\}[\s\S]*?<span>Explore<\/span>/);
+    expect(app).toMatch(/const toShared = \(\) => \{[^}]*setWhere\(\{ at: 'explore' \}\)/);
+    expect(app).toContain('topbar-loupe-btn');
+
+    // ExploreView is no longer gated by phoneNewcomer, supports offset pagination, and gives instant optimistic ✓ Kept feedback.
+    expect(home).not.toMatch(/<ExploreView[^>]*phoneNewcomer/);
+    expect(home).toContain("params.set('offset', String(offset))");
+    expect(home).toContain('Load more');
+    expect(home).toContain("isSaved ? '✓ Kept' : '+ Keep'");
+    expect(home).toContain("isSaved ? '✓ Kept' : '+ Keep in Ghast'");
+
+    // FirstRun offers prominent 1-click escape to Explore and Are.na/Pinterest import shortcut.
+    expect(fr).toContain('Skip straight to Explore');
+    expect(fr).toContain('Import from Are.na or Pinterest');
+
+    // GettingStarted includes the browser extension step opening ExtensionSheet.
+    expect(startWeb).toContain('Save from anywhere (browser extension)');
+    expect(startWeb).toContain('<ExtensionSheet');
+  });
 });
+

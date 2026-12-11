@@ -9,7 +9,7 @@
 
 import { Mailer, mailerFrom } from './mail';
 import { Feed, jsonFeed, robots, rssFeed, sitemap } from './feeds';
-import { Site, blockPage, explorePage, gonePage, linkPage, messagePage, notFoundPage, profilePage, reportPage, resetPage, roomEmbedPage, roomPage } from './pages';
+import { Site, blockPage, explorePage, gonePage, linkPage, messagePage, notFoundPage, profilePage, publicExplorePage, reportPage, resetPage, roomEmbedPage, roomPage } from './pages';
 import { BLOB_MAX, CHUNK, createSync, partKey } from './sync';
 import { csrfOf, withWeb } from './web';
 import { createMemory } from './memory';
@@ -28,7 +28,7 @@ import { Canvas, cleanCanvas, shareableCanvas } from '../../src/core/board';
 import { arenaProxy } from './arena';
 import { embedRelay } from './embed';
 import { openArchiveProxy } from './openarchive';
-import { createDiscover } from './discover';
+import { type DiscoveryResponse, createDiscover } from './discover';
 
 /** The subset of Cloudflare D1 this service uses. */
 export interface Stmt { bind(...values: unknown[]): Stmt; first<T = any>(): Promise<T | null>; all<T = any>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -283,6 +283,13 @@ const html = (body: string, status = 200, form = false) => new Response(body, { 
   'x-content-type-options': 'nosniff', 'referrer-policy': form ? 'no-referrer' : 'strict-origin-when-cross-origin',
   'content-security-policy': `default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action ${form ? "'self'" : "'none'"}; frame-ancestors 'none'`,
   ...(status === 200 && !form ? {} : { 'x-robots-tag': 'noindex' }),
+} });
+/** Public /explore response: nonce-scoped inline script, live /api/discover fetches, proxied/https imagery, zero unsafe-inline scripts. */
+const exploreHtml = (body: string, nonce: string, priv = false) => new Response(body, { status: 200, headers: {
+  'content-type': 'text/html; charset=utf-8', vary: 'Cookie', 'cache-control': priv ? CACHE.never : CACHE.page,
+  ...(priv ? {} : { 'cdn-cache-control': CACHE.page }),
+  'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
+  'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
 } });
 /**
  * A page made to be put in a frame on someone else's site (a process card in a portfolio): the only page that may be
@@ -1430,9 +1437,31 @@ export function createApp(env: Env, opts: Options = {}) {
       return feed === 'json' ? doc(jsonFeed(s.origin, f), 'application/feed+json', CACHE.feed) : doc(rssFeed(s.origin, f), 'application/rss+xml', CACHE.feed);
     }
     const paged = url.searchParams.has('cursor');
-    if (!parts.length || (parts[0] === 'explore' && parts.length === 1)) { const { rooms, next } = await explore(pageOf(url, 48, 100)); return html(explorePage(s, rooms, next, paged)); }
+    if (!parts.length) { const { rooms, next } = await explore(pageOf(url, 48, 100)); return html(explorePage(s, rooms, next, paged)); }
     // Someone signed in on the web is shown the same page with its two forms on it (follow, keep). That copy is theirs alone and is never cached.
     const token = bearer(req), me = token ? await who(req) : null, mine: Site = me ? { ...s, me: { handle: me.handle, csrf: await csrfOf(token!) } } : s;
+    if (parts[0] === 'explore' && parts.length === 1) {
+      const q = (url.searchParams.get('q') ?? '').trim().slice(0, 120);
+      const color = (url.searchParams.get('color') ?? '').trim().slice(0, 16);
+      const garden = (url.searchParams.get('garden') ?? '').trim().toLowerCase().slice(0, 32);
+      const source = (url.searchParams.get('source') ?? '').trim().toLowerCase().slice(0, 24);
+      const bootUrl = new URL('/api/discover', url.origin);
+      bootUrl.searchParams.set('limit', '36');
+      bootUrl.searchParams.set('source', 'gardens');
+      if (q) bootUrl.searchParams.set('q', q);
+      if (color) bootUrl.searchParams.set('color', color);
+      if (garden) bootUrl.searchParams.set('garden', garden);
+      const discoverReq = req.method === 'GET' ? req : new Request(bootUrl.toString(), { method: 'GET', headers: req.headers });
+      const [bootRes, { rooms }] = await Promise.all([
+        discover(discoverReq, [], bootUrl).catch(() => null),
+        explore({ limit: 12 }),
+      ]);
+      const initial: DiscoveryResponse & { hasMore?: boolean; total?: number } = bootRes && bootRes.ok
+        ? await bootRes.json().catch(() => ({ gardens: [], items: [], arenaChannels: [] }))
+        : { gardens: [], items: [], arenaChannels: [] };
+      const nonce = id();
+      return exploreHtml(publicExplorePage(mine, { rooms, initial, query: { q, color, garden, source }, nonce }), nonce, !!me);
+    }
     const sitePreview = url.searchParams.get('site') === '1';
     const siteFor = (base: Site, ownerSiteMode?: boolean): Site => (sitePreview || ownerSiteMode ? { ...base, standalone: true, sitePreview } : base);
     if (parts.length === 1) {
@@ -1448,7 +1477,7 @@ export function createApp(env: Env, opts: Options = {}) {
       if (!r) return missing(parts[0], parts[1]);
       const owner = sitePreview ? null : await one<User>('SELECT * FROM users WHERE handle = ?', r.handle);
       const vm = url.searchParams.get('view');
-      return html(roomPage(siteFor(s, !!owner?.site_mode), r, vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined));
+      return html(roomPage(siteFor(mine, !!owner?.site_mode), r, vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined, url.searchParams.has('kept')), 200, !!me);
     }
     // Drop-in room embed: zero scripts, frame-ancestors *, links back to the room.
     if (parts[2] === 'embed' && parts.length === 3) {

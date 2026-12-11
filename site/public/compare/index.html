@@ -24,7 +24,7 @@
 <link rel="preload" href="/fonts/diatype-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/allo-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/gramercy-fine-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.4e68a11e.css">
+<link rel="stylesheet" href="/assets/site.7f1ad4e1.css">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('ghast-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
 </head>
 <body class="">
@@ -32,6 +32,7 @@
 <header class="bar">
   <a class="brand" href="/" aria-label="Ghast, home"><svg class="mark" width="24" height="24" viewBox="8 4 104 108" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2ZM46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z"/></svg><span>Ghast</span></a>
   <nav class="bar-pills" aria-label="Site">
+    <a class="bar-word bar-explore" href="https://ghast.eoinfr7.workers.dev/explore">Explore</a>
     <a class="bar-word" href="/manifesto/">Manifesto</a>
     <a class="bar-word" href="/pricing/">Pricing</a>
     <a class="bar-word bar-quiet" href="/compare/" aria-current="page">How it&rsquo;s different</a>
@@ -41,6 +42,7 @@
       <div class="menu-veil" data-menu-veil></div>
       <div class="menu-sheet">
         <ul class="menu-list">
+          <li><a href="https://ghast.eoinfr7.workers.dev/explore">Explore</a></li>
           <li><a href="/manifesto/">Manifesto</a></li>
           <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/compare/" aria-current="page">How it&rsquo;s different</a></li>
@@ -62,15 +64,16 @@
 <section class="page-hero">
   <p class="br-kicker">Compare</p>
   <h1>how is ghast different?</h1>
-  <p class="lede">No $7&ndash;$12/mo paywalls, no 200-block caps, and no ad feeds. Unlimited local saves, 10 GB synced free forever, and extra space at $0.05/GB/mo at cost.</p>
+  <p class="lede">Free forever locally, 10 GB synced free, and $0.05/GB/mo at cost after that. Zero shopping ads, zero algorithmic slop feeds, never trains AI on your taste, and one-click export of all your files anytime.</p>
 </section>
 
 <div class="br-wrap">
   <section class="br-sec" aria-labelledby="matrix-h">
     <header class="br-head">
       <h2 id="matrix-h">At a glance</h2>
-      <p class="br-sub">How the tools visual collectors use most compare on price, limits, layouts, and export.</p>
+      <p class="br-sub">How the tools visual collectors use most compare on price, limits, ads, AI training, layouts, and export.</p>
     </header>
+    <p class="cmp-scroll-hint" aria-hidden="true">Scroll sideways to compare all five tools &rarr;</p>
     <div class="cmp-matrix-wrap" role="region" aria-label="Comparison matrix" tabindex="0">
       <table class="cmp-matrix">
         <thead>
@@ -86,7 +89,7 @@
         <tbody>
           <tr>
             <th scope="row">Price</th>
-            <td class="is-ghast"><b>Free forever</b> ($0.05/GB past 10 GB)</td>
+            <td class="is-ghast"><b>Free forever locally</b> ($0.05/GB/mo past 10 GB at cost)</td>
             <td>$7&ndash;$12/mo paid tiers</td>
             <td>$7/mo ($70/yr)</td>
             <td>Free (ad-funded)</td>
@@ -94,18 +97,26 @@
           </tr>
           <tr>
             <th scope="row">Free sync</th>
-            <td class="is-ghast"><b>10 GB synced</b> + unlimited local</td>
+            <td class="is-ghast"><b>10 GB synced free</b> + unlimited local</td>
             <td>Capped saves on free</td>
             <td>200 blocks max</td>
             <td>Unlimited (with ads)</td>
             <td>Capped saves on free</td>
           </tr>
           <tr>
-            <th scope="row">Signup &amp; focus</th>
-            <td class="is-ghast"><b>Instant, private, zero ads</b></td>
-            <td>Long signup &amp; shopping tab</td>
+            <th scope="row">Ads &amp; AI training</th>
+            <td class="is-ghast"><b>Zero shopping ads, zero slop feeds, never trains AI on your taste</b></td>
+            <td>Shopping tab &amp; curated discovery</td>
+            <td>Ad-free, independent</td>
+            <td>Shopping ads, AI slop &amp; algorithmic feed</td>
+            <td>AI-driven recommendations</td>
+          </tr>
+          <tr>
+            <th scope="row">Browse &amp; privacy</th>
+            <td class="is-ghast"><b>Open Explore without signup; private by default</b></td>
+            <td>Signup wall &amp; shopping tab</td>
             <td>Quiet, public-first</td>
-            <td>Ads &amp; algorithmic feed</td>
+            <td>Login wall &amp; tracked feed</td>
             <td>Account &amp; discovery feed</td>
           </tr>
           <tr>
@@ -126,7 +137,7 @@
           </tr>
           <tr>
             <th scope="row">Files &amp; export</th>
-            <td class="is-ghast"><b>Desktop app, plain files, Markdown &amp; JSON</b></td>
+            <td class="is-ghast"><b>One-click export of all your files anytime (plain folders, Markdown &amp; JSON)</b></td>
             <td>Web &amp; mobile only, limited export</td>
             <td>JSON &amp; PDF export</td>
             <td>No export</td>
@@ -140,7 +151,7 @@
   <section class="br-sec" aria-labelledby="quiet-h">
     <header class="br-head">
       <h2 id="quiet-h">Built to stay out of the way</h2>
-      <p class="br-sub">Use it in your browser, on your phone, or in a plain folder on your computer. Nothing you save is sold or used to train models.</p>
+      <p class="br-sub">Use it in your browser, on your phone, or in a plain folder on your computer. Nothing you save is sold, turned into an ad, or used to train models.</p>
     </header>
     <div class="sub-split">
       <article>
@@ -155,12 +166,12 @@
           <p>Use the browser extension, phone share sheet, or desktop capture, or bring in your Are.na channels, Instagram saves, Pinterest boards, and bookmarks in one click.</p>
         </div>
         <div class="sub-row">
-          <h3>Your work, uncropped</h3>
-          <p>Keep images, looping clips, freeform boards, and public link-in-bio pages at their true proportions, with colour search, optional notes, and no algorithmic feed.</p>
+          <h3>Your taste stays yours</h3>
+          <p>Keep images, looping clips, freeform boards, and live gardens at their true proportions, with colour search, optional notes, zero shopping ads, zero algorithmic slop feeds, and zero AI training on your archive.</p>
         </div>
         <div class="sub-row">
-          <h3>Easy to keep or take with you</h3>
-          <p>Open source with clean Markdown and JSON exports, optional MCP access for Claude or Cursor, and clear terms on our <a href="/privacy/">privacy page</a>.</p>
+          <h3>One-click export of all your files anytime</h3>
+          <p>Open source with plain local folders, clean Markdown and JSON exports, optional MCP access for Claude or Cursor, and clear terms on our <a href="/privacy/">privacy page</a>.</p>
         </div>
       </div>
     </div>
@@ -172,7 +183,7 @@
       <p class="br-sub">Where each tool shines, and when it makes sense to use both together.</p>
     </header>
     <ul class="sub-links" aria-label="Ghast compared with other tools">
-      <li><a href="/compare/are-na/"><div class="sub-links-top"><b>Ghast or Are.na?</b><i aria-hidden="true">&rarr;</i></div><span>Free forever (10 GB synced, $0.05/GB/mo at cost) compared with $7/mo after 200 blocks, plus one-click Are.na import.</span></a></li>
+      <li><a href="/compare/are-na/"><div class="sub-links-top"><b>Ghast or Are.na?</b><i aria-hidden="true">&rarr;</i></div><span>Free forever locally (10 GB synced, $0.05/GB/mo at cost) compared with $7/mo after 200 blocks, plus one-click Are.na import.</span></a></li>
       <li><a href="/compare/sublime/"><div class="sub-links-top"><b>Ghast or Sublime?</b><i aria-hidden="true">&rarr;</i></div><span>Sublime focuses on recommendations from a shared network. Ghast gives your own library a free home with boards, gardens, and optional notes.</span></a></li>
       <li><a href="/compare/figma/"><div class="sub-links-top"><b>Ghast or Figma?</b><i aria-hidden="true">&rarr;</i></div><span>Figma keeps every past state of a design file. Ghast gathers visual references from everywhere for free, with no seat fees.</span></a></li>
     </ul>
@@ -182,7 +193,7 @@
 <section class="call last" aria-label="Get Ghast">
   <h2 class="call-h">keep what moves you.</h2>
   <a class="soft" href="/download/"><video class="soft-ph" width="1082" height="864" muted loop playsinline preload="none" poster="/photos/guests/bocai-12-matcha.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/photos/guests/bocai-12-matcha.mp4" type="video/mp4"></video><span>get ghast</span></a>
-  <p>Free forever &middot; 10 GB synced &middot; 5&cent;/GB/mo at cost.</p>
+  <p>Free forever locally &middot; 10 GB synced free &middot; $0.05/GB/mo at cost &middot; Zero ads or AI training &middot; Export anytime.</p>
 </section>
 </main>
 
@@ -210,6 +221,7 @@
         <li><a href="/colophon/">Colophon</a></li>
         <li><a href="/brand/">Brand</a></li>
         <li><a href="/compare/">How it&rsquo;s different</a></li>
+        <li><a href="https://ghast.eoinfr7.workers.dev/explore">Explore</a></li>
       </ul>
       <ul>
         <li><a href="https://github.com/eoinforker/ghast">Source</a></li>

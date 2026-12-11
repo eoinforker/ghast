@@ -42,13 +42,13 @@ class: s-home
 
     <div class="hero-dock">
       <div class="hero-bar-row">
-        <form class="hero-search" role="search" aria-label="Try searching a visual library" data-hero-search>
+        <form class="hero-search" role="search" aria-label="Search visual library or browse Explore" data-hero-search{{explore_form_attrs}}>
           <svg class="hero-search-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
             <path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
           <label class="sr" for="hero-q">Search by colour, mood, or note</label>
-          <input id="hero-q" class="hero-search-in" type="search" autocomplete="off" placeholder="Search by colour, mood, or note" data-hero-input>
+          <input id="hero-q" class="hero-search-in" name="q" type="search" autocomplete="off" placeholder="Search by colour, mood, or note" data-hero-input>
           <button type="button" class="hero-wheel" data-hero-colour aria-label="Filter by colour: all colours" title="Filter by colour">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10.2" cy="10.2" r="7.2" fill="none" stroke="currentColor" stroke-width="1.75"/>
@@ -61,7 +61,8 @@ class: s-home
         </form>
         <a class="hero-cta" href="/download/" data-get{{open_attr}}>Get Ghast</a>
       </div>
-      <p class="hero-truth">Free forever &middot; 10 GB synced &middot; 5&cent;/GB/mo extra &middot; No ads or AI training</p>
+      <a class="hero-explore-cue" href="{{explore_url}}" data-hero-explore hidden>Explore all results &rarr;</a>
+      <p class="hero-truth">Free forever locally &middot; 10 GB synced free &middot; 5&cent;/GB/mo at cost &middot; Zero ads &middot; Never trains AI on your taste</p>
       <p class="a2hs" data-a2hs hidden></p>
     </div>
   </div>
@@ -99,7 +100,7 @@ class: s-home
       <button type="button" class="tile t-agt" data-sheet="sh-agt">
         <b>own your archive</b>
         {{cut:dresser-jug|A glazed earthenware jug by Christopher Dresser.}}
-        <span>plain local folders, 10 gb synced free, clean exports, and optional mcp.</span>
+        <span>free forever locally, 10 gb synced, one-click export anytime, zero ai training.</span>
       </button>
     </li>
   </ul>
@@ -145,8 +146,8 @@ class: s-home
     <div class="sheet-in">
       <h3 id="sh-agt-h">own your archive</h3>
       <div class="sheet-say">
-        <p>unlimited local saves live in plain folders on your device, with 10 gb synced free across web, phone, and desktop and extra space at 5&cent;/gb/mo at cost.</p>
-        <p>export cleanly to markdown or json anytime, or switch on optional local mcp access when you want claude or cursor to read a collection.</p>
+        <p>free forever locally in plain folders on your device, with 10 gb synced free across web, phone, and desktop and extra space at 5&cent;/gb/mo at cost.</p>
+        <p>zero shopping ads, zero algorithmic slop feeds, and never trained on for ai. export all your files to plain folders, markdown, or json in one click anytime, or switch on optional local mcp for claude or cursor.</p>
       </div>
       <figure>{{shot:blocks|A full Ghast library of uncropped visual blocks, local folders, and clean metadata ready to export anytime.}}</figure>
     </div>
@@ -345,19 +346,22 @@ class: s-home
               <span class="ai-veil" aria-hidden="true"><span>AI</span></span>
             </div>
           </div>
-          <div class="ai-truth">10 GB synced free &middot; 5&cent;/GB/mo extra</div>
+          <div class="ai-truth">Free locally &middot; 10 GB synced &middot; Zero ads or AI training</div>
         </div>
       </div>
       <h3>Hide AI &amp; stay free</h3>
-      <p>Show, blur, or hide AI images across your library, with unlimited local saves and 10 GB synced free forever.</p>
+      <p>Show, blur, or hide AI images across your library. Zero shopping ads, never trains AI on your taste, and one-click export of all your files anytime.</p>
     </article>
   </div>
 </section>
 
 <section class="s-gardens" aria-labelledby="gardens-h" data-gardens>
-  <div class="sec-head sec-head-stack">
-    <h2 id="gardens-h">live digital gardens</h2>
-    <p class="sec-sub">Private by default. Publish any collection or board at its own link whenever you choose.</p>
+  <div class="sec-head sec-head-split">
+    <div class="sec-head-copy">
+      <h2 id="gardens-h">live digital gardens</h2>
+      <p class="sec-sub">Private by default. Publish any collection or board at its own link whenever you choose.</p>
+    </div>
+    {{explore_garden_link}}
   </div>
 
   <div class="garden-rail" role="list">
@@ -465,6 +469,6 @@ class: s-home
   <h2 id="call-h">keep what<br>moves you.</h2>
   <a class="soft" href="/download/">get ghast</a>
   <p class="a2hs" data-a2hs hidden></p>
-  <p class="call-truth">Free forever &middot; 10 GB synced &middot; 5&cent;/GB/mo at cost.</p>
+  <p class="call-truth">Free forever locally &middot; 10 GB synced free &middot; 5&cent;/GB/mo at cost &middot; Zero ads or AI training &middot; Export anytime.</p>
 </section>
 <script src="/assets/home.js" defer></script>

@@ -42,20 +42,49 @@
     win.addEventListener('resize', function () { if (hero.classList.contains('why-on')) place(); });
   });
 
-  // Section 1b: Hero Search + Colour Loupe filtering across the 3-frame Cinema Stage.
+  // Section 1b: Hero Search + Colour Loupe filtering across the 3-frame Cinema Stage,
+  // with quiet "Explore all results" routing straight into /explore?q=... or ?color=...
   $$('[data-hero]').forEach(function (hero) {
     var form = hero.querySelector('[data-hero-search]');
     var input = hero.querySelector('[data-hero-input]');
     var wheel = hero.querySelector('[data-hero-colour]');
+    var cue = hero.querySelector('[data-hero-explore]');
     var plates = $$('.h-plate', hero);
+    var exploreBase = form ? (form.getAttribute('data-explore') || form.getAttribute('action') || '') : '';
 
     var colours = [
-      { key: 'all', label: 'all colours', placeholder: 'Search by colour, mood, or note' },
-      { key: 'amber', label: 'amber', placeholder: 'Filtering: amber dawn' },
-      { key: 'emerald', label: 'emerald', placeholder: 'Filtering: emerald courtyard' },
-      { key: 'cobalt', label: 'cobalt', placeholder: 'Filtering: cobalt street type' }
+      { key: 'all', label: 'all colours', hex: '', placeholder: 'Search by colour, mood, or note' },
+      { key: 'amber', label: 'amber', hex: 'c96a2a', placeholder: 'Filtering: amber dawn' },
+      { key: 'emerald', label: 'emerald', hex: '2e6f52', placeholder: 'Filtering: emerald courtyard' },
+      { key: 'cobalt', label: 'cobalt', hex: '2a5ca8', placeholder: 'Filtering: cobalt street type' }
     ];
     var colourIdx = 0;
+
+    var buildExploreHref = function (q, hex) {
+      if (!exploreBase) return '';
+      if (hex) return exploreBase + '?color=' + encodeURIComponent(hex);
+      if (q) return exploreBase + '?q=' + encodeURIComponent(q);
+      return exploreBase;
+    };
+
+    var syncCue = function (q, colourObj) {
+      if (!cue || !exploreBase) return;
+      if (colourObj && colourObj.hex) {
+        cue.href = buildExploreHref('', colourObj.hex);
+        cue.textContent = 'Explore all ' + colourObj.label + ' results \u2192';
+        cue.hidden = false;
+        return;
+      }
+      if (q) {
+        var shortQ = q.length > 26 ? q.slice(0, 24) + '\u2026' : q;
+        cue.href = buildExploreHref(q, '');
+        cue.textContent = 'Explore all results for \u201c' + shortQ + '\u201d \u2192';
+        cue.hidden = false;
+        return;
+      }
+      cue.href = exploreBase;
+      cue.hidden = true;
+    };
 
     var applyFilter = function (opts) {
       var mode = opts.mode || 'all';
@@ -99,22 +128,45 @@
           input.placeholder = c.placeholder;
         }
         applyFilter({ mode: c.key === 'all' ? 'all' : 'colour', value: c.key });
+        syncCue('', c.key === 'all' ? null : c);
       });
     }
 
     if (form && input) {
       form.addEventListener('submit', function (e) {
+        var q = input.value.trim();
+        if (exploreBase) {
+          e.preventDefault();
+          var activeCol = colours[colourIdx];
+          var useHex = activeCol && activeCol.hex && q.toLowerCase() === activeCol.key ? activeCol.hex : '';
+          win.location.assign(buildExploreHref(q, useHex));
+          return;
+        }
         e.preventDefault();
-        applyFilter({ mode: 'text', value: input.value.trim() });
+        applyFilter({ mode: q ? 'text' : 'all', value: q });
       });
       input.addEventListener('input', function () {
         var q = input.value.trim();
-        if (!q && wheel) {
+        if (wheel) {
           colourIdx = 0;
           wheel.classList.remove('is-filtered');
           wheel.setAttribute('aria-label', 'Filter by colour: all colours');
         }
         applyFilter({ mode: q ? 'text' : 'all', value: q });
+        syncCue(q, null);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && input.value) {
+          e.preventDefault();
+          input.value = '';
+          if (wheel) {
+            colourIdx = 0;
+            wheel.classList.remove('is-filtered');
+            wheel.setAttribute('aria-label', 'Filter by colour: all colours');
+          }
+          applyFilter({ mode: 'all', value: '' });
+          syncCue('', null);
+        }
       });
     }
 
@@ -125,10 +177,12 @@
         if (active) {
           if (input) input.value = '';
           applyFilter({ mode: 'all', value: '' });
+          syncCue('', null);
           return;
         }
         if (input) input.value = q;
         applyFilter({ mode: 'mood', value: plate.getAttribute('data-plate-mood') || '' });
+        syncCue(q, null);
       };
       plate.addEventListener('click', pickPlate);
       plate.addEventListener('keydown', function (e) {

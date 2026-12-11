@@ -92,7 +92,7 @@ function normalizeStep(step: string | undefined, steps: Step[]): Step {
   return step && steps.includes(step as Step) ? step as Step : steps[0];
 }
 
-export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppState; welcome: boolean; onAccount?: () => void; onDone: (project: string | null) => void }) {
+export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDone }: { state: AppState; welcome: boolean; onAccount?: () => void; onExplore?: () => void; onImport?: () => void; onDone: (project: string | null) => void }) {
   const steps: Step[] = welcome ? ['welcome', 'make', 'capture', 'standard'] : ['make', 'capture', 'standard'];
   // Each step and each thing kept is written down as it happens, so a reload (a phone on a bus) picks up where it was.
   const saved = useMemo(() => loadRun(state.account?.handle), []);
@@ -152,6 +152,16 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
     const target = make || trimmedName || kept.length ? project : null;
     if (target) await ensureProject(target).catch(() => {});
     onDone(target);
+  };
+  const skipToExplore = () => {
+    forgetRun(state.account?.handle);
+    if (onExplore) onExplore();
+    else onDone(null);
+  };
+  const skipToImport = () => {
+    forgetRun(state.account?.handle);
+    if (onImport) onImport();
+    else onDone(null);
   };
 
   // Focus goes to the step's primary field or heading, so keyboard navigation starts immediately.
@@ -243,6 +253,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         </div>
         <div className="fr-top-acts">
           {stepIndex > 0 && <button type="button" className="fr-skip" onClick={back}>Back</button>}
+          <button type="button" className="fr-skip fr-skip-explore" onClick={skipToExplore}>Skip straight to Explore</button>
           <button type="button" className="fr-skip" onClick={step === 'standard' ? finish : next}>{step === 'standard' ? 'Done' : 'Skip'}</button>
         </div>
       </header>
@@ -260,9 +271,10 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
               <p className="fr-sub">A calm place for images, films, links, and notes — private by default, free to export anytime.</p>
               <div className="fr-acts">
                 <button type="button" className="fr-btn" onClick={next}>Start</button>
+                <button type="button" className="fr-soft-pill" onClick={skipToExplore}>Skip straight to Explore</button>
                 {onAccount && <button type="button" className="fr-link" onClick={() => { onAccount(); }}>I have an account</button>}
               </div>
-              <p className="fr-pledge">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
+              <p className="fr-pledge">Free forever · 10 GB synced · zero ads · never trained on</p>
             </div>
           </section>
         )}
@@ -270,15 +282,27 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
           <section className="fr-q">
             <h1 tabIndex={-1}>keep what moves you.</h1>
             <p className="fr-sub center">A calm place for images, films, links, and notes — private by default, free to export anytime.</p>
-            <div className="fr-acts center"><button type="button" className="fr-btn" onClick={next}>Start</button></div>
-            <p className="fr-pledge center">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
+            <div className="fr-acts center">
+              <button type="button" className="fr-btn" onClick={next}>Start</button>
+              <button type="button" className="fr-soft-pill" onClick={skipToExplore}>Skip straight to Explore</button>
+            </div>
+            <p className="fr-pledge center">Free forever · 10 GB synced · zero ads · never trained on</p>
           </section>
         )}
 
         {step === 'make' && (
           <section className="fr-q">
             <h1 tabIndex={-1}>name your first collection.</h1>
-            <p className="fr-sub center">Give your first collection a name, or pick a starting point below.</p>
+            <p className="fr-sub center">Give your first collection a name, or jump straight into Explore or import what you already collect.</p>
+
+            <div className="fr-escape-bar" role="group" aria-label="Quick start">
+              <button type="button" className="fr-escape-btn primary-escape" onClick={skipToExplore}>
+                Skip straight to Explore
+              </button>
+              <button type="button" className="fr-escape-btn" onClick={skipToImport}>
+                Import from Are.na or Pinterest
+              </button>
+            </div>
 
             <div className="fr-name-stage">
               <label className="sr" htmlFor="fr-collection-name">First collection name</label>
@@ -340,7 +364,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                 <button type="button" role="radio" aria-checked={appearance === 'system'} className={`fr-chip-sw${appearance === 'system' ? ' on' : ''}`} onClick={() => call('saveSettings', { appearance: 'system' })}><span>System</span></button>
               </div>
             )}
-            <p className="fr-pledge center">Free forever · 10 GB synced · $0.05/GB/mo extra</p>
+            <p className="fr-pledge center">Free forever · 10 GB synced · zero ads · never trained on</p>
           </section>
         )}
 
@@ -366,10 +390,12 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                     </button>
                   ))}
                 </div>
-                {/* Once something is saved there is always a way on, whether or not another is picked. */}
-                {n > 0 && <div className="fr-acts fr-enough">
-                  <button type="button" className={n >= 2 ? 'fr-btn' : 'fr-link'} onClick={() => go('standard')}>Continue</button>
-                </div>}
+                {/* Always offer an immediate escape to Explore / Import, plus Continue once something is saved. */}
+                <div className="fr-acts fr-enough">
+                  {n > 0 && <button type="button" className={n >= 2 ? 'fr-btn' : 'fr-soft-pill'} onClick={() => go('standard')}>Continue</button>}
+                  <button type="button" className="fr-escape-btn" onClick={skipToExplore}>Skip straight to Explore</button>
+                  <button type="button" className="fr-escape-btn" onClick={skipToImport}>Import from Are.na or Pinterest</button>
+                </div>
               </div>
             ) : (
               <div className="fr-cap">

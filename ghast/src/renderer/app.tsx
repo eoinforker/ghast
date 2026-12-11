@@ -52,6 +52,7 @@ import { Standards } from './views/standards';
 import { DeadEnds, LibHead, MoreIcon, OnlyLine, ProjectHead, useStandards } from './views/head';
 import { YouMenu } from './views/you';
 import { SORTS, TYPES, applyFilter, filterLabel, typeCounts } from '../core/filter';
+import { FIND_COLORS } from '../core/find';
 import { APPEARANCES, applyLook } from '../core/look';
 import { projectWhys } from '../core/why';
 
@@ -66,13 +67,13 @@ const WAS: Record<string, Tab> = { evolution: 'versions', lookback: 'missing', r
 const tabOf = (v: string): Tab => (VIEWS as string[]).includes(v) ? v as Tab : WAS[v] ?? 'blocks';
 /** The tab a view sits under. */
 const groupOf = (t: Tab): Tab => TIMELINE.some(x => x.id === t) ? 'timeline' : t;
-/** The library's own views. Rooms and people are part of Shared; search is a place of its own. */
+/** The library's own views. Rooms and people live under Explore; search is a place of its own. */
 const LIB_VIEWS: LibView[] = ['projects', 'blocks', 'recap', 'shared', 'rooms', 'people'];
 const CHEVRON = 'M4.5 6.5 8 10l3.5-3.5';
 const MODES: { id: DocMode; name: string }[] = [{ id: 'quiet', name: 'Quiet' }, { id: 'remind', name: 'Remind' }, { id: 'off', name: 'Off' }];
 type Pop = null | 'switch' | 'me' | 'add' | 'note' | 'link' | 'voice' | 'view' | 'teams' | 'project' | 'sources' | 'why';
-/** Shared: two overlapping cards, things held in common. */
-const SHARED_ICON = 'M5.5 4.5V3.2c0-.4.3-.7.7-.7h6.6c.4 0 .7.3.7.7v6.6c0 .4-.3.7-.7.7h-1.3M3.2 5.5h6.6c.4 0 .7.3.7.7v6.6c0 .4-.3.7-.7.7H3.2a.7.7 0 0 1-.7-.7V6.2c0-.4.3-.7.7-.7Z';
+/** Explore: minimalist compass mark for visual discovery & community gardens. */
+const EXPLORE_ICON = 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2Zm2.3 3.7L9 9l-3.3 1.3L7 7l3.3-1.3Z';
 /** A device held in the hand (its main pointer is a finger), where a camera is something you point. */
 const touchFirst = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 /** How many keepsakes were on the shelf when the person last opened their page. */
@@ -81,6 +82,62 @@ const SHELF_SEEN = 'ghast.shelf.seen';
 const GRID_WHYS_KEY = 'ghast.gridWhys';
 /** Set when an account has just been made in a browser: the first run opens once. */
 export const WELCOME = 'ghast.welcome';
+/** Session key shared with src/web/gate.tsx for incoming ?keep= viral-loop items. */
+const PENDING_KEEP_KEY = 'ghast.pendingKeep';
+interface PendingKeep { url: string; title: string; source: string }
+
+function validKeepUrl(raw: string): string {
+  const s = raw.trim().slice(0, 2000);
+  if (!s) return '';
+  if (/^https?:\/\/\S+$/i.test(s)) return s;
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  return '';
+}
+
+function takePendingKeep(): PendingKeep | null {
+  try {
+    const params = new URLSearchParams(location.search);
+    const fromUrl = validKeepUrl(params.get('keep') ?? '');
+    if (fromUrl) {
+      const pending: PendingKeep = {
+        url: fromUrl,
+        title: (params.get('title') ?? '').trim().slice(0, 200),
+        source: (params.get('source') ?? '').trim().slice(0, 120),
+      };
+      sessionStorage.removeItem(PENDING_KEEP_KEY);
+      params.delete('keep'); params.delete('title'); params.delete('source'); params.delete('signup');
+      const qs = params.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+      return pending;
+    }
+    const raw = sessionStorage.getItem(PENDING_KEEP_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(PENDING_KEEP_KEY);
+    const parsed = JSON.parse(raw);
+    const url = validKeepUrl(String(parsed?.url ?? ''));
+    if (!url) return null;
+    return {
+      url,
+      title: String(parsed?.title ?? '').trim().slice(0, 200),
+      source: String(parsed?.source ?? '').trim().slice(0, 120),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** 3-pigment Ghast Colour Loupe icon shared with Explore's search bar. */
+function TopbarColorLoupeIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="8.8" cy="8.8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8.8" cy="6.1" r="1.55" fill="#c45335" />
+      <circle cx="6.4" cy="10.4" r="1.55" fill="#d69b3a" />
+      <circle cx="11.2" cy="10.4" r="1.55" fill="#0c7a57" />
+      <path d="M13.8 13.8L17.4 17.4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 export function App({ initialRoute }: { initialRoute: string }) {
   const state = useAppState();
@@ -371,13 +428,82 @@ export function App({ initialRoute }: { initialRoute: string }) {
     setFocusNow(null); selection.clear();
     if (r.at === 'search') { setFound({ q: new URLSearchParams(location.search).get('q') ?? '', scope: null, seq: ++findSeq.current }); return; }
     if (r.at === 'library') { setRoom(null); setLibNow((LIB_VIEWS as string[]).includes(r.lib) && r.lib !== 'shared' && r.lib !== 'rooms' && r.lib !== 'people' ? r.lib as LibView : 'projects'); setViewNow('home'); }
-    else if (r.at === 'shared') { setRoom(null); if (r.people) { setLibNow('people'); setWhere(w => w.at === 'explore' || w.at === 'following' ? { at: 'me' } : w); } else { setLibNow('shared'); setWhere(w => w.at === 'explore' || w.at === 'following' ? w : { at: 'following' }); } setViewNow('home'); }
+    else if (r.at === 'shared') { setRoom(null); if (r.people) { setLibNow('people'); setWhere(w => w.at === 'explore' || w.at === 'following' ? { at: 'me' } : w); } else { setLibNow('shared'); setWhere(w => w.at === 'explore' || w.at === 'following' ? w : { at: 'explore' }); } setViewNow('home'); }
     else if (r.at === 'room') { setRoom(r.room); setLibNow('rooms'); setViewNow('home'); }
     else if (r.at === 'project') {
       if (!s.projects.some(p => p.name === r.project)) { setRoom(null); setLibNow('projects'); setViewNow('home'); return; }
       setProjectNow(r.project); setViewNow('project'); setTabNow(tabOf(r.view));
     }
   };
+  const [topbarColorOpen, setTopbarColorOpen] = useState(false);
+  const topbarSearchRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!topbarColorOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setTopbarColorOpen(false); } };
+    const onDown = (e: PointerEvent) => { if (topbarSearchRef.current && !topbarSearchRef.current.contains(e.target as Node)) setTopbarColorOpen(false); };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown, true);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown, true); };
+  }, [topbarColorOpen]);
+
+  // Incoming ?keep=<url>&title=<t>&source=<s> viral loop (from public /explore or a public garden, persisted across signup in sessionStorage ghast.pendingKeep):
+  // auto-keep straight into Inbox on first boot and confirm with "Kept in your Inbox".
+  const pendingKeepRef = useRef<PendingKeep | null>(onWeb ? takePendingKeep() : null);
+  const pendingKeepToastRef = useRef(false);
+  const welcomeNow = useRef(welcome); welcomeNow.current = welcome;
+  useEffect(() => {
+    const item = pendingKeepRef.current;
+    if (!item || !state) return;
+    pendingKeepRef.current = null;
+    (async () => {
+      const target = 'Inbox';
+      if (!state.projects.some(p => p.name === target)) await call('createProject', target).catch(() => {});
+      const resolvedUrl = item.url.startsWith('/') ? `${location.origin}${item.url}` : item.url;
+      const title = item.title || resolvedUrl.replace(/^https?:\/\//i, '').slice(0, 120);
+      const safeBase = title.replace(/[^\w\s-]/g, '').trim().slice(0, 72) || 'kept-item';
+      let made: Entry | null = null;
+      try {
+        const r = await fetch(item.url, { credentials: 'same-origin' });
+        if (r.ok) {
+          const rawType = (r.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+          const isVid = rawType.startsWith('video/');
+          const isImg = rawType.startsWith('image/');
+          if (isImg || isVid) {
+            const buf = await r.arrayBuffer();
+            if (buf.byteLength > 0 && buf.byteLength <= 25 * 1024 * 1024) {
+              const ext = isVid
+                ? (rawType === 'video/webm' ? 'webm' : rawType === 'video/quicktime' ? 'mov' : 'mp4')
+                : (rawType === 'image/png' ? 'png' : rawType === 'image/webp' ? 'webp' : rawType === 'image/gif' ? 'gif' : 'jpg');
+              made = await call<Entry | null>('keepPicture', target, `${safeBase}.${ext}`, buf, rawType, '');
+              if (made?.id) {
+                await call('update', made.id, {
+                  title: title.slice(0, 300),
+                  link: resolvedUrl,
+                  ...(item.source ? { sourceApp: item.source, body: item.source } : {}),
+                  label: (item.source ? `${title} · ${item.source}` : title).slice(0, 200),
+                });
+              }
+            }
+          }
+        }
+      } catch { /* fall back to saving as a link */ }
+      if (!made?.id) {
+        made = await call<Entry | null>('addNote', target, {
+          kind: 'link',
+          link: resolvedUrl,
+          title: title.slice(0, 300),
+          label: (item.source ? `${title} · ${item.source}` : title).slice(0, 200),
+          ...(item.source ? { sourceApp: item.source, body: item.source } : {}),
+        });
+      }
+      if (made?.id) {
+        celebrateSave();
+        if (welcomeNow.current) pendingKeepToastRef.current = true;
+        else toast('Kept in your Inbox');
+      }
+    })();
+  }, [!!state]);
+
   // Shared from another app (the phone's share sheet, through the manifest's share_target): kept at once, in the project
   // in use, and the Saved sheet says where it went and asks the optional why. Supports both links/notes and images/videos.
   const shared = useRef(onWeb && location.pathname === '/app/share' ? new URLSearchParams(location.search) : null);
@@ -776,11 +902,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
   };
   const commands = (): Cmd[] => {
     const mac = state.platform === 'darwin', go = (t: Tab) => () => { setAsked(null); setFound(null); setView('project'); setTab(t); setFocus(null); };
-    const lib_ = (v: LibView) => () => { setAsked(null); setFound(null); setLib(v); setRoom(null); setView('home'); setFocus(null); if (v === 'shared') setWhere({ at: 'following' }); };
+    const lib_ = (v: LibView) => () => { setAsked(null); setFound(null); setLib(v); setRoom(null); setView('home'); setFocus(null); if (v === 'shared') setWhere({ at: 'explore' }); };
     const counts = new Map<string, number>(); for (const e of state.entries) counts.set(e.project, (counts.get(e.project) ?? 0) + 1);
     const blocks = (n: number) => n ? `${n} item${n === 1 ? '' : 's'}` : 'Empty';
     const VIEW_NAMES: [Tab, string][] = [['blocks', 'Grid'], ['board', 'Board'], ['timeline', 'Timeline'], ['versions', 'Snapshots'], ['standards', 'Standards & palette'], ['decisions', 'Decisions'], ['dropped', 'Tried and dropped'], ['missing', 'Missing notes'], ['export', 'Export & AI tools']];
-    const PLACES: [LibView, string, string][] = [['projects', 'Library', 'library collections projects inbox home'], ['blocks', 'Everything', 'library everything all items references'], ['shared', 'Shared', 'shared collections people following teams'], ['recap', 'Monthly recap', 'month recap letter year']];
+    const PLACES: [LibView, string, string][] = [['projects', 'Library', 'library collections projects inbox home'], ['blocks', 'Everything', 'library everything all items references'], ['shared', 'Explore', 'explore discover shared collections people following teams'], ['recap', 'Monthly recap', 'month recap letter year']];
     const look = state.settings.appearance;
     return [
       ...state.projects.filter(p => !p.archived).map((p): Cmd => ({ id: 'project:' + p.name, kind: 'project', title: p.name, sub: blocks(counts.get(p.name) ?? 0) + (p.name === state.settings.currentProject ? ' · captures land here' : ''), words: 'project ' + (p.about ?? ''), run: () => open(p.name) })),
@@ -819,25 +945,33 @@ export function App({ initialRoute }: { initialRoute: string }) {
 
   // The first run has the window to itself; it ends by opening the project it made. If all that came in
   // was a history, the view shows it, rather than the usual grid that waits for things to have words.
-  const firstDone = (project: string | null, account = false) => {
+  const firstDone = (project: string | null, account = false, dest?: 'explore' | 'import') => {
     try { localStorage.removeItem(WELCOME); localStorage.removeItem('ghast.start.closed'); } catch { /* private window */ }
     setWelcome(false);
     if (!onWeb) call('saveSettings', { onboarded: true, firstRun: undefined });
     if (project) {
       open(project);
+    } else if (dest === 'explore') {
+      setAsked(null); setFound(null); setFocus(null); setRoom(null); setPop(null);
+      setWhere({ at: 'explore' }); setLib('shared'); setView('home');
     } else {
       setView('home'); setLib('projects'); setRoom(null);
     }
+    if (dest === 'import') setPop('sources');
     if (account) setSheet('account');
+    if (pendingKeepToastRef.current) {
+      pendingKeepToastRef.current = false;
+      setTimeout(() => toast('Kept in your Inbox'), 80);
+    }
   };
-  if (!state.settings.onboarded) return <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`}><FirstRun state={state} welcome onAccount={() => firstDone(null, true)} onDone={p => firstDone(p)} /></div>;
+  if (!state.settings.onboarded) return <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`}><FirstRun state={state} welcome onAccount={() => firstDone(null, true)} onExplore={() => firstDone(null, false, 'explore')} onImport={() => firstDone(null, false, 'import')} onDone={p => firstDone(p)} /></div>;
 
   // Inbox is where things land when nothing else is said: the project called Inbox, or the one captures go to.
   const inbox = names.includes('Inbox') ? 'Inbox' : state.settings.currentProject;
   const mine = view === 'home' && lib === 'people' && where.at === 'me';
-  // Four places: Library (a project is in it), Search, Shared and You.
+  // Four places: Library (a project is in it), Search, Explore and You.
   const here = palette || found ? 'search' : pop === 'me' || mine ? 'you' : view === 'home' && (lib === 'rooms' || lib === 'shared' || lib === 'people') ? 'shared' : 'library';
-  const toShared = () => { setAsked(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setWhere(w => w.at === 'explore' || w.at === 'following' ? w : { at: 'following' }); setLib('shared'); setView('home'); };
+  const toShared = () => { setAsked(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setWhere({ at: 'explore' }); setLib('shared'); setView('home'); };
   const toSearch = () => { setPop(null); setMenu(null); openFind('', view === 'project' ? current : null); };
 
   const everything = lib !== 'blocks' ? '' : (() => {
@@ -861,7 +995,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
     const n = all.length, p = state.projects.filter(x => !x.archived && !x.example).length;
     return [`${p} collection${p === 1 ? '' : 's'}`, `${n.toLocaleString()} item${n === 1 ? '' : 's'}`].join(' · ');
   })();
-  const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'Everything', recap: 'Monthly recap', shared: 'Shared', rooms: 'Shared', people: 'Shared' };
+  const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'Everything', recap: 'Monthly recap', shared: 'Explore', rooms: 'Explore', people: 'Explore' };
   const libTitle = LIB_NAME[lib] ?? 'Library';
   const libHead = <LibHead title={lib === 'blocks' || lib === 'recap' ? 'Library' : libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : undefined} />;
   const goLib = (id: LibView) => { setAsked(null); setFound(null); setLib(id); setRoom(null); };
@@ -932,9 +1066,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
     }
   };
 
+  const isExplore = !asked && !found && view === 'home' && (lib === 'shared' || lib === 'people') && where.at === 'explore';
+  const showCenterSearch = !found && !isExplore && !phone;
+
   return (
     <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`} onContextMenu={blockMenu} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(true); } }} onDragLeave={e => { if (e.currentTarget === e.target) setDropping(false); }} onDrop={onDrop}>
-      <header className="topbar">
+      <header className={`topbar${showCenterSearch ? ' with-center-search' : ''}`}>
         {/* Where you are, small: the way back to the library and the place's name. The project's name switches project. */}
         <nav className="crumbs" aria-label="Where you are">
           {phone
@@ -944,27 +1081,71 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
                 : found
                   ? <button className="crumb-back" onClick={() => { setFound(null); setQuery(''); }}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />Library</button>
-                  : <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') ? 'Shared' : 'Library'}</button>
+                  : <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') ? 'Explore' : 'Library'}</button>
             : found ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
             : view === 'home' && !asked && !openRoom && (lib === 'projects' || lib === 'blocks' || lib === 'shared')
               ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
             : view === 'home' && (lib === 'shared' || lib === 'rooms' || lib === 'people')
-              ? <>{lib === 'shared' && !asked ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span> : <button onClick={toShared}>Shared</button>}
+              ? <>{lib === 'shared' && !asked ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span> : <button onClick={toShared}>Explore</button>}
                 {openRoom && !asked && <><i aria-hidden>/</i><span className="crumb-here">{openRoom.title}</span></>}</>
               : <>{(view !== 'home' || lib !== 'projects' || asked) ? <button onClick={toLibrary}>Library</button> : <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>}
                 {(view !== 'home' || lib !== 'projects' || asked) && <><i aria-hidden>/</i>{asked ? <span className="crumb-here">Ask</span> : view === 'project'
                   ? <button className={`crumb-here proj-switch ${pop === 'switch' ? 'on' : ''}`} data-drop={`project:${current}`} onClick={() => setPop(pop === 'switch' ? null : 'switch')} title="Switch project" aria-haspopup="dialog" aria-expanded={pop === 'switch'}>{current}<MoreIcon /></button>
                   : <span className="crumb-here">{libTitle}</span>}</>}</>}
         </nav>
-        {phone && !found && (
+        {showCenterSearch && (
+          <div className="topbar-search-shell" ref={topbarSearchRef}>
+            <div className="search topbar-search">
+              <label className="topbar-search-field">
+                <Icon d={I.search} size={15} />
+                <input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) { setQuery(''); openPalette('? ' + q); } else { e.currentTarget.blur(); openFind(q, null); } } }} />
+              </label>
+              {query && <button type="button" className="icon" onClick={() => { setQuery(''); setFound(null); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>}
+              <button
+                type="button"
+                className={`topbar-loupe-btn${topbarColorOpen ? ' on' : ''}`}
+                aria-label="Search by colour"
+                aria-haspopup="dialog"
+                aria-expanded={topbarColorOpen}
+                title="Search by colour"
+                onClick={() => setTopbarColorOpen(o => !o)}
+              >
+                <TopbarColorLoupeIcon />
+              </button>
+            </div>
+            {topbarColorOpen && (
+              <div className="topbar-color-pop" role="dialog" aria-label="Filter library by colour">
+                <div className="topbar-color-grid">
+                  {FIND_COLORS.map(swatch => (
+                    <button
+                      key={swatch.hex}
+                      type="button"
+                      className="topbar-color-swatch"
+                      style={{ background: swatch.hex }}
+                      title={swatch.name}
+                      aria-label={swatch.name}
+                      onClick={() => {
+                        setTopbarColorOpen(false);
+                        openFind('', view === 'project' ? current : null, swatch.hex);
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="topbar-color-foot">
+                  <span>Pick a shade</span>
+                  <button type="button" className="topbar-color-explore" onClick={() => { setTopbarColorOpen(false); toShared(); }}>Explore colours</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+        {phone && !found && !isExplore && (
           <button type="button" className="m-search" onClick={toSearch} aria-label="Search everything">
             <Icon d={I.search} size={15} /><span>Search</span>
           </button>
         )}
         <div className="tools">
           {showSync && <span className={`sync-pill${syncBusy ? ' busy' : ' off'}`} title={statusLine(state.sync) || (syncBusy ? 'Syncing' : 'Offline')} role="status" aria-live="polite"><span>{syncBusy ? 'Syncing…' : 'Offline'}</span></span>}
-          {!found && <label className="search"><Icon d={I.search} size={15} /><input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); const q = query.trim(); if (/\?$|^(how|what|why|when|where|who|which|did|does|is|are)\b/i.test(q)) { setQuery(''); openPalette('? ' + q); } else { e.currentTarget.blur(); openFind(q, null); } } }} />{query ? <button className="icon" onClick={() => { setQuery(''); setFound(null); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>
-            : null}</label>}
           {gridShown && <button className={`filter-btn ${pop === 'view' ? 'on' : ''}`} onClick={() => setPop(pop === 'view' ? null : 'view')} title="Filter and sort" aria-label={`Filter and sort: ${filterLabel(opts)}`} aria-haspopup="dialog" aria-expanded={pop === 'view'}><Icon d="M2 4.500h12M4.500 8h7M6.500 11.500h3" size={15} /><span>{filterLabel(opts)}</span></button>}
           {view === 'project' && meta && <button className={`icon more ${pop === 'project' ? 'on' : ''}`} onClick={() => setPop(pop === 'project' ? null : 'project')} title="This project" aria-label={`${current}: share, about, export`} aria-haspopup="menu" aria-expanded={pop === 'project'}><Icon d={I.more} /></button>}
         </div>
@@ -997,14 +1178,14 @@ export function App({ initialRoute }: { initialRoute: string }) {
 
       {pop && <div className="pop-scrim" onMouseDown={() => setPop(null)} />}
 
-      {/* Four places, the same on a computer and a phone: Library, Search, Shared and You, beside the round green add.
+      {/* Four places, the same on a computer and a phone: Library, Search, Explore and You, beside the round green add.
           Library always opens on Inbox first; a project is one of its tiles. */}
       {phone ? (
       <nav className="dock bar" aria-label="Places">
         <div className="dock-pill">
           <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={21} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
           <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog"><Icon d={I.search} size={20} /><span>Search</span></button>
-          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={SHARED_ICON} size={20} /><span>Shared</span></button>
+          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={EXPLORE_ICON} size={20} /><span>Explore</span></button>
           <button className={`tile me ${here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
         </div>
         <button className={`round add fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={22} /></button>
@@ -1014,7 +1195,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         <nav className="dock" aria-label="Places">
           <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring data-drop={inbox ? `project:${inbox}` : undefined} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={18} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
           <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog" title="Search everything (/ or Ctrl K)"><Icon d={I.search} size={18} /><span>Search</span></button>
-          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} data-spring aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={SHARED_ICON} size={18} /><span>Shared</span></button>
+          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} data-spring aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={EXPLORE_ICON} size={18} /><span>Explore</span></button>
           <button className={`tile me ${pop === 'me' || pop === 'teams' || teamOpen || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, AI tools, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
         </nav>
         <button className={`fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={20} /></button>
@@ -1215,7 +1396,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}
       <GridLayer entries={state.entries} projects={names} rooms={rooms} current={current} onOpen={id => setFocus(id)} />
-      {welcome && <FirstRun state={state} welcome={false} onDone={p => firstDone(p)} />}
+      {welcome && <FirstRun state={state} welcome={false} onExplore={() => firstDone(null, false, 'explore')} onImport={() => firstDone(null, false, 'import')} onDone={p => firstDone(p)} />}
       {toastText && <div key={`toast-${toastIs.n}`} className={`toast ${toastAct ? 'act' : ''} ${toastIs.leaving ? 'leaving' : ''}`} role="status" tabIndex={-1} title={toastText} onClick={e => e.currentTarget.focus()}
         onPointerEnter={() => toastIs.hold(true)} onPointerLeave={() => toastIs.hold(false)} onFocus={() => toastIs.hold(true)} onBlur={() => toastIs.hold(false)}><span>{toastText}</span>{toastAct && <button onClick={toastAct.run}>{toastAct.label}{toastAct.label === 'Undo' ? <kbd>{state.platform === 'darwin' ? '⌘Z' : 'Ctrl Z'}</kbd> : toastAct.label === 'Redo' ? <kbd>{state.platform === 'darwin' ? '⇧⌘Z' : 'Ctrl Shift Z'}</kbd> : null}</button>}
         {toastAct && <button className="toast-x" onClick={() => toastIs.clear(true)} aria-label="Close" title="Close"><Icon d={I.close} size={11} /></button>}</div>}

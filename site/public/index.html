@@ -24,7 +24,7 @@
 <link rel="preload" href="/fonts/diatype-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/allo-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/gramercy-fine-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.4e68a11e.css">
+<link rel="stylesheet" href="/assets/site.7f1ad4e1.css">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('ghast-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
 </head>
 <body class="s-home">
@@ -32,6 +32,7 @@
 <header class="bar">
   <a class="brand" href="/" aria-label="Ghast, home"><svg class="mark" width="24" height="24" viewBox="8 4 104 108" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2ZM46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z"/></svg><span>Ghast</span></a>
   <nav class="bar-pills" aria-label="Site">
+    <a class="bar-word bar-explore" href="https://ghast.eoinfr7.workers.dev/explore">Explore</a>
     <a class="bar-word" href="/manifesto/">Manifesto</a>
     <a class="bar-word" href="/pricing/">Pricing</a>
     <a class="bar-word bar-quiet" href="/compare/">How it&rsquo;s different</a>
@@ -41,6 +42,7 @@
       <div class="menu-veil" data-menu-veil></div>
       <div class="menu-sheet">
         <ul class="menu-list">
+          <li><a href="https://ghast.eoinfr7.workers.dev/explore">Explore</a></li>
           <li><a href="/manifesto/">Manifesto</a></li>
           <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/compare/">How it&rsquo;s different</a></li>
@@ -59,7 +61,7 @@
 </header>
 
 <main id="main">
-<link rel="stylesheet" href="/assets/home.19a6d767.css">
+<link rel="stylesheet" href="/assets/home.0022883f.css">
 
 <section class="s-hero" aria-labelledby="hero-h" data-hero>
   <div class="hero-stage">
@@ -98,13 +100,13 @@
 
     <div class="hero-dock">
       <div class="hero-bar-row">
-        <form class="hero-search" role="search" aria-label="Try searching a visual library" data-hero-search>
+        <form class="hero-search" role="search" aria-label="Search visual library or browse Explore" data-hero-search action="https://ghast.eoinfr7.workers.dev/explore" method="get" data-explore="https://ghast.eoinfr7.workers.dev/explore">
           <svg class="hero-search-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
             <path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
           <label class="sr" for="hero-q">Search by colour, mood, or note</label>
-          <input id="hero-q" class="hero-search-in" type="search" autocomplete="off" placeholder="Search by colour, mood, or note" data-hero-input>
+          <input id="hero-q" class="hero-search-in" name="q" type="search" autocomplete="off" placeholder="Search by colour, mood, or note" data-hero-input>
           <button type="button" class="hero-wheel" data-hero-colour aria-label="Filter by colour: all colours" title="Filter by colour">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10.2" cy="10.2" r="7.2" fill="none" stroke="currentColor" stroke-width="1.75"/>
@@ -117,7 +119,8 @@
         </form>
         <a class="hero-cta" href="/download/" data-get data-open="https://ghast.eoinfr7.workers.dev/app/?signup">Get Ghast</a>
       </div>
-      <p class="hero-truth">Free forever &middot; 10 GB synced &middot; 5&cent;/GB/mo extra &middot; No ads or AI training</p>
+      <a class="hero-explore-cue" href="https://ghast.eoinfr7.workers.dev/explore" data-hero-explore hidden>Explore all results &rarr;</a>
+      <p class="hero-truth">Free forever locally &middot; 10 GB synced free &middot; 5&cent;/GB/mo at cost &middot; Zero ads &middot; Never trains AI on your taste</p>
       <p class="a2hs" data-a2hs hidden></p>
     </div>
   </div>
@@ -155,7 +158,7 @@
       <button type="button" class="tile t-agt" data-sheet="sh-agt">
         <b>own your archive</b>
         <img class="cut" src="/photos/dresser-jug.webp" width="591" height="720" alt="A glazed earthenware jug by Christopher Dresser." loading="lazy" draggable="false">
-        <span>plain local folders, 10 gb synced free, clean exports, and optional mcp.</span>
+        <span>free forever locally, 10 gb synced, one-click export anytime, zero ai training.</span>
       </button>
     </li>
   </ul>
@@ -201,8 +204,8 @@
     <div class="sheet-in">
       <h3 id="sh-agt-h">own your archive</h3>
       <div class="sheet-say">
-        <p>unlimited local saves live in plain folders on your device, with 10 gb synced free across web, phone, and desktop and extra space at 5&cent;/gb/mo at cost.</p>
-        <p>export cleanly to markdown or json anytime, or switch on optional local mcp access when you want claude or cursor to read a collection.</p>
+        <p>free forever locally in plain folders on your device, with 10 gb synced free across web, phone, and desktop and extra space at 5&cent;/gb/mo at cost.</p>
+        <p>zero shopping ads, zero algorithmic slop feeds, and never trained on for ai. export all your files to plain folders, markdown, or json in one click anytime, or switch on optional local mcp for claude or cursor.</p>
       </div>
       <figure><picture><source srcset="/shots/blocks-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/blocks-light.webp" width="2040" height="1290" loading="lazy" alt="A full Ghast library of uncropped visual blocks, local folders, and clean metadata ready to export anytime."></picture></figure>
     </div>
@@ -401,19 +404,22 @@
               <span class="ai-veil" aria-hidden="true"><span>AI</span></span>
             </div>
           </div>
-          <div class="ai-truth">10 GB synced free &middot; 5&cent;/GB/mo extra</div>
+          <div class="ai-truth">Free locally &middot; 10 GB synced &middot; Zero ads or AI training</div>
         </div>
       </div>
       <h3>Hide AI &amp; stay free</h3>
-      <p>Show, blur, or hide AI images across your library, with unlimited local saves and 10 GB synced free forever.</p>
+      <p>Show, blur, or hide AI images across your library. Zero shopping ads, never trains AI on your taste, and one-click export of all your files anytime.</p>
     </article>
   </div>
 </section>
 
 <section class="s-gardens" aria-labelledby="gardens-h" data-gardens>
-  <div class="sec-head sec-head-stack">
-    <h2 id="gardens-h">live digital gardens</h2>
-    <p class="sec-sub">Private by default. Publish any collection or board at its own link whenever you choose.</p>
+  <div class="sec-head sec-head-split">
+    <div class="sec-head-copy">
+      <h2 id="gardens-h">live digital gardens</h2>
+      <p class="sec-sub">Private by default. Publish any collection or board at its own link whenever you choose.</p>
+    </div>
+    <a class="sec-link" href="https://ghast.eoinfr7.workers.dev/explore">Browse Explore <span aria-hidden="true">&rarr;</span></a>
   </div>
 
   <div class="garden-rail" role="list">
@@ -521,9 +527,9 @@
   <h2 id="call-h">keep what<br>moves you.</h2>
   <a class="soft" href="/download/"><video class="soft-ph" width="1082" height="864" muted loop playsinline preload="none" poster="/photos/guests/bocai-12-matcha.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/photos/guests/bocai-12-matcha.mp4" type="video/mp4"></video><span>get ghast</span></a>
   <p class="a2hs" data-a2hs hidden></p>
-  <p class="call-truth">Free forever &middot; 10 GB synced &middot; 5&cent;/GB/mo at cost.</p>
+  <p class="call-truth">Free forever locally &middot; 10 GB synced free &middot; 5&cent;/GB/mo at cost &middot; Zero ads or AI training &middot; Export anytime.</p>
 </section>
-<script src="/assets/home.55b2a2b3.js" defer></script>
+<script src="/assets/home.78dfc6ec.js" defer></script>
 </main>
 
 <footer class="foot">
@@ -550,6 +556,7 @@
         <li><a href="/colophon/">Colophon</a></li>
         <li><a href="/brand/">Brand</a></li>
         <li><a href="/compare/">How it&rsquo;s different</a></li>
+        <li><a href="https://ghast.eoinfr7.workers.dev/explore">Explore</a></li>
       </ul>
       <ul>
         <li><a href="https://github.com/eoinforker/ghast">Source</a></li>

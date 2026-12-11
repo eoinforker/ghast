@@ -200,6 +200,7 @@ export function AddToSheet({ ids, currentProject, projects, entries, themes, onP
   onNewCollection: () => void;
   onClose: () => void;
 }) {
+  const [picked, setPicked] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null);
   useLayer(box, onClose);
   useScrim(0.36);
@@ -214,6 +215,8 @@ export function AddToSheet({ ids, currentProject, projects, entries, themes, onP
       return { name: p.name, count: items.length, pic, priv: !p.pub };
     });
   }, [projects, entries, themes]);
+
+  const activeName = picked ?? currentProject;
 
   return (
     <div className="scrim nc-scrim" ref={scrim} onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -230,11 +233,21 @@ export function AddToSheet({ ids, currentProject, projects, entries, themes, onP
             <span className="addto-copy"><b>Create new collection</b><small>Give it a name and start filling it</small></span>
           </button>
           {list.map(c => {
-            const on = c.name === currentProject;
+            const on = c.name === activeName;
             return (
-              <button key={c.name} type="button" className={`addto-row ${on ? 'on' : ''}`} onClick={async () => { await onPick(c.name); onClose(); }}>
+              <button
+                key={c.name}
+                type="button"
+                className={`addto-row ${on ? 'on' : ''}`}
+                aria-pressed={on}
+                onClick={async () => {
+                  setPicked(c.name);
+                  await onPick(c.name);
+                  onClose();
+                }}
+              >
                 <span className={`addto-thumb ${c.pic ? '' : 'is-empty'}`}>
-                  {c.pic ? <img src={media(c.pic)} alt="" /> : <Mark size={16} mood="sleepy" />}
+                  {c.pic ? <img src={media(c.pic)} alt="" /> : <Mark size={16} />}
                 </span>
                 <span className="addto-copy">
                   <b>{c.name}</b>
