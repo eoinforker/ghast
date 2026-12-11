@@ -1074,15 +1074,45 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
 
           {(() => {
             const cited = findBacklinks(entry, all), refs = outgoingMentions(entry, all);
+            const projEntries = all.filter(o => o.project === entry.project && !isAutomatic(o));
+            const projThumbs = projEntries.map(o => o.imageFile).filter((f): f is string => !!f).slice(0, 4);
+            const collCard = (key: string, label: string, sub: string, thumbs: string[], onClick: () => void) => (
+              <div key={key} className="f-coll-wrap">
+                <button type="button" className="f-coll-card" onClick={onClick}>
+                  <span className="f-coll-av" aria-hidden="true">
+                    {thumbs[0] ? <img src={thumb(thumbs[0], 120)} alt="" loading="lazy" /> : <Icon d={I.folder} size={15} />}
+                  </span>
+                  <span className="f-coll-meta">
+                    <b>{label}</b>
+                    <span>{sub}</span>
+                  </span>
+                </button>
+                {thumbs.length > 0 && (
+                  <div className="f-coll-preview" aria-hidden="true">
+                    <div className="f-coll-strip">
+                      {thumbs.map((f, idx) => <img key={f + idx} src={thumb(f, 220)} alt="" loading="lazy" />)}
+                    </div>
+                    <div className="f-coll-pfoot">
+                      <span className="f-coll-av"><img src={thumb(thumbs[0], 120)} alt="" loading="lazy" /></span>
+                      <span className="f-coll-meta"><b>{label}</b><span>{sub}</span></span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
             return <>
               <div className="f-conns-head">
                 <h3 className="f-head">Collections <em>{1 + mine.length + cited.length + refs.length}</em></h3>
               </div>
-              <div className="f-conns">
-                <button onClick={() => { onProject(entry.project); }}><span>{entry.project}</span><em>{inProject}</em><i>Collection</i></button>
-                {mine.map(r => <button key={r.id} onClick={() => onRoom(r.id)}><span>{r.title}</span><em>{r.ids.length}</em><i>Collection</i></button>)}
-                {refs.map(r => <button key={'m:' + r.id} onClick={() => onGo(r.id)}><span>{displayTitle(r)}</span><i>Mentions</i></button>)}
-                {cited.map(c => <button key={'c:' + c.id} onClick={() => onGo(c.id)}><span>{displayTitle(c)}</span><i>Cited by</i></button>)}
+              <div className="f-conns f-coll-list">
+                {collCard('p:' + entry.project, entry.project, `${inProject} ${inProject === 1 ? 'item' : 'items'}`, projThumbs, () => onProject(entry.project))}
+                {mine.map(r => {
+                  const idSet = new Set(r.ids);
+                  const rThumbs = all.filter(o => idSet.has(o.id) && o.imageFile).map(o => o.imageFile!).slice(0, 4);
+                  return collCard('r:' + r.id, r.title, `${r.ids.length} ${r.ids.length === 1 ? 'item' : 'items'} · Shared`, rThumbs, () => onRoom(r.id));
+                })}
+                {refs.map(r => collCard('m:' + r.id, displayTitle(r), `Mentioned · ${r.project}`, r.imageFile ? [r.imageFile] : [], () => onGo(r.id)))}
+                {cited.map(c => collCard('c:' + c.id, displayTitle(c), `Cited by · ${c.project}`, c.imageFile ? [c.imageFile] : [], () => onGo(c.id)))}
               </div>
             </>;
           })()}

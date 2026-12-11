@@ -634,45 +634,12 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               : (remoteProfiles.length > 0 || remoteGardens.length > 0)
                 ? <>{[remoteProfiles.length ? `${remoteProfiles.length} ${remoteProfiles.length === 1 ? 'person' : 'people'}` : '', remoteGardens.length ? `${remoteGardens.length} ${remoteGardens.length === 1 ? 'collection' : 'collections'}` : ''].filter(Boolean).join(' · ')} on Ghast</>
                 : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}
-            {(activeFilter || f.project) && (
-              <button
-                type="button"
-                className="find-clear-btn"
-                onClick={() => { setF({ project: null, when: 'any' }); onColor?.(undefined); }}
-              >
-                Clear
-              </button>
-            )}
           </p>
         </div>
 
         <div className="find-bar">
           <div className="find-q" onClick={() => field.current?.focus()}>
             <Icon d={I.search} size={17} />
-            {f.project && (
-              <button
-                type="button"
-                className="find-scope-chip"
-                onClick={e => { e.stopPropagation(); set({ project: null }); }}
-                aria-label={`Remove ${f.project} filter and search everything`}
-              >
-                <span>{f.project}</span>
-                <Icon d={I.close} size={11} />
-              </button>
-            )}
-            {pickerColors.map(hex => (
-              <button
-                key={hex}
-                type="button"
-                className="find-scope-chip find-color-chip"
-                onClick={e => { e.stopPropagation(); removeColor(hex); }}
-                aria-label={`Remove ${hex.toUpperCase()} colour filter`}
-              >
-                <i className="find-color-dot" style={{ background: hex }} />
-                <span>{hex.toUpperCase()}</span>
-                <Icon d={I.close} size={11} />
-              </button>
-            ))}
             <input
               ref={field}
               value={q}
@@ -780,14 +747,46 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                 setTrayOpen(false);
               }}
             >
-              <ColorLoupeIcon size={19} />
-              {pickerColors.length > 0 && (
-                <span className="find-pill-dots" aria-hidden="true">
-                  {pickerColors.map(hex => <i key={hex} className="find-color-dot" style={{ background: hex }} />)}
-                </span>
-              )}
+              <ColorLoupeIcon size={18} />
             </button>
           </div>
+          {(f.project || pickerColors.length > 0 || activeFilter) && (
+            <div className="find-active-chips" role="group" aria-label="Active filters">
+              {f.project && (
+                <button
+                  type="button"
+                  className="find-scope-chip"
+                  onClick={() => set({ project: null })}
+                  aria-label={`Remove ${f.project} filter and search everything`}
+                >
+                  <span>{f.project}</span>
+                  <Icon d={I.close} size={11} />
+                </button>
+              )}
+              {pickerColors.map(hex => (
+                <button
+                  key={hex}
+                  type="button"
+                  className="find-scope-chip find-color-chip"
+                  onClick={() => removeColor(hex)}
+                  aria-label={`Remove ${hex.toUpperCase()} colour filter`}
+                >
+                  <i className="find-color-dot" style={{ background: hex }} />
+                  <span>{hex.toUpperCase()}</span>
+                  <Icon d={I.close} size={11} />
+                </button>
+              ))}
+              {((f.project ? 1 : 0) + pickerColors.length + (f.kind ? 1 : 0) + (f.why ? 1 : 0) + (f.when && f.when !== 'any' ? 1 : 0)) >= 2 && (
+                <button
+                  type="button"
+                  className="find-clear-pill"
+                  onClick={() => { setF({ project: null, when: 'any' }); onColor?.(undefined); }}
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
+          )}
 
           {showTray && (
             <SearchAutocompleteTray
