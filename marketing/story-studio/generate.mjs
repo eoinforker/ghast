@@ -273,7 +273,7 @@ function renderStoryWedge() {
       }
 
       .hero-headline {
-        font-size: 130px;
+        font-size: 120px;
         font-weight: 500;
         line-height: 0.99;
         letter-spacing: -0.042em;
@@ -308,22 +308,26 @@ function renderStoryWedge() {
       .footer {
         display: flex;
         flex-direction: column;
-        gap: 28px;
+        gap: 24px;
         padding-top: 34px;
         border-top: 1px solid var(--line-light);
       }
 
       .pricing-truth {
-        font-size: 34px;
+        font-size: 32px;
         font-weight: 500;
-        line-height: 1.22;
-        letter-spacing: -0.028em;
+        line-height: 1.28;
+        letter-spacing: -0.025em;
         color: var(--ink-light);
       }
 
       .pricing-truth .muted {
+        display: block;
+        margin-top: 6px;
+        font-size: 26px;
         color: var(--ink-light-2);
         font-weight: 400;
+        letter-spacing: -0.018em;
       }
 
       .url-row {
@@ -360,13 +364,13 @@ function renderStoryWedge() {
       <main class="middle">
         <div class="wedge-list">
           <p class="wedge-line">Pinterest is <strong>ads.</strong></p>
-          <p class="wedge-line">Cosmos is <strong>$144/yr.</strong></p>
+          <p class="wedge-line">Cosmos added a <strong>Shop tab.</strong></p>
           <p class="wedge-line">Are.na caps at <strong>200 blocks.</strong></p>
         </div>
 
         <div class="hero-block">
           <div class="accent-rule"></div>
-          <h1 class="hero-headline">ghast is<br/>free forever<span class="period">.</span></h1>
+          <h1 class="hero-headline">ghast is just<br/>your work<span class="period">.</span></h1>
         </div>
 
         <div class="film-strip">
@@ -377,7 +381,7 @@ function renderStoryWedge() {
       </main>
 
       <footer class="footer">
-        <p class="pricing-truth">10 GB synced free. <span class="muted">$0.05/GB at cost.</span></p>
+        <p class="pricing-truth">Notes on every save. Zero ads.<span class="muted">Local-first · 10 GB synced free · $0.05/GB at cost.</span></p>
         <div class="url-row">
           <span class="url-link">ghast.eoinfr7.workers.dev</span>
           <span class="platforms">web · mobile · desktop</span>
@@ -976,7 +980,7 @@ function renderStoryGarden() {
 /**
  * 4. 04-carousel-cover.png (1080x1350, 4:5 IG Feed Carousel Slide 1)
  * Bold editorial launch cover with real uncropped photography diptych, Ghost mark,
- * and "your visual library, without the rent."
+ * and "your visual library, yours for good."
  */
 function renderCarouselCover() {
   return baseDocument({
@@ -1092,7 +1096,7 @@ function renderCarouselCover() {
           <span class="brand-name">ghast</span>
         </div>
         <span class="topbar-right">
-          <span>free forever</span>
+          <span>local-first · zero ads</span>
         </span>
       </header>
 
@@ -1106,11 +1110,11 @@ function renderCarouselCover() {
       </section>
 
       <section class="headline-section">
-        <h1 class="headline">your visual library,<br/>without the rent<span class="period">.</span></h1>
+        <h1 class="headline">your visual library,<br/>yours for good<span class="period">.</span></h1>
       </section>
 
       <footer class="footer">
-        <span class="footer-copy">10 GB synced free · local-first · zero ads</span>
+        <span class="footer-copy">notes on every save · no shop tab · 10 GB synced free</span>
         <span class="swipe-cue">compare &#8594;</span>
       </footer>
     `,
@@ -1120,31 +1124,31 @@ function renderCarouselCover() {
 /**
  * 5. 05-carousel-compare.png (1080x1350, 4:5 IG Feed Carousel Slide 2)
  * Warm Paper & Obsidian minimalist editorial comparison card:
- * Ghast vs. Cosmos vs. Are.na vs. Pinterest across Price, Storage, Ads/AI training, Live Garden.
+ * Ghast vs. Cosmos vs. Are.na vs. Pinterest across Price, Storage, Ads & Notes, Garden & Export.
  */
 function renderCarouselCompare() {
   const peers = [
     {
       name: 'Cosmos',
-      price: '$144/yr',
-      priceSub: 'paid tiers',
-      storage: 'Capped',
-      storageSub: 'on free tier',
-      ads: 'Shopping tab',
-      adsSub: 'curated feed',
+      price: 'Free / $72/yr',
+      priceSub: '$8/mo Plus',
+      storage: 'Unlimited',
+      storageSub: 'cloud-only',
+      ads: 'Shop tab',
+      adsSub: 'no notes on saves',
       garden: 'Clusters',
-      gardenSub: 'signup wall',
+      gardenSub: 'cloud-only, no HTML',
     },
     {
       name: 'Are.na',
-      price: '$70/yr',
+      price: 'Free / $70/yr',
       priceSub: '$7/mo billed',
       storage: '200 blocks',
       storageSub: 'free limit',
       ads: 'Ad-free',
-      adsSub: 'independent',
+      adsSub: 'titles & notes',
       garden: 'Linear lists',
-      gardenSub: 'no boards',
+      gardenSub: 'no boards or app',
     },
     {
       name: 'Pinterest',
@@ -1250,7 +1254,7 @@ function renderCarouselCompare() {
 
       .cmp-head {
         display: grid;
-        grid-template-columns: 1.05fr 1fr 1fr 1.05fr 0.92fr;
+        grid-template-columns: 0.96fr 1.02fr 0.98fr 1.04fr 1.06fr;
         column-gap: 12px;
         padding: 0 28px 18px 28px;
         border-bottom: 1px solid var(--line-dark);
@@ -1266,7 +1270,7 @@ function renderCarouselCompare() {
 
       .cmp-row {
         display: grid;
-        grid-template-columns: 1.05fr 1fr 1fr 1.05fr 0.92fr;
+        grid-template-columns: 0.96fr 1.02fr 0.98fr 1.04fr 1.06fr;
         column-gap: 12px;
         align-items: center;
         padding: 0 28px;
@@ -1337,7 +1341,7 @@ function renderCarouselCompare() {
       }
 
       .cell-main {
-        font-size: 22px;
+        font-size: 21px;
         font-weight: 500;
         line-height: 1.15;
         letter-spacing: -0.02em;
@@ -1345,9 +1349,9 @@ function renderCarouselCompare() {
       }
 
       .cell-sub {
-        font-size: 16px;
+        font-size: 15.5px;
         font-weight: 400;
-        line-height: 1.2;
+        line-height: 1.22;
         letter-spacing: -0.01em;
         color: var(--ink-dark-2);
       }
@@ -1398,7 +1402,7 @@ function renderCarouselCompare() {
 
       <section class="header-block">
         <h1 class="headline">how the tools<br/>compare<span class="period">.</span></h1>
-        <p class="subhead">Built for people who keep references, not ad impressions.</p>
+        <p class="subhead">Notes on every save, zero Shop tabs, and files you own.</p>
       </section>
 
       <section class="matrix">
@@ -1406,8 +1410,8 @@ function renderCarouselCompare() {
           <span>Tool</span>
           <span>Price</span>
           <span>Storage</span>
-          <span>Ads / AI</span>
-          <span>Live Garden</span>
+          <span>Ads &amp; Notes</span>
+          <span>Garden / Export</span>
         </div>
 
         <div class="cmp-row cmp-ghast">
@@ -1426,12 +1430,12 @@ function renderCarouselCompare() {
             <span class="cell-sub">+ unlimited local</span>
           </div>
           <div class="col-cell">
-            <span class="cell-main">Never</span>
-            <span class="cell-sub">zero ads, no AI</span>
+            <span class="cell-main">Zero ads</span>
+            <span class="cell-sub">notes on saves</span>
           </div>
           <div class="col-cell">
-            <span class="cell-main">Included</span>
-            <span class="cell-sub">grids &amp; boards</span>
+            <span class="cell-main">Live garden</span>
+            <span class="cell-sub">+ HTML export</span>
           </div>
         </div>
 
@@ -1439,10 +1443,10 @@ function renderCarouselCompare() {
       </section>
 
       <footer class="footer">
-        <p class="footer-note">Bring in Are.na channels, Pinterest boards, and local folders in one click.</p>
+        <p class="footer-note">Import Are.na channels, Pinterest boards, and Instagram saves in one click.</p>
         <div class="footer-meta">
           <span class="footer-url">ghast.eoinfr7.workers.dev</span>
-          <span class="footer-sub">open without signup · export anytime</span>
+          <span class="footer-sub">local-first desktop, web &amp; mobile · HTML export</span>
         </div>
       </footer>
     `,

@@ -354,7 +354,7 @@
   z-index: 2;
   padding: 0;
   overflow: visible;
-  background: var(--ink);
+  background: #121212;
 }
 
 .gate.gate-v2 .gate-media-frame {
@@ -364,6 +364,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: 0;
+  background: #121212;
 }
 
 .gate.gate-v2 .gate-plate-hero video,
@@ -375,6 +376,7 @@
   height: 100%;
   object-fit: cover;
   border-radius: 0;
+  background: #121212;
 }
 
 .gate.gate-v2 .gate-perch {

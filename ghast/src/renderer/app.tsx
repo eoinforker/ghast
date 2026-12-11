@@ -53,8 +53,9 @@ import { DeadEnds, LibHead, MoreIcon, OnlyLine, ProjectHead, useStandards } from
 import { YouMenu } from './views/you';
 import { SORTS, TYPES, applyFilter, filterLabel, typeCounts } from '../core/filter';
 import { FIND_COLORS } from '../core/find';
-import { APPEARANCES, applyLook } from '../core/look';
+import { APPEARANCES, applyLook, themeFor } from '../core/look';
 import { projectWhys } from '../core/why';
+import { installNativeShareListener, nativeHaptic, syncNativeStatusBar } from './native-bridge';
 
 type Tab = 'blocks' | 'board' | 'standards' | 'timeline' | 'versions' | 'decisions' | 'dropped' | 'missing' | 'export';
 /** Every collection has three primary views: Grid, Board, and Timeline. */
@@ -274,6 +275,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [dockHappy, setDockHappy] = useState(false);
   const dockHappyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const celebrateSave = () => {
+    nativeHaptic('success');
     if (dockHappyTimer.current) clearTimeout(dockHappyTimer.current);
     setDockHappy(true);
     dockHappyTimer.current = setTimeout(() => { setDockHappy(false); dockHappyTimer.current = null; }, 1600);
@@ -392,8 +394,22 @@ export function App({ initialRoute }: { initialRoute: string }) {
     return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onVis); };
   }, []);
 
-  // The theme: the page carries it as attributes (core/look.ts); the style sheets do the rest.
-  useEffect(() => { if (state) applyLook(document.documentElement, state.settings.appearance, state.settings.customTheme); }, [state?.settings.appearance, state?.settings.customTheme?.paper, state?.settings.customTheme?.accent]);
+  // The theme: the page carries it as attributes (core/look.ts), and <meta name="theme-color"> + native StatusBar stay synced.
+  useEffect(() => {
+    if (!state) return;
+    const { appearance, customTheme } = state.settings;
+    applyLook(document.documentElement, appearance, customTheme);
+    const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+    const syncChrome = () => {
+      const resolved = themeFor(appearance, !!mq?.matches, customTheme);
+      syncNativeStatusBar(resolved.dark, resolved.paper);
+    };
+    syncChrome();
+    if (appearance === 'system' && mq) {
+      mq.addEventListener?.('change', syncChrome);
+      return () => mq.removeEventListener?.('change', syncChrome);
+    }
+  }, [state?.settings.appearance, state?.settings.customTheme?.paper, state?.settings.customTheme?.accent]);
   const projectDoc = useStandards(state, view === 'project' ? (state?.projects.some(p => p.name === current) ? current : null) : null);
   const byId = useMemo(() => new Map((state?.entries ?? []).map(e => [e.id, e])), [state?.entries]);
   const userSort = useRef<Map<string, ViewOptions['sort']>>(new Map());
@@ -504,18 +520,19 @@ export function App({ initialRoute }: { initialRoute: string }) {
     })();
   }, [!!state]);
 
-  // Shared from another app (the phone's share sheet, through the manifest's share_target): kept at once, in the project
-  // in use, and the Saved sheet says where it went and asks the optional why. Supports both links/notes and images/videos.
-  const shared = useRef(onWeb && location.pathname === '/app/share' ? new URLSearchParams(location.search) : null);
-  useEffect(() => {
-    const q = shared.current;
-    if (!q || !state) return;
-    shared.current = null;
-    const into = state.settings.currentProject, said = [q.get('url'), q.get('text'), q.get('title')].map(x => (x ?? '').trim());
+  // Shared from another app (PWA share_target, Android /app/?share=..., or Capacitor ghast://share?...):
+  // kept at once in the active collection, and the Saved sheet lets the user move it or add a note.
+  const shared = useRef<URLSearchParams | null>(
+    onWeb && (location.pathname === '/app/share' || new URLSearchParams(location.search).has('share'))
+      ? new URLSearchParams(location.search)
+      : null,
+  );
+  const consumeSharedParams = (q: URLSearchParams, into: string, cleanUrl = false) => {
+    const said = [q.get('url'), q.get('share'), q.get('text'), q.get('title')].map(x => (x ?? '').trim());
     const link = said.map(x => detectURL(x) ?? (x.match(/https?:\/\/\S+/)?.[0] ? detectURL(x.match(/https?:\/\/\S+/)![0]) : null)).find(Boolean) ?? null;
-    const words = said.filter(Boolean).join('\n').slice(0, 100_000);
+    const words = said.filter((x, idx, arr) => x && arr.indexOf(x) === idx).join('\n').slice(0, 100_000);
     const hasFiles = q.get('shared') === '1' && Number(q.get('files') || 0) > 0;
-    history.replaceState(null, '', '/app/');
+    if (cleanUrl && onWeb) history.replaceState(null, '', '/app/');
     if (!into) return;
     (async () => {
       if (hasFiles && typeof caches !== 'undefined') {
@@ -540,7 +557,23 @@ export function App({ initialRoute }: { initialRoute: string }) {
       const made = await call<Entry | null>('addNote', into, link ? { kind: 'link', link, label: (q.get('title') || link.replace(/^https?:\/\//i, '')).slice(0, 200) } : { kind: 'note', body: words });
       if (made?.id) { setWhyFor({ ids: [made.id], into }); setPop('why'); }
     })();
+  };
+  useEffect(() => {
+    const q = shared.current;
+    if (!q || !state) return;
+    shared.current = null;
+    consumeSharedParams(q, state.settings.currentProject, true);
   }, [!!state]);
+  useEffect(() => installNativeShareListener(rawUrl => {
+    try {
+      const parsed = new URL(rawUrl, location.origin);
+      const params = parsed.searchParams;
+      if (![...params.keys()].length) return;
+      const s = stateNow.current;
+      if (s) consumeSharedParams(params, s.settings.currentProject, false);
+      else shared.current = params;
+    } catch { /* ignore malformed deep link */ }
+  }), []);
   useEffect(() => {
     if (!onWeb || !state || routed.current) return;
     routed.current = true;
@@ -1338,7 +1371,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
         onClose={() => setFocus(null)} onGo={setFocus} toast={toast} did={did}
         meta={state.projects.find(p => p.name === focused.project)} frame={state.settings.frame} frameFirst={frameFirst} whyFirst={whyFirst}
-        phoneNewcomer={phoneNewcomer} onAddTo={id => setAddToIds([id])}
+        phoneNewcomer={phoneNewcomer} onAddTo={id => setAddToIds([id])} handle={state.account?.handle}
         onDelete={id => { setFocus(null); removeIDs([id]); }} onMove={(id, to) => moveIDs([id], to)}
         onProject={name => { open(name); }}
         onThemes={() => { if (focused.project !== current) open(focused.project); setTab('board'); setView('project'); setFocus(null); }}

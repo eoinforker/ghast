@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chapter, Zoom, chapters, days } from '../../core/sense';
 import { findBlocks } from '../../core/palette';
 import { Entry, displayTitle, hasWhy, isAutomatic, isKeyMoment } from '../../core/types';
@@ -29,6 +29,7 @@ export interface TimelineProps {
 export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: TimelineProps) {
   const [showAuto, setShowAuto] = useState(false);
   const [filter, setFilter] = useState<'all' | 'fav' | 'nowhy'>('all');
+  const userPickedZoom = useRef(false);
 
   const filtered = useMemo(() => {
     // The same matcher as the palette decides what is found; the timeline keeps it in the order it happened.
@@ -47,6 +48,13 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
     if (zoom === 0) return showAuto ? filtered : filtered.filter(e => !isAutomatic(e) || e.favorite);
     return filtered.filter(isKeyMoment);
   }, [filtered, zoom, showAuto, searching]);
+
+  // When a collection has saves but no noted moments yet, default smoothly to Steps instead of an empty Moments screen.
+  useEffect(() => {
+    if (!userPickedZoom.current && !searching && zoom === 1 && entries.length > 0 && visible.length === 0) {
+      setZoom(0);
+    }
+  }, [searching, zoom, entries.length, visible.length, setZoom]);
 
   const byDay = zoom <= 1 || searching;
   const dayList = useMemo(() => byDay ? days(visible) : [], [visible, byDay]);
@@ -67,7 +75,7 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
       <div className="tl-bar">
         <div className="zoom" role="group" aria-label="Timeline view">
           <div className="zoom-track">
-            {LEVELS.map(l => <button key={l.zoom} className={zoom === l.zoom ? 'on' : ''} title={l.hint} onClick={() => setZoom(l.zoom)}>{l.name}</button>)}
+            {LEVELS.map(l => <button key={l.zoom} className={zoom === l.zoom ? 'on' : ''} title={l.hint} onClick={() => { userPickedZoom.current = true; setZoom(l.zoom); }}>{l.name}</button>)}
           </div>
         </div>
         <div className="tl-filters">
@@ -78,7 +86,13 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
       </div>
 
       {searching && <p className="tl-count">{visible.length} of {entries.length} captures</p>}
-      {!visible.length && <Empty title="Nothing matches"><p className="quiet">Try fewer words, or clear the filter.</p></Empty>}
+      {!visible.length && (
+        searching
+          ? <Empty title="Nothing matches"><p className="quiet">Try fewer words, or clear the filter.</p></Empty>
+          : zoom === 1
+            ? <Empty title="No moments yet"><p className="quiet">Add a note on any save to see moments here.</p><button type="button" className="btn" onClick={() => { userPickedZoom.current = true; setZoom(0); }}>Show all steps</button></Empty>
+            : <Empty title="Nothing here yet"><p className="quiet">Items added to this collection appear here in order.</p></Empty>
+      )}
 
       {byDay && dayList.map((d, n) => {
         const key = zoom === 1 && !searching, height = key ? 190 : 132;

@@ -18,6 +18,8 @@ import { Studio } from './views/studio';
 import { CropStage } from './views/crop';
 import { FilmExport, FilmStage } from './views/film';
 import { VoiceNote } from './voice';
+import { nativeHaptic } from './native-bridge';
+import { StoryCardSheet } from './story-card';
 import { trimOf, trimToKeep } from '../core/film';
 import type { CropRect } from '../core/crop';
 import type { Trim } from '../core/film';
@@ -345,12 +347,24 @@ export const WHY_REST_MS = 600;
  * The why on a block's page, kept as it is typed: a moment after the typing rests, when the page or the block is left,
  * and before the browser tab goes. Enter keeps it at once (Shift+Enter is a new line). A quiet "Saved" says it was.
  */
-export function WhyField({ id, value, kept, onChange }: { id: string; value: string; kept: string; onChange: (v: string) => void }) {
+export function WhyField({ id, value, kept, onChange, inputRef }: {
+  id: string; value: string; kept: string; onChange: (v: string) => void;
+  inputRef?: React.RefObject<HTMLTextAreaElement | null>;
+}) {
   const [saved, setSaved] = useState(false);
   const [focused, setFocused] = useState(false);
+  const localRef = useRef<HTMLTextAreaElement | null>(null);
+  const areaRef = inputRef ?? localRef;
   // What was last handed to the archive, and what is typed now: read by the timers and the leaving handlers, never stale.
   const sentRef = useRef(kept), now = useRef(value), timer = useRef<ReturnType<typeof setTimeout> | null>(null), shown = useRef<ReturnType<typeof setTimeout> | null>(null);
   now.current = value;
+  const sizeNote = useCallback(() => {
+    const el = areaRef.current;
+    if (!el) return;
+    el.style.height = '0px';
+    el.style.height = `${Math.max(el.scrollHeight, 44)}px`;
+  }, [areaRef]);
+  useLayoutEffect(() => { sizeNote(); }, [value, sizeNote]);
   const mark = () => { setSaved(true); if (shown.current) clearTimeout(shown.current); shown.current = setTimeout(() => setSaved(false), 1800); };
   const flush = useCallback(() => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
@@ -382,20 +396,23 @@ export function WhyField({ id, value, kept, onChange }: { id: string; value: str
   const dirty = value.trim() !== sentRef.current.trim();
   const showHint = focused && dirty && !saved;
   const visible = saved || showHint;
-  const label = saved ? 'Saved' : showHint ? 'Press Enter to save' : '';
+  const label = saved ? 'Saved' : showHint ? 'Enter to save' : '';
   return (
-    <div className="f-why-wrap">
-      <textarea className="f-why" value={value} placeholder="Add a note…" rows={2} aria-label="Why"
+    <div className={`f-why-wrap${focused ? ' focused' : ''}${value.trim() ? ' has-note' : ''}`}>
+      <div className="f-why-bar">
+        <span className="f-why-label"><Icon d={I.note} size={12} />Note</span>
+        <span className={`f-saved${visible ? ' on' : ''}${showHint ? ' hint' : ''}`} role="status" aria-live="polite">{label}</span>
+      </div>
+      <textarea ref={areaRef} className="f-why" value={value} placeholder="Add a note…" rows={2} aria-label="Note" aria-keyshortcuts="n"
         onFocus={() => setFocused(true)}
         onChange={e => type(e.target.value)} onBlur={() => { setFocused(false); flush(); }}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!flush()) mark(); (e.target as HTMLTextAreaElement).blur(); } }} />
-      <span className={`f-saved${visible ? ' on' : ''}${showHint ? ' hint' : ''}`} role="status" aria-live="polite">{label}</span>
     </div>
   );
 }
 
 /** One capture, big, with its why and the way back to the real thing. */
-export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, phoneNewcomer, onAddTo }: {
+export function Focus({ entry, list, thread, all, board, projects, rooms, saveRooms, onRoom, onClose, onGo, onEvolution, onProject, onThemes, onDelete, onMove, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, phoneNewcomer, onAddTo, handle, onStoryCard }: {
   entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board: ThemeBoard; projects: string[];
   rooms: Room[]; saveRooms: (r: Room[]) => void; onRoom: (id: string) => void;
   onClose: () => void; onGo: (id: string) => void; onEvolution: (threadID: string) => void;
@@ -410,11 +427,16 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   phoneNewcomer?: boolean;
   /** Opens the Cosmos-style Add to collection sheet for this entry. */
   onAddTo?: (id: string) => void;
+  /** Signed-in handle for Story Card attribution. */
+  handle?: string;
+  /** Optional custom handler for opening Story Card (shortcut S). */
+  onStoryCard?: () => void;
   /** Something done that can be taken back (Ctrl/⌘Z) and done again. */
   did?: (label: string, undo: () => Promise<string | void> | string | void, redo?: () => Promise<string | void> | string | void) => void;
 }) {
   const [framing, setFraming] = useState(false);
   const [cropping, setCropping] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
   // A recording's cut, as it is being dragged; kept on the block when it is let go.
   const [duration, setDuration] = useState(entry.duration ?? 0);
   const [trim, setTrim] = useState<Trim>(() => trimOf(entry.trim, entry.duration ?? 0));
@@ -443,7 +465,15 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     }
   }, [entry.id, entry.project]);
   useEffect(() => { if (!more) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-actions, .f-mobile-bar, .f-menu')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more]);
-  const page = useRef<HTMLDivElement>(null), titleRef = useRef<HTMLTextAreaElement>(null), canFrame = useRef(false), canCrop = useRef(false);
+  const page = useRef<HTMLDivElement>(null), titleRef = useRef<HTMLTextAreaElement>(null), whyRef = useRef<HTMLTextAreaElement>(null), canFrame = useRef(false), canCrop = useRef(false);
+  const focusNoteField = useCallback(() => {
+    const el = whyRef.current ?? page.current?.querySelector<HTMLTextAreaElement>('.f-why');
+    if (!el) return;
+    el.focus();
+    const len = el.value.length;
+    try { el.setSelectionRange(len, len); } catch { /* ignore unsupported */ }
+    el.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
   const sizeTitle = useCallback(() => {
     const el = titleRef.current;
     if (!el) return;
@@ -466,7 +496,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     document.fonts?.ready?.then(sizeTitle).catch(() => {});
     return () => { ro?.disconnect(); window.removeEventListener('resize', sizeTitle); };
   }, [title, entry.id, sizeTitle]);
-  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(() => page.current?.querySelector<HTMLTextAreaElement>('.f-why')?.focus(), 20); }, [entry.id, whyFirst]);
+  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setStoryOpen(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(focusNoteField, 20); }, [entry.id, whyFirst, focusNoteField]);
   // The cut as it was last sent. What comes back from the archive is taken only once it has caught up with that, so
   // keys pressed quickly are never undone by a slower reply; a change from elsewhere (an undo) is taken at once.
   const sent = useRef<Trim | null>(null);
@@ -484,7 +514,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   // A why kept with it makes it a commit: said under the why, with when and on which direction.
   const kept = keptLine(entry, all, meta);
   const near = useMemo(() => relatedOrNear(all, entry.id, 12), [all, entry.id]);
-  const group = board.groups.find(g => g.ids.includes(entry.id));
+  const group = board.groups.find(g => g.ids.includes(entry.id) && g.id !== 'unsorted' && g.title.trim().toLowerCase() !== 'unsorted');
   const mine = roomsWith(rooms, entry.id);
   const inProject = useMemo(() => all.reduce((n, e) => n + (e.project === entry.project ? 1 : 0), 0), [all, entry.project]);
 
@@ -565,15 +595,16 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     return () => ctrl.abort();
   }, [entry.id, primaryHex, entry.tags, matchTokens]);
 
-  const focusHaptic = (ms = 8) => {
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
-    } catch { /* ignore unsupported haptic engines */ }
-  };
+  const focusHaptic = (style: 'light' | 'medium' | 'success' = 'light') => nativeHaptic(style);
+
+  const openStoryCard = useCallback(() => {
+    if (onStoryCard) onStoryCard();
+    else setStoryOpen(true);
+  }, [onStoryCard]);
 
   const keepDiscoverHit = async (hit: DiscoverHit) => {
     if (savedHits.has(hit.id) || savingHits.has(hit.id)) return;
-    focusHaptic(10);
+    focusHaptic('light');
     setSavingHits(prev => new Set(prev).add(hit.id));
     setSavedHits(prev => new Set(prev).add(hit.id));
     try {
@@ -613,20 +644,25 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (framing || cropping || layered()) return; // the studio, the crop, or something opened over the page, has the keyboard
-      const typing = /INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName);
-      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'e' && canFrame.current) { e.preventDefault(); setFraming(true); return; }
-      if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'c' && canCrop.current) { e.preventDefault(); setCropping(true); return; }
+      if (framing || cropping || storyOpen || layered()) return; // the studio, crop, Story Card, or an open layer has the keyboard
+      const target = e.target as HTMLElement;
+      const typing = /INPUT|TEXTAREA|SELECT/.test(target.tagName) || target.isContentEditable;
+      const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
+      const k = e.key.toLowerCase();
+      if (!typing && plain && (k === 'n' || k === 'w')) { e.preventDefault(); focusNoteField(); return; }
+      if (!typing && plain && k === 's') { e.preventDefault(); openStoryCard(); return; }
+      if (!typing && plain && k === 'e' && canFrame.current) { e.preventDefault(); setFraming(true); return; }
+      if (!typing && plain && k === 'c' && canCrop.current) { e.preventDefault(); setCropping(true); return; }
       // The film's handles walk with the arrows; the page doesn't turn under them.
-      if ((e.target as HTMLElement).closest?.('.film-strip')) return;
-      if (e.key === 'Escape') { if (typing) (e.target as HTMLElement).blur(); else if (more) setMore(false); else if (connecting) setConnecting(false); else onClose(); }
-      if (typing) return;
-      if (e.key === 'ArrowLeft' && prev) onGo(prev.id);
-      if (e.key === 'ArrowRight' && next) onGo(next.id);
+      if (target.closest?.('.film-strip')) return;
+      if (e.key === 'Escape') { if (typing) target.blur(); else if (more) setMore(false); else if (connecting) setConnecting(false); else onClose(); }
+      if (typing || !plain) return;
+      if (e.key === 'ArrowLeft' && prev) { e.preventDefault(); onGo(prev.id); }
+      if (e.key === 'ArrowRight' && next) { e.preventDefault(); onGo(next.id); }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [prev?.id, next?.id, connecting, framing, cropping, more]);
+  }, [prev?.id, next?.id, connecting, framing, cropping, storyOpen, more, focusNoteField, openStoryCard, onClose, onGo]);
 
   const SWIPE_THRESHOLD = 56;
   const frames = entry.frames?.length ? entry.frames : null;
@@ -703,18 +739,18 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
       if (!cancelled && Math.abs(dx) >= SWIPE_THRESHOLD) {
         if (dx <= -SWIPE_THRESHOLD) {
           if (multiFrame && frames && frame < frames.length - 1) {
-            focusHaptic(8);
+            focusHaptic('light');
             setFrame(f => Math.min(frames.length - 1, f + 1));
           } else if (next) {
-            focusHaptic(8);
+            focusHaptic('light');
             onGo(next.id);
           }
         } else if (dx >= SWIPE_THRESHOLD) {
           if (multiFrame && frame > 0) {
-            focusHaptic(8);
+            focusHaptic('light');
             setFrame(f => Math.max(0, f - 1));
           } else if (prev) {
-            focusHaptic(8);
+            focusHaptic('light');
             onGo(prev.id);
           }
         }
@@ -873,7 +909,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             onChange={e => setTitle(e.target.value.replace(/\r?\n/g, ' '))}
             onBlur={() => { if (title !== entry.title) save({ title }); sizeTitle(); }}
             onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} />
-          <WhyField key={entry.id} id={entry.id} value={why} kept={entry.rationale} onChange={setWhy} />
+          <WhyField key={entry.id} id={entry.id} value={why} kept={entry.rationale} onChange={setWhy} inputRef={whyRef} />
 
           {entry.colours?.length ? (
             <div className="f-palette" aria-label="Colours">
@@ -940,36 +976,49 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           {image && entry.body.trim() && entry.kind !== 'note' && entry.kind !== 'decision' && <p className="f-notes">{entry.body.trim()}</p>}
           {entry.voice && <VoiceNote key={entry.voice.file} voice={entry.voice} onRemove={onWeb ? undefined : dropVoice} />}
 
+          <p className="f-byline" title={new Date(entry.createdAt).toLocaleString()}>
+            <span>{fmtDay(entry.createdAt)} · {ago(entry.createdAt)}</span>
+            {entry.embed?.author ? <span> · {entry.embed.author}</span> : null}
+            {entry.arena ? (
+              <span> · <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a></span>
+            ) : entry.sourceApp ? (
+              <span> · {entry.sourceApp}</span>
+            ) : entry.link ? (
+              <span> · {domainOf(entry.link)}</span>
+            ) : null}
+            {entry.width && entry.height ? <span> · {entry.width} × {entry.height}</span> : null}
+          </p>
+
           <details className="f-details">
             <summary>Details</summary>
-            <dl className="meta">
-              {entry.windowTitle && <><dt>Window</dt><dd>{entry.windowTitle}</dd></>}
-              {entry.width && entry.height ? <><dt>Dimensions</dt><dd>{entry.width} × {entry.height}</dd></> : null}
-              <dt>Added</dt><dd title={new Date(entry.createdAt).toLocaleString()}>{fmtDay(entry.createdAt)}, {fmtTime(entry.createdAt)} · {ago(entry.createdAt)}</dd>
-              <dt>Kind</dt><dd>{KIND_LABEL[entry.kind]}{entry.origin && entry.origin !== 'gesture' && entry.origin !== 'manual' ? ` · ${ORIGIN[entry.origin] ?? entry.origin}` : ''}</dd>
-              {entry.embed?.author && <><dt>By</dt><dd>{entry.embed.author}</dd></>}
-              {entry.embed?.date && <><dt>Made</dt><dd>{fmtDay(entry.embed.date)}, {new Date(entry.embed.date).getFullYear()}</dd></>}
-              {entry.sourceApp && <><dt>From</dt><dd>{entry.arena ? <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a> : entry.sourceApp}</dd></>}
-              {entry.crop && <><dt>Cropped</dt><dd>The original is kept</dd></>}
-              {entry.diffStat && <><dt>Change</dt><dd>{entry.diffStat}</dd></>}
-              {entry.ai?.seen && <><dt>Ghast saw</dt><dd className="saw">{entry.ai.seen}</dd></>}
-              <dt>Status</dt>
-              <dd className="f-decision" role="group" aria-label="Decision status">
-                {ENTRY_STATUSES.map(([id, label]) => (
-                  <button key={id} type="button" className={entry.status === id ? `on st-${id}` : ''} aria-pressed={entry.status === id}
-                    onClick={() => {
-                      const next: EntryStatus | undefined = entry.status === id ? undefined : id;
-                      save({ status: next });
-                      toast(next === 'chosen' ? 'Marked Chosen' : next === 'dropped' ? 'Marked Dropped' : next === 'exploring' ? 'Marked Exploring' : 'Status cleared');
-                    }}>{label}</button>
-                ))}
-              </dd>
-              {!phoneNewcomer && <><dt>Stage</dt><dd className="f-stages" role="group" aria-label="Growth stage">{STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}</dd></>}
-              <dt>Turning point</dt>
-              <dd><button type="button" className={`f-opt-pill${entry.pivot ? ' on' : ''}`} aria-pressed={!!entry.pivot} onClick={() => save({ pivot: !entry.pivot })}>{entry.pivot ? '◆ Marked' : 'Mark'}</button></dd>
-              <dt>Privacy</dt>
-              <dd><button type="button" className={`f-opt-pill${entry.neverShare ? ' on' : ''}`} aria-pressed={!!entry.neverShare} onClick={() => { const next = !entry.neverShare; save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}>{entry.neverShare ? 'Never share' : 'Allowed in shared pages'}</button></dd>
-            </dl>
+            <div className="f-det-list">
+              <div className="f-det-row">
+                <span className="f-det-k">Status</span>
+                <div className="f-decision" role="group" aria-label="Decision status">
+                  {ENTRY_STATUSES.map(([id, label]) => (
+                    <button key={id} type="button" className={entry.status === id ? `on st-${id}` : ''} aria-pressed={entry.status === id}
+                      onClick={() => {
+                        const next: EntryStatus | undefined = entry.status === id ? undefined : id;
+                        save({ status: next });
+                        toast(next === 'chosen' ? 'Marked Chosen' : next === 'dropped' ? 'Marked Dropped' : next === 'exploring' ? 'Marked Exploring' : 'Status cleared');
+                      }}>{label}</button>
+                  ))}
+                </div>
+              </div>
+              {!phoneNewcomer && (
+                <div className="f-det-row">
+                  <span className="f-det-k">Stage</span>
+                  <div className="f-stages" role="group" aria-label="Growth stage">
+                    {STAGES.map(([id, label]) => <button key={id} type="button" className={entry.stage === id ? `on st-${id}` : ''} aria-pressed={entry.stage === id} onClick={() => save({ stage: entry.stage === id ? undefined : id })}>{label}</button>)}
+                  </div>
+                </div>
+              )}
+              <div className="f-det-pills">
+                <button type="button" className={`f-opt-pill${entry.pivot ? ' on' : ''}`} aria-pressed={!!entry.pivot} onClick={() => save({ pivot: !entry.pivot })}>{entry.pivot ? '◆ Turning point' : 'Turning point'}</button>
+                <button type="button" className={`f-opt-pill${entry.neverShare ? ' on' : ''}`} aria-pressed={!!entry.neverShare} onClick={() => { const next = !entry.neverShare; save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}>{entry.neverShare ? 'Never share' : 'Shareable'}</button>
+              </div>
+              {entry.crop && <dl className="meta f-crop-note"><dt>Cropped</dt><dd>The original is kept</dd></dl>}
+            </div>
             <div className="f-details-alt">
               <label className="f-label">Also considered</label>
               <textarea className="f-alt" value={alt} placeholder="What else was on the table?" rows={2}
@@ -1011,6 +1060,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             <button className={`f-more ${more ? 'on' : ''}`} onClick={() => { setMoreAt('side'); setMore(!more); }} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More"><Icon d={I.more} /></button>
             {more && createPortal(
               <AnchoredDiv anchor={moreAt === 'bar' ? '.focus .f-mobile-bar .f-mb-more' : '.focus .f-actions .f-more'} className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
+                <button className="pop-row" role="menuitem" onClick={openStoryCard} title="Create a 9:16 Story card (S)"><Icon d={I.share} size={14} /><span>Story card</span><kbd>S</kbd></button>
                 {!(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} size={14} /><span>Copy for AI tool</span></button>}
                 <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
                 {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
@@ -1086,14 +1136,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
         <button
           type="button"
           className="f-mb-btn"
-          aria-label="Share"
-          title="Share"
-          onClick={() => {
-            if (framable && !film) setFraming(true);
-            else if (image) { call('copyImage', image); toast('Picture copied'); }
-            else if (src?.href) { navigator.clipboard?.writeText(src.href).catch(() => {}); toast('Link copied'); }
-            else { navigator.clipboard?.writeText(entry.rationale || entry.body || displayTitle(entry)).catch(() => {}); toast('Copied'); }
-          }}
+          aria-label="Story card"
+          title="Story card"
+          onClick={openStoryCard}
         >
           <Icon d={I.share} size={18} />
         </button>
@@ -1117,14 +1162,22 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           <Icon d={I.more} size={18} />
         </button>
       </div>
+      <StoryCardSheet
+        open={storyOpen}
+        title={title.trim() || displayTitle(entry)}
+        subtitle={entry.project}
+        note={why.trim() || entry.body.trim()}
+        handle={handle}
+        url={src?.href}
+        images={image ? [media(image)] : []}
+        notes={[why.trim(), entry.body.trim(), title.trim() || displayTitle(entry)].filter(Boolean)}
+        palette={entry.colours ?? []}
+        onClose={() => setStoryOpen(false)}
+        toast={toast}
+      />
     </div>
   );
 }
-
-const ORIGIN: Record<string, string> = {
-  auto: 'taken automatically', screenshots: 'from your screenshots', folder: 'from a followed folder',
-  git: 'from git history', 'figma-history': 'from Figma’s version history', agent: 'filed by your agent', import: 'brought in',
-};
 
 export interface ToastAction { label: string; run: () => void }
 /** How long a toast stays (MOTION.md 3.11): a line, or a line with something to take back. */

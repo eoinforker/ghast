@@ -24,6 +24,19 @@ database_id = "a7b6d212-8dfd-45c2-99eb-851b703f6568"
 binding = "FILES"
 id = "63367268c29d4b5e9594dd3bc1c1d9ce"
 
+# Optional visual CLIP embeddings via Cloudflare Vectorize + Workers AI.
+# When unbound, /api/discover?similar=<id> uses Ghast's zero-GPU CIELAB + compositional matcher.
+# To enable neural visual similarity:
+#   1. npx wrangler vectorize create ghast-visual-clip --dimensions=768 --metric=cosine
+#   2. Uncomment the [[vectorize]] and [ai] blocks below, pass env.VECTORIZE & env.AI into
+#      createDiscover(), and deploy:
+#        [[vectorize]]
+#        binding = "VECTORIZE"
+#        index_name = "ghast-visual-clip"
+#
+#        [ai]
+#        binding = "AI"
+
 # The numbered files in migrations/ are bundled as text, so the Worker can apply them.
 [[rules]]
 type = "Text"

@@ -55,24 +55,51 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     if (did) did(label ?? 'Board arranged', () => { put(before); return 'Put back as it was'; }, () => { put(next); }, quiet);
   };
 
+  const isInView = (v: View, el: HTMLElement, b: { x: number; y: number; w: number; h: number }) => {
+    if (!v.k || el.clientWidth <= 0 || el.clientHeight <= 0) return false;
+    const sx1 = b.x * v.k + v.x, sy1 = b.y * v.k + v.y;
+    const sx2 = (b.x + b.w) * v.k + v.x, sy2 = (b.y + b.h) * v.k + v.y;
+    const margin = Math.min(32, el.clientWidth * 0.15, el.clientHeight * 0.15);
+    return sx2 > margin && sx1 < el.clientWidth - margin && sy2 > margin && sy1 < el.clientHeight - margin;
+  };
+
   const fit = (animate = true) => {
     const el = stage.current, b = bounds(now.current.items);
-    if (!el) return;
+    if (!el || el.clientWidth <= 0 || el.clientHeight <= 0) return;
     if (!b) { setView({ x: el.clientWidth / 2, y: 80, k: 1 }); return; }
-    const pad = el.clientWidth < 640 ? 24 : 64;
-    const k = clampK(Math.min(1, (el.clientWidth - pad * 2) / b.w, (el.clientHeight - pad * 2) / b.h));
+    const pad = el.clientWidth < 640 ? 20 : 64;
+    const availW = Math.max(120, el.clientWidth - pad * 2);
+    const availH = Math.max(120, el.clientHeight - pad * 2);
+    const k = clampK(Math.min(1, availW / b.w, availH / b.h));
     setSmooth(animate);
-    setView({ k, x: (el.clientWidth - b.w * k) / 2 - b.x * k, y: Math.max(pad, (el.clientHeight - b.h * k) / 2) - b.y * k });
+    setView({
+      k,
+      x: (el.clientWidth - b.w * k) / 2 - b.x * k,
+      y: Math.max(pad, (el.clientHeight - b.h * k) / 2) - b.y * k,
+    });
   };
   // The canvas fills the window from where it starts down to the dock, whatever is above it.
   const [tall, setTall] = useState(0);
+  const [wide, setWide] = useState(0);
   useLayoutEffect(() => {
     const el = stage.current; if (!el) return;
-    const read = () => { const top = el.getBoundingClientRect().top + (el.closest('.content')?.scrollTop ?? 0); setTall(Math.max(phone ? 360 : 420, Math.round(innerHeight - top - (phone ? 92 : 104)))); };
-    read(); addEventListener('resize', read);
-    return () => removeEventListener('resize', read);
+    const read = () => {
+      const top = el.getBoundingClientRect().top + (el.closest('.content')?.scrollTop ?? 0);
+      setTall(Math.max(phone ? 360 : 420, Math.round(innerHeight - top - (phone ? 92 : 104))));
+      setWide(el.clientWidth);
+    };
+    read();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(read) : null;
+    ro?.observe(el);
+    addEventListener('resize', read);
+    return () => { ro?.disconnect(); removeEventListener('resize', read); };
   }, [phone]);
-  useLayoutEffect(() => { if (tall && !viewNow.current.k) fit(false); }, [tall]);
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!tall || !el || el.clientWidth <= 0) return;
+    const b = bounds(now.current.items);
+    if (!viewNow.current.k || (b && !isInView(viewNow.current, el, b))) fit(false);
+  }, [tall, wide, project, canvas.items.length]);
 
   const world = (e: { clientX: number; clientY: number }) => { const r = stage.current!.getBoundingClientRect(), v = viewNow.current; return { x: (e.clientX - r.left - v.x) / v.k, y: (e.clientY - r.top - v.y) / v.k }; };
   const zoomAt = (px: number, py: number, k: number, animate = false) => { setSmooth(animate); setView(v => { const nk = clampK(k); return { k: nk, x: px - ((px - v.x) / v.k) * nk, y: py - ((py - v.y) / v.k) * nk }; }); };

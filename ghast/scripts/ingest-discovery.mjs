@@ -33,24 +33,32 @@ const OPEN_LICENSE_RE = /\b(cc0|cc-zero|public domain|pd|cc[\s-]?by)\b/i;
 const VIDEO_MAX_BYTES = 16 * 1024 * 1024;
 const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 
-// Reject archaic clutter, technical charts, AI-generated clips, raw camera filenames, and off-taste artifacts
-const REJECT_TITLE_RE = /\b(openai|sora|midjourney|dall[\s-]?e|stable diffusion|ai[\s-]?generated|coin|medal|seal|denarius|tetradrachm|drachm|stater|aureus|solidus|shilling|penny|banknote|currency|postage|stamp|coat of arms|flag of|emblem|logo|icon|favicon|screenshot|diagram|chart|graph|map of|route map|floorplan|census|obituary|newspaper|passport|diploma|certificate|receipt|deed|signature|autograph|mugshot|arrest|grave|tombstone|cemetery|coffin|mummy|sarcophagus|skeleton|skull|crucifixion|martyrdom|corpse|funeral|battle of|war memorial|soldier|regiment|rifle|pistol|cannon|sword|dagger|helmet|armor|armour|shield|spear|arrowhead|fragment of a|sherd|shard|spindle whorl|loom weight|amulet|scarab|bead|beads|earring|brooch|buckle|button|comb|pin|needle|nail|hook|key|lock|hinge|knife|spoon|fork|wedding|selfie|protest|rally|politician|president|senator|minister|chancellor|wikipedia|wikimedia|test image|placeholder|wikimedia commons|engraving|16th century|17th century|18th century)\b/i;
-const RAW_CAMERA_RE = /^(img|dsc|dscf|dscn|pxl|mvimg|dji|gopr|p10\d|20\d{6}[_\s-]\d{4,}|photo[_\s-]?\d+|image[_\s-]?\d+|picture[_\s-]?\d+|untitled\s*\d*)$/i;
+// Reject archaic clutter, technical charts, satellite labels, AI-generated clips, raw camera filenames, and off-taste artifacts
+const REJECT_TITLE_RE = /\b(openai|sora|midjourney|dall[\s-]?e|stable diffusion|ai[\s-]?generated|cira|goes|jpss|himawari|gravity waves?|nolabels|hurricane|superposition|lichtäther|acton|baron|lobbycard|cemetery|undergroundcemetery|shakespeare'?s country|oil on canvas|portrait of|cabinet with scenes|nby \d+|honda e|mercedes-benz|dash 8|dentist|krak des chevaliers|man with a rosary|arizona state capitol|coin|medal|seal|denarius|tetradrachm|drachm|stater|aureus|solidus|shilling|penny|banknote|currency|postage|stamp|coat of arms|flag of|emblem|logo|icon|favicon|screenshot|diagram|chart|graph|map of|route map|floorplan|census|obituary|newspaper|passport|diploma|certificate|receipt|deed|signature|autograph|mugshot|arrest|grave|tombstone|coffin|mummy|sarcophagus|skeleton|skull|crucifixion|martyrdom|corpse|funeral|battle of|war memorial|soldier|regiment|rifle|pistol|cannon|sword|dagger|helmet|armor|armour|shield|spear|arrowhead|fragment of a|sherd|shard|spindle whorl|loom weight|amulet|scarab|bead|beads|earring|brooch|buckle|button|comb|pin|needle|nail|hook|key|lock|hinge|knife|spoon|fork|wedding|selfie|protest|rally|politician|president|senator|minister|chancellor|wikipedia|wikimedia|test image|placeholder|wikimedia commons|engraving|16th century|17th century|18th century|lutheran|methodist|baptist|parish church|cathedral nave|chapel|basilica|synagogue|mosque interior|altarpiece|crucifix)\b/i;
+const RAW_CAMERA_RE = /^(img|dsc|dscf|dscn|pxl|mvimg|dji|gopr|mvi|vid|mov|dfc|p10\d|20\d{6}[_\s-]\d{4,}|photo[_\s-]?\d+|image[_\s-]?\d+|picture[_\s-]?\d+|untitled\s*\d*|\d{3,4}[\s_-]\d{3,4})([\s_-]\d+|$)/i;
 
 export const GARDEN_CONFIG = {
   light: {
     palette: ['#e4964c', '#1f2b38', '#f2e7d5'],
     photoQueries: [
-      'James Turrell installation',
-      'Olafur Eliasson installation',
-      'Dan Flavin neon light',
-      'Tokyo neon rain night',
-      'sunlight shadow concrete architecture',
-      'golden hour shadow minimal architecture',
-      'blue hour dusk reflection urban',
-      'chiaroscuro staircase light shadow',
-      'twilight mist street lamp night',
-      'light installation contemporary art gallery',
+      'James Turrell',
+      'Olafur Eliasson',
+      'Dan Flavin',
+      'Shinjuku night neon',
+      'Shibuya night rain',
+      'Hong Kong neon night',
+      'Dotonbori night reflection',
+      'sunlight shadow concrete',
+      'golden hour shadows architecture',
+      'blue hour reflection urban',
+      'misty forest morning sunlight',
+      'light beam skylight museum',
+      'twilight fog streetlamp',
+      'sunset reflection glass facade',
+      'chiaroscuro staircase shadow',
+      'light installation gallery',
+      'neon rain street Japan',
+      'long shadows concrete wall',
     ],
     metQueries: [],
     videoQueries: ['sunlight shadows', 'rain night', 'sunset glow', 'fog street'],
@@ -69,6 +77,11 @@ export const GARDEN_CONFIG = {
       'spiral staircase concrete minimal',
       'Japanese modern architecture concrete',
       'contemporary museum concrete facade',
+      'Mies van der Rohe pavilion',
+      'Louis Kahn concrete',
+      'Oscar Niemeyer modernist',
+      'Alvaro Siza architecture',
+      'Kengo Kuma architecture',
     ],
     metQueries: [],
     videoQueries: ['architecture shadows', 'brutalist concrete', 'city facade'],
@@ -95,6 +108,16 @@ export const GARDEN_CONFIG = {
       'trees wind',
       'candle flame',
       'wave beach iceland',
+      'tokyo street night rain',
+      'mist fog forest',
+      'waves rocky coast',
+      'sunset clouds timelapse',
+      'rain window glass',
+      'wind wheat field',
+      'ocean surf slow',
+      'snow storm trees',
+      'aurora borealis timelapse',
+      'kyoto rain street',
     ],
     tags: ['film', 'video', 'loop', 'motion'],
   },
@@ -119,16 +142,28 @@ export const GARDEN_CONFIG = {
   interiors: {
     palette: ['#c9a56b', '#4d6a5c', '#e6dfd1'],
     photoQueries: [
-      'minimalist interior japan',
-      'Tadao Ando interior concrete',
-      'contemporary art gallery interior white',
-      'brutalist architecture interior',
-      'Alvar Aalto interior architecture',
-      'mid century modern chair lounge',
-      'Bauhaus furniture tubular steel chair',
-      'Scandinavian minimalist wood interior',
-      'Japanese tatami shoji modern interior',
-      'concrete skylight museum interior',
+      'Barcelona Pavilion',
+      'Villa Savoye interior',
+      'Villa Tugendhat',
+      'Farnsworth House',
+      'Tadao Ando interior',
+      'Alvar Aalto interior',
+      'Wassily chair Breuer',
+      'Eames lounge chair',
+      'Barcelona chair Mies',
+      'Arne Jacobsen chair',
+      'Poul Henningsen lamp',
+      'Alvar Aalto chair',
+      'Japanese tea room tatami',
+      'shoji sliding screen room',
+      'Guggenheim atrium',
+      'Tate Modern gallery',
+      'Fondation Beyeler',
+      'Louisiana Museum Denmark',
+      'Kiasma interior',
+      'brutalist interior concrete',
+      'Bauhaus Dessau interior',
+      '21st Century Museum Kanazawa',
     ],
     metQueries: [],
     videoQueries: ['sunlight room curtain', 'minimalist interior'],
@@ -347,19 +382,65 @@ async function getJson(url, headers = {}, timeoutMs = 10000) {
   }
 }
 
-async function checkMediaUrl(url, expectKind, timeoutMs = 5000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+const hostCooldownUntil = new Map();
+
+async function waitHostCooldown(url) {
+  let host = '';
+  try { host = new URL(url).hostname; } catch { return ''; }
+  while (true) {
+    const wait = (hostCooldownUntil.get(host) || 0) - Date.now();
+    if (wait <= 0) return host;
+    await sleep(wait);
+  }
+}
+
+export async function checkMediaUrl(url, expectKind, timeoutMs = 8000) {
+  const probe = async (method, extraHeaders = {}) => {
+    const host = await waitHostCooldown(url);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        method,
+        redirect: 'manual',
+        headers: { accept: 'image/*,video/*', 'user-agent': UA, ...extraHeaders },
+        signal: controller.signal,
+      });
+      if ((res.status === 429 || res.status === 503) && host) {
+        const retryAfterSec = Number(res.headers.get('retry-after') || 0);
+        const backoffMs = retryAfterSec > 0 ? Math.min(25000, Math.max(1500, (retryAfterSec + 2) * 1000)) : 3000;
+        const nextUntil = Date.now() + backoffMs;
+        if (nextUntil > (hostCooldownUntil.get(host) || 0)) {
+          hostCooldownUntil.set(host, nextUntil);
+        }
+      }
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   try {
-    const res = await fetch(url, {
-      method: 'HEAD',
-      redirect: 'manual',
-      headers: { accept: 'image/*,video/*', 'user-agent': UA },
-      signal: controller.signal,
-    });
-    if (res.status !== 200) return false;
+    let res = await probe('HEAD');
+    if (res.status === 429 || res.status === 503) {
+      await res.body?.cancel().catch(() => {});
+      res = await probe('HEAD');
+    }
+    if (res.status === 405) {
+      await res.body?.cancel().catch(() => {});
+      res = await probe('GET', { range: 'bytes=0-0' });
+      if (res.status === 429 || res.status === 503) {
+        await res.body?.cancel().catch(() => {});
+        res = await probe('GET', { range: 'bytes=0-0' });
+      }
+    }
+    const statusOk = res.status === 200 || res.status === 206;
     const ct = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    const cl = Number(res.headers.get('content-length') || 0);
+    const contentRange = res.headers.get('content-range') || '';
+    const rangeTotal = /\/(\d+)$/.test(contentRange) ? Number(RegExp.$1) : 0;
+    const cl = rangeTotal || Number(res.headers.get('content-length') || 0);
+    await res.body?.cancel().catch(() => {});
+    if (!statusOk) return false;
     if (expectKind === 'video') {
       if (ct !== 'video/webm' && ct !== 'video/mp4') return false;
       if (cl > VIDEO_MAX_BYTES) return false;
@@ -370,37 +451,42 @@ async function checkMediaUrl(url, expectKind, timeoutMs = 5000) {
     return true;
   } catch {
     return false;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
-async function verifyItems(items, concurrency = 6) {
+export async function verifyItems(items, concurrency = 2, paceMs = 180) {
   const ok = [];
   let idx = 0;
   let checked = 0;
+  const tick = () => {
+    checked++;
+    if (checked % 25 === 0 || checked === items.length) {
+      console.error(`[verify] checked ${checked}/${items.length} (${ok.length} HTTP 200 verified)`);
+    }
+  };
   async function worker() {
     while (idx < items.length) {
       const i = idx++;
       const item = items[i];
       const thumbOk = await checkMediaUrl(item.thumbUrl, 'image');
-      if (!thumbOk) { checked++; continue; }
-      const mediaOk = item.mediaUrl === item.thumbUrl
-        ? true
-        : await checkMediaUrl(item.mediaUrl, item.kind);
-      if (!mediaOk) { checked++; continue; }
+      if (paceMs > 0) await sleep(paceMs);
+      if (!thumbOk) { tick(); continue; }
+      let mediaOk = true;
+      if (item.mediaUrl !== item.thumbUrl) {
+        mediaOk = await checkMediaUrl(item.mediaUrl, item.kind);
+        if (paceMs > 0) await sleep(paceMs);
+      }
+      if (!mediaOk) { tick(); continue; }
       if (item.kind === 'video' && item.posterUrl && item.posterUrl !== item.thumbUrl) {
         const posterOk = await checkMediaUrl(item.posterUrl, 'image');
-        if (!posterOk) { checked++; continue; }
+        if (paceMs > 0) await sleep(paceMs);
+        if (!posterOk) { tick(); continue; }
       }
       ok.push(item);
-      checked++;
-      if (checked % 50 === 0) {
-        console.error(`[verify] checked ${checked}/${items.length} (${ok.length} HTTP 200 verified)`);
-      }
+      tick();
     }
   }
-  await Promise.all(Array.from({ length: concurrency }, worker));
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
   return ok;
 }
 
@@ -515,12 +601,12 @@ async function fetchMetPage(q, garden, offset = 0, limit = 24) {
 }
 
 /**
- * Wikimedia Commons Open Media (CC0 / CC-BY) — uses valid Wikimedia thumbnail step widths
- * (`500px` for fast masonry thumbs, `960px` or original for crisp >=720p detail media).
+ * Wikimedia Commons Open Media (CC0 / CC-BY) — uses valid Wikimedia `960px` step thumbnails
+ * (or original when <=960px wide) so every masonry tile and detail view is crisp >=720p with zero 500px thumbs.
  */
 async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
   const gsrsearch = kind === 'video' ? `filetype:video filemime:video/webm ${q}` : `filetype:bitmap ${q}`;
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(gsrsearch)}&gsrlimit=${limit}&gsroffset=${offset}&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=500&format=json`;
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(gsrsearch)}&gsrlimit=${limit}&gsroffset=${offset}&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=960&format=json`;
   const j = await getJson(url);
   const pages = j?.query?.pages ? Object.values(j.query.pages) : [];
   const out = [];
@@ -534,20 +620,20 @@ async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
     const license = stripHtml(info.extmetadata?.LicenseShortName?.value || '');
     if (license && !OPEN_LICENSE_RE.test(license)) continue;
     const origUrl = String(info.url || '').split('?')[0];
-    const thumb500 = String(info.thumburl || (kind === 'image' ? origUrl : ''))
+    const thumb960 = String(info.thumburl || (kind === 'image' ? origUrl : ''))
       .split('?')[0]
       .replace(/^https:\/\/thumb\.wikimedia\.org\//i, 'https://upload.wikimedia.org/');
-    if (!origUrl.startsWith('https://upload.wikimedia.org/') || !thumb500.startsWith('https://upload.wikimedia.org/')) continue;
+    if (!origUrl.startsWith('https://upload.wikimedia.org/') || !thumb960.startsWith('https://upload.wikimedia.org/')) continue;
 
     // Require genuine >= 720p source dimensions
     const w = Number(info.width) || 0;
     const h = Number(info.height) || 0;
     if (Math.min(w, h) < 720) continue;
 
-    // For large images (>1280px wide), derive Wikimedia's valid 960px step thumbnail so detail views load fast & crisp
+    // For images >960px wide, use Wikimedia's valid 960px step thumbnail so masonry & detail views load fast & Retina-crisp
     let mediaUrl = origUrl;
-    if (kind === 'image' && w > 1280 && /\/500px-/.test(thumb500)) {
-      mediaUrl = thumb500.replace(/\/500px-/, '/960px-');
+    if (kind === 'image' && w > 960 && /\/960px-/.test(thumb960)) {
+      mediaUrl = thumb960;
     }
 
     const title = cleanTitle(p.title);
@@ -560,9 +646,9 @@ async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
       sourceLabel: 'Wikimedia',
       sourceUrl: info.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(p.title)}`,
       kind,
-      thumbUrl: thumb500,
+      thumbUrl: thumb960,
       mediaUrl,
-      posterUrl: kind === 'video' ? thumb500 : '',
+      posterUrl: kind === 'video' ? thumb960 : '',
       width: w,
       height: h,
       palette: buildPalette(null, garden),
@@ -769,6 +855,8 @@ async function main() {
   const seenIds = new Set();
   const seenMedia = new Set();
   const seenTitles = new Set();
+  const creatorCounts = new Map();
+  const prefixCounts = new Map();
   let items = [];
   let photoCount = 0;
   let videoCount = 0;
@@ -778,10 +866,18 @@ async function main() {
     for (const item of batch) {
       if ((isVideo ? videoCount : photoCount) >= maxTotal) break;
       const normTitle = item.title.toLowerCase().replace(/[^a-z0-9]+/g, '');
+      const prefix = normTitle.slice(0, 16);
+      const creatorKey = `${item.garden}:${String(item.creator || '').toLowerCase().trim()}`;
       if (seenIds.has(item.id) || seenMedia.has(item.mediaUrl) || (normTitle.length > 6 && seenTitles.has(normTitle))) continue;
+      if (prefix.length >= 10 && (prefixCounts.get(prefix) || 0) >= 2) continue;
+      if (item.creator && !/^wikimedia commons$/i.test(item.creator) && (creatorCounts.get(creatorKey) || 0) >= 2) continue;
       seenIds.add(item.id);
       seenMedia.add(item.mediaUrl);
       if (normTitle.length > 6) seenTitles.add(normTitle);
+      if (prefix.length >= 10) prefixCounts.set(prefix, (prefixCounts.get(prefix) || 0) + 1);
+      if (item.creator && !/^wikimedia commons$/i.test(item.creator)) {
+        creatorCounts.set(creatorKey, (creatorCounts.get(creatorKey) || 0) + 1);
+      }
       items.push(item);
       if (isVideo) videoCount++;
       else photoCount++;
@@ -801,6 +897,7 @@ async function main() {
       const cfg = GARDEN_CONFIG[garden];
       const gardenTarget = Math.min(opts.photos, photoCount + photosPerGarden);
       const metPerGarden = Math.ceil(photosPerGarden * 0.45);
+      const perQueryCap = Math.max(5, Math.ceil(photosPerGarden / Math.max(1, cfg.photoQueries.length)) + 2);
       let gardenMetAdded = 0;
 
       // Met Museum Open Access CC0 queries
@@ -817,7 +914,8 @@ async function main() {
       // Wikimedia, AIC, Cleveland, and optional stock APIs
       for (const q of cfg.photoQueries) {
         if (photoCount >= gardenTarget) break;
-        for (let page = 1; page <= 3 && photoCount < gardenTarget; page++) {
+        const queryTarget = Math.min(gardenTarget, photoCount + perQueryCap);
+        for (let page = 1; page <= 2 && photoCount < queryTarget; page++) {
           const batches = await Promise.all([
             activeSources.includes('wikimedia') ? fetchWikimediaPage(q, garden, 'image', (page - 1) * 30, 30) : [],
             activeSources.includes('artic') ? fetchArticPage(q, garden, page, 30) : [],
@@ -826,7 +924,7 @@ async function main() {
             activeSources.includes('pixabay') ? fetchPixabayPage(q, garden, 'image', page, keys.pixabay) : [],
             activeSources.includes('unsplash') ? fetchUnsplashPage(q, garden, page, keys.unsplash) : [],
           ]);
-          const added = batches.reduce((n, b) => n + addBatch(b, gardenTarget, false), 0);
+          const added = batches.reduce((n, b) => n + addBatch(b, queryTarget, false), 0);
           if (added === 0) break;
           await sleep(150);
         }
@@ -838,15 +936,17 @@ async function main() {
   // 2. Collect short quiet looping videos for @film
   if (opts.videos > 0 && opts.gardens.includes('film')) {
     const cfg = GARDEN_CONFIG.film;
+    const perVideoQueryCap = Math.max(3, Math.ceil(opts.videos / Math.max(1, cfg.videoQueries.length)) + 1);
     for (const q of cfg.videoQueries) {
       if (videoCount >= opts.videos) break;
-      for (let page = 1; page <= 3 && videoCount < opts.videos; page++) {
+      const queryTarget = Math.min(opts.videos, videoCount + perVideoQueryCap);
+      for (let page = 1; page <= 2 && videoCount < queryTarget; page++) {
         const batches = await Promise.all([
           activeSources.includes('wikimedia') ? fetchWikimediaPage(q, 'film', 'video', (page - 1) * 30, 30) : [],
           activeSources.includes('pexels') ? fetchPexelsPage(q, 'film', 'video', page, keys.pexels) : [],
           activeSources.includes('pixabay') ? fetchPixabayPage(q, 'film', 'video', page, keys.pixabay) : [],
         ]);
-        const added = batches.reduce((n, b) => n + addBatch(b, opts.videos, true), 0);
+        const added = batches.reduce((n, b) => n + addBatch(b, queryTarget, true), 0);
         if (added === 0) break;
         await sleep(150);
       }
@@ -855,8 +955,8 @@ async function main() {
   }
 
   if (opts.verify && items.length > 0) {
-    console.error(`[verify] verifying ${items.length} candidate URLs (HTTP 200, redirect: manual)...`);
-    items = await verifyItems(items, 12);
+    console.error(`[verify] verifying ${items.length} candidate URLs (HTTP 200, redirect: manual, conc=2, pace=180ms)...`);
+    items = await verifyItems(items, 2, 180);
     photoCount = items.filter(i => i.kind === 'image').length;
     videoCount = items.filter(i => i.kind === 'video').length;
     console.error(`[verify] passed: ${items.length} items (${photoCount} photos, ${videoCount} videos)`);

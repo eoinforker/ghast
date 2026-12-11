@@ -8,9 +8,12 @@ import { Env, Options, createApp } from '../service/src/app';
 import { arenaTarget } from '../service/src/arena';
 import {
   BUILTIN_CATALOG,
+  CURATED_D1_SEEDS,
   DISCOVER_MEDIA_HOSTS,
+  DISCOVERY_SEED_VERSION,
   DISCOVERY_TABLE_SQL,
   STAFF_GARDENS,
+  createDiscover,
   deltaE,
   discoverMediaTarget,
   hexToLab,
@@ -617,4 +620,198 @@ describe('D1 discovery_items blending & ingest CLI compatibility', () => {
     // Raw upstream URL stored in D1 is automatically wrapped in Zero-SSRF proxy
     expect(data.items[0].thumbUrl).toBe('/api/discover/media?u=' + encodeURIComponent('https://images.pexels.com/photos/999/med.jpg'));
   });
+
+  it('ships v4 curated catalog with strictly >=720p modern items, zero Met/AI seeds, and balanced gardens', () => {
+    expect(DISCOVERY_SEED_VERSION).toBe('v4');
+    expect(CURATED_D1_SEEDS.length).toBeGreaterThanOrEqual(550);
+
+    const gardenCounts = new Map<number, number>();
+    for (const seed of CURATED_D1_SEEDS) {
+      const [id, gIdx, title, , srcCode, , thumbRel, , width, height, p0, p1, p2, tagsCsv] = seed;
+      // Zero archival Met scans
+      expect(srcCode, id).not.toBe(2);
+      expect(id.startsWith('disc-met-'), id).toBe(false);
+      // Zero AI-generated Sora/OpenAI clips
+      expect(/\b(openai|sora|midjourney|dall[\s-]?e|stable diffusion)\b/i.test(`${title} ${thumbRel}`), id).toBe(false);
+      // Strict >=720p short-side resolution guarantee & zero 500px Wikimedia thumbnails
+      expect(Math.min(width, height), `${id} (${width}x${height})`).toBeGreaterThanOrEqual(720);
+      expect(thumbRel.includes('/500px-'), `${id} uses 500px thumb`).toBe(false);
+      // Valid 3-hex perceptual palette & tags
+      expect([p0, p1, p2].every(h => /^#[0-9a-f]{6}$/i.test(h)), id).toBe(true);
+      expect(title.trim().length, id).toBeGreaterThanOrEqual(3);
+      expect(tagsCsv.length, id).toBeGreaterThan(0);
+      gardenCounts.set(gIdx, (gardenCounts.get(gIdx) ?? 0) + 1);
+    }
+
+    // All 8 gardens evenly represented, with interiors >= 50 and light >= 60 (including built-ins)
+    const handles = ['light', 'architecture', 'film', 'print', 'interiors', 'objects', 'nature', 'type'] as const;
+    for (let i = 0; i < handles.length; i++) {
+      const handle = handles[i];
+      const d1Count = gardenCounts.get(i) ?? 0;
+      const builtInCount = BUILTIN_CATALOG.filter(item => item.garden === handle).length;
+      const total = d1Count + builtInCount;
+      expect(total, `@${handle} total`).toBeGreaterThanOrEqual(50);
+      if (handle === 'light') expect(total, '@light total').toBeGreaterThanOrEqual(60);
+      if (handle === 'interiors') expect(total, '@interiors total').toBeGreaterThanOrEqual(50);
+    }
+  });
+
+  it('auto-upgrades v3 D1 discovery_items (~380-460 rows) to v4 cleanly while preserving custom operator rows', async () => {
+    const w = makeApp();
+    await w.env.DB.prepare(DISCOVERY_TABLE_SQL).run();
+    await w.env.DB.prepare('CREATE TABLE IF NOT EXISTS discovery_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)').run();
+    await w.env.DB.prepare("INSERT OR REPLACE INTO discovery_meta (k, v) VALUES ('seed_version', 'v3')").run();
+
+    // Insert 320 stale v3 rows (mix of disc-met-* and disc-wm-*) plus 1 custom operator row
+    const stmts = [];
+    for (let i = 0; i < 320; i++) {
+      const isMet = i % 3 === 0;
+      stmts.push(
+        w.env.DB.prepare(`
+          INSERT INTO discovery_items
+            (id, title, creator, source, source_label, source_url, kind, thumb_url, media_url, poster_url, width, height, palette, tags, garden, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).bind(
+          isMet ? `disc-met-stale-${i}` : `disc-wm-stale-${i}`,
+          `Stale Item ${i}`,
+          'Archive',
+          isMet ? 'met' : 'wikimedia',
+          isMet ? 'The Met' : 'Wikimedia',
+          'https://commons.wikimedia.org/wiki/File:Stale.jpg',
+          'image',
+          'https://upload.wikimedia.org/wikipedia/commons/stale.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/stale.jpg',
+          '',
+          600,
+          450,
+          '["#111111","#222222","#333333"]',
+          '["light"]',
+          'light',
+          '2026-01-01T00:00:00Z',
+        ),
+      );
+    }
+    stmts.push(
+      w.env.DB.prepare(`
+        INSERT INTO discovery_items
+          (id, title, creator, source, source_label, source_url, kind, thumb_url, media_url, poster_url, width, height, palette, tags, garden, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(
+        'disc-custom-operator-1',
+        'Custom Operator Print',
+        'Operator',
+        'pexels',
+        'Pexels',
+        'https://www.pexels.com/photo/1/',
+        'image',
+        'https://images.pexels.com/photos/1/med.jpg',
+        'https://images.pexels.com/photos/1/full.jpg',
+        '',
+        1200,
+        1600,
+        '["#112233","#445566","#778899"]',
+        '["print","custom"]',
+        'print',
+        '2026-12-11T00:00:00Z',
+      ),
+    );
+    await w.env.DB.batch(stmts);
+
+    const res = await w.call('GET', '/api/discover?garden=interiors&source=gardens&limit=20');
+    expect(res.status).toBe(200);
+
+    const meta = await w.env.DB.prepare("SELECT v FROM discovery_meta WHERE k = 'seed_version'").first<{ v: string }>();
+    expect(meta?.v).toBe('v4');
+    const metLeft = await w.env.DB.prepare("SELECT COUNT(*) AS n FROM discovery_items WHERE id LIKE 'disc-met-%'").first<{ n: number }>();
+    expect(Number(metLeft?.n ?? 0)).toBe(0);
+    const staleLeft = await w.env.DB.prepare("SELECT COUNT(*) AS n FROM discovery_items WHERE id LIKE 'disc-wm-stale-%'").first<{ n: number }>();
+    expect(Number(staleLeft?.n ?? 0)).toBe(0);
+    const customRow = await w.env.DB.prepare("SELECT id FROM discovery_items WHERE id = 'disc-custom-operator-1'").first<{ id: string }>();
+    expect(customRow?.id).toBe('disc-custom-operator-1');
+    const totalNow = await w.env.DB.prepare('SELECT COUNT(*) AS n FROM discovery_items').first<{ n: number }>();
+    expect(Number(totalNow?.n ?? 0)).toBe(CURATED_D1_SEEDS.length + 1);
+  });
 });
+
+describe('Cloudflare Vectorize + Workers AI visual similarity hooks', () => {
+  it('blends Vectorize nearest visual embedding neighbors with CIELAB similarity when bound', async () => {
+    const env = localEnv(schema);
+    const mock = mockDiscoveryFetch();
+    const calls: { ids?: string[]; topK?: number } = {};
+    const discover = createDiscover({
+      db: env.DB,
+      hit: async () => {},
+      fetch: mock.fetcher,
+      userAgent: 'GhastTest',
+      vectorize: {
+        getByIds: async (ids) => {
+          calls.ids = ids;
+          return [{ id: ids[0], values: [0.1, 0.2, 0.3, 0.4] }];
+        },
+        query: async (_vec, opts) => {
+          calls.topK = opts?.topK;
+          return {
+            matches: [
+              { id: 'disc-studio-dresser-rack', score: 0.98 },
+              { id: 'disc-print-snow-shrine', score: 0.89 },
+            ],
+          };
+        },
+      },
+      ai: {
+        run: async () => ({ data: [[0.1, 0.2, 0.3, 0.4]] }),
+      },
+    });
+
+    const url = new URL('https://ghast.test/api/discover?similar=disc-print-great-wave&limit=8');
+    const res = await discover(new Request(url), [], url);
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as any;
+    expect(calls.ids).toEqual(['disc-print-great-wave']);
+    expect(calls.topK).toBeGreaterThanOrEqual(48);
+    expect(data.items).toHaveLength(8);
+    // Vectorize top embedding neighbors rise to the top 2 even across gardens
+    expect(data.items.slice(0, 2).map((i: any) => i.id)).toEqual(
+      expect.arrayContaining(['disc-studio-dresser-rack', 'disc-print-snow-shrine']),
+    );
+  });
+
+  it('degrades seamlessly to CIELAB + compositional similarity when Vectorize throws or is unbound', async () => {
+    const envUnbound = localEnv(schema);
+    const envBroken = localEnv(schema);
+    const mock = mockDiscoveryFetch();
+
+    const unbound = createDiscover({
+      db: envUnbound.DB,
+      hit: async () => {},
+      fetch: mock.fetcher,
+      userAgent: 'GhastTest',
+    });
+    const broken = createDiscover({
+      db: envBroken.DB,
+      hit: async () => {},
+      fetch: mock.fetcher,
+      userAgent: 'GhastTest',
+      vectorize: {
+        getByIds: async () => {
+          throw new Error('Vectorize transient outage');
+        },
+        query: async () => {
+          throw new Error('Vectorize transient outage');
+        },
+      },
+    });
+
+    const url = new URL('https://ghast.test/api/discover?similar=disc-print-great-wave&limit=10');
+    const rUnbound = await unbound(new Request(url), [], url);
+    const rBroken = await broken(new Request(url), [], url);
+    expect(rUnbound.status).toBe(200);
+    expect(rBroken.status).toBe(200);
+
+    const dUnbound = (await rUnbound.json()) as any;
+    const dBroken = (await rBroken.json()) as any;
+    expect(dBroken.items.map((i: any) => i.id)).toEqual(dUnbound.items.map((i: any) => i.id));
+    expect(dBroken.items.some((i: any) => i.id === 'disc-print-great-wave')).toBe(false);
+  });
+});
+

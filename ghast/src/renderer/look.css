@@ -93,8 +93,8 @@ hr { display: none; }
 .head + .tabs + .standards .std-head h1, .head + .tabs + .standards .std-lede { display: none; }
 
 /* ——— Tabs: plain words, smooth animated pill underline, crisp spacing. ——— */
-.app .content > .tabs { display: flex; align-items: center; gap: var(--s4); margin: 0 var(--gutter) var(--s3); padding: 0; background: none; }
-.app .content > .tabs > button { position: relative; height: auto; padding: 2px 0 6px; border-radius: 0; background: none; color: var(--ink3); font: 500 13.5px/1.35 var(--sans); box-shadow: none; display: inline-flex; align-items: center; gap: var(--s1); transition: color var(--t-quick) var(--ease); }
+.app .content > .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 0 var(--gutter) var(--s3); padding: 0; background: none; }
+.app .content > .tabs > button { position: relative; flex: none; white-space: nowrap; height: auto; padding: 2px 0 6px; border-radius: 0; background: none; color: var(--ink3); font: 500 13.5px/1.35 var(--sans); box-shadow: none; display: inline-flex; align-items: center; gap: var(--s1); transition: color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .app .content > .tabs > button:hover { color: var(--ink); background: none; } }
 .app .content > .tabs > button:active { color: var(--ink); transition-duration: var(--t-instant); }
 .app .content > .tabs > button.on { color: var(--ink); background: none; }
@@ -1011,11 +1011,14 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .app.web .pop.me-menu.you-menu .theme-line { padding: 8px 10px; gap: 8px; }
   .app.web .pop.me-menu.you-menu .storage-line { padding: 8px 10px; }
   .shared-sec { margin-bottom: var(--s5); }
-  /* Unified vertical rhythm across Library, Search, and Explore on phone (48px topbar, 8px top offset, 16px gutter, 14px grid gap). */
+  /* Unified vertical rhythm across Collection, Library, Search, and Explore on phone (48px topbar, 8px top offset = 56px title, 16px gutter, 14px grid gap). */
   .app .topbar,
   .app.web .topbar { height: 48px; padding: 0 var(--gutter); }
-  .head.lib-head { padding: 8px var(--gutter) 12px; }
-  .app .content > .tabs { margin: 0 var(--gutter) 16px; }
+  .head.lib-head,
+  .head.proj-head { padding: 8px var(--gutter) 12px; }
+  .app .content > .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 18px; margin: 0 0 16px; padding: 0 var(--gutter); }
+  .app .content > .tabs::-webkit-scrollbar { display: none; }
+  .app .content > .tabs > button { flex: none; white-space: nowrap; }
   .app.web .home .chans { gap: 20px 14px; }
   .app .home > section.shared-sec.shared-discover { margin-top: 0; padding-top: 8px; margin-bottom: 16px; }
   .home .disc-wrap { gap: 14px; }
@@ -1407,3 +1410,142 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .exp-sheet.mem-preview { padding: var(--s3) var(--s4) var(--s4); }
   .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
 }
+
+/* ——— Focus: calm, unmistakable editorial Note card ("Notes on every save") & artwork-first metadata ——— */
+.f-why-wrap {
+  margin-top: var(--s2);
+  padding: 10px 13px 11px;
+  border-radius: 10px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: grid;
+  gap: 5px;
+  transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .f-why-wrap:hover {
+    background: color-mix(in srgb, var(--ink) 6.5%, transparent);
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+}
+.f-why-wrap.focused {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.f-why-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 16px;
+}
+.f-why-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11.5px/1 var(--sans);
+  letter-spacing: .01em;
+  color: var(--ink3);
+  user-select: none;
+}
+.f-why-wrap.focused .f-why-label,
+.f-why-wrap.has-note .f-why-label { color: var(--ink2); }
+.f-why-wrap .f-saved { margin-top: 0; }
+.app .focus-side .f-why,
+.focus-side .f-why {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  font: 400 15.5px/1.5 var(--display);
+  font-style: normal;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  caret-color: var(--go);
+  overflow: hidden;
+}
+.app .focus-side .f-why:focus,
+.focus-side .f-why:focus {
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .app .focus-side .f-why:hover,
+  .focus-side .f-why:hover {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+.app .focus-side .f-why::placeholder,
+.focus-side .f-why::placeholder { color: var(--ink3); }
+
+.f-byline {
+  margin: var(--s2) 0 0;
+  font: 400 12.5px/1.45 var(--sans);
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.f-byline a { color: var(--ink2); text-decoration: none; transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .f-byline a:hover { color: var(--ink); } }
+
+.f-det-list { display: grid; gap: 11px; margin-top: var(--s2); }
+.f-det-row { display: grid; gap: 6px; }
+.f-det-k { font: 500 11.5px/1.2 var(--sans); color: var(--ink3); }
+.f-det-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.f-crop-note { margin-top: 2px; }
+
+/* ——— Spatial Board: aligned to unified gutter, clean uncluttered floating toolbar on desktop & phone ——— */
+.app .board { margin: 0 var(--gutter); }
+.app .board-stage { border-radius: 10px; }
+.app .board-bar button { white-space: nowrap; flex: none; }
+@media (max-width: 640px) {
+  .app .board { margin: 0 var(--gutter); }
+  .app .board-stage {
+    border-radius: 12px;
+    height: calc(100dvh - 256px);
+    min-height: 360px;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .app .board-bar {
+    max-width: calc(100% - 20px);
+    padding: 4px;
+    gap: 2px;
+    bottom: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .app .board-bar::-webkit-scrollbar { display: none; }
+  .app .board-bar button {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 9px;
+    justify-content: center;
+    flex: none;
+  }
+  .app .board-bar button span { display: none; }
+  .app .board-bar .b-zoom button:not(.b-pct) { width: 32px; min-width: 32px; padding: 0; }
+  .app .board-bar .b-pct { min-width: 44px; padding: 0 6px; font-size: 12.5px; }
+  .app .board-bar .sep { margin: 0 3px; height: 16px; }
+}
+
+/* ——— You menu: never crush Settings label; keep desktop download link clean without underline ——— */
+.app .pop.you-menu .pop-row:not(.you-who) > span { flex: 0 0 auto; white-space: nowrap; }
+.app .pop.you-menu .pop-row:not(.you-who) > em { flex: 1 1 auto; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .pop.you-menu a.you-get { text-decoration: none; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .app .pop.you-menu a.you-get:hover { text-decoration: none; }
+}
+
+/* ——— Centered Profile & Edit Profile shell on desktop (aligns cleanly with topbar & dock) ——— */
+.pf-shell { width: 100%; max-width: 960px; margin-inline: auto; }
+.pf-shell .pf-head { max-width: none; }
+.pf-shell .pf-facts { max-width: none; }
+.pf-shell .pf-who .me-edit { max-width: 600px; width: 100%; margin-inline: auto; }
+.pf-shell .pf-empty-card { max-width: none; margin: 8px 0 0; }
+
+

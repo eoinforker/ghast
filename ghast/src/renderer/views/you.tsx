@@ -105,7 +105,7 @@ export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount
       {state.account && store && <div className="pop-line storage-line"><span>Storage</span><em>{size(store.used)} of {size(store.included)}</em></div>}
       {/* In a browser on a computer, the app that captures the screen is one link away; a phone has no use for it. */}
       {onWeb && !phone && downloadPage() && <a className="pop-row you-get" href={downloadPage()!} target="_blank" rel="noopener noreferrer"><Icon d={I.out} size={15} /><span>Get the desktop app</span></a>}
-      <button type="button" className="pop-row" onClick={onSettings}><Icon d={I.gear} size={16} /><span>Settings</span><em>{phone ? 'Account and archive' : 'Theme, archive, AI tools and account'}</em></button>
+      <button type="button" className="pop-row" onClick={onSettings}><Icon d={I.gear} size={16} /><span>Settings</span><em>{phone ? 'Account & archive' : 'Theme, storage & account'}</em></button>
       {state.account
         ? <button type="button" className="pop-row" onClick={async () => { await call('signOut'); onClose(); toast('Signed out'); }}><Icon d={I.out} size={15} /><span>Sign out</span></button>
         : <button type="button" className="pop-row" onClick={onAccount}><Icon d={I.out} size={15} /><span>{state.sessionEnded ? 'Signed out elsewhere. Sign in' : 'Sign in to sync and share'}</span></button>}

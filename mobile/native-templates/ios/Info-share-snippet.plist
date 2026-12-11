@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Ghast iOS Share Extension & Host App Info.plist snippets.
+
+  A) Merge `NSExtension` below into your Share Extension's Info.plist:
+       mobile/ios/App/GhastShareExtension/Info.plist
+
+  B) Merge `CFBundleURLTypes`, `LSApplicationQueriesSchemes`, and usage
+     descriptions below into the main host app's Info.plist:
+       mobile/ios/App/App/Info.plist
+
+  C) Add the App Group entitlement `group.app.ghast.mobile` to BOTH targets
+     (App.entitlements and GhastShareExtension.entitlements).
+-->
+<plist version="1.0">
+<dict>
+	<!-- ================================================================== -->
+	<!-- A. Share Extension Info.plist (GhastShareExtension/Info.plist)     -->
+	<!-- ================================================================== -->
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionAttributes</key>
+		<dict>
+			<key>NSExtensionActivationRule</key>
+			<dict>
+				<key>NSExtensionActivationSupportsWebURLWithMaxCount</key>
+				<integer>1</integer>
+				<key>NSExtensionActivationSupportsWebPageWithMaxCount</key>
+				<integer>1</integer>
+				<key>NSExtensionActivationSupportsText</key>
+				<true/>
+				<key>NSExtensionActivationSupportsImageWithMaxCount</key>
+				<integer>12</integer>
+				<key>NSExtensionActivationSupportsMovieWithMaxCount</key>
+				<integer>4</integer>
+			</dict>
+		</dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.share-services</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
+	</dict>
+
+	<!-- ================================================================== -->
+	<!-- B. Host App Info.plist keys (ios/App/App/Info.plist)               -->
+	<!-- ================================================================== -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>app.ghast.mobile</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ghast</string>
+			</array>
+		</dict>
+	</array>
+
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>ghast</string>
+	</array>
+
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Ghast saves images and videos you choose from your photo library into your private collections.</string>
+
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Ghast saves exported Story Cards and archived images to your photo library when you ask it to.</string>
+
+	<key>NSCameraUsageDescription</key>
+	<string>Ghast uses the camera only when you capture a reference photo directly into a collection.</string>
+</dict>
+</plist>

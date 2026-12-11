@@ -1,6 +1,7 @@
 import { createElement as h, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { extractColours, mergePalettes } from '../core/cover';
+import { isNativeMobile, nativeHaptic, nativeShareFile } from './native-bridge';
 import './story-card.css';
 
 export const STORY_WIDTH = 1080;
@@ -555,7 +556,7 @@ export async function renderStoryCardToCanvas(
       ctx.restore();
     }
   } else {
-    // Text-only / image-unavailable graceful typographic note cards
+    // Text-only / image-unavailable graceful typographic note cards (unnumbered, calmly centered)
     const notes = pickStoryNotes(options);
     const frames = computeCollageFrames(notes.length, DEFAULT_COLLAGE_BOX);
     for (let i = 0; i < frames.length; i++) {
@@ -569,25 +570,23 @@ export async function renderStoryCardToCanvas(
       ctx.strokeStyle = theme.hairline;
       ctx.stroke();
 
-      const cardPadX = 48;
-      const cardPadY = 48;
-      // Subtle architectural index numeral
-      ctx.fillStyle = theme.accent;
-      ctx.font = `500 22px ${FONT_MONO}`;
-      ctx.textBaseline = 'top';
-      ctx.textAlign = 'left';
-      ctx.fillText(String(i + 1).padStart(2, '0'), f.x + cardPadX, f.y + cardPadY);
-
       const bigCard = frames.length === 1;
-      const fontSize = bigCard ? 50 : frames.length === 2 ? 38 : 32;
-      const lineH = Math.round(fontSize * 1.32);
-      const maxLines = Math.max(2, Math.floor((f.h - cardPadY * 2 - 58) / lineH));
+      const cardPadX = bigCard ? 76 : frames.length === 2 ? 64 : 44;
+      const cardPadY = bigCard ? 72 : 52;
+      const fontSize = bigCard ? 54 : frames.length === 2 ? 40 : 32;
+      const lineH = Math.round(fontSize * 1.34);
+      const maxLines = Math.max(2, Math.floor((f.h - cardPadY * 2) / lineH));
+
       ctx.fillStyle = theme.ink;
       ctx.font = `400 ${fontSize}px ${FONT_ARGUE}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       const wrapped = wrapTextLines(text, s => ctx.measureText(s).width, f.w - cardPadX * 2, maxLines);
-      const textStartY = f.y + cardPadY + 54;
+      const totalTextH = wrapped.length * lineH;
+      const startY = f.y + (f.h - totalTextH) / 2 + lineH / 2;
+      const centerX = f.x + f.w / 2;
       wrapped.forEach((line, li) => {
-        ctx.fillText(line, f.x + cardPadX, textStartY + li * lineH);
+        ctx.fillText(line, centerX, startY + li * lineH);
       });
       ctx.restore();
     }
@@ -811,7 +810,7 @@ export function StoryCardSheet({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
 
-  const canShare = useMemo(() => canShareStoryFiles(), []);
+  const canShare = useMemo(() => canShareStoryFiles() || isNativeMobile(), []);
   const imagesKey = images.join('|');
   const paletteKey = palette.join('|');
   const notesKey = (notes ?? []).join('|');
@@ -877,6 +876,7 @@ export function StoryCardSheet({
         return;
       }
       triggerDownloadBlob(blob, buildStoryFilename(title, theme));
+      nativeHaptic('success');
       toast?.('Story card PNG saved');
     } finally {
       setExporting(false);
@@ -893,22 +893,21 @@ export function StoryCardSheet({
         return;
       }
       const filename = buildStoryFilename(title, theme);
-      const file = new File([blob], filename, { type: 'image/png' });
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: title || 'Ghast Story' });
-          toast?.('Shared Story card');
-          return;
-        } catch (err) {
-          if ((err as { name?: string })?.name === 'AbortError') return;
-        }
+      const shared = await nativeShareFile(blob, filename, title || 'Ghast Story', note);
+      if (shared) {
+        nativeHaptic('success');
+        toast?.('Shared Story card');
+        return;
       }
-      triggerDownloadBlob(blob, filename);
-      toast?.('Story card PNG saved');
+      if (!canShare) {
+        triggerDownloadBlob(blob, filename);
+        nativeHaptic('success');
+        toast?.('Story card PNG saved');
+      }
     } finally {
       setExporting(false);
     }
-  }, [exportBlob, exporting, theme, title, toast]);
+  }, [canShare, exportBlob, exporting, note, theme, title, toast]);
 
   const moveTheme = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
     const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;

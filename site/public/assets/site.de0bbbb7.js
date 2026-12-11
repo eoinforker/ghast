@@ -120,10 +120,10 @@
     });
     if (rel) rel.textContent = 'Version ' + String(r.tag).replace(/^v/, '') + ' · ' + new Date(r.at).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
   };
-  // Asked on the download page only, once an hour at most, and remembered for the visit, so the other pages can say it too.
+  // Asked on the download page only once a release is published, once an hour at most, and remembered for the visit.
   try { kept = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
   if (kept && Date.now() - kept.t < 36e5) point(kept.r);
-  else if (rel && win.fetch) fetch('https://api.github.com/repos/' + rel.getAttribute('data-release') + '/releases?per_page=10', { headers: { Accept: 'application/vnd.github+json' } })
+  else if (rel && root.hasAttribute('data-released') && win.fetch) fetch('https://api.github.com/repos/' + rel.getAttribute('data-release') + '/releases?per_page=10', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (list) {
       if (!list) return;

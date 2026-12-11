@@ -360,7 +360,7 @@ export function Gate() {
             <img src="/app/example/forker-bookshop-door.webp" width={1066} height={1600} alt="" />
           </figure>
           <figure className="gate-plate gate-plate-hero">
-            <div className="gate-media-frame">
+            <div className="gate-media-frame" style={{ backgroundColor: '#121212' }}>
               <video
                 ref={videoRef}
                 src="/app/example/forker-sunset.mp4"

@@ -287,7 +287,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
     document.querySelector<HTMLButtonElement>('.fab')?.click();
   };
 
-  return <>
+  return <div className="pf-shell">
     <header className="room-head person pf-head" data-font={activeFont}>
       {!editing && (
         <div className="pf-top-bar">
@@ -577,7 +577,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
         toast={toast}
       />
     )}
-  </>;
+  </div>;
 }
 
 /**

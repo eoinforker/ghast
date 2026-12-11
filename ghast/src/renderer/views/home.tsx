@@ -1190,6 +1190,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   });
   const [garden, setGarden] = useState('');
   const [color, setColor] = useState('');
+  const [customColor, setCustomColor] = useState('#356b9c');
   const [source, setSource] = useState<DiscoverSource>('all');
   const [similar, setSimilar] = useState<{ id: string; title: string } | null>(null);
   const [colorOpen, setColorOpen] = useState(false);
@@ -1651,8 +1652,18 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
     <button className="btn primary" onClick={onAccount}>Sign in</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); setTick(t => t + 1); }}>Browse Explore</button>
   </Empty></>;
 
+  const EXPLORE_SWATCHES: readonly { hex: string; name: string }[] = [
+    { hex: '#f2d5cf', name: 'Blush' }, { hex: '#f2dfc9', name: 'Sand' }, { hex: '#efe6b8', name: 'Straw' }, { hex: '#cde0c8', name: 'Sage' },
+    { hex: '#c6dfe0', name: 'Mist' }, { hex: '#ccd9eb', name: 'Sky' }, { hex: '#ddd2e8', name: 'Lilac' }, { hex: '#eceae4', name: 'Paper' },
+    { hex: '#c94032', name: 'Vermilion' }, { hex: '#d46a34', name: 'Terracotta' }, { hex: '#d6a332', name: 'Ochre' }, { hex: '#2f7a53', name: 'Emerald' },
+    { hex: '#2c7b82', name: 'Teal' }, { hex: '#356b9c', name: 'Cobalt' }, { hex: '#6e4e8c', name: 'Plum' }, { hex: '#8a867e', name: 'Stone' },
+    { hex: '#6b1d1a', name: 'Oxblood' }, { hex: '#7a371b', name: 'Umber' }, { hex: '#755712', name: 'Bronze' }, { hex: '#1b4730', name: 'Pine' },
+    { hex: '#19444c', name: 'Abyss' }, { hex: '#1c3252', name: 'Prussian' }, { hex: '#3b2752', name: 'Indigo' }, { hex: '#1f1f1e', name: 'Ink' },
+  ];
   const activeGarden = staffGardens.find(g => g.handle === garden) ?? null;
-  const activeColorMeta = color ? FIND_COLORS.find(c => c.hex.toLowerCase() === color.toLowerCase()) : null;
+  const activeColorMeta = color
+    ? (EXPLORE_SWATCHES.find(c => c.hex.toLowerCase() === color.toLowerCase()) ?? FIND_COLORS.find(c => c.hex.toLowerCase() === color.toLowerCase()))
+    : null;
   const hasFilters = !!(q || garden || color || similar || source !== 'all');
   const isUnfilteredFeatured = !garden && !q && !color && !similar && source === 'all';
 
@@ -1723,9 +1734,17 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
           </div>
 
           {colorOpen && (
-            <div className="disc-color-pop" role="dialog" aria-label="Filter discovery by colour">
+            <div className="disc-color-pop" role="dialog" aria-label="Colour Loupe">
+              <div className="disc-color-head">
+                <span>{activeColorMeta ? activeColorMeta.name : color ? color.toUpperCase() : 'Colour loupe'}</span>
+                {color && (
+                  <button type="button" className="disc-color-clear" onClick={() => { setColor(''); setColorOpen(false); }}>
+                    Clear
+                  </button>
+                )}
+              </div>
               <div className="disc-color-grid">
-                {FIND_COLORS.map(swatch => {
+                {EXPLORE_SWATCHES.map(swatch => {
                   const selected = color.toLowerCase() === swatch.hex.toLowerCase();
                   return (
                     <button
@@ -1736,18 +1755,31 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
                       title={swatch.name}
                       aria-label={swatch.name}
                       aria-pressed={selected}
-                      onClick={() => pickColor(swatch.hex)}
+                      onClick={() => { setCustomColor(swatch.hex); pickColor(swatch.hex); }}
                     />
                   );
                 })}
               </div>
-              <div className="disc-color-foot">
-                <span>{activeColorMeta ? activeColorMeta.name : color ? color.toUpperCase() : 'Pick a shade'}</span>
-                {color && (
-                  <button type="button" className="disc-color-clear" onClick={() => { setColor(''); setColorOpen(false); }}>
-                    Clear
-                  </button>
-                )}
+              <div className="disc-color-custom">
+                <input
+                  type="color"
+                  aria-label="Pick any colour"
+                  value={color && HEX6.test(color) ? color : customColor}
+                  onChange={e => setCustomColor(e.target.value.toLowerCase())}
+                />
+                <span className="disc-color-hex">{(customColor || color || '#356b9c').toUpperCase()}</span>
+                <button
+                  type="button"
+                  className="disc-color-apply"
+                  onClick={() => {
+                    const hex = customColor.toLowerCase();
+                    setSimilar(null);
+                    setColor(hex);
+                    setColorOpen(false);
+                  }}
+                >
+                  Match
+                </button>
               </div>
             </div>
           )}

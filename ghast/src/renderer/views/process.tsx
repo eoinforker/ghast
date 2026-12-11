@@ -17,8 +17,8 @@ const KIND: Record<TrailStep['kind'], string> = { capture: 'Captured', why: 'Kep
 const STATE: Record<string, string> = { open: 'Open', merged: 'Chosen', abandoned: 'Dead end' };
 
 /** Work on a person's page: the projects they show with their process. Nothing is here until they choose one. */
-export function WorkCards({ handle, work, open, mine }: { handle: string; work: PWork[]; open: (slug: string) => void; mine: boolean }) {
-  if (!work.length) return mine ? <p className="quiet small pf-note work-none">Work is empty until you choose. A public project’s sheet has <b>Show the process</b>: its directions and your reasons go on its page, and it is listed here.</p> : null;
+export function WorkCards({ handle, work, open }: { handle: string; work: PWork[]; open: (slug: string) => void; mine: boolean }) {
+  if (!work.length) return null;
   return (
     <section className="pf-work" aria-label="Work">
       <h3 className="pf-work-h">Work<span>Shown with the process: the directions tried and why, each picture and why with a mark anyone can check.</span></h3>

@@ -545,9 +545,12 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   const kinds = useMemo(() => FIND_KINDS.map(k => ({ ...k, n: count({ kind: k.id }) })), [mine, dq, f]);
   const projects = useMemo(() => {
     const by = new Map<string, number>();
-    for (const x of findEntries(mine, dq, { ...f, project: null })) by.set(x.e.project, (by.get(x.e.project) ?? 0) + 1);
+    const list = !dq.trim() && !activeFilter
+      ? mine.map(e => ({ e }))
+      : findEntries(mine, dq, { ...f, project: null });
+    for (const x of list) by.set(x.e.project, (by.get(x.e.project) ?? 0) + 1);
     return [...by].sort((a, b) => b[1] - a[1]);
-  }, [mine, dq, f]);
+  }, [mine, dq, f, activeFilter]);
   const whys = useMemo(() => count({ why: 'yes' }), [mine, dq, f]);
   const noWhys = useMemo(() => count({ why: 'no' }), [mine, dq, f]);
 
@@ -840,7 +843,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
           {(projects.length > 1 || f.project) && <div role="group" aria-label="Collection"><h4>Collection</h4>
             {opt(!f.project, 'All collections', null, () => set({ project: null }), undefined, 'find-opt-all')}
             {projects.slice(0, 12).map(([p, n]) => opt(f.project === p, p, n, () => set({ project: f.project === p ? null : p }), 'p:' + p))}
-            {f.project && !projects.some(([p]) => p === f.project) && opt(true, f.project, 0, () => set({ project: null }), 'p:' + f.project)}
+            {f.project && !projects.some(([p]) => p === f.project) && opt(true, f.project, !dq.trim() && !activeFilter ? (allCollections.find(c => c.name === f.project)?.count ?? 0) : 0, () => set({ project: null }), 'p:' + f.project)}
           </div>}
           <div role="group" aria-label="Notes"><h4>Notes</h4>
             {opt(!f.why || f.why === 'any', 'All items', null, () => set({ why: 'any' }), undefined, 'find-opt-all')}

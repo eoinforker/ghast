@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+
+# Native build artifacts & secrets (keep generated project config if desired)
+ios/App/Pods/
+ios/App/DerivedData/
+ios/App/build/
+ios/App/App/public/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/src/main/assets/public/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision

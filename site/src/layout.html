@@ -42,7 +42,7 @@
           <li><a href="/compare/">How it&rsquo;s different</a></li>
         </ul>
         <a class="pill go menu-get" href="/download/" data-get{{open_attr}}>Get Ghast</a><p class="a2hs" data-a2hs hidden></p>{{signin_menu}}
-        <p class="menu-small"><a href="https://github.com/{{repo}}">Source</a><label class="theme">Theme <select data-theme-pick aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
+        <p class="menu-small"><a href="[[released: https://github.com/{{repo}} || https://github.com/eoinforker]]">Source</a><label class="theme">Theme <select data-theme-pick aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
       </div>
     </details>{{signin}}
     <a class="pill go" href="/download/" data-get{{open_attr}}>Get Ghast</a>
@@ -76,11 +76,12 @@
         <li><a href="/manifesto/">Manifesto</a></li>
         <li><a href="/colophon/">Colophon</a></li>
         <li><a href="/brand/">Brand</a></li>
-        <li><a href="/compare/">How it&rsquo;s different</a></li>{{explore}}
+        <li><a href="/compare/">How it&rsquo;s different</a></li>
       </ul>
-      <ul>
-        <li><a href="https://github.com/{{repo}}">Source</a></li>
-        <li><a href="https://github.com/{{repo}}/releases">Releases</a></li>
+      <ul>{{explore}}
+        <li><a href="/compare/are-na/">Ghast or Are.na</a></li>
+        <li><a href="/compare/sublime/">Ghast or Sublime</a></li>
+        <li><a href="/compare/figma/">Ghast or Figma</a></li>
       </ul>
     </nav>
   </div>

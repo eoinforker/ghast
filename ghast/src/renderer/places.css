@@ -232,11 +232,18 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .disc-loupe-btn.on { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
 .disc-color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px var(--edge); }
 
-.disc-color-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: 236px; padding: 12px; display: grid; gap: 10px; background: var(--float); border-radius: var(--r-float); box-shadow: var(--sh-3); animation: rise-in var(--t-quick) var(--ease); }
-.disc-color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; justify-items: center; }
+.disc-color-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 45; width: min(312px, calc(100vw - 28px)); padding: 14px; display: grid; gap: 12px; background: var(--float); border-radius: var(--r-float); box-shadow: var(--sh-3); animation: rise-in var(--t-quick) var(--ease); }
+.disc-color-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 13px/1 var(--sans); color: var(--ink2); }
+.disc-color-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; justify-items: center; }
 .disc-color-swatch { width: 26px; height: 26px; border-radius: 50%; padding: 0; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .disc-color-swatch:hover:not(.on) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3px var(--ink3); } }
 .disc-color-swatch.on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3.5px var(--ink); }
+.disc-color-custom { display: flex; align-items: center; gap: 10px; padding-top: 10px; box-shadow: inset 0 1px 0 var(--line); }
+.disc-color-custom input[type="color"] { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; flex: none; }
+.disc-color-hex { font: 400 12.5px/1 var(--mono); color: var(--ink2); flex: 1; }
+.disc-color-apply { height: 28px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--ink); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-color-apply:hover { background: var(--fill2); } }
+.disc-color-apply:active { background: var(--fill2); transition-duration: var(--t-instant); }
 .disc-color-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 12px/1.2 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
 .disc-color-clear { font: 500 12px/1.2 var(--sans); color: var(--ink2); transition: color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .disc-color-clear:hover { color: var(--ink); } }
@@ -341,7 +348,7 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .disc-community { display: grid; gap: 16px; margin-top: 12px; padding-top: 24px; box-shadow: inset 0 1px 0 var(--line); }
 
 /* 5. Split-Pane Discover Detail Overlay + Live "More like this" Masonry */
-.disc-detail-backdrop { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 44%, transparent); overflow-y: auto; padding: 24px; animation: fade-in var(--t-quick) var(--ease); }
+.disc-detail-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(10, 10, 11, .78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); overflow-y: auto; padding: 24px; animation: fade-in var(--t-quick) var(--ease); }
 .disc-detail-sheet { max-width: 1180px; margin: 0 auto; background: var(--paper); border-radius: var(--r-float); box-shadow: var(--sh-3); overflow: hidden; outline: none; animation: rise-in var(--t-gentle) var(--ease); }
 .disc-detail-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; background: var(--paper); box-shadow: inset 0 -1px 0 var(--line); }
 .disc-detail-back { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 10px; border-radius: 999px; background: var(--fill); color: var(--ink); font: 500 13px/1 var(--sans); transition: background var(--t-quick) var(--ease); }

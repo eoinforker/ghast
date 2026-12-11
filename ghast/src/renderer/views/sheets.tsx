@@ -147,7 +147,15 @@ interface AccountInfo {
  */
 export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImport, onExtension }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImport?: () => void; onExtension?: () => void }) {
   const s = state.settings;
-  const save = (patch: Partial<Settings>) => call('saveSettings', patch);
+  const [justSaved, setJustSaved] = useState(false);
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (savedTimer.current) clearTimeout(savedTimer.current); }, []);
+  const save = (patch: Partial<Settings>) => {
+    call('saveSettings', patch);
+    setJustSaved(true);
+    if (savedTimer.current) clearTimeout(savedTimer.current);
+    savedTimer.current = setTimeout(() => { setJustSaved(false); savedTimer.current = null; }, 2200);
+  };
   const [key, setKey] = useState(s.ai.key ?? '');
   const [figma, setFigma] = useState(s.figmaToken ?? '');
   const [apps, setApps] = useState(s.workApps.join(', '));
@@ -251,7 +259,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             <Icon d={I.left} size={17} />
           </button>
           <h1 className="sc-title">Settings</h1>
-          <span className="sc-saved">Saved</span>
+          <span className={`sc-saved${justSaved ? ' on' : ''}`} role="status" aria-live="polite">{justSaved ? 'Saved' : ''}</span>
         </div>
       </header>
 
