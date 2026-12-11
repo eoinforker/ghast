@@ -112,13 +112,10 @@ describe('website', () => {
     for (const f of pages) for (const m of read(f).matchAll(/style="--cover: ([^;"]+); --cover-ink: ([^;"]+);"/g)) {
       expect(known.get(m[1]), `${path.relative(pub, f)}: ${m[1]}`).toBe(m[2]);
     }
-    // The ghost: filled, only on the one empty page; drawn as a line, exactly once on the whole
-    // site, perched at the end of the home page's first line and hidden from screen readers.
+    // The ghost: filled, only on the one empty page. The hero holds the ghost window (the
+    // silhouette as a frame, the dawn film inside it), with its eyes hidden from screen readers.
     for (const f of pages) if (!f.endsWith('404.html')) expect(read(f), path.relative(pub, f)).not.toMatch(/class="ghost /);
-    const sketches = pages.flatMap(f => [...read(f).matchAll(/<svg class="sketch"[^>]*>/g)].map(m => [path.relative(pub, f), m[0]]));
-    expect(sketches.map(([f]) => f)).toEqual(['index.html']);
-    expect(sketches[0][1]).toMatch(/aria-hidden="true"/);
-    expect(read(path.join(pub, 'index.html'))).toMatch(/<h1 id="hero-h">[\s\S]*?<\/h1>[\s\S]*?<span class="s-perch" aria-hidden="true"><svg class="sketch"/);
+    expect(read(path.join(pub, 'index.html'))).toMatch(/<h1 id="hero-h">[\s\S]*?<\/h1>[\s\S]*?<div class="gwin gwin-hero[^"]*">[\s\S]*?<svg class="gwin-eyes[^"]*"[^>]*aria-hidden="true"/);
     for (const f of pages) {
       const html = read(f), name = path.relative(pub, f);
       expect(html, name).not.toMatch(/<use |<symbol /);

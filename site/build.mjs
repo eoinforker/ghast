@@ -61,6 +61,32 @@ const moodSvg = (name, size = 76) => {
 };
 // Peeking shy Ghost for 404.html: the exact silhouette tucked behind a quiet shelf line, eyes peering over.
 const shyPeek = () => `<svg class="ghost shy" width="184" height="114" viewBox="0 0 184 114" role="img" aria-label="A shy Ghast peeking over a shelf"><defs><clipPath id="ghast-shelf-clip"><rect x="0" y="0" width="184" height="94"/></clipPath></defs><g clip-path="url(#ghast-shelf-clip)"><g transform="translate(32 22)"><path d="${BODY}" fill="currentColor"/><ellipse cx="46" cy="45" rx="7.2" ry="8.5" fill="var(--eye)"/><ellipse cx="74" cy="45" rx="7.2" ry="8.5" fill="var(--eye)"/></g></g><line x1="16" y1="94" x2="168" y2="94" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round"/><line x1="28" y1="102" x2="54" y2="102" stroke="currentColor" stroke-opacity="0.12" stroke-width="1.5" stroke-linecap="round"/><line x1="130" y1="102" x2="156" y2="102" stroke="currentColor" stroke-opacity="0.12" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+// The ghost window: the mark's silhouette used as a frame. A mask of the body holds a photo or video,
+// and the eyes are drawn on top in the page colour, so they read as holes. Open eyes blink now and
+// then; on hover they turn to the "kept" arcs. Decoration, so hidden from screen readers.
+const GWIN_MASK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='24 14 72 91' preserveAspectRatio='none'><path d='${BODY}'/></svg>`)}")`;
+const gwinEyes = (mood = 'idle') => {
+  const line = 'fill="none" stroke-width="5.5" stroke-linecap="round"';
+  const open = mood === 'shy'
+    ? '<ellipse cx="46" cy="45" rx="7.2" ry="8.5"/><ellipse cx="74" cy="45" rx="7.2" ry="8.5"/>'
+    : mood === 'curious'
+      ? '<ellipse cx="51" cy="52" rx="8" ry="10"/><ellipse cx="79" cy="52" rx="8" ry="10"/>'
+      : '<ellipse cx="46" cy="54" rx="8" ry="10"/><ellipse cx="74" cy="54" rx="8" ry="10"/>';
+  const arcs = mood === 'sleepy'
+    ? `<path d="M38 53q8 9 16 0" ${line}/><path d="M66 53q8 9 16 0" ${line}/>`
+    : `<path d="M38 58q8-11 16 0" ${line}/><path d="M66 58q8-11 16 0" ${line}/>`;
+  const fixed = mood === 'happy' || mood === 'sleepy';
+  return `<svg class="gwin-eyes${fixed ? ' is-arcs' : ''}" viewBox="24 14 72 91" preserveAspectRatio="none" aria-hidden="true"><g class="gw-open">${open}</g><g class="gw-arcs">${arcs}</g></svg>`;
+};
+const gwin = (name, mood = 'idle', cls = '') => {
+  const w = WORKS[name];
+  if (!w) throw new Error(`No work called ${name} in works.json`);
+  return `<div class="gwin ${cls}"><div class="gwin-m"><img src="/photos/${name}.webp" alt="" loading="lazy" draggable="false"></div>${gwinEyes(mood)}</div>`;
+};
+// The footer's wordmark moment: the name, very large and quiet, with the ghost looking over it.
+const footWord = () => `<div class="foot-word" aria-hidden="true"><span class="fw-name">ghast<span class="fw-ghost">${moodSvg('curious', 120).replace('class="br-ghost"', 'class="fw-g"')}</span></span></div>`;
+
 // Architectural construction blueprint of the Ghost mark for /brand/.
 const blueprint = () => {
   const vx = []; for (let x = 28; x <= 652; x += 24) vx.push(`<line x1="${x}" y1="20" x2="${x}" y2="340"/>`);
@@ -291,6 +317,10 @@ const fill = (text, vars) => text
   .replace(/\{\{mood:(\w+):(\d+)\}\}/g, (_, m, s) => moodSvg(m, +s))
   .replace(/\{\{shy-peek\}\}/g, () => shyPeek())
   .replace(/\{\{blueprint\}\}/g, () => blueprint())
+  .replace(/\{\{gwin-mask\}\}/g, () => GWIN_MASK)
+  .replace(/\{\{gwin-eyes:(\w+)\}\}/g, (_, m) => gwinEyes(m))
+  .replace(/\{\{gwin:([\w-]+):(\w+)(?::([\w-]+))?\}\}/g, (_, n, m, c) => gwin(n, m, c || ''))
+  .replace(/\{\{foot-word\}\}/g, () => footWord())
   .replace(/\{\{brand-asset:(\w+)\|(#[0-9a-fA-F]{6})\}\}/g, (_, k, c) => brandAsset(k, c))
   .replace(/\{\{mark:(\d+)\}\}/g, (_, s) => mark(+s))
   .replace(/\{\{sketch\}\}/g, () => sketch())

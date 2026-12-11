@@ -1429,3 +1429,12 @@ html:has(.sheet[open]) { overflow: hidden; }
   }
   .motion [data-drift-y] { translate: none !important; }
 }
+
+/* The ghost window takes the centre of the hero: the dawn film plays inside the ghost */
+.hero-trio { grid-template-columns: 30fr 32fr 30fr; }
+.hero-plate-center .gwin-hero { width: 100%; }
+.hero-plate-center .gwin-m video { object-position: 50% 30%; }
+.hero-plate-center.is-hit .gwin-hero { filter: drop-shadow(0 0 0 var(--ink)); }
+@media (max-width: 700px) {
+  .hero-plate-center .gwin-hero { width: min(62vw, 300px); margin: 0 auto; }
+}

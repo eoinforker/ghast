@@ -968,3 +968,40 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 }
 
 
+
+/* ==========================================================================
+   The ghost window: the mark's silhouette as a frame (brand, home hero, footer)
+   ========================================================================== */
+.gwin { position: relative; aspect-ratio: 72 / 91; width: 100%; --eye: var(--bg); }
+.gwin-m { position: absolute; inset: 0; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%2724%2014%2072%2091%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M24%2062C24%2032%2040%2014%2060%2014s36%2018%2036%2048v38c0%206-6%207-10%202l-6-7c-2-2.5-6-2.5-8%200l-6%207c-3%203.5-9%203.5-12%200l-6-7c-2-2.5-6-2.5-8%200l-6%207c-4%205-10%204-10-2Z%27%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%2724%2014%2072%2091%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M24%2062C24%2032%2040%2014%2060%2014s36%2018%2036%2048v38c0%206-6%207-10%202l-6-7c-2-2.5-6-2.5-8%200l-6%207c-3%203.5-9%203.5-12%200l-6-7c-2-2.5-6-2.5-8%200l-6%207c-4%205-10%204-10-2Z%27%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat; background: var(--soft); }
+.gwin-m img, .gwin-m video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gwin-eyes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.gwin-eyes .gw-open { fill: var(--eye); }
+.gwin-eyes .gw-arcs { stroke: var(--eye); opacity: 0; }
+.gwin-eyes.is-arcs .gw-open { opacity: 0; }
+.gwin-eyes.is-arcs .gw-arcs { opacity: 1; }
+.gwin-eyes ellipse { transform-box: fill-box; transform-origin: center; }
+.motion .gwin-eyes:not(.is-arcs) ellipse { animation: blink 7s infinite; }
+.motion .gwin:nth-child(2n) .gwin-eyes ellipse { animation-delay: -2.6s; }
+@media (hover: hover) and (pointer: fine) {
+  .gwin-hover:hover .gwin-eyes:not(.is-arcs) .gw-open { opacity: 0; }
+  .gwin-hover:hover .gwin-eyes:not(.is-arcs) .gw-arcs { opacity: 1; }
+}
+
+/* The footer's wordmark: the name very large and quiet, the ghost looking over it */
+.foot-word { position: relative; max-width: 1180px; margin: 8px auto 0; padding: 0 clamp(20px, 3vw, 40px); overflow: hidden; user-select: none; pointer-events: none; }
+.fw-name { position: relative; z-index: 1; isolation: isolate; display: inline-block; font: 400 min(41vw, 500px)/.8 var(--say); letter-spacing: -.065em; color: var(--fill-2, #ececea); padding-top: .2em; padding-bottom: .16em; }
+.fw-ghost { position: absolute; z-index: -1; left: var(--fw-x, 1.5em); top: .205em; width: .3em; color: var(--ink); --br-eye: var(--bg); }
+.fw-g { display: block; width: 100%; height: auto; }
+.br-windows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.br-win { margin: 0; padding: clamp(22px, 3vw, 40px) clamp(18px, 2.4vw, 32px) 18px; border-radius: var(--r); background: var(--fill); display: grid; gap: 18px; --bg: var(--fill); }
+.br-win .gwin { width: min(100%, 220px); margin: 0 auto; }
+.br-win figcaption { color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
+.br-icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.br-icons figure { margin: 0; display: grid; gap: 12px; }
+.br-icon { display: grid; place-items: center; aspect-ratio: 1; width: min(100%, 180px); border-radius: var(--r); background: var(--ic); color: var(--ig); --br-eye: var(--ic); }
+.br-icon .br-ghost { width: 46%; height: 46%; }
+.br-icons figcaption { display: grid; gap: 3px; }
+.br-icons figcaption b { font: 500 16px/1.2 var(--say); letter-spacing: -.02em; color: var(--ink); }
+.br-icons figcaption span { color: var(--ink-2); font-size: 14px; }
+@media (max-width: 760px) { .br-windows { grid-template-columns: repeat(2, minmax(0, 1fr)); } .br-icons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
