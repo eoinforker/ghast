@@ -485,12 +485,17 @@ describe('website', () => {
     }
   });
 
-  it('keeps every page in reach on a phone, and the bar calm on a computer', () => {
+  it('keeps the marketing bar Cosmos-minimal on desktop and every core page in reach on a phone', () => {
     for (const f of pages) {
       const bar = read(f).match(/<header class="bar">[\s\S]*?<\/header>/)![0];
       const menu = bar.match(/<details class="menu" data-menu>\s*<summary class="bar-word">Menu<\/summary>[\s\S]*?<\/details>/)![0];
-      for (const h of ['/manifesto/', '/pricing/', '/compare/', '/brand/', '/changelog/', '/colophon/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
-      expect(bar).toMatch(/<a class="bar-word" href="\/pricing\/"( aria-current="page")?>Pricing<\/a>/);
+      for (const h of ['/pricing/', '/manifesto/', '/compare/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
+      const topBar = bar.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '');
+      expect(topBar).toContain('Get Ghast');
+      expect(topBar).not.toContain('href="/manifesto/"');
+      expect(topBar).not.toContain('href="/pricing/"');
+      expect(topBar).not.toContain('href="/compare/"');
+      expect(topBar).not.toContain('href="/brand/"');
     }
     const css = read(path.join(pub, 'assets', 'site.css'));
     expect(css).toMatch(/@media \(max-width: 700px\) \{[^@]*\.bar-pills > \.bar-word \{ display: none; \}\s*\.menu \{ display: block; \}/);
@@ -498,13 +503,13 @@ describe('website', () => {
 
   // The owner, on a phone: "Interactions and colour coding could be better on this menu."
   it('opens a calm menu on a phone: the page’s own colour, pages at a reading size, the current one marked, one green button at the foot', () => {
-    for (const [f, here] of [['pricing/index.html', '/pricing/'], ['compare/sublime/index.html', '/compare/'], ['brand/index.html', '/brand/'], ['index.html', '']]) {
+    for (const [f, here] of [['pricing/index.html', '/pricing/'], ['compare/sublime/index.html', '/compare/'], ['manifesto/index.html', '/manifesto/'], ['index.html', '']]) {
       const menu = read(path.join(pub, f)).match(/<details class="menu" data-menu>[\s\S]*?<\/details>/)![0];
       const list = menu.match(/<ul class="menu-list">[\s\S]*?<\/ul>/)![0];
-      // Explore + the pages: Get Ghast is the one green button under them, then Source and the theme, small.
+      // Explore + core pages: Get Ghast is the one green button under them, then Source and the theme, small.
       const menuHrefs = [...list.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
       expect(menuHrefs[0]).toMatch(/^https:\/\/[\w.-]+\/explore$/);
-      expect(menuHrefs.slice(1)).toEqual(['/manifesto/', '/pricing/', '/compare/', '/brand/', '/changelog/', '/colophon/']);
+      expect(menuHrefs.slice(1)).toEqual(['/pricing/', '/manifesto/', '/compare/']);
       expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get( data-open="https:\/\/[\w.-]+\/app\/\?signup")?>Get Ghast<\/a>(<p class="a2hs" data-a2hs hidden><\/p>)?\s*(<a class="pill menu-get menu-signin" href="https:\/\/[\w.-]+\/app\/">Sign in<\/a>\s*)?<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
       expect((menu.match(/class="pill go/g) || []).length).toBe(1);
       // The page you are on is marked, for the eye and for a screen reader; a page inside a section marks the section.

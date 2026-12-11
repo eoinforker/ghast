@@ -480,8 +480,7 @@ export function page(s: Site, h: Head, inner: string): string {
   })() : `<header class="nav">
   <a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a>
   <nav class="links" aria-label="Site">
-    <a href="/"${h.here === 'explore' ? ' aria-current="page"' : ''}>Explore</a>${s.home ? `
-    <a class="more" href="${there('/manifesto/')}">Manifesto</a>` : ''}
+    <a href="/"${h.here === 'explore' ? ' aria-current="page"' : ''}>Explore</a>
   </nav>
   ${s.app ? `<a class="pill ink" href="/app/${h.open ? `#${esc(h.open)}` : ''}">Open in Ghast</a>` : s.home ? `<a class="pill ink" href="${there('/download/')}">Download</a>` : '<span></span>'}
 </header>`;
@@ -1497,11 +1496,6 @@ ${s.icon ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n' : ''}<
 <a class="skip" href="#main">Skip to explore</a>
 <header class="ex-nav">
   <a class="brand" href="${s.home ? esc(s.home + '/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a>
-  <nav class="links" aria-label="Site">
-    <a href="/explore" aria-current="page">Explore</a>
-    <a class="more" href="${esc(siteBase)}/manifesto/">Manifesto</a>
-    <a class="more" href="${esc(siteBase)}/pricing/">Pricing</a>
-  </nav>
   ${navRight}
 </header>
 <p class="ex-ethic">Free forever · 10 GB synced · zero ads · never trained on</p>
