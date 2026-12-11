@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { FIND_COLORS } from '../../core/find';
 import { projectStats } from '../../core/sense';
 import { reorder } from '../../core/select';
@@ -665,6 +665,28 @@ const exploreHost = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/
 const isLocalHost = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
 const countWords = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hapticTap = (ms = 10) => {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+  } catch { /* ignore unsupported haptic engines */ }
+};
+/** Progressive-enhancement View Transition helper honoring prefers-reduced-motion. */
+function startTransitionView(cb: () => void): void {
+  const doc = typeof document !== 'undefined'
+    ? (document as Document & { startViewTransition?: (update: () => void) => { finished?: Promise<void> } })
+    : null;
+  if (!doc || typeof doc.startViewTransition !== 'function' || prefersReducedMotion()) {
+    cb();
+    return;
+  }
+  try {
+    doc.startViewTransition(() => {
+      try { flushSync(cb); } catch { cb(); }
+    });
+  } catch {
+    cb();
+  }
+}
 const resolveDiscoverUrl = (raw: string | undefined, base: string) => {
   if (!raw) return '';
   if (/^https?:\/\//i.test(raw)) return raw;
@@ -1420,7 +1442,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
     }
   };
 
-  // Instant optimistic 1-tap Keep for any Discovery image, video, or URL with attribution & sourceUrl preserved.
+  // Instant 0ms optimistic 1-tap Keep for any Discovery image, video, or URL with attribution & sourceUrl preserved.
   const saveDiscoverItem = async (item: DiscoverItem) => {
     if (savingIds.has(item.id) || savedIds.has(item.id)) return;
     if (!signedIn && onWeb) { onAccount(); return; }
@@ -1432,7 +1454,8 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
     const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
     const palette = Array.isArray(item.palette) ? item.palette.filter(h => HEX6.test(h)).slice(0, 6) : [];
 
-    // Instant optimistic ✓ Kept feedback without waiting on a slow media fetch round-trip.
+    // 0ms optimistic ✓ Kept flip + subtle touch haptic before any network round-trip.
+    hapticTap(10);
     setSavedIds(prev => new Set(prev).add(item.id));
     setSavingIds(prev => new Set(prev).add(item.id));
     toast(`Kept in ${into}`);
@@ -1467,14 +1490,16 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
       }
 
       if (made?.id) {
-        await call('update', made.id, {
-          title: item.title.slice(0, 300),
-          link: item.sourceUrl || mediaSrc,
-          sourceApp: item.sourceLabel || item.source,
-          label: (attribution ? `${item.title} · ${attribution}` : item.title).slice(0, 200),
-          body: attribution || item.sourceLabel || '',
-          ...(palette.length ? { colours: palette } : {}),
-        });
+        try {
+          await call('update', made.id, {
+            title: item.title.slice(0, 300),
+            link: item.sourceUrl || mediaSrc,
+            sourceApp: item.sourceLabel || item.source,
+            label: (attribution ? `${item.title} · ${attribution}` : item.title).slice(0, 200),
+            body: attribution || item.sourceLabel || '',
+            ...(palette.length ? { colours: palette } : {}),
+          });
+        } catch { /* binary already saved; keep optimistic state */ }
       } else {
         const linkTarget = item.sourceUrl || mediaSrc;
         if (linkTarget) {
@@ -1491,15 +1516,20 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
 
       if (!made?.id) {
         setSavedIds(prev => { const next = new Set(prev); next.delete(item.id); return next; });
-        toast('Could not keep that item.');
+        toast('Could not keep that item. Please try again.');
       }
     } catch {
       setSavedIds(prev => { const next = new Set(prev); next.delete(item.id); return next; });
-      toast('Could not keep that item.');
+      toast('Could not keep that item. Please try again.');
     } finally {
       setSavingIds(prev => { const next = new Set(prev); next.delete(item.id); return next; });
     }
   };
+
+  const openDetail = (it: DiscoverItem) => startTransitionView(() => setDetailStack([it]));
+  const closeDetail = () => startTransitionView(() => setDetailStack([]));
+  const backDetail = () => startTransitionView(() => setDetailStack(prev => (prev.length > 1 ? prev.slice(0, -1) : [])));
+  const navigateDetail = (next: DiscoverItem) => startTransitionView(() => setDetailStack(prev => [...prev, next]));
 
   const scrollToTop = () => {
     const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
@@ -1515,12 +1545,14 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   };
 
   const triggerSimilar = (item: DiscoverItem) => {
-    setDetailStack([]);
-    setGarden('');
-    setColor('');
-    setSearch('');
-    setSource('all');
-    setSimilar({ id: item.id, title: item.title || item.sourceLabel });
+    startTransitionView(() => {
+      setDetailStack([]);
+      setGarden('');
+      setColor('');
+      setSearch('');
+      setSource('all');
+      setSimilar({ id: item.id, title: item.title || item.sourceLabel });
+    });
     scrollToTop();
   };
 
@@ -1541,10 +1573,14 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   };
 
   const openGarden = (handle: string) => {
-    setDetailStack([]);
-    setSimilar(null);
-    if (source === 'arena') setSource('all');
-    setGarden(handle);
+    const apply = () => {
+      setDetailStack([]);
+      setSimilar(null);
+      if (source === 'arena') setSource('all');
+      setGarden(handle);
+    };
+    if (detailStack.length > 0) startTransitionView(apply);
+    else apply();
     scrollToTop();
   };
 
@@ -1555,17 +1591,21 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   };
 
   const pickColorFromDetail = (hex: string) => {
-    setDetailStack([]);
-    setSimilar(null);
-    setColor(hex.toLowerCase());
+    startTransitionView(() => {
+      setDetailStack([]);
+      setSimilar(null);
+      setColor(hex.toLowerCase());
+    });
     scrollToTop();
   };
 
   const pickTagFromDetail = (tag: string) => {
-    setDetailStack([]);
-    setSimilar(null);
-    setGarden('');
-    setSearch(tag);
+    startTransitionView(() => {
+      setDetailStack([]);
+      setSimilar(null);
+      setGarden('');
+      setSearch(tag);
+    });
     scrollToTop();
   };
 
@@ -1946,7 +1986,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
                 isSaved={savedIds.has(item.id)}
                 aiBlurred={aiFilter === 'blur' && isAiGeneratedItem(item) && !revealedAiIds.has(item.id)}
                 onRevealAi={revealAiItem}
-                onOpen={it => setDetailStack([it])}
+                onOpen={openDetail}
                 onSave={saveDiscoverItem}
               />
             ))}
@@ -2024,10 +2064,10 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
           aiFilter={aiFilter}
           revealedAiIds={revealedAiIds}
           onRevealAi={revealAiItem}
-          onBack={() => setDetailStack(prev => (prev.length > 1 ? prev.slice(0, -1) : []))}
-          onClose={() => setDetailStack([])}
+          onBack={backDetail}
+          onClose={closeDetail}
           onSave={saveDiscoverItem}
-          onNavigate={next => setDetailStack(prev => [...prev, next])}
+          onNavigate={navigateDetail}
           onPickColor={pickColorFromDetail}
           onPickTag={pickTagFromDetail}
           onPickGarden={openGarden}

@@ -18,6 +18,7 @@ Click the Ghast icon in your toolbar to sign in once. Your collections sync auto
 
 ## What you can save
 
+- **Hover any image** → click **+ Keep** in the top-right corner for instant one-tap saving (can be toggled in the toolbar popup)
 - **Right-click an image** → *Save image to Ghast* (uploads PNG, JPEG, WebP, or GIF directly to your private archive)
 - **Highlight text & right-click** → *Save quote to Ghast*
 - **Right-click a link** → *Save link to Ghast*

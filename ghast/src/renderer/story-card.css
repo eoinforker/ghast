@@ -1,0 +1,302 @@
+/* Story Card Generator (story-card.ts): Cosmos-style floating sheet with a live 9:16
+   canvas preview, three tactile theme pills, and native Web Share / PNG download controls.
+   Separated by space and subtle hairlines — zero border-top or border-bottom rules. */
+
+.scard-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(12, 13, 16, .52);
+  animation: fade-in var(--t-quick) var(--ease);
+}
+
+.scard-sheet {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px 20px;
+  border-radius: 20px;
+  background: var(--float, var(--paper));
+  color: var(--ink);
+  box-shadow: var(--sh-3, 0 24px 64px -16px rgba(0, 0, 0, .32)), 0 0 0 1px var(--line);
+  overflow-y: auto;
+  outline: none;
+  animation: rise-in var(--t-gentle) var(--ease);
+}
+
+.scard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.scard-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.scard-title {
+  margin: 0;
+  font: 500 15.5px/1.25 var(--sans);
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+
+.scard-dims {
+  font: 400 12px/1.2 var(--sans);
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.scard-close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink2);
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scard-close:hover {
+    background: var(--fill2);
+    color: var(--ink);
+  }
+}
+
+.scard-close:active {
+  background: var(--fill2);
+}
+
+.scard-stage {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.scard-frame {
+  position: relative;
+  height: min(52dvh, 456px);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--edge);
+  background: #0f0f0e;
+}
+
+.scard-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scard-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 15, 14, .42);
+  color: #f5f4f0;
+  font: 500 12.5px/1.2 var(--sans);
+  pointer-events: none;
+}
+
+.scard-themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.scard-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink2);
+  font: 500 13px/1 var(--sans);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scard-pill:hover {
+    background: var(--fill2);
+    color: var(--ink);
+  }
+}
+
+.scard-pill:active {
+  background: var(--fill2);
+}
+
+.scard-pill.on {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.scard-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .42);
+}
+
+.scard-pill.on .scard-dot {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45);
+}
+
+.scard-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.scard-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 500 13.5px/1 var(--sans);
+  background: var(--fill);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  transition: background-color var(--t-quick) var(--ease), opacity var(--t-quick) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scard-btn:hover:not(:disabled) {
+    background: var(--fill2);
+  }
+}
+
+.scard-btn:active:not(:disabled) {
+  background: var(--fill2);
+}
+
+.scard-btn.primary {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scard-btn.primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 88%, var(--paper));
+  }
+}
+
+/* 1-tap Story Card trigger row inside ShareSheet */
+.sh-story-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: left;
+  background: var(--fill);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sh-story-btn:hover {
+    background: var(--fill2);
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+}
+
+.sh-story-btn:active {
+  background: var(--fill2);
+}
+
+.sh-story-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.sh-story-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.sh-story-copy b {
+  font: 500 13.5px/1.3 var(--sans);
+  color: var(--ink);
+}
+
+.sh-story-copy em {
+  font: 400 12px/1.35 var(--sans);
+  font-style: normal;
+  color: var(--ink3);
+}
+
+.sh-story-go {
+  flex: none;
+  font: 500 12px/1 var(--sans);
+  color: var(--ink2);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Subtle Story Card trigger in Profile action bar */
+.pf-story {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (max-width: 640px) {
+  .scard-scrim {
+    align-items: end;
+    padding: 12px 10px max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .scard-sheet {
+    width: 100%;
+    padding: 16px 16px 18px;
+    gap: 14px;
+  }
+
+  .scard-frame {
+    height: min(50dvh, 410px);
+  }
+}

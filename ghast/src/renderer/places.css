@@ -316,7 +316,7 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 
 .disc-scrim { position: absolute; inset: 0; z-index: 3; background: rgba(13, 13, 13, .38); opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
 .disc-hover-src { position: absolute; left: 10px; bottom: 10px; z-index: 4; max-width: calc(100% - 20px); color: #ffffff; font: 500 12px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
-.disc-save-pill { position: absolute; top: 10px; right: 10px; z-index: 5; height: 30px; padding: 0 13px; border-radius: 999px; background: #ffffff; color: #111111; font: 500 12.5px/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: var(--sh-3); transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.disc-save-pill { position: absolute; top: 10px; right: 10px; z-index: 5; height: 30px; padding: 0 13px; border-radius: 999px; background: #ffffff; color: #111111; font: 500 12.5px/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: var(--sh-3); transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), transform var(--t-quick) var(--ease); }
 .disc-save-pill.saved { background: var(--g-tint); color: var(--g-deep); opacity: 1; pointer-events: auto; }
 .disc-save-pill:disabled { cursor: default; opacity: .95; }
 .disc-save-pill.saved:disabled { opacity: 1; }
@@ -328,7 +328,7 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
   .disc-card:hover .disc-vid-badge { opacity: 0; }
   .disc-save-pill:not(:disabled):hover { background: #f0f0ed; color: #111111; }
 }
-.disc-save-pill:not(:disabled):active { background: #e6e6e2; transition-duration: var(--t-instant); }
+.disc-save-pill:not(:disabled):active { background: #e6e6e2; transform: scale(.96); transition-duration: var(--t-instant); }
 
 .disc-card.ai-blurred .disc-frame img,
 .disc-card.ai-blurred .disc-frame video { filter: blur(22px); transform: scale(1.08); transition: filter var(--t-gentle) var(--ease), transform var(--t-gentle) var(--ease), opacity var(--t-gentle) var(--ease); }
@@ -369,11 +369,20 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .disc-detail-src-plain { color: var(--ink3); font: 400 12.5px/1.3 var(--sans); }
 
 .disc-detail-cta { display: flex; align-items: center; gap: 8px; }
-.disc-detail-save { flex: 1; height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 13.5px/1 var(--sans); text-align: center; transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.disc-detail-save { flex: 1; height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 13.5px/1 var(--sans); text-align: center; transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), transform var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .disc-detail-save:not(:disabled):hover { opacity: .88; } }
-.disc-detail-save:not(:disabled):active { opacity: .78; transition-duration: var(--t-instant); }
+.disc-detail-save:not(:disabled):active { opacity: .78; transform: scale(.98); transition-duration: var(--t-instant); }
 .disc-detail-save.saved { background: var(--g-tint); color: var(--g-deep); opacity: 1; }
 .disc-detail-save:disabled { cursor: default; opacity: .95; }
+@media (prefers-reduced-motion: no-preference) {
+  .disc-save-pill.saved,
+  .disc-detail-save.saved { animation: disc-keep-pop 200ms var(--ease); }
+}
+@keyframes disc-keep-pop {
+  0% { transform: scale(.94); }
+  55% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
 .disc-detail-sim { flex: none; height: 42px; padding: 0 16px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 13px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .disc-detail-sim:hover { background: var(--fill2); } }
 .disc-detail-sim:active { background: var(--fill2); transition-duration: var(--t-instant); }

@@ -565,8 +565,15 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     return () => ctrl.abort();
   }, [entry.id, primaryHex, entry.tags, matchTokens]);
 
+  const focusHaptic = (ms = 8) => {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+    } catch { /* ignore unsupported haptic engines */ }
+  };
+
   const keepDiscoverHit = async (hit: DiscoverHit) => {
     if (savedHits.has(hit.id) || savingHits.has(hit.id)) return;
+    focusHaptic(10);
     setSavingHits(prev => new Set(prev).add(hit.id));
     setSavedHits(prev => new Set(prev).add(hit.id));
     try {
@@ -621,13 +628,104 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     return () => window.removeEventListener('keydown', key);
   }, [prev?.id, next?.id, connecting, framing, cropping, more]);
 
+  const SWIPE_THRESHOLD = 56;
   const frames = entry.frames?.length ? entry.frames : null;
   const multiFrame = !!frames && frames.length > 1;
   const [swipeX, setSwipeX] = useState(0);
   const [swiping, setSwiping] = useState(false);
   const swipeRef = useRef<{ id: number; startX: number; startY: number; locked: boolean } | null>(null);
+  const touchSwipeRef = useRef<{ startX: number; startY: number; lastX: number; axis: 'x' | 'y' | null } | null>(null);
+  useEffect(() => {
+    swipeRef.current = null;
+    touchSwipeRef.current = null;
+    setSwiping(false);
+    setSwipeX(0);
+  }, [entry.id]);
+
+  const canSwipeLeft = (multiFrame && !!frames && frame < frames.length - 1) || !!next;
+  const canSwipeRight = (multiFrame && frame > 0) || !!prev;
+
+  const onStageTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (cropping || framing || e.touches.length !== 1) {
+      touchSwipeRef.current = null;
+      return;
+    }
+    if (!canSwipeLeft && !canSwipeRight) return;
+    const t = e.target as HTMLElement | null;
+    if (t?.closest('.zoomer.in, .frame-nav, .zoom-tools, .film-strip, .frames, button, a, input, textarea, iframe')) return;
+    const touch = e.touches[0];
+    touchSwipeRef.current = { startX: touch.clientX, startY: touch.clientY, lastX: touch.clientX, axis: null };
+  };
+
+  const onStageTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const s = touchSwipeRef.current;
+    if (!s) return;
+    if (e.touches.length !== 1) {
+      touchSwipeRef.current = null;
+      setSwiping(false);
+      setSwipeX(0);
+      return;
+    }
+    const touch = e.touches[0];
+    const dx = touch.clientX - s.startX;
+    const dy = touch.clientY - s.startY;
+    s.lastX = touch.clientX;
+    if (s.axis === 'y') return;
+    if (!s.axis) {
+      // Lock vertical scrolling early so scrolling never misfires horizontal navigation.
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) {
+        s.axis = 'y';
+        return;
+      }
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        s.axis = 'x';
+        setSwiping(true);
+      } else {
+        return;
+      }
+    }
+    const atEdge = (dx > 0 && !canSwipeRight) || (dx < 0 && !canSwipeLeft);
+    const offset = atEdge ? dx * 0.16 : dx * 0.48;
+    setSwipeX(Math.max(-130, Math.min(130, offset)));
+  };
+
+  const endStageTouch = (e: React.TouchEvent<HTMLDivElement>, cancelled: boolean) => {
+    const s = touchSwipeRef.current;
+    touchSwipeRef.current = null;
+    if (!s) return;
+    if (s.axis === 'x') {
+      const endX = e.changedTouches[0]?.clientX ?? s.lastX;
+      const dx = endX - s.startX;
+      const el = e.currentTarget;
+      const stopClick = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
+      el.addEventListener('click', stopClick, { capture: true, once: true });
+      setTimeout(() => el.removeEventListener('click', stopClick, true), 80);
+      if (!cancelled && Math.abs(dx) >= SWIPE_THRESHOLD) {
+        if (dx <= -SWIPE_THRESHOLD) {
+          if (multiFrame && frames && frame < frames.length - 1) {
+            focusHaptic(8);
+            setFrame(f => Math.min(frames.length - 1, f + 1));
+          } else if (next) {
+            focusHaptic(8);
+            onGo(next.id);
+          }
+        } else if (dx >= SWIPE_THRESHOLD) {
+          if (multiFrame && frame > 0) {
+            focusHaptic(8);
+            setFrame(f => Math.max(0, f - 1));
+          } else if (prev) {
+            focusHaptic(8);
+            onGo(prev.id);
+          }
+        }
+      }
+    }
+    setSwiping(false);
+    setSwipeX(0);
+  };
+
   const onFrameDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!multiFrame || e.button !== 0) return;
+    if (!multiFrame || e.pointerType === 'touch' || e.button !== 0) return;
     const t = e.target as HTMLElement | null;
     if (t?.closest('.zoomer.in, .frame-nav, .zoom-tools')) return;
     swipeRef.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, locked: false };
@@ -662,8 +760,8 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
       el.addEventListener('click', stopClick, { capture: true, once: true });
       setTimeout(() => el.removeEventListener('click', stopClick, true), 60);
       if (!cancelled) {
-        if (dx < -44 && frame < frames.length - 1) setFrame(f => Math.min(frames.length - 1, f + 1));
-        else if (dx > 44 && frame > 0) setFrame(f => Math.max(0, f - 1));
+        if (dx <= -SWIPE_THRESHOLD && frame < frames.length - 1) setFrame(f => Math.min(frames.length - 1, f + 1));
+        else if (dx >= SWIPE_THRESHOLD && frame > 0) setFrame(f => Math.max(0, f - 1));
       }
     }
     setSwiping(false);
@@ -737,7 +835,13 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
         </div>
       </div>
       <div className="focus-sheet">
-        <div className={`focus-stage${multiFrame ? ' has-frames' : ''}`}>
+        <div
+          className={`focus-stage${multiFrame ? ' has-frames' : ''}`}
+          onTouchStart={onStageTouchStart}
+          onTouchMove={onStageTouchMove}
+          onTouchEnd={e => endStageTouch(e, false)}
+          onTouchCancel={e => endStageTouch(e, true)}
+        >
           {multiFrame && frames ? (
             <>
               <div className="frame-stage" onPointerDown={onFrameDown} onPointerMove={onFrameMove} onPointerUp={e => endFrameSwipe(e, false)} onPointerCancel={e => endFrameSwipe(e, true)}>
@@ -757,7 +861,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             </>
           ) : (
             <>
-              {stageMedia}
+              <div className="focus-swipe-track" style={{ translate: swipeX ? `${swipeX}px 0px` : undefined, transition: swiping ? 'none' : 'translate var(--t-quick) var(--ease)' }}>
+                {stageMedia}
+              </div>
               {frames && <div className="frames">{frames.map((f, n) => <button key={n} type="button" className={n === frame ? 'on' : ''} onClick={() => setFrame(n)}><img src={media(f.imageFile)} alt={f.name ?? ''} /></button>)}</div>}
             </>
           )}

@@ -169,7 +169,10 @@ async function fetchAndUploadImage(host, token, srcUrl) {
   if (!srcUrl || (!/^https?:\/\//i.test(srcUrl) && !/^data:image\//i.test(srcUrl))) {
     throw new Error('Unsupported image URL');
   }
-  const res = await fetch(srcUrl, { credentials: 'omit' });
+  let res = await fetch(srcUrl, { credentials: 'omit' });
+  if (!res.ok && (res.status === 401 || res.status === 403)) {
+    res = await fetch(srcUrl, { credentials: 'include' });
+  }
   if (!res.ok) throw new Error(`Image fetch failed (${res.status})`);
   const lenHeader = Number(res.headers.get('content-length') || 0);
   if (lenHeader > MAX_IMAGE_BYTES) throw new Error('Image exceeds 10 MB');
@@ -313,6 +316,31 @@ chrome.runtime.onStartup.addListener(() => {
   registerContextMenus();
 });
 
+/** Fetches an image, uploads its private blob, and pushes a capture entry into the user's selected collection. */
+async function saveImageEntry(prefs, { srcUrl, pageUrl = '', pageTitle = '', alt = '' }) {
+  const uploaded = await fetchAndUploadImage(prefs.host, prefs.token, srcUrl);
+  const label = cleanText(alt || pageTitle, 300) || domainOf(pageUrl) || domainOf(srcUrl) || 'Image';
+  const fields = {
+    kind: 'capture',
+    project: prefs.project,
+    createdAt: isoNow(),
+    title: label,
+    label,
+    body: '',
+    rationale: '',
+    alternatives: '',
+    link: pageUrl || srcUrl,
+    imageFile: uploaded.imageFile,
+    tags: [],
+    origin: 'manual',
+    _files: {
+      [uploaded.imageFile]: { hash: uploaded.hash, size: uploaded.size },
+    },
+    ...(uploaded.width && uploaded.height ? { width: uploaded.width, height: uploaded.height } : {}),
+  };
+  return pushEntry({ ...prefs, fields });
+}
+
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const prefs = await getPrefs();
   const pageUrl = info.pageUrl || tab?.url || '';
@@ -325,27 +353,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       return;
     }
     try {
-      const uploaded = await fetchAndUploadImage(prefs.host, prefs.token, srcUrl);
-      const label = pageTitle || domainOf(pageUrl) || domainOf(srcUrl) || 'Image';
-      const fields = {
-        kind: 'capture',
-        project: prefs.project,
-        createdAt: isoNow(),
-        title: label,
-        label,
-        body: '',
-        rationale: '',
-        alternatives: '',
-        link: pageUrl || srcUrl,
-        imageFile: uploaded.imageFile,
-        tags: [],
-        origin: 'manual',
-        _files: {
-          [uploaded.imageFile]: { hash: uploaded.hash, size: uploaded.size },
-        },
-        ...(uploaded.width && uploaded.height ? { width: uploaded.width, height: uploaded.height } : {}),
-      };
-      await pushEntry({ ...prefs, fields });
+      await saveImageEntry(prefs, { srcUrl, pageUrl, pageTitle });
       flashBadge('✓', BADGE_EMERALD, 2200);
     } catch {
       flashBadge('!', BADGE_ERR, 1600);
@@ -446,9 +454,31 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
-// Shared bridge so popup.js can upload page og:images and trigger badge confirmation cleanly.
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+// Shared bridge so popup.js and content.js can save images, upload og:images, and trigger badge confirmation cleanly.
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return false;
+  if (msg.type === 'save-image') {
+    (async () => {
+      const prefs = await getPrefs();
+      const srcUrl = typeof msg.srcUrl === 'string' ? msg.srcUrl : '';
+      const pageUrl = typeof msg.pageUrl === 'string' && msg.pageUrl ? msg.pageUrl : (sender?.tab?.url || '');
+      const pageTitle = cleanText(typeof msg.pageTitle === 'string' && msg.pageTitle ? msg.pageTitle : (sender?.tab?.title || ''), 300);
+      const alt = cleanText(typeof msg.alt === 'string' ? msg.alt : '', 300);
+      if (!srcUrl) throw new Error('Missing image URL');
+      if (!prefs.token) {
+        openShareFallback(prefs.host, { url: srcUrl || pageUrl, title: alt || pageTitle });
+        sendResponse({ ok: false, fallback: true, error: 'Not signed in' });
+        return;
+      }
+      const saved = await saveImageEntry(prefs, { srcUrl, pageUrl, pageTitle, alt });
+      flashBadge('✓', BADGE_EMERALD, 2200);
+      sendResponse({ ok: true, id: saved.id, project: saved.project });
+    })().catch(err => {
+      flashBadge('!', BADGE_ERR, 1600);
+      sendResponse({ ok: false, error: err?.message || 'Image save failed', status: err?.status || 0 });
+    });
+    return true;
+  }
   if (msg.type === 'upload-image') {
     (async () => {
       const prefs = await getPrefs();

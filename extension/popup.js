@@ -210,7 +210,7 @@ async function inspectActiveTab(tab) {
 
 async function init() {
   try {
-    const stored = await chrome.storage.local.get(['host', 'token', 'handle', 'project', 'device', 'collections']);
+    const stored = await chrome.storage.local.get(['host', 'token', 'handle', 'project', 'device', 'collections', 'hoverSave']);
     let device = typeof stored.device === 'string' && /^[a-z0-9]{4,16}$/.test(stored.device) ? stored.device : '';
     if (!device) {
       device = randomDeviceId();
@@ -226,6 +226,8 @@ async function init() {
     if (Array.isArray(stored.collections) && stored.collections.length) {
       collections = stored.collections;
     }
+    const hoverToggle = $('hover-save-toggle');
+    if (hoverToggle) hoverToggle.checked = stored.hoverSave !== false;
   } catch {
     // Fallback to defaults.
   }
@@ -427,6 +429,9 @@ $('why').addEventListener('keydown', e => {
     e.preventDefault();
     keep();
   }
+});
+$('hover-save-toggle')?.addEventListener('change', async e => {
+  await chrome.storage.local.set({ hoverSave: !!e.target.checked });
 });
 
 init();

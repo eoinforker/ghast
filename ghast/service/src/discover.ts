@@ -318,13 +318,25 @@ export function jaccardTags(tagsA: string[], tagsB: string[]): number {
   return union > 0 ? inter / union : 0;
 }
 
-/** Combined visual/chromatic + thematic similarity score (higher = closer, 0..~1.15). */
+function titleTokens(title: string): string[] {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]+/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length >= 3 && !STOP_TITLE_WORDS.has(w));
+}
+
+const STOP_TITLE_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'into', 'over', 'under', 'near', 'photo',
+  'image', 'photograph', 'view', 'study', 'untitled', 'file', 'jpg', 'png', 'webp',
+]);
+
+/** Combined visual/chromatic + compositional + thematic similarity score (higher = closer, 0..~1.25). */
 export function similarityScore(target: DiscoveryItem, candidate: DiscoveryItem): number {
   let colorScore = 0;
   if (target.palette.length && candidate.palette.length) {
     const targetLabs = target.palette.map(hexToLab);
     const candLabs = candidate.palette.map(hexToLab);
-    // Compare target's dominant swatch against candidate's palette + cross-palette min
     let minD = Number.POSITIVE_INFINITY;
     for (let i = 0; i < targetLabs.length; i++) {
       for (let j = 0; j < candLabs.length; j++) {
@@ -335,9 +347,16 @@ export function similarityScore(target: DiscoveryItem, candidate: DiscoveryItem)
     colorScore = Math.exp(-minD / 32);
   }
   const tagScore = jaccardTags(target.tags, candidate.tags);
+  const wordScore = jaccardTags(titleTokens(target.title), titleTokens(candidate.title));
+  let ratioScore = 0.5;
+  if (target.width && target.height && candidate.width && candidate.height) {
+    const rA = target.width / target.height;
+    const rB = candidate.width / candidate.height;
+    if (rA > 0 && rB > 0) ratioScore = Math.exp(-Math.abs(Math.log(rA / rB)) / 0.55);
+  }
   const gardenBonus = target.garden && candidate.garden && target.garden === candidate.garden ? 0.14 : 0;
-  const kindBonus = target.kind === candidate.kind ? 0.04 : 0;
-  return colorScore * 0.58 + tagScore * 0.38 + gardenBonus + kindBonus;
+  const kindBonus = target.kind === candidate.kind ? 0.05 : 0;
+  return colorScore * 0.50 + tagScore * 0.28 + wordScore * 0.16 + ratioScore * 0.10 + gardenBonus + kindBonus;
 }
 
 // ============================================================================
