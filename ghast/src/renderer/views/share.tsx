@@ -1,14 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AppState, call, ghast, media } from '../api';
+import { AppState, call, ghast } from '../api';
 import { Icon, I, Mark } from '../parts';
 import { Sheet } from './sheets';
 import { ShareToTeam, useTeams } from './team';
-import { mergePalettes } from '../../core/cover';
-import { roomEntries, roomsOf } from '../../core/rooms';
 import { can } from '../../core/teams';
-import { byTime } from '../../core/types';
-import { StoryCardSheet, formatItemCount } from '../story-card';
 import './share.css';
 
 import { How, ShareWhat, shareConfirm, whoCanSee } from '../../core/share';
@@ -51,7 +47,6 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [prog, setProg] = useState<ShareProgress | null>(null);
-  const [storyOpen, setStoryOpen] = useState(false);
   useEffect(() => ghast.on('share:progress', (p: ShareProgress) => setProg(p)), []);
   const busyNow = busy || sending;
   const go = async (h: How) => {
@@ -73,42 +68,6 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
     : prog.phase === 'prepare' ? `Preparing ${prog.total || count || ''} items…`
     : prog.phase === 'files' ? `Uploading media (${prog.done}/${prog.total})`
     : 'Publishing page…';
-
-  const storyData = useMemo(() => {
-    const projectName = what === 'project' ? (team?.refName ?? title) : '';
-    const project = projectName ? state.projects.find(p => p.name === projectName) : undefined;
-    const room = what !== 'project'
-      ? roomsOf(state.themes).find(r => (team?.refName && r.id === team.refName) || r.title === title)
-      : undefined;
-    const rawEntries = room
-      ? roomEntries(room, state.entries).filter(e => !e.neverShare)
-      : state.entries.filter(e => e.project === (project?.name ?? title) && !e.neverShare);
-    const ranked = [...rawEntries].sort((a, b) => {
-      const aCover = room?.cover && a.id === room.cover ? 1 : 0;
-      const bCover = room?.cover && b.id === room.cover ? 1 : 0;
-      if (aCover !== bCover) return bCover - aCover;
-      const aStar = (a.favorite ? 2 : 0) + (a.pivot ? 1 : 0);
-      const bStar = (b.favorite ? 2 : 0) + (b.pivot ? 1 : 0);
-      if (aStar !== bStar) return bStar - aStar;
-      return byTime(b, a);
-    });
-    const images = [...new Set(ranked.map(e => e.imageFile ? media(e.imageFile) : '').filter(Boolean))].slice(0, 6);
-    const palette = mergePalettes(ranked.map(e => e.colours ?? []).filter(c => c.length > 0), 5);
-    const notes = ranked
-      .map(e => (e.rationale || e.body || e.title || '').replace(/\s+/g, ' ').trim())
-      .filter(Boolean)
-      .slice(0, 3);
-    const itemCount = count ?? rawEntries.length;
-    return {
-      images,
-      palette,
-      notes,
-      note: (project?.about || room?.note || '').trim(),
-      itemCount,
-      subtitle: formatItemCount(itemCount),
-      handle: state.account?.handle ?? '',
-    };
-  }, [what, team?.refName, title, state.projects, state.themes, state.entries, state.account?.handle, count]);
 
   return <>
     {createPortal(
@@ -146,17 +105,6 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
             {extra}
           </section>
 
-          <section className="sh-sec" aria-label="Instagram Story card">
-            <button type="button" className="sh-story-btn" onClick={() => setStoryOpen(true)}>
-              <span className="sh-story-ic"><Icon d={I.frame} size={14} /></span>
-              <span className="sh-story-copy">
-                <b>Story card</b>
-                <em>9:16 Instagram Story PNG</em>
-              </span>
-              <span className="sh-story-go">Create</span>
-            </button>
-          </section>
-
           {team && state.account && mayShare && <section className="sh-sec" aria-labelledby="sh-teams">
             <h4 id="sh-teams">Teams</h4>
             <ShareToTeam bare state={state} what={team.what} refName={team.refName} title={title} toast={toast} onShared={setTeams} />
@@ -169,19 +117,5 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
           </details>}
         </div>
       </Sheet>, document.querySelector('.app') ?? document.body)}
-    <StoryCardSheet
-      open={storyOpen}
-      title={title}
-      subtitle={storyData.subtitle}
-      note={storyData.note}
-      handle={storyData.handle}
-      url={url}
-      count={storyData.itemCount}
-      images={storyData.images}
-      notes={storyData.notes}
-      palette={storyData.palette}
-      onClose={() => setStoryOpen(false)}
-      toast={toast}
-    />
   </>;
 }

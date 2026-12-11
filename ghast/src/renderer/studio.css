@@ -75,17 +75,17 @@
 @media (max-width: 900px) { .studio { grid-template-columns: minmax(0, 1fr) 286px; } .st-scroll { padding: 0 18px 8px; } .st-panel footer { padding: 13px 18px 16px; } }
 
 @media (max-width: 720px) {
-  .focus.framing { display: flex; flex-direction: column; overflow: hidden; }
-  .focus.framing .focus-top { flex: none; }
-  .studio { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; overflow: hidden; }
-  .st-stage { flex: none; height: 38dvh; min-height: 220px; margin: 8px 12px 0; }
-  .st-panel { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .st-scroll { flex: none; overflow: visible; padding: 6px 16px 8px; }
-  .st-panel header { padding: 8px 0 10px; }
+  .focus.framing { display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .focus.framing .focus-top { flex: none; position: sticky; top: 0; z-index: 5; background: var(--paper); }
+  .studio { flex: none; height: auto; display: flex; flex-direction: column; overflow: visible; gap: 14px; }
+  .st-stage { flex: none; height: min(42dvh, 320px); min-height: 210px; margin: 8px 16px 0; border-radius: var(--r-lg, 12px); }
+  .st-panel { flex: none; overflow: visible; }
+  .st-scroll { flex: none; overflow: visible; padding: 4px 16px 8px; }
+  .st-panel header { padding: 4px 0 8px; }
   .st-panel section { padding: 10px 0 11px; }
   .st-swatches > * { height: 36px; }
   .st-scrub { grid-template-columns: 62px minmax(0, 1fr) 42px; height: 34px; }
   .st-scrub .n { width: 42px; }
-  .st-panel footer { padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
-  .st-go .btn { min-height: 42px; }
+  .st-panel footer { padding: 12px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .st-go .btn { min-height: 44px; }
 }

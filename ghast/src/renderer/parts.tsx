@@ -18,8 +18,7 @@ import { Studio } from './views/studio';
 import { CropStage } from './views/crop';
 import { FilmExport, FilmStage } from './views/film';
 import { VoiceNote } from './voice';
-import { nativeHaptic } from './native-bridge';
-import { StoryCardSheet } from './story-card';
+import { nativeHaptic, nativeShareFile } from './native-bridge';
 import { trimOf, trimToKeep } from '../core/film';
 import type { CropRect } from '../core/crop';
 import type { Trim } from '../core/film';
@@ -436,7 +435,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
 }) {
   const [framing, setFraming] = useState(false);
   const [cropping, setCropping] = useState(false);
-  const [storyOpen, setStoryOpen] = useState(false);
+  const [trimming, setTrimming] = useState(false);
   // A recording's cut, as it is being dragged; kept on the block when it is let go.
   const [duration, setDuration] = useState(entry.duration ?? 0);
   const [trim, setTrim] = useState<Trim>(() => trimOf(entry.trim, entry.duration ?? 0));
@@ -496,7 +495,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     document.fonts?.ready?.then(sizeTitle).catch(() => {});
     return () => { ro?.disconnect(); window.removeEventListener('resize', sizeTitle); };
   }, [title, entry.id, sizeTitle]);
-  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setStoryOpen(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(focusNoteField, 20); }, [entry.id, whyFirst, focusNoteField]);
+  useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setTrimming(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(focusNoteField, 20); }, [entry.id, whyFirst, focusNoteField]);
   // The cut as it was last sent. What comes back from the archive is taken only once it has caught up with that, so
   // keys pressed quickly are never undone by a slower reply; a change from elsewhere (an undo) is taken at once.
   const sent = useRef<Trim | null>(null);
@@ -597,11 +596,6 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
 
   const focusHaptic = (style: 'light' | 'medium' | 'success' = 'light') => nativeHaptic(style);
 
-  const openStoryCard = useCallback(() => {
-    if (onStoryCard) onStoryCard();
-    else setStoryOpen(true);
-  }, [onStoryCard]);
-
   const keepDiscoverHit = async (hit: DiscoverHit) => {
     if (savedHits.has(hit.id) || savingHits.has(hit.id)) return;
     focusHaptic('light');
@@ -644,25 +638,24 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (framing || cropping || storyOpen || layered()) return; // the studio, crop, Story Card, or an open layer has the keyboard
+      if (framing || cropping || layered()) return; // the studio, crop, or an open layer has the keyboard
       const target = e.target as HTMLElement;
       const typing = /INPUT|TEXTAREA|SELECT/.test(target.tagName) || target.isContentEditable;
       const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
       const k = e.key.toLowerCase();
       if (!typing && plain && (k === 'n' || k === 'w')) { e.preventDefault(); focusNoteField(); return; }
-      if (!typing && plain && k === 's') { e.preventDefault(); openStoryCard(); return; }
       if (!typing && plain && k === 'e' && canFrame.current) { e.preventDefault(); setFraming(true); return; }
       if (!typing && plain && k === 'c' && canCrop.current) { e.preventDefault(); setCropping(true); return; }
       // The film's handles walk with the arrows; the page doesn't turn under them.
       if (target.closest?.('.film-strip')) return;
-      if (e.key === 'Escape') { if (typing) target.blur(); else if (more) setMore(false); else if (connecting) setConnecting(false); else onClose(); }
+      if (e.key === 'Escape') { if (typing) target.blur(); else if (more) setMore(false); else if (connecting) setConnecting(false); else if (trimming) setTrimming(false); else onClose(); }
       if (typing || !plain) return;
       if (e.key === 'ArrowLeft' && prev) { e.preventDefault(); onGo(prev.id); }
       if (e.key === 'ArrowRight' && next) { e.preventDefault(); onGo(next.id); }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [prev?.id, next?.id, connecting, framing, cropping, storyOpen, more, focusNoteField, openStoryCard, onClose, onGo]);
+  }, [prev?.id, next?.id, connecting, framing, cropping, trimming, more, focusNoteField, onClose, onGo]);
 
   const SWIPE_THRESHOLD = 56;
   const frames = entry.frames?.length ? entry.frames : null;
@@ -843,7 +836,44 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
     </div>
   );
 
-  const stageMedia = film ? <FilmStage entry={entry} file={film} trim={trim} setTrim={setTrim} duration={duration} setDuration={setDuration} onKeep={keepTrim} />
+  const shareItem = async () => {
+    focusHaptic('light');
+    const itemTitle = title.trim() || displayTitle(entry);
+    const shareUrl = src?.href || (typeof window !== 'undefined' ? window.location.href : '');
+    const text = why.trim() || entry.body.trim();
+    if (image && !src?.href) {
+      try {
+        const res = await fetch(media(image), { credentials: 'same-origin' });
+        if (res.ok) {
+          const blob = await res.blob();
+          const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+          const safe = itemTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'ghast-item';
+          const ok = await nativeShareFile(blob, `${safe}.${ext}`, itemTitle, text || undefined);
+          if (ok) return;
+        }
+      } catch { /* fall back to URL/copy share */ }
+    }
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: itemTitle, ...(text ? { text } : {}), ...(shareUrl ? { url: shareUrl } : {}) });
+        return;
+      } catch (e) {
+        if ((e as { name?: string })?.name === 'AbortError') return;
+      }
+    }
+    if (src?.href) {
+      await call('copy', src.href);
+      toast('Link copied');
+    } else if (image) {
+      await call('copyImage', image);
+      toast('Picture copied');
+    } else if (shareUrl) {
+      await call('copy', shareUrl);
+      toast('Link copied');
+    }
+  };
+
+  const stageMedia = film ? <FilmStage entry={entry} file={film} trim={trim} setTrim={setTrim} duration={duration} setDuration={setDuration} onKeep={keepTrim} trimming={trimming} onDoneTrim={() => setTrimming(false)} />
     : cropping && croppable ? <CropStage key={entry.id} entry={entry} onKeep={keepCrop} onCancel={() => setCropping(false)} />
     : live && onWeb ? (image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} /> : <div className="focus-words"><OnComputer>This is a page that was kept whole. It opens in Ghast on a computer.</OnComputer></div>)
     : live ? <iframe key={live} src={media(live)} sandbox="allow-scripts" title={displayTitle(entry)} />
@@ -1052,19 +1082,20 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             </div>
           )}
 
-          {film && <FilmExport key={film} entry={entry} file={film} trim={trim} duration={duration} toast={toast} onWhole={wholeFilm} onFrame={framable ? () => setFraming(true) : undefined} />}
+          {film && trimming && <FilmExport key={film} entry={entry} file={film} trim={trim} duration={duration} toast={toast} onWhole={wholeFilm} onFrame={framable ? () => setFraming(true) : undefined} />}
 
-          {/* Primary share action for pictures; everything else in one menu. */}
+          {/* Clean secondary actions tucked in one menu. */}
           <div className="f-actions">
-            {framable && !film ? <button className="f-frame primary" onClick={() => setFraming(true)} title="Frame this picture for sharing (E)"><Icon d={I.frame} />Frame for sharing</button> : null}
             <button className={`f-more ${more ? 'on' : ''}`} onClick={() => { setMoreAt('side'); setMore(!more); }} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More"><Icon d={I.more} /></button>
             {more && createPortal(
               <AnchoredDiv anchor={moreAt === 'bar' ? '.focus .f-mobile-bar .f-mb-more' : '.focus .f-actions .f-more'} className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
-                <button className="pop-row" role="menuitem" onClick={openStoryCard} title="Create a 9:16 Story card (S)"><Icon d={I.share} size={14} /><span>Story card</span><kbd>S</kbd></button>
-                {!(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} size={14} /><span>Copy for AI tool</span></button>}
-                <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
+                <button className="pop-row" role="menuitem" onClick={shareItem}><Icon d={I.share} size={14} /><span>Share</span></button>
+                {film && <button className="pop-row" role="menuitem" onClick={() => setTrimming(t => !t)}><Icon d={I.crop} size={14} /><span>{trimming ? 'Hide clip trimmer' : 'Trim & export clip'}</span></button>}
                 {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
                 {croppable && entry.crop && <button className="pop-row f-uncrop" role="menuitem" onClick={uncrop} title="Show the whole picture again"><Icon d={I.crop} size={14} /><span>Take the crop off</span></button>}
+                {framable && !film && <button className="pop-row" role="menuitem" onClick={() => setFraming(true)} title="Export framed PNG (E)"><Icon d={I.frame} size={14} /><span>Export framed…</span><kbd>E</kbd></button>}
+                {!(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} size={14} /><span>Copy for AI tool</span></button>}
+                <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
                 {image && <button className="pop-row" role="menuitem" onClick={() => { call('copyImage', image); toast('Picture copied'); }}><Icon d={I.copy} size={14} /><span>Copy picture</span></button>}
                 {image && <button className="pop-row" role="menuitem" onClick={async () => { if (await call('saveImage', image, displayTitle(entry))) toast('Picture saved'); }}><Icon d={I.out} size={14} /><span>Save picture</span></button>}
                 {!onWeb && (entry.imageFile || entry.mediaFile) && <button className="pop-row" role="menuitem" onClick={() => call('reveal', entry.mediaFile ?? entry.imageFile)}><Icon d={I.folder} size={14} /><span>Show file</span></button>}
@@ -1136,9 +1167,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
         <button
           type="button"
           className="f-mb-btn"
-          aria-label="Story card"
-          title="Story card"
-          onClick={openStoryCard}
+          aria-label="Share"
+          title="Share"
+          onClick={shareItem}
         >
           <Icon d={I.share} size={18} />
         </button>
@@ -1162,19 +1193,6 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           <Icon d={I.more} size={18} />
         </button>
       </div>
-      <StoryCardSheet
-        open={storyOpen}
-        title={title.trim() || displayTitle(entry)}
-        subtitle={entry.project}
-        note={why.trim() || entry.body.trim()}
-        handle={handle}
-        url={src?.href}
-        images={image ? [media(image)] : []}
-        notes={[why.trim(), entry.body.trim(), title.trim() || displayTitle(entry)].filter(Boolean)}
-        palette={entry.colours ?? []}
-        onClose={() => setStoryOpen(false)}
-        toast={toast}
-      />
     </div>
   );
 }

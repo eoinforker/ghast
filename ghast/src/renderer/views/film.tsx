@@ -64,11 +64,13 @@ async function hidden(file: string): Promise<HTMLVideoElement> {
   return v;
 }
 
-/** The film on its page: played inside the cut, with the strip to change it under it. */
-export function FilmStage({ entry, file, trim, setTrim, duration, setDuration, onKeep }: {
+/** The film on its page: plays cleanly in a loop by default; opens the trim strip only when requested. */
+export function FilmStage({ entry, file, trim, setTrim, duration, setDuration, onKeep, trimming = false, onDoneTrim }: {
   entry: Entry; file: string; trim: Trim; setTrim: (t: Trim) => void; duration: number; setDuration: (d: number) => void;
   /** The cut is let go of: keep it on the block. */
   onKeep: (t: Trim) => void;
+  trimming?: boolean;
+  onDoneTrim?: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null), bar = useRef<HTMLDivElement>(null);
   const [thumbs, setThumbs] = useState<string[]>([]);
@@ -76,8 +78,9 @@ export function FilmStage({ entry, file, trim, setTrim, duration, setDuration, o
   const [held, setHeld] = useState<'from' | 'to' | null>(null);
   const live = useRef(trim); live.current = trim;
 
-  // The strip: a dozen frames drawn from a copy of the film nobody sees.
+  // The strip: only extract filmstrip thumbnails when the user opens Trim clip.
   useEffect(() => {
+    if (!trimming) return;
     let gone = false, v: HTMLVideoElement | null = null;
     (async () => {
       v = await hidden(file);
@@ -98,19 +101,21 @@ export function FilmStage({ entry, file, trim, setTrim, duration, setDuration, o
       }
     })().catch(() => {});
     return () => { gone = true; if (v) { v.removeAttribute('src'); v.load(); } };
-  }, [file]);
+  }, [file, trimming]);
 
   // It plays round and round inside the cut.
   useEffect(() => {
     const v = video.current; if (!v) return;
+    const onMeta = () => { if (Number.isFinite(v.duration) && v.duration > 0) setDuration(v.duration); };
     const tick = () => {
       const t = live.current;
-      if (v.currentTime < t.from - 0.05 || v.currentTime >= t.to) v.currentTime = t.from;
+      if (t.to > 0 && (v.currentTime < t.from - 0.05 || v.currentTime >= t.to)) v.currentTime = t.from;
       setAt(v.currentTime);
     };
+    v.addEventListener('loadedmetadata', onMeta);
     v.addEventListener('timeupdate', tick);
-    return () => v.removeEventListener('timeupdate', tick);
-  }, []);
+    return () => { v.removeEventListener('loadedmetadata', onMeta); v.removeEventListener('timeupdate', tick); };
+  }, [setDuration]);
   useEffect(() => { const v = video.current; if (v && duration && (v.currentTime < trim.from || v.currentTime > trim.to)) v.currentTime = trim.from; }, [trim.from, trim.to, duration]);
 
   const timeAt = (clientX: number) => { const r = bar.current!.getBoundingClientRect(); return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duration; };
@@ -140,30 +145,32 @@ export function FilmStage({ entry, file, trim, setTrim, duration, setDuration, o
   const pct = (t: number) => duration ? `${(t / duration) * 100}%` : '0%';
   const cut = isTrimmed(trim, duration);
   return (
-    <div className="film">
-      <video ref={video} key={file} src={media(file)} poster={media(entry.imageFile) || undefined} controls autoPlay muted playsInline aria-label={displayTitle(entry)} />
-      <div className="strip-wrap">
-        <div className={`film-strip ${held ? 'holding' : ''}`} ref={bar} onPointerDown={scrub} aria-label="The film, frame by frame">
-          <div className="film-frames">{thumbs.map((t, i) => <img key={i} src={t} alt="" draggable={false} />)}</div>
-          {duration > 0 && <>
-            <i className="shade" style={{ left: 0, width: pct(trim.from) }} />
-            <i className="shade" style={{ left: pct(trim.to), right: 0 }} />
-            <i className="kept" style={{ left: pct(trim.from), width: `calc(${pct(trim.to)} - ${pct(trim.from)})` }} />
-            <i className="head" style={{ left: pct(at) }} />
-            {(['from', 'to'] as const).map(edge => (
-              <button key={edge} className={`grip ${edge}`} style={{ left: pct(trim[edge]) }} role="slider"
-                aria-label={edge === 'from' ? 'Where it starts' : 'Where it ends'} aria-valuemin={0} aria-valuemax={Math.round(duration * 10) / 10} aria-valuenow={trim[edge]} aria-valuetext={clock(trim[edge])}
-                title={`${edge === 'from' ? 'In' : 'Out'}: drag, or use the arrows (Shift for a second)`}
-                onPointerDown={grab(edge)} onPointerMove={drag(edge)} onPointerUp={drop} onPointerCancel={drop} onKeyDown={keys(edge)} />
-            ))}
-          </>}
+    <div className={`film${trimming ? ' is-trimming' : ''}`}>
+      <video ref={video} key={file} src={media(file)} poster={media(entry.imageFile) || undefined} controls autoPlay loop muted playsInline aria-label={displayTitle(entry)} />
+      {trimming && (
+        <div className="strip-wrap">
+          <div className={`film-strip ${held ? 'holding' : ''}`} ref={bar} onPointerDown={scrub} aria-label="Trim clip">
+            <div className="film-frames">{thumbs.map((t, i) => <img key={i} src={t} alt="" draggable={false} />)}</div>
+            {duration > 0 && <>
+              <i className="shade" style={{ left: 0, width: pct(trim.from) }} />
+              <i className="shade" style={{ left: pct(trim.to), right: 0 }} />
+              <i className="kept" style={{ left: pct(trim.from), width: `calc(${pct(trim.to)} - ${pct(trim.from)})` }} />
+              <i className="playhead" style={{ left: pct(at) }} />
+              {(['from', 'to'] as const).map(edge => (
+                <button key={edge} className={`grip ${edge}`} style={{ left: pct(trim[edge]) }} role="slider"
+                  aria-label={edge === 'from' ? 'Where it starts' : 'Where it ends'} aria-valuemin={0} aria-valuemax={Math.round(duration * 10) / 10} aria-valuenow={trim[edge]} aria-valuetext={clock(trim[edge])}
+                  title={`${edge === 'from' ? 'In' : 'Out'}: drag, or use the arrows (Shift for a second)`}
+                  onPointerDown={grab(edge)} onPointerMove={drag(edge)} onPointerUp={drop} onPointerCancel={drop} onKeyDown={keys(edge)} />
+              ))}
+            </>}
+          </div>
+          <div className="film-times">
+            <span>{clock(trim.from)}</span>
+            <span className="len">{duration ? `${clock(trim.to - trim.from)}${cut ? ` of ${clock(duration)}` : ''}` : ''}</span>
+            <span>{clock(trim.to)}{onDoneTrim && <> · <button type="button" className="linkish" onClick={onDoneTrim}>Done</button></>}</span>
+          </div>
         </div>
-        <div className="film-times">
-          <span>{clock(trim.from)}</span>
-          <span className="len">{duration ? `${clock(trim.to - trim.from)}${cut ? ` of ${clock(duration)}` : ''}` : ''}</span>
-          <span>{clock(trim.to)}</span>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

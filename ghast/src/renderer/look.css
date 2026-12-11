@@ -1261,12 +1261,13 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .focus-sheet { grid-template-columns: minmax(0, 1fr) 300px; }
 }
 @media (max-width: 640px) {
+  .focus { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
   .focus-sheet { display: block; min-height: 0; }
-  .focus-side, .app.web .focus-side { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .focus-side, .app.web .focus-side { padding-bottom: 24px; }
   .f-more-like { padding: var(--s4) var(--gutter) var(--s4); gap: var(--s3); }
   .f-ml-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .f-ml-save { opacity: 1; }
-  .focus .related, .app.web .focus .related { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  .focus .related, .app.web .focus .related { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .focus-side .f-connect .btn.f-link.f-addto { display: none; }
   .focus .f-actions { margin: 0; padding: 0; }
   .focus .f-actions > button { display: none; }

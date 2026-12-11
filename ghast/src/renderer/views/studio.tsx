@@ -265,7 +265,7 @@ export function Studio({ entry, file, page, project, saved, toast, onClose, onOp
           {!page && <section>
             <h4>Caption</h4>
             {why ? <>
-              <button className={`st-switch ${s.caption ? 'on' : ''}`} role="switch" aria-checked={s.caption} onClick={() => set({ caption: !s.caption })}><span>Your why, under the picture</span><i /></button>
+              <button className={`st-switch ${s.caption ? 'on' : ''}`} role="switch" aria-checked={s.caption} onClick={() => set({ caption: !s.caption })}><span>Your note, under the picture</span><i /></button>
               <p className="st-why">{why}</p>
             </> : <p className="st-nowhy">Add a note on this item to show it under the picture.</p>}
           </section>}
@@ -273,7 +273,7 @@ export function Studio({ entry, file, page, project, saved, toast, onClose, onOp
 
         <footer>
           <div className="st-size">
-            <span>{l ? `${Math.round(l.w * scale)} × ${Math.round(l.h * scale)}` : '—'}<em>PNG{scale !== s.scale ? ` · ${scale}x, as large as it can be made` : ''}</em></span>
+            <span>{l ? `${Math.round(l.w * scale)} × ${Math.round(l.h * scale)}` : '—'}<em>PNG{scale !== s.scale ? ` · ${scale}x max` : ''}</em></span>
             <div className="seg" role="radiogroup" aria-label="Size">{([1, 2] as const).map(n => <button key={n} role="radio" aria-checked={s.scale === n} className={s.scale === n ? 'on' : ''} onClick={() => set({ scale: n })}>{n}x</button>)}</div>
           </div>
           <div className="st-go">

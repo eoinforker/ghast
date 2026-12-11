@@ -13,8 +13,8 @@
 .film-strip .shade { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--paper) 72%, transparent); pointer-events: none; }
 .film-strip .shade:first-of-type { border-radius: var(--r) 0 0 var(--r); } .film-strip .shade:last-of-type { border-radius: 0 var(--r) var(--r) 0; }
 .film-strip .kept { position: absolute; top: -2px; bottom: -2px; box-shadow: inset 0 0 0 2px var(--ink); border-radius: var(--r); pointer-events: none; }
-.film-strip .head { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 999px; pointer-events: none; opacity: .85; }
-.film-strip.holding .head { opacity: 0; }
+.film-strip .playhead { position: absolute; top: -4px; bottom: -4px; width: 2px; padding: 0; margin: 0 0 0 -1px; background: var(--ink); border-radius: 999px; pointer-events: none; opacity: .9; }
+.film-strip.holding .playhead { opacity: 0; }
 .film-strip .grip { position: absolute; top: -4px; bottom: -4px; width: 14px; margin-left: -7px; border-radius: var(--r); background: var(--ink); cursor: ew-resize; touch-action: none; display: grid; place-items: center; }
 .film-strip .grip::after { content: ""; width: 2px; height: 18px; border-radius: 999px; background: var(--paper); opacity: .8; }
 .film-strip .grip.from { margin-left: -12px; } .film-strip .grip.to { margin-left: -2px; }

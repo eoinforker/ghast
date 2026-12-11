@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { mergePalettes } from '../../core/cover';
 import { KEEPSAKES, Keepsake, KeepsakeKind, Connected, connectedLine, factsOf, keepsakesFrom, linkLabel, weeksEver } from '../../core/rewards';
 import { Room } from '../../core/rooms';
 import { buildStaticGarden } from '../../core/staticgarden';
-import { Entry, PROFILE_FONTS, ProfileFont, byTime, own as ownEntriesOf, validProfileBanner, validProfileFont, validProfilePicture } from '../../core/types';
-import { AppState, call, fmtDay, media, picture } from '../api';
+import { Entry, PROFILE_FONTS, ProfileFont, byTime, validProfileBanner, validProfileFont, validProfilePicture } from '../../core/types';
+import { AppState, call, fmtDay, picture } from '../api';
 import { AVATAR_PRESETS, Avatar, KeepsakeArt, cropAvatarFile } from '../avatar';
 import { Block, Empty, Icon, I, Mark } from '../parts';
 import { CoverArt } from '../cover';
-import { StoryCardSheet, formatItemCount } from '../story-card';
 import { PWork, WorkCards } from './process';
 
 interface Via { handle: string; slug: string; id: string }
@@ -240,31 +238,6 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
 
   const profileUrl = handle && publicBase ? `${publicBase.replace(/\/$/, '')}/${handle}` : '';
   const hasUserCollections = state.projects.some(pr => !pr.archived && !pr.example);
-  const [storyOpen, setStoryOpen] = useState(false);
-  const canMakeStoryCard = mine && (kept > 0 || sortedRooms.length > 0 || hasUserCollections);
-  const profileStory = useMemo(() => {
-    if (!mine) return { images: [] as string[], palette: [] as string[], notes: [] as string[], subtitle: '' };
-    const entries = ownEntriesOf(state.entries).filter(e => !e.neverShare);
-    const ranked = [...entries].sort((a, b) => {
-      const aStar = (a.favorite ? 2 : 0) + (a.pivot ? 1 : 0);
-      const bStar = (b.favorite ? 2 : 0) + (b.pivot ? 1 : 0);
-      if (aStar !== bStar) return bStar - aStar;
-      return byTime(b, a);
-    });
-    const localImages = ranked.map(e => e.imageFile ? media(e.imageFile) : '').filter(Boolean);
-    const coverImages = sortedRooms.flatMap(r => r.covers).map(pic).filter(Boolean);
-    const images = [...new Set([...localImages, ...coverImages])].slice(0, 6);
-    const palette = mergePalettes(ranked.map(e => e.colours ?? []).filter(c => c.length > 0), 5);
-    const notes = ranked
-      .map(e => (e.rationale || e.body || e.title || '').replace(/\s+/g, ' ').trim())
-      .filter(Boolean)
-      .slice(0, 3);
-    const collectionCount = own?.rooms ?? sortedRooms.length;
-    const parts: string[] = [];
-    if (kept > 0) parts.push(formatItemCount(kept));
-    if (collectionCount > 0) parts.push(`${collectionCount.toLocaleString()} ${collectionCount === 1 ? 'collection' : 'collections'}`);
-    return { images, palette, notes, subtitle: parts.join(' · ') };
-  }, [mine, state.entries, sortedRooms, own?.rooms, kept]);
   const shareProfile = async () => {
     if (!profileUrl) {
       if (mine && !signedIn) return onAccount();
@@ -478,11 +451,6 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
                   {p && publicBase && <button className="btn" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />Open garden</button>}
                 </>
               )}
-              {canMakeStoryCard && (
-                <button type="button" className="btn quiet pf-story" onClick={() => setStoryOpen(true)}>
-                  <Icon d={I.frame} size={13} />Story card
-                </button>
-              )}
               {mine && <button className="btn quiet pf-export" onClick={() => exportGarden(name)}>Export HTML</button>}
             </div>
           </div>
@@ -560,23 +528,6 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
       : fans.error ? <p className="quiet pf-note">{fans.error}</p> : !fans.data ? <p className="quiet pf-note">Fetching…</p>
       : fans.data.people.length ? <section className="fans"><div className="line-chips">{fans.data.people.map(x => <button key={x.handle} className="chip" onClick={() => go({ at: 'person', handle: x.handle })} title={`${x.since ? `Since ${fmtDay(x.since)}` : ''}${x.followed ? ' · you follow them too' : ''}`}>{x.name}<span>@{x.handle}{x.followed ? ' · you follow them' : ''}</span></button>)}</div><p className="quiet small">Only you see this list.</p></section>
       : <Empty title="Nobody yet"><p className="quiet">When someone follows you, they are listed here, for you alone.</p></Empty>)}
-
-    {canMakeStoryCard && (
-      <StoryCardSheet
-        open={storyOpen}
-        title={name}
-        subtitle={profileStory.subtitle}
-        note={bio}
-        handle={handle}
-        url={profileUrl || undefined}
-        count={kept}
-        images={profileStory.images}
-        notes={profileStory.notes}
-        palette={profileStory.palette}
-        onClose={() => setStoryOpen(false)}
-        toast={toast}
-      />
-    )}
   </div>;
 }
 
