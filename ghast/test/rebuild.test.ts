@@ -315,14 +315,13 @@ describe('rich link embeds', () => {
   });
 });
 
-describe('storage at cost, coming soon', () => {
-  it('shows a quiet storage usage line in You and an Add storage coming soon row in Settings with no fake checkout', () => {
+describe('storage at cost, no fake checkout', () => {
+  it('shows a quiet storage line in You and a single Storage row in Settings with no fake checkout', () => {
     const you = read('src/renderer/views/you.tsx');
     const sheets = read('src/renderer/views/sheets.tsx');
     expect(you).toContain('<span>Storage</span>');
-    expect(sheets).toContain('label="Add storage"');
-    expect(sheets).toContain('Coming soon');
-    expect(sheets).toContain('billed at what it costs us, with nothing on top');
+    expect(sheets).toContain('label="Storage"');
+    expect(sheets).toContain('$0.05/GB/mo extra');
     expect(you + sheets).not.toMatch(/checkout|stripe|credit card/i);
   });
 });

@@ -52,7 +52,7 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .ctx-sheet footer { display: flex; gap: 18px; align-items: center; padding: 14px 20px 18px; } .ctx-sheet footer span { flex: 1; }
 
 /* People: where you are and whether you're connected, your own page, and a block from someone else's room. */
-.people-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; } .people-bar .people-seg { margin-bottom: 0; }
+.people-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; } .people-bar .people-seg { margin-bottom: 0; }
 .people-state { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink2); } button.people-state { padding: 5px 10px; border-radius: var(--r); } @media (hover: hover) and (pointer: fine) { button.people-state:hover { background: var(--fill); color: var(--ink); } }
 .people-state i { display: none; }
 .people-state span { font: 11.5px var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums } .people-state .link { margin-left: 4px; font-size: 12.5px; }
@@ -156,6 +156,29 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .pf-link-del { flex: none; width: 36px; height: 36px; border-radius: var(--r); display: inline-grid; place-items: center; }
 .pf-save-row { padding-top: 4px; gap: 10px; }
 
+/* Shared: calm visual discovery first, compact hairline utility rows for empty rooms and teams. */
+.shared-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.home .shared-sec { margin: 0 0 36px; max-width: none; }
+.home .shared-sec.shared-discover { margin-bottom: 28px; }
+.home .shared-sec > .shelf-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 14px; padding-top: 0; font: 600 14px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.home .shared-shelf { margin-top: 28px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--line); display: grid; gap: 0; }
+.home .shared-sec.shared-compact { margin: 0; padding: 12px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; box-shadow: inset 0 1px 0 var(--line); }
+.home .shared-shelf > .shared-sec.shared-compact:first-child { box-shadow: none; }
+.home .shared-sec.shared-compact .shelf-h { margin: 0; padding-top: 0; font: 500 13.5px/1.3 var(--sans); letter-spacing: -.008em; color: var(--ink); }
+.shared-quiet-lead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.shared-quiet-copy { font: 400 13px/1.35 var(--sans); color: var(--ink3); }
+.shared-quiet-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 4px 0; }
+.shared-quiet-row .quiet { font: 400 13px/1.4 var(--sans); color: var(--ink3); }
+.home .shared-sec.shared-compact .teams-btn { font: 500 13px/1.3 var(--sans); color: var(--ink2); padding: 4px 0; }
+@media (hover: hover) and (pointer: fine) { .home .shared-sec.shared-compact .teams-btn:hover { color: var(--ink); } }
+.home .people .explore-search { height: 36px; max-width: 400px; margin: 0 0 22px; }
+.home .people .explore-open { margin-top: 32px; padding-top: 20px; box-shadow: inset 0 1px 0 var(--line); gap: 16px; }
+.home .people .empty { margin: 8px 0 4px; padding: 24px 0; max-width: 46ch; justify-items: start; text-align: left; gap: 6px; }
+.home .people .empty h2, .app.web .home .people .empty h2 { font: 500 15px/1.3 var(--sans); letter-spacing: -.01em; margin: 0; color: var(--ink); }
+.home .people .empty p { margin: 0; font: 400 13.5px/1.45 var(--sans); color: var(--ink3); }
+.home .people .empty .btn { margin-top: 8px; }
+.home .people-bar > button.people-state:only-child { margin-left: -10px; }
+
 @media (max-width: 640px) {
   .pf-banner { max-height: 160px; aspect-ratio: 16 / 6; margin-bottom: 16px; }
   .pf-who .me-edit { width: 100%; max-width: 100%; min-width: 0; gap: 16px; }
@@ -171,4 +194,7 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
   .me-shelf-chips .chip { min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; }
   .pf-save-row { align-items: stretch; }
   .pf-save-row .btn { flex: 1 1 120px; justify-content: center; }
+  .home .shared-sec { margin-bottom: 24px; }
+  .home .shared-shelf { margin-top: 20px; }
+  .home .people .explore-search { max-width: none; margin-bottom: 16px; }
 }

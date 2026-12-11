@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { projectStats } from '../../core/sense';
 import { reorder } from '../../core/select';
 import { Entry, ProjectMeta, RoomKind, ThemeBoard, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
-import { ROOM_KINDS, Room, STARTER_ROOMS, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
+import { ROOM_KINDS, Room, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
 import { AppState, call, fmtDay, media, onWeb, picture } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
@@ -12,7 +12,7 @@ import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
 import { ConnectedLines } from './profile';
 import { Seasons } from './seasons';
-import { TeamSpaces } from './team';
+import { TeamSpaces, useTeams } from './team';
 import { ShareSheet, whoCanSee } from './share';
 
 /** Key in state.themes holding the person's custom Library order of user collections. */
@@ -93,6 +93,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
   onSaveOpenWork?: (work: OpenArchiveWork) => Promise<boolean>;
 }) {
   const names = projects.filter(p => !p.archived).map(p => p.name);
+  const teams = useTeams(state);
   // The shipped examples are shown, marked, and never counted: every figure here is the person's own work.
   const mine = useMemo(() => own(entries), [entries]);
   const ownWhys = useMemo(() => mine.filter(hasWhy).length, [mine]);
@@ -360,21 +361,50 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       {view === 'projects' && onWeb && <HomeScreenHint />}
       {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Recap &amp; Year in review</button></p>}
 
-      {/* Shared: what you share, who you follow, and (once established or on desktop) your teams. */}
-      {view === 'shared' && <>
-        <section className="shared-sec" aria-labelledby="sh-colls"><h2 id="sh-colls" className="shelf-h">Shared collections</h2>
-          <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />
-        </section>
-        {!phoneNewcomer && <section className="shared-sec shared-teams" aria-labelledby="sh-teams"><h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}</h2>
-          <div className="chans">{onTeam && <TeamSpaces state={state} onOpen={onTeam} />}</div>
-          <p className="quiet small">Standards and a design memory shared with the people you work with.</p>
-        </section>}
-        <section className="shared-sec people" aria-labelledby="sh-people"><h2 id="sh-people" className="shelf-h">People</h2>
-          {where.at === 'explore'
-            ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
-            : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
-        </section>
-      </>}
+      {/* Shared: discovery first; own shared collections and teams tucked cleanly when empty. */}
+      {view === 'shared' && (() => {
+        const hasRooms = rooms.length > 0;
+        const hasTeams = !!(state.account && teams?.length);
+        const makeShared = () => { const made = addRoom(rooms, 'New collection', ''); saveRooms(made.rooms); setRoom(made.room.id); };
+        const discover = (
+          <section className="shared-sec shared-discover people" aria-labelledby="sh-people">
+            <h2 id="sh-people" className="shared-sr">People</h2>
+            {where.at === 'explore'
+              ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
+              : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
+          </section>
+        );
+        const colls = hasRooms ? (
+          <section className="shared-sec" aria-labelledby="sh-colls">
+            <h2 id="sh-colls" className="shelf-h">Shared collections</h2>
+            <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={null} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />
+          </section>
+        ) : (
+          <section className="shared-sec shared-compact" aria-labelledby="sh-colls">
+            <div className="shared-quiet-lead">
+              <h2 id="sh-colls" className="shelf-h">Shared collections</h2>
+              <span className="shared-quiet-copy">No shared collections yet</span>
+            </div>
+            <button type="button" className="btn" onClick={makeShared}><Icon d={I.plus} size={13} />New shared collection</button>
+          </section>
+        );
+        const teamSec = !phoneNewcomer && (hasTeams ? (
+          <section className="shared-sec shared-teams" aria-labelledby="sh-teams">
+            <h2 id="sh-teams" className="shelf-h">Teams {onTeams && <button className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}</h2>
+            <div className="chans">{onTeam && <TeamSpaces state={state} onOpen={onTeam} />}</div>
+          </section>
+        ) : (
+          <section className="shared-sec shared-compact shared-teams" aria-labelledby="sh-teams">
+            <div className="shared-quiet-lead">
+              <h2 id="sh-teams" className="shelf-h">Teams</h2>
+            </div>
+            {onTeams && <button type="button" className="link teams-btn" aria-haspopup="dialog" onClick={onTeams}>Manage</button>}
+          </section>
+        ));
+        const hasQuiet = !hasRooms || (!hasTeams && !phoneNewcomer);
+        if (!hasRooms && !hasTeams) return <>{discover}{hasQuiet && <div className="shared-shelf">{colls}{teamSec}</div>}</>;
+        return <>{hasRooms && colls}{hasTeams && teamSec}{discover}{hasQuiet && <div className="shared-shelf">{!hasRooms && colls}{!hasTeams && teamSec}</div>}</>;
+      })()}
       {view === 'people' && <section className="people">
         {where.at === 'explore'
           ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
@@ -486,7 +516,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
           </div>
         </header>
         {list.length ? <BlockList list={list} view={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} />
-          : <Empty title="An empty collection"><p className="quiet">Right-click any item and choose Add to collection, or open it and tick this collection. An item can sit in as many collections as you like.</p></Empty>}
+          : <Empty title="Empty collection"><p className="quiet">Add items from any collection’s menu or detail view.</p></Empty>}
         {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
           blocked={list.length || room.pub ? undefined : 'An empty collection has no page to give. Put something in it first.'}
           setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast}
@@ -503,9 +533,9 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
     );
   }
   if (!rooms.length) return (
-    <div className="start shared-empty">
-      <p>Gather items from any collection into one link you can share.</p>
-      <div className="tiles doors">{STARTER_ROOMS.map(r => <button key={r.title} className="door" onClick={() => make(r.title, r.note, r.kind)}><Icon d={I.plus} size={15} /><b>{r.title}</b></button>)}</div>
+    <div className="shared-quiet-row">
+      <span className="quiet">No shared collections yet</span>
+      <button type="button" className="btn" onClick={() => make('New collection')}><Icon d={I.plus} size={13} />New shared collection</button>
     </div>
   );
   return (
@@ -705,9 +735,9 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
   };
 
   if (!base) return (
-    <Empty title="Not connected to a Ghast service">
-      <p className="quiet">Public rooms live on a Ghast service. Sign in with its address to see other people’s rooms and publish your own. Everything else in Ghast works without one.</p>
-      <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>
+    <Empty title="Sign in to explore">
+      <p className="quiet">Public gardens live on a Ghast service.</p>
+      <button className="btn primary" onClick={onAccount}>Sign in</button>
     </Empty>
   );
 
@@ -720,22 +750,22 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
       </div>}
       {offline ? <span className="people-state">Offline</span>
         : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page">@{me.handle}{!onWeb && <span>{exploreHost(me.url)}</span>}</button>
-        : <span className="people-state">{onWeb ? 'Browsing without an account' : `Looking around ${exploreHost(base)} without an account`}<button className="link" onClick={onAccount}>Sign in</button></span>}
+        : <span className="people-state">Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>}
     </div>
   );
 
-  if (offline) return <>{bar}<Empty title="No connection">
-    <p className="quiet">Other people’s rooms are on {exploreHost(base)}, and this computer is offline. Your own projects, rooms and blocks are all here and work as usual. This page fills in again when the connection is back.</p>
+  if (offline) return <>{bar}<Empty title="Offline">
+    <p className="quiet">Your library works offline. Shared gardens return when connected.</p>
     <button className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
   </Empty></>;
-  if ((ended || state.sessionEnded) && !signedIn) return <>{bar}<Empty title="Signed out">
-    <p className="quiet">{exploreHost(base)} no longer recognises this computer’s session. Nothing was lost: your rooms stay here, and the public ones stay public.</p>
-    <button className="btn primary" onClick={onAccount}>Sign in again</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); setTick(t => t + 1); }}>Look around instead</button>
+  if ((ended || state.sessionEnded) && !signedIn) return <>{bar}<Empty title="Session ended">
+    <p className="quiet">Sign in again to sync. Nothing was lost.</p>
+    <button className="btn primary" onClick={onAccount}>Sign in</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); setTick(t => t + 1); }}>Browse Explore</button>
   </Empty></>;
 
   const loading = !!fetchKey && res.key !== fetchKey;
-  if (!loading && res.error) return <>{bar}<Empty title={res.code === 'unreachable' ? `Couldn’t reach ${exploreHost(base)}` : 'The service said no'}>
-    <p className="quiet">{res.error}{res.code === 'unreachable' ? ' Nothing of yours depends on it: your archive is on this computer.' : ''}</p>
+  if (!loading && res.error) return <>{bar}<Empty title={res.code === 'unreachable' ? `Couldn’t reach ${exploreHost(base)}` : 'Could not load'}>
+    <p className="quiet">{res.error}{res.code === 'unreachable' ? ' Your local library is unaffected.' : ''}</p>
     <button className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
   </Empty></>;
   if (loading || !res.rooms) return <>{bar}<Skeleton kind="covers" n={6} label={`Fetching from ${exploreHost(base)}`} /></>;
@@ -754,8 +784,8 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
         <Icon d={I.search} size={15} />
         <input
           value={search}
-          aria-label="Search Ghast gardens and open museum archives"
-          placeholder="Search Ghast gardens & open museum archives…"
+          aria-label="Search gardens and open archives"
+          placeholder="Search gardens & open archives…"
           spellCheck={false}
           onChange={e => setSearch(e.target.value)}
           onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
@@ -775,23 +805,23 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
           ))}
         </section>
       ) : q ? (
-        <p className="explore-none">No Ghast gardens match “{q}”.</p>
+        <p className="explore-none">No gardens match “{q}”.</p>
       ) : (
-        <Empty title="No public rooms yet">
-          <p className="quiet">Make one of your rooms public and it’s the first.</p>
+        <Empty title="No public gardens yet">
+          <p className="quiet">Publish any collection to share it here.</p>
         </Empty>
       )}
 
       {q.length >= 2 && (
-        <section className="explore-open" aria-label="From open museum archives">
+        <section className="explore-open" aria-label="Open archive · Art Institute of Chicago">
           <div className="explore-open-head">
-            <h3 className="explore-sub">From open museum archives · CC0</h3>
-            <span className="explore-open-src">Art Institute of Chicago</span>
+            <h3 className="explore-sub">Open archive · Art Institute of Chicago</h3>
+            <span className="explore-open-src">CC0</span>
           </div>
           {!signedIn ? (
-            <p className="explore-open-note">Sign in to search and save from open museum archives. <button type="button" className="link" onClick={onAccount}>Sign in</button></p>
+            <p className="explore-open-note">Sign in to search open archives. <button type="button" className="link" onClick={onAccount}>Sign in</button></p>
           ) : openBusy ? (
-            <p className="explore-open-note" role="status">Searching open museum archives…</p>
+            <p className="explore-open-note" role="status">Searching open archive…</p>
           ) : openWorks.length > 0 ? (
             <ul className="open-grid">
               {openWorks.map(w => {
@@ -824,7 +854,7 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
               })}
             </ul>
           ) : openDone ? (
-            <p className="explore-open-note">No public-domain works found for “{q}”.</p>
+            <p className="explore-open-note">No works found for “{q}”.</p>
           ) : null}
         </section>
       )}

@@ -62,7 +62,7 @@
 
     var modeMeta = {
       grid: { phrase: 'the reason it stays', title: 'A rough sea with gulls · film', why: 'Grey waves breaking hard on dark stone, and the gulls hold the one open band of sky.' },
-      board: { phrase: 'how works sit beside each other', title: 'Natural System of Colours, Harris', why: 'Take the pairs from opposite sides of the wheel. Red on green for June.' },
+      board: { phrase: 'how works sit beside each other', title: 'Arp · Carlos Bocai', why: 'Cobalt, raw sand, and black stacked in one geometry — each card carries the whole identity.' },
       standards: { phrase: 'standards grown from your notes', title: 'Living standards · from your optional notes', why: 'Whenever you leave a line, every principle traces straight back to the piece behind it.' }
     };
 
@@ -123,8 +123,8 @@
   });
 
   // Part 2 — Full-Bleed Photographic Exhibition Strip:
-  // Hovering (fine pointer), focusing, clicking a collection title or any plate thumbnail,
-  // or scrolling through the band smoothly cross-fades the full-bleed photograph and updates the why.
+  // Hovering (fine pointer), focusing, clicking a collection title or focal note,
+  // or scrolling calmly through the 200vh runway cross-fades the full-bleed photograph and updates the why.
   $$('[data-exhibit]').forEach(function (sec) {
     var picks = $$('[data-ex-pick]', sec);
     var bgs = $$('[data-ex-bg]', sec);
@@ -134,16 +134,16 @@
     var activeIdx = 0;
     var manualY = null;
 
-    var markThumb = function (setEl, thumbIdx, useThumbWhy) {
-      var imgs = $$('img', setEl);
-      imgs.forEach(function (im, j) { im.classList.toggle('is-lead', j === thumbIdx); });
-      if (useThumbWhy && imgs[thumbIdx] && whyEl) {
-        var tw = imgs[thumbIdx].getAttribute('data-ex-thumb-why');
-        if (tw) whyEl.textContent = tw;
+    var markNote = function (setEl, noteIdx, useNoteWhy) {
+      var notes = $$('.ex-note', setEl);
+      notes.forEach(function (n, j) { n.classList.toggle('is-lead', j === noteIdx); });
+      if (useNoteWhy && notes[noteIdx] && whyEl) {
+        var nw = notes[noteIdx].getAttribute('data-ex-note-why');
+        if (nw) whyEl.textContent = nw;
       }
     };
 
-    var show = function (btn, thumbIdx) {
+    var show = function (btn, noteIdx) {
       var id = btn.getAttribute('data-ex-pick');
       activeIdx = picks.indexOf(btn);
       picks.forEach(function (p) {
@@ -157,7 +157,7 @@
         s.classList.toggle('is-on', on);
         if (on) {
           s.removeAttribute('aria-hidden');
-          markThumb(s, typeof thumbIdx === 'number' ? thumbIdx : 0, false);
+          markNote(s, typeof noteIdx === 'number' ? noteIdx : 0, false);
         } else {
           s.setAttribute('aria-hidden', 'true');
         }
@@ -166,7 +166,7 @@
       if (creditEl) creditEl.textContent = btn.getAttribute('data-ex-credit-text') || '';
     };
 
-    if (sets[0]) markThumb(sets[0], 0, false);
+    if (sets[0]) markNote(sets[0], 0, false);
 
     picks.forEach(function (btn) {
       btn.addEventListener('click', function () { manualY = win.scrollY; show(btn, 0); });
@@ -175,17 +175,23 @@
     });
 
     sets.forEach(function (setEl) {
-      $$('img', setEl).forEach(function (im, j) {
-        im.addEventListener('pointerenter', function (e) {
+      $$('.ex-note', setEl).forEach(function (noteBtn, j) {
+        noteBtn.addEventListener('pointerenter', function (e) {
           if (e.pointerType === 'mouse' && setEl.classList.contains('is-on')) {
             manualY = win.scrollY;
-            markThumb(setEl, j, true);
+            markNote(setEl, j, true);
           }
         });
-        im.addEventListener('click', function () {
+        noteBtn.addEventListener('click', function () {
           if (setEl.classList.contains('is-on')) {
             manualY = win.scrollY;
-            markThumb(setEl, j, true);
+            markNote(setEl, j, true);
+          }
+        });
+        noteBtn.addEventListener('focus', function () {
+          if (setEl.classList.contains('is-on')) {
+            manualY = win.scrollY;
+            markNote(setEl, j, true);
           }
         });
       });
@@ -194,19 +200,19 @@
     sec._exhibit = {
       isLocked: function () {
         if (manualY === null) return false;
-        if (Math.abs(win.scrollY - manualY) > 100) { manualY = null; return false; }
+        if (Math.abs(win.scrollY - manualY) > 220) { manualY = null; return false; }
         return true;
       },
-      showByIndex: function (idx, thumbIdx) {
+      showByIndex: function (idx, noteIdx) {
         var target = picks[idx];
         if (!target) return;
-        if (idx !== activeIdx) show(target, thumbIdx);
-        else if (sets[idx]) markThumb(sets[idx], thumbIdx, false);
+        if (idx !== activeIdx) show(target, noteIdx);
+        else if (sets[idx]) markNote(sets[idx], noteIdx, true);
       }
     };
   });
 
-  // Direction triptychs: clicking, hovering (fine pointer), or activating a direction reads its Glasshouse rationale.
+  // Direction triptychs: clicking, hovering (fine pointer), or activating a direction reads its rationale.
   $$('[data-piles]').forEach(function (list) {
     var items = Array.prototype.slice.call(list.children);
     var out = list.parentElement && list.parentElement.querySelector('[data-pile-read]');
@@ -227,9 +233,9 @@
     var out = box.querySelector('[data-mcp-out]'), copyBtn = box.querySelector('[data-mcp-copy]');
     var tabs = Array.prototype.slice.call(box.querySelectorAll('[data-mcp-tab]'));
     var views = {
-      standards: 'ghast.get_standards({ project: "Glasshouse" })\n\nprinciples:\n  - One flower in red does more than a bed of them.  [Folly or Saintliness, Reed]\n  - Every colour has a job.                          [Euclid, Byrne]\n  - Every leaf is one shape, with no line round it.  [Botanical Study, Delany]\n\ndirection: Cut paper (chosen) · Botanical line (let go)',
-      check: 'ghast.check_plan({ project: "Glasshouse", plan: "Add fine botanical hatching behind titles" })\n\nstatus: conflicts_with_dead_end\nreason: Botanical line was let go — fine hatching vanished from across the room.\nsuggestion: Keep flat cut-paper shapes with one clear focal colour.',
-      dead: 'ghast.dead_ends({ project: "Glasshouse" })\n\nlet_go:\n  - Botanical line — too much fine hatching lost clarity at poster distance.\n  - Multi-colour gradients — every colour needs one flat job, not a blend.'
+      standards: 'ghast.get_standards({ project: "After rain" })\n\nprinciples:\n  - Hold all warmth in one focal lamp; keep the rest dark.   [A street lamp in fog]\n  - Heavy condensed type must still read at street distance. [THC NYC, Carlos Bocai]\n  - Leave wide sky open so small dark forms carry scale.     [A flock against a pink sky]\n\ndirection: Night light (chosen) · Quiet paper (dropped)',
+      check: 'ghast.check_plan({ project: "After rain", plan: "Use soft pastel paper tones behind street photography" })\n\nstatus: conflicts_with_dead_end\nreason: Quiet paper was dropped — pale daylight tones felt too soft beside high-contrast night work.\nsuggestion: Keep deep dark ground with one clear warm highlight.',
+      dead: 'ghast.dead_ends({ project: "After rain" })\n\nlet_go:\n  - Quiet paper — pale daylight tones lost tension beside night street photography.\n  - Heavy borders — uncropped plates and clean hairlines hold better focus.'
     };
     var cfg = '{\n  "mcpServers": {\n    "ghast": { "url": "http://127.0.0.1:4193/mcp" }\n  }\n}';
     tabs.forEach(function (t) {
@@ -334,13 +340,15 @@
       var ctrl = sec._exhibit;
       if (!ctrl) return;
       var r = sec.getBoundingClientRect();
+      if (r.height <= h * 1.15) return;
       if (r.bottom < -100 || r.top > h + 100) return;
       if (ctrl.isLocked()) return;
-      var p = clamp((140 - r.top) / Math.max(220, r.height * 0.62), 0, 1);
-      var idx = p < 0.36 ? 0 : p < 0.72 ? 1 : 2;
-      var sub = idx === 0 ? p / 0.36 : idx === 1 ? (p - 0.36) / 0.36 : (p - 0.72) / 0.28;
-      var thumbIdx = Math.min(2, Math.floor(clamp(sub, 0, 0.999) * 3));
-      ctrl.showByIndex(idx, thumbIdx);
+      var runway = Math.max(300, r.height - h);
+      var p = clamp((60 - r.top) / runway, 0, 1);
+      var idx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+      var sub = idx === 0 ? p / 0.34 : idx === 1 ? (p - 0.34) / 0.33 : (p - 0.67) / 0.33;
+      var noteIdx = Math.min(2, Math.floor(clamp(sub, 0, 0.999) * 3));
+      ctrl.showByIndex(idx, noteIdx);
     });
   };
   var ask = function () { if (!queued) { queued = true; requestAnimationFrame(frame); } };

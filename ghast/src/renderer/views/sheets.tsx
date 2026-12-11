@@ -42,9 +42,9 @@ export const Toggle = ({ on, set, label }: { on: boolean; set: (v: boolean) => v
 );
 
 export const MODES: { id: Settings['mode']; name: string; text: string }[] = [
-  { id: 'quiet', name: 'Quiet', text: 'Captures automatically in the background without interrupting.' },
-  { id: 'remind', name: 'Remind', text: 'Captures automatically with occasional, dismissible prompts.' },
-  { id: 'off', name: 'Off', text: 'Manual captures only. Nothing automatic.' },
+  { id: 'quiet', name: 'Quiet', text: 'Automatic background capture.' },
+  { id: 'remind', name: 'Remind', text: 'Automatic capture with dismissible prompts.' },
+  { id: 'off', name: 'Off', text: 'Manual captures only.' },
 ];
 
 /** The three ways of documenting, as ruled rows: the name, what it means, and a mark on the one in use. */
@@ -87,7 +87,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const update = updateRow(state.update);
   const host = state.account?.url.replace(/^https?:\/\//, '');
   const cant = state.front && !state.front.ok ? frontSays(state.front.why) : null;
-  const kept = state.keeping === 'keychain' ? `Sealed in ${mac ? 'macOS Keychain' : win ? 'Windows Credential Manager' : 'the system keyring'}.` : 'Saved in Ghast’s local settings file on this computer.';
+  const kept = state.keeping === 'keychain' ? `Saved in ${mac ? 'macOS Keychain' : win ? 'Credential Manager' : 'system keyring'}` : 'Saved in local settings';
 
   const onScroll = () => {
     const el = main.current; if (!el) return;
@@ -102,10 +102,9 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
     sec?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     sec?.focus({ preventScroll: true });
   };
-  const Section = ({ id, note, children }: { id: SectionID; note?: React.ReactNode; children: React.ReactNode }) => (
+  const Section = ({ id, children }: { id: SectionID; children: React.ReactNode }) => (
     <section id={`set-${id}`} tabIndex={-1} aria-labelledby={`set-${id}-h`} className={narrow && sub === id ? 'shown' : undefined}>
       <h2 id={`set-${id}-h`}>{ALL_SECTIONS.find(x => x[0] === id)![1]}</h2>
-      {note && <p className="set-note">{note}</p>}
       <div className="set-rows">{children}</div>
     </section>
   );
@@ -124,84 +123,83 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
         <div className="set-main">
           <h1>Settings</h1>
 
-          {Section({ id: 'general', note: 'Profile, theme, content filters, and private sync.', children: <>
-            <Row label="Profile" hint="Name and photo for your profile and dock."><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
-            <Row label="Theme" hint="Light, Dark, Dusk, Dawn, or system."><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
-            <Row label="AI content" hint="Show, blur, or hide AI-generated work. Ghast never trains on your library.">
+          {Section({ id: 'general', children: <>
+            <Row label="Profile" hint="Name and avatar"><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
+            <Row label="Theme"><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
+            <Row label="AI content" hint="Filter AI-generated media">
               <Seg label="AI content" value={s.aiFilter ?? 'show'} options={[['show', 'Show'], ['blur', 'Blur'], ['hide', 'Hide']] as const} set={aiFilter => save({ aiFilter })} />
             </Row>
             {state.account ? <>
-              <Row label={`@${state.account.handle}`} hint={onWeb ? 'Public profile and shared pages.' : `Signed in to ${host}.`}><button className="btn" onClick={onProfile}>Open your page</button></Row>
-              {!onWeb && <Row label="Private cloud sync" hint={s.sync === true ? `${statusLine(state.sync) || 'On'} · Synced across your devices.` : 'Off · Stored on this computer only.'}>
+              <Row label={`@${state.account.handle}`} hint={onWeb ? 'Public profile' : host}><button className="btn" onClick={onProfile}>Open page</button></Row>
+              {!onWeb && <Row label="Private sync" hint={s.sync === true ? (statusLine(state.sync) || 'On') : 'Off · This computer only'}>
                 <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'Private sync turned on' : 'Private sync paused'); }} />
               </Row>}
-              <Row label="Add storage" hint="10 GB free. Extra storage ($0.05/GB/mo) billed at what it costs us, with nothing on top."><span className="quiet">Coming soon</span></Row>
               <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
-            </> : <Row label="Account" hint="Optional. Sign in to sync or share collections."><button className="btn" onClick={onAccount}>Sign in or create account</button></Row>}
+            </> : <Row label="Account" hint="Sync and share collections"><button className="btn" onClick={onAccount}>Sign in</button></Row>}
           </> })}
 
-          {Section({ id: 'import', note: 'Bring in existing libraries. Imported items stay private.', children: <>
-            {onImport && <Row label="Import a file or notes" hint="Bookmarks, CSV, Markdown, Instagram, Pinterest, Readwise, Notion, Obsidian, or Granola."><button className="btn" onClick={onImport}>Import…</button></Row>}
-            {onArena && <Row label="Are.na channel" hint="Import any public channel with its images, GIFs, and descriptions."><button className="btn" onClick={onArena}>Import channel…</button></Row>}
-            <Row label="Import a folder" hint="Each subfolder becomes a collection, preserving file dates."><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} imported into ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} collections`}`); }}>Choose folder…</button></Row>
-            <Row label="Browser extension" hint="Save images, quotes, and links from Chrome, Arc, Brave, Edge, or Firefox.">
+          {Section({ id: 'import', children: <>
+            {onImport && <Row label="Import file" hint="Bookmarks, CSV, Instagram, Pinterest, Notion, Markdown"><button className="btn" onClick={onImport}>Import…</button></Row>}
+            {onArena && <Row label="Are.na channel" hint="Paste any public channel URL"><button className="btn" onClick={onArena}>Import…</button></Row>}
+            <Row label="Folder" hint="Subfolders become collections"><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} imported into ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} collections`}`); }}>Choose…</button></Row>
+            <Row label="Browser extension" hint="Chrome, Arc, Brave, Edge, Firefox">
               {onExtension
-                ? <button type="button" className="btn" onClick={onExtension}>Setup extension…</button>
-                : <a className="btn" href={EXT_DOWNLOAD_URL} download="ghast-extension.zip">Download (.zip)</a>}
+                ? <button type="button" className="btn" onClick={onExtension}>Setup…</button>
+                : <a className="btn" href={EXT_DOWNLOAD_URL} download="ghast-extension.zip">Download</a>}
             </Row>
           </> })}
 
-          {!onWeb && Section({ id: 'capture', note: 'How Ghast captures on this computer.', children: <>
+          {!onWeb && Section({ id: 'capture', children: <>
             {cant && <div className="set-cant" role="note"><b>{cant.title}</b><p>{cant.text}</p></div>}
             <ModePicker mode={s.mode} set={mode => save({ mode })} only={!!cant} />
-            <Row label="Pick up screenshots" hint={`Auto-import screenshots from ${mac ? '⇧⌘4 / ⇧⌘5' : win ? 'Win+Shift+S' : 'your screenshot key'}.`}><Toggle label="Pick up my screenshots" on={s.watchScreenshots} set={v => save({ watchScreenshots: v })} /></Row>
-            <Row label={`Double-tap ${mac ? '⌘' : 'Ctrl'}`} hint={state.doubleTap ? 'Active in any app.' : `Fallback shortcut: ${state.shortcut}.`}><Toggle label="Double-tap to capture" on={s.doubleTap} set={v => save({ doubleTap: v })} /></Row>
-            <Row label="Shortcut" hint="Works in any app."><kbd>{state.shortcut}</kbd></Row>
-            <Row label="Prompt for a note" hint="Show an optional one-line note field after capture."><Toggle label="Prompt for a note after capture" on={s.askWhy} set={v => save({ askWhy: v })} /></Row>
-            {!cant && <Row label="Auto-capture cadence" hint="Interval while a watched app is active; duplicates are skipped.">
+            <Row label="Pick up screenshots" hint={mac ? '⇧⌘4 / ⇧⌘5' : win ? 'Win+Shift+S' : 'Screenshot key'}><Toggle label="Pick up my screenshots" on={s.watchScreenshots} set={v => save({ watchScreenshots: v })} /></Row>
+            <Row label={`Double-tap ${mac ? '⌘' : 'Ctrl'}`} hint={state.doubleTap ? 'Active anywhere' : `Fallback: ${state.shortcut}`}><Toggle label="Double-tap to capture" on={s.doubleTap} set={v => save({ doubleTap: v })} /></Row>
+            <Row label="Shortcut" hint="Works anywhere"><kbd>{state.shortcut}</kbd></Row>
+            <Row label="Prompt for a note" hint="Optional one-line note after capture"><Toggle label="Prompt for a note after capture" on={s.askWhy} set={v => save({ askWhy: v })} /></Row>
+            {!cant && <Row label="Auto-capture cadence" hint="Skips duplicates">
               <Choose label="Automatic capture every" value={s.autoMinutes} disabled={s.mode === 'off'} options={[5, 10, 15, 30].map(m => [m, `${m} minutes`] as const)} set={m => save({ autoMinutes: m })} />
             </Row>}
-            {!cant && <Row label="Watched apps" hint="Comma-separated app names for automatic capture.">
+            {!cant && <Row label="Watched apps" hint="Comma-separated names">
               <input className="wide" aria-label="Watched apps" value={apps} spellCheck={false} onChange={e => setApps(e.target.value)} onBlur={() => save({ workApps: apps.split(',').map(a => a.trim()).filter(Boolean) })} />
             </Row>}
-            {!cant && s.mode === 'remind' && <Row label="Daily reminder cap" hint="Dismissing a prompt increases the wait before the next.">
+            {!cant && s.mode === 'remind' && <Row label="Daily reminder cap" hint="Dismissing slows future prompts">
               <Choose label="Reminders a day, at most" value={s.nudgeDailyLimit} options={[1, 2, 3].map(n => [n, String(n)] as const)} set={n => save({ nudgeDailyLimit: n })} />
             </Row>}
-            <Row label="Weekly digest" hint="Optional weekly reminder to revisit recent saves.">
+            <Row label="Weekly digest" hint="Revisit recent saves">
               {s.weeklyReview && <><Choose label="Day of the digest" value={s.reviewDay} options={days.map((d, i) => [i, d] as const)} set={d => save({ reviewDay: d })} />
                 <Choose label="Hour of the digest" value={s.reviewHour} options={[9, 12, 15, 16, 17, 18].map(h => [h, `${h}:00`] as const)} set={h => save({ reviewHour: h })} /></>}
               <Toggle label="Weekly digest" on={s.weeklyReview} set={v => save({ weeklyReview: v })} />
             </Row>
-            {mac && !state.screenAccess && <Row label="Screen Recording" hint="Required for area capture and screen recordings."><button className="btn" onClick={() => call('openScreenSettings')}>Open System Settings</button></Row>}
+            {mac && !state.screenAccess && <Row label="Screen Recording" hint="Needed for area capture"><button className="btn" onClick={() => call('openScreenSettings')}>Open System Settings</button></Row>}
           </> })}
 
-          {!(onWeb && narrow) && Section({ id: 'agents', note: 'Connect AI tools via MCP or enable optional local descriptions.', children: <>
+          {!(onWeb && narrow) && Section({ id: 'agents', children: <>
             <AgentAccess state={state} toast={toast} />
             {!onWeb && <>
-              <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off. Nothing leaves your computer.' : 'Uses your API key to describe items and answer Ask queries.'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
+              <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off · Local only' : 'Uses your API key'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
               {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
             </>}
           </> })}
 
-          {onWeb && Section({ id: 'archive', note: 'Synced privately with your account and cached offline.', children: <>
+          {onWeb && Section({ id: 'archive', children: <>
             <Row label="Contents" hint={inIt(state)} />
             <Row label="Sync status" hint={statusLine(state.sync) || 'Up to date'} />
           </> })}
-          {!onWeb && Section({ id: 'archive', note: 'Plain files on disk. Back up, move, or export anytime.', children: <>
-            <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open folder</button></Row>
+          {!onWeb && Section({ id: 'archive', children: <>
+            <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open</button></Row>
             <Row label="Contents" hint={inIt(state)} />
-            <Row label="Margin archive" hint="Import an existing Margin folder without modifying it."><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} items imported`); }}>Import…</button></Row>
-            <Row label="Figma token" hint={`Optional personal read token for named versions. ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
+            <Row label="Margin archive" hint="Import without modifying originals"><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} items imported`); }}>Import…</button></Row>
+            <Row label="Figma token" hint={`Personal read token · ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
           </> })}
 
           {Section({ id: 'about', children: <>
-            <Row label={`Ghast ${state.version}`} hint={update ? update.text : onWeb ? 'Web app' : state.platform === 'darwin' ? 'macOS' : state.platform === 'win32' ? 'Windows' : 'Linux'}>{update && <button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button>}</Row>
-            {state.update && (state.update.mode !== 'off' || s.updates === false) && <Row label="Check for updates" hint="Checks GitHub releases without sending library data."><Toggle label="Look for new versions" on={s.updates !== false} set={v => save({ updates: v })} /></Row>}
+            <Row label={`Ghast ${state.version}`} hint={update ? update.text : onWeb ? 'Web' : state.platform === 'darwin' ? 'macOS' : state.platform === 'win32' ? 'Windows' : 'Linux'}>{update && <button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button>}</Row>
+            {state.update && (state.update.mode !== 'off' || s.updates === false) && <Row label="Check for updates" hint="GitHub releases only"><Toggle label="Look for new versions" on={s.updates !== false} set={v => save({ updates: v })} /></Row>}
             <TeamsRows state={state} onTeam={id => onTeam?.(id)} toast={toast} />
           </> })}
 
-          {onWeb && <OnComputer>Automatic capture, shortcuts, and local API keys live in the desktop app.</OnComputer>}
-          <p className="set-foot"><Mark size={12} /> Local-first. Everything stays private unless you share it.</p>
+          {onWeb && <OnComputer>Desktop app adds global capture and local folders.</OnComputer>}
+          <p className="set-foot"><Mark size={12} /> Private by default.</p>
         </div>
       </div>
     </div>
@@ -324,14 +322,14 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
   );
 }
 
-const bytes = (n: number) => n >= 1024 ** 3 ? `${+(n / 1024 ** 3).toFixed(1)} GB` : n >= 1024 ** 2 ? `${Math.round(n / 1024 ** 2)} MB` : n > 0 ? `${Math.max(1, Math.round(n / 1024))} KB` : 'Nothing yet';
+const bytes = (n: number) => n >= 1024 ** 3 ? `${+(n / 1024 ** 3).toFixed(1)} GB` : n >= 1024 ** 2 ? `${Math.round(n / 1024 ** 2)} MB` : n > 0 ? `${Math.max(1, Math.round(n / 1024))} KB` : '0 MB';
 
 /** What the archive holds, separating the person's own items from shipped examples. */
 function inIt(state: AppState): string {
   const shipped = state.entries.filter(e => e.example).length, mine = state.entries.length - shipped;
   const projects = state.projects.filter(p => !p.example).length;
-  const yours = `${mine.toLocaleString()} ${mine === 1 ? 'item' : 'items'} across ${projects} ${projects === 1 ? 'collection' : 'collections'}`;
-  return shipped ? `${yours} (plus ${shipped.toLocaleString()} example items).` : `${yours}.`;
+  const yours = `${mine.toLocaleString()} ${mine === 1 ? 'item' : 'items'} · ${projects} ${projects === 1 ? 'collection' : 'collections'}`;
+  return shipped ? `${yours} (+ ${shipped.toLocaleString()} examples)` : yours;
 }
 
 /** The reasons a service takes a report under, in words. One it names that isn't here is shown as it is. */
@@ -383,17 +381,20 @@ function AccountRows({ host, handle, toast }: { host: string; handle: string; to
     if (r?.emailVerified) { load(); return toast('Already confirmed'); }
     setSent(true); toast(`Confirmation link sent to ${mine?.email}`);
   };
+  const storageHint = mine?.limits?.archiveBytes
+    ? `${bytes(mine.usage?.archiveBytes ?? 0)} of ${bytes(mine.limits.archiveBytes)} free · $0.05/GB/mo extra`
+    : '10 GB free · $0.05/GB/mo extra';
   return <>
-    {mine && <Row label="Email" hint={mine.emailVerified ? `${mine.email} · Confirmed` : mail === false ? mine.email : sent ? `${mine.email} · Link sent` : `${mine.email} · Unconfirmed`}>
-      {!mine.emailVerified && mail && <button className="btn" disabled={sent} onClick={again}>{sent ? 'Sent' : 'Resend link'}</button>}
+    {mine && <Row label="Email" hint={mine.emailVerified ? `${mine.email} · Verified` : mail === false ? mine.email : sent ? `${mine.email} · Link sent` : `${mine.email} · Unverified`}>
+      {!mine.emailVerified && mail && <button className="btn" disabled={sent} onClick={again}>{sent ? 'Sent' : 'Resend'}</button>}
     </Row>}
-    {mine?.limits?.archiveBytes ? <Row label="Storage used" hint={`${bytes(mine.usage?.archiveBytes ?? 0)} of ${bytes(mine.limits.archiveBytes)}`} /> : null}
-    <Row label="Password" hint="Signs out all other devices."><button className="btn" onClick={() => setSheet('password')}>Change…</button></Row>
-    <Row label="Sign out" hint={onWeb ? 'Clears this browser session. Your account stays intact.' : 'Disconnects this computer. Local files stay untouched.'}>
+    <Row label="Storage" hint={storageHint} />
+    <Row label="Password" hint="Signs out other devices"><button className="btn" onClick={() => setSheet('password')}>Change…</button></Row>
+    <Row label="Sign out">
       <button className="btn quiet" onClick={async () => { const r = await call('signOutEverywhere'); toast(r?.error ?? 'Signed out everywhere'); }}>Everywhere</button>
       <button className="btn" onClick={async () => { await call('signOut'); toast('Signed out'); }}>Sign out</button>
     </Row>
-    <Row label="Delete account" hint={`Permanently removes @${handle} and synced data from ${host}.`}><button className="btn danger" onClick={() => setSheet('delete')}>Delete…</button></Row>
+    <Row label="Delete account" hint={`Removes @${handle} and synced data`}><button className="btn danger" onClick={() => setSheet('delete')}>Delete…</button></Row>
     {/* Drawn at the top of the page, not inside the row that opened them, so they look like every other sheet. */}
     {sheet === 'password' && createPortal(<PasswordSheet onClose={() => setSheet(null)} toast={toast} />, document.body)}
     {sheet === 'delete' && createPortal(<DeleteAccountSheet handle={handle} host={host} onClose={() => setSheet(null)} toast={toast} />, document.body)}

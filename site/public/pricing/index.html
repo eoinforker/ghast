@@ -24,7 +24,7 @@
 <link rel="preload" href="/fonts/diatype-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/allo-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/gramercy-fine-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.c9974948.css">
+<link rel="stylesheet" href="/assets/site.dc2cd288.css">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('ghast-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
 </head>
 <body class="">
@@ -58,32 +58,82 @@
 
 <main id="main">
 <section class="page-hero">
-  <h1>Free forever. Extra storage is $0.05 / GB / month.</h1>
-  <div class="object print">
-    <img class="photo" src="/photos/students.webp" width="1100" height="840" alt="A sheet of ink portraits: a painter’s students drawn together, about thirty faces, each one different." fetchpriority="high">
-  </div>
-  <p class="lede">Every feature in Ghast is free for everyone. Keep unlimited items on your device and sync 10 GB free across web, phone, and desktop. Past 10 GB, extra synced storage is $0.05 per GB per month at cost &mdash; instead of a $7&ndash;$12/month paywall.</p>
+  <p class="br-kicker">Pricing</p>
+  <h1>Free forever. Pay only for extra space.</h1>
+  <p class="lede">Every feature in Ghast is free for everyone. Unlimited local storage and 10 GB synced free across web, phone, and desktop &mdash; extra space is $0.05 / GB / month at cost.</p>
 </section>
-<div class="price-list">
-  <ul class="prices">
-    <li><span><b>Ghast</b> Visual grids, freeform boards, video &amp; GIFs, link-in-bio gardens, imports &amp; optional notes</span><b>Free, forever</b></li>
-    <li><span><b>Local library</b> On your computer, on your own disk</span><b>Unlimited</b></li>
-    <li><span><b>Synced account</b> Across browser, iPhone, Android, and desktop</span><b>10 GB free</b></li>
-    <li><span><b>Extra synced storage</b> Past 10 GB, billed at cost (vs. $7&ndash;$12/mo elsewhere)</span><b>$0.05 / GB / month</b></li>
-  </ul>
-</div>
-<section class="page">
-  <div class="prose">
-    <h2>What at cost means</h2>
-    <p>Storage is the one thing that costs us more as your library grows, so it is the one thing you ever pay for: $0.05 / GB / month past your free 10 GB, with nothing on top. It buys room, never features &mdash; no 200-block cap, no ads, no expiring trial, and nothing held back behind a paid tier.</p>
-    <p>Self-serve storage top-ups are coming soon. Until they are live, a full account pauses sync and loses nothing: everything stays safe on your device and sync resumes once there is room. Public boards and link-in-bio gardens you publish are free as well, up to 2 GB of media.</p>
 
-    <figure class="pic tall"><img src="/photos/forker-cafe-window.webp" width="1280" height="1600" alt="Two people at an open café window over the Bosphorus at dusk, a ferry crossing to the far shore." loading="lazy"><figcaption>Two people at one open window, and the same water in front of both.</figcaption></figure>
-    <h2 id="preview">Shared collections &amp; teams</h2>
-    <p>Collaborative spaces are in preview and free, with no card asked for. Nothing of yours is shared until you choose &mdash; one collection, board, or public garden at a time &mdash; and everything stays in your own archive.</p>
-    <p>Not built yet: self-serve storage billing, SAML (single sign-on works with OpenID Connect), SCIM, and an admin console for self-hosters. The <a href="/privacy/">privacy draft</a> and the <a href="/terms/">terms draft</a> cover the service your account lives on.</p>
+<section class="pr-grid" aria-label="Pricing overview">
+  <div class="pr-tier pr-free">
+    <div class="pr-tier-top">
+      <span class="br-num">01 &middot; Free forever</span>
+      <h2>Ghast</h2>
+      <div class="pr-figure"><strong>$0</strong><span>forever</span></div>
+      <p class="pr-desc">Every feature unlocked from day one. No 200-block cap, no ads, no expiring trial.</p>
+    </div>
+    <ul class="pr-list">
+      <li><b>Unlimited local library</b> on your own device</li>
+      <li><b>10 GB synced free</b> across browser, iPhone, Android &amp; desktop</li>
+      <li><b>Visual grids, freeform boards, video &amp; GIFs</b> at their true proportions</li>
+      <li><b>Live link-in-bio gardens &amp; public rooms</b> (up to 2 GB of media)</li>
+      <li><b>1-click imports, Markdown/JSON exports &amp; optional MCP</b></li>
+    </ul>
+  </div>
+
+  <div class="pr-tier">
+    <div class="pr-tier-top">
+      <span class="br-num">02 &middot; Extra space</span>
+      <h2>At-cost storage</h2>
+      <div class="pr-figure"><strong>$0.05</strong><span>/ GB / month</span></div>
+      <p class="pr-desc">Past 10 GB, you pay strictly for storage &mdash; never for features, privacy, or seats.</p>
+    </div>
+    <ul class="pr-list">
+      <li><b>100 GB synced is $4.50 / mo</b> (instead of $7&ndash;$12/mo elsewhere)</li>
+      <li><b>Buys room, never features</b> &mdash; nothing is ever gated behind a tier</li>
+      <li><b>Safe when full</b> &mdash; sync pauses cleanly and your device keeps everything</li>
+      <li><b>Self-serve storage top-ups</b> arriving soon</li>
+      <li><b>Collaborative spaces</b> included free during preview</li>
+    </ul>
   </div>
 </section>
+
+<div class="br-wrap">
+  <section class="br-sec" aria-labelledby="terms-h">
+    <header class="br-head">
+      <span class="br-idx">03</span>
+      <div>
+        <h2 id="terms-h">Plain terms, no tricks</h2>
+        <p class="br-sub">Storage is the one thing that costs us more as your archive grows, so it is the one thing you ever pay for.</p>
+      </div>
+    </header>
+    <div class="sub-split">
+      <article>
+        <figure class="sub-plate">
+          <img class="photo" src="/photos/forker-cafe-window.webp" width="1280" height="1600" alt="Two people at an open café window over the Bosphorus at dusk, a ferry crossing to the far shore." loading="lazy">
+          <figcaption>Two people at one open window, and the same water in front of both.</figcaption>
+        </figure>
+      </article>
+      <div class="sub-rows">
+        <div class="sub-row">
+          <span class="br-num">01</span>
+          <h3>What at cost means</h3>
+          <p>Past your free 10 GB, extra synced storage is $0.05 / GB / month with nothing on top. Self-serve storage top-ups are coming soon; until they are live, a full account pauses sync and loses nothing on your device.</p>
+        </div>
+        <div class="sub-row">
+          <span class="br-num">02</span>
+          <h3>Public boards &amp; gardens</h3>
+          <p>Everything starts private. Whenever you choose, publish a collection, freeform board, or link-in-bio garden at its own address for free (up to 2 GB of media), with zero ads and zero tracking.</p>
+        </div>
+        <div class="sub-row" id="preview">
+          <span class="br-num">03</span>
+          <h3>Teams preview</h3>
+          <p>Shared collections and collaborative spaces are free during preview, with no card asked for. Still ahead: self-serve storage billing, SAML (OIDC already works), SCIM, and a self-hoster admin console. Read our <a href="/privacy/">privacy draft</a> and <a href="/terms/">terms draft</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
 <section class="call last" aria-label="Get Ghast">
   <a class="soft" href="/download/"><video class="soft-ph" width="1082" height="864" muted loop playsinline preload="none" poster="/photos/guests/bocai-12-matcha.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/photos/guests/bocai-12-matcha.mp4" type="video/mp4"></video><span>Get Ghast</span></a>
   <p>Free forever &middot; 10 GB synced &middot; $0.05/GB/mo at cost.</p>

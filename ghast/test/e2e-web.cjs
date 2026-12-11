@@ -248,7 +248,7 @@ const PASSWORD = 'correct horse battery';
     await mira.page.locator('.set-nav button', { hasText: 'Archive' }).click();
     await until('says it is offline in words', async () => /Sync status[\s\S]*Offline, will catch up/.test(await mira.page.locator('.settings').innerText()));
     await mira.page.locator('.set-nav button', { hasText: 'General' }).click();
-    assert.match(await mira.page.locator('.settings').innerText(), /Add storage[\s\S]*Coming soon/);
+    assert.match(await mira.page.locator('.settings').innerText(), /Storage[\s\S]*\$0\.05\/GB\/mo extra/);
     await mira.page.keyboard.press('Escape'); await until('settings closed', async () => !(await mira.page.locator('.settings').count()));
     // Closed and opened again with no connection: the page, the archive and the pictures added here are all still there.
     await mira.page.reload(); await mira.page.waitForSelector('.app.web .topbar');

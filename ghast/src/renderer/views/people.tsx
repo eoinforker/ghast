@@ -114,9 +114,9 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
     </>;
   }
   if (!base) return (
-    <Empty title="Not connected to a Ghast service">
-      <p className="quiet">Public rooms live on a Ghast service. Sign in with its address to see other people’s rooms and publish your own. Everything else in Ghast works without one.</p>
-      <button className="btn primary" onClick={onAccount}>Sign in or create an account</button>
+    <Empty title="Sign in to explore">
+      <p className="quiet">Public gardens live on a Ghast service.</p>
+      <button className="btn primary" onClick={onAccount}>Sign in</button>
     </Empty>
   );
   const me = state.account;
@@ -128,23 +128,23 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
       </div>}
       {offline ? <span className="people-state"><i className="off" />Offline</span>
         : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{host(me.url)}</span>}</button>
-        : <span className="people-state"><i />{onWeb ? 'Browsing without an account' : `Looking around ${host(base)} without an account`}<button className="link" onClick={onAccount}>Sign in</button></span>}
+        : <span className="people-state"><i />Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>}
     </div>
   );
-  if (offline) return <>{bar}<Empty title="No connection">
-    <p className="quiet">Other people’s rooms are on {host(base)}, and this computer is offline. Your own projects, rooms and blocks are all here and work as usual. This page fills in again when the connection is back.</p>
+  if (offline) return <>{bar}<Empty title="Offline">
+    <p className="quiet">Your library works offline. Shared gardens return when connected.</p>
     <button className="btn" onClick={() => setTick(tick + 1)}>Try again</button>
   </Empty></>;
-  if ((ended || state.sessionEnded) && !signedIn) return <>{bar}<Empty title="Signed out">
-    <p className="quiet">{host(base)} no longer recognises this computer’s session. Nothing was lost: your rooms stay here, and the public ones stay public.</p>
-    <button className="btn primary" onClick={onAccount}>Sign in again</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); go({ at: 'explore' }); }}>Look around instead</button>
+  if ((ended || state.sessionEnded) && !signedIn) return <>{bar}<Empty title="Session ended">
+    <p className="quiet">Sign in again to sync. Nothing was lost.</p>
+    <button className="btn primary" onClick={onAccount}>Sign in</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); go({ at: 'explore' }); }}>Browse Explore</button>
   </Empty></>;
   // A project's process reads its own address, and says itself when it isn't there.
   if (where.at === 'process') return <>{bar}<ProcessView key={where.handle + '/' + where.slug} handle={where.handle} slug={where.slug} state={state} back={() => go({ at: 'person', handle: where.handle })} /></>;
-  if (where.at === 'following' && !signedIn) return <>{bar}<Empty title="Sign in to follow people"><p className="quiet">Following is a list you make yourself. It needs an account to be kept against. Explore works without one.</p><button className="btn primary" onClick={onAccount}>Sign in or create an account</button></Empty></>;
+  if (where.at === 'following' && !signedIn) return <>{bar}<Empty title="Sign in to follow people"><p className="quiet">Follow people to see their published gardens here.</p><button className="btn primary" onClick={onAccount}>Sign in</button></Empty></>;
   if (error) return <>{bar}{
-    code === 'missing' ? <Empty title={where.at === 'person' ? 'Nobody by that name' : where.at === 'block' ? 'That block isn’t public any more' : 'That room isn’t public any more'}><p className="quiet">It may have been made private, renamed or taken down.</p><button className="btn" onClick={() => go(where.at === 'block' ? { at: 'room', handle: where.handle, slug: where.slug } : where.at === 'room' ? { at: 'person', handle: where.handle } : { at: 'explore' })}>{where.at === 'block' ? 'Back to the room' : where.at === 'room' ? `See @${where.handle}` : 'Back to Explore'}</button></Empty>
-    : <Empty title={code === 'unreachable' ? `Couldn’t reach ${host(base)}` : 'The service said no'}><p className="quiet">{error}{code === 'unreachable' ? ' Nothing of yours depends on it: your archive is on this computer.' : ''}</p><button className="btn" onClick={() => setTick(tick + 1)}>Try again</button></Empty>
+    code === 'missing' ? <Empty title={where.at === 'person' ? 'Nobody by that name' : where.at === 'block' ? 'Item no longer public' : 'Collection no longer public'}><p className="quiet">It may have been made private, renamed, or removed.</p><button className="btn" onClick={() => go(where.at === 'block' ? { at: 'room', handle: where.handle, slug: where.slug } : where.at === 'room' ? { at: 'person', handle: where.handle } : { at: 'explore' })}>{where.at === 'block' ? 'Back to collection' : where.at === 'room' ? `See @${where.handle}` : 'Back to Explore'}</button></Empty>
+    : <Empty title={code === 'unreachable' ? `Couldn’t reach ${host(base)}` : 'Could not load'}><p className="quiet">{error}{code === 'unreachable' ? ' Your local library is unaffected.' : ''}</p><button className="btn" onClick={() => setTick(tick + 1)}>Try again</button></Empty>
   }</>;
   if (loading || !data) return <>{bar}<Skeleton kind="covers" n={6} label={`Fetching from ${host(base)}`} /></>;
 
@@ -164,8 +164,9 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
           ))}
         </section>
       ) : <section className="chans">{list.map(r => <Chan key={r.handle + r.slug} r={r} owner go={go} />)}</section>)
-        : <Empty title={where.at === 'following' ? 'This is empty on purpose' : 'No public rooms yet'}>
-            <p className="quiet">{where.at === 'following' ? 'Ghast won’t suggest people to fill it. Follow someone from their room and what they publish shows up here.' : 'Make one of your rooms public and it’s the first.'}</p>
+        : <Empty title={where.at === 'following' ? 'Not following anyone yet' : 'No public gardens yet'}>
+            <p className="quiet">{where.at === 'following' ? 'People you follow appear here.' : 'Publish any collection to share it here.'}</p>
+            {where.at === 'following' && <button className="btn" onClick={() => go({ at: 'explore' })}>Explore gardens</button>}
           </Empty>}
     </>;
   }
@@ -194,7 +195,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
       {r.note && <p className="g-note">{r.note}</p>}
       <div className="row">
         <button className="btn" onClick={() => call('openExternal', `${base}/${r.handle}/${r.slug}`)}><Icon d={I.out} size={14} />Open on the web</button>
-        <span className="quiet small">{count(r.count, 'block')}{mine ? ' · your public room, as others see it' : ' · open a block to keep it'}</span>
+        <span className="quiet small">{count(r.count, 'block')}{mine ? ' · public view' : ''}</span>
         {!mine && <button className="link room-report" onClick={() => setReporting(true)}>Report</button>}
       </div>
     </header>
@@ -264,7 +265,7 @@ function RemoteBlock({ v, state, rooms, go, keep }: { v: RView; state: AppState;
             {b.w && b.h ? <><dt>Dimensions</dt><dd>{b.w} × {b.h}</dd></> : null}
             {b.via && <><dt>First kept by</dt><dd><button className="link" onClick={() => go({ at: 'block', ...b.via! })}>@{b.via.handle}</button></dd></>}
           </dl>
-          {mine ? <p className="quiet small rb-mine">This is your block, as others see it. Change it in your own room and choose Update public room.</p> : (
+          {mine ? <p className="quiet small rb-mine">Public view of your item. Edit it in your library.</p> : (
             <div className="rb-keep">
               <button className="btn primary" disabled={busy || kept.includes('')} onClick={() => take()}>{kept.includes('') ? `Kept in ${state.settings.currentProject}` : <><Icon d={I.plus} size={14} />Keep in {state.settings.currentProject}</>}</button>
               {web && <button className="btn" onClick={() => call('openExternal', web)}><Icon d={I.out} size={13} />Open the link</button>}
@@ -272,7 +273,7 @@ function RemoteBlock({ v, state, rooms, go, keep }: { v: RView; state: AppState;
                 <label className="f-label">Or keep it in a room</label>
                 {rooms.map(room => <button key={room.id} className={`pop-row check ${kept.includes(room.id) ? 'on' : ''}`} disabled={busy || kept.includes(room.id)} onClick={() => take(room.id)}><span>{room.title}</span><em>{room.ids.length}</em></button>)}
               </>}
-              <p className="quiet small">A copy lands in your archive, marked as @{(b.via ?? r).handle}’s. {state.account ? 'If you put it in a public room of yours, it is counted here as a connection.' : 'Keeping needs no account.'}</p>
+              <p className="quiet small">Saved to your library, credited to @{(b.via ?? r).handle}.</p>
             </div>
           )}
           <div className="f-tabs"><button className="on">Connections <em>{1 + v.rooms.length}</em></button></div>

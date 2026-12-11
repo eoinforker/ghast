@@ -24,7 +24,7 @@
 <link rel="preload" href="/fonts/diatype-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/allo-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/gramercy-fine-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.c9974948.css">
+<link rel="stylesheet" href="/assets/site.dc2cd288.css">
 <script>(function(r){r.classList.add('js');try{var t=localStorage.getItem('ghast-theme');if(t==='light'||t==='dark')r.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)</script>
 </head>
 <body class="">
@@ -58,51 +58,92 @@
 
 <main id="main">
 <section class="page-hero">
+  <p class="br-kicker"><a href="/compare/">Compare</a> &middot; Figma</p>
   <h1>Ghast or Figma&rsquo;s version history?</h1>
-  <p class="lede">Figma&rsquo;s version history keeps every state of one file. Ghast is free forever (10 GB synced, $0.05/GB/mo at cost), gathers references from everywhere into grids, boards, and live gardens, and remembers the calls you made.</p>
-  <div class="chain" aria-label="One example from Glasshouse, followed from a capture and a decision to what an agent reads">
-    <p class="ch-intro">A turn in Glasshouse, Ghast&rsquo;s starter archive. Figma holds every saved state of a file. Ghast holds the moment two inks beat full colour &mdash; beside the references that inspired it.</p>
-    <div class="ch-pair">
-      <figure class="blk"><span class="ch-k">kept</span><img src="/shots/ex-moser-roses.webp" width="720" height="719" alt="" loading="lazy" draggable="false"><figcaption><b>Woman’s Head with Roses, Moser</b><i class="why">Two colours and the paper, and the roses still read as roses.</i></figcaption></figure>
-      <div><span class="ch-k">decided</span><figure class="dec"><span class="tag">Decision</span><b>Two inks and the paper.</b><i class="why">Two inks keep the series cheap and make it look printed. The paper is the third colour.</i></figure></div>
-    </div>
-    <div class="ch-step">
-      <h2>The call it fed</h2>
-      <p class="std-say">Two inks and the paper.</p>
-      <p class="ch-from">Saved alongside the full-colour option that was considered and set aside, so nobody has to guess later.</p>
-    </div>
-    <div class="ch-step">
-      <h2>Optional MCP check for Claude or Cursor</h2>
-<pre class="ch-agent">Proposed: &ldquo;Print the June poster in full colour.&rdquo;
-
-## Breaks
-- Brings back something turned down: Chose &ldquo;Two inks and the paper&rdquo; over &ldquo;Full colour, printed digitally&rdquo; because &ldquo;Two inks keep the series cheap and make it look printed. The paper is the third colour.&rdquo; The proposal brings in colour (&ldquo;colour&rdquo;), which was considered and not chosen. Confidence: high. [ABD3394F &middot; 2026-03-08 &middot; &ldquo;Two inks keep the series cheap and make it look printed. The paper is the third colour.&rdquo;]</pre>
-      <p class="ch-from">Optional check over MCP when you connect an AI tool. Every note stays in your own words.</p>
-    </div>
-  </div>
+  <p class="lede">Figma&rsquo;s version history keeps every state of one design file. Ghast is free forever (10 GB synced, $0.05/GB/mo at cost) &mdash; gathering references from everywhere into grids, boards, and live gardens alongside the calls you made.</p>
 </section>
-<div class="cmp">
-  <section>
-    <h2>Side by side</h2>
-    <div class="rows">
-      <div><h3>Pricing &amp; access</h3><p><b>Figma</b> Free starter history caps at 30 days; full history and team libraries require paid seats.</p><p><b>Ghast</b> Free forever with unlimited local storage and 10 GB synced free across web, phone, and desktop ($0.05/GB/mo extra at cost, no seat fees).</p></div>
-      <div><h3>What it keeps</h3><p><b>Figma</b> Every state of a single design file, saved as you work so you can restore any version.</p><p><b>Ghast</b> Everything you collect from anywhere &mdash; Figma, Are.na, Instagram, Pinterest, bookmarks, photos, video clips, and GIFs &mdash; in visual grids, freeform boards, and live gardens with optional notes.</p></div>
-      <div><h3>Where it lives</h3><p><b>Figma</b> Inside the file.</p><p><b>Ghast</b> Open source, in your browser, on your phone, or in a plain folder on your computer. Connect a Figma file and its named versions arrive beside your other references.</p></div>
-      <div><h3>Reading it later</h3><p><b>Figma</b> A list of saves by date and name.</p><p><b>Ghast</b> Visual grids, freeform boards, live link-in-bio gardens, colour search, and clean Markdown/JSON exports.</p></div>
+
+<div class="br-wrap">
+  <section class="br-sec" aria-labelledby="figma-side-h">
+    <header class="br-head">
+      <span class="br-idx">01</span>
+      <div>
+        <h2 id="figma-side-h">Side by side</h2>
+        <p class="br-sub">File checkpoints inside one tool versus a lasting visual archive across every medium.</p>
+      </div>
+    </header>
+    <div class="cmp-pairs">
+      <div class="cmp-pair">
+        <span class="br-num">01</span>
+        <h3>Pricing &amp; access</h3>
+        <p><b>Figma:</b> Starter history caps at 30 days; full history and team libraries require paid seats.</p>
+        <p><span class="cmp-ghast">Ghast:</span> Free forever with unlimited local storage and 10 GB synced free across web, phone, and desktop ($0.05/GB/mo extra at cost, no seat fees).</p>
+      </div>
+      <div class="cmp-pair">
+        <span class="br-num">02</span>
+        <h3>What it keeps</h3>
+        <p><b>Figma:</b> Every saved state of a single design file so you can restore any past checkpoint.</p>
+        <p><span class="cmp-ghast">Ghast:</span> References from everywhere &mdash; Figma, Are.na, Instagram, Pinterest, bookmarks, photos, video clips, and GIFs &mdash; with optional notes.</p>
+      </div>
+      <div class="cmp-pair">
+        <span class="br-num">03</span>
+        <h3>Where it lives</h3>
+        <p><b>Figma:</b> Inside the cloud file.</p>
+        <p><span class="cmp-ghast">Ghast:</span> Open source, in your browser, on your phone, or in a plain folder on your computer. Named Figma versions can land right beside your other references.</p>
+      </div>
+      <div class="cmp-pair">
+        <span class="br-num">04</span>
+        <h3>Reading it later</h3>
+        <p><b>Figma:</b> A chronological list of saves by date and name.</p>
+        <p><span class="cmp-ghast">Ghast:</span> Visual grids, freeform boards, live link-in-bio gardens, colour search, clean Markdown/JSON exports, and optional MCP checks.</p>
+      </div>
     </div>
-    <figure class="pic tall"><img src="/photos/forker-courtyard.webp" width="1280" height="1600" alt="A stone wall with a window and open green shutters, two folding chairs, a small table and pots of plants in the sun below it." loading="lazy"><figcaption>Shutters open, two chairs out, a pot by the door. Somebody put each one there, and nothing says why.</figcaption></figure>
   </section>
-  <section class="both">
-    <h2>Where Figma is better</h2>
-    <figure class="blk"><picture><source srcset="/shots/evolution-dark.webp" media="(prefers-color-scheme: dark)"><img src="/shots/evolution-light.webp" width="2040" height="1290" loading="lazy" alt="The evolution of one design in Ghast: its versions side by side, in order, each with its reason."></picture></figure>
-    <p>Figma&rsquo;s version history is better at restoring a file exactly as it was. It is complete and automatic. Ghast does not restore Figma files and does not try.</p>
-    <p><b>Use both.</b> Let Figma keep the file states. Keep your visual references, boards, and optional notes in Ghast.</p>
+
+  <section class="br-sec" aria-labelledby="figma-both-h">
+    <header class="br-head">
+      <span class="br-idx">02</span>
+      <div>
+        <h2 id="figma-both-h">Where Figma is better</h2>
+        <p class="br-sub">Figma is built to restore an exact canvas; Ghast is built to remember why a direction stayed.</p>
+      </div>
+    </header>
+    <div class="sub-split">
+      <article>
+        <figure class="sub-plate">
+          <img class="photo" src="/photos/forker-pond.webp" width="1500" height="1001" alt="Bare trees reflected upside down in a deep blue pond, with fallen leaves on the water." loading="lazy">
+          <figcaption>Bare trees reflected in a still pond &mdash; the surface holds what passed above it.</figcaption>
+        </figure>
+      </article>
+      <div class="sub-rows">
+        <div class="sub-row">
+          <span class="br-num">01</span>
+          <h3>Exact file restoration</h3>
+          <p>Figma&rsquo;s version history is complete, automatic, and instant when you need to roll a frame back to Tuesday afternoon. Ghast does not restore Figma files and does not try.</p>
+        </div>
+        <div class="sub-row">
+          <span class="br-num">02</span>
+          <h3>Use both</h3>
+          <p>Let Figma keep every file checkpoint. Keep your visual references, moodboards, rejected directions, and optional notes in Ghast &mdash; ready to share or hand to Claude or Cursor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="br-sec" aria-labelledby="figma-more-h">
+    <header class="br-head">
+      <span class="br-idx">03</span>
+      <div>
+        <h2 id="figma-more-h">Other comparisons</h2>
+      </div>
+    </header>
+    <ul class="sub-links sub-links-2" aria-label="Compare with another tool">
+      <li><a href="/compare/are-na/"><div class="sub-links-top"><b>Ghast or Are.na?</b><i aria-hidden="true">&rarr;</i></div><span>Free forever (10 GB synced, $0.05/GB/mo at cost) vs. $7/mo after 200 blocks.</span></a></li>
+      <li><a href="/compare/sublime/"><div class="sub-links-top"><b>Ghast or Sublime?</b><i aria-hidden="true">&rarr;</i></div><span>Sublime recommends more. Ghast gives everything you collect a calm, free home.</span></a></li>
+    </ul>
   </section>
 </div>
-<ul class="others" aria-label="Compare with another tool">
-  <li><a href="/compare/are-na/"><b>Ghast or Are.na?</b><span>Free forever (10 GB synced, $0.05/GB/mo at cost) vs. $7/mo after 200 blocks.</span><i aria-hidden="true">&rarr;</i></a></li>
-  <li><a href="/compare/sublime/"><b>Ghast or Sublime?</b><span>Sublime recommends more. Ghast gives everything you collect a calm, free home.</span><i aria-hidden="true">&rarr;</i></a></li>
-</ul>
+
 <section class="call last" aria-label="Get Ghast">
   <a class="soft" href="/download/"><video class="soft-ph" width="1082" height="864" muted loop playsinline preload="none" poster="/photos/guests/bocai-12-matcha.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/photos/guests/bocai-12-matcha.mp4" type="video/mp4"></video><span>Get Ghast</span></a>
   <p>Free forever &middot; 10 GB synced &middot; $0.05/GB/mo at cost.</p>

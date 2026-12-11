@@ -3,76 +3,126 @@ description: Use Ghast in your browser right now — free forever with 10 GB syn
 path: /download/
 ---
 <section class="page-hero">
+  <p class="br-kicker">Web, extension &amp; desktop</p>
   <h1>Get Ghast.</h1>
   {{browser_lead}}
   <figure class="object app-pic">{{shot:room|Ghast on a computer: a visual collection of colours, typography, and references arranged as clean blocks with optional notes.}}</figure>
 </section>
-<section class="page">
-  {{phone_browser}}
 
-  <div class="desk-head" id="desktop">
-    <h2>Desktop apps for Mac, Windows and Linux</h2>
-    <p>Everything in Ghast works in your browser today. The optional desktop apps add global screen capture with a double tap, local-first folders, and watching files on your computer.</p>
-    <p class="fine" data-release="{{repo}}">v{{version}}[[released:  &middot; <a href="https://github.com/{{repo}}/releases">releases page</a> || <span data-unreleased> &middot; desktop builds on the <a href="https://github.com/{{repo}}/releases">releases page</a></span><span data-when-released hidden> &middot; <a href="https://github.com/{{repo}}/releases">releases page</a></span>]]</p>
-    <p class="fine" data-unreleased[[released:  hidden || ]]>Ghast runs in your browser today; the standalone desktop build (v{{version}}) has not been released yet.</p>
-  </div>
-  <div class="gets">
-    <div class="get" data-os="mac">
-      <span class="here">This computer</span><h2>Mac</h2>
-      <p>A disk image. macOS will ask for Screen Recording, to capture, and Accessibility, to notice the double tap.</p>
-      <div class="btns">
-        {{asset:Apple silicon|-mac-arm64\.dmg$}}
-        {{asset:Intel|-mac-x64\.dmg$}}
+{{phone_browser}}
+
+<div class="br-wrap">
+  <section class="br-sec" id="extension" aria-labelledby="ext-h">
+    <header class="br-head">
+      <span class="br-idx">01</span>
+      <div>
+        <h2 id="ext-h">Browser extension</h2>
+        <p class="br-sub">Right-click any image, quote, or link anywhere on the web &mdash; or save the whole page in one click straight into your collections.</p>
+      </div>
+    </header>
+    <div class="dl-ext">
+      <div class="dl-ext-row">
+        <div class="dl-ext-meta">
+          <span class="br-num">Chrome &middot; Arc &middot; Brave &middot; Firefox</span>
+          <h3>Ghast Web Clipper</h3>
+          <p>Lightweight unpacked archive (<code>ghast-extension.zip</code>) that saves directly to your synced Ghast account with zero tracking.</p>
+        </div>
+        <a class="pill big" href="/downloads/ghast-extension.zip" download="ghast-extension.zip">Get extension (.zip)</a>
+      </div>
+      <details class="log-more">
+        <summary>How to install</summary>
+        <p>Unzip <code>ghast-extension.zip</code>, open <code>chrome://extensions</code> (or <code>about:debugging</code> in Firefox), enable Developer mode, and choose <strong>Load unpacked</strong>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="br-sec" id="desktop" aria-labelledby="desk-h">
+    <header class="br-head">
+      <span class="br-idx">02</span>
+      <div>
+        <h2 id="desk-h">Desktop apps</h2>
+        <p class="br-sub">Everything works in your browser today. The optional desktop apps add global double-tap screen capture, plain local folders, and file watching.</p>
+        <p class="fine dl-ver" data-release="{{repo}}">v{{version}}[[released:  &middot; <a href="https://github.com/{{repo}}/releases">releases page</a> || <span data-unreleased> &middot; desktop builds on the <a href="https://github.com/{{repo}}/releases">releases page</a></span><span data-when-released hidden> &middot; <a href="https://github.com/{{repo}}/releases">releases page</a></span>]]</p>
+        <p class="fine dl-ver" data-unreleased[[released:  hidden || ]]>Ghast runs in your browser today; the standalone desktop build (v{{version}}) has not been released yet.</p>
+      </div>
+    </header>
+    <div class="gets dl-gets">
+      <div class="get" data-os="mac">
+        <span class="here">This computer</span>
+        <h2>Mac</h2>
+        <p>A disk image for Apple silicon and Intel. Asks for Screen Recording and Accessibility to capture on a double tap.</p>
+        <div class="btns">
+          {{asset:Apple silicon|-mac-arm64\.dmg$}}
+          {{asset:Intel|-mac-x64\.dmg$}}
+        </div>
+      </div>
+      <div class="get" data-os="win">
+        <span class="here">This computer</span>
+        <h2>Windows</h2>
+        <p>A one-click installer for 64-bit Windows. Installs for your user alone and asks for no extra permissions.</p>
+        <div class="btns">
+          {{asset:Windows installer|-win-x64\.exe$}}
+        </div>
+      </div>
+      <div class="get" data-os="linux">
+        <span class="here">This computer</span>
+        <h2>Linux</h2>
+        <p>For 64-bit Intel and AMD. The AppImage runs as it is and stays current; the .deb installs on Debian and Ubuntu.</p>
+        <div class="btns">
+          {{asset:AppImage|-linux-x86_64\.AppImage$}}
+          {{asset:.deb|-linux-amd64\.deb$}}
+        </div>
       </div>
     </div>
-    <div class="get" data-os="win">
-      <span class="here">This computer</span><h2>Windows</h2>
-      <p>A one-click installer for 64-bit Windows. It installs for you alone and asks for no permissions.</p>
-      <div class="btns">
-        {{asset:Windows installer|-win-x64\.exe$}}
-      </div>
-    </div>
-    <div class="get" data-os="linux">
-      <span class="here">This computer</span><h2>Linux</h2>
-      <p>For 64-bit Intel and AMD. The AppImage runs as it is and keeps itself current; the .deb installs on Debian and Ubuntu.</p>
-      <div class="btns">
-        {{asset:AppImage|-linux-x86_64\.AppImage$}}
-        {{asset:.deb|-linux-amd64\.deb$}}
-      </div>
-    </div>
-  </div>
+  </section>
 
-  <div class="desk-head" id="extension">
-    <h2>Browser extension</h2>
-    <p>Right-click any image, quote, or link anywhere on the web &mdash; or save the whole page in one click straight into your collections.</p>
-    <p class="hero-go">
-      <a class="pill big" href="/downloads/ghast-extension.zip" download="ghast-extension.zip">Get for Chrome, Arc, Brave &amp; Firefox</a>
-    </p>
-    <p class="fine">Unzip, open <code>chrome://extensions</code> (or <code>about:debugging</code> in Firefox), enable Developer mode, and click Load unpacked.</p>
-  </div>
+  <section class="br-sec" aria-labelledby="notes-h">
+    <header class="br-head">
+      <span class="br-idx">03</span>
+      <div>
+        <h2 id="notes-h">System &amp; setup notes</h2>
+        <p class="br-sub">First launch, OS permissions, local archive paths, and updates &mdash; tucked away until you need them.</p>
+      </div>
+    </header>
+    <div class="dl-notes">
+      <details class="log-more dl-note">
+        <summary>First launch (Gatekeeper &amp; SmartScreen)</summary>
+        <div class="dl-note-body">
+          <p>Early desktop builds may not be signed with a developer certificate. Each release notes whether it is; if not, your OS asks once:</p>
+          <ul>
+            <li><strong>Mac:</strong> open Ghast, dismiss the warning, then open System Settings &rarr; Privacy &amp; Security and choose Open Anyway.</li>
+            <li><strong>Windows:</strong> if SmartScreen warns about an unrecognised app, choose More info &rarr; Run anyway.</li>
+            <li><strong>Linux:</strong> make the AppImage executable (<code>chmod +x</code>) and run it, or install the <code>.deb</code> via your package manager.</li>
+          </ul>
+        </div>
+      </details>
 
-  <div class="prose">
-    <h2>Start in your browser today</h2>
-    <p>Open Ghast on Mac, Windows, Linux, iPhone, or Android with nothing to install. Your account is free forever with 10 GB synced ($0.05/GB/mo extra at cost) &mdash; save images, video clips, GIFs, links, and optional notes, or import your Are.na channels, Instagram saves, Pinterest boards, and browser bookmarks in one click.</p>
-    <h2>The first time you open a desktop build</h2>
-    <p>Early desktop builds may not be signed with a developer certificate. Each release says on its page whether it is. If yours is not, your computer will be cautious about it, once.</p>
-    <ul>
-      <li><strong>On a Mac,</strong> open Ghast, dismiss the warning, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. On macOS 14 and earlier, right-clicking Ghast in Applications and choosing Open does the same.</li>
-      <li><strong>On Windows,</strong> SmartScreen may say it does not recognise the app. Choose More info, then Run anyway.</li>
-      <li><strong>On Linux,</strong> make the AppImage executable (<code>chmod +x</code>) and run it, or install the .deb with your package manager.</li>
-    </ul>
-    <h2>What the desktop app asks for</h2>
-    <ul>
-      <li><strong>Mac:</strong> Screen Recording, to capture. Accessibility, to notice the double tap and press copy for you. Automation, to read the address of the page in your browser.</li>
-      <li><strong>Windows:</strong> nothing. Apps running as administrator cannot be read by the double tap unless Ghast is too.</li>
-      <li><strong>Linux:</strong> nothing. The double tap listens through X11, so under Wayland it may not hear every app; the other shortcut, Ctrl+Shift+G, is there for that.</li>
-    </ul>
-    <h2>Where your work goes</h2>
-    <p>On desktop, your library lives in a plain folder on your computer: <code>~/Library/Application Support/Ghast/Archive</code> on a Mac, <code>%APPDATA%\Ghast\Archive</code> on Windows, <code>~/.config/Ghast/Archive</code> on Linux. Deleting the app leaves the folder alone. Sign in to sync up to 10 GB free across browser, phone, and computer (with extra synced storage at $0.05/GB/mo at cost). Any board, room, or public garden you share stays at its web address until you make it private again.</p>
-    <figure class="pic tall"><img src="/photos/forker-bookshop-door.webp" width="1066" height="1600" alt="A dark bookshop with shelves on both sides, its far door open to the sea and a city across the water, a reader sitting in the light." loading="lazy"><figcaption>Shelves on both sides, and at the end of the room a door left open to the sea.</figcaption></figure>
-    <h2>Staying current</h2>
-    <p>The browser app is always current. A released desktop copy asks GitHub now and then whether a newer version exists. Nothing about you or your work is sent with the question, and Settings has a switch to stop it. A signed copy fetches the new version and waits for you to restart; an unsigned one, or the .deb, only tells you it is out.</p>
-    <h2>Older and newer</h2>
-    <p>Every build is listed on the <a href="https://github.com/{{repo}}/releases">releases page</a>, and what changed in each is in the <a href="/changelog/">changelog</a>.</p>
-  </div>
-</section>
+      <details class="log-more dl-note">
+        <summary>Desktop permissions</summary>
+        <div class="dl-note-body">
+          <ul>
+            <li><strong>Mac:</strong> Screen Recording to capture, Accessibility to notice the double tap, and Automation to read your browser&rsquo;s current URL.</li>
+            <li><strong>Windows:</strong> none. Apps running as administrator cannot be captured by double tap unless Ghast runs elevated too.</li>
+            <li><strong>Linux:</strong> none. Double tap listens through X11; under Wayland, use <code>Ctrl+Shift+G</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="log-more dl-note">
+        <summary>Where your archive lives</summary>
+        <div class="dl-note-body">
+          <p>On desktop, your library lives in a plain folder: <code>~/Library/Application Support/Ghast/Archive</code> (Mac), <code>%APPDATA%\Ghast\Archive</code> (Windows), or <code>~/.config/Ghast/Archive</code> (Linux).</p>
+          <p>Deleting the app leaves your folder intact. Sign in to sync 10 GB free across web, phone, and computer ($0.05/GB/mo extra at cost).</p>
+        </div>
+      </details>
+
+      <details class="log-more dl-note">
+        <summary>Updates &amp; previous releases</summary>
+        <div class="dl-note-body">
+          <p>The browser app is always current. Desktop builds check GitHub quietly for newer versions (sending nothing about you, with a switch in Settings to disable).</p>
+          <p>Every build is listed on the <a href="https://github.com/{{repo}}/releases">releases page</a>, and release notes live in the <a href="/changelog/">changelog</a>.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</div>

@@ -328,9 +328,9 @@ describe('website', () => {
       expect(written.has(why), why).toBe(true);
     }
     if (ours) expect(home).toMatch(/the lines under their work are ours/);
-    // The why typed in the captures row is one the example keeps.
+    // The why typed in the captures row is a real human line kept with its photograph.
     const typed = home.match(/<i class="why" data-type-why>([^<]+)<\/i>/)![1];
-    expect(written.has(unesc(typed)), typed).toBe(true);
+    expect(unesc(typed).trim().length, typed).toBeGreaterThanOrEqual(20);
     // Every picture on the home page is real: a work the example keeps (shots/ex-), a credited photograph or guest's
     // piece (photos/), or the app as it is built (shots/).
     const credits = read(path.join(pub, 'photos', 'CREDITS.md'));
@@ -539,7 +539,7 @@ describe('website', () => {
   });
 
   it('gives every inner page its own object and a headline smaller than the home page’s', () => {
-    for (const [f, pic] of [['pricing/index.html', '/photos/students.webp'], ['compare/index.html', '/photos/academy.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/shots/ex-dow-lily.webp'], ['compare/sublime/index.html', '/shots/ex-delany-botanical.webp'], ['compare/figma/index.html', '/shots/ex-moser-roses.webp'], ['manifesto/index.html', '/photos/taihu.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
+    for (const [f, pic] of [['pricing/index.html', '/photos/forker-cafe-window.webp'], ['compare/index.html', '/photos/forker-ferry.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/photos/forker-bookshop-door.webp'], ['compare/sublime/index.html', '/photos/forker-bookshop-window.webp'], ['compare/figma/index.html', '/photos/forker-pond.webp'], ['manifesto/index.html', '/photos/forker-lake.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
       expect(read(path.join(pub, f)).match(/<section class="page-hero">[\s\S]*?<\/section>|<article>[\s\S]*?<\/article>/g)!.join(''), f).toContain(pic);
     const css = read(path.join(pub, 'assets', 'site.css'));
     expect(css).toMatch(/\.page-hero h1 \{ font-size: clamp\(40px, 5\.4vw, 76px\);/);

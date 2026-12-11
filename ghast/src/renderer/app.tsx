@@ -877,7 +877,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   })();
   const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'Everything', recap: 'Monthly recap', shared: 'Shared', rooms: 'Shared', people: 'Shared' };
   const libTitle = LIB_NAME[lib] ?? 'Library';
-  const libHead = <LibHead title={lib === 'blocks' || lib === 'recap' ? 'Library' : libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : lib === 'shared' ? 'Shared collections, the people you follow, and your teams' : undefined} />;
+  const libHead = <LibHead title={lib === 'blocks' || lib === 'recap' ? 'Library' : libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : undefined} />;
   const goLib = (id: LibView) => { setAsked(null); setFound(null); setLib(id); setRoom(null); };
   const goTab = (id: Tab) => { setTab(id); setAsked(null); setFound(null); };
   const group = groupOf(tab);
