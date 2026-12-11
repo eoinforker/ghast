@@ -33,6 +33,12 @@ export type DiscoverySource =
   | 'unsplash'
   | 'pixabay';
 
+export interface StaffGardenCover {
+  thumbUrl: string;
+  title: string;
+  palette?: string;
+}
+
 export interface StaffGardenMeta {
   handle: GardenHandle;
   title: string;
@@ -41,6 +47,7 @@ export interface StaffGardenMeta {
   tags: string[];
   defaultQuery: string;
   count: number;
+  covers: StaffGardenCover[];
 }
 
 export interface DiscoveryItem {
@@ -132,7 +139,7 @@ export const DISCOVERY_TABLE_SQL = `CREATE TABLE IF NOT EXISTS discovery_items (
 
 const DISCOVERY_INDEX_SQL = `CREATE INDEX IF NOT EXISTS discovery_items_garden ON discovery_items (garden, kind)`;
 
-export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count'>[] = [
+export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[] = [
   {
     handle: 'light',
     title: 'Light',
@@ -1773,8 +1780,22 @@ export function createDiscover(d: DiscoverDeps) {
   async function buildGardenList(): Promise<StaffGardenMeta[]> {
     const dbCounts = await loadDbGardenCounts();
     const builtInCounts = new Map<string, number>();
+    const builtInCovers = new Map<string, StaffGardenCover[]>();
     for (const item of BUILTIN_CATALOG) {
-      if (item.garden) builtInCounts.set(item.garden, (builtInCounts.get(item.garden) ?? 0) + 1);
+      if (!item.garden) continue;
+      builtInCounts.set(item.garden, (builtInCounts.get(item.garden) ?? 0) + 1);
+      const list = builtInCovers.get(item.garden) ?? [];
+      if (list.length < 3) {
+        const thumbUrl = item.posterUrl || item.thumbUrl;
+        if (thumbUrl) {
+          list.push({
+            thumbUrl,
+            title: item.title,
+            ...(item.palette[0] ? { palette: item.palette[0] } : {}),
+          });
+          builtInCovers.set(item.garden, list);
+        }
+      }
     }
     return STAFF_GARDENS.map(g => ({
       handle: g.handle,
@@ -1784,6 +1805,7 @@ export function createDiscover(d: DiscoverDeps) {
       tags: [...g.tags],
       defaultQuery: g.defaultQuery,
       count: (builtInCounts.get(g.handle) ?? 0) + (dbCounts.get(g.handle) ?? 0),
+      covers: builtInCovers.get(g.handle) ?? [],
     }));
   }
 

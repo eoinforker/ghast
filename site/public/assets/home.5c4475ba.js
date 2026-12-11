@@ -1,7 +1,7 @@
 // Ghast home page interactions: editorial mark-why note card, 3-frame cinema search & Colour Loupe,
-// 4 colour-flood Dresser studio sheets, interactive product demos (colour, Grid/Board/Garden with
-// live grass film, 1-click import orbit, Hide AI), 2px-split garden preview modal, full-bleed exhibit,
-// and calm scroll-linked motion under html.motion when motion is not reduced.
+// 4 colour-flood Dresser studio sheets, living interactive product demos (colour, Grid/Board/Garden
+// with live gulls & sunset films, 1-click clockwise import orbit, Hide AI), 2px-split garden preview
+// modal, full-bleed exhibit, and calm scroll-linked motion under html.motion when motion is not reduced.
 (function () {
   var doc = document, root = doc.documentElement, win = window;
   var $$ = function (s, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(s)); };
@@ -146,28 +146,90 @@
     sh.addEventListener('close', function () { b.focus(); });
   });
 
-  // Section 3 Card 1: Search by colour switcher.
+  // Shared list of bento living demos wired below; auto-cycling activates only under html.motion.
+  var bentoDemos = [];
+
+  var playVidNow = function (v) {
+    if (!v || !root.classList.contains('motion')) return;
+    if (v.closest('[hidden], [aria-hidden="true"]')) return;
+    if (v.readyState >= 2) {
+      var r = v.play(); if (r && r.catch) r.catch(function () {});
+      return;
+    }
+    if (!v._arming) {
+      v._arming = true;
+      v.preload = 'auto';
+      v.addEventListener('canplay', function onReady() {
+        v._arming = false;
+        v.removeEventListener('canplay', onReady);
+        if (v._seen && !v.closest('[hidden], [aria-hidden="true"]')) {
+          var r = v.play(); if (r && r.catch) r.catch(function () {});
+        }
+      });
+    }
+  };
+
+  // Section 3 Card 1: Search by colour switcher + active Colour Loupe hex pill (2.8s cycle).
   $$('[data-colour-card]').forEach(function (card) {
     var btns = $$('[data-pick-shade]', card);
     var clusters = $$('[data-cluster]', card);
-    btns.forEach(function (btn) {
+    var loupe = card.querySelector('[data-sw-loupe]');
+    var dot = card.querySelector('[data-sw-dot]');
+    var hexEl = card.querySelector('[data-sw-hex]');
+    var nameEl = card.querySelector('[data-sw-name]');
+    var idx = 0;
+    var fadeTimer = 0;
+
+    var activate = function (nextIdx, animatePill) {
+      if (!btns.length) return;
+      idx = ((nextIdx % btns.length) + btns.length) % btns.length;
+      var btn = btns[idx];
+      var shade = btn.getAttribute('data-pick-shade') || 'amber';
+      var hex = btn.getAttribute('data-hex') || '#C96A2A';
+      var label = btn.getAttribute('data-shade-name') || shade;
+
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      clusters.forEach(function (cl) {
+        var on = cl.getAttribute('data-cluster') === shade;
+        cl.classList.toggle('is-on', on);
+        cl.setAttribute('aria-hidden', on ? 'false' : 'true');
+      });
+
+      var applyPill = function () {
+        if (dot) dot.className = 'sw-dot sw-' + shade;
+        if (hexEl) hexEl.setAttribute('data-hex', hex);
+        if (nameEl) nameEl.textContent = label;
+        if (loupe) loupe.setAttribute('aria-label', hex + ' \u00b7 ' + label);
+      };
+
+      if (animatePill && loupe && root.classList.contains('motion')) {
+        clearTimeout(fadeTimer);
+        loupe.classList.add('is-fading');
+        fadeTimer = setTimeout(function () {
+          applyPill();
+          loupe.classList.remove('is-fading');
+        }, 90);
+      } else {
+        applyPill();
+      }
+    };
+
+    var demo = { card: card, ms: 2800, step: function () { activate(idx + 1, true); }, lock: null };
+    bentoDemos.push(demo);
+
+    btns.forEach(function (btn, i) {
       btn.addEventListener('click', function () {
-        var shade = btn.getAttribute('data-pick-shade');
-        btns.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle('is-on', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        clusters.forEach(function (cl) {
-          var on = cl.getAttribute('data-cluster') === shade;
-          cl.hidden = !on;
-          cl.classList.toggle('is-on', on);
-        });
+        if (demo.lock) demo.lock();
+        activate(i, true);
       });
     });
   });
 
-  // Section 3 Card 2: Grid | Board | Garden live switcher (with looping grass film).
+  // Section 3 Card 2: Grid | Board | Garden live switcher (gulls grid film + sunset garden film, 3.6s cycle).
   $$('[data-layout-card]').forEach(function (card) {
     var btns = $$('[data-ly-mode]', card);
     var vp = card.querySelector('[data-ly-state]');
@@ -175,63 +237,153 @@
     var garden = card.querySelector('[data-ly-garden]');
     var tag = card.querySelector('[data-ly-tag]');
     if (!vp) return;
-    btns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var mode = btn.getAttribute('data-ly-mode');
+    var canvasVid = canvas ? canvas.querySelector('video.gv') : null;
+    var gardenVid = garden ? garden.querySelector('video.gv') : null;
+    var idx = 0;
+
+    var activate = function (nextIdx, animateSwap) {
+      if (!btns.length) return;
+      idx = ((nextIdx % btns.length) + btns.length) % btns.length;
+      var btn = btns[idx];
+      var prev = vp.getAttribute('data-ly-state');
+      var mode = btn.getAttribute('data-ly-mode');
+      var isGarden = mode === 'garden';
+
+      if (animateSwap && !isGarden && prev !== mode && root.classList.contains('motion')) {
+        vp.classList.add('is-swapping');
         vp.setAttribute('data-ly-state', mode);
-        var isGarden = mode === 'garden';
-        if (canvas) canvas.hidden = isGarden;
-        if (garden) {
-          garden.hidden = !isGarden;
-          var vid = garden.querySelector('video.gv');
-          if (vid && root.classList.contains('motion')) {
-            if (isGarden) {
-              vid.preload = 'auto';
-              var p = vid.play(); if (p && p.catch) p.catch(function () {});
-            } else {
-              vid.pause();
-            }
+        void vp.offsetWidth;
+        requestAnimationFrame(function () { vp.classList.remove('is-swapping'); });
+      } else {
+        vp.classList.remove('is-swapping');
+        vp.setAttribute('data-ly-state', mode);
+      }
+
+      if (canvas) {
+        canvas.classList.toggle('is-on', !isGarden);
+        canvas.setAttribute('aria-hidden', isGarden ? 'true' : 'false');
+      }
+      if (garden) {
+        garden.classList.toggle('is-on', isGarden);
+        garden.setAttribute('aria-hidden', isGarden ? 'false' : 'true');
+      }
+      if (tag && !isGarden) tag.textContent = mode === 'board' ? 'Freeform spatial board' : 'Masonry grid';
+
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+
+      if (root.classList.contains('motion')) {
+        if (isGarden) {
+          if (canvasVid) canvasVid.pause();
+          if (gardenVid) {
+            gardenVid._seen = true;
+            playVidNow(gardenVid);
+          }
+        } else {
+          if (gardenVid) gardenVid.pause();
+          if (canvasVid && (canvasVid._seen || card._bentoSeen)) {
+            canvasVid._seen = true;
+            playVidNow(canvasVid);
           }
         }
-        if (tag && !isGarden) tag.textContent = mode === 'board' ? 'Freeform spatial board' : 'Masonry grid';
-        btns.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle('is-on', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
+      }
+    };
+
+    var demo = { card: card, ms: 3600, step: function () { activate(idx + 1, true); }, lock: null };
+    bentoDemos.push(demo);
+
+    btns.forEach(function (btn, i) {
+      btn.addEventListener('click', function () {
+        if (demo.lock) demo.lock();
+        activate(i, true);
       });
     });
   });
 
-  // Section 3 Card 3: Import in one click platform orbit.
+  // Section 3 Card 3: Import in one click clockwise 6-platform orbit (1.8s cycle).
   $$('[data-import-card]').forEach(function (card) {
     var badges = $$('[data-imp-label]', card);
     var out = card.querySelector('[data-imp-out]');
-    var pick = function (b) {
-      badges.forEach(function (x) { x.classList.toggle('is-on', x === b); });
-      if (out) out.textContent = b.getAttribute('data-imp-label') || '';
+    var idx = 0;
+    var fadeTimer = 0;
+
+    var pick = function (nextIdx, animateOut) {
+      if (!badges.length) return;
+      idx = ((nextIdx % badges.length) + badges.length) % badges.length;
+      var b = badges[idx];
+      var text = b.getAttribute('data-imp-label') || '';
+      badges.forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (!out) return;
+      if (animateOut && root.classList.contains('motion')) {
+        clearTimeout(fadeTimer);
+        out.classList.add('is-fading');
+        fadeTimer = setTimeout(function () {
+          out.textContent = text;
+          out.classList.remove('is-fading');
+        }, 90);
+      } else {
+        out.textContent = text;
+      }
     };
-    badges.forEach(function (b) {
-      b.addEventListener('click', function () { pick(b); });
-      b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(b); });
-      b.addEventListener('focus', function () { pick(b); });
+
+    var demo = { card: card, ms: 1800, step: function () { pick(idx + 1, true); }, lock: null };
+    bentoDemos.push(demo);
+
+    badges.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        if (demo.lock) demo.lock();
+        pick(i, true);
+      });
+      b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pick(i, true); });
+      b.addEventListener('focus', function () { pick(i, false); });
     });
   });
 
-  // Section 3 Card 4: Hide AI (Show | Blur | Hide) segmented toggle.
+  // Section 3 Card 4: Hide AI (Show -> Blur -> Hide) segmented toggle (2.6s cycle).
   $$('[data-ai-card]').forEach(function (card) {
     var frame = card.querySelector('[data-ai-state]');
     var btns = $$('[data-ai-mode]', card);
     if (!frame) return;
-    btns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var mode = btn.getAttribute('data-ai-mode');
+    var idx = 1; // Starts on Blur in static HTML, cycles Show -> Blur -> Hide smoothly.
+
+    var activate = function (nextIdx, animateSwap) {
+      if (!btns.length) return;
+      idx = ((nextIdx % btns.length) + btns.length) % btns.length;
+      var btn = btns[idx];
+      var prev = frame.getAttribute('data-ai-state');
+      var mode = btn.getAttribute('data-ai-mode');
+
+      if (animateSwap && (mode === 'hide' || prev === 'hide') && prev !== mode && root.classList.contains('motion')) {
+        frame.classList.add('is-swapping');
         frame.setAttribute('data-ai-state', mode);
-        btns.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle('is-on', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
+        void frame.offsetWidth;
+        requestAnimationFrame(function () { frame.classList.remove('is-swapping'); });
+      } else {
+        frame.classList.remove('is-swapping');
+        frame.setAttribute('data-ai-state', mode);
+      }
+
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    };
+
+    var demo = { card: card, ms: 2600, step: function () { activate(idx + 1, true); }, lock: null };
+    bentoDemos.push(demo);
+
+    btns.forEach(function (btn, i) {
+      btn.addEventListener('click', function () {
+        if (demo.lock) demo.lock();
+        activate(i, true);
       });
     });
   });
@@ -344,30 +496,47 @@
   win.addEventListener('resize', ask);
   frame();
 
+  // Living bento auto-cyclers: run only while visible in viewport and not hovered, focused, or locked by click.
+  if (bentoDemos.length && 'IntersectionObserver' in win) {
+    var cyclers = bentoDemos.map(function (demo) {
+      var state = { demo: demo, seen: false, hovered: false, focused: false, locked: false, timer: 0 };
+      var sync = function () {
+        clearInterval(state.timer);
+        state.timer = 0;
+        if (!state.seen || state.hovered || state.focused || state.locked || doc.hidden) return;
+        state.timer = setInterval(demo.step, demo.ms);
+      };
+      state.sync = sync;
+      demo.lock = function () { state.locked = true; sync(); };
+      demo.card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { state.hovered = true; sync(); } });
+      demo.card.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { state.hovered = false; sync(); } });
+      demo.card.addEventListener('focusin', function () { state.focused = true; sync(); });
+      demo.card.addEventListener('focusout', function (e) {
+        if (!demo.card.contains(e.relatedTarget)) { state.focused = false; sync(); }
+      });
+      return state;
+    });
+    var bio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var c = cyclers.filter(function (x) { return x.demo.card === e.target; })[0];
+        if (!c) return;
+        c.seen = e.isIntersecting;
+        e.target._bentoSeen = e.isIntersecting;
+        c.sync();
+      });
+    }, { threshold: 0.25 });
+    cyclers.forEach(function (c) { bio.observe(c.demo.card); });
+    doc.addEventListener('visibilitychange', function () { cyclers.forEach(function (c) { c.sync(); }); });
+  }
+
   // Ambient muted videos play only while on screen and while motion is enabled.
   var vids = $$('video.gv');
-  var playVid = function (v) {
-    if (!v._seen) return;
-    if (v.closest('[hidden]')) return;
-    if (v.readyState >= 2) {
-      var r = v.play(); if (r && r.catch) r.catch(function () {});
-      return;
-    }
-    if (!v._arming) {
-      v._arming = true;
-      v.preload = 'auto';
-      v.addEventListener('canplay', function onReady() {
-        v.removeEventListener('canplay', onReady);
-        if (v._seen && !v.closest('[hidden]')) { var r = v.play(); if (r && r.catch) r.catch(function () {}); }
-      });
-    }
-  };
   if ('IntersectionObserver' in win) {
     var vio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target;
         v._seen = e.isIntersecting;
-        if (v._seen) playVid(v); else v.pause();
+        if (v._seen) playVidNow(v); else v.pause();
       });
     }, { rootMargin: '200px 0px', threshold: 0.05 });
     vids.forEach(function (v) { vio.observe(v); });

@@ -369,6 +369,15 @@ describe('8 Curated Staff Gardens & Day-1 Built-In Catalog', () => {
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
     expect(data.gardens.map((g: any) => g.handle)).toEqual(expectedHandles);
+    for (const g of data.gardens) {
+      expect(g.covers, g.handle).toHaveLength(3);
+      for (const c of g.covers) {
+        expect(c.thumbUrl).toMatch(/^\/api\/discover\/media\?u=/);
+        expect(typeof c.title).toBe('string');
+        expect(c.title.length).toBeGreaterThan(0);
+        expect(c.palette).toMatch(/^#[0-9a-f]{6}$/);
+      }
+    }
     expect(data.items.length).toBe(36);
     expect(new Set(data.items.map((i: any) => i.garden)).size).toBe(8);
     expect(data.arenaChannels).toEqual([]);

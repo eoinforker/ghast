@@ -162,27 +162,33 @@ class: s-home
   <div class="play-grid" role="list">
     <article class="play-card" role="listitem" data-colour-card>
       <div class="play-stage ws-colour">
+        <div class="sw-loupe" data-sw-loupe aria-live="polite">
+          <i class="sw-dot sw-amber" data-sw-dot aria-hidden="true"></i>
+          <span class="sw-hex" data-hex="#C96A2A" data-sw-hex></span>
+          <span class="sw-sep" aria-hidden="true">&middot;</span>
+          <span class="sw-name" data-sw-name>Amber</span>
+        </div>
         <div class="swatch-clusters">
           <div class="sw-cluster is-on" data-cluster="amber">
             <img class="sw-p sw-a" src="/photos/forker-poppy.webp" width="512" height="366" alt="Warm orange poppies in silver grass" loading="lazy" draggable="false">
             <img class="sw-p sw-b" src="/photos/nasa-simpson-dunes.webp" width="1200" height="1191" alt="Ochre desert dunes seen from orbit" loading="lazy" draggable="false">
             <img class="sw-p sw-c" src="/photos/nasa-murzuk.webp" width="937" height="1200" alt="Warm amber sand field bordered by dark stone" loading="lazy" draggable="false">
           </div>
-          <div class="sw-cluster" data-cluster="emerald" hidden>
+          <div class="sw-cluster" data-cluster="emerald" aria-hidden="true">
             <img class="sw-p sw-a" src="/photos/forker-leaves.webp" width="1066" height="1600" alt="Deep green leaves with silver veins" loading="lazy" draggable="false">
             <img class="sw-p sw-b" src="/photos/forker-cat-tabby.webp" width="1600" height="1066" alt="Tabby kitten framed by green leaves and grass" loading="lazy" draggable="false">
             <img class="sw-p sw-c" src="/photos/forker-palm.webp" width="400" height="600" alt="Palm frond seen through soft green foliage" loading="lazy" draggable="false">
           </div>
-          <div class="sw-cluster" data-cluster="cobalt" hidden>
+          <div class="sw-cluster" data-cluster="cobalt" aria-hidden="true">
             <img class="sw-p sw-a" src="/photos/nasa-blue-marble.webp" width="948" height="948" alt="Earth from space in deep ocean blue" loading="lazy" draggable="false">
             <img class="sw-p sw-b" src="/photos/nasa-bahamas.webp" width="1200" height="798" alt="Turquoise and cobalt ocean shoals from orbit" loading="lazy" draggable="false">
             <img class="sw-p sw-c" src="/photos/guests/bocai-arp.webp" width="1600" height="1199" alt="Cobalt and sand print identity cards" loading="lazy" draggable="false">
           </div>
         </div>
         <div class="sw-bar" role="tablist" aria-label="Choose a shade">
-          <button type="button" role="tab" aria-selected="true" class="sw-chip is-on" data-pick-shade="amber"><i class="sw-dot sw-amber" aria-hidden="true"></i>Amber</button>
-          <button type="button" role="tab" aria-selected="false" class="sw-chip" data-pick-shade="emerald"><i class="sw-dot sw-emerald" aria-hidden="true"></i>Emerald</button>
-          <button type="button" role="tab" aria-selected="false" class="sw-chip" data-pick-shade="cobalt"><i class="sw-dot sw-cobalt" aria-hidden="true"></i>Cobalt</button>
+          <button type="button" role="tab" aria-selected="true" class="sw-chip is-on" data-pick-shade="amber" data-hex="#C96A2A" data-shade-name="Amber"><i class="sw-dot sw-amber" aria-hidden="true"></i>Amber</button>
+          <button type="button" role="tab" aria-selected="false" class="sw-chip" data-pick-shade="emerald" data-hex="#2E6F52" data-shade-name="Emerald"><i class="sw-dot sw-emerald" aria-hidden="true"></i>Emerald</button>
+          <button type="button" role="tab" aria-selected="false" class="sw-chip" data-pick-shade="cobalt" data-hex="#2A5CA8" data-shade-name="Cobalt"><i class="sw-dot sw-cobalt" aria-hidden="true"></i>Cobalt</button>
         </div>
       </div>
       <h3>Search by colour</h3>
@@ -192,7 +198,7 @@ class: s-home
     <article class="play-card" role="listitem" data-layout-card>
       <div class="play-stage ws-layout">
         <div class="ly-viewport" data-ly-state="grid">
-          <div class="ly-canvas" data-ly-canvas>
+          <div class="ly-canvas is-on" data-ly-canvas>
             <div class="ly-meta">
               <span class="ly-tag" data-ly-tag>Masonry grid</span>
               <span class="ly-snap">Timeline snapshots</span>
@@ -202,7 +208,7 @@ class: s-home
                 <img src="/photos/forker-puddle.webp" width="1500" height="1000" alt="Autumn leaves reflected in a puddle" loading="lazy" draggable="false">
               </figure>
               <figure class="ly-item ly-i2">
-                <img src="/photos/forker-daisies.webp" width="1600" height="900" alt="White daisies across dark tree trunks" loading="lazy" draggable="false">
+                <video class="gv" width="720" height="1280" muted loop playsinline preload="none" poster="/photos/forker-gulls.webp" aria-label="Grey waves breaking on dark rocks, gulls wheeling over a city on the far shore" disablepictureinpicture><source src="/photos/forker-gulls.mp4" type="video/mp4"></video>
               </figure>
               <figure class="ly-item ly-i3">
                 <img src="/photos/guests/matsiutsia-beginners-guide.webp" width="700" height="700" alt="Split red and blue editorial cover" loading="lazy" draggable="false">
@@ -213,15 +219,15 @@ class: s-home
             </div>
           </div>
 
-          <div class="ly-garden" data-ly-garden hidden>
+          <div class="ly-garden" data-ly-garden aria-hidden="true">
             <div class="ly-garden-bar">
               <span class="ly-garden-path">ghast / low-sun</span>
               <span class="ly-garden-state">Public garden</span>
             </div>
             <div class="ly-garden-media">
-              <video class="gv" width="1280" height="720" muted loop playsinline preload="none" poster="/photos/forker-grass.webp" aria-label="Grass and seed heads moving against a low evening sun" disablepictureinpicture><source src="/photos/forker-grass.mp4" type="video/mp4"></video>
+              <video class="gv" width="720" height="1280" muted loop playsinline preload="none" poster="/photos/forker-sunset.webp" aria-label="The sun setting into haze over still water, its light a long gold line across the surface" disablepictureinpicture><source src="/photos/forker-sunset.mp4" type="video/mp4"></video>
             </div>
-            <p class="ly-garden-cap"><i class="why">Tall seed heads catching the last warm band of sun along the ground.</i></p>
+            <p class="ly-garden-cap"><i class="why">All the light comes down one gold line on the water.</i></p>
           </div>
         </div>
 
@@ -238,24 +244,25 @@ class: s-home
     <article class="play-card" role="listitem" data-import-card>
       <div class="play-stage ws-import">
         <div class="imp-orbit">
-          <button type="button" class="imp-badge imp-arena is-on" data-imp-label="One-click Are.na channel import" aria-label="Import from Are.na">
+          <div class="imp-ring" aria-hidden="true"></div>
+          <button type="button" class="imp-badge imp-arena is-on" data-imp-label="One-click Are.na channel import" aria-label="Import from Are.na" aria-pressed="true">
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h6M8 9v6M6 10l4 4M10 10l-4 4M13 12h6M16 9v6M14 10l4 4M18 10l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
-          <button type="button" class="imp-badge imp-pin" data-imp-label="Bring in Pinterest boards cleanly" aria-label="Import from Pinterest">
+          <button type="button" class="imp-badge imp-pin" data-imp-label="Bring in Pinterest boards" aria-label="Import from Pinterest" aria-pressed="false">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 0-2.9 15.4c0-.6 0-1.5.2-2.2l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.8 0 1.2.6 1.2 1.4 0 .8-.5 2.1-.8 3.2-.2 1 .5 1.8 1.4 1.8 1.7 0 3-1.8 3-4.3 0-2.3-1.6-3.9-4-3.9-2.7 0-4.3 2-4.3 4.1 0 .8.3 1.7.7 2.2a.3.3 0 0 1 .1.3l-.3 1.1c0 .2-.2.2-.3.1-1.2-.6-2-2.3-2-3.8 0-3 2.2-5.9 6.4-5.9 3.4 0 6 2.4 6 5.6 0 3.4-2.1 6.1-5.1 6.1-1 0-1.9-.5-2.2-1.1l-.6 2.3c-.2.8-.8 1.9-1.2 2.5A8 8 0 1 0 12 4Z" fill="currentColor"/></svg>
           </button>
-          <button type="button" class="imp-badge imp-ig" data-imp-label="Save reels and posts from Instagram" aria-label="Save from Instagram">
+          <button type="button" class="imp-badge imp-ig" data-imp-label="Save from Instagram" aria-label="Save from Instagram" aria-pressed="false">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>
           </button>
           <div class="imp-center" aria-hidden="true">{{mark:28}}</div>
-          <button type="button" class="imp-badge imp-chrome" data-imp-label="Save anywhere with the Chrome extension" aria-label="Chrome extension">
+          <button type="button" class="imp-badge imp-chrome" data-imp-label="Clip with the Chrome extension" aria-label="Chrome extension" aria-pressed="false">
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 8.8h7.4M9.2 13.6l-3.7-6.4M14.8 13.6l-3.7 6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
-          <button type="button" class="imp-badge imp-safari" data-imp-label="Clip pages directly from Safari" aria-label="Safari extension">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z" fill="currentColor"/></svg>
-          </button>
-          <button type="button" class="imp-badge imp-phone" data-imp-label="Share straight from iOS and Android" aria-label="iOS and Android share sheet">
+          <button type="button" class="imp-badge imp-phone" data-imp-label="Share straight from your phone" aria-label="iOS and Android share sheet" aria-pressed="false">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="17.5" r="1" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="imp-badge imp-safari" data-imp-label="Clip right from Safari" aria-label="Safari extension" aria-pressed="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z" fill="currentColor"/></svg>
           </button>
         </div>
         <span class="imp-status" data-imp-out aria-live="polite">One-click Are.na channel import</span>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FIND_COLORS } from '../../core/find';
 import { projectStats } from '../../core/sense';
 import { reorder } from '../../core/select';
@@ -587,12 +588,18 @@ export interface OpenArchiveWork {
   thumbUrl: string;
   imageUrl: string;
 }
+interface DiscoverGardenCover {
+  thumbUrl: string;
+  title: string;
+  palette?: string;
+}
 interface DiscoverGarden {
   handle: string;
   title: string;
   note: string;
   palette: string[];
   count: number;
+  covers?: DiscoverGardenCover[];
 }
 interface DiscoverItem {
   id: string;
@@ -620,6 +627,20 @@ interface DiscoverArenaChannel {
 }
 type DiscoverSource = 'all' | 'gardens' | 'arena' | 'film' | 'open';
 type ExploreTrouble = 'unreachable' | 'signed-out' | 'missing' | 'refused';
+type DiscoverTopic = { id: string; label: string; kind: 'featured' | 'garden' | 'arena' };
+
+const DISCOVER_TOPICS: readonly DiscoverTopic[] = [
+  { id: 'featured', label: 'Featured', kind: 'featured' },
+  { id: 'light', label: 'Light', kind: 'garden' },
+  { id: 'architecture', label: 'Architecture', kind: 'garden' },
+  { id: 'film', label: 'Film', kind: 'garden' },
+  { id: 'print', label: 'Print', kind: 'garden' },
+  { id: 'interiors', label: 'Interiors', kind: 'garden' },
+  { id: 'objects', label: 'Objects', kind: 'garden' },
+  { id: 'nature', label: 'Nature', kind: 'garden' },
+  { id: 'type', label: 'Type', kind: 'garden' },
+  { id: 'arena', label: 'Are.na', kind: 'arena' },
+];
 
 const DISCOVER_SOURCES: readonly { id: DiscoverSource; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -630,20 +651,21 @@ const DISCOVER_SOURCES: readonly { id: DiscoverSource; label: string }[] = [
 ];
 
 const DEFAULT_STAFF_GARDENS: readonly DiscoverGarden[] = [
-  { handle: 'light', title: 'Light', note: 'Atmosphere, shadow, dusk and glare.', palette: ['#e4964c', '#1f2b38', '#f2e7d5'], count: 0 },
-  { handle: 'architecture', title: 'Architecture', note: 'Concrete, glass, courtyards and structure.', palette: ['#8d867d', '#242629', '#dcd6cc'], count: 0 },
-  { handle: 'film', title: 'Film', note: 'Looping motion, quiet frames and cinema.', palette: ['#2e4052', '#c85a32', '#17191c'], count: 0 },
-  { handle: 'print', title: 'Print', note: 'Posters, risograph, woodblocks and paper.', palette: ['#c45335', '#ece7de', '#1c2433'], count: 0 },
-  { handle: 'interiors', title: 'Interiors', note: 'Rooms, timber, daylight and stillness.', palette: ['#b89b78', '#3c3128', '#ede6da'], count: 0 },
-  { handle: 'objects', title: 'Objects', note: 'Ceramics, brass, tools and industrial form.', palette: ['#7c644f', '#1d6f52', '#e5dfd6'], count: 0 },
-  { handle: 'nature', title: 'Nature', note: 'Botanicals, water, stone and horizon.', palette: ['#1d6f52', '#7d9986', '#d6cbb8'], count: 0 },
-  { handle: 'type', title: 'Type', note: 'Letterforms, signage, grids and book pages.', palette: ['#161616', '#d69b3a', '#ece7de'], count: 0 },
+  { handle: 'light', title: 'Light', note: 'Atmosphere, shadow, dusk and glare.', palette: ['#e4964c', '#1f2b38', '#f2e7d5'], count: 0, covers: [] },
+  { handle: 'architecture', title: 'Architecture', note: 'Concrete, glass, courtyards and structure.', palette: ['#8d867d', '#242629', '#dcd6cc'], count: 0, covers: [] },
+  { handle: 'film', title: 'Film', note: 'Looping motion, quiet frames and cinema.', palette: ['#2e4052', '#c85a32', '#17191c'], count: 0, covers: [] },
+  { handle: 'print', title: 'Print', note: 'Posters, risograph, woodblocks and paper.', palette: ['#c45335', '#ece7de', '#1c2433'], count: 0, covers: [] },
+  { handle: 'interiors', title: 'Interiors', note: 'Rooms, timber, daylight and stillness.', palette: ['#b89b78', '#3c3128', '#ede6da'], count: 0, covers: [] },
+  { handle: 'objects', title: 'Objects', note: 'Ceramics, brass, tools and industrial form.', palette: ['#7c644f', '#1d6f52', '#e5dfd6'], count: 0, covers: [] },
+  { handle: 'nature', title: 'Nature', note: 'Botanicals, water, stone and horizon.', palette: ['#1d6f52', '#7d9986', '#d6cbb8'], count: 0, covers: [] },
+  { handle: 'type', title: 'Type', note: 'Letterforms, signage, grids and book pages.', palette: ['#161616', '#d69b3a', '#ece7de'], count: 0, covers: [] },
 ];
 
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const exploreHost = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const isLocalHost = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
 const countWords = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const resolveDiscoverUrl = (raw: string | undefined, base: string) => {
   if (!raw) return '';
   if (/^https?:\/\//i.test(raw)) return raw;
@@ -685,7 +707,7 @@ function DiscoverImage({ src, fallbackSrc, alt, aspect }: { src: string; fallbac
   );
 }
 
-/** Muted looping video card: plays on-screen, pauses off-screen and under prefers-reduced-motion with a quiet play glyph. */
+/** Muted looping video card: plays on-screen, pauses off-screen and under prefers-reduced-motion with a crisp 24×24 play glyph. */
 function DiscoverVideo({ src, poster, alt, aspect }: { src: string; poster?: string; alt: string; aspect?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
@@ -694,9 +716,8 @@ function DiscoverVideo({ src, poster, alt, aspect }: { src: string; poster?: str
     const v = ref.current;
     if (!v) return;
     setLoaded(v.readyState >= 2);
-    const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     const syncPlay = (visible: boolean) => {
-      if (visible && !document.hidden && !reduced()) {
+      if (visible && !document.hidden && !prefersReducedMotion()) {
         v.muted = true;
         const p = v.play();
         if (p) p.then(() => setPaused(false)).catch(() => setPaused(true));
@@ -735,17 +756,319 @@ function DiscoverVideo({ src, poster, alt, aspect }: { src: string; poster?: str
       />
       {paused && (
         <span className="disc-vid-badge" aria-hidden="true">
-          <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5Z" /></svg>
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5Z" /></svg>
         </span>
       )}
     </>
   );
 }
 
+/** Pure zero-clutter uncropped masonry artwork tile: artwork only at rest, clean 38% hover scrim on fine pointers. */
+function DiscoverTile({ item, base, isSaving, isSaved, onOpen, onSave }: {
+  item: DiscoverItem;
+  base: string;
+  isSaving: boolean;
+  isSaved: boolean;
+  onOpen: (item: DiscoverItem) => void;
+  onSave: (item: DiscoverItem) => void;
+}) {
+  const tone = item.palette?.[0] && HEX6.test(item.palette[0]) ? item.palette[0] : '';
+  const frameStyle: React.CSSProperties | undefined = tone
+    ? { background: `color-mix(in srgb, ${tone} 28%, var(--raised))` }
+    : undefined;
+  const aspect = item.width && item.height && item.width > 0 && item.height > 0
+    ? `${item.width} / ${item.height}`
+    : undefined;
+  const thumbSrc = resolveDiscoverUrl(item.thumbUrl || item.mediaUrl, base);
+  const mediaSrc = resolveDiscoverUrl(item.mediaUrl || item.thumbUrl, base);
+  const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
+  const baseLabel = item.source === 'staff' && item.garden
+    ? `@${item.garden}`
+    : (item.sourceLabel || (item.garden ? `@${item.garden}` : item.source));
+  const hoverLabel = !baseLabel.startsWith('@') && item.sourceUrl ? `${baseLabel} ↗` : baseLabel;
+
+  return (
+    <article className={`disc-card${isSaved ? ' is-saved' : ''}`}>
+      <div
+        className="disc-frame"
+        style={frameStyle}
+        {...press(() => onOpen(item), `Inspect ${item.title}`)}
+      >
+        {item.kind === 'video' ? (
+          <DiscoverVideo src={mediaSrc} poster={posterSrc} alt={item.title} aspect={aspect} />
+        ) : (
+          <DiscoverImage src={thumbSrc} fallbackSrc={mediaSrc} alt={item.title} aspect={aspect} />
+        )}
+        <span className="disc-scrim" aria-hidden="true" />
+        <span className="disc-hover-src" aria-hidden="true">{hoverLabel}</span>
+      </div>
+      <button
+        type="button"
+        className={`disc-save-pill${isSaved ? ' saved' : ''}`}
+        disabled={isSaving || isSaved}
+        onClick={e => { e.stopPropagation(); onSave(item); }}
+        aria-label={isSaved ? `Saved ${item.title}` : `Save ${item.title} to library`}
+      >
+        {isSaving ? 'Saving…' : isSaved ? '✓ Saved' : 'Save'}
+      </button>
+    </article>
+  );
+}
+
+/** Cosmos-caliber split-pane Discover Detail Overlay with interactive colour/tag filters and live "More like this" masonry. */
+function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, onBack, onClose, onSave, onNavigate, onPickColor, onPickTag, onPickGarden, onSimilar }: {
+  item: DiscoverItem;
+  canGoBack: boolean;
+  base: string;
+  savingIds: Set<string>;
+  savedIds: Set<string>;
+  onBack: () => void;
+  onClose: () => void;
+  onSave: (item: DiscoverItem) => void;
+  onNavigate: (next: DiscoverItem) => void;
+  onPickColor: (hex: string) => void;
+  onPickTag: (tag: string) => void;
+  onPickGarden: (handle: string) => void;
+  onSimilar: (item: DiscoverItem) => void;
+}) {
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useLayer(sheetRef, () => closeRef.current());
+  useScrim(.46);
+
+  const mediaSrc = resolveDiscoverUrl(item.mediaUrl || item.thumbUrl, base);
+  const thumbSrc = resolveDiscoverUrl(item.thumbUrl || item.mediaUrl, base);
+  const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
+
+  const [stageSrc, setStageSrc] = useState(mediaSrc);
+  const [moreItems, setMoreItems] = useState<DiscoverItem[]>([]);
+  const [moreBusy, setMoreBusy] = useState(true);
+
+  useEffect(() => {
+    setStageSrc(mediaSrc);
+    if (backdropRef.current) backdropRef.current.scrollTop = 0;
+  }, [item.id, mediaSrc]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setMoreBusy(true);
+    setMoreItems([]);
+    const path = `/api/discover?similar=${encodeURIComponent(item.id)}&limit=15`;
+    const endpoint = onWeb ? path : `${base.replace(/\/$/, '')}${path}`;
+    fetch(endpoint, { credentials: 'same-origin', signal: ctrl.signal })
+      .then(r => (r.ok ? r.json() : null))
+      .then(body => {
+        if (ctrl.signal.aborted) return;
+        const list = Array.isArray(body?.items) ? (body.items as DiscoverItem[]).filter(x => x.id !== item.id) : [];
+        setMoreItems(list);
+      })
+      .catch(() => { /* degrade silently */ })
+      .finally(() => { if (!ctrl.signal.aborted) setMoreBusy(false); });
+    return () => ctrl.abort();
+  }, [item.id, base]);
+
+  const isSaving = savingIds.has(item.id);
+  const isSaved = savedIds.has(item.id);
+  const swatches = (item.palette ?? []).filter(h => HEX6.test(h)).slice(0, 6);
+  const tags = (item.tags ?? []).filter(Boolean).slice(0, 12);
+  const tone = swatches[0] ?? '';
+  const stageBg: React.CSSProperties | undefined = tone
+    ? { background: `color-mix(in srgb, ${tone} 14%, var(--raised))` }
+    : undefined;
+  const sourceText = item.sourceLabel || (item.garden ? `@${item.garden}` : item.source);
+
+  const modal = (
+    <div
+      className="disc-detail-backdrop"
+      ref={backdropRef}
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={sheetRef}
+        tabIndex={-1}
+        className="disc-detail-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.title}
+      >
+        <header className="disc-detail-bar">
+          <button type="button" className="disc-detail-back" onClick={onBack}>
+            <Icon d={I.back} size={14} />
+            <span>{canGoBack ? 'Back' : 'Back to Explore'}</span>
+          </button>
+          <div className="disc-detail-bar-right">
+            {item.sourceUrl && (
+              <a
+                className="disc-detail-ext"
+                href={item.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={e => { e.preventDefault(); call('openExternal', item.sourceUrl); }}
+              >
+                Open source ↗
+              </a>
+            )}
+            <button type="button" className="disc-detail-close" onClick={onClose} aria-label="Close detail">
+              <Icon d={I.close} size={14} />
+            </button>
+          </div>
+        </header>
+
+        <div className="disc-detail-split">
+          <div className="disc-detail-stage" style={stageBg}>
+            {item.kind === 'video' ? (
+              <video
+                key={mediaSrc}
+                src={mediaSrc}
+                poster={posterSrc}
+                aria-label={item.title}
+                controls={false}
+                autoPlay
+                muted
+                loop
+                playsInline
+              />
+            ) : (
+              <img
+                key={stageSrc}
+                src={stageSrc}
+                alt={item.title}
+                decoding="async"
+                onError={() => { if (thumbSrc && stageSrc !== thumbSrc) setStageSrc(thumbSrc); }}
+              />
+            )}
+          </div>
+
+          <aside className="disc-detail-rail">
+            <div className="disc-detail-head">
+              <h2 className="disc-detail-title">{item.title}</h2>
+              <div className="disc-detail-by">
+                {item.creator && <span className="disc-detail-creator">{item.creator}</span>}
+                {item.garden && (
+                  <button
+                    type="button"
+                    className="disc-detail-garden"
+                    onClick={() => onPickGarden(item.garden!)}
+                  >
+                    @{item.garden}
+                  </button>
+                )}
+                {item.sourceUrl ? (
+                  <a
+                    className="disc-detail-src-link"
+                    href={item.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={e => { e.preventDefault(); call('openExternal', item.sourceUrl); }}
+                  >
+                    {sourceText} ↗
+                  </a>
+                ) : (
+                  <span className="disc-detail-src-plain">{sourceText}</span>
+                )}
+              </div>
+            </div>
+
+            <div className="disc-detail-cta">
+              <button
+                type="button"
+                className={`disc-detail-save${isSaved ? ' saved' : ''}`}
+                disabled={isSaving || isSaved}
+                onClick={() => onSave(item)}
+              >
+                {isSaving ? 'Saving…' : isSaved ? '✓ Saved' : 'Save to library'}
+              </button>
+              <button
+                type="button"
+                className="disc-detail-sim"
+                onClick={() => onSimilar(item)}
+              >
+                Similar
+              </button>
+            </div>
+
+            {swatches.length > 0 && (
+              <div className="disc-detail-group">
+                <span className="disc-detail-label">Palette</span>
+                <div className="disc-detail-palette">
+                  {swatches.map(hex => (
+                    <button
+                      key={hex}
+                      type="button"
+                      className="disc-detail-swatch"
+                      onClick={() => onPickColor(hex)}
+                      title={`Filter Explore by ${hex.toUpperCase()}`}
+                      aria-label={`Filter Explore by colour ${hex}`}
+                    >
+                      <i style={{ background: hex }} aria-hidden="true" />
+                      <span>{hex.toUpperCase()}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tags.length > 0 && (
+              <div className="disc-detail-group">
+                <span className="disc-detail-label">Tags</span>
+                <div className="disc-detail-tags">
+                  {tags.map(tag => (
+                    <button
+                      key={tag}
+                      type="button"
+                      className="disc-detail-tag"
+                      onClick={() => onPickTag(tag)}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+
+        <section className="disc-detail-more" aria-label="More like this">
+          <div className="disc-sec-head">
+            <h3 className="disc-sec-title">More like this</h3>
+            {!moreBusy && moreItems.length > 0 && (
+              <span className="disc-sec-meta">{countWords(moreItems.length, 'item')}</span>
+            )}
+          </div>
+          {moreBusy ? (
+            <Skeleton kind="covers" n={5} label="Finding visually similar works" />
+          ) : moreItems.length > 0 ? (
+            <div className="disc-masonry disc-more-masonry">
+              {moreItems.map(sim => (
+                <DiscoverTile
+                  key={sim.id}
+                  item={sim}
+                  base={base}
+                  isSaving={savingIds.has(sim.id)}
+                  isSaved={savedIds.has(sim.id)}
+                  onOpen={onNavigate}
+                  onSave={onSave}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="quiet small">No similar works available right now.</p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : null;
+}
+
 /**
- * Shared -> Explore: fast, tactile Cosmos × Are.na Discovery experience powered by `/api/discover`,
- * with Staff Gardens, Ghast Colour Loupe, source pills, live Are.na channels, uncropped masonry,
- * 1-tap saving, chromatic similarity, and real community public gardens.
+ * Shared -> Explore: Cosmos-caliber visual discovery translated into Ghast Brand v6,
+ * featuring an airy topic bar, centered search pill with embedded 3-pigment Colour Loupe,
+ * 3-slice triptych Staff & Community Garden shelves, zero-clutter 5-column uncropped masonry,
+ * and a split-pane Detail Overlay with live "More like this" visual similarity.
  */
 function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewcomer }: {
   state: AppState;
@@ -778,6 +1101,10 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
   const [discDone, setDiscDone] = useState(false);
   const [discError, setDiscError] = useState<string | null>(null);
 
+  // Detail overlay history stack & back-to-top state
+  const [detailStack, setDetailStack] = useState<DiscoverItem[]>([]);
+  const [showBackTop, setShowBackTop] = useState(false);
+
   // Save & Are.na import state
   const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
@@ -785,6 +1112,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
 
   const colorWrapRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  const shelfRef = useRef<HTMLDivElement>(null);
   const prevQRef = useRef('');
 
   const signedIn = !!state.account;
@@ -799,6 +1127,22 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
   const wasOnline = useRef(online);
   useEffect(() => { if (online && !wasOnline.current) setTick(t => t + 1); wasOnline.current = online; }, [online]);
   useEffect(() => { if (signedIn) setEnded(false); }, [signedIn]);
+
+  // Track scroll depth on nearest `.content` container and window for the quiet floating Back-to-top pill.
+  useEffect(() => {
+    const scroller = topRef.current?.closest('.content') as HTMLElement | null;
+    const check = () => {
+      const y = Math.max(scroller?.scrollTop ?? 0, window.scrollY || 0);
+      setShowBackTop(y > 600);
+    };
+    check();
+    scroller?.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('scroll', check, { passive: true });
+    return () => {
+      scroller?.removeEventListener('scroll', check);
+      window.removeEventListener('scroll', check);
+    };
+  }, []);
 
   // Close Colour Loupe popover on Escape or outside pointerdown.
   useEffect(() => {
@@ -970,24 +1314,72 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
     }
   };
 
+  const scrollToTop = () => {
+    const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
+    const scroller = topRef.current?.closest('.content') as HTMLElement | null;
+    if (scroller && scroller.scrollTop > 0) scroller.scrollTo({ top: 0, behavior });
+    else window.scrollTo({ top: 0, behavior });
+  };
+
+  const scrollShelf = (dir: -1 | 1) => {
+    const el = shelfRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 320, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+
   const triggerSimilar = (item: DiscoverItem) => {
+    setDetailStack([]);
     setGarden('');
     setColor('');
     setSearch('');
     setSource('all');
     setSimilar({ id: item.id, title: item.title || item.sourceLabel });
-    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    scrollToTop();
   };
 
-  const toggleGarden = (handle: string) => {
+  const selectTopic = (t: DiscoverTopic) => {
     setSimilar(null);
-    setGarden(prev => (prev === handle ? '' : handle));
+    if (t.kind === 'featured') {
+      setGarden('');
+      setSource('all');
+      return;
+    }
+    if (t.kind === 'arena') {
+      setGarden('');
+      setSource(prev => (prev === 'arena' ? 'all' : 'arena'));
+      return;
+    }
+    if (source === 'arena') setSource('all');
+    setGarden(prev => (prev === t.id ? '' : t.id));
+  };
+
+  const openGarden = (handle: string) => {
+    setDetailStack([]);
+    setSimilar(null);
+    if (source === 'arena') setSource('all');
+    setGarden(handle);
+    scrollToTop();
   };
 
   const pickColor = (hex: string) => {
     const norm = hex.toLowerCase();
     setColor(prev => (prev.toLowerCase() === norm ? '' : norm));
     setColorOpen(false);
+  };
+
+  const pickColorFromDetail = (hex: string) => {
+    setDetailStack([]);
+    setSimilar(null);
+    setColor(hex.toLowerCase());
+    scrollToTop();
+  };
+
+  const pickTagFromDetail = (tag: string) => {
+    setDetailStack([]);
+    setSimilar(null);
+    setGarden('');
+    setSearch(tag);
+    scrollToTop();
   };
 
   const clearAllFilters = () => {
@@ -1030,65 +1422,64 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
   const activeGarden = staffGardens.find(g => g.handle === garden) ?? null;
   const activeColorMeta = color ? FIND_COLORS.find(c => c.hex.toLowerCase() === color.toLowerCase()) : null;
   const hasFilters = !!(q || garden || color || similar || source !== 'all');
+  const isUnfilteredFeatured = !garden && !q && !color && !similar && source === 'all';
 
   const curatedCommunity = (res.rooms ?? []).filter(r => r.slug !== 'inbox');
   const showCommunity = !q && !garden && !color && !similar && (source === 'all' || source === 'gardens') && curatedCommunity.length > 0;
   const showArenaRow = arenaChannels.length > 0 || source === 'arena';
+  const activeDetail = detailStack.length > 0 ? detailStack[detailStack.length - 1] : null;
 
   return (
     <div className="disc-wrap">
       {bar}
       <ConnectedLines list={connected} go={go} />
 
-      {/* 1. Curated Staff Gardens Shelf */}
-      <div className="disc-gardens" role="region" aria-label="Staff gardens">
-        {staffGardens.map(g => {
-          const on = garden === g.handle;
-          const dots = (g.palette ?? []).filter(h => HEX6.test(h)).slice(0, 3);
+      {/* 1. Cosmos-caliber Top Topic Bar */}
+      <nav className="disc-topics" aria-label="Explore topics">
+        {DISCOVER_TOPICS.map(t => {
+          const on = t.kind === 'featured'
+            ? (!garden && source !== 'arena' && !similar)
+            : t.kind === 'arena'
+              ? (source === 'arena' && !garden)
+              : garden === t.id;
           return (
             <button
-              key={g.handle}
+              key={t.id}
               type="button"
-              className={`disc-garden${on ? ' on' : ''}`}
+              className={`disc-topic${on ? ' on' : ''}`}
               aria-pressed={on}
-              title={g.note ? `${g.title} · ${g.note}` : g.title}
-              onClick={() => toggleGarden(g.handle)}
+              onClick={() => selectTopic(t)}
             >
-              <span className="disc-swatches" aria-hidden="true">
-                {dots.map((hex, idx) => <i key={idx} className="disc-swatch-dot" style={{ background: hex }} />)}
-              </span>
-              <span className="disc-garden-handle">@{g.handle}</span>
-              {g.count > 0 && <span className="disc-garden-count">{g.count}</span>}
+              {t.label}
             </button>
           );
         })}
-      </div>
+      </nav>
 
-      {/* 2. Unified Discovery Search Bar + Interactive Colour Loupe + Source Filter Pills */}
-      <div className="disc-toolbar">
-        <div className="disc-bar">
-          <label className="disc-search">
-            <Icon d={I.search} size={15} />
-            <input
-              value={search}
-              aria-label="Search gardens, Are.na, film, or colour"
-              placeholder="Search gardens, Are.na, film, or colour…"
-              spellCheck={false}
-              onChange={e => { setSearch(e.target.value); if (similar) setSimilar(null); }}
-              onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
-            />
+      {/* 2. Centered Rounded Search Pill with Embedded 3-Pigment Colour Loupe + Compact Source Switcher */}
+      <div className="disc-search-stage">
+        <div className="disc-search-shell" ref={colorWrapRef}>
+          <div className="disc-search">
+            <label className="disc-search-field">
+              <Icon d={I.search} size={16} />
+              <input
+                value={search}
+                aria-label="Search light, architecture, Are.na, or colour"
+                placeholder="Search light, architecture, Are.na, or colour…"
+                spellCheck={false}
+                onChange={e => { setSearch(e.target.value); if (similar) setSimilar(null); }}
+                onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
+              />
+            </label>
             {search && (
-              <button type="button" className="icon" onClick={() => setSearch('')} aria-label="Clear search" title="Clear">
-                <Icon d={I.close} size={11} />
+              <button type="button" className="disc-search-clear" onClick={() => setSearch('')} aria-label="Clear search" title="Clear">
+                <Icon d={I.close} size={12} />
               </button>
             )}
-          </label>
-
-          <div className="disc-loupe-wrap" ref={colorWrapRef}>
             <button
               type="button"
               className={`disc-loupe-btn${colorOpen || color ? ' on' : ''}`}
-              aria-label={activeColorMeta ? `Filter by colour: ${activeColorMeta.name}` : 'Filter by colour'}
+              aria-label={activeColorMeta ? `Filter by colour: ${activeColorMeta.name}` : color ? `Filter by colour: ${color}` : 'Filter by colour'}
               aria-haspopup="dialog"
               aria-expanded={colorOpen}
               title="Filter by colour"
@@ -1097,37 +1488,37 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
               <ExploreColorLoupeIcon />
               {color && <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />}
             </button>
-
-            {colorOpen && (
-              <div className="disc-color-pop" role="dialog" aria-label="Filter discovery by colour">
-                <div className="disc-color-grid">
-                  {FIND_COLORS.map(swatch => {
-                    const selected = color.toLowerCase() === swatch.hex.toLowerCase();
-                    return (
-                      <button
-                        key={swatch.hex}
-                        type="button"
-                        className={`disc-color-swatch${selected ? ' on' : ''}`}
-                        style={{ background: swatch.hex }}
-                        title={swatch.name}
-                        aria-label={swatch.name}
-                        aria-pressed={selected}
-                        onClick={() => pickColor(swatch.hex)}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="disc-color-foot">
-                  <span>{activeColorMeta ? activeColorMeta.name : 'Pick a shade'}</span>
-                  {color && (
-                    <button type="button" className="disc-color-clear" onClick={() => { setColor(''); setColorOpen(false); }}>
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
+
+          {colorOpen && (
+            <div className="disc-color-pop" role="dialog" aria-label="Filter discovery by colour">
+              <div className="disc-color-grid">
+                {FIND_COLORS.map(swatch => {
+                  const selected = color.toLowerCase() === swatch.hex.toLowerCase();
+                  return (
+                    <button
+                      key={swatch.hex}
+                      type="button"
+                      className={`disc-color-swatch${selected ? ' on' : ''}`}
+                      style={{ background: swatch.hex }}
+                      title={swatch.name}
+                      aria-label={swatch.name}
+                      aria-pressed={selected}
+                      onClick={() => pickColor(swatch.hex)}
+                    />
+                  );
+                })}
+              </div>
+              <div className="disc-color-foot">
+                <span>{activeColorMeta ? activeColorMeta.name : color ? color.toUpperCase() : 'Pick a shade'}</span>
+                {color && (
+                  <button type="button" className="disc-color-clear" onClick={() => { setColor(''); setColorOpen(false); }}>
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="disc-sources" role="group" aria-label="Filter by source">
@@ -1149,9 +1540,25 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
         </div>
       </div>
 
-      {/* Active context strip: Similar chip, active Staff Garden note, or active colour chip */}
-      {(similar || activeGarden || color) && (
+      {/* Active Colour Bar & Filter Context Strip */}
+      {(color || similar || activeGarden) && (
         <div className="disc-context" role="region" aria-label="Active discovery filters">
+          {color && (
+            <span className="disc-color-bar-chip">
+              <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />
+              <b>{color.toUpperCase()}</b>
+              {activeColorMeta && <span className="disc-color-name">{activeColorMeta.name}</span>}
+              <button
+                type="button"
+                className="disc-chip-x"
+                onClick={() => setColor('')}
+                aria-label={`Clear colour filter ${color}`}
+                title="Clear colour"
+              >
+                <Icon d={I.close} size={11} />
+              </button>
+            </span>
+          )}
           {similar && (
             <button
               type="button"
@@ -1165,29 +1572,71 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
           )}
           {activeGarden && (
             <span className="disc-garden-lead">
-              <b>@{activeGarden.handle}</b>
+              <b>{activeGarden.title}</b>
+              <span className="disc-garden-lead-handle">@{activeGarden.handle}</span>
               {activeGarden.note && <span>{activeGarden.note}</span>}
               <button type="button" className="disc-chip-x" onClick={() => setGarden('')} aria-label={`Clear @${activeGarden.handle} filter`} title="Show all gardens">
                 <Icon d={I.close} size={11} />
               </button>
             </span>
           )}
-          {color && (
-            <button
-              type="button"
-              className="disc-active-chip"
-              onClick={() => setColor('')}
-              aria-label={`Clear colour filter ${activeColorMeta?.name ?? color}`}
-            >
-              <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />
-              <span>{activeColorMeta?.name ?? color}</span>
-              <Icon d={I.close} size={11} />
-            </button>
-          )}
         </div>
       )}
 
-      {/* 3. Live Are.na Channels Row */}
+      {/* 3. Curated by Ghast: 3-Slice Triptych Staff Garden Shelf (unfiltered Featured) */}
+      {isUnfilteredFeatured && staffGardens.length > 0 && (
+        <section className="disc-shelf" aria-label="Curated by Ghast">
+          <div className="disc-sec-head">
+            <h3 className="disc-sec-title">Curated by Ghast</h3>
+            <div className="disc-shelf-nav">
+              <button type="button" className="disc-shelf-btn" onClick={() => scrollShelf(-1)} aria-label="Scroll curated gardens left">
+                <Icon d={I.left} size={13} />
+              </button>
+              <button type="button" className="disc-shelf-btn" onClick={() => scrollShelf(1)} aria-label="Scroll curated gardens right">
+                <Icon d={I.right} size={13} />
+              </button>
+            </div>
+          </div>
+          <div className="disc-shelf-track" ref={shelfRef}>
+            {staffGardens.map(g => {
+              const covers = (g.covers ?? []).slice(0, 3);
+              const fallbackPalette = (g.palette ?? []).filter(h => HEX6.test(h)).slice(0, 3);
+              return (
+                <button
+                  key={g.handle}
+                  type="button"
+                  className="disc-triptych-card"
+                  onClick={() => openGarden(g.handle)}
+                  title={g.note ? `${g.title} · ${g.note}` : g.title}
+                >
+                  <span className="disc-triptych-art">
+                    {[0, 1, 2].map(idx => {
+                      const cover = covers[idx];
+                      const tone = (cover?.palette && HEX6.test(cover.palette) ? cover.palette : fallbackPalette[idx]) || '';
+                      const sliceStyle: React.CSSProperties | undefined = tone
+                        ? { background: `color-mix(in srgb, ${tone} 28%, var(--raised))` }
+                        : undefined;
+                      return (
+                        <span key={idx} className="disc-triptych-slice" style={sliceStyle}>
+                          {cover?.thumbUrl && (
+                            <DiscoverImage src={resolveDiscoverUrl(cover.thumbUrl, base)} alt={cover.title || g.title} />
+                          )}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <span className="disc-triptych-body">
+                    <b>{g.title}</b>
+                    <span>@{g.handle}{g.count > 0 ? ` · ${countWords(g.count, 'item')}` : ''}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Live Are.na Channels Row */}
       {showArenaRow && (
         <section className="disc-arena" aria-label="Are.na channels">
           <div className="disc-sec-head">
@@ -1234,9 +1683,9 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
         </section>
       )}
 
-      {/* 4. Pure Uncropped Masonry Discovery Grid */}
+      {/* 4. Pure Zero-Clutter 5-Column Uncropped Masonry Discovery Grid */}
       {!discDone && discBusy ? (
-        <Skeleton kind="covers" n={8} label={`Fetching discovery from ${exploreHost(base)}`} />
+        <Skeleton kind="covers" n={10} label={`Fetching discovery from ${exploreHost(base)}`} />
       ) : discError && items.length === 0 ? (
         <Empty title="Could not load discovery">
           <p className="quiet">{discError}</p>
@@ -1244,80 +1693,17 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
         </Empty>
       ) : items.length > 0 ? (
         <section className={`disc-masonry${discBusy ? ' busy' : ''}`} aria-label="Visual discovery">
-          {items.map(item => {
-            const isSaving = savingIds.has(item.id);
-            const isSaved = savedIds.has(item.id);
-            const tone = item.palette?.[0] && HEX6.test(item.palette[0]) ? item.palette[0] : '';
-            const frameStyle: React.CSSProperties | undefined = tone
-              ? { background: `color-mix(in srgb, ${tone} 28%, var(--raised))` }
-              : undefined;
-            const aspect = item.width && item.height && item.width > 0 && item.height > 0
-              ? `${item.width} / ${item.height}`
-              : undefined;
-            const thumbSrc = resolveDiscoverUrl(item.thumbUrl || item.mediaUrl, base);
-            const mediaSrc = resolveDiscoverUrl(item.mediaUrl || item.thumbUrl, base);
-            const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
-            const labelText = item.sourceLabel || (item.garden ? `@${item.garden}` : item.source);
-            const showArrow = !!item.sourceUrl && !labelText.startsWith('@');
-
-            return (
-              <article key={item.id} className={`disc-card${isSaved ? ' is-saved' : ''}`}>
-                <div className="disc-media">
-                  <div className="disc-frame" style={frameStyle}>
-                    {item.kind === 'video' ? (
-                      <DiscoverVideo src={mediaSrc} poster={posterSrc} alt={item.title} aspect={aspect} />
-                    ) : (
-                      <DiscoverImage src={thumbSrc} fallbackSrc={mediaSrc} alt={item.title} aspect={aspect} />
-                    )}
-                  </div>
-                  <div className="disc-acts">
-                    <button
-                      type="button"
-                      className={`disc-act-btn disc-save-btn${isSaved ? ' saved' : ''}`}
-                      disabled={isSaving || isSaved}
-                      onClick={() => saveDiscoverItem(item)}
-                      aria-label={isSaved ? `Saved ${item.title}` : `Save ${item.title} to Ghast`}
-                    >
-                      {isSaving ? 'Saving…' : isSaved ? '✓ Saved' : '+ Save'}
-                    </button>
-                    <button
-                      type="button"
-                      className="disc-act-btn disc-sim-btn"
-                      onClick={() => triggerSimilar(item)}
-                      aria-label={`Find items similar to ${item.title}`}
-                    >
-                      Similar
-                    </button>
-                  </div>
-                </div>
-                <footer className="disc-foot">
-                  <span className="disc-title" title={item.title}>{item.title}</span>
-                  {item.sourceUrl ? (
-                    <a
-                      className="disc-src"
-                      href={item.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={e => { e.preventDefault(); call('openExternal', item.sourceUrl); }}
-                      title={item.creator ? `${item.creator} · ${labelText}` : labelText}
-                    >
-                      {labelText}{showArrow ? ' ↗' : ''}
-                    </a>
-                  ) : item.garden ? (
-                    <button
-                      type="button"
-                      className="disc-src"
-                      onClick={() => toggleGarden(item.garden!)}
-                    >
-                      @{item.garden}
-                    </button>
-                  ) : (
-                    <span className="disc-src">{labelText}</span>
-                  )}
-                </footer>
-              </article>
-            );
-          })}
+          {items.map(item => (
+            <DiscoverTile
+              key={item.id}
+              item={item}
+              base={base}
+              isSaving={savingIds.has(item.id)}
+              isSaved={savedIds.has(item.id)}
+              onOpen={it => setDetailStack([it])}
+              onSave={saveDiscoverItem}
+            />
+          ))}
         </section>
       ) : (
         <Empty title="Nothing matches">
@@ -1326,24 +1712,77 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewco
         </Empty>
       )}
 
-      {/* 5. Real Community Public Gardens (`/api/explore`) */}
+      {/* 5. Community Gardens in Matching 3-Slice Triptych Language (`/api/explore`) */}
       {showCommunity && (
         <section className="disc-community" aria-label="Community public gardens">
           <div className="disc-sec-head">
             <h3 className="disc-sec-title">Community gardens</h3>
             <span className="disc-sec-meta">{countWords(curatedCommunity.length, 'garden')}</span>
           </div>
-          <div className="chans">
-            {curatedCommunity.map(r => (
-              <div className="chan" key={r.handle + r.slug}>
-                <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
-                  <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={picture} empty="" />
-                  <span className="cc-body"><b>{r.title}</b><span className="cc-meta">@{r.handle} · {countWords(r.count, 'item')}</span></span>
+          <div className="disc-triptych-grid">
+            {curatedCommunity.map(r => {
+              const slices = r.covers.slice(0, 3);
+              return (
+                <button
+                  key={r.handle + r.slug}
+                  type="button"
+                  className="disc-triptych-card"
+                  onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}
+                >
+                  <span className={`disc-triptych-art${slices.length === 1 ? ' n1' : slices.length === 2 ? ' n2' : ''}`}>
+                    {slices.length > 0 ? (
+                      slices.map((hash, idx) => (
+                        <span key={hash + idx} className="disc-triptych-slice">
+                          <DiscoverImage src={picture(hash)} alt={r.title} />
+                        </span>
+                      ))
+                    ) : (
+                      [0, 1, 2].map(idx => <span key={idx} className="disc-triptych-slice" />)
+                    )}
+                  </span>
+                  <span className="disc-triptych-body">
+                    <b>{r.title}</b>
+                    <span>@{r.handle} · {countWords(r.count, 'item')}</span>
+                  </span>
                 </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
+      )}
+
+      {/* Split-Pane Discover Detail Overlay + Live "More like this" Masonry */}
+      {activeDetail && (
+        <DiscoverDetail
+          item={activeDetail}
+          canGoBack={detailStack.length > 1}
+          base={base}
+          savingIds={savingIds}
+          savedIds={savedIds}
+          onBack={() => setDetailStack(prev => (prev.length > 1 ? prev.slice(0, -1) : []))}
+          onClose={() => setDetailStack([])}
+          onSave={saveDiscoverItem}
+          onNavigate={next => setDetailStack(prev => [...prev, next])}
+          onPickColor={pickColorFromDetail}
+          onPickTag={pickTagFromDetail}
+          onPickGarden={openGarden}
+          onSimilar={triggerSimilar}
+        />
+      )}
+
+      {/* Quiet Floating Back-to-top Pill */}
+      {showBackTop && !activeDetail && (
+        <button
+          type="button"
+          className="disc-top-btn"
+          onClick={scrollToTop}
+          aria-label="Back to top"
+        >
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 13V3m-4 4 4-4 4 4" />
+          </svg>
+          <span>Back to top</span>
+        </button>
       )}
 
       {arenaImport && (

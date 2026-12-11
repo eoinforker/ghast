@@ -154,7 +154,7 @@
   // motion, for whom the still stands in. The home page's pause stops them too. Without this script, the still.
   var films = $$('video[data-play-seen]'), filmsHeld = false;
   if (films.length && 'IntersectionObserver' in win) {
-    var roll = function (v) { if (v._seen && !still && !filmsHeld) { var r = v.play(); if (r && r.catch) r.catch(function () {}); } else v.pause(); };
+    var roll = function (v) { if (v._seen && !still && !filmsHeld) { v.preload = 'auto'; var r = v.play(); if (r && r.catch) r.catch(function () {}); } else v.pause(); };
     var fo = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._seen = e.isIntersecting; roll(e.target); }); }, { threshold: .15 });
     films.forEach(function (v) { if (!still) v.preload = 'metadata'; fo.observe(v); });
     doc.addEventListener('ghast-pause', function () { filmsHeld = true; films.forEach(roll); });

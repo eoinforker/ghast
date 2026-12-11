@@ -179,40 +179,35 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .home .people .empty .btn { margin-top: 8px; }
 .home .people-bar > button.people-state:only-child { margin-left: -10px; }
 
-/* Shared -> Explore: Cosmos × Are.na Discovery experience in pure Brand v6. */
-.disc-wrap { display: grid; gap: 16px; min-width: 0; }
+/* Shared -> Explore: Cosmos-caliber visual discovery in pure Brand v6. */
+.disc-wrap { display: grid; gap: 22px; min-width: 0; }
 .disc-wrap > .people-bar { margin-bottom: 0; }
 
-/* 1. Curated Staff Gardens horizontal pill strip */
-.disc-gardens { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; min-width: 0; }
-.disc-gardens::-webkit-scrollbar { display: none; }
-.disc-garden { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font: 500 13px/1 var(--sans); white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .disc-garden:hover { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
-.disc-garden:active { background: var(--fill2); transition-duration: var(--t-instant); }
-.disc-garden.on { background: var(--ink); color: var(--paper); box-shadow: none; }
-@media (hover: hover) and (pointer: fine) { .disc-garden.on:hover { background: var(--ink); color: var(--paper); box-shadow: none; } }
-.disc-swatches { display: inline-flex; align-items: center; gap: 3px; flex: none; }
-.disc-swatch-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
-.disc-garden.on .disc-swatch-dot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 28%, transparent); }
-.disc-garden-handle { letter-spacing: -.01em; }
-.disc-garden-count { font: 400 11.5px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink3); }
-.disc-garden.on .disc-garden-count { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+/* 1. Airy Horizontal Topic Bar */
+.disc-topics { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; min-width: 0; }
+.disc-topics::-webkit-scrollbar { display: none; }
+.disc-topic { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; background: transparent; box-shadow: none; color: var(--ink3); font: 500 14px/1 var(--sans); letter-spacing: -.01em; white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-topic:hover { background: var(--fill); color: var(--ink); } }
+.disc-topic:active { background: var(--fill2); transition-duration: var(--t-instant); }
+.disc-topic.on { background: var(--fill); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .disc-topic.on:hover { background: var(--fill2); color: var(--ink); } }
 
-/* 2. Unified Discovery Search + Ghast Colour Loupe + Source Filter Pills */
-.disc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; min-width: 0; }
-.disc-bar { display: flex; align-items: center; gap: 8px; flex: 1 1 280px; max-width: 480px; min-width: 0; }
-.disc-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink3); transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
-.disc-search:focus-within { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
-.disc-search svg { flex: none; }
-.disc-search input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; color: var(--ink); font: 400 13.5px/1 var(--sans); outline: none; }
-.disc-search input::placeholder { color: var(--ink3); }
-.disc-search .icon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); flex: none; }
+/* 2. Centered Rounded Search Pill + Embedded 3-Pigment Colour Loupe + Compact Source Switcher */
+.disc-search-stage { display: grid; justify-items: center; gap: 12px; min-width: 0; }
+.disc-search-shell { position: relative; width: 100%; max-width: 580px; min-width: 0; }
+.disc-search { display: flex; align-items: center; gap: 6px; width: 100%; height: 48px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); color: var(--ink3); transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.disc-search:focus-within { box-shadow: 0 0 0 1px var(--ink); color: var(--ink); }
+.disc-search-field { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; height: 100%; cursor: text; }
+.disc-search-field svg { flex: none; }
+.disc-search-field input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; color: var(--ink); font: 400 14.5px/1.2 var(--sans); outline: none; }
+.disc-search-field input::placeholder { color: var(--ink3); }
+.disc-search-clear { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); flex: none; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-search-clear:hover { background: var(--fill); color: var(--ink); } }
 
-.disc-loupe-wrap { position: relative; flex: none; }
-.disc-loupe-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .disc-loupe-btn:hover { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-loupe-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 999px; background: transparent; color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-loupe-btn:hover { background: var(--fill); color: var(--ink); } }
 .disc-loupe-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
-.disc-loupe-btn.on { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.disc-loupe-btn.on { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); }
 .disc-color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px var(--edge); }
 
 .disc-color-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: 236px; padding: 12px; display: grid; gap: 10px; background: var(--float); border-radius: var(--r-float); box-shadow: var(--sh-3); animation: rise-in var(--t-quick) var(--ease); }
@@ -220,32 +215,60 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .disc-color-swatch { width: 26px; height: 26px; border-radius: 50%; padding: 0; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .disc-color-swatch:hover:not(.on) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3px var(--ink3); } }
 .disc-color-swatch.on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3.5px var(--ink); }
-.disc-color-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 12px/1.2 var(--sans); color: var(--ink3); }
+.disc-color-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 12px/1.2 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
 .disc-color-clear { font: 500 12px/1.2 var(--sans); color: var(--ink2); transition: color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .disc-color-clear:hover { color: var(--ink); } }
 
-.disc-sources { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-.disc-src-pill { height: 30px; padding: 0 12px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font: 500 12.5px/1 var(--sans); white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .disc-src-pill:hover { background: var(--fill); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-sources { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.disc-src-pill { height: 28px; padding: 0 12px; border-radius: 999px; background: transparent; color: var(--ink3); font: 500 12.5px/1 var(--sans); white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-src-pill:hover { background: var(--fill); color: var(--ink); } }
 .disc-src-pill:active { background: var(--fill2); transition-duration: var(--t-instant); }
-.disc-src-pill.on { background: var(--ink); color: var(--paper); box-shadow: none; }
+.disc-src-pill.on { background: var(--ink); color: var(--paper); }
 .disc-status { font: 400 12px/1 var(--sans); color: var(--ink3); margin-left: 4px; }
 
-/* Active filter context strip (Similar chip / active Staff Garden note / colour chip) */
-.disc-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
-.disc-active-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 28px; padding: 0 10px 0 12px; border-radius: 999px; background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
+/* Active Colour Bar & Filter Context Strip */
+.disc-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-width: 0; }
+.disc-color-bar-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 12px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 12.5px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.disc-color-bar-chip b { font-weight: 600; }
+.disc-color-name { font-weight: 400; color: var(--ink2); }
+.disc-active-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 30px; padding: 0 10px 0 12px; border-radius: 999px; background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
 .disc-active-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
 @media (hover: hover) and (pointer: fine) { .disc-active-chip:hover { background: var(--fill); } }
-.disc-garden-lead { display: inline-flex; align-items: center; gap: 8px; font: 400 13px/1.35 var(--sans); color: var(--ink2); min-width: 0; }
-.disc-garden-lead b { font-weight: 600; color: var(--ink); }
-.disc-chip-x { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--ink3); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.disc-garden-lead { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font: 400 13.5px/1.35 var(--sans); color: var(--ink2); min-width: 0; }
+.disc-garden-lead b { font: 500 15px/1.25 var(--display); letter-spacing: -.018em; color: var(--ink); }
+.disc-garden-lead-handle { color: var(--ink3); font-size: 12.5px; }
+.disc-chip-x { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--ink3); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .disc-chip-x:hover { background: var(--fill2); color: var(--ink); } }
 
-/* 3. Live Are.na Channels Row */
-.disc-arena { display: grid; gap: 10px; min-width: 0; }
-.disc-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.disc-sec-title { margin: 0; font: 600 13.5px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+/* 3. Curated by Ghast 3-Slice Triptych Shelf & Community Gardens Grid */
+.disc-shelf { display: grid; gap: 12px; min-width: 0; }
+.disc-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.disc-sec-title { margin: 0; font: 500 15px/1.25 var(--display); letter-spacing: -.018em; color: var(--ink); }
 .disc-sec-meta { font: 400 12px/1.2 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.disc-shelf-nav { display: flex; align-items: center; gap: 6px; }
+.disc-shelf-btn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-shelf-btn:hover { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-shelf-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
+
+.disc-shelf-track { display: flex; gap: 18px; overflow-x: auto; padding: 2px 1px 4px; scrollbar-width: none; scroll-snap-type: x proximity; min-width: 0; }
+.disc-shelf-track::-webkit-scrollbar { display: none; }
+.disc-shelf-track .disc-triptych-card { flex: 0 0 284px; scroll-snap-align: start; }
+.disc-triptych-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px 18px; min-width: 0; }
+
+.disc-triptych-card { display: grid; gap: 9px; text-align: left; padding: 0; background: none; min-width: 0; }
+.disc-triptych-art { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 100%; aspect-ratio: 2.35 / 1; border-radius: var(--r-float); overflow: hidden; background: var(--raised); box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--t-quick) var(--ease); }
+.disc-triptych-art.n1 { grid-template-columns: 1fr; }
+.disc-triptych-art.n2 { grid-template-columns: repeat(2, 1fr); }
+@media (hover: hover) and (pointer: fine) { .disc-triptych-card:hover .disc-triptych-art { box-shadow: 0 0 0 1px var(--ink3); } }
+.disc-triptych-slice { position: relative; display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: var(--raised); }
+.disc-triptych-slice img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity var(--t-gentle) var(--ease); }
+.disc-triptych-slice img.loaded { opacity: 1; }
+.disc-triptych-body { display: grid; gap: 2px; padding: 0 2px; min-width: 0; }
+.disc-triptych-body b { font: 500 15px/1.25 var(--display); letter-spacing: -.018em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.disc-triptych-body span { font: 400 12.5px/1.35 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Live Are.na Channels Row */
+.disc-arena { display: grid; gap: 10px; min-width: 0; }
 .disc-arena-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; min-width: 0; }
 .disc-arena-row::-webkit-scrollbar { display: none; }
 .disc-arena-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; width: 268px; max-width: 82vw; padding: 10px 12px; border-radius: var(--r-float); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
@@ -259,46 +282,116 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .disc-arena-import:active { background: var(--ink); color: var(--paper); transition-duration: var(--t-instant); }
 .disc-arena-hint { margin: 0; font: 400 13px/1.4 var(--sans); color: var(--ink3); }
 
-/* 4. Pure Uncropped Masonry Discovery Grid */
-.disc-masonry { column-count: 4; column-gap: 14px; transition: opacity var(--t-quick) var(--ease); }
+/* 4. Pure Zero-Clutter 5-Column Uncropped Masonry Grid */
+.disc-masonry { column-count: 5; column-gap: 24px; transition: opacity var(--t-quick) var(--ease); }
 .disc-masonry.busy { opacity: .6; }
-.disc-card { break-inside: avoid; margin: 0 0 14px; display: grid; gap: 6px; min-width: 0; }
-.disc-media { position: relative; min-width: 0; }
-.disc-frame { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
+.disc-card { position: relative; break-inside: avoid; margin: 0 0 24px; min-width: 0; }
+.disc-frame { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.disc-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; z-index: 2; }
 .disc-frame img, .disc-frame video { display: block; width: 100%; height: auto; opacity: 0; transition: opacity var(--t-gentle) var(--ease); }
 .disc-frame img.loaded, .disc-frame video.loaded { opacity: 1; }
-.disc-vid-badge { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: color-mix(in srgb, var(--ink) 72%, transparent); color: var(--paper); pointer-events: none; }
+.disc-vid-badge { position: absolute; top: 10px; right: 10px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: rgba(13, 13, 13, .56); color: #ffffff; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
 
-.disc-acts { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .disc-card:hover .disc-acts { opacity: 1; pointer-events: auto; } }
-.disc-card:focus-within .disc-acts, .disc-card.is-saved .disc-acts { opacity: 1; pointer-events: auto; }
+.disc-scrim { position: absolute; inset: 0; z-index: 3; background: rgba(13, 13, 13, .38); opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
+.disc-hover-src { position: absolute; left: 10px; bottom: 10px; z-index: 4; max-width: calc(100% - 20px); color: #ffffff; font: 500 12px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
+.disc-save-pill { position: absolute; top: 10px; right: 10px; z-index: 5; height: 30px; padding: 0 13px; border-radius: 999px; background: #ffffff; color: #111111; font: 500 12.5px/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: var(--sh-3); transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.disc-save-pill.saved { background: var(--g-tint); color: var(--g-deep); opacity: 1; pointer-events: auto; }
+.disc-save-pill:disabled { cursor: default; opacity: .95; }
+.disc-save-pill:focus-visible { opacity: 1; pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .disc-card:hover .disc-scrim,
+  .disc-card:hover .disc-hover-src { opacity: 1; }
+  .disc-card:hover .disc-save-pill { opacity: 1; pointer-events: auto; }
+  .disc-card:hover .disc-vid-badge { opacity: 0; }
+  .disc-save-pill:not(:disabled):hover { background: #f0f0ed; color: #111111; }
+}
+.disc-save-pill:not(:disabled):active { background: #e6e6e2; transition-duration: var(--t-instant); }
 
-.disc-act-btn { height: 28px; padding: 0 11px; border-radius: 999px; font: 500 12px/1 var(--sans); white-space: nowrap; box-shadow: var(--sh-3); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), opacity var(--t-quick) var(--ease); }
-.disc-save-btn { background: var(--ink); color: var(--paper); }
-@media (hover: hover) and (pointer: fine) { .disc-save-btn:not(:disabled):hover { opacity: .88; } }
-.disc-save-btn:not(:disabled):active { opacity: .78; transition-duration: var(--t-instant); }
-.disc-save-btn.saved { background: var(--g-tint); color: var(--g-deep); opacity: 1; }
-.disc-save-btn:disabled { cursor: default; opacity: .9; }
-.disc-sim-btn { background: var(--float); color: var(--ink); }
-@media (hover: hover) and (pointer: fine) { .disc-sim-btn:hover { background: var(--raised); } }
-.disc-sim-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
+/* Community Public Gardens Shelf */
+.disc-community { display: grid; gap: 16px; margin-top: 12px; padding-top: 24px; box-shadow: inset 0 1px 0 var(--line); }
 
-.disc-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 1px; min-width: 0; }
-.disc-title { font: 400 12px/1.35 var(--sans); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.disc-src { flex: none; font: 500 11.5px/1.35 var(--sans); color: var(--ink3); text-decoration: none; white-space: nowrap; transition: color var(--t-quick) var(--ease); }
-@media (hover: hover) and (pointer: fine) { a.disc-src:hover, button.disc-src:hover { color: var(--ink); } }
+/* 5. Split-Pane Discover Detail Overlay + Live "More like this" Masonry */
+.disc-detail-backdrop { position: fixed; inset: 0; z-index: 55; background: color-mix(in srgb, var(--ink) 44%, transparent); overflow-y: auto; padding: 24px; animation: fade-in var(--t-quick) var(--ease); }
+.disc-detail-sheet { max-width: 1180px; margin: 0 auto; background: var(--paper); border-radius: var(--r-float); box-shadow: var(--sh-3); overflow: hidden; outline: none; animation: rise-in var(--t-gentle) var(--ease); }
+.disc-detail-bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; background: var(--paper); box-shadow: inset 0 -1px 0 var(--line); }
+.disc-detail-back { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 10px; border-radius: 999px; background: var(--fill); color: var(--ink); font: 500 13px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-back:hover { background: var(--fill2); } }
+.disc-detail-back:active { background: var(--fill2); transition-duration: var(--t-instant); }
+.disc-detail-bar-right { display: flex; align-items: center; gap: 8px; }
+.disc-detail-ext { display: inline-flex; align-items: center; height: 34px; padding: 0 13px; border-radius: 999px; background: var(--fill); color: var(--ink); font: 500 12.5px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-ext:hover { background: var(--fill2); } }
+.disc-detail-close { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-close:hover { background: var(--fill2); color: var(--ink); } }
 
-/* 5. Community Public Gardens shelf */
-.disc-community { display: grid; gap: 14px; margin-top: 12px; padding-top: 20px; box-shadow: inset 0 1px 0 var(--line); }
+.disc-detail-split { display: grid; grid-template-columns: minmax(0, 1.35fr) 360px; align-items: start; }
+.disc-detail-stage { padding: 32px; background: var(--raised); display: grid; place-items: center; min-height: 440px; }
+.disc-detail-stage img, .disc-detail-stage video { display: block; max-width: 100%; max-height: 74vh; width: auto; height: auto; object-fit: contain; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); background: var(--paper); }
 
-@media (max-width: 1040px) {
-  .disc-masonry { column-count: 3; }
+.disc-detail-rail { padding: 32px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.disc-detail-head { display: grid; gap: 8px; min-width: 0; }
+.disc-detail-title { margin: 0; font: 500 24px/1.18 var(--display); letter-spacing: -.024em; color: var(--ink); overflow-wrap: anywhere; }
+.disc-detail-by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 400 13px/1.4 var(--sans); color: var(--ink2); }
+.disc-detail-creator { color: var(--ink2); }
+.disc-detail-garden { height: 24px; padding: 0 9px; border-radius: 999px; background: var(--fill); color: var(--ink); font: 500 12px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-garden:hover { background: var(--fill2); } }
+.disc-detail-src-link { color: var(--ink3); font: 500 12.5px/1.3 var(--sans); text-decoration: none; transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-src-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; } }
+.disc-detail-src-plain { color: var(--ink3); font: 400 12.5px/1.3 var(--sans); }
+
+.disc-detail-cta { display: flex; align-items: center; gap: 8px; }
+.disc-detail-save { flex: 1; height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 13.5px/1 var(--sans); text-align: center; transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-save:not(:disabled):hover { opacity: .88; } }
+.disc-detail-save:not(:disabled):active { opacity: .78; transition-duration: var(--t-instant); }
+.disc-detail-save.saved { background: var(--g-tint); color: var(--g-deep); opacity: 1; }
+.disc-detail-save:disabled { cursor: default; opacity: .95; }
+.disc-detail-sim { flex: none; height: 42px; padding: 0 16px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 13px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-sim:hover { background: var(--fill2); } }
+.disc-detail-sim:active { background: var(--fill2); transition-duration: var(--t-instant); }
+
+.disc-detail-group { display: grid; gap: 8px; }
+.disc-detail-label { font: 500 12px/1.2 var(--sans); color: var(--ink3); }
+.disc-detail-palette { display: flex; flex-wrap: wrap; gap: 8px; }
+.disc-detail-swatch { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px 0 6px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font: 500 12px/1 var(--sans); font-variant-numeric: tabular-nums; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+.disc-detail-swatch i { width: 20px; height: 20px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px var(--edge); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-swatch:hover { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.disc-detail-tag { height: 28px; padding: 0 11px; border-radius: 999px; background: var(--fill); color: var(--ink2); font: 400 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-detail-tag:hover { background: var(--fill2); color: var(--ink); } }
+
+.disc-detail-more { padding: 28px 32px 40px; display: grid; gap: 18px; box-shadow: inset 0 1px 0 var(--line); }
+
+/* Quiet Floating Back-to-top Pill */
+.disc-top-btn { position: fixed; right: 24px; bottom: 84px; z-index: 25; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--float); color: var(--ink); font: 500 12.5px/1 var(--sans); box-shadow: var(--sh-3); animation: rise-in var(--t-quick) var(--ease); transition: background var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-top-btn:hover { background: var(--raised); } }
+.disc-top-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
+
+@media (max-width: 1279px) {
+  .disc-masonry { column-count: 4; column-gap: 18px; }
+  .disc-card { margin-bottom: 18px; }
+}
+
+@media (max-width: 999px) {
+  .disc-masonry { column-count: 3; column-gap: 18px; }
+  .disc-card { margin-bottom: 18px; }
+}
+
+@media (max-width: 760px) {
+  .disc-detail-backdrop { padding: 0; }
+  .disc-detail-sheet { border-radius: 0; min-height: 100%; box-shadow: none; }
+  .disc-detail-bar { padding: 12px 16px; }
+  .disc-detail-split { grid-template-columns: 1fr; }
+  .disc-detail-stage { padding: 16px; min-height: 0; }
+  .disc-detail-stage img, .disc-detail-stage video { width: 100%; max-height: 70vh; }
+  .disc-detail-rail { padding: 18px 16px 24px; gap: 16px; }
+  .disc-detail-cta { order: -1; }
+  .disc-detail-more { padding: 22px 16px 36px; gap: 14px; }
 }
 
 @media (hover: none), (pointer: coarse) {
-  .disc-acts { position: static; opacity: 1; pointer-events: auto; margin-top: 6px; }
-  .disc-act-btn { box-shadow: inset 0 0 0 1px var(--line); }
-  .disc-save-btn { box-shadow: none; }
+  .disc-scrim,
+  .disc-hover-src,
+  .disc-save-pill { display: none; }
+  .disc-shelf-nav { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -319,13 +412,10 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
   .home .shared-sec { margin-bottom: 24px; }
   .home .shared-shelf { margin-top: 20px; }
   .home .people .explore-search { max-width: none; margin-bottom: 16px; }
-  .disc-bar { max-width: none; }
-  .disc-search { height: 40px; }
-  .disc-loupe-btn { min-width: 40px; height: 40px; }
-  .disc-masonry { column-count: 2; column-gap: 12px; }
-  .disc-card { margin-bottom: 12px; }
-  .disc-acts { position: static; opacity: 1; pointer-events: auto; margin-top: 6px; }
-  .disc-act-btn { flex: 1; text-align: center; height: 30px; padding: 0 8px; box-shadow: inset 0 0 0 1px var(--line); }
-  .disc-save-btn { box-shadow: none; }
+  .disc-wrap { gap: 18px; }
+  .disc-shelf-track .disc-triptych-card { flex: 0 0 248px; }
+  .disc-masonry { column-count: 2; column-gap: 14px; }
+  .disc-card { margin-bottom: 14px; }
   .disc-arena-card { width: 248px; }
+  .disc-top-btn { right: 16px; bottom: 80px; }
 }

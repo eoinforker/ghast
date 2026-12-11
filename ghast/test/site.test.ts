@@ -208,12 +208,13 @@ describe('website', () => {
     expect(made.rejected.map((r: any) => [r.what, r.why])).toEqual(m.rejected.map(r => [r.what, r.why]));
     expect(made.palette.map((s: any) => s.hex)).toEqual(m.palette.map(s => s.hex));
     expect(made.type.map((t: any) => t.name)).toEqual(m.type.map(t => t.name));
-    // The home page's Grid/Board/Garden card describes what the built app does, and includes the looping grass garden film.
+    // The home page's Grid/Board/Garden card describes what the built app does, and includes the looping gulls grid & sunset garden films.
     const home = read(path.join(pub, 'index.html'));
     const card = home.match(/<article class="play-card"[^>]*data-layout-card[\s\S]*?<\/article>/)![0];
     expect(card).toMatch(/freeform spatial board/);
     expect(card).toMatch(/timeline snapshots/);
-    expect(card).toContain('/photos/forker-grass.mp4');
+    expect(card).toContain('/photos/forker-sunset.mp4');
+    expect(card).toContain('/photos/forker-gulls.mp4');
     expect(card).not.toMatch(/next thing|coming|soon|being built/i);
   });
 
@@ -539,7 +540,7 @@ describe('website', () => {
   });
 
   it('gives every inner page its own object and a headline smaller than the home page’s', () => {
-    for (const [f, pic] of [['pricing/index.html', '/photos/forker-cafe-window.webp'], ['compare/index.html', '/photos/forker-ferry.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/photos/forker-bookshop-door.webp'], ['compare/sublime/index.html', '/photos/forker-bookshop-window.webp'], ['compare/figma/index.html', '/photos/forker-pond.webp'], ['manifesto/index.html', '/photos/forker-lake.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
+    for (const [f, pic] of [['pricing/index.html', '/photos/forker-cafe-window.webp'], ['compare/index.html', '/photos/forker-ferry.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/photos/forker-bookshop-door.webp'], ['compare/sublime/index.html', '/photos/forker-bookshop-window.webp'], ['compare/figma/index.html', '/photos/forker-pond.webp'], ['manifesto/index.html', '/photos/forker-grass.webp'], ['changelog/index.html', '/shots/blocks-light.webp']])
       expect(read(path.join(pub, f)).match(/<section class="page-hero">[\s\S]*?<\/section>|<article>[\s\S]*?<\/article>/g)!.join(''), f).toContain(pic);
     const css = read(path.join(pub, 'assets', 'site.css'));
     expect(css).toMatch(/\.page-hero h1 \{ font-size: clamp\(40px, 5\.4vw, 76px\);/);
