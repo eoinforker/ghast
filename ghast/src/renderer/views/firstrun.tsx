@@ -253,7 +253,7 @@ export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDon
         </div>
         <div className="fr-top-acts">
           {stepIndex > 0 && <button type="button" className="fr-skip" onClick={back}>Back</button>}
-          <button type="button" className="fr-skip fr-skip-explore" onClick={skipToExplore}>Skip straight to Explore</button>
+          {step !== 'welcome' && step !== 'make' && <button type="button" className="fr-skip fr-skip-explore" onClick={skipToExplore}>Skip straight to Explore</button>}
           <button type="button" className="fr-skip" onClick={step === 'standard' ? finish : next}>{step === 'standard' ? 'Done' : 'Skip'}</button>
         </div>
       </header>

@@ -685,15 +685,26 @@ function ExploreColorLoupeIcon() {
 }
 
 /** Uncropped discovery image with gentle opacity fade-in and fallback URL support. */
-function DiscoverImage({ src, fallbackSrc, alt, aspect }: { src: string; fallbackSrc?: string; alt: string; aspect?: string }) {
+function DiscoverImage({ src, fallbackSrc, alt, aspect, eager }: { src: string; fallbackSrc?: string; alt: string; aspect?: string; eager?: boolean }) {
+  const ref = useRef<HTMLImageElement>(null);
   const [cur, setCur] = useState(src);
   const [loaded, setLoaded] = useState(false);
-  useEffect(() => { setCur(src); setLoaded(false); }, [src]);
+  useEffect(() => {
+    setCur(prev => {
+      if (prev !== src) setLoaded(false);
+      return src;
+    });
+  }, [src]);
+  useEffect(() => {
+    const el = ref.current;
+    if (el && el.complete && el.naturalWidth > 0) setLoaded(true);
+  }, [cur]);
   return (
     <img
+      ref={ref}
       src={cur}
       alt={alt}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       className={loaded ? 'loaded' : undefined}
       style={aspect ? { aspectRatio: aspect } : undefined}
@@ -1584,23 +1595,25 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
           )}
         </div>
 
-        <div className="disc-sources" role="group" aria-label="Filter by source">
-          {DISCOVER_SOURCES.map(s => {
-            const on = source === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                className={`disc-src-pill${on ? ' on' : ''}`}
-                aria-pressed={on}
-                onClick={() => setSource(s.id)}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-          {discBusy && discDone && <span className="disc-status" role="status">Updating…</span>}
-        </div>
+        {(q || color || similar || source !== 'all') ? (
+          <div className="disc-sources" role="group" aria-label="Filter by source">
+            {DISCOVER_SOURCES.map(s => {
+              const on = source === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`disc-src-pill${on ? ' on' : ''}`}
+                  aria-pressed={on}
+                  onClick={() => setSource(s.id)}
+                >
+                  {s.label}
+                </button>
+              );
+            })}
+            {discBusy && discDone && <span className="disc-status" role="status">Updating…</span>}
+          </div>
+        ) : (discBusy && discDone ? <span className="disc-status" role="status">Updating…</span> : null)}
       </div>
 
       {/* Active Colour Bar & Filter Context Strip */}
@@ -1661,7 +1674,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
             </div>
           </div>
           <div className="disc-shelf-track" ref={shelfRef}>
-            {staffGardens.map(g => {
+            {staffGardens.map((g, gIdx) => {
               const covers = (g.covers ?? []).slice(0, 3);
               const fallbackPalette = (g.palette ?? []).filter(h => HEX6.test(h)).slice(0, 3);
               return (
@@ -1682,7 +1695,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
                       return (
                         <span key={idx} className="disc-triptych-slice" style={sliceStyle}>
                           {cover?.thumbUrl && (
-                            <DiscoverImage src={resolveDiscoverUrl(cover.thumbUrl, base)} alt={cover.title || g.title} />
+                            <DiscoverImage src={resolveDiscoverUrl(cover.thumbUrl, base)} alt={cover.title || g.title} eager={gIdx < 4} />
                           )}
                         </span>
                       );
