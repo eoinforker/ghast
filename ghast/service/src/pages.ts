@@ -914,7 +914,7 @@ function keepHref(item){
   var raw=item.mediaUrl||item.thumbUrl||'';
   var keepUrl=raw.startsWith('/')?(origin+raw):raw;
   var title=item.title||'Untitled';
-  var src=item.sourceUrl||(origin+'/explore');
+  var src=(item.source==='staff'&&item.sourceLabel)?item.sourceLabel:(item.sourceUrl||(origin+'/explore'));
   return '/app/?signup=1&keep='+encodeURIComponent(keepUrl)+'&title='+encodeURIComponent(title)+'&source='+encodeURIComponent(src);
 }
 function colCount(){var w=window.innerWidth||1280;return w>=1240?5:w>=960?4:w>=640?3:2;}
@@ -932,8 +932,9 @@ function buildCard(item,onInspect){
 
   var mat=document.createElement('span');
   mat.className='ex-mat';
-  var w=item.width&&item.width>0?Math.round(item.width):4;
-  var h=item.height&&item.height>0?Math.round(item.height):5;
+  var hasDim=Boolean(item.width&&item.width>0&&item.height&&item.height>0);
+  var w=hasDim?Math.round(item.width):4;
+  var h=hasDim?Math.round(item.height):5;
   mat.style.aspectRatio=w+'/'+h;
   var hex=item.palette&&HEX.test(item.palette[0]||'')?item.palette[0]:'';
   if(hex)mat.style.background='color-mix(in srgb,'+hex+' 24%,var(--raised))';
@@ -959,7 +960,13 @@ function buildCard(item,onInspect){
     img.alt=item.title||'';
     img.width=w;img.height=h;
     img.loading='lazy';img.decoding='async';
-    img.addEventListener('load',function(){img.className='ex-loaded';});
+    var onImgReady=function(){
+      if(!hasDim&&img.naturalWidth>0&&img.naturalHeight>0){
+        mat.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;
+      }
+      img.className='ex-loaded';
+    };
+    img.addEventListener('load',onImgReady);
     img.addEventListener('error',function(){
       if(!img.dataset.retried){
         img.dataset.retried='1';
@@ -969,7 +976,7 @@ function buildCard(item,onInspect){
         art.hidden=true;
       }
     });
-    if(img.complete&&img.naturalWidth>0)img.className='ex-loaded';
+    if(img.complete&&img.naturalWidth>0)onImgReady();
     mat.appendChild(img);
   }
   art.appendChild(mat);

@@ -270,7 +270,15 @@ export function Gate() {
                 )}
                 <div className="gate-keep-copy">
                   <b>{mode === 'new' ? 'Sign up' : 'Sign in'} to keep {keepLabel} in your Ghast</b>
-                  {pendingKeep.source && <span>from {(() => { try { return new URL(pendingKeep.source).hostname.replace(/^www\./, ''); } catch { return pendingKeep.source; } })()}</span>}
+                  {pendingKeep.source && <span>from {(() => {
+                    try {
+                      const host = new URL(pendingKeep.source).hostname.replace(/^www\./, '');
+                      if (host.endsWith('.workers.dev') && host.includes('ghast')) return 'Ghast';
+                      return host;
+                    } catch {
+                      return pendingKeep.source;
+                    }
+                  })()}</span>}
                 </div>
                 <button
                   type="button"
@@ -290,7 +298,7 @@ export function Gate() {
               {forgot === 'ask' ? <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) send(); }}>
                 {input('email', 'The email on the account', email, setEmail, { type: 'email', autoComplete: 'email', autoFocus: true })}
                 {err}
-                <button className={`btn primary gate-go${email.trim() ? ' ready' : ''}`} disabled={busy}>{busy ? 'One moment…' : 'Send the link'}</button>
+                <button type="submit" className={`btn primary gate-go${email.trim() ? ' ready' : ''}`} disabled={busy}>{busy ? 'One moment…' : 'Send the link'}</button>
                 {back}
               </form> : <div className="acct">{back}</div>}
             </> : <>
@@ -334,7 +342,7 @@ export function Gate() {
                   )}
                 </div>
                 {err}
-                <button className={`btn primary gate-go${ready ? ' ready' : ''}`} disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
+                <button type="submit" className={`btn primary gate-go${ready ? ' ready' : ''}`} disabled={busy}>{busy ? 'One moment…' : mode === 'new' ? 'Create account' : 'Sign in'}</button>
                 <p className="gate-alt"><button type="button" className="gate-quiet gate-switch" onClick={() => switchTo(mode === 'new' ? 'in' : 'new')}>{mode === 'new' ? 'I have an account' : 'Create an account'}</button></p>
               </form>
             </>}

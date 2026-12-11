@@ -1728,6 +1728,9 @@ function parseArenaBlock(
   const creator = (typeof b.user?.username === 'string' && b.user.username.trim() ? b.user.username.trim()
     : typeof b.user?.full_name === 'string' && b.user.full_name.trim() ? b.user.full_name.trim()
       : 'Are.na').slice(0, 120);
+  const rawW = Number(img?.original?.width ?? img?.large?.width ?? img?.display?.width ?? 0);
+  const rawH = Number(img?.original?.height ?? img?.large?.height ?? img?.display?.height ?? 0);
+  const hasDims = Number.isFinite(rawW) && rawW > 0 && Number.isFinite(rawH) && rawH > 0;
   return {
     id: `disc-arena-${id}`,
     title,
@@ -1738,6 +1741,7 @@ function parseArenaBlock(
     kind: 'image',
     thumbUrl: mediaProxyUrl(safeThumb),
     mediaUrl: mediaProxyUrl(safeMedia),
+    ...(hasDims ? { width: Math.round(rawW), height: Math.round(rawH) } : {}),
     palette: [],
     tags: cleanTags(['arena', garden ?? '', extraTag ?? '', ...q.toLowerCase().split(/\s+/)]),
     ...(garden ? { garden } : {}),
@@ -3056,7 +3060,7 @@ export function createDiscover(d: DiscoverDeps) {
     if (edgeCache && !rangeHdr) {
       try {
         const hit = await edgeCache.match(cacheKey);
-        if (hit) return hit;
+        if (hit) return new Response(hit.body, { status: hit.status, headers: new Headers(hit.headers) });
       } catch { /* ignore cache lookup failures in non-CF runtimes */ }
     }
 
@@ -3200,6 +3204,12 @@ export function createDiscover(d: DiscoverDeps) {
           .map(x => x.item);
       } else {
         localItems = garden ? interleaveEditorial(mergedLocal) : balanceByGarden(mergedLocal);
+        if (!garden && !colorHex && source === 'all') {
+          const heroCovers = new Set(gardens.map(g => g.covers[0]?.thumbUrl).filter(Boolean));
+          const fresh = localItems.filter(i => !heroCovers.has(i.thumbUrl));
+          const covers = localItems.filter(i => heroCovers.has(i.thumbUrl));
+          localItems = [...fresh.slice(0, 16), ...covers, ...fresh.slice(16)];
+        }
       }
     }
 
