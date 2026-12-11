@@ -98,6 +98,7 @@ export interface DiscoverDeps {
 
 /** Strict allowlist for /api/discover/media?u=... — zero arbitrary host fetching. */
 export const DISCOVER_MEDIA_HOSTS = new Set<string>([
+  'ghast-site.eoinfr7.workers.dev',
   'www.artic.edu',
   'openaccess-cdn.clevelandart.org',
   'images.metmuseum.org',
@@ -346,7 +347,394 @@ interface BuiltInSeed {
 const articThumb = (imageId: string) => `${ARTIC_IIIF}/${imageId}/full/400,/0/default.jpg`;
 const articFull = (imageId: string) => `${ARTIC_IIIF}/${imageId}/full/843,/0/default.jpg`;
 
+const SITE_MEDIA = 'https://ghast-site.eoinfr7.workers.dev/photos/';
+const siteImg = (file: string) => `${SITE_MEDIA}${file}`;
+
 const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
+  // ---- Contemporary Studio Photography, Looping Films & Modernist Works (leading Page 1 & Garden Covers) ----
+  {
+    id: 'disc-studio-fog-lamps',
+    garden: 'light',
+    title: 'Rain and streetlamps in night fog',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-fog-lamps.webp'),
+    mediaRaw: siteImg('forker-fog-lamps.webp'),
+    width: 1600, height: 1066,
+    palette: ['#d4852a', '#0c1816', '#f0b860'],
+    tags: ['light', 'fog', 'night', 'amber', 'street', 'rain', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-skyline',
+    garden: 'light',
+    title: 'Dusk skyline framed in leaves',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-skyline.webp'),
+    mediaRaw: siteImg('forker-skyline.webp'),
+    width: 1068, height: 1600,
+    palette: ['#e0894a', '#131610', '#dec3a3'],
+    tags: ['light', 'dusk', 'skyline', 'orange', 'sunset', 'leaves', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-crescent',
+    garden: 'light',
+    title: 'Crescent moon over dark branches',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-crescent.webp'),
+    mediaRaw: siteImg('forker-crescent.webp'),
+    width: 1066, height: 1600,
+    palette: ['#385969', '#1e3237', '#8199ab'],
+    tags: ['light', 'moon', 'twilight', 'blue', 'cobalt', 'night', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-fog-walker',
+    garden: 'light',
+    title: 'Lone figure walking in winter mist',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-fog-walker.webp'),
+    mediaRaw: siteImg('forker-fog-walker.webp'),
+    width: 1600, height: 1066,
+    palette: ['#3f3333', '#0d0c10', '#968b86'],
+    tags: ['light', 'mist', 'fog', 'minimal', 'monochrome', 'street', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-puddle',
+    garden: 'light',
+    title: 'Wet pavement reflection at dusk',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-puddle.webp'),
+    mediaRaw: siteImg('forker-puddle.webp'),
+    width: 1500, height: 1000,
+    palette: ['#4e5f5f', '#181710', '#c28d4b'],
+    tags: ['light', 'reflection', 'rain', 'street', 'dusk', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-film-sunset',
+    garden: 'film',
+    title: 'Low amber sun over open sea',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    kind: 'video',
+    thumbRaw: siteImg('forker-sunset.webp'),
+    posterRaw: siteImg('forker-sunset.webp'),
+    mediaRaw: siteImg('forker-sunset.mp4'),
+    width: 720, height: 1280,
+    palette: ['#d47d34', '#73543e', '#f0b878'],
+    tags: ['film', 'video', 'sunset', 'sea', 'amber', 'light', 'loop', 'contemporary'],
+  },
+  {
+    id: 'disc-studio-film-gulls',
+    garden: 'film',
+    title: 'Gulls wheeling over grey sea',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    kind: 'video',
+    thumbRaw: siteImg('forker-gulls.webp'),
+    posterRaw: siteImg('forker-gulls.webp'),
+    mediaRaw: siteImg('forker-gulls.mp4'),
+    width: 720, height: 1280,
+    palette: ['#51667c', '#879bb0', '#c9d4de'],
+    tags: ['film', 'video', 'sea', 'birds', 'blue', 'slate', 'coastal', 'loop'],
+  },
+  {
+    id: 'disc-studio-film-dawn',
+    garden: 'film',
+    title: 'Pink dawn cloud drift',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    kind: 'video',
+    thumbRaw: siteImg('forker-dawn.webp'),
+    posterRaw: siteImg('forker-dawn.webp'),
+    mediaRaw: siteImg('forker-dawn.mp4'),
+    width: 1920, height: 1080,
+    palette: ['#7490cd', '#d8a6b4', '#14110b'],
+    tags: ['film', 'video', 'dawn', 'clouds', 'sky', 'pink', 'blue', 'loop'],
+  },
+  {
+    id: 'disc-studio-film-grass',
+    garden: 'film',
+    title: 'Golden grass in late wind',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/manifesto/',
+    kind: 'video',
+    thumbRaw: siteImg('forker-grass.webp'),
+    posterRaw: siteImg('forker-grass.webp'),
+    mediaRaw: siteImg('forker-grass.mp4'),
+    width: 1280, height: 720,
+    palette: ['#b58f48', '#281d0f', '#95a7a8'],
+    tags: ['film', 'video', 'grass', 'wind', 'golden', 'nature', 'loop'],
+  },
+  {
+    id: 'disc-studio-film-daisies',
+    garden: 'film',
+    title: 'White daisies in summer breeze',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    kind: 'video',
+    thumbRaw: siteImg('forker-daisies.webp'),
+    posterRaw: siteImg('forker-daisies.webp'),
+    mediaRaw: siteImg('forker-daisies.mp4'),
+    width: 1600, height: 900,
+    palette: ['#2e5e3d', '#e8ede4', '#1b2c39'],
+    tags: ['film', 'video', 'flowers', 'emerald', 'green', 'nature', 'loop'],
+  },
+  {
+    id: 'disc-studio-bookshop-window',
+    garden: 'interiors',
+    title: 'Warm lamp in a quiet bookshop',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-bookshop-window.webp'),
+    mediaRaw: siteImg('forker-bookshop-window.webp'),
+    width: 1066, height: 1600,
+    palette: ['#c98845', '#10171a', '#4e423d'],
+    tags: ['interiors', 'bookshop', 'window', 'warm', 'room', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-cafe-window',
+    garden: 'interiors',
+    title: 'Afternoon sun across a café window',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-cafe-window.webp'),
+    mediaRaw: siteImg('forker-cafe-window.webp'),
+    width: 1280, height: 1600,
+    palette: ['#c4884c', '#140c08', '#e6cfb2'],
+    tags: ['interiors', 'cafe', 'window', 'sunlight', 'shadow', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-coffee',
+    garden: 'interiors',
+    title: 'Two coffees over cool stone',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-coffee.webp'),
+    mediaRaw: siteImg('forker-coffee.webp'),
+    width: 1200, height: 1600,
+    palette: ['#9ab8aa', '#301b12', '#d7d5ce'],
+    tags: ['interiors', 'coffee', 'stone', 'mint', 'table', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-bookshop-door',
+    garden: 'interiors',
+    title: 'Bookshop doorway in evening light',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-bookshop-door.webp'),
+    mediaRaw: siteImg('forker-bookshop-door.webp'),
+    width: 1066, height: 1600,
+    palette: ['#3d2f24', '#161110', '#d4a66a'],
+    tags: ['interiors', 'doorway', 'evening', 'wood', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-courtyard',
+    garden: 'architecture',
+    title: 'Stone courtyard under overcast sky',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-courtyard.webp'),
+    mediaRaw: siteImg('forker-courtyard.webp'),
+    width: 1280, height: 1600,
+    palette: ['#6c6049', '#14120b', '#d4cec2'],
+    tags: ['architecture', 'courtyard', 'stone', 'minimal', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-fisher',
+    garden: 'architecture',
+    title: 'Silhouette beneath a suspension bridge',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-fisher.webp'),
+    mediaRaw: siteImg('forker-fisher.webp'),
+    width: 1066, height: 1600,
+    palette: ['#a0a695', '#151817', '#d4d3b5'],
+    tags: ['architecture', 'bridge', 'steel', 'water', 'minimal', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-rain-crowd',
+    garden: 'architecture',
+    title: 'Umbrellas in city rain, 35mm',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-rain-crowd.webp'),
+    mediaRaw: siteImg('forker-rain-crowd.webp'),
+    width: 1600, height: 1066,
+    palette: ['#313131', '#121212', '#c8c8c6'],
+    tags: ['architecture', 'street', 'rain', 'monochrome', '35mm', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-blossom',
+    garden: 'nature',
+    title: 'Pale pink blossom against clear sky',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-blossom.webp'),
+    mediaRaw: siteImg('forker-blossom.webp'),
+    width: 1200, height: 1600,
+    palette: ['#e5b9c4', '#7f5a58', '#6898c8'],
+    tags: ['nature', 'blossom', 'pink', 'blush', 'spring', 'sky', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-leaves',
+    garden: 'nature',
+    title: 'Deep emerald foliage in shade',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-leaves.webp'),
+    mediaRaw: siteImg('forker-leaves.webp'),
+    width: 1066, height: 1600,
+    palette: ['#2e6f52', '#1e2211', '#6d9478'],
+    tags: ['nature', 'leaves', 'emerald', 'green', 'botanical', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-summit',
+    garden: 'nature',
+    title: 'Mist clearing above a ridge',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-summit.webp'),
+    mediaRaw: siteImg('forker-summit.webp'),
+    width: 1500, height: 1600,
+    palette: ['#efbb9f', '#251f1f', '#f7dfcb'],
+    tags: ['nature', 'mountain', 'mist', 'peach', 'warm', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-flock',
+    garden: 'nature',
+    title: 'Birds scattered across pale pink sky',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-flock.webp'),
+    mediaRaw: siteImg('forker-flock.webp'),
+    width: 1600, height: 1066,
+    palette: ['#e4dbd8', '#8a8c8e', '#d6b4bc'],
+    tags: ['nature', 'birds', 'sky', 'minimal', 'pink', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-pond',
+    garden: 'nature',
+    title: 'Still pond and overhanging branches',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-pond.webp'),
+    mediaRaw: siteImg('forker-pond.webp'),
+    width: 1500, height: 1001,
+    palette: ['#2c576f', '#101d24', '#638894'],
+    tags: ['nature', 'water', 'teal', 'blue', 'calm', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-dresser-pitcher',
+    garden: 'objects',
+    title: 'Geometric ceramic pitcher',
+    creator: 'Christopher Dresser',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/207144',
+    thumbRaw: siteImg('dresser-pitcher.webp'),
+    mediaRaw: siteImg('dresser-pitcher.webp'),
+    width: 720, height: 555,
+    palette: ['#c96a2a', '#1a1816', '#e29a58'],
+    tags: ['objects', 'ceramic', 'amber', 'industrial', 'vessel', 'dresser', 'design'],
+  },
+  {
+    id: 'disc-studio-dresser-bottle',
+    garden: 'objects',
+    title: 'Glazed teal ceramic bottle',
+    creator: 'Christopher Dresser',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/207145',
+    thumbRaw: siteImg('dresser-bottle.webp'),
+    mediaRaw: siteImg('dresser-bottle.webp'),
+    width: 357, height: 720,
+    palette: ['#294b54', '#51787f', '#12181a'],
+    tags: ['objects', 'ceramic', 'teal', 'blue', 'vessel', 'dresser', 'design'],
+  },
+  {
+    id: 'disc-studio-dresser-rack',
+    garden: 'objects',
+    title: 'Electroplated geometric toast rack',
+    creator: 'Christopher Dresser',
+    sourceUrl: 'https://www.artic.edu/artworks/145824',
+    thumbRaw: siteImg('dresser-toast-rack.webp'),
+    mediaRaw: siteImg('dresser-toast-rack.webp'),
+    width: 843, height: 666,
+    palette: ['#80868a', '#c8cdd0', '#2b2d2e'],
+    tags: ['objects', 'metal', 'minimal', 'industrial', 'geometry', 'dresser', 'design'],
+  },
+  {
+    id: 'disc-studio-byrne-euclid',
+    garden: 'print',
+    title: 'The Elements of Euclid in Primary Colour',
+    creator: 'Oliver Byrne',
+    sourceUrl: 'https://archive.org/details/firstsixbooksofe00eucl',
+    thumbRaw: siteImg('byrne-euclid.webp'),
+    mediaRaw: siteImg('byrne-euclid.webp'),
+    width: 1029, height: 1400,
+    palette: ['#d43b2a', '#2c5ba8', '#e6b82e'],
+    tags: ['print', 'geometry', 'red', 'blue', 'yellow', 'graphic', 'book', 'colour'],
+  },
+  {
+    id: 'disc-studio-dow-sky',
+    garden: 'print',
+    title: 'The Big Sky, or Marshes',
+    creator: 'Arthur Wesley Dow',
+    sourceUrl: 'https://www.artic.edu/artworks/45950',
+    thumbRaw: siteImg('dow-sky-1.webp'),
+    mediaRaw: siteImg('dow-sky-1.webp'),
+    width: 1400, height: 899,
+    palette: ['#e0ceb9', '#7d9299', '#c2926b'],
+    tags: ['print', 'woodblock', 'horizon', 'sky', 'minimal', 'japanese', 'composition'],
+  },
+  {
+    id: 'disc-studio-dow-lily',
+    garden: 'print',
+    title: 'Water Lily woodblock',
+    creator: 'Arthur Wesley Dow',
+    sourceUrl: 'https://www.artic.edu/artworks/45951',
+    thumbRaw: siteImg('dow-lily.webp'),
+    mediaRaw: siteImg('dow-lily.webp'),
+    width: 557, height: 1400,
+    palette: ['#406775', '#82948b', '#ecd5bc'],
+    tags: ['print', 'woodblock', 'teal', 'green', 'mint', 'botanical', 'composition'],
+  },
+  {
+    id: 'disc-studio-bodoni',
+    garden: 'type',
+    title: 'Manuale Tipografico capitals',
+    creator: 'Giambattista Bodoni',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/354614',
+    thumbRaw: siteImg('bodoni-manuale.webp'),
+    mediaRaw: siteImg('bodoni-manuale.webp'),
+    width: 1234, height: 912,
+    palette: ['#ede8d9', '#1e1d1b', '#aca798'],
+    tags: ['type', 'typography', 'specimen', 'serif', 'editorial', 'print', 'classic'],
+  },
+  {
+    id: 'disc-studio-calligraphy',
+    garden: 'type',
+    title: 'Hand-painted street brushwork',
+    creator: 'Eoin Forker',
+    sourceUrl: 'https://ghast-site.eoinfr7.workers.dev/',
+    thumbRaw: siteImg('forker-calligraphy.webp'),
+    mediaRaw: siteImg('forker-calligraphy.webp'),
+    width: 1200, height: 1600,
+    palette: ['#1c1b18', '#d9d4c7', '#434139'],
+    tags: ['type', 'lettering', 'brush', 'ink', 'street', 'contemporary', 'photography'],
+  },
+  {
+    id: 'disc-studio-caslon',
+    garden: 'type',
+    title: 'A Specimen of Printing Types',
+    creator: 'William Caslon',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/354615',
+    thumbRaw: siteImg('caslon-specimen.webp'),
+    mediaRaw: siteImg('caslon-specimen.webp'),
+    width: 1066, height: 1400,
+    palette: ['#d3cdbd', '#1e1d1b', '#9e9788'],
+    tags: ['type', 'typography', 'specimen', 'grid', 'editorial', 'print'],
+  },
+
   // ---- @light (7) ----
   {
     id: 'disc-light-moonrise',
@@ -1311,14 +1699,76 @@ async function fetchCleveland(
   return out;
 }
 
+function parseArenaBlock(
+  row: unknown,
+  q: string,
+  garden: GardenHandle | undefined,
+  extraTag?: string,
+): DiscoveryItem | null {
+  if (!row || typeof row !== 'object') return null;
+  const b = row as Record<string, any>;
+  const id = typeof b.id === 'number' && Number.isInteger(b.id) && b.id > 0 ? b.id : 0;
+  const img = b.image;
+  const thumbRaw = typeof img?.display?.url === 'string' ? img.display.url
+    : typeof img?.thumb?.url === 'string' ? img.thumb.url : '';
+  const mediaRaw = typeof img?.large?.url === 'string' ? img.large.url
+    : typeof img?.original?.url === 'string' ? img.original.url : thumbRaw;
+  const safeThumb = discoverMediaTarget(thumbRaw);
+  const safeMedia = discoverMediaTarget(mediaRaw) ?? safeThumb;
+  if (!id || !safeThumb || !safeMedia) return null;
+  // Ensure Are.na image URLs are strictly on Are.na picture hosts
+  let thumbHost = '', mediaHost = '';
+  try { thumbHost = new URL(safeThumb).hostname.toLowerCase(); mediaHost = new URL(safeMedia).hostname.toLowerCase(); } catch { return null; }
+  if (!ARENA_PICTURE_HOSTS.has(thumbHost) || !ARENA_PICTURE_HOSTS.has(mediaHost)) return null;
+  const title = (typeof b.title === 'string' && b.title.trim() ? b.title.trim()
+    : typeof b.generated_title === 'string' && b.generated_title.trim() ? b.generated_title.trim()
+      : 'Untitled block').slice(0, 180);
+  const creator = (typeof b.user?.username === 'string' && b.user.username.trim() ? b.user.username.trim()
+    : typeof b.user?.full_name === 'string' && b.user.full_name.trim() ? b.user.full_name.trim()
+      : 'Are.na').slice(0, 120);
+  return {
+    id: `disc-arena-${id}`,
+    title,
+    creator,
+    source: 'arena',
+    sourceLabel: extraTag ? `Are.na · ${extraTag}` : 'Are.na',
+    sourceUrl: `https://www.are.na/block/${id}`,
+    kind: 'image',
+    thumbUrl: arenaPictureUrl(safeThumb),
+    mediaUrl: arenaPictureUrl(safeMedia),
+    palette: [],
+    tags: cleanTags(['arena', garden ?? '', extraTag ?? '', ...q.toLowerCase().split(/\s+/)]),
+    ...(garden ? { garden } : {}),
+  };
+}
+
 async function fetchArena(
   fetcher: typeof fetch,
   userAgent: string,
   q: string,
   garden: GardenHandle | undefined,
   timeoutMs: number,
+  arenaChannel?: string,
 ): Promise<{ items: DiscoveryItem[]; channels: ArenaChannelHit[] }> {
   const headers = { accept: 'application/json', 'user-agent': userAgent };
+
+  // Direct channel browse mode: /api/discover?source=arena&arenaChannel=<slug>
+  if (arenaChannel && /^[a-z0-9][a-z0-9_-]{0,120}$/i.test(arenaChannel)) {
+    const chData = await fetchJsonTimed(
+      fetcher,
+      `${ARENA_API}/v2/channels/${encodeURIComponent(arenaChannel)}/contents?per=36&sort=position&direction=desc`,
+      headers,
+      timeoutMs,
+    );
+    const list: unknown[] = Array.isArray(chData?.contents) ? chData.contents : [];
+    const items: DiscoveryItem[] = [];
+    for (const row of list) {
+      const parsed = parseArenaBlock(row, q || arenaChannel, garden, arenaChannel);
+      if (parsed) items.push(parsed);
+    }
+    return { items, channels: [] };
+  }
+
   const [blocksData, channelsData] = await Promise.all([
     fetchJsonTimed(fetcher, `${ARENA_API}/v2/search/blocks?q=${encodeURIComponent(q)}&per=12`, headers, timeoutMs),
     fetchJsonTimed(fetcher, `${ARENA_API}/v2/search/channels?q=${encodeURIComponent(q)}&per=6`, headers, timeoutMs),
@@ -1327,41 +1777,8 @@ async function fetchArena(
   const items: DiscoveryItem[] = [];
   const blocks: unknown[] = Array.isArray(blocksData?.blocks) ? blocksData.blocks : [];
   for (const row of blocks) {
-    if (!row || typeof row !== 'object') continue;
-    const b = row as Record<string, any>;
-    const id = typeof b.id === 'number' && Number.isInteger(b.id) && b.id > 0 ? b.id : 0;
-    const img = b.image;
-    const thumbRaw = typeof img?.display?.url === 'string' ? img.display.url
-      : typeof img?.thumb?.url === 'string' ? img.thumb.url : '';
-    const mediaRaw = typeof img?.large?.url === 'string' ? img.large.url
-      : typeof img?.original?.url === 'string' ? img.original.url : thumbRaw;
-    const safeThumb = discoverMediaTarget(thumbRaw);
-    const safeMedia = discoverMediaTarget(mediaRaw) ?? safeThumb;
-    if (!id || !safeThumb || !safeMedia) continue;
-    // Ensure Are.na image URLs are strictly on Are.na picture hosts
-    let thumbHost = '', mediaHost = '';
-    try { thumbHost = new URL(safeThumb).hostname.toLowerCase(); mediaHost = new URL(safeMedia).hostname.toLowerCase(); } catch { continue; }
-    if (!ARENA_PICTURE_HOSTS.has(thumbHost) || !ARENA_PICTURE_HOSTS.has(mediaHost)) continue;
-    const title = (typeof b.title === 'string' && b.title.trim() ? b.title.trim()
-      : typeof b.generated_title === 'string' && b.generated_title.trim() ? b.generated_title.trim()
-        : 'Untitled block').slice(0, 180);
-    const creator = (typeof b.user?.username === 'string' && b.user.username.trim() ? b.user.username.trim()
-      : typeof b.user?.full_name === 'string' && b.user.full_name.trim() ? b.user.full_name.trim()
-        : 'Are.na').slice(0, 120);
-    items.push({
-      id: `disc-arena-${id}`,
-      title,
-      creator,
-      source: 'arena',
-      sourceLabel: 'Are.na',
-      sourceUrl: `https://www.are.na/block/${id}`,
-      kind: 'image',
-      thumbUrl: arenaPictureUrl(safeThumb),
-      mediaUrl: arenaPictureUrl(safeMedia),
-      palette: [],
-      tags: cleanTags(['arena', garden ?? '', ...q.toLowerCase().split(/\s+/)]),
-      ...(garden ? { garden } : {}),
-    });
+    const parsed = parseArenaBlock(row, q, garden);
+    if (parsed) items.push(parsed);
   }
 
   const channels: ArenaChannelHit[] = [];
@@ -1383,6 +1800,27 @@ async function fetchArena(
       ? `https://www.are.na/${encodeURIComponent(ownerSlug)}/${encodeURIComponent(slug)}`
       : `https://www.are.na/channels/${encodeURIComponent(slug)}`;
     channels.push({ slug, title, author, length, url });
+  }
+
+  // When Are.na block search is sparse/empty (common on v2), pull live visual blocks from the top returned public channels.
+  if (items.length < 10 && channels.length > 0) {
+    const topChans = channels.filter(c => c.length >= 4).slice(0, 3);
+    const chanContents = await Promise.all(
+      topChans.map(ch =>
+        fetchJsonTimed(
+          fetcher,
+          `${ARENA_API}/v2/channels/${encodeURIComponent(ch.slug)}/contents?per=16`,
+          headers,
+          Math.min(timeoutMs, 2600),
+        ).then(d => ({ ch, contents: Array.isArray(d?.contents) ? d.contents : [] })),
+      ),
+    );
+    for (const { ch, contents } of chanContents) {
+      for (const row of contents) {
+        const parsed = parseArenaBlock(row, q, garden, ch.title.slice(0, 28));
+        if (parsed) items.push(parsed);
+      }
+    }
   }
 
   return { items, channels };
@@ -2375,12 +2813,22 @@ function queryMatchesItem(item: DiscoveryItem, q: string): number {
   return score;
 }
 
-/** Deterministic editorial interleave within a bucket: alternates sources and portrait/landscape aspect ratios. */
+const JUNK_SEED_RE = /\b(lutheran|methodist|rc church|catford|st\.?\s+(john|januarius|gregory|lawrence)|sacred heart|auferstehungskirche|heilig-kreuz|stiftskirche|kreuzkapelle|marienkapelle|temple beth|covina public library|carnegie public library|court house in riverside|ebel club|tule fog|goes|cave stream|fire pit|superposition|sabelsprinkhaan|insect world|marine snow|educational unit|bazylika|lichfield road|armchair|midwintermexicana|cauliflower teapot)\b/i;
+
+function isCuratedSeed(seed: CompactSeed): boolean {
+  const [, , title, , , , thumb] = seed;
+  return !JUNK_SEED_RE.test(`${title} ${thumb}`);
+}
+
+const DISCOVERY_META_SQL = `CREATE TABLE IF NOT EXISTS discovery_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`;
+const DISCOVERY_SEED_VERSION = 'v2';
+
+/** Deterministic editorial interleave within a bucket: leads with contemporary studio photography & looping films, then weaves curated open-access items. */
 function interleaveEditorial(items: DiscoveryItem[]): DiscoveryItem[] {
   if (items.length <= 2) return items;
-  // Keep D1/verified open-access works ahead of fallback staff items while weaving sources & orientations
-  const nonStaff = items.filter(i => i.source !== 'staff');
-  const staff = items.filter(i => i.source === 'staff');
+  const studio = items.filter(i => i.id.startsWith('disc-studio-'));
+  const curatedDb = items.filter(i => !i.id.startsWith('disc-studio-') && i.source !== 'staff');
+  const fallbackStaff = items.filter(i => !i.id.startsWith('disc-studio-') && i.source === 'staff');
 
   const weave = (list: DiscoveryItem[]): DiscoveryItem[] => {
     if (list.length <= 2) return list;
@@ -2393,7 +2841,6 @@ function interleaveEditorial(items: DiscoveryItem[]): DiscoveryItem[] {
       if (!arr) { arr = []; byKey.set(key, arr); }
       arr.push(item);
     }
-    // Order buckets so portrait/landscape and wikimedia/met alternate smoothly
     const queues = [...byKey.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([, arr]) => arr);
@@ -2409,7 +2856,7 @@ function interleaveEditorial(items: DiscoveryItem[]): DiscoveryItem[] {
     return out;
   };
 
-  return [...weave(nonStaff), ...staff];
+  return [...studio, ...weave(curatedDb), ...fallbackStaff];
 }
 
 /** Round-robin interleave across all 8 gardens so the Explore feed showcases photography, architecture, looping video, print, interiors, objects, nature, and type evenly with deterministic pagination. */
@@ -2466,16 +2913,26 @@ export function createDiscover(d: DiscoverDeps) {
       try {
         await d.db.prepare(DISCOVERY_TABLE_SQL).run();
         await d.db.prepare(DISCOVERY_INDEX_SQL).run();
-        if (CURATED_D1_SEEDS.length > 0) {
+        await d.db.prepare(DISCOVERY_META_SQL).run();
+        const filteredSeeds = CURATED_D1_SEEDS.filter(isCuratedSeed);
+        if (filteredSeeds.length > 0) {
+          const meta = await d.db.prepare("SELECT v FROM discovery_meta WHERE k = 'seed_version'").first<{ v: string }>();
           const row = await d.db.prepare('SELECT COUNT(*) AS n FROM discovery_items').first<{ n: number }>();
-          if (!row || Number(row.n) === 0) {
+          const count = Number(row?.n ?? 0);
+          // Seed cleanly when empty, or upgrade stale auto-seeded v1 catalog once while preserving operator/custom rows.
+          const needsSeed = count === 0;
+          const needsV2Upgrade = !needsSeed && meta?.v !== DISCOVERY_SEED_VERSION && count >= 400;
+          if (needsV2Upgrade) {
+            await d.db.prepare("DELETE FROM discovery_items WHERE id LIKE 'disc-wm-%' OR id LIKE 'disc-met-%'").run();
+          }
+          if (needsSeed || needsV2Upgrade) {
             const ROWS_PER_STMT = 6; // 6 * 16 = 96 bound params <= D1's 100-param statement cap
             const STMTS_PER_BATCH = 20;
             const cols = '(id, title, creator, source, source_label, source_url, kind, thumb_url, media_url, poster_url, width, height, palette, tags, garden, created_at)';
             const placeholders = '(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
             const stmts = [];
-            for (let i = 0; i < CURATED_D1_SEEDS.length; i += ROWS_PER_STMT) {
-              const slice = CURATED_D1_SEEDS.slice(i, i + ROWS_PER_STMT).map(expandCompactSeed);
+            for (let i = 0; i < filteredSeeds.length; i += ROWS_PER_STMT) {
+              const slice = filteredSeeds.slice(i, i + ROWS_PER_STMT).map(expandCompactSeed);
               const sql = `INSERT OR IGNORE INTO discovery_items ${cols} VALUES ${slice.map(() => placeholders).join(',')}`;
               const vals: unknown[] = [];
               for (const it of slice) {
@@ -2490,6 +2947,7 @@ export function createDiscover(d: DiscoverDeps) {
             for (let i = 0; i < stmts.length; i += STMTS_PER_BATCH) {
               await d.db.batch(stmts.slice(i, i + STMTS_PER_BATCH));
             }
+            await d.db.prepare("INSERT OR REPLACE INTO discovery_meta (k, v) VALUES ('seed_version', ?)").bind(DISCOVERY_SEED_VERSION).run();
           }
         }
       } catch {
@@ -2507,7 +2965,7 @@ export function createDiscover(d: DiscoverDeps) {
       else if (imageOnly) { conds.push("kind = 'image'"); }
       const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
       const rows = (await d.db.prepare(`SELECT * FROM discovery_items ${where} ORDER BY created_at DESC, id ASC LIMIT 2000`).bind(...vals).all<DiscoveryRow>()).results;
-      return rows.map(rowToItem).filter((x): x is DiscoveryItem => x !== null);
+      return rows.map(rowToItem).filter((x): x is DiscoveryItem => x !== null && !JUNK_SEED_RE.test(x.title));
     } catch {
       return [];
     }
@@ -2522,6 +2980,7 @@ export function createDiscover(d: DiscoverDeps) {
         "SELECT garden, title, source, thumb_url, poster_url, palette FROM discovery_items WHERE garden != '' ORDER BY created_at DESC, id ASC LIMIT 2000",
       ).all<{ garden: string; title: string; source: string; thumb_url: string; poster_url: string; palette: string }>()).results;
       for (const r of rows) {
+        if (JUNK_SEED_RE.test(r.title)) continue;
         counts.set(r.garden, (counts.get(r.garden) ?? 0) + 1);
         const list = covers.get(r.garden) ?? [];
         if (list.length < 3) {
@@ -2544,27 +3003,32 @@ export function createDiscover(d: DiscoverDeps) {
   async function buildGardenList(): Promise<StaffGardenMeta[]> {
     const { counts: dbCounts, covers: dbCovers } = await loadDbGardenStats();
     const builtInCounts = new Map<string, number>();
+    const studioCovers = new Map<string, StaffGardenCover[]>();
     const builtInCovers = new Map<string, StaffGardenCover[]>();
     for (const item of BUILTIN_CATALOG) {
       if (!item.garden) continue;
       builtInCounts.set(item.garden, (builtInCounts.get(item.garden) ?? 0) + 1);
-      const list = builtInCovers.get(item.garden) ?? [];
-      if (list.length < 3) {
-        const thumbUrl = item.posterUrl || item.thumbUrl;
-        if (thumbUrl) {
-          list.push({
-            thumbUrl,
-            title: item.title,
-            ...(item.palette[0] ? { palette: item.palette[0] } : {}),
-          });
-          builtInCovers.set(item.garden, list);
-        }
+      const thumbUrl = item.posterUrl || item.thumbUrl;
+      if (!thumbUrl) continue;
+      const entry: StaffGardenCover = {
+        thumbUrl,
+        title: item.title,
+        ...(item.palette[0] ? { palette: item.palette[0] } : {}),
+      };
+      if (item.id.startsWith('disc-studio-')) {
+        const sList = studioCovers.get(item.garden) ?? [];
+        if (sList.length < 3) { sList.push(entry); studioCovers.set(item.garden, sList); }
+      } else {
+        const bList = builtInCovers.get(item.garden) ?? [];
+        if (bList.length < 3) { bList.push(entry); builtInCovers.set(item.garden, bList); }
       }
     }
     return STAFF_GARDENS.map(g => {
-      const primary = dbCovers.get(g.handle) ?? [];
+      // Lead every Staff Garden triptych with fast, cohesive contemporary studio covers, supplemented by verified D1 & built-ins.
+      const studio = studioCovers.get(g.handle) ?? [];
+      const db = dbCovers.get(g.handle) ?? [];
       const fallback = builtInCovers.get(g.handle) ?? [];
-      const covers = primary.length >= 3 ? primary.slice(0, 3) : [...primary, ...fallback].slice(0, 3);
+      const covers = [...studio, ...db, ...fallback].slice(0, 3);
       return {
         handle: g.handle,
         title: g.title,
@@ -2582,44 +3046,78 @@ export function createDiscover(d: DiscoverDeps) {
     if (req.method !== 'GET') return say(405, 'Only reading is allowed from discovery media.');
     const target = discoverMediaTarget(url.searchParams.get('u'));
     if (!target) return say(400, 'That discovery media address isn’t allowed.');
+
+    // Serve from Cloudflare Edge Cache whenever available so Explore thumbnails never trigger upstream 429 bursts.
+    const edgeCache = (globalThis as any).caches?.default as Cache | undefined;
+    const rangeHdr = req.headers.get('range');
+    const cacheKey = new Request(`https://ghast-media-cache.internal/v2?u=${encodeURIComponent(target)}`, { method: 'GET' });
+    if (edgeCache && !rangeHdr) {
+      try {
+        const hit = await edgeCache.match(cacheKey);
+        if (hit) return hit;
+      } catch { /* ignore cache lookup failures in non-CF runtimes */ }
+    }
+
     await d.hit(req, 'arenaIP');
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), Math.max(timeoutMs * 2, 10_000));
-    let res: Response;
-    try {
-      res = await d.fetch(target, {
-        method: 'GET',
-        redirect: 'manual',
-        headers: { accept: 'image/*,video/*', 'user-agent': d.userAgent },
-        signal: controller.signal,
-      });
-    } catch {
-      clearTimeout(timer);
-      return say(502, 'That media file couldn’t be fetched.');
+    const fetchOnce = async (): Promise<Response | null> => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), Math.max(timeoutMs * 2, 10_000));
+      try {
+        const reqHeaders: Record<string, string> = { accept: 'image/*,video/*', 'user-agent': d.userAgent };
+        if (rangeHdr) reqHeaders.range = rangeHdr;
+        return await d.fetch(target, {
+          method: 'GET',
+          redirect: 'manual',
+          headers: reqHeaders,
+          signal: controller.signal,
+          ...({ cf: { cacheEverything: true, cacheTtl: 604800 } } as Record<string, unknown>),
+        });
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    let res = await fetchOnce();
+    if (res && (res.status === 429 || res.status === 503)) {
+      await res.body?.cancel().catch(() => {});
+      await new Promise(r => setTimeout(r, 260));
+      res = await fetchOnce();
     }
-    clearTimeout(timer);
+    if (!res) return say(502, 'That media file couldn’t be fetched.');
 
     if (res.status >= 300 && res.status < 400) {
       await res.body?.cancel().catch(() => {});
       return say(502, 'The media host sent Ghast somewhere else.');
     }
     const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
-    if (!res.ok || !ALLOWED_MEDIA_TYPES.has(type)) {
+    if ((!res.ok && res.status !== 206) || !ALLOWED_MEDIA_TYPES.has(type)) {
       await res.body?.cancel().catch(() => {});
-      return say(res.status === 404 ? 404 : res.ok ? 415 : 502, 'That media file couldn’t be fetched.');
+      return say(res.status === 404 ? 404 : (res.ok || res.status === 206) ? 415 : 502, 'That media file couldn’t be fetched.');
     }
     const body = await upTo(res, MEDIA_MAX);
     if (!body) return say(413, 'That media file is over 25 MB.');
-    return new Response(body as BodyInit, {
-      status: 200,
-      headers: {
-        'content-type': type,
-        'cache-control': 'public, max-age=86400',
-        'x-content-type-options': 'nosniff',
-        'content-security-policy': "default-src 'none'; sandbox",
-      },
+
+    const outHeaders: Record<string, string> = {
+      'content-type': type,
+      'cache-control': 'public, max-age=86400',
+      'accept-ranges': 'bytes',
+      'x-content-type-options': 'nosniff',
+      'content-security-policy': "default-src 'none'; sandbox",
+    };
+    const cr = res.headers.get('content-range');
+    if (res.status === 206 && cr) outHeaders['content-range'] = cr;
+
+    const out = new Response(body as BodyInit, {
+      status: res.status === 206 ? 206 : 200,
+      headers: outHeaders,
     });
+    if (edgeCache && out.status === 200 && !rangeHdr) {
+      try { await edgeCache.put(cacheKey, out.clone()); } catch { /* ignore */ }
+    }
+    return out;
   }
 
   async function handleDiscover(req: Request, url: URL): Promise<Response> {
@@ -2638,6 +3136,7 @@ export function createDiscover(d: DiscoverDeps) {
               : 'all';
     const colorHex = normalizeHex(url.searchParams.get('color'));
     const similarId = (url.searchParams.get('similar') ?? '').trim().slice(0, 120);
+    const arenaChannel = (url.searchParams.get('arenaChannel') ?? '').trim().slice(0, 120);
     const rawLimit = Number(url.searchParams.get('limit') ?? '36');
     const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(60, Math.round(rawLimit))) : 36;
     const rawOffset = Number(url.searchParams.get('offset') ?? '0');
@@ -2681,7 +3180,7 @@ export function createDiscover(d: DiscoverDeps) {
     }
 
     // 1. Local Curated Staff Gardens + D1 discovery_items (instant, works offline)
-    const wantLocal = source !== 'arena';
+    const wantLocal = source !== 'arena' && !arenaChannel;
     let localItems: DiscoveryItem[] = [];
     if (wantLocal) {
       const dbItems = await loadDbItems(garden, source === 'film', source === 'open');
@@ -2690,7 +3189,7 @@ export function createDiscover(d: DiscoverDeps) {
         (source !== 'film' || i.kind === 'video') &&
         (source !== 'open' || i.kind === 'image'),
       );
-      const mergedLocal = dedupeItems([...dbItems, ...builtInFiltered]);
+      const mergedLocal = dedupeItems([...builtInFiltered, ...dbItems]);
       if (q) {
         localItems = mergedLocal
           .map(item => ({ item, score: queryMatchesItem(item, q) }))
@@ -2705,7 +3204,7 @@ export function createDiscover(d: DiscoverDeps) {
     // 2. Live Federated Upstream Sources (parallel, 4s timeout each, graceful fallback)
     const arenaChannels: ArenaChannelHit[] = [];
     const upstreamItems: DiscoveryItem[] = [];
-    const shouldFederate = source !== 'gardens' && (Boolean(q) || Boolean(garden) || source === 'arena' || source === 'film' || source === 'open');
+    const shouldFederate = source !== 'gardens' && (Boolean(q) || Boolean(garden) || Boolean(arenaChannel) || source === 'arena' || source === 'film' || source === 'open');
 
     if (shouldFederate) {
       const effectiveQ = q || gardenMeta?.defaultQuery || (
@@ -2714,7 +3213,7 @@ export function createDiscover(d: DiscoverDeps) {
       const tasks: Promise<void>[] = [];
 
       // Art Institute of Chicago CC0
-      if (source === 'all' || source === 'open') {
+      if (!arenaChannel && (source === 'all' || source === 'open')) {
         if (garden !== 'film') {
           tasks.push(
             fetchArtic(d.fetch, d.userAgent, effectiveQ, garden, timeoutMs).then(list => {
@@ -2725,7 +3224,7 @@ export function createDiscover(d: DiscoverDeps) {
       }
 
       // Cleveland Museum of Art CC0
-      if (source === 'all' || source === 'open') {
+      if (!arenaChannel && (source === 'all' || source === 'open')) {
         if (garden !== 'film') {
           tasks.push(
             fetchCleveland(d.fetch, d.userAgent, effectiveQ, garden, timeoutMs).then(list => {
@@ -2736,7 +3235,7 @@ export function createDiscover(d: DiscoverDeps) {
       }
 
       // Metropolitan Museum of Art Open Access CC0
-      if (q && (source === 'all' || source === 'open') && garden !== 'film') {
+      if (!arenaChannel && q && (source === 'all' || source === 'open') && garden !== 'film') {
         tasks.push(
           fetchMet(d.fetch, d.userAgent, effectiveQ, garden, timeoutMs, offset).then(list => {
             upstreamItems.push(...list);
@@ -2744,10 +3243,10 @@ export function createDiscover(d: DiscoverDeps) {
         );
       }
 
-      // Live Are.na Public Search Pass-Through
-      if (source === 'all' || source === 'arena') {
+      // Live Are.na Public Search Pass-Through (+ channel contents fallback & direct channel browse)
+      if (source === 'all' || source === 'arena' || arenaChannel) {
         tasks.push(
-          fetchArena(d.fetch, d.userAgent, effectiveQ, garden, timeoutMs).then(res => {
+          fetchArena(d.fetch, d.userAgent, effectiveQ, garden, timeoutMs, arenaChannel || undefined).then(res => {
             upstreamItems.push(...res.items);
             arenaChannels.push(...res.channels);
           }),
@@ -2755,13 +3254,13 @@ export function createDiscover(d: DiscoverDeps) {
       }
 
       // Wikimedia Commons Open Media (videos for film, photos for open/search)
-      if (source === 'film' || garden === 'film') {
+      if (!arenaChannel && (source === 'film' || garden === 'film')) {
         tasks.push(
           fetchWikimedia(d.fetch, d.userAgent, effectiveQ, 'video', garden ?? 'film', timeoutMs, offset).then(list => {
             upstreamItems.push(...list);
           }),
         );
-      } else if (q && (source === 'all' || source === 'open')) {
+      } else if (!arenaChannel && q && (source === 'all' || source === 'open')) {
         tasks.push(
           fetchWikimedia(d.fetch, d.userAgent, effectiveQ, 'image', garden, timeoutMs, offset).then(list => {
             upstreamItems.push(...list);
@@ -2770,7 +3269,7 @@ export function createDiscover(d: DiscoverDeps) {
       }
 
       // Optional Pexels / Pixabay / Unsplash API Hooks (only active when secrets are configured)
-      if (d.pexelsKey) {
+      if (!arenaChannel && d.pexelsKey) {
         if (source === 'film' || garden === 'film' || (source === 'all' && q)) {
           tasks.push(
             fetchPexels(d.fetch, d.userAgent, d.pexelsKey, effectiveQ, 'video', garden ?? (source === 'film' ? 'film' : undefined), timeoutMs).then(list => {
@@ -2786,7 +3285,7 @@ export function createDiscover(d: DiscoverDeps) {
           );
         }
       }
-      if (d.pixabayKey && source !== 'arena') {
+      if (!arenaChannel && d.pixabayKey && source !== 'arena') {
         const pixKind = source === 'film' || garden === 'film' ? 'video' : 'image';
         tasks.push(
           fetchPixabay(d.fetch, d.userAgent, d.pixabayKey, effectiveQ, pixKind, garden, timeoutMs).then(list => {
@@ -2794,7 +3293,7 @@ export function createDiscover(d: DiscoverDeps) {
           }),
         );
       }
-      if (d.unsplashKey && source !== 'film' && garden !== 'film' && source !== 'arena') {
+      if (!arenaChannel && d.unsplashKey && source !== 'film' && garden !== 'film' && source !== 'arena') {
         tasks.push(
           fetchUnsplash(d.fetch, d.userAgent, d.unsplashKey, effectiveQ, garden, timeoutMs).then(list => {
             upstreamItems.push(...list);
@@ -2820,8 +3319,9 @@ export function createDiscover(d: DiscoverDeps) {
           if (Math.abs(a.dist - b.dist) > 0.001) return a.dist - b.dist;
           return (a.item.source === 'staff' ? 0 : 1) - (b.item.source === 'staff' ? 0 : 1);
         });
-      const close = scored.filter(x => x.dist <= 48);
-      items = (close.length >= 4 ? close : scored).map(x => x.item);
+      const tight = scored.filter(x => x.dist <= 30);
+      const medium = scored.filter(x => x.dist <= 42);
+      items = (tight.length >= 6 ? tight : medium.length >= 4 ? medium : scored).map(x => x.item);
     }
 
     const total = items.length;

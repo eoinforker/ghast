@@ -270,7 +270,7 @@ export function Gate() {
                 )}
                 <div className="gate-keep-copy">
                   <b>{mode === 'new' ? 'Sign up' : 'Sign in'} to keep {keepLabel} in your Ghast</b>
-                  {pendingKeep.source && <span>from {pendingKeep.source}</span>}
+                  {pendingKeep.source && <span>from {(() => { try { return new URL(pendingKeep.source).hostname.replace(/^www\./, ''); } catch { return pendingKeep.source; } })()}</span>}
                 </div>
                 <button
                   type="button"
@@ -342,7 +342,7 @@ export function Gate() {
         </div>
 
         <footer className="gate-foot">
-          <p className="gate-pledge">{ETHICAL_LINE}</p>
+          <p className="gate-pledge">{mode === 'new' ? 'Private by default · export your files anytime' : ETHICAL_LINE}</p>
         </footer>
       </section>
 

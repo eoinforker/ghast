@@ -960,8 +960,16 @@ function buildCard(item,onInspect){
     img.width=w;img.height=h;
     img.loading='lazy';img.decoding='async';
     img.addEventListener('load',function(){img.className='ex-loaded';});
-    img.addEventListener('error',function(){img.className='ex-loaded';});
-    if(img.complete)img.className='ex-loaded';
+    img.addEventListener('error',function(){
+      if(!img.dataset.retried){
+        img.dataset.retried='1';
+        var orig=safeUrl(item.thumbUrl||item.mediaUrl);
+        setTimeout(function(){img.src=orig;},750);
+      }else{
+        art.hidden=true;
+      }
+    });
+    if(img.complete&&img.naturalWidth>0)img.className='ex-loaded';
     mat.appendChild(img);
   }
   art.appendChild(mat);
@@ -1111,7 +1119,7 @@ function syncChrome(){
     arenaSec.hidden=true;
   }
 
-  emptyEl.hidden=state.items.length>0||state.busy;
+  emptyEl.hidden=state.items.length>0||state.busy||(state.arenaChannels&&state.arenaChannels.length>0);
   moreWrap.hidden=!state.hasMore||state.items.length===0;
   moreBtn.disabled=state.loadingMore;
   moreBtn.textContent=state.loadingMore?'Loading\\u2026':'Load more';
@@ -1358,6 +1366,21 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
     if(!modalEl.hidden){closeDetail();return;}
     if(!loupePop.hidden){loupePop.hidden=true;loupeBtn.setAttribute('aria-expanded','false');}
+    return;
+  }
+  if(!modalEl.hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    var cur=state.stack[state.stack.length-1];
+    if(!cur||!state.items.length)return;
+    var idx=state.items.findIndex(function(x){return x.id===cur.id;});
+    if(idx<0)return;
+    e.preventDefault();
+    var nextIdx=(idx+(e.key==='ArrowRight'?1:-1)+state.items.length)%state.items.length;
+    state.stack[state.stack.length-1]=state.items[nextIdx];
+    renderModal();
+    return;
+  }
+  if(e.key==='/'&&modalEl.hidden&&document.activeElement!==qInput&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement&&document.activeElement.tagName)||'')){
+    e.preventDefault();qInput.focus();qInput.select();
   }
 });
 window.addEventListener('resize',function(){if(colCount()!==curCols&&state.items.length)resetMasonry(state.items);});

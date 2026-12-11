@@ -612,7 +612,7 @@ describe('D1 discovery_items blending & ingest CLI compatibility', () => {
     expect(res.status).toBe(200);
     const data = (await res.json()) as any;
     const objectsGarden = data.gardens.find((g: any) => g.handle === 'objects');
-    expect(objectsGarden.count).toBe(8); // 7 built-in + 1 D1 row
+    expect(objectsGarden.count).toBe(BUILTIN_CATALOG.filter(i => i.garden === 'objects').length + 1);
     expect(data.items[0].id).toBe('disc-d1-cobalt-01');
     // Raw upstream URL stored in D1 is automatically wrapped in Zero-SSRF proxy
     expect(data.items[0].thumbUrl).toBe('/api/discover/media?u=' + encodeURIComponent('https://images.pexels.com/photos/999/med.jpg'));
