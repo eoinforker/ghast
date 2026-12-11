@@ -84,8 +84,12 @@ const gwin = (name, mood = 'idle', cls = '') => {
   if (!w) throw new Error(`No work called ${name} in works.json`);
   return `<div class="gwin ${cls}"><div class="gwin-m"><img src="/photos/${name}.webp" alt="" loading="lazy" draggable="false"></div>${gwinEyes(mood)}</div>`;
 };
-// The footer's wordmark moment: the name, very large and quiet, with the ghost looking over it.
-const footWord = () => `<div class="foot-word" aria-hidden="true"><span class="fw-name">ghast<span class="fw-ghost">${moodSvg('curious', 120).replace('class="br-ghost"', 'class="fw-g"')}</span></span></div>`;
+// The footer's wordmark moment: the name carved in relief out of a sheet of paper, the ghost peeking over
+// the s. Rendered once as a lit picture (light and dark), since real light can't be faked in CSS.
+const footWord = () => {
+  const img = (t) => `<img class="fw-${t[0]}" src="/brand-assets/foot-${t}-2880.webp" width="1440" height="500" alt="" loading="lazy" decoding="async" draggable="false">`;
+  return `<div class="foot-word" aria-hidden="true">${img('light')}${img('dark')}</div>`;
+};
 
 // Architectural construction blueprint of the Ghost mark for /brand/.
 const blueprint = () => {
