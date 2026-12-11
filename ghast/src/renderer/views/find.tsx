@@ -640,8 +640,8 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
 
   const inProjects = new Set(shown.map(x => x.e.project)).size;
   const byWhy = shown.filter(x => x.in === 'why').length;
-  const opt = (on: boolean, label: string, n: number | null, pick: () => void, key?: string) => (
-    <button key={key ?? label} className={`find-opt${on ? ' on' : ''}`} aria-pressed={on} disabled={!on && n === 0} onClick={pick}><span>{label}</span>{n !== null && <em>{n}</em>}</button>
+  const opt = (on: boolean, label: string, n: number | null, pick: () => void, key?: string, cls = '') => (
+    <button key={key ?? label} className={`find-opt${on ? ' on' : ''}${cls ? ` ${cls}` : ''}`} aria-pressed={on} disabled={!on && n === 0} onClick={pick}><span>{label}</span>{n !== null && <em>{n}</em>}</button>
   );
 
   return (
@@ -838,17 +838,17 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
             {kinds.filter(k => k.n || f.kind === k.id).map(k => opt(f.kind === k.id, k.name, k.n, () => set({ kind: f.kind === k.id ? null : k.id as FindKind }), k.id))}
           </div>
           {(projects.length > 1 || f.project) && <div role="group" aria-label="Collection"><h4>Collection</h4>
-            {opt(!f.project, 'All collections', null, () => set({ project: null }))}
+            {opt(!f.project, 'All collections', null, () => set({ project: null }), undefined, 'find-opt-all')}
             {projects.slice(0, 12).map(([p, n]) => opt(f.project === p, p, n, () => set({ project: f.project === p ? null : p }), 'p:' + p))}
             {f.project && !projects.some(([p]) => p === f.project) && opt(true, f.project, 0, () => set({ project: null }), 'p:' + f.project)}
           </div>}
           <div role="group" aria-label="Notes"><h4>Notes</h4>
-            {opt(!f.why || f.why === 'any', 'All items', null, () => set({ why: 'any' }))}
+            {opt(!f.why || f.why === 'any', 'All items', null, () => set({ why: 'any' }), undefined, 'find-opt-all')}
             {opt(f.why === true || f.why === 'yes', 'With notes', whys, () => set({ why: (f.why === true || f.why === 'yes') ? 'any' : 'yes' }))}
             {opt(f.why === 'no', 'No notes', noWhys, () => set({ why: f.why === 'no' ? 'any' : 'no' }))}
           </div>
           <div role="group" aria-label="When"><h4>When</h4>
-            {FIND_WHEN.map(w => opt((f.when ?? 'any') === w.id, w.name, null, () => set({ when: w.id as FindWhen }), w.id))}
+            {FIND_WHEN.map(w => opt((f.when ?? 'any') === w.id, w.name, null, () => set({ when: w.id as FindWhen }), w.id, w.id === 'any' ? 'find-opt-all' : ''))}
           </div>
         </aside>
         <div className="find-main-col">

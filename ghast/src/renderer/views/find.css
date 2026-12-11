@@ -168,6 +168,7 @@
   .find-filters > div { display: flex; gap: 6px; flex: none; align-items: center; }
   .find-filters h4 { display: none; }
   .find-opt { width: auto; height: 34px; margin: 0; padding: 0 13px; align-items: center; border-radius: 999px; background: var(--fill); white-space: nowrap; font-size: 13px; }
+  .find-opt.find-opt-all { display: none; }
   .find-opt.on { background: var(--ink); color: var(--paper); }
   .find-opt.on em { color: color-mix(in srgb, var(--paper) 72%, transparent); }
 }
