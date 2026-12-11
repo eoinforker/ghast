@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { sourceOf } from '../core/story';
 import { keptLine } from '../core/directions';
 import { Room, addRoom, roomsWith, toggleInRoom } from '../core/rooms';
@@ -358,7 +359,7 @@ export function WhyField({ id, value, kept, onChange }: { id: string; value: str
   const label = saved ? 'Saved' : showHint ? 'Press Enter to save' : '';
   return (
     <div className="f-why-wrap">
-      <textarea className="f-why" value={value} placeholder="Why? In your words. Only you can write this." rows={2} aria-label="Why"
+      <textarea className="f-why" value={value} placeholder="Add a note…" rows={2} aria-label="Why"
         onFocus={() => setFocused(true)}
         onChange={e => type(e.target.value)} onBlur={() => { setFocused(false); flush(); }}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!flush()) mark(); (e.target as HTMLTextAreaElement).blur(); } }} />
@@ -401,7 +402,29 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
   const [more, setMore] = useState(false);
   const [moreAt, setMoreAt] = useState<'side' | 'bar'>('side');
   useEffect(() => { if (!more) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-actions, .f-mobile-bar, .f-menu')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more]);
-  const page = useRef<HTMLDivElement>(null), canFrame = useRef(false), canCrop = useRef(false);
+  const page = useRef<HTMLDivElement>(null), titleRef = useRef<HTMLTextAreaElement>(null), canFrame = useRef(false), canCrop = useRef(false);
+  const sizeTitle = useCallback(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    el.style.height = '0px';
+    let h = el.scrollHeight;
+    if (!el.value && el.placeholder && document.activeElement !== el) {
+      el.value = el.placeholder;
+      h = el.scrollHeight;
+      el.value = '';
+    }
+    el.style.height = `${Math.max(h, 28)}px`;
+  }, []);
+  useLayoutEffect(() => {
+    sizeTitle();
+    const el = titleRef.current;
+    if (!el) return;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(sizeTitle) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', sizeTitle);
+    document.fonts?.ready?.then(sizeTitle).catch(() => {});
+    return () => { ro?.disconnect(); window.removeEventListener('resize', sizeTitle); };
+  }, [title, entry.id, sizeTitle]);
   useEffect(() => { setTitle(entry.title); setBody(entry.body); setWhy(entry.rationale); setAlt(entry.alternatives); setFrame(0); setConnecting(false); setLinkQ(''); setMore(false); setMoreAt('side'); setFraming(frameFirst === entry.id); setCropping(false); setDuration(entry.duration ?? 0); page.current?.scrollTo(0, 0); if (whyFirst === entry.id) setTimeout(() => page.current?.querySelector<HTMLTextAreaElement>('.f-why')?.focus(), 20); }, [entry.id, whyFirst]);
   // The cut as it was last sent. What comes back from the archive is taken only once it has caught up with that, so
   // keys pressed quickly are never undone by a slower reply; a change from elsewhere (an undo) is taken at once.
@@ -583,7 +606,10 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           )}
         </div>
         <aside className="focus-side">
-          <input className="f-title" value={title} placeholder={displayTitle(entry)} onChange={e => setTitle(e.target.value)} onBlur={() => title !== entry.title && save({ title })} />
+          <textarea ref={titleRef} rows={1} className="f-title" aria-label="Title" value={title} placeholder={displayTitle(entry)}
+            onChange={e => setTitle(e.target.value.replace(/\r?\n/g, ' '))}
+            onBlur={() => { if (title !== entry.title) save({ title }); sizeTitle(); }}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} />
           <WhyField key={entry.id} id={entry.id} value={why} kept={entry.rationale} onChange={setWhy} />
           <div className="f-decision" role="group" aria-label="Decision status">
             {ENTRY_STATUSES.map(([id, label]) => (
@@ -599,7 +625,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
           <div className="f-connect">
             {onAddTo && <button className="btn f-link f-addto" onClick={() => onAddTo(entry.id)}><Icon d={I.plus} size={13} />Add to…</button>}
             <button className={`btn f-link ${connecting ? 'on' : ''}`} onClick={() => setConnecting(!connecting)} aria-expanded={connecting}>Connect <Icon d={I.arrow} size={13} /></button>
-            {src && (src.href || !onWeb) && <button className="btn f-link quiet" onClick={() => src.href ? call('openExternal', src.href) : src.path && call('revealPath', src.path)} title={src.label}><Icon d={I.out} size={13} />{src.href ? 'Open the real thing' : 'Show the original'}</button>}
+            {src && (src.href || !onWeb) && <button className="btn f-link quiet" onClick={() => src.href ? call('openExternal', src.href) : src.path && call('revealPath', src.path)} title={src.label}><Icon d={I.out} size={13} />{src.href ? 'Open link' : 'Show the original'}</button>}
             {connecting && (
               <div className="pop connect">
                 <label className="f-label">Rooms</label>
@@ -692,7 +718,7 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
             {framable && !film ? <button className="f-frame primary" onClick={() => setFraming(true)} title="Frame this picture for sharing (E)"><Icon d={I.frame} />Frame for sharing</button>
               : !(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) ? <button className="primary" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} />Copy for AI tool</button> : null}
             <button className={`f-more ${more ? 'on' : ''}`} onClick={() => { setMoreAt('side'); setMore(!more); }} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More"><Icon d={I.more} /></button>
-            {more && <>
+            {more && createPortal(
               <AnchoredDiv anchor={moreAt === 'bar' ? '.focus .f-mobile-bar .f-mb-more' : '.focus .f-actions .f-more'} className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
                 {framable && !film && !(onWeb && typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches) && <button className="pop-row" role="menuitem" onClick={async () => { await call('copyContext', entry.project, [entry.id]); toast('Copied for your AI tool'); }}><Icon d={I.agent} size={14} /><span>Copy for AI tool</span></button>}
                 <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
@@ -703,8 +729,9 @@ export function Focus({ entry, list, thread, all, board, projects, rooms, saveRo
                 {!onWeb && (entry.imageFile || entry.mediaFile) && <button className="pop-row" role="menuitem" onClick={() => call('reveal', entry.mediaFile ?? entry.imageFile)}><Icon d={I.folder} size={14} /><span>Show file</span></button>}
                 <hr />
                 <button className="pop-row danger" role="menuitem" onClick={() => onDelete(entry.id)}><Icon d={I.trash} size={14} /><span>Delete</span></button>
-              </AnchoredDiv>
-            </>}
+              </AnchoredDiv>,
+              document.querySelector('.app') ?? document.body,
+            )}
           </div>
         </aside>
       </div>

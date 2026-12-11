@@ -101,8 +101,8 @@ describe('website', () => {
       }
       // One shadow, --float, and only for the two things that float over the page: the island and the phone's menu sheet.
       if (/box-shadow:(?!\s*none)/.test(body)) { shadows++; expect(sel, 'a shadow on something that does not float').toMatch(/^(\.isle|\.menu-sheet)$/); expect(body).toMatch(/box-shadow:\s*var\(--float\)/); }
-      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret, the dot by the page you are on in the menu, the phone menu's one wash (its bar, its sheet and its veil), and the big Get Ghast button at rest.
-      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after|\.bar:has\(\.menu\[open\]\)|\.menu-veil|\.menu-sheet|\.soft)$/);
+      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret, the dot by the page you are on in the menu, and the big Get Ghast button at rest.
+      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after|\.soft)$/);
     }
     expect(shadows).toBe(2);
     expect(css).toMatch(/--r: 10px;/);
@@ -489,7 +489,7 @@ describe('website', () => {
     for (const f of pages) {
       const bar = read(f).match(/<header class="bar">[\s\S]*?<\/header>/)![0];
       const menu = bar.match(/<details class="menu" data-menu>\s*<summary class="bar-word">Menu<\/summary>[\s\S]*?<\/details>/)![0];
-      for (const h of ['/manifesto/', '/pricing/', '/compare/', '/changelog/', '/colophon/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
+      for (const h of ['/manifesto/', '/pricing/', '/compare/', '/brand/', '/changelog/', '/colophon/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
       expect(bar).toMatch(/<a class="bar-word" href="\/pricing\/"( aria-current="page")?>Pricing<\/a>/);
     }
     const css = read(path.join(pub, 'assets', 'site.css'));
@@ -498,11 +498,11 @@ describe('website', () => {
 
   // The owner, on a phone: "Interactions and colour coding could be better on this menu."
   it('opens a calm menu on a phone: the page’s own colour, pages at a reading size, the current one marked, one green button at the foot', () => {
-    for (const [f, here] of [['pricing/index.html', '/pricing/'], ['compare/sublime/index.html', '/compare/'], ['index.html', '']]) {
+    for (const [f, here] of [['pricing/index.html', '/pricing/'], ['compare/sublime/index.html', '/compare/'], ['brand/index.html', '/brand/'], ['index.html', '']]) {
       const menu = read(path.join(pub, f)).match(/<details class="menu" data-menu>[\s\S]*?<\/details>/)![0];
       const list = menu.match(/<ul class="menu-list">[\s\S]*?<\/ul>/)![0];
       // The pages, and only the pages: Get Ghast is the one green button under them, then Source and the theme, small.
-      expect([...list.matchAll(/href="([^"]+)"/g)].map(m => m[1])).toEqual(['/manifesto/', '/pricing/', '/compare/', '/changelog/', '/colophon/']);
+      expect([...list.matchAll(/href="([^"]+)"/g)].map(m => m[1])).toEqual(['/manifesto/', '/pricing/', '/compare/', '/brand/', '/changelog/', '/colophon/']);
       expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get( data-open="https:\/\/[\w.-]+\/app\/\?signup")?>Get Ghast<\/a>(<p class="a2hs" data-a2hs hidden><\/p>)?\s*(<a class="pill menu-get menu-signin" href="https:\/\/[\w.-]+\/app\/">Sign in<\/a>\s*)?<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
       expect((menu.match(/class="pill go/g) || []).length).toBe(1);
       // The page you are on is marked, for the eye and for a screen reader; a page inside a section marks the section.
@@ -510,17 +510,19 @@ describe('website', () => {
       expect(marked, f).toEqual(here ? [here] : []);
     }
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
-    // The page's own background, never a black slab; the pages at a reading size, not display type.
+    // The page's own background, never a neon green takeover; the pages at a reading size, not display type.
     expect(css).toMatch(/\.menu-sheet \{[^}]*background: var\(--bg\);/);
-    const size = +css.match(/\.menu-list a \{[^}]*font: 600 (\d+)px/)![1];
+    expect(css).not.toMatch(/\.menu-sheet \{[^}]*background: var\(--go\)/);
+    expect(css).not.toMatch(/\.bar:has\(\.menu\[open\]\) \{[^}]*background: var\(--go\)/);
+    const size = +css.match(/\.menu-list a \{[^}]*font: 500 (\d+)px/)![1];
     expect(size).toBeGreaterThanOrEqual(18); expect(size).toBeLessThanOrEqual(26);
     // Rest in the second ink, the current page in the first with a small green dot; a hover fills, a press one step darker.
     expect(css).toMatch(/\.menu-list a \{[^}]*color: var\(--ink-2\);/);
     expect(css).toMatch(/\.menu-list a\[aria-current\]::after \{[^}]*background: var\(--go\);/);
     expect(css).toMatch(/\.menu-list a:hover \{ background: var\(--fill\);/);
     expect(css).toMatch(/\.menu-list a:active \{ background: var\(--fill-2\);/);
-    // The bar's green button steps aside while the sheet's is showing, and the page under it holds still.
-    expect(css).toMatch(/\.bar-pills:has\(\.menu\[open\]\) > \.pill\.go \{ visibility: hidden; \}/);
+    // The bar's green button steps aside while the sheet's is showing so Menu sits flush-right, and the page under it holds still.
+    expect(css).toMatch(/\.bar-pills:has\(\.menu\[open\]\) > \.pill\.go \{ display: none; \}/);
     expect(css).toMatch(/html:has\(\.menu\[open\]\) \{ overflow: hidden; \}/);
     // It fades in and fades out, quietly, and only with motion on.
     expect(css).toMatch(/\.motion \.menu\[open\] \.menu-sheet, \.motion \.menu\[open\] \.menu-veil \{ animation: fade-in /);

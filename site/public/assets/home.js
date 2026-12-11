@@ -47,6 +47,74 @@
     win.addEventListener('resize', function () { if (hero.classList.contains('why-on')) place(); });
   });
 
+  // Hero 3-frame interactive stage: clicking, tapping, focusing, or hovering (fine pointer) any of the 3 living works
+  // highlights its quiet hairline outline and swaps the calm editorial caption bar right underneath the stage.
+  $$('[data-hero-stage]').forEach(function (stage) {
+    var plates = $$('[data-hero-plate]', stage);
+    var bar = stage.querySelector('[data-hero-bar]');
+    var whyOut = stage.querySelector('[data-hero-why-out]');
+    var metaOut = stage.querySelector('[data-hero-meta-out]');
+    if (!plates.length || !whyOut || !metaOut) return;
+    var active = plates.find(function (p) { return p.classList.contains('is-active'); }) || plates[0];
+    var swapTimer = 0;
+
+    var renderMeta = function (plate) {
+      var title = plate.getAttribute('data-hero-title') || '';
+      var credit = plate.getAttribute('data-hero-credit') || '';
+      var href = plate.getAttribute('data-hero-href') || '';
+      var kind = plate.getAttribute('data-hero-kind') || '';
+      metaOut.textContent = '';
+      if (href && credit) {
+        metaOut.appendChild(doc.createTextNode(title + ' \u00b7 '));
+        var a = doc.createElement('a');
+        a.className = 'by';
+        a.href = href;
+        a.textContent = credit;
+        metaOut.appendChild(a);
+      } else {
+        metaOut.textContent = title + (kind ? ' \u00b7 ' + kind : '');
+      }
+    };
+
+    var selectPlate = function (target) {
+      if (target === active) return;
+      active = target;
+      plates.forEach(function (p) {
+        var on = p === target;
+        p.classList.toggle('is-active', on);
+        if (on) p.setAttribute('aria-current', 'true');
+        else p.removeAttribute('aria-current');
+      });
+      var nextWhy = target.getAttribute('data-hero-why') || '';
+      clearTimeout(swapTimer);
+      if (bar && root.classList.contains('motion')) {
+        bar.classList.add('is-swap');
+        swapTimer = setTimeout(function () {
+          whyOut.textContent = nextWhy;
+          renderMeta(target);
+          bar.classList.remove('is-swap');
+        }, 75);
+      } else {
+        whyOut.textContent = nextWhy;
+        renderMeta(target);
+      }
+    };
+
+    plates.forEach(function (plate) {
+      plate.addEventListener('click', function (e) {
+        if (e.target && e.target.closest('a')) return;
+        selectPlate(plate);
+      });
+      plate.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse') selectPlate(plate);
+      });
+      plate.addEventListener('focus', function () { selectPlate(plate); });
+      plate.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectPlate(plate); }
+      });
+    });
+  });
+
   // Part 1 — Telescope × Cosmos Living Visual Gallery & Grid / Board / Standards preview:
   // Switching Grid / Board / Standards crossfades cleanly; clicking, hovering (fine pointer), or focusing
   // any work reveals its human why and updates the highlighted phrase in the sticky editorial statement.

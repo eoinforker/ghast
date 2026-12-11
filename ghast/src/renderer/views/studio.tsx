@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Cover, THEMES, coverOf, themeOf } from '../../core/cover';
+import { Cover, coverOf, themeOf } from '../../core/cover';
 import { usePalette } from '../cover';
 import { DEFAULT_FRAME, FrameStyle, Layout, coverBackdrop, RATIOS, Ratio, SWATCHES, backdropColor, captionSize, captionWidth, exportScale, frameStyle, isDark, isHex, layout, ratioOf, sameFrame, wordsColor, wrapLines } from '../../core/frame';
 import { Entry, ProjectMeta, displayTitle } from '../../core/types';
@@ -134,7 +134,10 @@ export function Studio({ entry, file, page, project, saved, toast, onClose, onOp
 
   useLayoutEffect(() => {
     const el = stage.current!;
-    const read = () => setRoom({ w: Math.max(40, el.clientWidth - 96), h: Math.max(40, el.clientHeight - 96) });
+    const read = () => {
+      const pad = el.clientWidth < 500 ? 32 : 96;
+      setRoom({ w: Math.max(40, el.clientWidth - pad), h: Math.max(40, el.clientHeight - pad) });
+    };
     read();
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
@@ -225,7 +228,6 @@ export function Studio({ entry, file, page, project, saved, toast, onClose, onOp
             <div className="st-swatches" role="radiogroup" aria-label="Backdrop">
               {SWATCHES.map(x => <button key={x.id} role="radio" aria-checked={s.backdrop === x.id} aria-label={x.name} title={x.name} className={s.backdrop === x.id ? 'on' : ''} style={{ background: s.dark ? x.dark : x.light }} onClick={() => set({ backdrop: x.id })} />)}
               {file && <button role="radio" aria-checked={s.backdrop === 'cover:own'} aria-label="The picture’s own colour" title="The picture’s own colour" className={`flat ${s.backdrop === 'cover:own' ? 'on' : ''}`} style={{ background: coverFor('cover:own')!.css }} onClick={() => set({ backdrop: 'cover:own' })} />}
-              {THEMES.map(t => <button key={t.id} role="radio" aria-checked={s.backdrop === `cover:${t.id}`} aria-label={`${t.name}, a cover colour`} title={`${t.name}, a cover colour`} className={`flat ${s.backdrop === `cover:${t.id}` ? 'on' : ''}`} style={{ background: coverFor(`cover:${t.id}`)!.css }} onClick={() => set({ backdrop: `cover:${t.id}` })} />)}
               <button role="radio" aria-checked={s.backdrop === 'none'} aria-label="Nothing behind" title="Nothing behind: the PNG is see-through there" className={`none ${s.backdrop === 'none' ? 'on' : ''}`} onClick={() => set({ backdrop: 'none' })}><Icon d={G.none} size={14} /></button>
               <label role="radio" aria-checked={s.backdrop === 'color'} title="Your colour" className={`well ${s.backdrop === 'color' ? 'on' : ''}`} style={{ background: s.color }} onClick={() => s.backdrop !== 'color' && set({ backdrop: 'color', dark: isDark(s.color) })}>
                 <input type="color" aria-label="Your colour" value={s.color} onChange={e => set({ backdrop: 'color', color: e.target.value, dark: isDark(e.target.value) })} />
@@ -265,7 +267,7 @@ export function Studio({ entry, file, page, project, saved, toast, onClose, onOp
             {why ? <>
               <button className={`st-switch ${s.caption ? 'on' : ''}`} role="switch" aria-checked={s.caption} onClick={() => set({ caption: !s.caption })}><span>Your why, under the picture</span><i /></button>
               <p className="st-why">{why}</p>
-            </> : <p className="st-nowhy">This block has no why yet. Only you can write it, on the block’s page; then it can sit under the picture.</p>}
+            </> : <p className="st-nowhy">Add a note on this item to show it under the picture.</p>}
           </section>}
         </div>
 

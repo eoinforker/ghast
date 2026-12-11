@@ -262,7 +262,7 @@ body:not(.carrying) .dock-wrap.away:not(:focus-within):not(:hover) { opacity: 0;
 .app .focus-words.fw-decision, .app .focus-words.fw-note, .app .focus-words.fw-inspiration, .app .focus-words.fw-link { background: var(--paper); color: var(--ink); }
 .app .focus-words.fw-decision p { color: var(--ink); }
 .app .focus-words .fw-k { color: var(--ink3); }
-.app .focus-side .f-title, .focus-side .f-title { font: 500 22px/1.2 var(--display); letter-spacing: -.02em; }
+.app .focus-side .f-title, .focus-side .f-title { display: block; box-sizing: border-box; font: 500 22px/1.2 var(--display); letter-spacing: -.02em; resize: none; overflow: hidden; min-height: 1.2em; }
 .app .seg { border-radius: var(--r); background: var(--fill); }
 .app .seg button { border-radius: var(--r); }
 .app .seg button.on { background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
@@ -985,12 +985,13 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 
 .f-mobile-bar { display: none; }
 @media (max-width: 640px) {
-  .focus-side, .app.web .focus-side { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .focus-side, .app.web .focus-side { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
   .focus .related, .app.web .focus .related { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
   .focus-side .f-connect .btn.f-link.f-addto { display: none; }
   .focus .f-actions { margin: 0; padding: 0; }
   .focus .f-actions > button { display: none; }
-  .focus .f-actions .pop.f-menu { z-index: 46; }
+  .app .pop.f-menu, .pop.f-menu { position: fixed; left: 10px; right: 10px; top: auto; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 60dvh; overflow-y: auto; z-index: 65; background: var(--float); border-radius: var(--r-float); box-shadow: var(--sh-3); padding: 6px; --from: 50% 100%; }
+  .app .pop.f-menu .pop-row, .pop.f-menu .pop-row { min-height: 44px; padding: 10px 12px; font-size: 14.5px; }
   .f-mobile-bar { position: fixed; left: 50%; translate: -50% 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 42; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: var(--float); box-shadow: var(--sh-3); }
   .f-mb-btn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: transparent; transition: background var(--t-quick) var(--ease); }
   .f-mb-btn.on { background: var(--fill2); }

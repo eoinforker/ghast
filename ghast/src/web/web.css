@@ -259,15 +259,14 @@ a.btn { text-decoration: none; }
   .app.web .focus-stage .zoomer.in { flex: 1; height: 100%; }
   .app.web .focus-stage > video { max-height: 58vh; }
   .app.web .focus-stage .focus-words { min-height: 0; padding: 20px 20px 22px; }
-  .app.web .focus-side { border-left: 0; padding: 12px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .app.web .focus-side { border-left: 0; padding: 12px 16px calc(110px + env(safe-area-inset-bottom, 0px)); }
   .app.web .focus-side .meta dd { max-width: 62vw; }
   .app.web .f-actions { flex-wrap: wrap; }
   .app.web .related { margin: 0; padding: 22px 16px calc(112px + env(safe-area-inset-bottom, 0px)); border-radius: var(--r) var(--r) 0 0; min-height: 0; } .app.web .related > .seg { margin-bottom: 24px; max-width: 100%; overflow-x: auto; }
   .app.web .rb-sheet { grid-template-columns: minmax(0, 1fr); }
   .app.web .quick { padding: 18px 12px 14px; } .app.web .quick-keys { display: none; }
 
-  /* The export studio: the preview, then its controls. */
-  .app.web .studio { display: block; height: auto; } .app.web .st-stage { height: 48vh; }
+  /* The export studio's phone layout lives in studio.css (@media (max-width: 720px)). */
 
   /* Settings and sheets. */
   .app.web .set-page, .settings .set-page { display: block; padding: 0 16px; }

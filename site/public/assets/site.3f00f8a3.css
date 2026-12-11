@@ -117,36 +117,37 @@ code { font-family: var(--mono); font-size: .88em; }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font: 500 20px/1 var(--say); letter-spacing: -.03em; }
 @media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink-2); } }
 .bar-pills { display: flex; align-items: center; gap: 2px; }
-.bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; }
+.bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
 .bar-quiet { color: var(--ink-3); }
 .bar-word[aria-current] { background: var(--ink); color: var(--paper); } @media (hover: hover) and (pointer: fine) { .bar-word:hover { background: var(--raised); color: var(--ink); } .bar-word[aria-current]:hover { background: var(--ink-2); color: var(--paper); } }
 .bar-pills .pill { margin-left: 6px; }
-/* The menu: on a phone the words fold into one, Menu, which opens a calm sheet of the site's pages under the bar,
-   on the page's own colour. The pages at a reading size; the one you are on carries a small green dot. Get Ghast
-   is the one green button, at the foot, with Source and the theme small beneath. A thin veil of the page's own
-   colour covers the rest; tapping it closes the sheet. */
+/* The menu: on a phone the words fold into one, Menu, which opens a calm architectural sheet of the site's pages
+   under the bar on the page's own colour. Pages sit at a crisp reading scale; the current page carries a small green
+   dot. Open/Get Ghast is the one green pill, Sign in sits quietly beneath, followed by Source and Theme. */
 .menu { display: none; }
 .menu summary { list-style: none; cursor: pointer; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu[open] summary { background: var(--fill); color: var(--ink); }
 .menu-veil { position: fixed; z-index: 18; inset: 60px 0 0; background: var(--veil); }
-.menu-sheet { position: fixed; z-index: 19; top: 60px; left: 0; right: 0; max-height: calc(100dvh - 60px); overflow: auto; overscroll-behavior: contain; padding: 6px 4px 22px; background: var(--bg); border-radius: 0 0 var(--r) var(--r); box-shadow: var(--float); }
-.menu-list { margin: 0; padding: 0; list-style: none; }
-.menu-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0 12px; border-radius: var(--r); color: var(--ink-2); font: 600 22px/1.15 var(--say); letter-spacing: -.03em; }
+.menu-sheet { position: fixed; z-index: 19; top: 60px; left: 0; right: 0; max-height: calc(100dvh - 60px); overflow: auto; overscroll-behavior: contain; padding: 10px 16px 26px; background: var(--bg); border-radius: 0 0 var(--r) var(--r); box-shadow: var(--float); }
+.menu-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.menu-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: var(--r); color: var(--ink-2); font: 500 22px/1.2 var(--say); letter-spacing: -.028em; }
 .menu-list a[aria-current] { color: var(--ink); }
 .menu-list a[aria-current]::after { content: ""; flex: none; width: 7px; height: 7px; border-radius: 999px; background: var(--go); }
 @media (hover: hover) and (pointer: fine) { .menu-list a:hover { background: var(--fill); color: var(--ink); } }
 .menu-list a:active { background: var(--fill-2); color: var(--ink); }
-.menu-sheet .menu-get { display: flex; justify-content: center; height: 48px; margin: 14px 12px 0; font-size: 16px; }
-.menu-sheet .menu-signin { margin-top: 8px; }
+.menu-sheet .menu-get { display: flex; justify-content: center; height: 48px; margin: 16px 12px 0; font-size: 15.5px; }
+.menu-sheet .menu-signin { margin-top: 8px; background: var(--fill); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .menu-sheet .menu-signin:hover { background: var(--fill-2); color: var(--ink); } }
+.menu-sheet .menu-signin:active { background: var(--fill-3); color: var(--ink); }
 .in-browser { margin-top: 28px; }
-.menu-small { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 12px 0; color: var(--ink-3); font-size: 14px; }
+.menu-small { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 18px 12px 0; color: var(--ink-3); font-size: 14px; }
 .menu-small > a { color: var(--ink-3); font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .menu-small > a:hover { color: var(--ink); } }
 .menu-small > a:active { color: var(--go-press); }
-/* While the sheet is open, the page under it stays put, and the bar's own green button steps aside for the sheet's. */
+/* While the sheet is open, the page under it stays put, and the bar's green pill steps aside so Menu sits flush-right. */
 html:has(.menu[open]) { overflow: hidden; }
-.bar-pills:has(.menu[open]) > .pill.go { visibility: hidden; }
+.bar-pills:has(.menu[open]) > .pill.go { display: none; }
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 15px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; cursor: pointer; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .pill:hover { background: var(--ink-2); color: var(--paper); } }
 .pill.go { background: var(--go); color: var(--go-ink); }
@@ -457,11 +458,11 @@ html:has(.menu[open]) { overflow: hidden; }
 .prose .pic :is(img, video), .cmp .pic img { display: block; width: 100%; height: auto; border-radius: var(--r); }
 .prose .pic.tall, .cmp .pic.tall { width: min(340px, 100%); margin-left: auto; margin-right: auto; }
 .prose .pic figcaption, .cmp .pic figcaption { max-width: 30em; margin-top: 12px; color: var(--ink-3); font-size: 14px; line-height: 1.4; }
-.draft { margin-bottom: 28px; padding: 14px 16px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font-size: 15px; }
-.draft .label { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #ffe270; color: #3d3000; font-weight: 500; font-size: 13px; }
-.gap { padding: 0 3px; background: #fff3c2; color: #3d3000; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gap { background: #4a3f12; color: #fff3c2; } }
-:root[data-theme="dark"] .gap { background: #4a3f12; color: #fff3c2; }
+.draft { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 10px; margin-bottom: 0; padding: 16px 20px; border-radius: var(--r); background: var(--fill); color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.draft .label { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #ffe270; color: #3d3000; font-weight: 500; font-size: 12.5px; }
+mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; color: #3d3000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) mark, :root:not([data-theme="light"]) .gap { background: #3d3411; color: #f6e7a8; } }
+:root[data-theme="dark"] mark, :root[data-theme="dark"] .gap { background: #3d3411; color: #f6e7a8; }
 
 /* Compare pages: crisp architectural editorial rows, generous breathing room, high contrast in both themes. */
 .cmp { max-width: calc(46rem + 40px); margin: 0 auto; padding: 0 20px; }
@@ -538,7 +539,6 @@ html:has(.menu[open]) { overflow: hidden; }
 .desk-head .fine a { color: var(--ink-2); }
 /* Under Open Ghast on a phone, one quiet line on keeping it on the home screen (filled by site.js for iPhone or Android). */
 .a2hs { margin: 10px auto 0; max-width: 30em; color: var(--ink-3); font-size: 13px; line-height: 1.35; text-align: center; }
-.menu-sheet .a2hs { color: color-mix(in srgb, var(--go-ink) 80%, var(--go)); }
 .notice { max-width: 860px; margin: 40px auto 0; padding: 20px 22px; border-radius: var(--r); background: var(--fill); text-align: left; }
 .notice h2 { margin-bottom: 6px; font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
 .notice p { color: var(--ink-2); }
@@ -688,23 +688,6 @@ html:has(.menu[open]) { overflow: hidden; }
 }
 .prose ul + p, .prose ol + p { margin-top: 14px; }
 .log h2 + p { margin-top: 10px; }
-
-/* The menu on a phone takes the screen in one colour wash (STANDARD.md, second recording): the bar and the sheet
-   turn malachite together, the pages are set large in the wash's own ink, and nothing is ruled off. It fades in. */
-.bar:has(.menu[open]) { background: var(--go); }
-.bar:has(.menu[open]) .brand, .bar:has(.menu[open]) .bar-word { color: var(--go-ink); }
-.bar:has(.menu[open]) .menu summary { background: color-mix(in srgb, var(--go-ink) 16%, transparent); color: var(--go-ink); }
-.menu-veil { background: var(--go); }
-.menu-sheet { inset: 60px 0 0; height: calc(100dvh - 60px); max-height: none; padding: 14px 8px 28px; background: var(--go); color: var(--go-ink); border-radius: 0; box-shadow: none; }
-.menu-list a { min-height: 62px; color: color-mix(in srgb, var(--go-ink) 74%, var(--go)); font: 400 clamp(34px, 10vw, 46px)/1 var(--say); letter-spacing: -.045em; }
-.menu-list a[aria-current] { color: var(--go-ink); }
-.menu-list a[aria-current]::after { background: var(--go-ink); }
-@media (hover: hover) and (pointer: fine) { .menu-list a:hover { background: color-mix(in srgb, var(--go-ink) 10%, transparent); color: var(--go-ink); } }
-.menu-list a:active { background: color-mix(in srgb, var(--go-ink) 16%, transparent); color: var(--go-ink); }
-.menu-sheet .menu-get { height: 54px; margin-top: 22px; background: var(--go-ink); color: var(--go); font-size: 17px; }
-.menu-sheet .menu-get:active { background: var(--go-ink); color: var(--go-press); }
-.menu-small, .menu-small > a { color: color-mix(in srgb, var(--go-ink) 80%, var(--go)); }
-.menu-sheet .menu-signin { background: color-mix(in srgb, var(--go-ink) 14%, transparent); color: var(--go-ink); }
 
 /* 404 shy peeking ghost + code label. */
 .lost-code { margin: 0 0 12px; color: var(--go); font: 500 13.5px/1 var(--mono); letter-spacing: .04em; }
@@ -889,14 +872,61 @@ html:has(.menu[open]) { overflow: hidden; }
 .dl-note-body strong { color: var(--ink); font-weight: 500; }
 .dl-note-body code { overflow-wrap: anywhere; }
 
+/* Changelog, Colophon, Privacy, and Terms architectural monograph modules. */
+.cl-list { display: grid; gap: 36px; }
+.cl-list article { display: grid; grid-template-columns: minmax(140px, 180px) minmax(0, 1fr); gap: 24px clamp(24px, 4vw, 56px); align-items: start; }
+.cl-meta { display: grid; gap: 8px; align-content: start; padding: 20px 22px; border-radius: var(--r); background: var(--fill); }
+.cl-meta b { display: block; font: 400 clamp(26px, 2.6vw, 34px)/1 var(--mono); letter-spacing: -.03em; color: var(--ink); }
+.cl-meta .label { color: var(--ink-3); font-size: 14px; line-height: 1.45; }
+.cl-body { display: grid; gap: 20px; min-width: 0; }
+.cl-body .log-pic { margin: 0; }
+.cl-body h2 { font: 400 clamp(28px, 3vw, 40px)/1.05 var(--say); letter-spacing: -.036em; color: var(--ink); }
+.cl-lead { max-width: 40em; color: var(--ink-2); font-size: clamp(16.5px, 1.35vw, 18.5px); line-height: 1.54; }
+.cl-pills { margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cl-pills li { padding: 18px 20px; border-radius: var(--r); background: var(--fill); display: grid; gap: 6px; align-content: start; }
+.cl-pills b { font: 500 16px/1.2 var(--say); letter-spacing: -.02em; color: var(--ink); }
+.cl-pills span { color: var(--ink-2); font-size: 14.5px; line-height: 1.42; }
+.cl-body .log-more { margin-top: 4px; }
+.cl-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.cl-note { padding: 22px 24px; border-radius: var(--r); background: var(--fill); display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cl-note h3 { font: 500 18.5px/1.2 var(--say); letter-spacing: -.024em; color: var(--ink); }
+.cl-note p { color: var(--ink-2); font-size: 15px; line-height: 1.52; }
+.cl-note code { overflow-wrap: anywhere; }
+
+.co-blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 1120px; margin: clamp(28px, 4.5vh, 48px) auto 0; padding: 0 clamp(20px, 3vw, 40px); }
+.co-blocks .blk { padding: 14px 14px 18px; border-radius: var(--r); background: var(--fill); }
+.co-blocks .blk figcaption { margin-top: 14px; padding: 0 4px; gap: 4px; }
+.co-blocks .blk figcaption b { font: 500 16.5px/1.25 var(--say); letter-spacing: -.02em; color: var(--ink); }
+.co-blocks .blk figcaption > span { color: var(--ink-2); font-size: 14.5px; line-height: 1.45; }
+.co-works { margin-top: 0; }
+.co-works .works { margin-top: 16px; padding: 14px; border-radius: var(--r); background: var(--fill); }
+.co-works .works :is(a, .own) { background: var(--bg); }
+@media (hover: hover) and (pointer: fine) { .co-works .works a:hover { background: var(--fill-2); color: var(--ink); } }
+
+.doc-intro { display: grid; gap: 16px; }
+.doc-card { padding: clamp(22px, 2.8vw, 30px); border-radius: var(--r); background: var(--fill); display: grid; gap: 12px; align-content: start; color: var(--ink-2); font-size: 16px; line-height: 1.58; }
+.doc-card h3 { font: 500 20px/1.2 var(--say); letter-spacing: -.026em; color: var(--ink); }
+.doc-card strong, .doc-card b { color: var(--ink); font-weight: 500; }
+.doc-card ul { margin: 0; padding-left: 1.15em; display: grid; gap: 9px; }
+.doc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.doc-stamp { color: var(--ink-3); font: 500 14px/1.4 var(--mono); }
+
 @media (max-width: 960px) {
   .sub-links, .sub-links.sub-links-2 { grid-template-columns: minmax(0, 1fr); }
   .sub-split { grid-template-columns: minmax(0, 1fr); }
   .sub-split .sub-plate { max-width: 360px; }
+  .cl-list article { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 860px) {
+  .bar-word { padding: 0 9px; font-size: 14px; }
 }
 @media (max-width: 780px) {
-  .pr-grid, .cmp-pairs, .dl-notes { grid-template-columns: minmax(0, 1fr); }
+  .pr-grid, .cmp-pairs, .dl-notes, .cl-notes, .co-blocks, .doc-grid { grid-template-columns: minmax(0, 1fr); }
   .mf-open { margin-left: 0; }
   .mf-rules li:last-child { grid-column: auto; }
 }
+@media (max-width: 700px) {
+  .cl-pills { grid-template-columns: minmax(0, 1fr); }
+}
+
 
