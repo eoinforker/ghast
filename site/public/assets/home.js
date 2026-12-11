@@ -1,4 +1,4 @@
-// Ghast, the home page's Living Visual Gallery (Grid / Board / Standards), full-bleed exhibition,
+// Ghast, the home page's Living Visual Gallery (Grid / Board / Garden), full-bleed exhibition,
 // 2px-split triptych directions, and quiet scroll-linked motion.
 // Everything interactive works with or without reduced motion.
 // Scroll reveals and gentle drift switch on only under html.motion when motion is not reduced.
@@ -115,8 +115,8 @@
     });
   });
 
-  // Part 1 — Telescope × Cosmos Living Visual Gallery & Grid / Board / Standards preview:
-  // Switching Grid / Board / Standards crossfades cleanly; clicking, hovering (fine pointer), or focusing
+  // Part 1: Telescope × Cosmos Living Visual Gallery & Grid / Board / Garden preview.
+  // Switching Grid / Board / Garden crossfades cleanly; clicking, hovering (fine pointer), or focusing
   // any work reveals its human why and updates the highlighted phrase in the sticky editorial statement.
   $$('[data-spread]').forEach(function (sec) {
     var works = $$('[data-sp-work]', sec);
@@ -130,8 +130,8 @@
 
     var modeMeta = {
       grid: { phrase: 'the reason it stays', title: 'A rough sea with gulls · film', why: 'Grey waves breaking hard on dark stone, and the gulls hold the one open band of sky.' },
-      board: { phrase: 'how works sit beside each other', title: 'Arp · Carlos Bocai', why: 'Cobalt, raw sand, and black stacked in one geometry — each card carries the whole identity.' },
-      standards: { phrase: 'standards grown from your notes', title: 'Living standards · from your optional notes', why: 'Whenever you leave a line, every principle traces straight back to the piece behind it.' }
+      board: { phrase: 'arrange it on a board', title: 'Arp · Carlos Bocai', why: 'Cobalt, raw sand, and black stacked in one geometry. Each card carries the whole identity.' },
+      garden: { phrase: 'share it as a live garden', title: 'Grass against a low sun · film', why: 'Low sun catching the seed heads before the wind drops.' }
     };
 
     var setPhrase = function (next) {
@@ -162,6 +162,7 @@
         var on = p.getAttribute('data-sp-panel') === mode;
         p.hidden = !on;
         p.classList.toggle('is-on', on);
+        if (!on) $$('video.gv', p).forEach(function (v) { v.pause(); });
       });
       var info = modeMeta[mode];
       if (info) {
@@ -169,7 +170,7 @@
         if (titleEl) titleEl.textContent = info.title;
         if (whyEl) whyEl.textContent = info.why;
       }
-      if (mode === 'grid') doc.dispatchEvent(new Event('ghast-play'));
+      if (mode === 'grid' || mode === 'garden') doc.dispatchEvent(new Event('ghast-play'));
     };
 
     modes.forEach(function (btn) {
@@ -190,28 +191,18 @@
     });
   });
 
-  // Part 2 — Full-Bleed Photographic Exhibition Strip:
-  // Hovering (fine pointer), focusing, clicking a collection title or focal note,
+  // Part 2: Full-Bleed Photographic Exhibition Strip.
+  // Hovering (fine pointer), focusing, clicking a collection title,
   // or scrolling calmly through the 200vh runway cross-fades the full-bleed photograph and updates the why.
   $$('[data-exhibit]').forEach(function (sec) {
     var picks = $$('[data-ex-pick]', sec);
     var bgs = $$('[data-ex-bg]', sec);
-    var sets = $$('[data-ex-set]', sec);
     var whyEl = sec.querySelector('[data-ex-why]');
     var creditEl = sec.querySelector('[data-ex-credit]');
     var activeIdx = 0;
     var manualY = null;
 
-    var markNote = function (setEl, noteIdx, useNoteWhy) {
-      var notes = $$('.ex-note', setEl);
-      notes.forEach(function (n, j) { n.classList.toggle('is-lead', j === noteIdx); });
-      if (useNoteWhy && notes[noteIdx] && whyEl) {
-        var nw = notes[noteIdx].getAttribute('data-ex-note-why');
-        if (nw) whyEl.textContent = nw;
-      }
-    };
-
-    var show = function (btn, noteIdx) {
+    var show = function (btn) {
       var id = btn.getAttribute('data-ex-pick');
       activeIdx = picks.indexOf(btn);
       picks.forEach(function (p) {
@@ -220,49 +211,14 @@
         p.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       bgs.forEach(function (bg) { bg.classList.toggle('is-on', bg.getAttribute('data-ex-bg') === id); });
-      sets.forEach(function (s) {
-        var on = s.getAttribute('data-ex-set') === id;
-        s.classList.toggle('is-on', on);
-        if (on) {
-          s.removeAttribute('aria-hidden');
-          markNote(s, typeof noteIdx === 'number' ? noteIdx : 0, false);
-        } else {
-          s.setAttribute('aria-hidden', 'true');
-        }
-      });
       if (whyEl) whyEl.textContent = btn.getAttribute('data-ex-why-text') || '';
       if (creditEl) creditEl.textContent = btn.getAttribute('data-ex-credit-text') || '';
     };
 
-    if (sets[0]) markNote(sets[0], 0, false);
-
     picks.forEach(function (btn) {
-      btn.addEventListener('click', function () { manualY = win.scrollY; show(btn, 0); });
-      btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { manualY = win.scrollY; show(btn, 0); } });
-      btn.addEventListener('focus', function () { manualY = win.scrollY; show(btn, 0); });
-    });
-
-    sets.forEach(function (setEl) {
-      $$('.ex-note', setEl).forEach(function (noteBtn, j) {
-        noteBtn.addEventListener('pointerenter', function (e) {
-          if (e.pointerType === 'mouse' && setEl.classList.contains('is-on')) {
-            manualY = win.scrollY;
-            markNote(setEl, j, true);
-          }
-        });
-        noteBtn.addEventListener('click', function () {
-          if (setEl.classList.contains('is-on')) {
-            manualY = win.scrollY;
-            markNote(setEl, j, true);
-          }
-        });
-        noteBtn.addEventListener('focus', function () {
-          if (setEl.classList.contains('is-on')) {
-            manualY = win.scrollY;
-            markNote(setEl, j, true);
-          }
-        });
-      });
+      btn.addEventListener('click', function () { manualY = win.scrollY; show(btn); });
+      btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { manualY = win.scrollY; show(btn); } });
+      btn.addEventListener('focus', function () { manualY = win.scrollY; show(btn); });
     });
 
     sec._exhibit = {
@@ -271,11 +227,10 @@
         if (Math.abs(win.scrollY - manualY) > 220) { manualY = null; return false; }
         return true;
       },
-      showByIndex: function (idx, noteIdx) {
+      showByIndex: function (idx) {
         var target = picks[idx];
-        if (!target) return;
-        if (idx !== activeIdx) show(target, noteIdx);
-        else if (sets[idx]) markNote(sets[idx], noteIdx, true);
+        if (!target || idx === activeIdx) return;
+        show(target);
       }
     };
   });
@@ -302,8 +257,8 @@
     var tabs = Array.prototype.slice.call(box.querySelectorAll('[data-mcp-tab]'));
     var views = {
       standards: 'ghast.get_standards({ project: "After rain" })\n\nprinciples:\n  - Hold all warmth in one focal lamp; keep the rest dark.   [A street lamp in fog]\n  - Heavy condensed type must still read at street distance. [THC NYC, Carlos Bocai]\n  - Leave wide sky open so small dark forms carry scale.     [A flock against a pink sky]\n\ndirection: Night light (chosen) · Quiet paper (dropped)',
-      check: 'ghast.check_plan({ project: "After rain", plan: "Use soft pastel paper tones behind street photography" })\n\nstatus: conflicts_with_dead_end\nreason: Quiet paper was dropped — pale daylight tones felt too soft beside high-contrast night work.\nsuggestion: Keep deep dark ground with one clear warm highlight.',
-      dead: 'ghast.dead_ends({ project: "After rain" })\n\nlet_go:\n  - Quiet paper — pale daylight tones lost tension beside night street photography.\n  - Heavy borders — uncropped plates and clean hairlines hold better focus.'
+      check: 'ghast.check_plan({ project: "After rain", plan: "Use soft pastel paper tones behind street photography" })\n\nstatus: conflicts_with_dead_end\nreason: Quiet paper was dropped: pale daylight tones felt too soft beside high-contrast night work.\nsuggestion: Keep deep dark ground with one clear warm highlight.',
+      dead: 'ghast.dead_ends({ project: "After rain" })\n\nlet_go:\n  - Quiet paper: pale daylight tones lost tension beside night street photography.\n  - Heavy borders: uncropped plates and clean hairlines hold better focus.'
     };
     var cfg = '{\n  "mcpServers": {\n    "ghast": { "url": "http://127.0.0.1:4193/mcp" }\n  }\n}';
     tabs.forEach(function (t) {
@@ -414,9 +369,7 @@
       var runway = Math.max(300, r.height - h);
       var p = clamp((60 - r.top) / runway, 0, 1);
       var idx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
-      var sub = idx === 0 ? p / 0.34 : idx === 1 ? (p - 0.34) / 0.33 : (p - 0.67) / 0.33;
-      var noteIdx = Math.min(2, Math.floor(clamp(sub, 0, 0.999) * 3));
-      ctrl.showByIndex(idx, noteIdx);
+      ctrl.showByIndex(idx);
     });
   };
   var ask = function () { if (!queued) { queued = true; requestAnimationFrame(frame); } };
@@ -517,7 +470,15 @@
   }, { rootMargin: '200px 0px', threshold: 0.05 });
   if (vio) vids.forEach(function (v) { vio.observe(v); });
   doc.addEventListener('ghast-pause', function () { $$('video.gv').forEach(function (v) { v.pause(); }); });
-  doc.addEventListener('ghast-play', function () { $$('video.gv').forEach(function (v) { if (v._seen) playVid(v); }); });
+  doc.addEventListener('ghast-play', function () {
+    $$('video.gv').forEach(function (v) {
+      if (!v._seen && v.offsetParent !== null) {
+        var r = v.getBoundingClientRect();
+        if (r.bottom > -200 && r.top < vh() + 200) v._seen = true;
+      }
+      if (v._seen) playVid(v);
+    });
+  });
 
   // The search: a reason is typed across the poster; when it changes, the poster goes to white and the match comes in.
   $$('[data-search]').forEach(function (box) {

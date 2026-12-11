@@ -59,7 +59,7 @@ const moodSvg = (name, size = 76) => {
 };
 // Peeking shy Ghost for 404.html: the exact silhouette tucked behind a quiet shelf line, eyes peering over.
 const shyPeek = () => `<svg class="ghost shy" width="184" height="114" viewBox="0 0 184 114" role="img" aria-label="A shy Ghast peeking over a shelf"><defs><clipPath id="ghast-shelf-clip"><rect x="0" y="0" width="184" height="94"/></clipPath></defs><g clip-path="url(#ghast-shelf-clip)"><g transform="translate(32 22)"><path d="${BODY}" fill="currentColor"/><ellipse cx="46" cy="45" rx="7.2" ry="8.5" fill="var(--eye)"/><ellipse cx="74" cy="45" rx="7.2" ry="8.5" fill="var(--eye)"/></g></g><line x1="16" y1="94" x2="168" y2="94" stroke="currentColor" stroke-opacity="0.28" stroke-width="2" stroke-linecap="round"/><line x1="28" y1="102" x2="54" y2="102" stroke="currentColor" stroke-opacity="0.12" stroke-width="1.5" stroke-linecap="round"/><line x1="130" y1="102" x2="156" y2="102" stroke="currentColor" stroke-opacity="0.12" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-// Architectural construction blueprint of the Ghost mark for /brand/ Section 01.
+// Architectural construction blueprint of the Ghost mark for /brand/.
 const blueprint = () => {
   const vx = []; for (let x = 28; x <= 652; x += 24) vx.push(`<line x1="${x}" y1="20" x2="${x}" y2="340"/>`);
   const hy = []; for (let y = 36; y <= 324; y += 24) hy.push(`<line x1="20" y1="${y}" x2="660" y2="${y}"/>`);
@@ -100,15 +100,15 @@ const blueprint = () => {
     <circle cx="412" cy="281" r="3.5"/>
   </g>
   <g font-family="var(--say)" font-size="13.5" font-weight="500" fill="currentColor">
-    <text x="194" y="81" text-anchor="end">01 &middot; The Arch</text>
-    <text x="486" y="158">02 &middot; Twin Eyes</text>
-    <text x="486" y="277">03 &middot; Three-Wave Hem</text>
+    <text x="194" y="81" text-anchor="end">The Arch</text>
+    <text x="486" y="158">Twin Eyes</text>
+    <text x="486" y="277">Three-Wave Hem</text>
   </g>
   <g font-family="var(--mono)" font-size="10.5" fill="currentColor" fill-opacity="0.56">
     <text x="194" y="98" text-anchor="end">r = 36u &middot; quiet frame</text>
     <text x="486" y="175">8&times;10u &middot; &plusmn;14u axis</text>
     <text x="486" y="294">3 waves &middot; 10.5u hem</text>
-    <text x="40" y="324" fill-opacity="0.44">GHAST MARK &middot; SPEC 01</text>
+    <text x="40" y="324" fill-opacity="0.44">GHAST MARK &middot; GEOMETRY</text>
     <text x="640" y="324" text-anchor="end" fill-opacity="0.44">72 &times; 91.5u &middot; 2.4:1</text>
   </g>
 </svg>`;
@@ -332,7 +332,7 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
     // On a phone or any touch-only screen, site.js turns every Get Ghast into Open Ghast, pointed at the browser app's sign-up
     // (ghast/src/web/gate.tsx opens on "new account" for ?signup), and fills the quiet Add to Home Screen line under it.
     open_attr: APP ? ` data-open="${APP}?signup"` : '',
-    browser_lead: APP ? `<p class="lede">Use it in your browser right now &mdash; free forever, 10 GB synced, with nothing to install. Save from anywhere on iPhone, Android, Mac, Windows, or Linux, arrange visual grids, boards, and live link-in-bio gardens, and add notes whenever you like.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
+    browser_lead: APP ? `<p class="lede">Use it in your browser right now. It is free forever with 10 GB synced and nothing to install. Save images, clips, and links on iPhone, Android, Mac, Windows, or Linux, arrange them on grids, boards, and public pages, and add notes whenever you like.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
     phone_browser: APP ? '<p class="phone">The desktop apps below are for a computer, where they capture your screen.</p>' : '<p class="phone">The desktop apps are for a computer. Open this page there, or send yourself the link.</p>',
     explore: SERVICE ? `\n        <li><a href="${SERVICE}/">Explore</a></li>` : '', released: RELEASED ? ' data-released' : '',
     title: esc(meta.title), description: esc(meta.description), path,
