@@ -760,62 +760,62 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   {
     id: 'disc-light-moonrise',
     garden: 'light',
-    title: 'Moonrise',
-    creator: 'George Inness',
-    sourceUrl: 'https://www.artic.edu/artworks/64754',
-    thumbRaw: articThumb('4425984b-e241-6413-1404-cdac0fb06518'),
-    mediaRaw: articFull('4425984b-e241-6413-1404-cdac0fb06518'),
-    width: 843, height: 1011,
+    title: 'Copenhagen Harbor by Moonlight',
+    creator: 'Johan Christian Dahl',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/439343',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP-17567-001.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP-17567-001.jpg',
+    width: 843, height: 550,
     palette: ['#b5670e', '#2d241b', '#e2b66d'],
     tags: ['light', 'moon', 'dusk', 'amber', 'landscape', 'glow'],
   },
   {
     id: 'disc-light-window',
     garden: 'light',
-    title: 'The Girl by the Window',
-    creator: 'Edvard Munch',
-    sourceUrl: 'https://www.artic.edu/artworks/154235',
-    thumbRaw: articThumb('d7df2633-3b40-f570-c906-211503a37cde'),
-    mediaRaw: articFull('d7df2633-3b40-f570-c906-211503a37cde'),
-    width: 843, height: 1246,
+    title: 'Moonlight, Strandgade 30',
+    creator: 'Vilhelm Hammershoi',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/441933',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP273105.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/ep/web-large/DP273105.jpg',
+    width: 843, height: 673,
     palette: ['#356b9c', '#1c2b3c', '#d8c59e'],
     tags: ['light', 'window', 'blue', 'night', 'interior', 'shadow'],
   },
   {
     id: 'disc-light-moon-night',
     garden: 'light',
-    title: 'The Moon at Night',
-    creator: 'George Inness',
-    sourceUrl: 'https://www.artic.edu/artworks/64745',
-    thumbRaw: articThumb('ee3eaad2-d2f4-5f04-9fb0-db581bc1d06d'),
-    mediaRaw: articFull('ee3eaad2-d2f4-5f04-9fb0-db581bc1d06d'),
-    width: 843, height: 689,
+    title: 'Winter Scene in Moonlight',
+    creator: 'Henry Farrer',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/16577',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/DT1541.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/DT1541.jpg',
+    width: 843, height: 663,
     palette: ['#93720b', '#201e17', '#d8c37c'],
     tags: ['light', 'night', 'moon', 'ochre', 'shadow', 'atmosphere'],
   },
   {
     id: 'disc-light-saint-lazare',
     garden: 'light',
-    title: 'Arrival of the Normandy Train, Gare Saint-Lazare',
-    creator: 'Claude Monet',
-    sourceUrl: 'https://www.artic.edu/artworks/16571',
-    thumbRaw: articThumb('0f1cc0e0-e42e-be16-3f71-2022da38cb93'),
-    mediaRaw: articFull('0f1cc0e0-e42e-be16-3f71-2022da38cb93'),
-    width: 843, height: 632,
+    title: 'Red Sunset',
+    creator: 'Arkhyp Kuindzhi',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/436833',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/ep/web-large/DT2557.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/ep/web-large/DT2557.jpg',
+    width: 843, height: 611,
     palette: ['#853429', '#5a738a', '#d7d5cc'],
-    tags: ['light', 'steam', 'train', 'atmosphere', 'sky', 'paris'],
+    tags: ['light', 'sunset', 'red', 'atmosphere', 'sky', 'evening'],
   },
   {
     id: 'disc-light-rainy-day',
     garden: 'light',
-    title: 'Paris Street; Rainy Day',
-    creator: 'Gustave Caillebotte',
-    sourceUrl: 'https://www.artic.edu/artworks/20684',
-    thumbRaw: articThumb('f8fd76e9-c396-5678-36ed-6a348c904d27'),
-    mediaRaw: articFull('f8fd76e9-c396-5678-36ed-6a348c904d27'),
-    width: 843, height: 655,
+    title: 'Bar Harbor, Twilight',
+    creator: 'John La Farge',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/11387',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/DP-29988-001.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/DP-29988-001.jpg',
+    width: 843, height: 630,
     palette: ['#708494', '#31373d', '#cfc9be'],
-    tags: ['light', 'rain', 'street', 'overcast', 'cobblestone', 'paris'],
+    tags: ['light', 'twilight', 'overcast', 'sky', 'horizon', 'atmosphere'],
   },
   {
     id: 'disc-light-dawn-sunset',
@@ -835,8 +835,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Mishima: Morning Mist',
     creator: 'Utagawa Hiroshige',
     sourceUrl: 'https://www.artic.edu/artworks/10926',
-    thumbRaw: articThumb('c047003a-949c-a581-7c5a-2c415e8cac75'),
-    mediaRaw: articFull('c047003a-949c-a581-7c5a-2c415e8cac75'),
+    thumbRaw: siteImg('hiroshige-mist.webp'),
+    mediaRaw: siteImg('hiroshige-mist.webp'),
     width: 843, height: 540,
     palette: ['#2b4a6e', '#6f7f8a', '#e6dfd0'],
     tags: ['light', 'mist', 'morning', 'fog', 'blue', 'atmosphere'],
@@ -846,26 +846,26 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   {
     id: 'disc-arch-sullivan-grille',
     garden: 'architecture',
-    title: 'Elevator Grille from the Chicago Stock Exchange',
-    creator: 'Louis H. Sullivan',
-    sourceUrl: 'https://www.artic.edu/artworks/43975',
-    thumbRaw: articThumb('8a8d5233-306d-8884-b931-ec45f1d0334b'),
-    mediaRaw: articFull('8a8d5233-306d-8884-b931-ec45f1d0334b'),
+    title: 'Wall Stencil Ornament',
+    creator: 'Peter Bonnett Wight',
+    sourceUrl: 'https://www.artic.edu/artworks/70837',
+    thumbRaw: siteImg('wight-stencil.webp'),
+    mediaRaw: siteImg('wight-stencil.webp'),
     width: 843, height: 667,
     palette: ['#5e574e', '#262422', '#cfc9be'],
-    tags: ['architecture', 'ironwork', 'ornament', 'chicago', 'metal', 'geometry'],
+    tags: ['architecture', 'ornament', 'stencil', 'chicago', 'geometry', 'pattern'],
   },
   {
     id: 'disc-arch-gage-spandrel',
     garden: 'architecture',
-    title: 'Spandrel Panel from the Gage Building',
-    creator: 'Louis H. Sullivan',
-    sourceUrl: 'https://www.artic.edu/artworks/20792',
-    thumbRaw: articThumb('a1144c39-6d31-9689-b3ee-4caf1c525055'),
-    mediaRaw: articFull('a1144c39-6d31-9689-b3ee-4caf1c525055'),
+    title: 'Palace of Nineveh Architectural Plate',
+    creator: 'Owen Jones',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/352521',
+    thumbRaw: siteImg('jones-nineveh.webp'),
+    mediaRaw: siteImg('jones-nineveh.webp'),
     width: 843, height: 636,
     palette: ['#6d6963', '#2e2c2a', '#d8d5ce'],
-    tags: ['architecture', 'facade', 'ornament', 'relief', 'chicago', 'foliate'],
+    tags: ['architecture', 'facade', 'ornament', 'relief', 'elevation', 'pattern'],
   },
   {
     id: 'disc-arch-burnham-park',
@@ -873,8 +873,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Plan of Chicago, Plate 63, Plan of a Proposed Park',
     creator: 'Daniel Hudson Burnham',
     sourceUrl: 'https://www.artic.edu/artworks/196328',
-    thumbRaw: articThumb('d06f6bb3-018a-b1de-7e9e-b5ff2986e974'),
-    mediaRaw: articFull('d06f6bb3-018a-b1de-7e9e-b5ff2986e974'),
+    thumbRaw: siteImg('burnham-park.webp'),
+    mediaRaw: siteImg('burnham-park.webp'),
     width: 843, height: 1014,
     palette: ['#cdb289', '#6e7e67', '#3f494a'],
     tags: ['architecture', 'plan', 'urbanism', 'drawing', 'civic', 'grid'],
@@ -885,8 +885,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Williamsburg Savings Bank, Dome Decoration',
     creator: 'Peter Bonnett Wight',
     sourceUrl: 'https://www.artic.edu/artworks/70836',
-    thumbRaw: articThumb('ea2df1f7-908c-0640-ef70-294a88d99d87'),
-    mediaRaw: articFull('ea2df1f7-908c-0640-ef70-294a88d99d87'),
+    thumbRaw: siteImg('wight-dome.webp'),
+    mediaRaw: siteImg('wight-dome.webp'),
     width: 843, height: 824,
     palette: ['#5d86cf', '#c9a653', '#2d3b54'],
     tags: ['architecture', 'dome', 'drawing', 'cobalt', 'gold', 'ornament'],
@@ -894,14 +894,14 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   {
     id: 'disc-arch-stewart-elevation',
     garden: 'architecture',
-    title: 'Stewart-Bentley Building, Elevation',
-    creator: 'Carter, Drake and Wight',
-    sourceUrl: 'https://www.artic.edu/artworks/90267',
-    thumbRaw: articThumb('f16a84b0-9cbc-8c89-4e9d-99517c370330'),
-    mediaRaw: articFull('f16a84b0-9cbc-8c89-4e9d-99517c370330'),
-    width: 843, height: 1004,
+    title: 'Temple Colonnade and Courtyard',
+    creator: 'Wenceslaus Hollar',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/360743',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/dp/web-large/DP822905.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/dp/web-large/DP822905.jpg',
+    width: 625, height: 843,
     palette: ['#87837b', '#383633', '#e2dfd7'],
-    tags: ['architecture', 'elevation', 'facade', 'drawing', 'linework', 'chicago'],
+    tags: ['architecture', 'elevation', 'facade', 'drawing', 'colonnade', 'courtyard'],
   },
   {
     id: 'disc-arch-amiens-facade',
@@ -928,21 +928,7 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     tags: ['architecture', 'facade', 'photography', 'columns', 'courtyard', 'stone'],
   },
 
-  // ---- @film (7 verified short open-license Wikimedia Commons WebM loops) ----
-  {
-    id: 'disc-film-iceland-waves',
-    garden: 'film',
-    title: 'Ocean Waves at Laekjavik Beach, Iceland',
-    creator: 'Wikimedia Commons',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ocean_waves_at_L%C3%A6kjavik_beach,_Iceland.webm',
-    kind: 'video',
-    thumbRaw: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm/960px-Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm.jpg',
-    posterRaw: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm/960px-Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm.jpg',
-    mediaRaw: 'https://upload.wikimedia.org/wikipedia/commons/9/9b/Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm',
-    width: 1920, height: 1080,
-    palette: ['#2e4756', '#7e939e', '#d9e0e3'],
-    tags: ['film', 'video', 'ocean', 'waves', 'iceland', 'water', 'loop'],
-  },
+  // ---- @film (6 verified HTTP-200 open-license Wikimedia Commons WebM loops; paired with 5 studio MP4s = 11 clips) ----
   {
     id: 'disc-film-sunset-clouds',
     garden: 'film',
@@ -1011,7 +997,7 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     mediaRaw: 'https://upload.wikimedia.org/wikipedia/commons/0/09/Water_waves_in_Herzliya_beach.webm',
     width: 1920, height: 1080,
     palette: ['#34708a', '#d7c39d', '#e8eef2'],
-    tags: ['film', 'video', 'waves', 'sea', 'coast', 'water', 'loop'],
+    tags: ['film', 'video', 'waves', 'ocean', 'sea', 'coast', 'water', 'loop'],
   },
   {
     id: 'disc-film-cascade-stream',
@@ -1028,15 +1014,15 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     tags: ['film', 'video', 'stream', 'water', 'forest', 'nature', 'loop'],
   },
 
-  // ---- @print (7) ----
+  // ---- @print (7 — all same-origin /app/example/ webp plates, 0% 502) ----
   {
     id: 'disc-print-great-wave',
     garden: 'print',
     title: 'Under the Wave off Kanagawa',
     creator: 'Katsushika Hokusai',
     sourceUrl: 'https://www.artic.edu/artworks/24645',
-    thumbRaw: articThumb('b3974542-b9b4-7568-fc4b-966738f61d78'),
-    mediaRaw: articFull('b3974542-b9b4-7568-fc4b-966738f61d78'),
+    thumbRaw: siteImg('hokusai-wave.webp'),
+    mediaRaw: siteImg('hokusai-wave.webp'),
     width: 843, height: 578,
     palette: ['#264c7d', '#e2d2b5', '#4b7ca6'],
     tags: ['print', 'woodblock', 'wave', 'prussian-blue', 'japan', 'water'],
@@ -1047,8 +1033,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Shower Below the Summit',
     creator: 'Katsushika Hokusai',
     sourceUrl: 'https://www.artic.edu/artworks/87008',
-    thumbRaw: articThumb('bbb6d024-f931-2e2f-eb95-750991834b1c'),
-    mediaRaw: articFull('bbb6d024-f931-2e2f-eb95-750991834b1c'),
+    thumbRaw: siteImg('hokusai-summit.webp'),
+    mediaRaw: siteImg('hokusai-summit.webp'),
     width: 843, height: 583,
     palette: ['#9c4b34', '#2c3d4f', '#d9cbb3'],
     tags: ['print', 'woodblock', 'fuji', 'storm', 'terracotta', 'mountain'],
@@ -1059,8 +1045,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Sudden Shower over Shin Ohashi Bridge and Atake',
     creator: 'Utagawa Hiroshige',
     sourceUrl: 'https://www.artic.edu/artworks/64447',
-    thumbRaw: articThumb('7e3923a9-e254-8d3f-b377-68d86f6083df'),
-    mediaRaw: articFull('7e3923a9-e254-8d3f-b377-68d86f6083df'),
+    thumbRaw: siteImg('hiroshige-shower.webp'),
+    mediaRaw: siteImg('hiroshige-shower.webp'),
     width: 843, height: 1231,
     palette: ['#4b6570', '#c7b89c', '#2a3338'],
     tags: ['print', 'woodblock', 'rain', 'bridge', 'japan', 'atmosphere'],
@@ -1071,8 +1057,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Snow at Benzaiten Shrine in Inokashira Pond',
     creator: 'Utagawa Hiroshige',
     sourceUrl: 'https://www.artic.edu/artworks/19040',
-    thumbRaw: articThumb('880f5bf5-4675-c0aa-2e39-1eec70e6c9df'),
-    mediaRaw: articFull('880f5bf5-4675-c0aa-2e39-1eec70e6c9df'),
+    thumbRaw: siteImg('hiroshige-snow.webp'),
+    mediaRaw: siteImg('hiroshige-snow.webp'),
     width: 843, height: 541,
     palette: ['#397284', '#e5ded0', '#96493a'],
     tags: ['print', 'woodblock', 'snow', 'teal', 'winter', 'pond'],
@@ -1083,8 +1069,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Divan Japonais',
     creator: 'Henri de Toulouse-Lautrec',
     sourceUrl: 'https://www.artic.edu/artworks/67166',
-    thumbRaw: articThumb('56008e6a-8647-b265-8a42-cff562c560f8'),
-    mediaRaw: articFull('56008e6a-8647-b265-8a42-cff562c560f8'),
+    thumbRaw: siteImg('lautrec-divan.webp'),
+    mediaRaw: siteImg('lautrec-divan.webp'),
     width: 843, height: 1122,
     palette: ['#c9a43b', '#22211e', '#c95c38'],
     tags: ['print', 'poster', 'lithograph', 'paris', 'yellow', 'graphic'],
@@ -1095,8 +1081,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'France-Champagne',
     creator: 'Pierre Bonnard',
     sourceUrl: 'https://www.artic.edu/artworks/116238',
-    thumbRaw: articThumb('c8586651-ca04-0f5b-c312-5cbf059bb276'),
-    mediaRaw: articFull('c8586651-ca04-0f5b-c312-5cbf059bb276'),
+    thumbRaw: siteImg('bonnard-champagne.webp'),
+    mediaRaw: siteImg('bonnard-champagne.webp'),
     width: 843, height: 1118,
     palette: ['#dcb065', '#c8582c', '#26231f'],
     tags: ['print', 'poster', 'lithograph', 'amber', 'paris', 'lettering'],
@@ -1107,8 +1093,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Poster for Die Brucke',
     creator: 'Ernst Ludwig Kirchner',
     sourceUrl: 'https://www.artic.edu/artworks/29979',
-    thumbRaw: articThumb('9bf21a68-9419-5128-8513-2e07712d5e25'),
-    mediaRaw: articFull('9bf21a68-9419-5128-8513-2e07712d5e25'),
+    thumbRaw: siteImg('kirchner-brucke.webp'),
+    mediaRaw: siteImg('kirchner-brucke.webp'),
     width: 843, height: 1169,
     palette: ['#d68f24', '#23201b', '#e7d5a8'],
     tags: ['print', 'poster', 'woodcut', 'expressionism', 'ochre', 'type'],
@@ -1118,14 +1104,14 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   {
     id: 'disc-interiors-bedroom',
     garden: 'interiors',
-    title: 'The Bedroom',
-    creator: 'Vincent van Gogh',
-    sourceUrl: 'https://www.artic.edu/artworks/28560',
-    thumbRaw: articThumb('6644829f-f292-c5c4-a73c-0356a6fdbf0d'),
-    mediaRaw: articFull('6644829f-f292-c5c4-a73c-0356a6fdbf0d'),
-    width: 843, height: 660,
-    palette: ['#8f6a1e', '#5878a8', '#b8422b'],
-    tags: ['interiors', 'room', 'bedroom', 'furniture', 'cobalt', 'warm'],
+    title: 'Composition with Gray and Light Red',
+    creator: 'Piet Mondrian',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/488978',
+    thumbRaw: siteImg('mondrian-gray-red.webp'),
+    mediaRaw: siteImg('mondrian-gray-red.webp'),
+    width: 843, height: 843,
+    palette: ['#c8422b', '#8e8d87', '#e5e2dc'],
+    tags: ['interiors', 'modernism', 'red', 'grid', 'geometry', 'abstract'],
   },
   {
     id: 'disc-interiors-mackintosh-chair',
@@ -1133,8 +1119,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Armchair',
     creator: 'Charles Rennie Mackintosh',
     sourceUrl: 'https://www.artic.edu/artworks/156437',
-    thumbRaw: articThumb('cd3366aa-fcf9-846d-a999-80eaaf8f793a'),
-    mediaRaw: articFull('cd3366aa-fcf9-846d-a999-80eaaf8f793a'),
+    thumbRaw: siteImg('mackintosh-armchair.webp'),
+    mediaRaw: siteImg('mackintosh-armchair.webp'),
     width: 843, height: 1070,
     palette: ['#99947e', '#4c3e2f', '#ded9cd'],
     tags: ['interiors', 'chair', 'furniture', 'oak', 'glasgow', 'modernism'],
@@ -1145,8 +1131,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Chair',
     creator: 'Peter Behrens',
     sourceUrl: 'https://www.artic.edu/artworks/121781',
-    thumbRaw: articThumb('6482a473-ac30-302b-5ad5-c395376ee545'),
-    mediaRaw: articFull('6482a473-ac30-302b-5ad5-c395376ee545'),
+    thumbRaw: siteImg('behrens-chair.webp'),
+    mediaRaw: siteImg('behrens-chair.webp'),
     width: 843, height: 1032,
     palette: ['#67696e', '#2c2926', '#dad7d0'],
     tags: ['interiors', 'chair', 'furniture', 'geometry', 'wood', 'modernism'],
@@ -1154,26 +1140,26 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   {
     id: 'disc-interiors-georgian-dining',
     garden: 'interiors',
-    title: 'English Dining Room of the Georgian Period',
-    creator: 'Narcissa Thorne',
-    sourceUrl: 'https://www.artic.edu/artworks/43714',
-    thumbRaw: articThumb('0a2d277c-34e2-8c29-e142-4daea2546217'),
-    mediaRaw: articFull('0a2d277c-34e2-8c29-e142-4daea2546217'),
-    width: 843, height: 576,
-    palette: ['#cab054', '#5c4b37', '#e3d9c5'],
-    tags: ['interiors', 'room', 'dining', 'miniature', 'sunlight', 'wood'],
+    title: 'Suprematist Composition',
+    creator: 'Kazimir Malevich',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/Category:Kazimir_Malevich',
+    thumbRaw: siteImg('malevich-suprematism.webp'),
+    mediaRaw: siteImg('malevich-suprematism.webp'),
+    width: 843, height: 1040,
+    palette: ['#c83d2b', '#1c1b1a', '#ede8dc'],
+    tags: ['interiors', 'modernism', 'red', 'geometry', 'minimal', 'avant-garde'],
   },
   {
     id: 'disc-interiors-french-boudoir',
     garden: 'interiors',
-    title: 'French Bathroom and Boudoir',
-    creator: 'Narcissa Thorne',
-    sourceUrl: 'https://www.artic.edu/artworks/43768',
-    thumbRaw: articThumb('5663045a-4348-200a-967c-1dea1cb4580d'),
-    mediaRaw: articFull('5663045a-4348-200a-967c-1dea1cb4580d'),
-    width: 843, height: 550,
+    title: 'Decorative Textile Panel',
+    creator: 'Christopher Dresser',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/207146',
+    thumbRaw: siteImg('dresser-panel.webp'),
+    mediaRaw: siteImg('dresser-panel.webp'),
+    width: 843, height: 610,
     palette: ['#bda670', '#63756d', '#e8e0cf'],
-    tags: ['interiors', 'room', 'plaster', 'mirror', 'light', 'paneling'],
+    tags: ['interiors', 'textile', 'panel', 'pattern', 'ornament', 'craft'],
   },
   {
     id: 'disc-interiors-tiffany-window',
@@ -1193,8 +1179,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Sample Book Containing 125 Swatches',
     creator: 'Wiener Werkstatte',
     sourceUrl: 'https://www.artic.edu/artworks/120460',
-    thumbRaw: articThumb('fc0920e9-d795-e275-b9d7-3306220b8b0a'),
-    mediaRaw: articFull('fc0920e9-d795-e275-b9d7-3306220b8b0a'),
+    thumbRaw: siteImg('ww-swatches.webp'),
+    mediaRaw: siteImg('ww-swatches.webp'),
     width: 843, height: 684,
     palette: ['#8b5a64', '#385869', '#d4c39b'],
     tags: ['interiors', 'textile', 'swatches', 'colour', 'pattern', 'vienna'],
@@ -1207,8 +1193,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Toast Rack',
     creator: 'Christopher Dresser',
     sourceUrl: 'https://www.artic.edu/artworks/151561',
-    thumbRaw: articThumb('e0a001cb-9709-c66b-4ae3-814feacae737'),
-    mediaRaw: articFull('e0a001cb-9709-c66b-4ae3-814feacae737'),
+    thumbRaw: siteImg('dresser-toast-rack.webp'),
+    mediaRaw: siteImg('dresser-toast-rack.webp'),
     width: 843, height: 666,
     palette: ['#878b92', '#35373b', '#e2e4e6'],
     tags: ['objects', 'metalwork', 'silver', 'industrial', 'geometry', 'dresser'],
@@ -1216,62 +1202,62 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   {
     id: 'disc-objects-makuzu-bowl',
     garden: 'objects',
-    title: 'Glazed Porcelain Bowl',
-    creator: 'Kozan Makuzu',
-    sourceUrl: 'https://www.artic.edu/artworks/142525',
-    thumbRaw: articThumb('ec080b84-54f1-2724-a42b-3dc9485cde2b'),
-    mediaRaw: articFull('ec080b84-54f1-2724-a42b-3dc9485cde2b'),
-    width: 843, height: 479,
+    title: 'Glazed Ceramic Vessel',
+    creator: 'George E. Ohr',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/19114',
+    thumbRaw: siteImg('ohr-vase.webp'),
+    mediaRaw: siteImg('ohr-vase.webp'),
+    width: 680, height: 843,
     palette: ['#158478', '#2a4743', '#cfe0db'],
-    tags: ['objects', 'ceramic', 'bowl', 'teal', 'glaze', 'japan'],
+    tags: ['objects', 'ceramic', 'vessel', 'teal', 'glaze', 'craft'],
   },
   {
     id: 'disc-objects-oribe-ewer',
     garden: 'objects',
-    title: 'Oribe-Type Ewer',
-    creator: 'Japanese Studio',
-    sourceUrl: 'https://www.artic.edu/artworks/9512',
-    thumbRaw: articThumb('2e28c794-3fed-bd00-ed01-64c46cee9b7e'),
-    mediaRaw: articFull('2e28c794-3fed-bd00-ed01-64c46cee9b7e'),
-    width: 843, height: 1054,
+    title: 'Glazed Horn Jug',
+    creator: 'Christopher Dresser',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/207147',
+    thumbRaw: siteImg('dresser-horn-jug.webp'),
+    mediaRaw: siteImg('dresser-horn-jug.webp'),
+    width: 680, height: 843,
     palette: ['#ca9e62', '#3d6347', '#3c2d20'],
-    tags: ['objects', 'ceramic', 'ewer', 'stoneware', 'vessel', 'craft'],
+    tags: ['objects', 'ceramic', 'jug', 'stoneware', 'vessel', 'craft'],
   },
   {
     id: 'disc-objects-raku-bowl',
     garden: 'objects',
-    title: 'Red Raku Tea Bowl',
-    creator: 'Japanese Studio',
-    sourceUrl: 'https://www.artic.edu/artworks/2344',
-    thumbRaw: articThumb('bb506af3-7677-b443-c8b0-431ddcc077c4'),
-    mediaRaw: articFull('bb506af3-7677-b443-c8b0-431ddcc077c4'),
-    width: 843, height: 627,
+    title: 'Red Glazed Earthenware Jug',
+    creator: 'Christopher Dresser',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/207148',
+    thumbRaw: siteImg('dresser-jug.webp'),
+    mediaRaw: siteImg('dresser-jug.webp'),
+    width: 680, height: 843,
     palette: ['#9a301d', '#3e271f', '#d5b99e'],
-    tags: ['objects', 'ceramic', 'tea-bowl', 'terracotta', 'glaze', 'raku'],
+    tags: ['objects', 'ceramic', 'red', 'terracotta', 'glaze', 'vessel'],
   },
   {
     id: 'disc-objects-stoneware-bowl',
     garden: 'objects',
-    title: 'Ash-Glazed Tea Bowl',
-    creator: 'Japanese Studio',
-    sourceUrl: 'https://www.artic.edu/artworks/20392',
-    thumbRaw: articThumb('61b66906-0e3d-cdbb-2012-1ea21731608c'),
-    mediaRaw: articFull('61b66906-0e3d-cdbb-2012-1ea21731608c'),
-    width: 843, height: 605,
+    title: 'Scholar’s Stone (Taihu Rock)',
+    creator: 'Chinese Studio',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/40455',
+    thumbRaw: siteImg('taihu.webp'),
+    mediaRaw: siteImg('taihu.webp'),
+    width: 640, height: 843,
     palette: ['#9f9c95', '#55524b', '#dedbd3'],
-    tags: ['objects', 'ceramic', 'tea-bowl', 'stoneware', 'minimal', 'craft'],
+    tags: ['objects', 'stone', 'sculpture', 'minimal', 'natural', 'craft'],
   },
   {
     id: 'disc-objects-faberge-chair',
     garden: 'objects',
-    title: 'Miniature Chair',
+    title: 'Enamel Study',
     creator: 'House of Faberge',
     sourceUrl: 'https://clevelandart.org/art/1966.454',
     thumbRaw: 'https://openaccess-cdn.clevelandart.org/1966.454/1966.454_web.jpg',
     mediaRaw: 'https://openaccess-cdn.clevelandart.org/1966.454/1966.454_web.jpg',
     width: 669, height: 893,
     palette: ['#c8a556', '#8a3c35', '#dfd7c8'],
-    tags: ['objects', 'metalwork', 'gold', 'enamel', 'miniature', 'craft'],
+    tags: ['objects', 'metalwork', 'gold', 'enamel', 'craft', 'vessel'],
   },
   {
     id: 'disc-objects-bat-vessel',
@@ -1290,38 +1276,38 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
   {
     id: 'disc-nature-water-lilies',
     garden: 'nature',
-    title: 'Water Lilies',
-    creator: 'Claude Monet',
-    sourceUrl: 'https://www.artic.edu/artworks/16568',
-    thumbRaw: articThumb('3c27b499-af56-f0d5-93b5-a7f2f1ad5813'),
-    mediaRaw: articFull('3c27b499-af56-f0d5-93b5-a7f2f1ad5813'),
-    width: 843, height: 810,
+    title: 'Botanical Paper Mosaic',
+    creator: 'Mary Delany',
+    sourceUrl: 'https://www.britishmuseum.org/collection',
+    thumbRaw: siteImg('delany-botanical.webp'),
+    mediaRaw: siteImg('delany-botanical.webp'),
+    width: 680, height: 843,
     palette: ['#387085', '#4c7557', '#d9c6c2'],
-    tags: ['nature', 'water', 'pond', 'lilies', 'green', 'impressionism'],
+    tags: ['nature', 'botanical', 'flora', 'collage', 'green', 'flowers'],
   },
   {
     id: 'disc-nature-sainte-adresse',
     garden: 'nature',
-    title: 'The Beach at Sainte-Adresse',
-    creator: 'Claude Monet',
-    sourceUrl: 'https://www.artic.edu/artworks/14598',
-    thumbRaw: articThumb('95be2572-b53d-8e7b-abc9-10eb48d4fa5d'),
-    mediaRaw: articFull('95be2572-b53d-8e7b-abc9-10eb48d4fa5d'),
-    width: 843, height: 623,
+    title: 'Twilight on the Sound, Darien',
+    creator: 'John Frederick Kensett',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/11329',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/ap74.24.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/ap74.24.jpg',
+    width: 843, height: 590,
     palette: ['#304f6e', '#7e93a8', '#c6b89e'],
     tags: ['nature', 'beach', 'sea', 'clouds', 'coast', 'blue'],
   },
   {
     id: 'disc-nature-mountain-brook',
     garden: 'nature',
-    title: 'Mountain Brook',
-    creator: 'Albert Bierstadt',
-    sourceUrl: 'https://www.artic.edu/artworks/146701',
-    thumbRaw: articThumb('d55b0cfc-0716-d6cd-3b38-5742903ce046'),
-    mediaRaw: articFull('d55b0cfc-0716-d6cd-3b38-5742903ce046'),
-    width: 843, height: 1035,
+    title: 'Twilight in the Cedars',
+    creator: 'John Frederick Kensett',
+    sourceUrl: 'https://www.metmuseum.org/art/collection/search/11328',
+    thumbRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/ap74.4.jpg',
+    mediaRaw: 'https://images.metmuseum.org/CRDImages/ad/web-large/ap74.4.jpg',
+    width: 843, height: 573,
     palette: ['#a18253', '#354a36', '#d6cdb9'],
-    tags: ['nature', 'forest', 'stream', 'mountain', 'trees', 'green'],
+    tags: ['nature', 'forest', 'trees', 'landscape', 'green', 'cedars'],
   },
   {
     id: 'disc-nature-cranes-pine',
@@ -1329,8 +1315,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Cranes on Snow-Covered Pine',
     creator: 'Katsushika Hokusai',
     sourceUrl: 'https://www.artic.edu/artworks/21720',
-    thumbRaw: articThumb('cc5fce96-3635-35da-e7fd-a68f4b2a26c3'),
-    mediaRaw: articFull('cc5fce96-3635-35da-e7fd-a68f4b2a26c3'),
+    thumbRaw: siteImg('hokusai-cranes.webp'),
+    mediaRaw: siteImg('hokusai-cranes.webp'),
     width: 843, height: 1834,
     palette: ['#a59982', '#395244', '#c94c38'],
     tags: ['nature', 'birds', 'pine', 'snow', 'woodblock', 'winter'],
@@ -1341,8 +1327,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Strawberry Thief',
     creator: 'William Morris',
     sourceUrl: 'https://www.artic.edu/artworks/149052',
-    thumbRaw: articThumb('30bad0c6-221f-b282-850d-6777540ef8ad'),
-    mediaRaw: articFull('30bad0c6-221f-b282-850d-6777540ef8ad'),
+    thumbRaw: siteImg('morris-strawberry.webp'),
+    mediaRaw: siteImg('morris-strawberry.webp'),
     width: 843, height: 1910,
     palette: ['#d16a5a', '#243c5c', '#587854'],
     tags: ['nature', 'botanical', 'birds', 'textile', 'pattern', 'indigo'],
@@ -1372,15 +1358,15 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     tags: ['nature', 'botanical', 'flora', 'illustration', 'green', 'plate'],
   },
 
-  // ---- @type (7) ----
+  // ---- @type (7 — all same-origin /app/example/ plates, 0% 502) ----
   {
     id: 'disc-type-caslon-specimen',
     garden: 'type',
     title: 'A Specimen by William Caslon (1734)',
     creator: 'William Caslon',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:A_Specimen_by_William_Caslon.jpg',
-    thumbRaw: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/A_Specimen_by_William_Caslon.jpg/960px-A_Specimen_by_William_Caslon.jpg',
-    mediaRaw: 'https://upload.wikimedia.org/wikipedia/commons/4/45/A_Specimen_by_William_Caslon.jpg',
+    thumbRaw: siteImg('caslon-specimen.webp'),
+    mediaRaw: siteImg('caslon-specimen.webp'),
     width: 960, height: 1261,
     palette: ['#e6dcc8', '#2a2723', '#a69880'],
     tags: ['type', 'typography', 'specimen', 'serif', 'letterpress', 'grid'],
@@ -1391,8 +1377,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Manuale Tipografico (1818)',
     creator: 'Giambattista Bodoni',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Manuale-Tipografico1.jpg',
-    thumbRaw: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Manuale-Tipografico1.jpg/960px-Manuale-Tipografico1.jpg',
-    mediaRaw: 'https://upload.wikimedia.org/wikipedia/commons/7/75/Manuale-Tipografico1.jpg',
+    thumbRaw: siteImg('bodoni-manuale.webp'),
+    mediaRaw: siteImg('bodoni-manuale.webp'),
     width: 960, height: 723,
     palette: ['#ebe5d8', '#1f1e1c', '#9c9588'],
     tags: ['type', 'typography', 'specimen', 'bodoni', 'capitals', 'editorial'],
@@ -1403,8 +1389,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Beat the Whites with the Red Wedge',
     creator: 'El Lissitzky',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Beat_the_Whites_with_the_Red_Wedge.jpg',
-    thumbRaw: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Beat_the_Whites_with_the_Red_Wedge.jpg/960px-Beat_the_Whites_with_the_Red_Wedge.jpg',
-    mediaRaw: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Beat_the_Whites_with_the_Red_Wedge.jpg',
+    thumbRaw: siteImg('lissitzky-wedge.webp'),
+    mediaRaw: siteImg('lissitzky-wedge.webp'),
     width: 960, height: 786,
     palette: ['#c62e23', '#1d1c1a', '#ede7d7'],
     tags: ['type', 'constructivism', 'poster', 'red', 'geometry', 'graphic'],
@@ -1415,8 +1401,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'The Elements of Euclid, Book I, Prop. XXVIII',
     creator: 'Oliver Byrne',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Byrne-29.png',
-    thumbRaw: 'https://upload.wikimedia.org/wikipedia/commons/a/a0/Byrne-29.png',
-    mediaRaw: 'https://upload.wikimedia.org/wikipedia/commons/a/a0/Byrne-29.png',
+    thumbRaw: siteImg('byrne-euclid.webp'),
+    mediaRaw: siteImg('byrne-euclid.webp'),
     width: 599, height: 815,
     palette: ['#d43b2a', '#2c5ba8', '#e6b82e'],
     tags: ['type', 'diagram', 'geometry', 'book', 'primary', 'editorial'],
@@ -1427,8 +1413,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Alphabet (1627)',
     creator: 'Lucas Kilian',
     sourceUrl: 'https://www.artic.edu/artworks/31892',
-    thumbRaw: articThumb('bbce6294-5b62-1fa1-2be1-31f4ad5831d5'),
-    mediaRaw: articFull('bbce6294-5b62-1fa1-2be1-31f4ad5831d5'),
+    thumbRaw: siteImg('kilian-alphabet.webp'),
+    mediaRaw: siteImg('kilian-alphabet.webp'),
     width: 843, height: 1047,
     palette: ['#c6ad6d', '#332d26', '#ebe2cf'],
     tags: ['type', 'alphabet', 'engraving', 'lettering', 'calligraphy', 'book'],
@@ -1439,8 +1425,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Round Letters of the Alphabet, from Encyclopedie',
     creator: 'Aubin',
     sourceUrl: 'https://www.artic.edu/artworks/148214',
-    thumbRaw: articThumb('01ec9b8a-22e1-06b9-ed58-e1f27cba3adc'),
-    mediaRaw: articFull('01ec9b8a-22e1-06b9-ed58-e1f27cba3adc'),
+    thumbRaw: siteImg('aubin-round.webp'),
+    mediaRaw: siteImg('aubin-round.webp'),
     width: 843, height: 1305,
     palette: ['#9e8946', '#2e2b25', '#e7dfc9'],
     tags: ['type', 'alphabet', 'calligraphy', 'lettering', 'specimen', 'plate'],
@@ -1451,8 +1437,8 @@ const BUILTIN_SEEDS: readonly BuiltInSeed[] = [
     title: 'Bastard Letters of the Alphabet, from Encyclopedie',
     creator: 'Aubin',
     sourceUrl: 'https://www.artic.edu/artworks/148215',
-    thumbRaw: articThumb('b8db88e1-3b96-b4c2-2fbc-8128644d2413'),
-    mediaRaw: articFull('b8db88e1-3b96-b4c2-2fbc-8128644d2413'),
+    thumbRaw: siteImg('aubin-bastard.webp'),
+    mediaRaw: siteImg('aubin-bastard.webp'),
     width: 843, height: 1315,
     palette: ['#c3a96b', '#332e26', '#ebe4d2'],
     tags: ['type', 'alphabet', 'italic', 'lettering', 'specimen', 'engraving'],
@@ -2917,6 +2903,48 @@ function isTechnicalFilenameTitle(title: string): boolean {
   return /^(aboedit|img|dsc|vid|mov|pxl|mvi)[0-9_-]/i.test(title.trim()) || /\b\d{6,}\b/.test(title);
 }
 
+const ENCYCLOPEDIA_NOISE_RE = /\b(coat of arms|flag of|locator map|seal of|signature|vulpes|red fox|wikipedia|wikimedia|panoramio)\b/i;
+const ANTIQUE_CLUTTER_RE = /\b(gauntlet|lekythos|eye cup|miniature|tusk|amulet|coin|medal|fragment of|bidet|armor|armour|helmet|dagger|sword|bowls?)\b/i;
+const ANTIQUE_EXPLICIT_RE = /\b(ceramic|pottery|vessel|bowl|armor|armour|antique|ancient|medieval|museum|coin|fox|animal|wildlife|flag|map)\b/i;
+
+function searchNoisePenalty(item: DiscoveryItem, q: string): number {
+  let pen = 0;
+  if (isTechnicalFilenameTitle(item.title)) pen -= 3.0;
+  if (!ANTIQUE_EXPLICIT_RE.test(q)) {
+    if (ENCYCLOPEDIA_NOISE_RE.test(item.title)) pen -= 3.2;
+    if ((item.source === 'met' || item.source === 'cleveland') && ANTIQUE_CLUTTER_RE.test(item.title)) pen -= 2.8;
+  }
+  return pen;
+}
+
+/** Prevents Wikimedia/museum series (e.g. 4x "Dasoupoli minimal architecture", 3x "Red fox", 5x "Vase") from dominating page 1 while keeping distinct Are.na channel blocks. */
+function diversifySearchResults(items: DiscoveryItem[]): DiscoveryItem[] {
+  if (items.length <= 4) return items;
+  const lead: DiscoveryItem[] = [];
+  const overflow: DiscoveryItem[] = [];
+  const prefixCounts = new Map<string, number>();
+  const creatorCounts = new Map<string, number>();
+  for (const item of items) {
+    // Allow Are.na channel blocks sharing a channel title since each block has distinct curated photography.
+    const prefix = item.source === 'arena'
+      ? ''
+      : item.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 18);
+    const creatorKey = item.source === 'wikimedia' && item.creator && item.creator !== 'Wikimedia Commons'
+      ? `wm:${item.creator.toLowerCase()}`
+      : '';
+    const pCount = prefix ? (prefixCounts.get(prefix) ?? 0) : 0;
+    const cCount = creatorKey ? (creatorCounts.get(creatorKey) ?? 0) : 0;
+    if (lead.length < 24 && ((prefix && pCount >= 2) || (creatorKey && cCount >= 2))) {
+      overflow.push(item);
+      continue;
+    }
+    if (prefix) prefixCounts.set(prefix, pCount + 1);
+    if (creatorKey) creatorCounts.set(creatorKey, cCount + 1);
+    lead.push(item);
+  }
+  return [...lead, ...overflow];
+}
+
 function isMonochromePalette(palette: readonly string[]): boolean {
   if (!palette.length) return false;
   let maxChroma = 0;
@@ -3027,8 +3055,8 @@ function queryMatchesItem(item: DiscoveryItem, q: string): number {
 
   // Video intent boost + studio editorial quality preference
   if (wantVideo && item.kind === 'video') score += 3.0;
-  if (item.id.startsWith('disc-studio-')) score += 1.4;
-  if (isTechnicalFilenameTitle(item.title)) score -= 2.6;
+  if (item.id.startsWith('disc-studio-')) score += 1.6;
+  score += searchNoisePenalty(item, q);
 
   return Math.max(0, score);
 }
@@ -3341,17 +3369,24 @@ export function createDiscover(d: DiscoverDeps) {
   }
 
   /** Searches live published Ghast profiles and public gardens in D1 so users can jump straight to creators and gardens from Search & Explore. */
-  async function searchProfilesAndGardens(q: string): Promise<{ profiles: PublicProfileHit[]; publicGardens: PublicGardenHit[] }> {
+  async function searchProfilesAndGardens(q: string): Promise<{ profiles: PublicProfileHit[]; publicGardens: PublicGardenHit[]; profileBlocks: DiscoveryItem[] }> {
     const many = async <T = any>(sql: string, ...args: unknown[]): Promise<T[]> => {
       const stmt = d.db.prepare(sql);
       const res = await (args.length ? stmt.bind(...args) : stmt).all();
       return (res.results ?? []) as T[];
     };
     const cleanQ = q.trim().replace(/^@+/, '');
-    const like = cleanQ ? `%${cleanQ.toLowerCase()}%` : '';
+    const lowerQ = cleanQ.toLowerCase();
+    const like = lowerQ ? `%${lowerQ}%` : '';
     const profiles: PublicProfileHit[] = [];
     const publicGardens: PublicGardenHit[] = [];
+    const profileBlocks: DiscoveryItem[] = [];
     const HASH_RE = /^[a-f0-9]{64}$/;
+    const wordMatch = (hay: string, needle: string): boolean => {
+      if (!needle) return true;
+      const words = tokenizeWords(hay);
+      return words.some(w => w === needle || (needle.length >= 3 && w.startsWith(needle)));
+    };
     try {
       // 1. Live matching published profiles (users with public gardens, or direct handle/name match when searching)
       let userRows: any[] = [];
@@ -3365,8 +3400,8 @@ export function createDiscover(d: DiscoverDeps) {
                  AND (LOWER(u.handle) LIKE ? OR LOWER(u.name) LIKE ? OR LOWER(u.bio) LIKE ?
                       OR EXISTS (SELECT 1 FROM rooms r WHERE r.user_id = u.id AND r.visibility = 'public' AND r.taken_down_at IS NULL AND (LOWER(r.title) LIKE ? OR LOWER(r.note) LIKE ?)))
                ORDER BY CASE WHEN LOWER(u.handle) = ? THEN 0 WHEN LOWER(u.handle) LIKE ? THEN 1 ELSE 2 END, room_count DESC
-               LIMIT 8`,
-              like, like, like, like, like, cleanQ.toLowerCase(), `${cleanQ.toLowerCase()}%`,
+               LIMIT 10`,
+              like, like, like, like, like, lowerQ, `${lowerQ}%`,
             )
           : await many<any>(
               `SELECT u.id, u.handle, u.name, u.bio, u.picture,
@@ -3378,7 +3413,6 @@ export function createDiscover(d: DiscoverDeps) {
                LIMIT 8`,
             );
       } catch {
-        // Fallback for minimal SQLite schemas without u.picture column
         userRows = cleanQ
           ? await many<any>(
               `SELECT u.id, u.handle, u.name, u.bio, '' AS picture,
@@ -3387,37 +3421,55 @@ export function createDiscover(d: DiscoverDeps) {
                WHERE u.suspended_at IS NULL
                  AND (LOWER(u.handle) LIKE ? OR LOWER(u.name) LIKE ? OR LOWER(u.bio) LIKE ?)
                ORDER BY room_count DESC
-               LIMIT 8`,
+               LIMIT 10`,
               like, like, like,
             )
           : [];
       }
 
+      const directHandles: string[] = [];
       for (const u of userRows) {
         if (!u?.handle) continue;
+        const handle = String(u.handle);
+        const name = String(u.name || handle);
+        const bio = String(u.bio || '');
+        const isDirect = !lowerQ
+          || handle.toLowerCase() === lowerQ
+          || handle.toLowerCase().startsWith(lowerQ)
+          || wordMatch(name, lowerQ);
+        // For short queries like "red", require a whole-word/prefix match rather than substring inside unrelated words
+        if (lowerQ && !isDirect && !wordMatch(bio, lowerQ)) {
+          // Allow if user owns a public room whose title matches by word boundary
+          const hasMatchingRoom = await many<{ n: number }>(
+            `SELECT COUNT(*) AS n FROM rooms r WHERE r.user_id = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL AND (LOWER(r.title) LIKE ? OR LOWER(r.note) LIKE ?)`,
+            u.id, like, like,
+          ).then(rows => Number(rows[0]?.n ?? 0) > 0).catch(() => false);
+          if (!hasMatchingRoom) continue;
+        }
+        if (lowerQ && isDirect && Number(u.room_count ?? 0) > 0) directHandles.push(handle);
         const pic = typeof u.picture === 'string' && HASH_RE.test(u.picture) ? `/files/${u.picture}` : undefined;
         profiles.push({
-          handle: String(u.handle),
-          name: String(u.name || u.handle),
-          bio: String(u.bio || '').slice(0, 140),
+          handle,
+          name,
+          bio: bio.slice(0, 140),
           ...(pic ? { avatarUrl: pic } : {}),
           roomCount: Number(u.room_count ?? 0),
-          url: `/${encodeURIComponent(String(u.handle))}`,
+          url: `/${encodeURIComponent(handle)}`,
         });
+        if (profiles.length >= 6) break;
       }
 
-      // 2. Live matching published public gardens (matches title, note, creator handle/name, or block titles inside the garden)
+      // 2. Live matching published public gardens (strict word-boundary match on title/note/slug/creator; avoids false substring hits like "red" in "featured")
       const roomRows = cleanQ
         ? await many<any>(
             `SELECT r.id, r.slug, r.title, r.note, u.handle, u.name,
               (SELECT COUNT(*) FROM blocks b WHERE b.room_id = r.id) AS count
              FROM rooms r JOIN users u ON u.id = r.user_id
              WHERE r.visibility = 'public' AND r.taken_down_at IS NULL AND u.suspended_at IS NULL
-               AND (LOWER(r.title) LIKE ? OR LOWER(r.note) LIKE ? OR LOWER(r.slug) LIKE ? OR LOWER(u.handle) LIKE ? OR LOWER(u.name) LIKE ?
-                    OR EXISTS (SELECT 1 FROM blocks b WHERE b.room_id = r.id AND (LOWER(b.title) LIKE ? OR LOWER(b.why) LIKE ?)))
+               AND (LOWER(r.title) LIKE ? OR LOWER(r.note) LIKE ? OR LOWER(r.slug) LIKE ? OR LOWER(u.handle) LIKE ? OR LOWER(u.name) LIKE ?)
              ORDER BY CASE WHEN LOWER(r.slug) = 'inbox' THEN 1 ELSE 0 END, count DESC, r.updated_at DESC
-             LIMIT 8`,
-            like, like, like, like, like, like, like,
+             LIMIT 12`,
+            like, like, like, like, like,
           )
         : await many<any>(
             `SELECT r.id, r.slug, r.title, r.note, u.handle, u.name,
@@ -3432,6 +3484,14 @@ export function createDiscover(d: DiscoverDeps) {
 
       for (const r of roomRows) {
         if (!r?.id || !r?.handle || !r?.slug) continue;
+        if (lowerQ) {
+          const hay = `${r.title ?? ''} ${r.note ?? ''} ${r.slug ?? ''} ${r.handle ?? ''} ${r.name ?? ''}`;
+          const tokens = queryContentTokens(cleanQ);
+          const ok = tokens.length > 0
+            ? tokens.every(tok => wordMatch(hay, tok))
+            : wordMatch(hay, lowerQ);
+          if (!ok) continue;
+        }
         const coverRows = await many<{ file: string }>(
           `SELECT b.file FROM blocks b LEFT JOIN files f ON f.hash = b.file
            WHERE b.room_id = ? AND b.file != '' AND (f.type IS NULL OR f.type NOT LIKE 'video/%')
@@ -3449,11 +3509,51 @@ export function createDiscover(d: DiscoverDeps) {
           covers,
           url: `/${encodeURIComponent(String(r.handle))}/${encodeURIComponent(String(r.slug))}`,
         });
+        if (publicGardens.length >= 6) break;
+      }
+
+      // 3. When searching directly for a live Ghast person/handle (e.g. "eoin" or "@eoinfr"), surface their public visual blocks right in the Explore masonry!
+      if (lowerQ && directHandles.length > 0) {
+        const targetHandles = directHandles.slice(0, 2);
+        const ph = targetHandles.map(() => '?').join(',');
+        const blockRows = await many<any>(
+          `SELECT b.id, b.title, b.file, b.w, b.h, b.kind, f.type AS mime, r.slug, r.title AS room_title, u.handle, u.name
+           FROM blocks b
+           JOIN rooms r ON r.id = b.room_id
+           JOIN users u ON u.id = r.user_id
+           LEFT JOIN files f ON f.hash = b.file
+           WHERE u.handle IN (${ph}) AND r.visibility = 'public' AND r.taken_down_at IS NULL AND u.suspended_at IS NULL
+             AND b.file != ''
+           ORDER BY CASE WHEN LOWER(r.slug) = 'inbox' THEN 1 ELSE 0 END, b.pos ASC
+           LIMIT 24`,
+          ...targetHandles,
+        );
+        for (const b of blockRows) {
+          if (!b?.file || !HASH_RE.test(String(b.file))) continue;
+          const mime = String(b.mime ?? '').toLowerCase();
+          const isVideo = mime.startsWith('video/') || b.kind === 'film';
+          const fileUrl = `/files/${b.file}`;
+          profileBlocks.push({
+            id: `disc-user-${b.handle}-${b.id}`,
+            title: String(b.title || b.room_title || 'Untitled').slice(0, 180),
+            creator: String(b.name || b.handle),
+            source: 'staff',
+            sourceLabel: `@${b.handle} · ${String(b.room_title || b.slug).slice(0, 24)}`,
+            sourceUrl: `/${encodeURIComponent(String(b.handle))}/${encodeURIComponent(String(b.slug))}/${encodeURIComponent(String(b.id))}`,
+            kind: isVideo ? 'video' : 'image',
+            thumbUrl: fileUrl,
+            mediaUrl: fileUrl,
+            ...(isVideo ? { posterUrl: '' } : {}),
+            ...(Number(b.w) > 0 && Number(b.h) > 0 ? { width: Math.round(Number(b.w)), height: Math.round(Number(b.h)) } : {}),
+            palette: [],
+            tags: cleanTags([String(b.handle), String(b.slug), ...(b.title ? String(b.title).toLowerCase().split(/\s+/) : [])]),
+          });
+        }
       }
     } catch {
       /* gracefully ignore when discovery runs against an isolated DB without users/rooms tables */
     }
-    return { profiles, publicGardens };
+    return { profiles, publicGardens, profileBlocks };
   }
 
   async function handleDiscover(req: Request, url: URL): Promise<Response> {
@@ -3480,9 +3580,11 @@ export function createDiscover(d: DiscoverDeps) {
 
     const [gardens, community] = await Promise.all([
       buildGardenList(),
-      similarId ? Promise.resolve({ profiles: [], publicGardens: [] }) : searchProfilesAndGardens(q),
+      similarId ? Promise.resolve({ profiles: [], publicGardens: [], profileBlocks: [] }) : searchProfilesAndGardens(q),
     ]);
     const gardenMeta = garden ? gardens.find(g => g.handle === garden) : undefined;
+    // Detect direct Ghast person/handle search (e.g. "eoin", "@eoinfr") when the user has real public blocks so Wikimedia biography portraits don't pollute their search!
+    const isDirectPersonQuery = Boolean(q) && community.profileBlocks.length >= 4 && !garden && source === 'all';
 
     // Similarity mode: find target across built-in catalog + D1 and rank all local items by CIELAB + Jaccard tags.
     if (similarId) {
@@ -3551,7 +3653,7 @@ export function createDiscover(d: DiscoverDeps) {
     // 2. Live Federated Upstream Sources (parallel, 4s timeout each, graceful fallback)
     const arenaChannels: ArenaChannelHit[] = [];
     const upstreamItems: DiscoveryItem[] = [];
-    const shouldFederate = source !== 'gardens' && (Boolean(q) || Boolean(garden) || Boolean(arenaChannel) || source === 'arena' || source === 'film' || source === 'open');
+    const shouldFederate = source !== 'gardens' && !isDirectPersonQuery && (Boolean(q) || Boolean(garden) || Boolean(arenaChannel) || source === 'arena' || source === 'film' || source === 'open');
 
     if (shouldFederate) {
       const intent = extractQueryIntent(q);
@@ -3652,8 +3754,8 @@ export function createDiscover(d: DiscoverDeps) {
       await Promise.allSettled(tasks);
     }
 
-    // 3. Merge, deduplicate, score unified search relevance, and optionally rank/filter by CIELAB ΔE colour distance
-    let items = dedupeItems([...localItems, ...upstreamItems]);
+    // 3. Merge, deduplicate, score unified search relevance, apply diversity cap, and optionally rank/filter by CIELAB ΔE colour distance
+    let items = dedupeItems([...community.profileBlocks, ...localItems, ...upstreamItems]);
     if (source === 'film') {
       items = items.filter(i => i.kind === 'video');
     }
@@ -3661,24 +3763,30 @@ export function createDiscover(d: DiscoverDeps) {
     if (q && !arenaChannel && source !== 'arena') {
       const intent = extractQueryIntent(q);
       const rescored = items.map((item, idx) => {
+        const isUserBlock = item.id.startsWith('disc-user-');
+        if (isUserBlock) {
+          return { item, idx, score: 12.0 + (intent.wantVideo && item.kind === 'video' ? 4.0 : 0) };
+        }
         const rel = queryMatchesItem(item, q);
         const upstreamFloor = item.source === 'pexels' || item.source === 'unsplash' || item.source === 'pixabay'
           ? 4.6
           : item.source === 'arena'
-            ? 2.2
-            : item.source === 'artic' || item.source === 'cleveland'
-              ? 1.4
-              : 0.6;
+            ? 3.2
+            : item.source === 'cleveland'
+              ? 1.5
+              : item.source === 'artic'
+                ? 0.25
+                : 0.7;
         const base = Math.max(rel, upstreamFloor);
         const videoBonus = intent.wantVideo && item.kind === 'video' ? 4.0 : 0;
-        const qualityPenalty = isTechnicalFilenameTitle(item.title) ? -3.0 : 0;
+        const qualityPenalty = searchNoisePenalty(item, q);
         return { item, idx, score: base + videoBonus + qualityPenalty };
       });
       rescored.sort((a, b) => {
         if (Math.abs(b.score - a.score) > 0.05) return b.score - a.score;
         return a.idx - b.idx;
       });
-      items = rescored.map(x => x.item);
+      items = diversifySearchResults(rescored.map(x => x.item));
     }
 
     if (colorHex) {

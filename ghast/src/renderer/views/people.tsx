@@ -188,26 +188,40 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
       ...rooms.map(room => ({ label: `Add to ${room.title}`, icon: I.arrow, run: () => { keep(b, r, room.id); } }))]),
     ...(b.link ? [null, { label: 'Open the link', icon: I.out, run: () => call('openExternal', b.link) }] : []),
   ];
+  const roomUrl = `${base}/${r.handle}/${r.slug}`;
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(roomUrl); toast('Garden link copied'); }
+    catch { call('openExternal', roomUrl); }
+  };
   return <>
-    <header className="room-head">
-      <button className="link" onClick={() => go({ at: 'person', handle: r.handle })}>{r.name} @{r.handle}</button>
+    <header className="room-head pub-room-head">
+      <div className="pub-room-crumb">
+        <button className="link" onClick={() => go({ at: 'person', handle: r.handle })}>{r.name}</button>
+        <span aria-hidden="true">·</span>
+        <span>garden</span>
+      </div>
       <h2>{r.title}</h2>
       {r.note && <p className="g-note">{r.note}</p>}
-      <div className="row">
-        <button className="btn" onClick={() => call('openExternal', `${base}/${r.handle}/${r.slug}`)}><Icon d={I.out} size={14} />Open on the web</button>
-        <span className="quiet small">{count(r.count, 'block')}{mine ? ' · public view' : ''}</span>
-        {!mine && <button className="link room-report" onClick={() => setReporting(true)}>Report</button>}
+      <div className="row pub-room-meta">
+        <span className="quiet small">By <button className="link" onClick={() => go({ at: 'person', handle: r.handle })}>@{r.handle}</button> · {count(r.count, 'item')}{mine ? ' · public view' : ''}</span>
+        <div className="pub-room-acts">
+          <button className="btn" onClick={copyLink}>Copy link</button>
+          <button className="btn" onClick={() => call('openExternal', roomUrl)}><Icon d={I.out} size={14} />Open on web</button>
+          {!mine && <button className="link room-report" onClick={() => setReporting(true)}>Report</button>}
+        </div>
       </div>
     </header>
-    <div className="blocks">
+    <div className="blocks grid pure pub-room-grid">
       {(r.blocks ?? []).map(b => (
-        <figure className="block" key={b.id} tabIndex={0} onClick={() => open(b)} onKeyDown={e => { if (e.key === 'Enter') open(b); }} onContextMenu={e => { e.preventDefault(); setMenu({ block: b, x: e.clientX, y: e.clientY }); }}>
-          <div className="b-pic">
-            {b.file ? <img src={pic(b.file)} loading="lazy" alt={b.title} draggable={false} /> : <div className="b-words"><span className="k">{b.kind}</span><p>{(b.body || b.link || b.title).slice(0, 260)}</p></div>}
-            {(b.connections ?? 0) > 0 && <span className="b-count" title={`Connected ${b.connections} times`}>{b.connections}</span>}
-          </div>
-          <figcaption><span className="t">{b.title}{b.via ? ` · via @${b.via.handle}` : ''}</span>{b.why.trim() && <span className="why">{b.why.trim()}</span>}</figcaption>
-        </figure>
+        <div key={b.id}>
+          <figure className="block" tabIndex={0} onClick={() => open(b)} onKeyDown={e => { if (e.key === 'Enter') open(b); }} onContextMenu={e => { e.preventDefault(); setMenu({ block: b, x: e.clientX, y: e.clientY }); }}>
+            <div className="b-pic">
+              {b.file ? <img src={pic(b.file)} loading="lazy" alt={b.title} draggable={false} style={b.w && b.h ? { aspectRatio: `${b.w} / ${b.h}` } : undefined} /> : <div className="b-words"><span className="k">{b.kind}</span><p>{(b.body || b.link || b.title).slice(0, 260)}</p></div>}
+              {(b.connections ?? 0) > 0 && <span className="b-count" title={`Connected ${b.connections} times`}>{b.connections}</span>}
+            </div>
+            {b.why.trim() && <figcaption><span className="why">{b.why.trim()}</span></figcaption>}
+          </figure>
+        </div>
       ))}
     </div>
     {menu && <ContextMenu at={menu} items={items(menu.block)} onClose={() => setMenu(null)} />}

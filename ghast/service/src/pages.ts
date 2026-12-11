@@ -729,6 +729,7 @@ const EXPLORE_CSS = `
 .ex-masonry.busy{opacity:.6}
 .ex-col{display:flex;flex-direction:column;gap:24px;min-width:0}
 .ex-card{--r:3px;position:relative;display:block;border-radius:var(--r);overflow:hidden;background:var(--raised);cursor:pointer;min-width:0}
+.ex-card[hidden]{display:none!important}
 .ex-card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;z-index:2;transition:box-shadow var(--t-quick) var(--ease)}
 .ex-mat{display:block;position:relative;width:100%;overflow:hidden;background:var(--raised)}
 .ex-mat img,.ex-mat video{display:block;width:100%;height:auto;border-radius:0;transition:opacity var(--t-gentle) var(--ease)}
@@ -968,6 +969,7 @@ function buildCard(item,onInspect){
     v.muted=true;v.loop=true;v.playsInline=true;v.preload='metadata';
     if(!reducedMotion)v.autoplay=true;
     v.setAttribute('aria-label',item.title||'Video');
+    v.addEventListener('error',function(){art.hidden=true;});
     mat.appendChild(v);
     if(!reducedMotion){v.play().catch(function(){});}
     var pg=document.createElement('span');

@@ -825,7 +825,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
           )}
         </div>
 
-        <p className="find-count" role="status">{shown.length ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} matched in notes` : ''}</> : !q.trim() && !activeFilter ? 'Type to search titles and notes, or pick a filter.' : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
+        <p className="find-count" role="status">{shown.length ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} matched in notes` : ''}</> : !q.trim() && !activeFilter ? 'Type to search titles and notes, or pick a filter.' : (remoteProfiles.length > 0 || remoteGardens.length > 0) ? <>{[remoteProfiles.length ? `${remoteProfiles.length} ${remoteProfiles.length === 1 ? 'person' : 'people'}` : '', remoteGardens.length ? `${remoteGardens.length} ${remoteGardens.length === 1 ? 'garden' : 'gardens'}` : ''].filter(Boolean).join(' · ')} on Ghast</> : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
       </header>
       <div className="find-body">
         <aside className="find-filters" aria-label="Filters">

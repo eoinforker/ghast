@@ -685,7 +685,7 @@ function ExploreColorLoupeIcon() {
 }
 
 /** Uncropped discovery image with gentle opacity fade-in and fallback URL support. */
-function DiscoverImage({ src, fallbackSrc, alt, aspect, eager }: { src: string; fallbackSrc?: string; alt: string; aspect?: string; eager?: boolean }) {
+function DiscoverImage({ src, fallbackSrc, alt, aspect, eager, onFail }: { src: string; fallbackSrc?: string; alt: string; aspect?: string; eager?: boolean; onFail?: () => void }) {
   const ref = useRef<HTMLImageElement>(null);
   const [cur, setCur] = useState(src);
   const [loaded, setLoaded] = useState(false);
@@ -711,14 +711,14 @@ function DiscoverImage({ src, fallbackSrc, alt, aspect, eager }: { src: string; 
       onLoad={() => setLoaded(true)}
       onError={() => {
         if (fallbackSrc && cur !== fallbackSrc) setCur(fallbackSrc);
-        else setLoaded(true);
+        else { setLoaded(true); onFail?.(); }
       }}
     />
   );
 }
 
 /** Muted looping video card: plays on-screen, pauses off-screen and under prefers-reduced-motion with a crisp 24×24 play glyph. */
-function DiscoverVideo({ src, poster, alt, aspect }: { src: string; poster?: string; alt: string; aspect?: string }) {
+function DiscoverVideo({ src, poster, alt, aspect, onFail }: { src: string; poster?: string; alt: string; aspect?: string; onFail?: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -756,6 +756,7 @@ function DiscoverVideo({ src, poster, alt, aspect }: { src: string; poster?: str
         className={loaded ? 'loaded' : undefined}
         style={aspect ? { aspectRatio: aspect } : undefined}
         onLoadedData={() => setLoaded(true)}
+        onError={() => onFail?.()}
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
         preload="metadata"
@@ -782,6 +783,9 @@ function DiscoverTile({ item, base, isSaving, isSaved, onOpen, onSave }: {
   onOpen: (item: DiscoverItem) => void;
   onSave: (item: DiscoverItem) => void;
 }) {
+  const [broken, setBroken] = useState(false);
+  useEffect(() => { setBroken(false); }, [item.id, item.thumbUrl, item.mediaUrl]);
+  if (broken) return null;
   const tone = item.palette?.[0] && HEX6.test(item.palette[0]) ? item.palette[0] : '';
   const frameStyle: React.CSSProperties | undefined = tone
     ? { background: `color-mix(in srgb, ${tone} 28%, var(--raised))` }
@@ -805,9 +809,9 @@ function DiscoverTile({ item, base, isSaving, isSaved, onOpen, onSave }: {
         {...press(() => onOpen(item), `Inspect ${item.title}`)}
       >
         {item.kind === 'video' ? (
-          <DiscoverVideo src={mediaSrc} poster={posterSrc} alt={item.title} aspect={aspect} />
+          <DiscoverVideo src={mediaSrc} poster={posterSrc} alt={item.title} aspect={aspect} onFail={() => setBroken(true)} />
         ) : (
-          <DiscoverImage src={thumbSrc} fallbackSrc={mediaSrc} alt={item.title} aspect={aspect} />
+          <DiscoverImage src={thumbSrc} fallbackSrc={mediaSrc} alt={item.title} aspect={aspect} onFail={() => setBroken(true)} />
         )}
         <span className="disc-scrim" aria-hidden="true" />
         <span className="disc-hover-src" aria-hidden="true">{hoverLabel}</span>

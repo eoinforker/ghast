@@ -214,7 +214,14 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
   const theirs = useList<{ blocks: PKept[] }>(!mine && tab === 'kept' && p ? `/api/kept/${p.handle}` : null);
   const following = useList<{ people: Fan[] }>(mine && signedIn && tab === 'following' ? '/api/following' : null);
   const fans = useList<{ people: Fan[] }>(mine && signedIn && tab === 'followers' ? '/api/followers' : null);
-  const tabs: [Tab, string][] = mine ? [['rooms', 'Rooms'], ['kept', 'Kept'], ['following', 'Following'], ['followers', 'Followers']] : [['rooms', 'Rooms'], ['kept', 'Kept']];
+  const tabs: [Tab, string][] = mine ? [['rooms', 'Collections'], ['kept', 'Saved'], ['following', 'Following'], ['followers', 'Followers']] : [['rooms', 'Collections'], ['kept', 'Saved']];
+  const sortedRooms = useMemo(() => [...(p?.rooms ?? [])].sort((a, b) => {
+    const aInbox = a.slug.toLowerCase() === 'inbox' ? 1 : 0;
+    const bInbox = b.slug.toLowerCase() === 'inbox' ? 1 : 0;
+    if (aInbox !== bInbox) return aInbox - bInbox;
+    return (b.count ?? 0) - (a.count ?? 0);
+  }), [p?.rooms]);
+  const publicBase = state.account?.url || state.serviceURL || '';
   const name = p?.name ?? (mine ? prof?.name : undefined) ?? state.account?.name ?? 'You';
   const bio = p?.bio ?? (mine ? shown.note : undefined) ?? '';
   const shownLinks = [...(p?.links ?? []), ...(p?.link ? [p.link] : []), ...(!p && mine ? (shown.links ?? []) : [])].filter((u, i, a) => u && a.indexOf(u) === i).slice(0, 5);
@@ -231,14 +238,13 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
 
   return <>
     <header className="room-head person pf-head" data-font={activeFont}>
-      {!mine && <button className="link pf-back" onClick={() => go({ at: 'explore' })}>Explore</button>}
       {!editing && bannerSrc && (
         <div className="pf-banner">
           <img src={bannerSrc} alt="" draggable={false} />
         </div>
       )}
       <div className="pf-who">
-        {!editing && renderAvatar(76)}
+        {!editing && renderAvatar(72)}
         {editing ? (
           <form className="me-edit" onSubmit={e => { e.preventDefault(); if ((f.name.trim() || !signedIn) && !busy) save(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}>
             <div className="pf-banner-sec">
@@ -326,39 +332,41 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             )}
             {signedIn && (
               <div className="me-show">
-                <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show the plain facts of your archive<small>{f.showFacts ? 'Blocks kept, whys written, rooms open and since when are on your page. Nothing else of the archive is.' : 'Off: your page counts only what is in your public rooms.'}</small></span><i /></button>
-                <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the block it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
+                <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show archive counts on your public page<small>{f.showFacts ? 'Items kept, collections, and join date appear on your page.' : 'Off: your page stays calm and minimal.'}</small></span><i /></button>
+                <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the item it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
                 <button type="button" role="switch" aria-checked={f.siteMode} className={`st-switch ${f.siteMode ? 'on' : ''}`} onClick={() => setF({ ...f, siteMode: !f.siteMode })}><span>Show as a standalone site<small>{f.siteMode ? 'Hides Ghast’s Explore bar so your address reads as your own digital garden.' : 'Off: shown with Ghast’s Explore navigation.'}</small></span><i /></button>
               </div>
             )}
             <div className="row pf-save-row">
               <button className="btn primary pf-touch" disabled={(signedIn && !f.name.trim()) || busy}>{busy ? 'Saving…' : 'Save'}</button>
               <button type="button" className="btn quiet pf-touch" onClick={cancel}>Cancel</button>
-              {signedIn && <span className="quiet small">Shown on your public page. Your handle, @{handle}, is your address and stays as it is.</span>}
+              {signedIn && <span className="quiet small">Shown on your public page. Your handle, @{handle}, stays as it is.</span>}
             </div>
           </form>
         ) : (
           <div className="pf-words">
             <div className="pf-id">
-              <h2>{name}</h2>
               {handle && <span className="pf-handle">@{handle}</span>}
+              <h2>{name}</h2>
             </div>
             {bio ? <p className="g-note">{bio}</p> : mine && signedIn && p && <p className="g-note none">Add a short line about your work.</p>}
             {(p?.place || shownLinks.length > 0) && <p className="pf-from">{p?.place && <span>{p.place}</span>}{shownLinks.map(u => <button key={u} className="link" onClick={() => call('openExternal', /^https?:\/\//i.test(u) ? u : `https://${u}`)}>{linkLabel(u)}</button>)}</p>}
-            {mine && !signedIn && <p className="quiet pf-local">This page is on this computer only. With an account it gets a handle and an address others can visit.</p>}
+            {!mine && p && !p.facts && (
+              <p className="pf-summary">{sortedRooms.length} {sortedRooms.length === 1 ? 'collection' : 'collections'}{(p.open?.blocks ?? 0) > 0 ? ` · ${(p.open?.blocks ?? 0).toLocaleString()} items` : ''}{p.joined ? ` · since ${month(p.joined)}` : ''}</p>
+            )}
+            {mine && !signedIn && <p className="quiet pf-local">This page is on this device only. Sign in to claim a handle and shareable garden link.</p>}
             <div className="row pf-acts">
               {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <><button className="btn primary" onClick={onAccount}>Sign in or create an account</button><button className="btn" onClick={() => setEditing(true)}>Edit profile</button></>)
                 : <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>}
-              {mine && signedIn && p && <button className="btn" onClick={() => call('openExternal', `${state.account!.url}/${p.handle}`)}><Icon d={I.out} size={14} />Open on the web</button>}
-              {mine && <button className="btn quiet pf-export" onClick={() => exportGarden(name)}>Export static garden</button>}
+              {p && publicBase && <button className="btn" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />{mine ? 'Public page' : 'Open garden'}</button>}
+              {mine && <button className="btn quiet pf-export" onClick={() => exportGarden(name)}>Export HTML</button>}
             </div>
           </div>
         )}
       </div>
     </header>
 
-    <dl className="pf-facts">{facts.map(([k, v, tip]) => <div key={k} title={tip}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    {mine && signedIn && p && !editing && <p className="quiet small pf-note">{shown.showFacts ? 'These facts are on your public page, but for the weeks.' : 'Only you see these. Your public page counts what is in your public rooms, until you choose otherwise in Edit profile.'}</p>}
+    {(mine || p?.facts) && <dl className="pf-facts">{facts.map(([k, v, tip]) => <div key={k} title={tip}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
 
     {mine ? <Shelf keepsakes={keepsakes} entries={state.entries} onOpen={onOpen} note={signedIn ? (shown.showKeepsakes ? 'Shown on your public page.' : 'Only you see the shelf.') : undefined} />
       : <Shelf keepsakes={p?.keepsakes ?? []} />}
@@ -366,17 +374,21 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
     {p && (signedIn || !mine) && <WorkCards handle={p.handle} work={p.work ?? []} mine={mine} open={slug => go({ at: 'process', handle: p.handle, slug })} />}
 
     <nav className="seg pf-tabs" role="tablist" aria-label={`${name}’s page`}>
-      {tabs.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{label}</button>)}
+      {tabs.map(([id, label]) => (
+        <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+          {label}{id === 'rooms' && sortedRooms.length > 0 ? <em className="pf-tab-n">{sortedRooms.length}</em> : null}
+        </button>
+      ))}
     </nav>
 
-    {tab === 'rooms' && (p?.rooms.length ? <section className="chans">{p.rooms.map(r => (
+    {tab === 'rooms' && (sortedRooms.length ? <section className="chans">{sortedRooms.map(r => (
         <div className="chan" key={r.slug}>
           <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
             <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={pic} empty="" />
             <span className="cc-body"><b>{r.title}</b><span className="cc-meta">{r.count} item{r.count === 1 ? '' : 's'}</span></span>
           </button>
         </div>))}</section>
-      : <Empty title="No public rooms yet">{mine && <p className="quiet">{signedIn ? 'Open one of your rooms and choose Make public. Only that room is sent.' : 'A room is made public from its own page, with an account. Until then every room stays here.'}</p>}</Empty>)}
+      : <Empty title="No public collections yet">{mine && <p className="quiet">{signedIn ? 'Open any collection and choose Share to publish it here.' : 'Collections stay private until you sign in and choose to publish them.'}</p>}</Empty>)}
 
     {tab === 'kept' && (mine
       ? (localKept.length ? <><p className="quiet small pf-note">What you kept from other people, marked with whose it was. Only what sits in a public room of yours is on your page.</p><div className="blocks">{localKept.map(e => <Block key={e.id} entry={e} onClick={() => onOpen(e.id)} />)}</div></>

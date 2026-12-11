@@ -44,9 +44,9 @@ for (const f of small) fs.copyFileSync(`../Resources/Demo/web/${f}`, `${web}/exa
 // Contemporary motion, photography, and modernist prints served same-origin at /app/example/
 // for the Welcome Gate (src/web/gate.tsx) and Curated Staff Gardens (service/src/discover.ts).
 for (const f of [
-  'bodoni-manuale.webp', 'byrne-euclid.webp', 'caslon-specimen.webp',
+  'aubin-bastard.webp', 'behrens-chair.webp', 'bodoni-manuale.webp', 'byrne-euclid.webp', 'caslon-specimen.webp',
   'dow-lily.webp', 'dow-sky-1.webp',
-  'dresser-bottle.webp', 'dresser-pitcher.webp', 'dresser-toast-rack.webp',
+  'dresser-bottle.webp', 'dresser-horn-jug.webp', 'dresser-jug.webp', 'dresser-panel.webp', 'dresser-pitcher.webp', 'dresser-toast-rack.webp',
   'forker-blossom.webp', 'forker-bookshop-door.webp', 'forker-bookshop-window.webp',
   'forker-cafe-window.webp', 'forker-calligraphy.webp', 'forker-coffee.webp',
   'forker-courtyard.webp', 'forker-crescent.webp',
@@ -58,6 +58,9 @@ for (const f of [
   'forker-leaves.webp', 'forker-pond.webp', 'forker-puddle.webp', 'forker-rain-crowd.webp',
   'forker-skyline.webp', 'forker-summit.webp',
   'forker-sunset.mp4', 'forker-sunset.webp',
+  'hiroshige-mist.webp', 'hiroshige-snow.webp', 'hokusai-cranes.webp',
+  'kilian-alphabet.webp', 'lissitzky-wedge.webp', 'mackintosh-armchair.webp',
+  'malevich-suprematism.webp', 'mondrian-gray-red.webp', 'ohr-vase.webp', 'taihu.webp', 'ww-swatches.webp',
 ]) {
   fs.copyFileSync(`../site/public/photos/${f}`, `${web}/example/${f}`);
 }
