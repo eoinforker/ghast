@@ -988,11 +988,20 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
   .gwin-hover:hover .gwin-eyes:not(.is-arcs) .gw-arcs { opacity: 1; }
 }
 
-/* The footer's wordmark: the name very large and quiet, the ghost looking over it */
-.foot-word { position: relative; max-width: 1180px; margin: 8px auto 0; padding: 0 clamp(20px, 3vw, 40px); overflow: hidden; user-select: none; pointer-events: none; }
-.fw-name { position: relative; z-index: 1; isolation: isolate; display: inline-block; font: 400 min(41vw, 500px)/.8 var(--say); letter-spacing: -.065em; color: var(--fill-2, #ececea); padding-top: .2em; padding-bottom: .16em; }
-.fw-ghost { position: absolute; z-index: -1; left: var(--fw-x, 1.5em); top: .205em; width: .3em; color: var(--ink); --br-eye: var(--bg); }
+/* The footer's wordmark: a paperweight. The name, very large, raised out of a grained stone slab that
+   runs edge to edge and is cut off by the end of the page, with the ghost looking over it. */
+.foot-word { --slab: #ecebe6; --lift: rgba(255, 255, 255, .95); --fall: rgba(74, 64, 46, .26); --edge: rgba(74, 64, 46, .1);
+  position: relative; margin: 56px 0 0; padding: 0 clamp(14px, 2vw, 28px); overflow: hidden; background: var(--slab); user-select: none; pointer-events: none; }
+.foot-word::after { content: ""; position: absolute; inset: 0; z-index: 3; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200.378%20-0.118%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%2F%3E%3C%2Fsvg%3E"); background-size: 240px 240px; }
+.fw-name { position: relative; z-index: 1; isolation: isolate; display: block; width: max-content; margin: 0 auto;
+  font: 400 min(44vw, 640px)/.8 var(--say); letter-spacing: -.065em; color: var(--slab); padding-top: .24em; margin-bottom: -.2em;
+  text-shadow: -.006em -.006em .004em var(--lift), .01em .014em .022em var(--fall), .002em .003em 0 var(--edge); }
+.fw-ghost { position: absolute; z-index: -1; left: var(--fw-x, 1.5em); top: .222em; width: .3em; color: var(--ink); --br-eye: var(--slab); }
 .fw-g { display: block; width: 100%; height: auto; }
+:root[data-theme=dark] .foot-word { --slab: #151515; --lift: rgba(255, 255, 255, .07); --fall: rgba(0, 0, 0, .7); --edge: rgba(0, 0, 0, .4); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .foot-word { --slab: #151515; --lift: rgba(255, 255, 255, .07); --fall: rgba(0, 0, 0, .7); --edge: rgba(0, 0, 0, .4); } }
+:root[data-theme=dark] .foot-word::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200.810%20-0.252%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%2F%3E%3C%2Fsvg%3E"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .foot-word::after { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200.810%20-0.252%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%2F%3E%3C%2Fsvg%3E"); } }
 .br-windows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .br-win { margin: 0; padding: clamp(22px, 3vw, 40px) clamp(18px, 2.4vw, 32px) 18px; border-radius: var(--r); background: var(--fill); display: grid; gap: 18px; --bg: var(--fill); }
 .br-win .gwin { width: min(100%, 220px); margin: 0 auto; }
