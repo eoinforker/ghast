@@ -373,7 +373,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
 
     {p && (signedIn || !mine) && <WorkCards handle={p.handle} work={p.work ?? []} mine={mine} open={slug => go({ at: 'process', handle: p.handle, slug })} />}
 
-    <nav className="seg pf-tabs" role="tablist" aria-label={`${name}’s page`}>
+    <nav className="pf-tabs" role="tablist" aria-label={`${name}’s page`}>
       {tabs.map(([id, label]) => (
         <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
           {label}{id === 'rooms' && sortedRooms.length > 0 ? <em className="pf-tab-n">{sortedRooms.length}</em> : null}

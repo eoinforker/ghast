@@ -216,7 +216,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, toast, phon
         <div key={b.id}>
           <figure className="block" tabIndex={0} onClick={() => open(b)} onKeyDown={e => { if (e.key === 'Enter') open(b); }} onContextMenu={e => { e.preventDefault(); setMenu({ block: b, x: e.clientX, y: e.clientY }); }}>
             <div className="b-pic">
-              {b.file ? <img src={pic(b.file)} loading="lazy" alt={b.title} draggable={false} style={b.w && b.h ? { aspectRatio: `${b.w} / ${b.h}` } : undefined} /> : <div className="b-words"><span className="k">{b.kind}</span><p>{(b.body || b.link || b.title).slice(0, 260)}</p></div>}
+              {b.file ? <img className="loaded" src={pic(b.file)} loading="lazy" alt={b.title} draggable={false} style={b.w && b.h ? { aspectRatio: `${b.w} / ${b.h}` } : undefined} /> : <div className="b-words"><span className="k">{b.kind}</span><p>{(b.body || b.link || b.title).slice(0, 260)}</p></div>}
               {(b.connections ?? 0) > 0 && <span className="b-count" title={`Connected ${b.connections} times`}>{b.connections}</span>}
             </div>
             {b.why.trim() && <figcaption><span className="why">{b.why.trim()}</span></figcaption>}

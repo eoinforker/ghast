@@ -817,13 +817,14 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .pf-tabs button.on { background: var(--ink); color: var(--paper); box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .pf-tabs button:hover:not(.on) { background: var(--fill); color: var(--ink); } }
 .pf-tab-n { font-style: normal; font-size: 11.5px; opacity: .72; font-variant-numeric: tabular-nums; }
-.pub-room-head { margin: var(--s2) 0 var(--s6); }
+.pub-room-head { margin: var(--s2) 0 var(--s6); max-width: none; }
 .pub-room-crumb { display: inline-flex; align-items: center; gap: 6px; font: 400 13px/1.3 var(--sans); color: var(--ink3); margin-bottom: 8px; }
 .pub-room-head h2 { margin: 0; font: 600 clamp(30px, 4vw, 48px)/1.02 var(--display); letter-spacing: -.04em; color: var(--ink); }
-.pub-room-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.pub-room-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pub-room-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; width: 100%; }
+.pub-room-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 .pub-room-acts .btn { border-radius: 999px; height: 32px; padding: 0 14px; font-size: 13px; }
 .pub-room-grid .block .b-pic { border-radius: 6px; overflow: hidden; }
+.pub-room-grid .block .b-pic img { opacity: 1; }
 
 /* Mobile craft polish: zero clipped tabs/controls, native grouped settings, clean profile, hidden scrollbars. */
 @media (max-width: 640px) {
