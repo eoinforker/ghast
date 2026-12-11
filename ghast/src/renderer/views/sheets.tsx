@@ -284,7 +284,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
             <div className="sc-card sc-moat">
               <span className="sc-moat-mark" aria-hidden><Mark size={24} /></span>
               <div className="sc-moat-copy">
-                <b>Free forever locally · 10 GB synced free</b>
+                <b>Free locally · 10 GB synced</b>
                 {usageNote && <p>{usageNote}</p>}
               </div>
               <span className="sc-emerald-badge">$0.05/GB/mo at cost</span>
@@ -300,7 +300,6 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                 {state.account ? (
                   <>
                     <div className="sc-row">
-                      <span className="sc-ico" aria-hidden><Icon d={I.people} size={17} /></span>
                       <div className="sc-row-body">
                         <b>Account details</b>
                         <p>@{state.account.handle}{!onWeb && host ? ` · ${host}` : ''}</p>
@@ -318,7 +317,6 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                   </>
                 ) : (
                   <div className="sc-row">
-                    <span className="sc-ico" aria-hidden><Icon d={I.people} size={17} /></span>
                     <div className="sc-row-body">
                       <b>Account details</b>
                       <p>Sign in to sync and share collections</p>
@@ -340,7 +338,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                   </div>
                 </div>
                 <PillSeg label="AI content" value={aiFilter} options={AI_FILTER_OPTIONS} set={setAiFilterMode} />
-                <p className="sc-trust-note"><span className="sc-emerald-dot" aria-hidden />Never trains AI on your taste</p>
+                <p className="sc-trust-note">Never trains AI on your taste.</p>
               </div>
 
               {/* Appearance */}
@@ -369,42 +367,26 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
           <section className="sc-group" aria-labelledby="sc-h-import">
             <h2 id="sc-h-import" className="sc-label">Import &amp; Tools</h2>
             <div className="sc-card">
-              {onImport && (
+              {onImport ? (
                 <button type="button" className="sc-nav-row" onClick={onImport}>
                   <span className="sc-ico" aria-hidden><Icon d={I.arena} size={17} /></span>
                   <span className="sc-row-body">
                     <b>Import</b>
-                    <p>Are.na, Pinterest, Instagram, Bookmarks, CSV</p>
+                    <p>Are.na, Pinterest, Instagram, Bookmarks, CSV, folders</p>
                   </span>
                   <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
                 </button>
-              )}
-              {onArena && (
+              ) : onArena ? (
                 <button type="button" className="sc-nav-row" onClick={onArena}>
                   <span className="sc-ico" aria-hidden><Icon d={I.link} size={17} /></span>
                   <span className="sc-row-body">
-                    <b>Are.na channel</b>
+                    <b>Import from Are.na</b>
                     <p>Paste any public channel URL</p>
                   </span>
                   <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
                 </button>
-              )}
-              <button
-                type="button"
-                className="sc-nav-row"
-                onClick={async () => {
-                  const r = await call<{ projects: string[]; files: number } | null>('importFolder');
-                  if (r?.projects.length) toast(`${r.files} imported into ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} collections`}`);
-                }}
-              >
-                <span className="sc-ico" aria-hidden><Icon d={I.folder} size={17} /></span>
-                <span className="sc-row-body">
-                  <b>Import folder</b>
-                  <p>Subfolders become collections</p>
-                </span>
-                <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
-              </button>
-              {onExtension ? (
+              ) : null}
+              {!narrow && (onExtension ? (
                 <button type="button" className="sc-nav-row" onClick={onExtension}>
                   <span className="sc-ico" aria-hidden><Icon d={I.globe} size={17} /></span>
                   <span className="sc-row-body">
@@ -422,7 +404,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
                   </span>
                   <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
                 </a>
-              )}
+              ))}
               <button type="button" className="sc-nav-row" onClick={exportArchive}>
                 <span className="sc-ico" aria-hidden><Icon d={I.out} size={17} /></span>
                 <span className="sc-row-body">

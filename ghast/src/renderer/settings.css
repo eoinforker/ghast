@@ -160,10 +160,9 @@
 }
 
 /* Rows inside floating cards */
-.sc-card > * + * { box-shadow: var(--sc-sep); }
-.sc-card-pad > * + * { box-shadow: none; }
+.sc-card:not(.sc-moat):not(.sc-card-pad) > * + * { box-shadow: var(--sc-sep); }
 .sc-card-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.sc-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 54px; }
+.sc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; min-height: 54px; }
 .sc-nav-row {
   width: 100%; display: flex; align-items: center; gap: 12px;
   padding: 14px 16px; min-height: 54px;
@@ -182,13 +181,14 @@
 
 /* Standard <Row> / AgentAccess / TeamsRows cleanly adapted inside .sc-card */
 .sc-card .set-row {
-  padding: 14px 16px; min-height: 54px; gap: 12px 18px;
-  align-items: center;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; min-height: 54px; gap: 12px 16px;
 }
-.sc-card .set-row b { font: 500 14px/1.3 var(--sans); letter-spacing: -.008em; color: var(--ink); }
+.sc-card .set-row > div:first-child { flex: 1; min-width: 0; }
+.sc-card .set-row b { font: 500 14.5px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
 .sc-card .set-row p { margin: 2px 0 0; font: 400 12.5px/1.4 var(--sans); color: var(--ink3); max-width: 44ch; }
 .sc-card .set-row .path { font: 11px/1.5 var(--mono); user-select: text; overflow-wrap: anywhere; }
-.sc-card .set-row .ctl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; max-width: 56%; }
+.sc-card .set-row .ctl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; flex: none; max-width: none; }
 .sc-card .set-row .ctl kbd { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; }
 .sc-settings .sc-card .btn { border-radius: 999px; height: 34px; padding: 0 14px; font-weight: 500; }
 .sc-settings .sc-card input.wide { border-radius: 10px; background: var(--sc-track); }
@@ -239,10 +239,9 @@
 
 /* Quiet privacy note & secondary studio paper tones */
 .sc-trust-note {
-  margin: -2px 0 0; display: flex; align-items: center; gap: 7px;
+  margin: -2px 0 0;
   font: 400 12px/1.35 var(--sans); color: var(--ink3);
 }
-.sc-emerald-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--g-deep); flex: none; }
 
 .sc-tone-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -271,11 +270,13 @@
   .sc-scroll::-webkit-scrollbar { display: none; }
   .sc-top { padding: max(12px, env(safe-area-inset-top, 0px)) 16px 8px; }
   .sc-saved { visibility: hidden; }
-  .sc-inner { padding: 8px 16px calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .sc-inner { padding: 8px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
   .sc-bento-card { padding: 16px 15px 15px; gap: 14px; }
-  .sc-card .set-row { flex-wrap: wrap; gap: 10px 14px; }
-  .sc-card .set-row > div:first-child { flex: 1 1 180px; }
-  .sc-card .set-row .ctl { max-width: none; justify-content: flex-start; }
+  .sc-card .set-row { flex-wrap: nowrap; gap: 12px; }
+  .sc-card .set-row > div:first-child { flex: 1; min-width: 0; }
+  .sc-card .set-row .ctl { justify-content: flex-end; flex: none; gap: 6px; }
+  .sc-card .set-row:has(input.wide) { flex-wrap: wrap; }
+  .sc-card .set-row:has(input.wide) .ctl { width: 100%; justify-content: flex-start; }
   .sc-settings input.wide { width: 100%; }
   .sc-pill-seg button { min-height: 40px; }
 }
