@@ -140,7 +140,7 @@ export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onI
         </div>
       )}
       <div className="starter-fg">
-        <p className="starter-lead">Save anything that catches your eye, with a line of why — arrange a Board, share a garden, or let your standards emerge.</p>
+        <p className="starter-lead">Drop photos, looping clips, links, or notes. Arrange them on a Board or share as a live garden.</p>
         <div className="blocks starter-grid">
           <button type="button" className="starter-card" onClick={() => onPhoto ? onPhoto() : onSources()}>
             <Icon d={I.photo} size={17} />

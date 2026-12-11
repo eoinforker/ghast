@@ -141,20 +141,21 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(36px,6.5vh,72px) clamp(16
 .pub-bar .facts{margin-top:0}
 .pub-bar .pub-view{margin-top:0}
 
-/* Pure uninterrupted visual masonry (Cosmos x Editorial): full-bleed plates dominate; hover reveals crisp why veil. */
+/* Pure uninterrupted visual masonry (Cosmos x Editorial): uncropped full-bleed plates; subtle opacity-only hover veil on fine pointers. */
 .grid{columns:4 240px;column-gap:20px;margin-top:clamp(28px,3.8vw,44px)}
 .blk{position:relative;break-inside:avoid;margin-bottom:20px;min-width:0;max-width:100%}
 .pic{display:block;position:relative;min-width:0}
 .pic img,.pic video{display:block;width:100%;height:auto;max-width:100%;border-radius:0}
-.blk-media .pic{overflow:hidden;border-radius:0;background:var(--raised)}
-.blk-media .pic::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;z-index:2;transition:box-shadow var(--t-quick) var(--ease)}
+.blk-media .pic{overflow:hidden;border-radius:var(--r);background:var(--raised)}
+.blk-media .pic::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;z-index:2;transition:box-shadow var(--t-quick) var(--ease)}
 .blk-text .pic .text{box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
-.blk:not(.blk-media) .pic img,.blk:not(.blk-media) .pic video{box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
-.why-veil{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px 12px;background:rgba(17,17,17,.82);color:#fff;font:400 13px/1.35 var(--sans);letter-spacing:-.005em;opacity:0;pointer-events:none;transition:opacity var(--t-quick) var(--ease)}
+.blk:not(.blk-media) .pic img,.blk:not(.blk-media) .pic video{border-radius:var(--r);box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.why-veil{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:9px 12px;background:rgba(17,17,17,.80);color:#fff;font:400 13px/1.35 var(--sans);letter-spacing:-.005em;opacity:0;pointer-events:none;transition:opacity var(--t-quick) var(--ease)}
 .why-veil span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blk-media .pic:focus-visible .why-veil{opacity:1}
 @media(hover:hover) and (pointer:fine){.blk-media:hover .why-veil{opacity:1}.blk-media .pic:hover::after{box-shadow:inset 0 0 0 1px var(--ink2)}.blk:not(.blk-media) .pic:hover img,.blk:not(.blk-media) .pic:hover video,.blk .pic:hover .text{box-shadow:0 0 0 1px var(--ink2)}}
-.vid-play{position:absolute;top:10px;right:10px;z-index:3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(17,17,17,.64);color:#fff;pointer-events:none}
+.vid-play{position:absolute;top:8px;right:8px;z-index:3;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(17,17,17,.58);color:#fff;opacity:.76;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.vid-play{opacity:1;background:rgba(17,17,17,.82)}}
 .lb-stage .vid-play,.show .vid-play{display:none}
 .pub-seq{position:relative;display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pub-seq::-webkit-scrollbar{display:none}
 .pub-seq img{flex:none;width:100%;height:auto;scroll-snap-align:start}
@@ -176,10 +177,12 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(36px,6.5vh,72px) clamp(16
 .hero>div{min-width:0}.hero h1{font:700 clamp(40px,6.2vw,86px)/.95 var(--display);letter-spacing:-.048em;text-wrap:balance;overflow-wrap:anywhere}
 .hero .by{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;font:400 13.5px/1.25 var(--sans);color:var(--ink3)}.hero .by a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}@media(hover:hover) and (pointer:fine){.hero .by a:hover{text-decoration-color:var(--ink)}}
 
-/* Cosmos-style 2px-split triptych covers: 1 photo full-bleed, 2 photos 50/50 split, 3+ photos 60/40 asymmetrical triptych. */
+/* Cosmos-style 2px-split triptych covers: 1 photo/video full-bleed, 2 items 50/50 split, 3+ items 60/40 asymmetrical triptych. */
 .art,.prints{position:relative;display:grid;gap:2px;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r);background:var(--paper);grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.art::after,.prints::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;transition:box-shadow var(--t-quick) var(--ease)}
-.art img,.prints img{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center;background:var(--raised);border-radius:0;box-shadow:none}
+.art::after,.prints::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none;z-index:4;transition:box-shadow var(--t-quick) var(--ease)}
+.art img,.art video,.prints img,.prints video{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center;background:var(--raised);border-radius:0;box-shadow:none}
+.cover-vid{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:var(--raised)}
+.cover-vid .vid-play{top:6px;right:6px;width:20px;height:20px}
 .art.n1,.prints.n1{grid-template-columns:1fr;grid-template-rows:1fr}
 .art.n2,.prints.n2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
 .art.n3,.prints.n3{grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr}
@@ -206,15 +209,22 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(36px,6.5vh,72px) clamp(16
 .none{margin-top:clamp(28px,4vw,48px);color:var(--ink2)}.none p{font-size:15px}
 .older{display:flex;justify-content:center;margin-top:clamp(40px,5vw,64px)}
 
-/* Profile Masthead: optional 16:5 cover banner, avatar, understated handle, bio, compact pill links, and 4 typeface voices. */
+/* Profile Masthead: optional 16:5 cover banner, 64px avatar, understated handle, bio, link-in-bio pill row, Follow/Share actions, and 4 typeface voices. */
 .pf-banner{position:relative;width:100%;max-height:280px;aspect-ratio:16/5;overflow:hidden;border-radius:var(--r);margin-bottom:clamp(18px,2.4vw,28px);background:var(--raised)}
 .pf-banner::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
 .pf-banner img{width:100%;height:100%;object-fit:cover;object-position:center}
-.pf{display:flex;align-items:flex-end;gap:clamp(20px,3vw,48px);padding-bottom:clamp(24px,3.2vw,38px);box-shadow:inset 0 -1px 0 var(--line)}.pf .who{display:flex;align-items:flex-start;gap:20px;flex:1;min-width:0}.pf .who>div{min-width:0}
+.pf{display:flex;align-items:flex-start;justify-content:space-between;gap:clamp(18px,3vw,44px);padding-bottom:clamp(24px,3.2vw,38px);box-shadow:inset 0 -1px 0 var(--line)}.pf .who{display:flex;align-items:flex-start;gap:20px;flex:1;min-width:0;max-width:780px}.pf .who>div{min-width:0;flex:1}
 .pf .avatar{flex:none;width:64px;height:64px;margin-top:4px;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .pf .avatar-photo{object-fit:cover;object-position:center;background:var(--raised)}
 .pf h1{font:600 clamp(34px,4.8vw,62px)/.98 var(--display);letter-spacing:-.045em;overflow-wrap:anywhere}.pf .handle{display:block;margin-bottom:7px;font:400 13.5px/1.2 var(--sans);color:var(--ink3);letter-spacing:-.005em}
-.pf .prints{flex:none;width:min(26%,300px)}
+.pf-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none;margin-top:6px}.pf-acts form{display:contents}.pf-acts .pill{height:36px;padding:0 16px;font-size:14px}
+.share-pop{display:none;position:fixed;inset:0;z-index:85;padding:16px;background:color-mix(in srgb,var(--paper) 88%,transparent);place-items:center}
+.share-pop:target{display:grid;animation:lb-in var(--t-gentle) var(--ease)}
+.share-card{width:min(420px,100%);display:grid;gap:14px;padding:20px;border-radius:var(--r);background:var(--paper);box-shadow:var(--sh-3)}
+.share-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.share-head b{font:600 16px/1.2 var(--display);letter-spacing:-.02em}
+.share-url{display:block;padding:11px 12px;border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere;user-select:all}
+.share-links{display:flex;flex-wrap:wrap;gap:8px}
+.share-links .pill{height:34px;padding:0 13px;font-size:13px}
 [data-font="diatype"] .pf h1{font-family:var(--display);font-weight:600;letter-spacing:-.045em}
 [data-font="allo"] .pf h1{font-family:var(--sans);font-weight:500;letter-spacing:-.03em}
 [data-font="allo"] .words{font-family:var(--sans);font-style:normal;font-size:clamp(18px,1.7vw,22px);line-height:1.42}
@@ -233,7 +243,7 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(36px,6.5vh,72px) clamp(16
 .shelf{margin-top:clamp(26px,3.4vw,44px)}.shelf ul{display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.6vw,36px);margin-top:12px}
 .shelf li{display:grid;justify-items:center;align-content:start;gap:3px;width:118px;padding:6px 0 12px;text-align:center}.keepsake-art{color:var(--ink);margin-bottom:6px}.keepsake-art .mk{fill:var(--mark)}
 .shelf b{font:500 13px/1.25 var(--sans)}.shelf small{font:400 12px/1.4 var(--sans);color:var(--ink3);overflow-wrap:anywhere}.shelf span{font:400 12px/1.3 var(--sans);color:var(--ink2);overflow-wrap:anywhere}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:clamp(22px,2.8vw,34px)}.tabs a{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;font:500 14px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease-swap),color var(--t-quick) var(--ease-swap)}.tabs a[aria-current]{background:var(--ink);color:var(--paper)}@media(hover:hover) and (pointer:fine){.tabs a:hover{background:var(--pill);color:var(--ink)}.tabs a[aria-current]:hover{background:var(--ink);color:var(--paper)}}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:clamp(22px,2.8vw,34px)}.tabs a{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;font:500 14px/1 var(--sans);color:var(--ink2);transition:background-color var(--t-quick) var(--ease-swap),color var(--t-quick) var(--ease-swap)}.tabs a[aria-current]{background:var(--ink);color:var(--paper)}.tabs a[data-count]::after{content:attr(data-count);margin-left:6px;font:400 12.5px/1 var(--sans);font-variant-numeric:tabular-nums;opacity:.68}.tabs a[aria-current][data-count]::after{opacity:.78}@media(hover:hover) and (pointer:fine){.tabs a:hover{background:var(--pill);color:var(--ink)}.tabs a[aria-current]:hover{background:var(--ink);color:var(--paper)}}
 .garden-index{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:16px;max-width:100%}.garden-index .label{margin-right:4px}.garden-index a{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/1 var(--sans);color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background-color var(--t-quick) var(--ease),color var(--t-quick) var(--ease)}.garden-index a small{color:var(--ink3);font:400 12px/1 var(--sans);font-variant-numeric:tabular-nums}@media(hover:hover) and (pointer:fine){.garden-index a:hover{background:var(--pill-hover);color:var(--ink)}}
 .tabs+.chans,.tabs+.grid,.tabs+.none,.garden-index+.chans{margin-top:clamp(20px,2.6vw,30px)}
 
@@ -275,7 +285,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 
 /* Standalone personal site chrome: quiet personal header and a single colophon line. */
 .nav.nav-site{justify-content:space-between;box-shadow:inset 0 -1px 0 var(--line)}
-.site-brand{color:var(--ink);font:500 16.5px/1 var(--display);letter-spacing:-.025em}
+.site-brand{color:var(--ink);font:500 16.5px/1 var(--display);letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .foot-quiet{padding-top:clamp(56px,7vw,96px)}
 .colophon{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:400 13px/1.4 var(--sans);color:var(--ink3);padding-top:18px;box-shadow:inset 0 1px 0 var(--line)}.colophon a{color:var(--ink3);transition:color var(--t-quick) var(--ease)}@media(hover:hover) and (pointer:fine){.colophon a:hover{color:var(--ink)}}
 
@@ -361,16 +371,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .pb-frame-t{position:absolute;left:0;bottom:calc(100% + 5px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 clamp(11px,1.05cqw,13px)/1.2 var(--sans);letter-spacing:-.005em;color:var(--ink3)}
 .pub-board-phone{display:none}
 
-/* Full-screen Exhibition Lightbox (pure-CSS :target, zero scripts). */
-.lb{display:none;position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--paper) 97%,transparent);padding:clamp(16px,2.8vw,34px);overflow-y:auto;overflow-x:hidden}
-.lb:target{display:grid;grid-template-rows:auto 1fr;gap:clamp(16px,2.4vw,28px);animation:lb-in var(--t-gentle) var(--ease)}
+/* Full-screen Exhibition Lightbox (pure-CSS :target, zero scripts) with sticky top bar. */
+.lb{display:none;position:fixed;inset:0;z-index:80;background:var(--paper);padding:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain}
+.lb:target{display:grid;grid-template-rows:auto 1fr;align-content:start;animation:lb-in var(--t-gentle) var(--ease)}
 @keyframes lb-in{from{opacity:0}}
-.lb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1360px;width:100%;margin:0 auto}
+.lb-top{position:sticky;top:0;z-index:10;width:100%;background:var(--paper);box-shadow:inset 0 -1px 0 var(--line);padding:max(12px,env(safe-area-inset-top)) clamp(14px,2.8vw,34px) 12px}
+.lb-top-in{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1360px;width:100%;margin:0 auto}
 .lb-count{font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3)}
 .lb-nav{display:flex;align-items:center;gap:6px}
-.lb-main{max-width:1360px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,380px);gap:clamp(22px,3.6vw,52px);align-items:center}
+.lb-main{max-width:1360px;width:100%;margin:0 auto;padding:clamp(18px,2.8vw,34px) clamp(14px,2.8vw,34px) clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,380px);gap:clamp(22px,3.6vw,52px);align-items:center}
 .lb-stage{display:grid;place-items:center;min-width:0}
-.lb-stage img,.lb-stage video{max-width:100%;max-height:min(78vh,860px);width:auto;height:auto;border-radius:0;box-shadow:0 0 0 1px var(--line);background:var(--raised)}
+.lb-stage img,.lb-stage video{max-width:100%;max-height:calc(100dvh - 140px);width:auto;height:auto;border-radius:var(--r);box-shadow:0 0 0 1px var(--line);background:var(--raised)}
 .lb-stage .text{max-width:34em;padding:clamp(20px,3vw,36px);font-size:clamp(17px,1.5vw,21px);line-height:1.55}
 .lb-info{display:grid;gap:14px;align-content:start;min-width:0;padding:12px 0}
 .lb-info h2{font:650 clamp(24px,2.2vw,32px)/1.08 var(--display);letter-spacing:-.032em;overflow-wrap:anywhere}
@@ -380,20 +391,64 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .lb-meta a{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}@media(hover:hover) and (pointer:fine){.lb-meta a:hover{color:var(--ink);text-decoration-color:var(--ink)}}
 .lb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 
-@media(max-width:640px){.pub-board-stage{min-width:640px}.pub-board-hint{display:block}.pub-board-auto .pub-board-desktop{display:none}.pub-board-auto .pub-board-phone{display:block}.pb-bar{gap:8px}}
-@media(max-width:900px){.one,.lb-main{grid-template-columns:1fr}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}.lb-stage img,.lb-stage video{max-height:56vh}}
-@media(max-width:620px){.links .more{display:none}}
+@media(max-width:900px){.one,.lb-main{grid-template-columns:minmax(0,1fr)}.lb-main{align-items:start;gap:20px;padding:16px 14px 36px}.lb-stage img,.lb-stage video{max-height:62dvh}.lb-info{padding:0}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}}
 @media(max-width:820px){.foot-main{grid-template-columns:1fr}.foot-cols{grid-template-columns:repeat(2,minmax(0,max-content));gap:16px 28px}}
-@media(max-width:620px){.grid{columns:2;column-gap:12px}.blk{margin-bottom:12px}.blk-text{margin-bottom:18px}.cap i{font-size:15.5px}.chans{grid-template-columns:1fr 1fr;gap:22px 12px}.shelves-grid{grid-template-columns:1fr;gap:22px}.gd-shelf{grid-template-columns:1fr}.gd-lrow{grid-template-columns:1fr;gap:8px;padding:16px 4px}
-.hero{grid-template-columns:1fr}.hero .prints{width:100%}.pf-banner{max-height:160px;aspect-ratio:16/5;margin-bottom:16px}.pf{flex-direction:column;align-items:stretch}.pf .prints{display:none}.pf .who{align-items:flex-start;gap:14px}.pf .avatar{width:52px;height:52px}
-.bar{flex-wrap:wrap}.step{margin-left:auto}.turn{grid-template-columns:1fr}.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.facts>div+div:before{content:none}.pub-bar{align-items:stretch}.pub-bar .pub-view{justify-self:start}.pbz-group label{padding:0 8px;font-size:11.5px}.nav .pill{height:36px;padding:0 14px;font-size:13.5px}}
+@media(max-width:640px){.pub-board-stage{min-width:640px}.pub-board-hint{display:block}.pub-board-auto .pub-board-desktop{display:none}.pub-board-auto .pub-board-phone{display:block}.pub-board-phone .pub-board-hint{margin:16px 0 0}.pub-board-phone .pub-board-hint a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--pill);box-shadow:inset 0 0 0 1px var(--line);font:500 14px/1 var(--sans);color:var(--ink);transition:background-color var(--t-quick) var(--ease)}.pub-board-phone .pub-board-hint a:active{background:var(--pill-press)}.pub-board-phone .grid{margin-top:16px}.pb-bar{gap:8px}}
+@media(max-width:620px){
+main{padding:20px 14px 0}
+.foot{padding:clamp(56px,10vw,90px) 14px 28px}
+.nav{height:52px;padding:0 14px;gap:4px;flex-wrap:nowrap}
+.brand{font-size:18px;gap:6px;flex:none}
+.links{flex:none;gap:2px}
+.links a{height:32px;padding:0 10px;font-size:13.5px}
+.links .more{display:none}
+.nav>.pill{margin-left:4px;height:32px;padding:0 12px;font-size:13px}
+.top{padding-bottom:16px}.top.top-room{padding-bottom:18px}
+.top h1,.hero h1,.pf h1{font-size:clamp(26px,7.5vw,36px);line-height:1.02;letter-spacing:-.04em}
+.hero .by{margin-bottom:8px;font-size:13px}
+.words{font-size:clamp(17px,4.6vw,20px);margin-top:10px}
+.plain{font-size:15px;margin-top:10px}
+.facts{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;margin-top:12px;font-size:13px;line-height:1.45}
+.facts>div{display:inline-flex;align-items:baseline;gap:5px;min-width:0}
+.facts>div+div:before{content:"·";padding:0 8px 0 6px;color:var(--edge)}
+.facts .label{font-size:12.5px}.facts b{font-size:13px}
+.pub-bar{margin-top:12px;gap:10px 14px;align-items:center}
+.pub-bar .pub-view{justify-self:start}
+.grid{columns:2;column-gap:12px;margin-top:18px}
+.blk{margin-bottom:12px}.blk-text{margin-bottom:18px}.cap i{font-size:15.5px}
+.chans{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;margin-top:18px}
+.shelves-grid{grid-template-columns:1fr;gap:20px}
+.gd-shelf{grid-template-columns:1fr}.gd-lrow{grid-template-columns:1fr;gap:8px;padding:16px 4px}
+.hero{grid-template-columns:1fr}.hero .prints{width:100%}
+.pf-banner{max-height:150px;aspect-ratio:16/5;margin-bottom:14px}
+.pf{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:18px}
+.pf .who{align-items:flex-start;gap:14px;max-width:100%}
+.pf .avatar{width:56px;height:56px;margin-top:2px}
+.pf-acts{margin-top:0}
+.from{margin-top:12px;gap:6px}.from a{height:32px;padding:0 11px;font-size:12.5px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;margin-top:16px;padding-bottom:2px;max-width:100%}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:none;white-space:nowrap;height:36px;padding:0 14px}
+.garden-index{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;margin-top:12px;padding-bottom:2px;max-width:100%}.garden-index::-webkit-scrollbar{display:none}.garden-index .label,.garden-index a{flex:none;white-space:nowrap}.garden-index a{height:32px;padding:0 12px}
+.tabs+.chans,.tabs+.grid,.tabs+.none,.garden-index+.chans{margin-top:16px}
+.bar{flex-wrap:wrap}.step{margin-left:auto}.turn{grid-template-columns:1fr}
+.pbz-group label{padding:0 8px;font-size:11.5px}}
+@media(max-width:390px){
+.nav{padding:0 12px;gap:2px}
+.brand{font-size:17px;gap:5px}.brand .mark{width:20px;height:20px}
+.links a{padding:0 8px;font-size:13px}
+.nav>.pill{height:32px;padding:0 11px;font-size:12.5px}
+.grid{column-gap:10px}.blk{margin-bottom:10px}
+.chans{gap:18px 10px}.cover-card b{font-size:14.5px}.cover-card .body-meta{font-size:11.5px}.cover-card .body-top{gap:6px}
+.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.lb-top{padding:max(10px,env(safe-area-inset-top)) 14px 10px}
+.lb-main{padding:14px 14px 32px;gap:16px}}
+@media(pointer:coarse){.lb-nav .pill.round{width:44px;height:44px}}
 /* These pages only fade and change colour, in the tokens above; nothing travels, so reduced motion has nothing to stop. */
-@media print{.nav,.foot-main,.step,.turn,.pub-dock,.pb-bar,.lb,.lb-open,.why-veil{display:none}}
+@media print{.nav,.foot-main,.step,.turn,.pub-dock,.pb-bar,.lb,.lb-open,.why-veil,.share-pop{display:none}}
 `;
 
 export function page(s: Site, h: Head, inner: string): string {
   const abs = (p: string) => s.origin + p;
-  const img = h.image ?? (s.card ? { src: '/og.png', w: 1200, h: 630, alt: 'Ghast. Keep why you designed it that way.' } : undefined);
+  const img = h.image ?? (s.card ? { src: '/og.png', w: 1200, h: 630, alt: 'Ghast. Collect what moves you.' } : undefined);
   const title = cut(h.title, 110), desc = cut(h.desc, 200);
   const there = (p: string) => s.home + p;
   const st = h.standalone;
@@ -422,7 +477,7 @@ export function page(s: Site, h: Head, inner: string): string {
     ? `<footer class="foot foot-quiet">\n  <p class="colophon"><a href="${s.home ? there('/') : '/'}">Tended with Ghast</a>${h.feed ? `<span aria-hidden="true">·</span><a href="${esc(h.feed.base)}.xml">RSS</a><span aria-hidden="true">·</span><a href="${esc(h.feed.base)}.json">JSON</a>` : ''}</p>\n</footer>`
     : `<footer class="foot">
   <div class="foot-main">
-    <div class="foot-brand"><a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a><p class="foot-note">Kept with Ghast. Words in italics are the designer’s own.</p></div>
+    <div class="foot-brand"><a class="brand" href="${s.home ? there('/') : '/'}" aria-label="Ghast, home">${mark(22)}<span>Ghast</span></a><p class="foot-note">Collected with Ghast. Free forever, private until published.</p></div>
     <nav class="foot-cols" aria-label="More">
       ${cols.join('\n      ')}
     </nav>
@@ -465,14 +520,15 @@ ${footer}
 </html>`;
 }
 
-/** A block's picture, sequence, video, or words. Captures keep square corners; sequences scroll horizontally with CSS snap. */
-export const thumb = (b: Pick<PublicBlock, 'file' | 'title' | 'kind' | 'body' | 'link' | 'w' | 'h' | 'frames' | 'mediaType'>, lazy = true, most = 400) => {
+/** A block's picture, sequence, video, or words. Uncropped plates; sequences scroll horizontally with CSS snap. */
+export const thumb = (b: Pick<PublicBlock, 'file' | 'title' | 'kind' | 'body' | 'link' | 'w' | 'h' | 'frames' | 'mediaType' | 'poster'>, lazy = true, most = 400, controls = false) => {
   if (b.frames && b.frames.length > 1) {
     const imgs = b.frames.slice(0, 12).map((f, i) => `<img src="/files/${esc(f)}" alt="${esc(b.title)}${i ? ` (${i + 1})` : ''}"${lazy && i > 0 ? ' loading="lazy" decoding="async"' : ''}>`).join('');
     return `<span class="pub-seq-badge">${b.frames.length} frames</span><span class="pub-seq">${imgs}</span>`;
   }
   if (b.file && b.mediaType?.startsWith('video/')) {
-    return `<video src="/files/${esc(b.file)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(b.title)}"></video>${PLAY_GLYPH}`;
+    const poster = b.poster ? ` poster="/files/${esc(b.poster)}"` : '';
+    return `<video src="/files/${esc(b.file)}"${poster} muted loop playsinline autoplay${controls ? ' controls' : ''} preload="metadata" aria-label="${esc(b.title)}"></video>${PLAY_GLYPH}`;
   }
   const kindLabel = b.kind ? b.kind.charAt(0).toUpperCase() + b.kind.slice(1) : 'Note';
   return b.file
@@ -513,21 +569,29 @@ function linkifyParagraphs(raw: string, ownerHandle: string, targets: GardenRef[
 export const coverFor = (r: { handle: string; slug: string }) => coverOf({ seed: `${r.handle}/${r.slug}` });
 /** A cover's colour, kept on the page for what reads it (the embed card's head); a cover with no picture is the mat, and the prints sit on the paper. */
 export const coverAttr = (c: ReturnType<typeof coverOf>) => `style="${esc(`--cover:${c.fill}`)}"`;
-export const prints = (files: string[]) => files.slice(0, 3).map((f, i) => `<img class="p${i}" src="/files/${esc(f)}" alt="" loading="lazy" decoding="async">`).join('');
+export const prints = (files: string[], types?: Record<string, string>, posters?: Record<string, string>) => files.slice(0, 3).map((f, i) => {
+  if (types?.[f]?.startsWith('video/')) {
+    const poster = posters?.[f] ? ` poster="/files/${esc(posters[f])}"` : '';
+    return `<span class="cover-vid p${i}"><video src="/files/${esc(f)}"${poster} muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>${PLAY_GLYPH}</span>`;
+  }
+  return `<img class="p${i}" src="/files/${esc(f)}" alt="" loading="lazy" decoding="async">`;
+}).join('');
+const firstImageCover = (r?: Pick<PublicRoom, 'covers' | 'coverTypes'>) => r?.covers.find(f => !r.coverTypes?.[f]?.startsWith('video/'));
 const chan = (r: PublicRoom, withOwner: boolean, preview = false) => {
-  const kind = r.what === 'standards' ? '<span class="kind-tag">Standards</span>' : r.what === 'project' ? '<span class="kind-tag">Garden</span>' : '';
+  const kind = r.what === 'project' ? '<span class="kind-tag">Garden</span>' : '';
   const note = r.note?.trim() ? `<span class="body-note">${esc(cut(r.note, 96))}</span>` : '';
   const n = Math.min(3, r.covers.length);
-  return `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art shelf-cover n${n}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers) : `<span class="empty-mark">${mark(34)}</span>`}</span><span class="body"><span class="body-top"><b>${esc(r.title)}${kind}</b><span class="body-meta">${count(r.count, 'item')}</span></span>${withOwner ? `<span class="body-sub">${esc(r.name)}</span>` : ''}${note}</span></a>`;
+  return `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art shelf-cover n${n}" ${coverAttr(coverFor(r))} aria-hidden="true">${r.covers.length ? prints(r.covers, r.coverTypes) : `<span class="empty-mark">${mark(34)}</span>`}</span><span class="body"><span class="body-top"><b>${esc(r.title)}${kind}</b><span class="body-meta">${count(r.count, 'item')}</span></span>${withOwner ? `<span class="body-sub">${esc(r.name)}</span>` : ''}${note}</span></a>`;
 };
 export const empty = (text: string) => `<div class="none"><p>${text}</p></div>`;
 // Lists come a page at a time; the link carries the marker for the next one.
 const older = (next?: string, preview = false) => next ? `<p class="older"><a class="pill" href="?cursor=${esc(enc(next))}${preview ? '&site=1' : ''}">Older rooms</a></p>` : '';
 
 export function explorePage(s: Site, rooms: PublicRoom[], next?: string, paged = false): string {
-  return page(s, { title: 'Explore · Ghast', desc: 'Rooms designers have made public with Ghast: the work they kept, and why, in their own words.', path: '/', here: 'explore', noindex: paged, image: rooms[0]?.covers[0] ? { src: `/files/${rooms[0].covers[0]}`, alt: `${rooms[0].title}, a room by ${rooms[0].name}` } : undefined },
-    `<div class="top"><h1>Explore</h1><p class="plain">Rooms people have chosen to make public. Everything else they keep stays on their own computer.</p></div>
-${rooms.length ? `<div class="chans">${rooms.map(r => chan(r, true)).join('\n')}</div>${older(next)}` : empty('No public rooms yet.')}`);
+  const ogFile = firstImageCover(rooms[0]);
+  return page(s, { title: 'Explore · Ghast', desc: 'Public collections and digital gardens curated with Ghast.', path: '/', here: 'explore', noindex: paged, image: ogFile ? { src: `/files/${ogFile}`, alt: `${rooms[0].title}, a collection by ${rooms[0].name}` } : undefined },
+    `<div class="top"><h1>Explore</h1><p class="plain">Public collections and digital gardens. Everything else stays private.</p></div>
+${rooms.length ? `<div class="chans">${rooms.map(r => chan(r, true)).join('\n')}</div>${older(next)}` : empty('No public collections yet.')}`);
 }
 
 const month = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }); };
@@ -537,7 +601,8 @@ const month = (iso: string) => { const d = new Date(iso); return isNaN(d.getTime
  * show. No count of followers is on it. Keepsakes are there only if their owner put them there.
  */
 export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock[], garden?: GardenBlock[]): string {
-  const path = `/${enc(p.handle)}`, cover = p.rooms.find(r => r.covers.length), f = p.facts;
+  const path = `/${enc(p.handle)}`, cover = p.rooms.find(r => firstImageCover(r)), f = p.facts;
+  const coverImg = firstImageCover(cover);
   const isSite = !!(p.siteMode || s.standalone), preview = !!s.sitePreview;
   const link = (href: string) => withSiteQ(href, preview);
   const fact = (k: string, v: string) => `<div><span class="label">${k}</span><b>${v}</b></div>`;
@@ -568,7 +633,7 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
           const to = link(blockPath({ handle: p.handle, slug: b.slug }, b.id)), why = b.why.trim(), body = (b.body || '').trim();
           const media = b.file
             ? (b.mediaType?.startsWith('video/')
-              ? `<span class="gd-media"><video class="gd-card-img" src="/files/${esc(b.file)}" autoplay muted loop playsinline preload="metadata" aria-label="${esc(b.title || 'Untitled')}"></video>${PLAY_GLYPH}</span>`
+              ? `<span class="gd-media"><video class="gd-card-img" src="/files/${esc(b.file)}"${b.poster ? ` poster="/files/${esc(b.poster)}"` : ''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(b.title || 'Untitled')}"></video>${PLAY_GLYPH}</span>`
               : `<img class="gd-card-img" src="/files/${esc(b.file)}" alt="${esc(b.title || 'Untitled')}" loading="lazy" decoding="async">`)
             : '';
           return `<a class="gd-card" href="${to}"><div><div class="gd-card-meta"><span class="gd-stage">${esc(heading)}</span><span>${esc(cut(b.room, 36))}</span></div>${media}<h3 style="margin-top:14px">${esc(b.title || 'Untitled')}</h3>${body ? `<p class="gd-card-body">${esc(cut(body, 220))}</p>` : ''}</div>${why ? `<div class="gd-card-foot"><i>${esc(cut(why, 180))}</i></div>` : ''}</a>`;
@@ -602,7 +667,8 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
   const shelvesMarkup = pinnedRooms.length
     ? `<section class="shelves-sec" aria-label="Pinned shelves"><div class="shelves-head"><h2>Shelves <small>${pinnedRooms.length}</small></h2></div><div class="shelves-grid">${pinnedRooms.map(r => chan(r, false, preview)).join('\n')}</div></section>`
     : '';
-  const tabs = `<nav class="tabs" aria-label="${esc(p.name)}"><a href="${esc(link(path))}"${showingRooms ? ' aria-current="page"' : ''}>Collections</a><a href="${esc(link(`${path}?show=garden`))}"${garden ? ' aria-current="page"' : ''}>Garden</a><a href="${esc(link(`${path}?show=kept`))}"${kept ? ' aria-current="page"' : ''} rel="nofollow">Saved</a></nav>`;
+  const colCountAttr = p.roomCount > 0 ? ` data-count="${p.roomCount}"` : '';
+  const tabs = `<nav class="tabs" aria-label="${esc(p.name)}"><a href="${esc(link(path))}"${showingRooms ? ' aria-current="page"' : ''}${colCountAttr}>Collections</a><a href="${esc(link(`${path}?show=garden`))}"${garden ? ' aria-current="page"' : ''}>Garden</a><a href="${esc(link(`${path}?show=kept`))}"${kept ? ' aria-current="page"' : ''} rel="nofollow">Saved</a></nav>`;
   const gardenIndex = showingRooms && p.rooms.length >= 2
     ? `<nav class="garden-index" aria-label="Collection index"><span class="label">Index</span>${[...p.rooms].sort((a, b) => a.title.localeCompare(b.title)).map(r => `<a href="${link(roomPath(r))}">${esc(cut(r.title, 36))}<small>${r.count}</small></a>`).join('')}</nav>`
     : '';
@@ -620,28 +686,33 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
   const banner = banHash
     ? `<div class="pf-banner"><img src="/files/${esc(banHash)}" alt="" decoding="async"></div>`
     : '';
-  return page(s, { title: isSite ? p.name : `${p.name} (@${p.handle}) · Ghast`, desc: p.bio || `${count(p.roomCount, 'public room')} kept by ${p.name} with Ghast.`, path, type: 'profile', noindex: paged || !!kept, feed: { base: `${path}/feed`, title: isSite ? p.name : `${p.name} on Ghast` },
-    image: banHash ? { src: `/files/${banHash}`, w: 1200, h: 380, alt: p.name } : cover ? { src: `/files/${cover.covers[0]}`, alt: `${cover.title}, a room by ${p.name}` } : undefined, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}), font,
+  const follow = followForm(s, p, kept ? `${path}?show=kept` : garden ? `${path}?show=garden` : path);
+  const shareBtn = !isSite ? `<a class="pill pf-share" href="#share-profile">Share</a>` : '';
+  const pfActs = follow || shareBtn ? `<div class="pf-acts">${follow}${shareBtn}</div>` : '';
+  const shareModal = !isSite
+    ? `<section class="share-pop" id="share-profile" aria-label="Share ${esc(p.name)}"><div class="share-card"><div class="share-head"><b>Share ${esc(p.name)}</b><a class="pill round" href="#_" aria-label="Close share dialog">${CLOSE_X}</a></div><code class="share-url" tabindex="0">${esc(s.origin + path)}</code><div class="share-links"><a class="pill" href="${esc(path)}/feed.xml">RSS feed</a><a class="pill" href="${esc(path)}/feed.json">JSON feed</a><a class="pill" href="${esc(path)}?site=1">Personal site view</a></div></div></section>`
+    : '';
+  return page(s, { title: isSite ? p.name : `${p.name} (@${p.handle}) · Ghast`, desc: p.bio || `${count(p.roomCount, 'public collection')} by ${p.name} on Ghast.`, path, type: 'profile', noindex: paged || !!kept, feed: { base: `${path}/feed`, title: isSite ? p.name : `${p.name} on Ghast` },
+    image: banHash ? { src: `/files/${banHash}`, w: 1200, h: 380, alt: p.name } : coverImg ? { src: `/files/${coverImg}`, alt: `${cover!.title}, a collection by ${p.name}` } : undefined, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}), font,
     standalone: isSite ? { handle: p.handle, name: p.name, preview, here: garden ? 'garden' : showingRooms ? 'rooms' : undefined } : undefined },
-    `<div class="top" data-font="${esc(font)}">${banner}<header class="pf" ${coverAttr(coverOf({ seed: `@${p.handle}` }))}><div class="who">${avatar}<div><span class="handle">@${esc(p.handle)}</span><h1>${esc(p.name)}</h1>${p.bio ? `<p class="words">${esc(p.bio)}</p>` : ''}${from ? `<p class="from">${from}</p>` : ''}${followForm(s, p, kept ? `${path}?show=kept` : garden ? `${path}?show=garden` : path)}</div></div>${cover?.covers.length ? `<span class="prints n${Math.min(3, cover.covers.length)}" aria-hidden="true">${prints(cover.covers)}</span>` : ''}</header>
+    `<div class="top" data-font="${esc(font)}">${banner}<header class="pf" ${coverAttr(coverOf({ seed: `@${p.handle}` }))}><div class="who">${avatar}<div><span class="handle">@${esc(p.handle)}</span><h1>${esc(p.name)}</h1>${p.bio ? `<p class="words">${esc(p.bio)}</p>` : ''}${from ? `<p class="from">${from}</p>` : ''}</div></div>${pfActs}</header>
 ${facts.length ? `<div class="facts quietfacts">${facts.join('')}</div>` : ''}${shelf}</div>
 ${shelvesMarkup}
 ${showingRooms ? workSection(p.handle, p.work ?? []) : ''}
 ${tabs}${gardenIndex}
-${bodyContent}`);
+${bodyContent}${shareModal}`);
 }
 
 /** Follow, for someone signed in on the web who is looking at somebody else. One plain form: the page stays without scripts. */
-const followForm = (s: Site, p: Profile, back: string) => !s.me || s.me.handle === p.handle ? '' : `<div class="acts"><form method="post" action="/web/follow"><input type="hidden" name="csrf" value="${esc(s.me.csrf)}"><input type="hidden" name="handle" value="${esc(p.handle)}"><input type="hidden" name="on" value="${p.followed ? '0' : '1'}"><input type="hidden" name="back" value="${esc(back)}"><button class="pill${p.followed ? '' : ' ink'}">${p.followed ? 'Following' : 'Follow'}</button></form></div>`;
+const followForm = (s: Site, p: Profile, back: string) => !s.me || s.me.handle === p.handle ? '' : `<form method="post" action="/web/follow"><input type="hidden" name="csrf" value="${esc(s.me.csrf)}"><input type="hidden" name="handle" value="${esc(p.handle)}"><input type="hidden" name="on" value="${p.followed ? '0' : '1'}"><input type="hidden" name="back" value="${esc(back)}"><button class="pill${p.followed ? '' : ' ink'}">${p.followed ? 'Following' : 'Follow'}</button></form>`;
 
 /** A room's cover across the top of its page, its name set large on it and its latest pictures laid to one side. */
 export const hero = (r: { handle: string; slug: string }, words: string, files: string[]) => `<header class="hero${files.length ? '' : ' bare'}" ${coverAttr(coverFor(r))}><div>${words}</div>${files.length ? `<span class="prints n${Math.min(3, files.length)}" aria-hidden="true">${prints(files)}</span>` : ''}</header>`;
 
-/** Pure-CSS Exhibition Lightbox dialogs (#lb-1 .. #lb-N) with frame counter, stepping, italic why, and source link. */
+/** Pure-CSS Exhibition Lightbox dialogs (#lb-1 .. #lb-N) with sticky header, frame counter, stepping, italic note, and source link. */
 function lightboxMarkup(list: PublicBlock[], blockHref?: (b: PublicBlock) => string | null): string {
   if (!list.length) return '';
   const total = list.length;
-  const pad2 = (n: number) => String(n).padStart(2, '0');
   return list.map((b, i) => {
     const n = i + 1;
     const prev = n > 1 ? `<a class="pill round" href="#lb-${n - 1}" aria-label="Previous">${ARROW('l')}</a>` : `<span class="pill round off" aria-hidden="true">${ARROW('l')}</span>`;
@@ -656,13 +727,13 @@ function lightboxMarkup(list: PublicBlock[], blockHref?: (b: PublicBlock) => str
       b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '',
       b.connections ? `connected ${b.connections}×` : '',
     ].filter(Boolean).join(' · ');
-    const media = thumb(b, true, 1200);
+    const media = thumb(b, true, 1200, true);
     const acts = [
-      to ? `<a class="pill ink" href="${esc(to)}">Open block page</a>` : '',
+      to ? `<a class="pill ink" href="${esc(to)}">View details</a>` : '',
       outside(b.link) ? `<a class="pill" href="${esc(b.link)}" rel="nofollow noopener noreferrer">${esc(cut(host(b.link), 28))} ↗</a>` : '',
       b.file ? `<a class="pill" href="/files/${esc(b.file)}">Full size</a>` : '',
     ].filter(Boolean).join('');
-    return `<section class="lb" id="lb-${n}" aria-label="${esc(b.title || `Item ${n}`)}"><div class="lb-top"><span class="lb-count">${pad2(n)} / ${pad2(total)}</span><div class="lb-nav">${prev}${next}<a class="pill round" href="#_" aria-label="Close lightbox">${CLOSE_X}</a></div></div><div class="lb-main"><div class="lb-stage">${media}</div><div class="lb-info"><h2>${esc(b.title || 'Untitled')}</h2>${why ? `<p class="lb-why">${esc(why)}</p>` : ''}${b.file && text ? `<p class="lb-body">${esc(cut(text, 600))}</p>` : ''}${meta ? `<p class="lb-meta">${meta}</p>` : ''}${acts ? `<div class="lb-acts">${acts}</div>` : ''}</div></div></section>`;
+    return `<section class="lb" id="lb-${n}" aria-label="${esc(b.title || `Item ${n}`)}"><div class="lb-top"><div class="lb-top-in"><span class="lb-count">${n} / ${total}</span><div class="lb-nav">${prev}${next}<a class="pill round" href="#_" aria-label="Close lightbox">${CLOSE_X}</a></div></div></div><div class="lb-main"><div class="lb-stage">${media}</div><div class="lb-info"><h2>${esc(b.title || 'Untitled')}</h2>${why ? `<p class="lb-why">${esc(why)}</p>` : ''}${b.file && text ? `<p class="lb-body">${esc(cut(text, 600))}</p>` : ''}${meta ? `<p class="lb-meta">${meta}</p>` : ''}${acts ? `<div class="lb-acts">${acts}</div>` : ''}</div></div></section>`;
   }).join('\n');
 }
 
@@ -711,7 +782,7 @@ function boardMarkup(board: Canvas, list: PublicBlock[], hrefOf: (b: PublicBlock
 }
 
 export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | boolean): string {
-  const path = roomPath(r), list = r.blocks ?? [], cover = list.find(b => b.file);
+  const path = roomPath(r), list = r.blocks ?? [], cover = list.find(b => b.file && !b.mediaType?.startsWith('video/'));
   const isSite = !!s.standalone, preview = !!s.sitePreview;
   const link = (href: string) => withSiteQ(href, preview);
   const hasBoard = !!r.board?.items.length;
@@ -738,12 +809,12 @@ export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | b
   const body = showBoard
     ? (forceBoard ? boardHtml : `<div class="pub-board-auto"><div class="pub-board-desktop">${boardHtml}</div><div class="pub-board-phone"><p class="pub-board-hint"><a href="${link(`${path}?view=board`)}">View arranged Board</a></p>${gridHtml}</div></div>`)
     : gridHtml;
-  return page(s, { title: isSite ? `${r.title} · ${r.name}` : `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'block')} kept by ${r.name}, with the reasons in their own words.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
+  return page(s, { title: isSite ? `${r.title} · ${r.name}` : `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'item')} curated by ${r.name} on Ghast.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
     image: cover ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title } : undefined,
-    foot: `<li><a href="/report${path}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}`,
+    foot: `<li><a href="/report${path}" rel="nofollow">Report</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
     `<div class="top top-room">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'collection'}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Whys</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div></div>${viewSwitch}</div></div>
+<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Notes</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div></div>${viewSwitch}</div></div>
 ${body}${dock}${lightboxes}`);
 }
 
@@ -756,7 +827,9 @@ export function roomEmbedPage(s: Site, r: PublicRoom): string {
   const cells = list.map(b => {
     const to = s.origin + blockPath(r, b.id), title = b.title || b.kind;
     const media = b.file
-      ? `<img src="/files/${esc(b.file)}" alt="${esc(title)}"${b.w && b.h ? ` width="${b.w}" height="${b.h}"` : ''} loading="lazy" decoding="async">`
+      ? (b.mediaType?.startsWith('video/')
+        ? `<video src="/files/${esc(b.file)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(title)}"></video>`
+        : `<img src="/files/${esc(b.file)}" alt="${esc(title)}"${b.w && b.h ? ` width="${b.w}" height="${b.h}"` : ''} loading="lazy" decoding="async">`)
       : `<span class="em-txt"><span class="em-k">${esc(b.kind)}</span>${esc(cut(b.body || b.why || b.title, 110))}</span>`;
     return `<a class="em-blk" href="${esc(to)}" target="_blank" rel="noopener"><span class="em-pic">${media}</span><span class="em-t">${esc(cut(title, 44))}</span></a>`;
   }).join('\n');
@@ -764,7 +837,7 @@ export function roomEmbedPage(s: Site, r: PublicRoom): string {
 :root{color-scheme:light dark;--paper:#fbfbf9;--card:#fff;--ink:#121212;--ink2:color-mix(in srgb,var(--ink) 70%,transparent);--ink3:color-mix(in srgb,var(--ink) 60%,transparent);--line:color-mix(in srgb,var(--ink) 10%,transparent);--pill:color-mix(in srgb,var(--ink) 6%,transparent);--pill-hover:color-mix(in srgb,var(--ink) 11%,transparent);--serif:"Iowan Old Style",Georgia,serif;--t-quick:120ms;--ease:cubic-bezier(.2,.8,.2,1);--r:10px}
 @media(prefers-color-scheme:dark){:root{--paper:#0f0f0e;--card:#181817;--ink:#ededea;--ink3:color-mix(in srgb,var(--ink) 56%,transparent)}}
 *{box-sizing:border-box;margin:0;padding:0}body{background:transparent;color:var(--ink);font:400 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}img{display:block}
+a{color:inherit;text-decoration:none}img,video{display:block}
 .em-card{display:grid;grid-template-rows:auto 1fr auto;gap:14px;min-height:100vh;padding:16px;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
 .em-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .em-head b{display:block;font:650 18px/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.025em;overflow-wrap:anywhere}
@@ -774,16 +847,16 @@ a{color:inherit;text-decoration:none}img{display:block}
 .em-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}
 .em-blk{display:grid;gap:6px;min-width:0}
 .em-pic{position:relative;display:block;aspect-ratio:4/3;min-width:0}
-.em-pic img{position:absolute;left:0;bottom:0;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
+.em-pic img,.em-pic video{position:absolute;left:0;bottom:0;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
 .em-txt{position:absolute;inset:0;display:block;padding:10px;border-radius:var(--r);background:var(--card);box-shadow:0 0 0 1px var(--line);font-size:12px;line-height:1.38;color:var(--ink);overflow:hidden;transition:box-shadow var(--t-quick) var(--ease)}
 .em-k{display:block;margin-bottom:4px;font-size:11px;color:var(--ink3)}
-@media(hover:hover) and (pointer:fine){.em-blk:hover .em-pic img,.em-blk:hover .em-txt{box-shadow:0 0 0 1px var(--ink3)}}
+@media(hover:hover) and (pointer:fine){.em-blk:hover .em-pic img,.em-blk:hover .em-pic video,.em-blk:hover .em-txt{box-shadow:0 0 0 1px var(--ink3)}}
 .em-t{font:500 12px/1.3 system-ui,sans-serif;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .em-empty{font:400 13px/1.4 system-ui,sans-serif;color:var(--ink3)}
 .em-foot{display:flex;justify-content:space-between;align-items:center;font:400 12px/1.3 system-ui,sans-serif;color:var(--ink3)}
 @media(max-width:420px){.em-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body><section class="em-card"><header class="em-head"><div><b><a href="${esc(roomUrl)}" target="_blank" rel="noopener">${esc(cut(r.title, 70))}</a></b><small>${esc(r.name)} · @${esc(r.handle)} · ${count(r.count, 'block')}</small></div><a class="em-go" href="${esc(roomUrl)}" target="_blank" rel="noopener">Open room</a></header>
-${list.length ? `<div class="em-grid">${cells}</div>` : '<p class="em-empty">Nothing in this room yet.</p>'}
+</style></head><body><section class="em-card"><header class="em-head"><div><b><a href="${esc(roomUrl)}" target="_blank" rel="noopener">${esc(cut(r.title, 70))}</a></b><small>${esc(r.name)} · @${esc(r.handle)} · ${count(r.count, 'block')}</small></div><a class="em-go" href="${esc(roomUrl)}" target="_blank" rel="noopener">Open collection</a></header>
+${list.length ? `<div class="em-grid">${cells}</div>` : '<p class="em-empty">Nothing in this collection yet.</p>'}
 <footer class="em-foot"><a href="${esc(roomUrl)}" target="_blank" rel="noopener">Tended with Ghast</a></footer></section></body></html>`;
 }
 
@@ -819,13 +892,13 @@ export function linkPage(s: Site, r: PublicRoom, token: string, viewMode?: 'grid
     ? (forceBoard ? boardHtml : `<div class="pub-board-auto"><div class="pub-board-desktop">${boardHtml}</div><div class="pub-board-phone"><p class="pub-board-hint"><a href="${base}?view=board">View arranged Board</a></p>${gridHtml}</div></div>`)
     : gridHtml;
   return page(s, { title: `${r.title} · ${r.name} · Ghast`, desc: `Shared with you by ${r.name}.`, noindex: true,
-    foot: `<li><a href="/report/s/${esc(enc(token))}" rel="nofollow">Report this page</a></li>` },
+    foot: `<li><a href="/report/s/${esc(enc(token))}" rel="nofollow">Report</a></li>` },
     `<div class="top top-room">${hero(r, `<span class="by">${esc(r.name)} · shared by link, not public</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b>${esc(r.name)} <small>@${esc(r.handle)}</small></b></div><div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Whys</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Who can see this</span><b>Anyone with the link</b></div></div>${viewSwitch}</div></div>
+<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b>${esc(r.name)} <small>@${esc(r.handle)}</small></b></div><div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Notes</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div><div><span class="label">Who can see this</span><b>Anyone with the link</b></div></div>${viewSwitch}</div></div>
 ${body}${dock}${lightboxes}`);
 }
 
-/** One block on its own page: the thing large, its facts and the owner's why beside it, and the way on through the room. */
+/** One block on its own page: the thing large, its facts and the owner's note beside it, and the way on through the collection. */
 export function blockPage(s: Site, v: BlockView, kept = false): string {
   const { room: r, block: b } = v, path = blockPath(r, b.id), why = b.why.trim(), text = (b.body || '').trim();
   const isSite = !!s.standalone, preview = !!s.sitePreview, isNote = b.kind === 'note' && !b.file;
@@ -843,27 +916,28 @@ export function blockPage(s: Site, v: BlockView, kept = false): string {
   const backlinksSection = v.backlinks?.length
     ? `<h2>Cited by <small>${v.backlinks.length}</small></h2><div class="conn">${v.backlinks.map(m => `<a href="${link(blockPath({ handle: r.handle, slug: m.slug }, m.id))}"><span>${esc(m.title || 'Untitled')}</span><small>${esc(cut(m.room, 28))}</small></a>`).join('')}</div>`
     : '';
+  const isVideo = !!(b.file && b.mediaType?.startsWith('video/'));
   const mainShow = isNote
     ? `<div class="show show-note"><div class="note-essay">${b.stage ? `<span class="stage-tag stage-${esc(b.stage)}">${esc(STAGE_LABEL[b.stage])}</span>` : ''}<h1 class="note-title">${esc(b.title || 'Untitled')}</h1>${why ? `<p class="note-why">${linkifyInline(why, r.handle, targets, preview)}</p>` : ''}${text || b.link ? `<div class="note-body">${linkifyParagraphs(text || b.link, r.handle, targets, preview)}</div>` : ''}</div></div>`
-    : `<div class="show">${b.file ? `<a href="/files/${esc(b.file)}">${thumb(b, false)}</a>` : `<div class="text k-${esc(b.kind)}"><span class="label">${esc(b.kind)}</span>${targets.length ? linkifyInline(text || b.link || b.title, r.handle, targets, preview) : esc(text || b.link || b.title)}</div>`}</div>`;
+    : `<div class="show">${b.file ? (isVideo ? thumb(b, false, 400, true) : `<a href="/files/${esc(b.file)}">${thumb(b, false)}</a>`) : `<div class="text k-${esc(b.kind)}"><span class="label">${esc(b.kind)}</span>${targets.length ? linkifyInline(text || b.link || b.title, r.handle, targets, preview) : esc(text || b.link || b.title)}</div>`}</div>`;
   const sideHead = isNote
     ? ''
     : `<h1>${esc(b.title || 'Untitled')}</h1>${why ? `<p class="why">${targets.length ? linkifyInline(why, r.handle, targets, preview) : esc(why)}</p>` : ''}${b.file && text ? `<p class="body">${targets.length ? linkifyInline(cut(text, 1200), r.handle, targets, preview) : esc(cut(text, 1200))}</p>` : ''}`;
-  return page(s, { title: `${b.title || 'A block'} · ${r.title} · ${r.name}`, desc: why || cut(text, 200) || `A block in ${r.title}, a room kept by ${r.name} with Ghast.`, path, type: 'article',
-    image: b.file ? { src: `/files/${b.file}`, w: b.w, h: b.h, alt: b.title || r.title } : undefined,
-    foot: `<li><a href="/report${roomPath(r)}" rel="nofollow">Report this room</a></li>`, open: `room/${r.handle}/${r.slug}`,
+  return page(s, { title: `${b.title || 'Item'} · ${r.title} · ${r.name}`, desc: why || cut(text, 200) || `In ${r.title}, collected by ${r.name} on Ghast.`, path, type: 'article',
+    image: b.file && !isVideo ? { src: `/files/${b.file}`, w: b.w, h: b.h, alt: b.title || r.title } : undefined,
+    foot: `<li><a href="/report${roomPath(r)}" rel="nofollow">Report</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview } : undefined },
     `<div class="bar"><p class="crumb"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a><span>/</span><a href="${link(roomPath(r))}#${esc(enc(b.id))}">${esc(r.title)}</a></p>
 <div class="step"><span class="label">${v.index} of ${v.total}</span>${step(v.prev, 'l')}${step(v.next, 'r')}</div></div>
 <article class="one">${mainShow}
 <div class="side">${sideHead}
 <dl class="rows">${stageRow}${row('Added', esc(day(b.madeAt)))}${row('Kind', esc(b.kind.charAt(0).toUpperCase() + b.kind.slice(1)))}${row('Project', esc(b.project))}${row('Kept by', `<a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a>`)}${b.via ? row('First kept by', `<a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>`) : ''}${outside(b.link) ? row('Source', `<a href="${esc(b.link)}" rel="nofollow noopener">${esc(cut(host(b.link), 34))}</a>`) : ''}</dl>
-${outside(b.link) || b.file || keep ? `<div class="acts">${keep}${outside(b.link) ? `<a class="pill" href="${esc(b.link)}" rel="nofollow noopener">Open the real thing</a>` : ''}${b.file ? `<a class="pill" href="/files/${esc(b.file)}">Full size</a>` : ''}</div>` : ''}${kept && s.me ? '<p class="kept" role="status">Kept in your Inbox. It is in Ghast wherever you are signed in.</p>' : ''}
+${outside(b.link) || b.file || keep ? `<div class="acts">${keep}${outside(b.link) ? `<a class="pill" href="${esc(b.link)}" rel="nofollow noopener">Open source ↗</a>` : ''}${b.file ? `<a class="pill" href="/files/${esc(b.file)}">Full size</a>` : ''}</div>` : ''}${kept && s.me ? '<p class="kept" role="status">Kept in your Inbox. It is in Ghast wherever you are signed in.</p>' : ''}
 ${mentionsSection}${backlinksSection}
 <h2>Connections <small>${v.rooms.length + 1}</small></h2>
 <div class="conn"><a href="${link(roomPath(r))}"><span>${esc(r.title)}</span><small>${esc(r.name)}</small></a>${v.rooms.map(c => `<a href="${blockPath(c, c.id)}"><span>${esc(c.title)}</span><small>${esc(c.name)}</small></a>`).join('')}</div>
-${v.rooms.length ? '' : '<p class="quiet">Nobody else has connected this to a room of their own yet.</p>'}</div></article>
-<nav class="turn" aria-label="More in this room">${turn(v.prev, 'l')}${turn(v.next, 'r')}</nav>`);
+${v.rooms.length ? '' : '<p class="quiet">Nobody else has connected this to a collection of their own yet.</p>'}</div></article>
+<nav class="turn" aria-label="More in this collection">${turn(v.prev, 'l')}${turn(v.next, 'r')}</nav>`);
 }
 
 const lost = (s: Site, title: string, head: string, text: string) => page(s, { title: `${title} · Ghast`, desc: text, noindex: true },

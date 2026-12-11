@@ -850,7 +850,7 @@ describe('service: the public pages', () => {
     const { call } = await town();
     for (const to of ['/', '/mira', '/mira/brand', '/mira/brand/b1', '/nobody', '/report/mira/brand']) {
       const page = await call('GET', to);
-      expect(page.headers.get('content-security-policy')).toBe(`default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action ${to.startsWith('/report') ? "'self'" : "'none'"}; frame-ancestors 'none'`);
+      expect(page.headers.get('content-security-policy')).toBe(`default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action ${to.startsWith('/report') ? "'self'" : "'none'"}; frame-ancestors 'none'`);
       expect(page.data).not.toMatch(/<script|<link rel="stylesheet"|\son[a-z]+=|url\(["']?https?:/i);
       expect(page.data).not.toMatch(/<img[^>]+src="(?!\/files\/)/);
     }

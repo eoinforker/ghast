@@ -43,7 +43,10 @@ export function Gate() {
   });
   const [forgot, setForgot] = useState<null | 'ask' | 'off' | 'sent'>(null);
   const [said, setSaid] = useState('');
-  const [handle, setHandle] = useState(''); const [email, setEmail] = useState(''); const [name, setName] = useState(''); const [password, setPassword] = useState('');
+  const [handle, setHandle] = useState(''); const [handleTouched, setHandleTouched] = useState(false); const [email, setEmail] = useState(''); const [name, setName] = useState(''); const [password, setPassword] = useState('');
+  const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+  const onNameChange = (v: string) => { setName(v); if (mode === 'new' && !handleTouched) setHandle(slugify(v)); };
+  const onHandleChange = (v: string) => { setHandleTouched(v.trim().length > 0); setHandle(v); };
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [wrong, setWrong] = useState<Field | null>(null);
   const [wink, setWink] = useState(false);
   const [hoverGhost, setHoverGhost] = useState(false);
@@ -65,7 +68,7 @@ export function Gate() {
     v.play().catch(() => { /* autoplay blocked: crisp poster frame remains visible */ });
   }, []);
   const fail = (message: string, field: Field | null = null) => { setError(message); setWrong(field); if (field) refs[field].current?.focus(); };
-  const switchTo = (m: 'in' | 'new') => { setMode(m); setError(''); setWrong(null); };
+  const switchTo = (m: 'in' | 'new') => { setMode(m); setError(''); setWrong(null); if (m === 'new' && !handle.trim()) setHandleTouched(false); };
   const sayHello = () => {
     if (winkTimer.current) clearTimeout(winkTimer.current);
     setWink(true);
@@ -164,8 +167,8 @@ export function Gate() {
             </> : <>
               <form className="acct" noValidate onSubmit={e => { e.preventDefault(); if (!busy) go(); }}>
                 <div className="gate-fields" key={mode}>
-                  {mode === 'new' && input('name', 'Name', name, setName, { autoFocus: true, autoComplete: 'name', placeholder: 'How you want to appear', spellCheck: true })}
-                  {input('handle', mode === 'new' ? 'Handle' : 'Handle or email', handle, setHandle, { name: 'username', autoFocus: mode === 'in', autoComplete: 'username', autoCapitalize: 'off', placeholder: mode === 'new' ? 'letters, numbers, dashes' : '' })}
+                  {mode === 'new' && input('name', 'Name', name, onNameChange, { autoFocus: true, autoComplete: 'name', placeholder: 'How you want to appear', spellCheck: true })}
+                  {input('handle', mode === 'new' ? 'Handle' : 'Handle or email', handle, mode === 'new' ? onHandleChange : setHandle, { name: 'username', autoFocus: mode === 'in', autoComplete: 'username', autoCapitalize: 'off', placeholder: mode === 'new' ? 'letters, numbers, dashes' : '' })}
                   {mode === 'new' && input('email', 'Email', email, setEmail, { type: 'email', autoComplete: 'email', placeholder: 'you@example.com' })}
                   {input('password', 'Password', password, setPassword, { type: 'password', autoComplete: mode === 'new' ? 'new-password' : 'current-password', placeholder: mode === 'new' ? 'At least 8 characters' : '' },
                     mode === 'in' && <button type="button" className="gate-quiet acct-forgot" disabled={busy} onClick={startForgot}>Forgot it?</button>)}

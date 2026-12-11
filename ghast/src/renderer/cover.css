@@ -29,7 +29,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 
 /* ——— Covers: the latest captures, the work itself ——— */
 
-.cc-art { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; color: var(--cover-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
+.cc-art { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--r-float); overflow: hidden; color: var(--cover-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
 .cc-stack { position: absolute; inset: 0; display: grid; gap: 2px; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .cc-stack img, .cc-stack video { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top; background: var(--card); display: block; }
 .n1 > .cc-stack img, .n1 > .cc-stack video { grid-area: 1 / 1 / 3 / 3; }
@@ -40,7 +40,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 
 /* On a shelf a cover is crisp and full-bleed (Cosmos / Are.na): a rounded 4:3 editorial frame holding the latest
    four captures edge-to-edge with a 2px seam, or a calm paper tile when empty. */
-:root .chan-card.cover-card .cc-art.cc-art:not(.has-picture):not(.room-art) { background: var(--card-2) !important; box-shadow: 0 0 0 1px var(--line) !important; border-radius: var(--r); overflow: hidden; transition: box-shadow var(--t-quick) var(--ease); }
+:root .chan-card.cover-card .cc-art.cc-art:not(.has-picture):not(.room-art) { background: var(--card-2) !important; box-shadow: 0 0 0 1px var(--line) !important; border-radius: var(--r-float); overflow: hidden; transition: box-shadow var(--t-quick) var(--ease); }
 .chan-card.cover-card .cc-art:not(.has-picture) .cc-stack { inset: 0; gap: 2px; background: var(--card-2); }
 .chan-card.cover-card .cc-stack > * { place-self: stretch; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; object-position: center; background: var(--card); box-shadow: none; }
 .n1 > .cc-stack > * { grid-area: 1 / 1 / 3 / 3; } .n2 > .cc-stack > * { grid-row: 1 / 3; } .n3 > .cc-stack > .p0 { grid-row: 1 / 3; }
@@ -50,7 +50,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .chan-card.cover-card .cc-word.k-decision { background: var(--decision); color: #fff; }
 /* Nothing in it yet: a quiet stone gallery surface with the monochrome mark and a calm label. */
 :root .cc-art.vacant,
-:root .chan-card.cover-card .cc-art.vacant { position: relative; display: grid; place-items: center; padding: 18px; border: 0; border-radius: var(--r); background: var(--raised) !important; box-shadow: inset 0 0 0 1px var(--line) !important; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+:root .chan-card.cover-card .cc-art.vacant { position: relative; display: grid; place-items: center; padding: 18px; border: 0; border-radius: var(--r-float); background: var(--raised) !important; box-shadow: inset 0 0 0 1px var(--line) !important; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
 .cc-empty { display: grid; justify-items: center; gap: 10px; font: 400 12.5px/1.35 var(--sans); color: var(--ink3); letter-spacing: -.005em; text-align: center; transition: color var(--t-quick) var(--ease); }
 .cc-empty .mark { color: var(--ink3); opacity: .55; transition: opacity var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 /* The edge answers the pointer, and nothing else does (pick 5). */
@@ -154,7 +154,7 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 
 /* ——— Blocks: every capture on paper with a hairline; words as plain cards ——— */
 
-.b-pic img, .b-pic video { border-radius: 0; box-shadow: 0 0 0 1px var(--line); }
+.b-pic img, .b-pic video { border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); }
 .block figcaption { gap: 4px; padding-top: 10px; }
 .block .t { font: 500 13px/1.3 var(--sans); color: var(--ink); letter-spacing: -.005em; }
 .block .why { font: italic 16.5px/1.3 var(--serif); color: var(--ink2); }

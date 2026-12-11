@@ -45,14 +45,12 @@ describe('a phone', () => {
     expect(look).toMatch(/\.app\.web \.dock\.bar \{ left: 0; right: 0; bottom: 0; translate: none;/);
   });
 
-  it('offers a 4-line Create sheet plus camera and photo library first in the Something sub-sheet', () => {
+  it('offers a unified 1-tap Cosmos-style Create sheet with Photos, Link, Note tiles plus action rows and Camera on touch devices', () => {
     const create = app.slice(app.indexOf('<Pop className="add add-sheet" label="Create"'), app.indexOf('</Pop>', app.indexOf('<Pop className="add add-sheet" label="Create"')));
-    const createRows = [...create.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
-    expect(createRows).toEqual(['Collection', 'Something', 'Import', 'Extension']);
-    const something = app.slice(app.indexOf('<Pop className="add add-sheet something-sheet"'), app.indexOf('</Pop>', app.indexOf('<Pop className="add add-sheet something-sheet"')));
-    const rows = [...something.matchAll(/<span>\{?([^<]+?)\}?<\/span><\/button>/g)].map(m => m[1]);
-    // The Android app and a phone's browser each offer Camera and Photos, in their own way.
-    expect([...new Set(rows.filter(r => !/area/.test(r)))]).toEqual(['Camera', 'Photos', 'Files', 'Paste a link', 'Write a note', 'Voice note']);
+    const tiles = [...create.matchAll(/className="add-tile"[\s\S]*?<span>([^<]+)<\/span>/g)].map(m => m[1]);
+    expect(tiles).toEqual(['Photos', 'Link', 'Note']);
+    const rows = [...create.matchAll(/className="pop-row[^"]*"[\s\S]*?(?:<span>|<b>)([^<]+)<\/(?:span|b)>/g)].map(m => m[1]);
+    expect(rows.filter(r => !/area/.test(r))).toEqual(['Camera', 'New collection', 'Files', 'Import', 'Save from web']);
     expect(read('src/web/backend.ts')).toMatch(/from === 'camera' \? choose\('image\/\*', false, true\)/);
   });
 });

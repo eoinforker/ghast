@@ -18,8 +18,6 @@ import { ShareSheet, whoCanSee } from './share';
 /** Key in state.themes holding the person's custom Library order of user collections. */
 export const PROJECTS_ORDER_KEY = '__ghast_projects__';
 
-const GOAL_DISMISSED_KEY = 'ghast.goal.dismissed';
-
 /**
  * Orders a collection's items by its saved drag-and-drop sequence (`board.order`) first,
  * followed by any unplaced items newest-first.
@@ -252,7 +250,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
                 {pub && <span className="pub">{pub.how === 'link' ? 'By link' : 'Public'}</span>}
               </b>
             )}
-            {s.count > 0 ? <span className="cc-meta">{s.whys > 0 ? `${plural(s.count, 'item')} · ${plural(s.whys, 'note')}` : plural(s.count, 'item')}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
+            {s.count > 0 ? <span className="cc-meta">{plural(s.count, 'item')}</span> : first ? <span className="cc-meta">Where new things land</span> : <span className="cc-meta">Empty</span>}
             {s.count > 0 && <span className="cc-when">{fmtDay(s.from!) === fmtDay(s.to!) ? fmtDay(s.from!) : `${fmtDay(s.from!)} – ${fmtDay(s.to!)}`}</span>}
           </span>
         </button>
@@ -291,14 +289,6 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       </div>
     );
   };
-  const [goalDismissed, setGoalDismissed] = useState(() => {
-    try { return localStorage.getItem(GOAL_DISMISSED_KEY) === '1'; } catch { return false; }
-  });
-  const dismissGoal = (ev: React.MouseEvent) => {
-    ev.stopPropagation();
-    setGoalDismissed(true);
-    try { localStorage.setItem(GOAL_DISMISSED_KEY, '1'); } catch { /* private window */ }
-  };
   const newTile = (onNewSheet || onNew) && (
     <div className="chan" key="+new">
       {!onNewSheet && naming && onNew
@@ -309,46 +299,12 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
     </div>
   );
 
-  const goalTile = !goalDismissed && mine.length < 10 && (
-    <div className="chan goal-tile" key="+goal">
-      <button
-        type="button"
-        className="goal-card"
-        aria-label="Make it yours — save anything freely"
-        onClick={() => onAddFirst?.()}
-      >
-        <span className="goal-art" style={{ background: 'var(--card)', color: 'var(--ink)', boxShadow: 'inset 0 0 0 1px var(--line)' }}>
-          <span className="goal-top" style={{ paddingRight: 28 }}>
-            <span className="goal-count" style={{ color: 'var(--ink3)' }}>
-              {ownWhys > 0 ? `Your space · ${plural(ownWhys, 'note')}` : 'Your space'}
-            </span>
-          </span>
-          <span className="goal-copy">
-            <b style={{ color: 'var(--ink)' }}>Make it yours</b>
-            <span style={{ color: 'var(--ink3)' }}>Save anything freely — add a line whenever something clicks</span>
-          </span>
-        </span>
-      </button>
-      <button
-        type="button"
-        className="icon"
-        aria-label="Dismiss studio note"
-        title="Dismiss"
-        onClick={dismissGoal}
-        style={{ position: 'absolute', top: 10, right: 10, width: 28, height: 28, color: 'var(--ink3)', borderRadius: 'var(--r)', zIndex: 2 }}
-      >
-        <Icon d={I.close} size={12} />
-      </button>
-    </div>
-  );
-
   return (
     <div className="home">
       {view === 'projects' && (
         <section className="chans" aria-label="Collections">
           {inboxStat && chan(inboxStat, true)}
           {rest.map(s => chan(s))}
-          {goalTile}
           {newTile}
           {shipped.length > 0 && <div className="ex-band" role="group" aria-label="Example projects">
             <span className="f-label">Examples</span>
@@ -421,9 +377,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
 }
 
 /**
- * Rooms: what you keep for good, whatever project it came from. Brand
- * guidelines, the context every agent should have, references. A room
- * can be copied as context or published as a page.
+ * Shared collections: curated sets gathered from across your library that can be published as a live page.
  */
 function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, showWhys = false, onOpen, onMenu, toast, state }: {
   /** For sharing a room with a team. */
@@ -480,8 +434,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
     const kind = kindOf(room);
     return (
       <section className="room" key={room.id}>
-        {/* The collection's head is its cover: its name and note set on the colour its pictures give, the pictures beside them.
-            Sharing is the one primary action; what AI tools are handed and the rest are each one menu beside it. */}
+        {/* The collection's head is its cover: its name and note set on the colour its pictures give, the pictures beside them. */}
         <header>
           <div className="room-cover">
             <CoverArt seed={room.title} files={roomFace(room, entries).map(e => e.imageFile!).filter(Boolean)} theme={room.look} className="room-art">
@@ -493,7 +446,6 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
             {room.pub && <span className="pub-pill">{linked ? 'By link' : 'Public'} · {room.pub.url.replace(/^https?:\/\//, '')}</span>}
           </div>
           <div className="row room-acts">
-            {/* One Share: who can see it, its page, its teams and what AI tools are handed, in one sheet. The rest is one menu. */}
             <button className="btn primary share-btn" aria-haspopup="dialog" onClick={() => { setRoomPop(null); setConfirmClose(false); setSharing(true); }}><Icon d={I.out} size={14} />Share</button>
             <button className={`btn glass icon-btn ${roomPop === 'more' ? 'on' : ''}`} aria-haspopup="dialog" aria-expanded={roomPop === 'more'} aria-label="More for this collection" title="More" onClick={() => { setConfirmClose(false); setRoomPop(roomPop === 'more' ? null : 'more'); }}><Icon d={I.more} size={14} /></button>
             <p className="quiet small room-count">{whoCanSee('room', room.pub ? (linked ? 'link' : 'public') : 'private')} {list.length} item{list.length === 1 ? '' : 's'}.</p>
@@ -521,11 +473,10 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
           blocked={list.length || room.pub ? undefined : 'An empty collection has no page to give. Put something in it first.'}
           setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast}
           agents={<div className="sh-agents">
-            <div className="seg" role="radiogroup" aria-label="Handed to AI tools as">{ROOM_KINDS.map(k => <button key={k.id} role="radio" aria-checked={kind === k.id} className={kind === k.id ? 'on' : ''} onClick={() => kind !== k.id && patch({ kind: k.id })}>{k.name}</button>)}</div>
-            <p className="sh-note">Any AI tool you connect can read this collection by name, handed over as {kindWord(kind)}. {ROOM_KINDS.find(k => k.id === kind)!.says}</p>
+            <p className="sh-note">Optional: copy this collection as plain text or connect an AI tool via MCP.</p>
             <div className="row">
-              <button className="btn" disabled={!list.length} onClick={async () => { await call('roomContext', room.id, true); toast(`${list.length} copied as ${kindWord(kind)}`); }}><Icon d={I.agent} size={14} />Copy for AI tool</button>
-              <button className="btn quiet" disabled={!list.length} onClick={() => { setSharing(false); setShowing(true); }}>See what’s sent</button>
+              <button className="btn" disabled={!list.length} onClick={async () => { await call('roomContext', room.id, true); toast(`${list.length} copied`); }}><Icon d={I.agent} size={14} />Copy for AI tool</button>
+              <button className="btn quiet" disabled={!list.length} onClick={() => { setSharing(false); setShowing(true); }}>Preview</button>
             </div>
           </div>} />}
         {showing && <RoomContext room={room} kind={kind} count={list.length} setKind={k => patch({ kind: k })} onClose={() => setShowing(false)} toast={toast} />}

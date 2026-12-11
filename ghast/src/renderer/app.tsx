@@ -26,7 +26,7 @@ import { AskState, AskView } from './views/ask';
 import { FindState, FindView } from './views/find';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { Evolution } from './views/evolution';
-import { CommitButton, Decisions, DirectionBar, DirectionRows } from './views/decisions';
+import { Decisions, DirectionBar, DirectionRows } from './views/decisions';
 import { Home, LibView, OpenArchiveWork, PROJECTS_ORDER_KEY } from './views/home';
 import { LookBack } from './views/lookback';
 import { Where } from './views/people';
@@ -56,21 +56,21 @@ import { APPEARANCES, applyLook } from '../core/look';
 import { projectWhys } from '../core/why';
 
 type Tab = 'blocks' | 'board' | 'standards' | 'timeline' | 'versions' | 'decisions' | 'dropped' | 'missing' | 'export';
-/** A project has three tabs; Items shows as a grid or as the Board. */
-const TABS: { id: Tab; name: string }[] = [{ id: 'blocks', name: 'Items' }, { id: 'standards', name: 'Standards' }, { id: 'timeline', name: 'Timeline' }];
-/** The Timeline's filters: every one is an address of its own (/timeline, /versions, …), so Back and a reload keep it. */
-const TIMELINE: { id: Tab; name: string }[] = [{ id: 'timeline', name: 'All' }, { id: 'versions', name: 'Versions' }, { id: 'decisions', name: 'Decisions' }, { id: 'dropped', name: 'Tried and dropped' }, { id: 'missing', name: 'Missing reasons' }];
+/** Every collection has three primary views: Grid, Board, and Timeline. */
+const TABS: { id: Tab; name: string }[] = [{ id: 'blocks', name: 'Grid' }, { id: 'board', name: 'Board' }, { id: 'timeline', name: 'Timeline' }];
+/** The Timeline's filters: each keeps its own route (/timeline, /versions, …) so Back and reloads preserve it. */
+const TIMELINE: { id: Tab; name: string }[] = [{ id: 'timeline', name: 'All' }, { id: 'versions', name: 'Snapshots' }, { id: 'decisions', name: 'Decisions' }, { id: 'dropped', name: 'Tried and dropped' }, { id: 'missing', name: 'Missing notes' }];
 const VIEWS: Tab[] = ['blocks', 'board', 'standards', 'timeline', 'versions', 'decisions', 'dropped', 'missing', 'export'];
 /** Addresses from before the views had plain names: each still opens where it went. */
 const WAS: Record<string, Tab> = { evolution: 'versions', lookback: 'missing', review: 'missing', themes: 'board', tell: 'export', references: 'blocks', items: 'blocks', grid: 'blocks', deadends: 'dropped' };
 const tabOf = (v: string): Tab => (VIEWS as string[]).includes(v) ? v as Tab : WAS[v] ?? 'blocks';
 /** The tab a view sits under. */
-const groupOf = (t: Tab): Tab => t === 'board' ? 'blocks' : TIMELINE.some(x => x.id === t) ? 'timeline' : t;
+const groupOf = (t: Tab): Tab => TIMELINE.some(x => x.id === t) ? 'timeline' : t;
 /** The library's own views. Rooms and people are part of Shared; search is a place of its own. */
 const LIB_VIEWS: LibView[] = ['projects', 'blocks', 'recap', 'shared', 'rooms', 'people'];
 const CHEVRON = 'M4.5 6.5 8 10l3.5-3.5';
 const MODES: { id: DocMode; name: string }[] = [{ id: 'quiet', name: 'Quiet' }, { id: 'remind', name: 'Remind' }, { id: 'off', name: 'Off' }];
-type Pop = null | 'switch' | 'me' | 'add' | 'something' | 'note' | 'link' | 'voice' | 'view' | 'teams' | 'project' | 'sources' | 'why';
+type Pop = null | 'switch' | 'me' | 'add' | 'note' | 'link' | 'voice' | 'view' | 'teams' | 'project' | 'sources' | 'why';
 /** Shared: two overlapping cards, things held in common. */
 const SHARED_ICON = 'M5.5 4.5V3.2c0-.4.3-.7.7-.7h6.6c.4 0 .7.3.7.7v6.6c0 .4-.3.7-.7.7h-1.3M3.2 5.5h6.6c.4 0 .7.3.7.7v6.6c0 .4-.3.7-.7.7H3.2a.7.7 0 0 1-.7-.7V6.2c0-.4.3-.7.7-.7Z';
 /** A device held in the hand (its main pointer is a finger), where a camera is something you point. */
@@ -180,7 +180,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [asked, setAsked] = useState<AskState | null>(null);
   const [found, setFound] = useState<FindState | null>(null);
   const findSeq = useRef(0);
-  const openFind = (q: string, scope: string | null) => { setAsked(null); setFocus(null); selection.clear(); setFound({ q, scope, seq: ++findSeq.current }); };
+  const openFind = (q: string, scope: string | null, color?: string) => { setAsked(null); setFocus(null); selection.clear(); setFound({ q, scope, ...(color ? { color } : {}), seq: ++findSeq.current }); };
   const askSeq = useRef(0);
   const openPalette = (start = '') => { setPop(null); setMenu(null); setPalette(p => ({ start, n: (p?.n ?? 0) + 1 })); };
 
@@ -247,7 +247,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'f') { e.preventDefault(); setFocus(null); setAsked(null); setFound(null); setTimeout(() => search.current?.focus(), 30); }
       if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); setPop(null); setMenu(null); setSettings(true); return; }
       if (layered()) return; // a menu or popover is open: its keys are its own
-      if (!typing && !focus && !e.metaKey && !e.ctrlKey && !e.altKey && e.key >= '1' && e.key <= '4') { setAsked(null); setFound(null); setView('project'); setTab((['blocks', 'standards', 'timeline', 'board'] as Tab[])[Number(e.key) - 1]); }
+      if (!typing && !focus && !e.metaKey && !e.ctrlKey && !e.altKey && e.key >= '1' && e.key <= '3') { setAsked(null); setFound(null); setView('project'); setTab((['blocks', 'board', 'timeline'] as Tab[])[Number(e.key) - 1]); }
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
       // / goes to search, as on the web: the field in the bar, or Search itself where there is no field.
       if (e.key === '/' && !focus && !found) { e.preventDefault(); if (search.current && search.current.offsetParent) search.current.focus(); else openPalette(); return; }
@@ -538,10 +538,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
     celebrateSave();
     // Every add ends on the same small Saved sheet: where it went, the projects it can move to, and the why.
     if (made?.id) { setWhyFor({ ids: [made.id], into, why: why.rationale, note }); setPop('why'); }
-    else { setPop(null); toast(why.rationale ? `Kept in ${into}, with its why` : `Kept in ${into}`); }
+    else { setPop(null); toast(`Saved to ${into}`); }
   };
   const compose = (w: 'note' | 'link') => { setDraft(''); setDraftTitle(''); setDraftWhy(''); setDraftInto(null); setPop(w); };
-  const adding = pop === 'add' || pop === 'something' || pop === 'note' || pop === 'link' || pop === 'voice' || pop === 'sources' || pop === 'why';
+  const adding = pop === 'add' || pop === 'note' || pop === 'link' || pop === 'voice' || pop === 'sources' || pop === 'why';
   const bring = async (from?: 'camera' | 'photos') => {
     setPop(null);
     if (!current) return;
@@ -704,18 +704,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
     if (many) {
       const picCount = many.filter(id => byId.get(id)?.imageFile).length;
       return [
-      ...(onPhone ? [] : [{ label: `Copy ${many.length} for an AI tool`, icon: I.agent, run: async () => { await call('copyContext', e.project, many); toast(`${many.length} copied for your AI tool`); } }]),
       ...(picCount >= 2 && picCount <= 12 ? [{ label: `Combine ${picCount} into sequence`, icon: I.photo, run: async () => {
         const made = await call<Entry | null>('combineSequence', many);
         if (made) { selection.clear(); toast(`Combined ${picCount} frames into one sequence`); setFocus(made.id); }
       } }] : []),
-      { label: `Status for ${many.length}…`, icon: I.pivot, more: () => [
-        { label: 'Chosen', run: () => { call('updateMany', many, { status: 'chosen' }); toast(`${many.length} marked Chosen`); } },
-        { label: 'Exploring', run: () => { call('updateMany', many, { status: 'exploring' }); toast(`${many.length} marked Exploring`); } },
-        { label: 'Dropped', run: () => { call('updateMany', many, { status: 'dropped' }); toast(`${many.length} marked Dropped`); } },
-        null,
-        { label: 'Clear status', run: () => { call('updateMany', many, { status: undefined }); toast('Status cleared'); } },
-      ] },
       { label: `Favourite ${many.length}`, icon: I.star, run: () => { call('updateMany', many, { favorite: true }); } },
       null, ...places,
       ...(openRoom ? [null, { label: `Take ${many.length} out of this collection`, icon: I.close, run: () => disconnectIDs(many, openRoom.id) }] : []),
@@ -727,13 +719,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       { label: 'Open', icon: I.out, hint: '↵', run: () => { selection.setCursor(e.id); setFocus(e.id); } },
       ...(focus ? [] : [{ label: 'Quick look', icon: I.search, hint: 'Space', run: () => { selection.setCursor(e.id); quickLook(true); } }]),
       null,
-      { label: e.status ? `Status · ${e.status[0].toUpperCase()}${e.status.slice(1)}` : 'Status…', icon: I.pivot, on: !!e.status, more: () => [
-        { label: 'Chosen', on: e.status === 'chosen', run: () => { call('update', e.id, { status: e.status === 'chosen' ? undefined : 'chosen' }); toast(e.status === 'chosen' ? 'Status cleared' : 'Marked Chosen'); } },
-        { label: 'Exploring', on: e.status === 'exploring', run: () => { call('update', e.id, { status: e.status === 'exploring' ? undefined : 'exploring' }); toast(e.status === 'exploring' ? 'Status cleared' : 'Marked Exploring'); } },
-        { label: 'Dropped', on: e.status === 'dropped', run: () => { call('update', e.id, { status: e.status === 'dropped' ? undefined : 'dropped' }); toast(e.status === 'dropped' ? 'Status cleared' : 'Marked Dropped — kept out of Standards'); } },
-      ] },
       { label: e.favorite ? 'Remove favourite' : 'Favourite', icon: I.star, on: !!e.favorite, run: () => call('update', e.id, { favorite: !e.favorite }) },
-      { label: e.pivot ? 'Not a turning point' : 'Turning point', icon: I.pivot, on: !!e.pivot, run: () => call('update', e.id, { pivot: !e.pivot }) },
       null, ...places, null,
       // Everything that sends it somewhere else, in one place: the menu stays one screen tall.
       { label: 'Share…', icon: I.share, more: () => [
@@ -793,13 +779,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
     const lib_ = (v: LibView) => () => { setAsked(null); setFound(null); setLib(v); setRoom(null); setView('home'); setFocus(null); if (v === 'shared') setWhere({ at: 'following' }); };
     const counts = new Map<string, number>(); for (const e of state.entries) counts.set(e.project, (counts.get(e.project) ?? 0) + 1);
     const blocks = (n: number) => n ? `${n} item${n === 1 ? '' : 's'}` : 'Empty';
-    const VIEW_NAMES: [Tab, string][] = [['blocks', 'Items'], ['board', 'Board'], ['standards', 'Standards'], ['timeline', 'Timeline'], ['versions', 'Versions'], ['decisions', 'Decisions'], ['dropped', 'Tried and dropped'], ['missing', 'Missing reasons'], ['export', 'Export for…']];
+    const VIEW_NAMES: [Tab, string][] = [['blocks', 'Grid'], ['board', 'Board'], ['timeline', 'Timeline'], ['versions', 'Snapshots'], ['standards', 'Standards & palette'], ['decisions', 'Decisions'], ['dropped', 'Tried and dropped'], ['missing', 'Missing notes'], ['export', 'Export & AI tools']];
     const PLACES: [LibView, string, string][] = [['projects', 'Library', 'library collections projects inbox home'], ['blocks', 'Everything', 'library everything all items references'], ['shared', 'Shared', 'shared collections people following teams'], ['recap', 'Monthly recap', 'month recap letter year']];
     const look = state.settings.appearance;
     return [
       ...state.projects.filter(p => !p.archived).map((p): Cmd => ({ id: 'project:' + p.name, kind: 'project', title: p.name, sub: blocks(counts.get(p.name) ?? 0) + (p.name === state.settings.currentProject ? ' · captures land here' : ''), words: 'project ' + (p.about ?? ''), run: () => open(p.name) })),
       ...rooms.map((r): Cmd => ({ id: 'room:' + r.id, kind: 'room', title: r.title, sub: blocks(r.ids.length), words: 'shared collection ' + (r.note ?? ''), run: () => { setAsked(null); setFound(null); setRoom(r.id); setLib('rooms'); setView('home'); setFocus(null); } })),
-      ...(current ? VIEW_NAMES.map(([id, name]): Cmd => ({ id: 'view:' + id, kind: 'view', title: name, sub: current, hint: id === 'blocks' ? '1' : id === 'standards' ? '2' : id === 'timeline' ? '3' : id === 'board' ? '4' : undefined, words: 'view tab ' + (id === 'board' ? 'canvas arrange garden map themes' : id === 'versions' ? 'evolution' : id === 'missing' ? 'look back whys' : id === 'dropped' ? 'dead ends' : id === 'export' ? 'tell hand off' : ''), run: go(id) })) : []),
+      ...(current ? VIEW_NAMES.map(([id, name]): Cmd => ({ id: 'view:' + id, kind: 'view', title: name, sub: current, hint: id === 'blocks' ? '1' : id === 'board' ? '2' : id === 'timeline' ? '3' : undefined, words: 'view tab ' + (id === 'board' ? 'canvas arrange garden map themes' : id === 'versions' ? 'evolution snapshots' : id === 'missing' ? 'look back whys' : id === 'dropped' ? 'dead ends' : id === 'export' ? 'tell hand off' : ''), run: go(id) })) : []),
       ...PLACES.map(([id, name, words]): Cmd => ({ id: 'lib:' + id, kind: 'view', title: name, sub: id === 'shared' ? undefined : 'Library', words, run: lib_(id) })),
       ...(web ? [] : [{ id: 'do:capture', kind: 'action' as const, title: 'Capture an area', icon: I.camera, hint: state.gesture, words: 'screenshot shoot grab picture', run: () => call('shoot') },
         { id: 'do:record', kind: 'action' as const, title: 'Record an area', icon: I.rec, words: 'film video screen recording', run: () => call('record') }]),
@@ -810,13 +796,13 @@ export function App({ initialRoute }: { initialRoute: string }) {
       { id: 'do:files', kind: 'action', title: 'Add files', icon: I.clip, words: 'import bring in pictures', run: async () => { if (current) { const n = await call('pickFiles', current); if (n) toast(`${n} brought in`); } } },
       { id: 'do:folder', kind: 'action', title: 'Import a folder', icon: I.folder, words: 'folder directory subfolder import bring in pictures video files', run: async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) { toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); if (r.projects.length === 1) open(r.projects[0]); else toLibrary(); } } },
       { id: 'do:import', kind: 'action', title: 'Import…', icon: I.more, words: 'import bring in arena are.na folder channel', run: () => { setFocus(null); setPop('sources'); } },
-      { id: 'do:project', kind: 'action', title: 'New project', icon: I.plus, words: 'create add', run: () => { setFocus(null); setPop('switch'); setTimeout(() => (document.querySelector('.switcher .side-new') as HTMLElement | null)?.focus(), 60); } },
+      { id: 'do:project', kind: 'action', title: 'New collection', icon: I.plus, words: 'create add project', run: () => { setFocus(null); setPop('switch'); setTimeout(() => (document.querySelector('.switcher .side-new') as HTMLElement | null)?.focus(), 60); } },
       { id: 'do:room', kind: 'action', title: 'New shared collection', icon: I.plus, words: 'create add collection room', run: () => { const made = addRoom(rooms, 'New collection'); saveRooms(made.rooms); setRoom(made.room.id); setLib('rooms'); setView('home'); setFocus(null); } },
       ...APPEARANCES.map(([a, name]): Cmd => ({ id: 'do:theme-' + a, kind: 'action', title: a === 'system' ? 'Match the system theme' : `${name} theme`, sub: look === a ? 'On now' : undefined, words: 'appearance switch theme mode night day dusk dawn evening morning colour color', run: () => { call('saveSettings', { appearance: a }); } })),
       ...MODES.filter(() => canFront && !web).map((m): Cmd => ({ id: 'do:mode-' + m.id, kind: 'action', title: m.id === 'quiet' ? 'Document quietly' : m.id === 'remind' ? 'Document with reminders' : 'Turn automatic capture off', sub: mode === m.id ? 'On now' : undefined, words: `documenting mode ${m.name} automatic capture nudge`, run: () => { call('saveSettings', { mode: m.id }); toast(m.id === 'off' ? 'Automatic capture is off' : `Documenting: ${m.name.toLowerCase()}`); } })),
       ...TYPES.map(([id, name]): Cmd => ({ id: 'do:type-' + id, kind: 'action', title: id === 'all' ? 'Show every kind' : `Show only ${name.toLowerCase()}`, sub: opts.type === id ? 'On now' : undefined, words: 'filter view type kind', run: () => set({ type: id }) })),
       ...SORTS.map(([id, name]): Cmd => ({ id: 'do:sort-' + id, kind: 'action', title: `Sort: ${name}`, sub: opts.sort === id ? 'On now' : undefined, words: 'sort order view', run: () => set({ sort: id }) })),
-      { id: 'do:grid-whys', kind: 'action', title: showWhys ? 'Hide whys on grid' : 'Show whys on grid', sub: showWhys ? 'Captions shown' : 'Pure visual grid', words: 'captions whys pure grid photography layout', run: toggleWhys },
+      { id: 'do:grid-whys', kind: 'action', title: showWhys ? 'Hide notes on grid' : 'Show notes on grid', sub: showWhys ? 'Captions shown' : 'Pure visual grid', words: 'captions notes whys pure grid photography layout', run: toggleWhys },
       { id: 'do:settings', kind: 'action', title: 'Settings', icon: I.gear, hint: mac ? '⌘,' : 'Ctrl ,', words: 'preferences options shortcut key', run: () => setSettings(true) },
       ...(meta && !meta.example ? [{ id: 'do:share', kind: 'action' as const, title: `Share ${current}`, icon: I.out, words: 'share publish link public team who can see agents', run: () => setSheet('share') }] : []),
       ...(meta ? [{ id: 'do:sources', kind: 'action' as const, title: web ? `About ${current}` : `Sources for ${current}`, icon: I.git, words: 'git folder figma connect project settings', run: () => setSheet('project') }] : []),
@@ -882,27 +868,26 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const goTab = (id: Tab) => { setTab(id); setAsked(null); setFound(null); };
   const group = groupOf(tab);
   const projectTabs = (
-    <nav className="tabs" aria-label="Project views">
-      {TABS.map(t => <button key={t.id} className={group === t.id && !asked ? 'on' : ''} aria-current={group === t.id && !asked ? 'page' : undefined} onClick={() => goTab(t.id === 'blocks' && tab === 'board' ? 'board' : t.id)}>{t.name}</button>)}
-      {tab === 'export' && <button className="on" aria-current="page">Export for…</button>}
-      {/* Items as a grid, or laid out by hand on the Board. */}
-      {group === 'blocks' && <div className="seg ref-mode" role="radiogroup" aria-label="Show items as">
-        <button role="radio" aria-checked={tab === 'blocks'} className={tab === 'blocks' ? 'on' : ''} onClick={() => goTab('blocks')}>Grid</button>
-        <button role="radio" aria-checked={tab === 'board'} className={tab === 'board' ? 'on' : ''} onClick={() => goTab('board')}>Board</button>
-      </div>}
-      {tab === 'blocks' && (
-        <span className="tabs-tools">
-          <button type="button" className={`whys-chip${showWhys ? ' on' : ''}`} aria-pressed={showWhys} onClick={toggleWhys}>Show whys</button>
-        </span>
-      )}
+    <nav className="tabs" aria-label="Collection views">
+      {TABS.map(t => <button key={t.id} className={group === t.id && !asked ? 'on' : ''} aria-current={group === t.id && !asked ? 'page' : undefined} onClick={() => goTab(t.id)}>{t.name}</button>)}
+      {tab === 'standards' && <button className="on" aria-current="page">Standards</button>}
+      {tab === 'export' && <button className="on" aria-current="page">Export</button>}
       {tab === 'blocks' && shownCount !== entries.length && <span className="tabs-count">{shownCount.toLocaleString()} of {entries.length.toLocaleString()}</span>}
       {tab === 'blocks' && meta && <DirectionBar meta={meta} entries={entries} />}
     </nav>
   );
-  // The Timeline's filters, under its tab: each is a view of its own, with its own address.
+  // The Timeline's filters stay calm and lightweight (All | Snapshots), surfacing Decisions/Dropped only when present.
+  const hasDecisions = entries.some(e => e.kind === 'decision');
+  const hasDropped = (projectDoc?.deadEnds?.length ?? 0) > 0;
+  const visibleTimeline = TIMELINE.filter(t =>
+    t.id === 'timeline' || t.id === 'versions'
+    || (t.id === 'decisions' && (hasDecisions || tab === 'decisions'))
+    || (t.id === 'dropped' && (hasDropped || tab === 'dropped'))
+    || (t.id === 'missing' && tab === 'missing')
+  );
   const timelineFilters = group === 'timeline' && (
     <nav className="tl-filters" aria-label="Show on the timeline">
-      {TIMELINE.map(t => <button key={t.id} className={tab === t.id ? 'on' : ''} aria-pressed={tab === t.id} onClick={() => goTab(t.id)}>{t.name}</button>)}
+      {visibleTimeline.map(t => <button key={t.id} className={tab === t.id ? 'on' : ''} aria-pressed={tab === t.id} onClick={() => goTab(t.id)}>{t.name}</button>)}
     </nav>
   );
   // In the library, Everything is a filter of it, not a place: the collections, or every item in them.
@@ -911,11 +896,6 @@ export function App({ initialRoute }: { initialRoute: string }) {
       <button className={lib === 'projects' && !asked ? 'on' : ''} aria-current={lib === 'projects' && !asked ? 'page' : undefined} onClick={() => goLib('projects')}>Collections</button>
       <button className={lib === 'blocks' && !asked ? 'on' : ''} aria-current={lib === 'blocks' && !asked ? 'page' : undefined} onClick={() => goLib('blocks')}>Everything</button>
       {lib === 'recap' && <button className="on" aria-current="page">Monthly recap</button>}
-      {lib === 'blocks' && !asked && (
-        <span className="tabs-tools">
-          <button type="button" className={`whys-chip${showWhys ? ' on' : ''}`} aria-pressed={showWhys} onClick={toggleWhys}>Show whys</button>
-        </span>
-      )}
     </nav>
   );
   const syncBusy = pubSyncing || state.sync?.state === 'sending' || state.sync?.state === 'receiving';
@@ -996,7 +976,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} showWhys={showWhys} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onTeam={setTeamOpen} onTeams={() => setPop(pop === 'teams' ? null : 'teams')} onNew={start} onNewSheet={() => setSheet('newCollection')} onAddFirst={() => setPop('add')} phoneNewcomer={phoneNewcomer} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onReorderProjects={reorderProjects} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
           <div className="content" key={current}>
             <ProjectHead meta={meta} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} doc={projectDoc!} only={opts.only?.label ?? null} onAbout={() => setSheet('project')}
-              onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onShare={() => setSheet('share')}
+              onStandards={() => goTab('standards')} onBoard={() => goTab('board')} onColor={hex => openFind('', current, hex)} onShare={() => setSheet('share')}
               onStandard={(label, ids) => { setOpts(o => o.only?.label === label ? { ...o, only: undefined } : { ...o, only: { label, ids } }); setTab('blocks'); }} />
             {projectTabs}
             {timelineFilters}
@@ -1069,7 +1049,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             <div role="radiogroup" aria-label="Sort" className="fm-group fm-sort">{SORTS.map(([id, name]) => <button key={id} role="radio" aria-checked={opts.sort === id} className={`fm-sort-b ${opts.sort === id ? 'on' : ''}`} onClick={() => set({ sort: id })}>{name}</button>)}</div>
             <div className="fm-group fm-whys">
               <button type="button" role="switch" aria-checked={showWhys} className="pop-row fm-toggle" onClick={toggleWhys}>
-                <span>Show whys</span>
+                <span>Show notes</span>
                 <span className={`toggle ${showWhys ? 'on' : ''}`} aria-hidden="true"><i /></span>
               </button>
             </div>
@@ -1077,49 +1057,59 @@ export function App({ initialRoute }: { initialRoute: string }) {
         );
       })()}
       {pop === 'project' && meta && (
-        <Pop className="view-menu project-menu" label={current ?? 'Project'} anchor=".topbar .tools .more" onClose={() => setPop(null)}>
+        <Pop className="view-menu project-menu" label={current ?? 'Collection'} anchor=".topbar .tools .more" onClose={() => setPop(null)}>
           {!meta.example && <button className="pop-row" onClick={() => { setSheet('share'); setPop(null); }}><span>Share {current}</span></button>}
           <button className="pop-row" onClick={() => { setSheet('project'); setPop(null); }}><span>{web ? `Rename & settings` : `Sources and settings`}</span></button>
-          <button className="pop-row" onClick={() => { goTab('export'); setPop(null); }}><span>Export for…</span></button>
-          {!(phone || onPhone) && <button className="pop-row" onClick={() => { setMemory({ scope: current }); setPop(null); }}><span>What AI tools read</span></button>}
           <button className="pop-row" onClick={() => { setPop(null); shuffle(); }}><span>Open something at random</span></button>
+          <button className="pop-row" onClick={() => { goTab('standards'); setPop(null); }}><span>Standards &amp; palette</span></button>
+          <button className="pop-row" onClick={() => { goTab('export'); setPop(null); }}><span>Export &amp; AI tools</span></button>
+          {!(phone || onPhone) && <button className="pop-row" onClick={() => { setMemory({ scope: current }); setPop(null); }}><span>What AI tools read</span></button>}
           {!meta.example && <button className="pop-row" style={{ color: 'var(--danger)' }} onClick={() => { setSheet('project'); setPop(null); }}><span>Delete {current}…</span></button>}
-          {/* The project's one menu: what was the tab row's own menu (sources and directions) is here too. */}
+          {/* Secondary direction/source actions when present. */}
           {!meta.example && !phoneNewcomer && <><hr /><DirectionRows meta={meta} entries={entries} onDecisions={() => goTab('decisions')} toast={toast} onSources={() => setSheet('project')} onDone={() => setPop(null)} /></>}
         </Pop>
       )}
       {pop === 'teams' && <TeamsPop state={state} current={teamOpen} onOpen={id => { setPop(null); setTeamOpen(id); }} onClose={() => setPop(null)} onAccount={() => setSheet('account')} toast={toast} />}
       <div className="fab-wrap">
         {pop === 'add' && (
-          // Four-line Create menu (Cosmos-inspired): Collection, Something, Import, Extension.
+          // Unified 1-tap Cosmos-style Create sheet: Photos | Link | Note tile strip + clean action rows underneath.
           <Pop className="add add-sheet" label="Create" onClose={() => setPop(null)}>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('newCollection'); }}><Icon d={I.folder} size={18} /><span>Collection</span></button>
-            <button className="pop-row" onClick={() => setPop('something')} aria-haspopup="menu"><Icon d={I.photo} size={18} /><span>Something</span></button>
-            <button className="pop-row add-import" onClick={() => setPop('sources')} aria-haspopup="menu"><Icon d={I.more} size={18} /><span>Import</span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('extension'); }}><Icon d={I.out} size={18} /><span>Extension</span></button>
-          </Pop>
-        )}
-        {pop === 'something' && (
-          // Keep something: photo, file, link, note, or voice — every capture input in one calm sub-sheet.
-          <Pop className="add add-sheet something-sheet" label="Keep something" onClose={() => setPop(null)}>
-            {!web ? <><button className="pop-row" onClick={() => { setPop(null); call('shoot'); }}><Icon d={I.camera} size={18} /><span>Capture an area</span></button>
-              <button className="pop-row" onClick={() => { setPop(null); call('record'); }}><Icon d={I.rec} size={18} /><span>Record an area</span></button></>
-            : onPhone ? <><button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', true); }}><Icon d={I.camera} size={18} /><span>Camera</span></button>
-              <button className="pop-row" onClick={() => { setPop(null); call('phonePhotos', false); }}><Icon d={I.photo} size={18} /><span>Photos</span></button></>
-            : <>{/* A camera is offered where there is one to point: a phone or a tablet, not a laptop's webcam. */}
-              {touchFirst() && <button className="pop-row" onClick={() => bring('camera')}><Icon d={I.camera} size={18} /><span>Camera</span></button>}
-              <button className="pop-row" onClick={() => bring('photos')}><Icon d={I.photo} size={18} /><span>Photos</span></button></>}
-            <button className="pop-row" onClick={() => bring()}><Icon d={I.clip} size={18} /><span>Files</span></button>
-            <button className="pop-row" onClick={() => compose('link')}><Icon d={I.link} size={18} /><span>Paste a link</span></button>
-            <button className="pop-row" onClick={() => compose('note')}><Icon d={I.note} size={18} /><span>Write a note</span></button>
-            {!phoneNewcomer && <button className="pop-row" onClick={() => setPop('voice')}><Icon d={I.mic} size={18} /><span>Voice note</span></button>}
+            <div className="add-tiles" role="group" aria-label="Quick add">
+              <button type="button" className="add-tile" onClick={() => { if (onPhone) { setPop(null); call('phonePhotos', false); } else bring('photos'); }}>
+                <Icon d={I.photo} size={20} />
+                <span>Photos</span>
+              </button>
+              <button type="button" className="add-tile" onClick={() => compose('link')}>
+                <Icon d={I.link} size={20} />
+                <span>Link</span>
+              </button>
+              <button type="button" className="add-tile" onClick={() => compose('note')}>
+                <Icon d={I.note} size={20} />
+                <span>Note</span>
+              </button>
+            </div>
+            <div className="add-rows">
+              {!web && (
+                <>
+                  <button className="pop-row" onClick={() => { setPop(null); call('shoot'); }}><Icon d={I.camera} size={18} /><span>Capture an area</span></button>
+                  <button className="pop-row" onClick={() => { setPop(null); call('record'); }}><Icon d={I.rec} size={18} /><span>Record an area</span></button>
+                </>
+              )}
+              {web && (onPhone || touchFirst()) && (
+                <button className="pop-row" onClick={() => { if (onPhone) { setPop(null); call('phonePhotos', true); } else bring('camera'); }}><Icon d={I.camera} size={18} /><span>Camera</span></button>
+              )}
+              <button className="pop-row" onClick={() => { setPop(null); setSheet('newCollection'); }}><Icon d={I.folder} size={18} /><span>New collection</span></button>
+              <button className="pop-row" onClick={() => bring()}><Icon d={I.clip} size={18} /><span>Files</span></button>
+              <button className="pop-row add-import" onClick={() => setPop('sources')} aria-haspopup="menu"><Icon d={I.more} size={18} /><span className="src-copy"><b>Import</b><em>Are.na, Pinterest, Instagram, Bookmarks</em></span></button>
+              <button className="pop-row" onClick={() => { setPop(null); setSheet('extension'); }}><Icon d={I.out} size={18} /><span>Save from web</span></button>
+            </div>
           </Pop>
         )}
         {pop === 'sources' && (
           // Import: one smart file/notes importer, Are.na channels, and folders.
           <Pop className="add add-sheet sources" label="Import" onClose={() => setPop(null)}>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('import'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>Import a file or notes</b><em>Instagram, Pinterest, bookmarks, CSV, Markdown, or Granola</em></span></button>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na channel</b><em>Any public channel, with pictures and descriptions as whys</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na channel</b><em>Any public channel, with pictures and descriptions as notes</em></span></button>
             {!(phone || onPhone) && <button className="pop-row" onClick={() => {
               setPop(null);
               const runImport = async () => {
@@ -1127,7 +1117,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 try {
                   const r = await call<{ projects: string[]; files: number } | null>('importFolder');
                   setActivity(null);
-                  if (r?.projects.length) { celebrateSave(); toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} projects`}`); if (r.projects.length === 1) open(r.projects[0]); else toLibrary(); }
+                  if (r?.projects.length) { celebrateSave(); toast(`${r.files} brought in, in ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} collections`}`); if (r.projects.length === 1) open(r.projects[0]); else toLibrary(); }
                 } catch {
                   setActivity({ label: 'Folder import failed', error: 'Folder import failed', retry: runImport });
                 }
@@ -1138,7 +1128,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         )}
         {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} start={whyFor.why ?? ''} noWhy={!!whyFor.note} items={whyFor.ids.map(id => byId.get(id)).filter((e): e is Entry => !!e)} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
           onNewProject={async name => { const created = await makeProject(name); if (created) { await call('move', whyFor.ids, created); setWhyFor({ ...whyFor, into: created }); } }}
-          onDone={async why => { const w = whyFor; setPop(null); setWhyFor(null); if (why.trim() && why.trim() !== (w.why ?? '').trim()) await call('updateMany', w.ids, keepWhy({ rationale: '' }, why, Date.now())); toast(why.trim() ? `Kept in ${w.into}, with its why` : `Kept in ${w.into}`, { label: 'Undo', run: async () => { await call('remove', w.ids); toast('Taken back'); } }); }} />}
+          onDone={async why => { const w = whyFor; setPop(null); setWhyFor(null); if (why.trim() && why.trim() !== (w.why ?? '').trim()) await call('updateMany', w.ids, keepWhy({ rationale: '' }, why, Date.now())); toast(`Saved to ${w.into}`, { label: 'Undo', run: async () => { await call('remove', w.ids); toast('Taken back'); } }); }} />}
         {(pop === 'note' || pop === 'link') && (
           <Pop className={`add compose ${pop === 'note' ? 'compose-note' : ''}`} label={pop === 'note' ? 'Write a note' : 'Paste a link'} onClose={() => setPop(null)}>
             {pop === 'note' ? (
@@ -1234,7 +1224,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
 }
 
 /** What can be done to a selection, in the dark of the dock. It listens for the selection itself, so the page behind it doesn't redraw. */
-function SelBar({ phone, current, entries, projects, rooms, room, toast, onMove, onAddTo, onConnect, onTakeOut, onDelete }: {
+function SelBar({ entries, projects, rooms, room, toast, onMove, onAddTo, onConnect, onTakeOut, onDelete }: {
   phone?: boolean; current: string | null; entries: Entry[]; projects: string[]; rooms: Room[]; room: Room | null; toast: (t: string) => void;
   onMove: (ids: string[], to: string) => void; onAddTo?: (ids: string[]) => void; onConnect: (ids: string[], roomID: string) => void; onTakeOut: (ids: string[], roomID: string) => void; onDelete: (ids: string[]) => void;
 }) {
@@ -1245,13 +1235,11 @@ function SelBar({ phone, current, entries, projects, rooms, room, toast, onMove,
   return (
     <div className="selbar" role="toolbar" aria-label="Selection">
       <b aria-live="polite">{ids.length} selected</b>
-      {!phone && <button title="Copy for AI tool" onClick={async () => { await call('copyContext', current, ids); toast(`${ids.length} copied for your AI tool`); }}><Icon d={I.agent} /><span>Copy for AI tool</span></button>}
-      <button title={allHidden ? 'Allow sharing again' : 'Never share'} onClick={async () => { await call('updateMany', ids, { neverShare: !allHidden }); selection.clear(); toast(!allHidden ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} /><span>{allHidden ? 'Allow sharing' : 'Never share'}</span></button>
-      <CommitButton ids={ids} toast={toast} />
-      <button title="Favourite" onClick={() => { call('updateMany', ids, { favorite: true }); selection.clear(); }}><Icon d={I.star} /><span>Favourite</span></button>
       {onAddTo ? <button title="Add to collection" onClick={() => onAddTo(ids)}><Icon d={I.folder} /><span>Add to…</span></button>
-        : <Choose up icon={I.folder} label="Move to a project" title="Move to…" options={projects.map(n => [n, n] as const)} set={n => onMove(ids, n)} />}
-      {rooms.some(r => r.id !== room?.id) && <Choose up icon={I.arrow} label="Add to a collection" title="Add to…" options={rooms.filter(r => r.id !== room?.id).map(r => [r.id, r.title] as const)} set={id => { onConnect(ids, id); selection.clear(); }} />}
+        : <Choose up icon={I.folder} label="Move to a collection" title="Move to…" options={projects.map(n => [n, n] as const)} set={n => onMove(ids, n)} />}
+      {rooms.some(r => r.id !== room?.id) && <Choose up icon={I.arrow} label="Add to a shared collection" title="Shared…" options={rooms.filter(r => r.id !== room?.id).map(r => [r.id, r.title] as const)} set={id => { onConnect(ids, id); selection.clear(); }} />}
+      <button title="Favourite" onClick={() => { call('updateMany', ids, { favorite: true }); selection.clear(); }}><Icon d={I.star} /><span>Favourite</span></button>
+      <button title={allHidden ? 'Allow sharing again' : 'Never share'} onClick={async () => { await call('updateMany', ids, { neverShare: !allHidden }); selection.clear(); toast(!allHidden ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} /><span>{allHidden ? 'Allow sharing' : 'Never share'}</span></button>
       {room && <button title="Take out of this collection" onClick={() => onTakeOut(ids, room.id)}><Icon d={I.close} /><span>Take out</span></button>}
       <button title="Delete" onClick={() => onDelete(ids)}><Icon d={I.trash} /><span>Delete</span></button>
       <button className="icon" onClick={() => selection.clear()} aria-label="Clear the selection" title="Clear the selection"><Icon d={I.close} /></button>
@@ -1318,7 +1306,7 @@ function VoiceCard({ into, onClose, toast, onKept }: { into: string; onClose: ()
   );
 }
 
-/** One-tap "+ New project" chip inside save/compose sheets: expands inline so destination + creation happen in one step. */
+/** One-tap "+ New collection" chip inside save/compose sheets: expands inline so destination + creation happen in one step. */
 function NewProjectChip({ onCreate, onTouch }: { onCreate: (name: string) => Promise<void> | void; onTouch?: () => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -1328,8 +1316,8 @@ function NewProjectChip({ onCreate, onTouch }: { onCreate: (name: string) => Pro
     setOpen(false); setName('');
     await onCreate(v);
   };
-  if (!open) return <button type="button" className="chip-new" onClick={() => { onTouch?.(); setOpen(true); }}>+ New project</button>;
-  return <input autoFocus className="chip-new-in" aria-label="New project name" placeholder="Project name" value={name} maxLength={60}
+  if (!open) return <button type="button" className="chip-new" onClick={() => { onTouch?.(); setOpen(true); }}>+ New collection</button>;
+  return <input autoFocus className="chip-new-in" aria-label="New collection name" placeholder="Collection name" value={name} maxLength={60}
     onChange={e => { onTouch?.(); setName(e.target.value); }}
     onBlur={() => { if (!name.trim()) setOpen(false); }}
     onKeyDown={e => {
@@ -1339,8 +1327,8 @@ function NewProjectChip({ onCreate, onTouch }: { onCreate: (name: string) => Pro
 }
 
 /**
- * Saved: what was chosen is already kept. This says where it went, with recent projects as one-tap chips to move it,
- * a "+ New project" chip always in reach, and one optional line of why. Nothing here holds the save up: left alone, it closes itself.
+ * Saved: what was chosen is already saved. This says where it went, with recent collections as one-tap chips to move it,
+ * a "+ New collection" chip always in reach, and one optional note line. Nothing here holds the save up: left alone, it closes itself.
  */
 function SavedSheet({ kept, items, projects, onMove, onNewProject, onDone, start = '', noWhy }: {
   kept: { ids: string[]; into: string }; items: Entry[]; projects: string[];
@@ -1354,12 +1342,12 @@ function SavedSheet({ kept, items, projects, onMove, onNewProject, onDone, start
   const chips = [kept.into, ...projects.filter(p => p !== kept.into)].slice(0, 6);
   return (
     <Pop className="add compose saved-sheet" label="Saved" onClose={() => onDone(why)}>
-      {/* What was kept, as itself: a picture or two, small. */}
+      {/* What was saved, as itself: a picture or two, small. */}
       {items.length > 0 && <div className={`saved-things ${items.length === 1 ? 'one' : ''}`}>
         {items.slice(0, 4).map(e => e.imageFile ? <img key={e.id} src={media(e.imageFile)} alt={displayTitle(e)} /> : <span key={e.id} className="saved-thing-word">{displayTitle(e)}</span>)}
         {items.length > 4 && <em>+{items.length - 4}</em>}
       </div>}
-      <p className="saved-where" role="status"><Mark size={18} mood="happy" style={{ color: 'var(--ink)' }} /><span>{kept.ids.length === 1 ? 'Kept' : `${kept.ids.length} kept`} in <b>{kept.into}</b></span></p>
+      <p className="saved-where" role="status"><Mark size={18} mood="happy" style={{ color: 'var(--ink)' }} /><span>{kept.ids.length === 1 ? 'Saved to' : `${kept.ids.length} saved to`} <b>{kept.into}</b></span></p>
       <div className="saved-chips" role="radiogroup" aria-label="Move to">
         {chips.map(p => <button key={p} role="radio" aria-checked={p === kept.into} className={p === kept.into ? 'on' : ''} onClick={() => { setTouched(true); if (p !== kept.into) onMove(p); }}>{p}</button>)}
         {onNewProject && <NewProjectChip onTouch={() => setTouched(true)} onCreate={onNewProject} />}

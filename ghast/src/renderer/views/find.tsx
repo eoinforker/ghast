@@ -11,7 +11,7 @@ import { Block, Icon, I, Mark } from '../parts';
 import { useColours } from './memory';
 import './find.css';
 
-export interface FindState { q: string; scope: string | null; seq: number }
+export interface FindState { q: string; scope: string | null; color?: string; seq: number }
 
 const GHAST_LOUPE_TILES: readonly { x: number; y: number; fill: string }[] = [
   { x: 4.5, y: 4.5, fill: 'var(--ink)' },
@@ -437,7 +437,7 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   find: FindState; entries: Entry[]; blocked: boolean;
   onOpen: (id: string) => void; onMenu: (id: string, e: React.MouseEvent) => void; onDismiss: () => void; onQuery: (q: string) => void;
 }) {
-  const [f, setF] = useState<FindFilters>({ project: find.scope, when: 'any' });
+  const [f, setF] = useState<FindFilters>(() => ({ project: find.scope, when: 'any', ...(find.color ? { colors: [find.color.toLowerCase()] } : {}) }));
   const [q, setQ] = useState(find.q);
   const [cursor, setCursor] = useState(find.q.length);
   const [colorOpen, setColorOpen] = useState(false);
@@ -447,7 +447,7 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
   useEffect(() => {
     setQ(find.q);
     setCursor(find.q.length);
-    setF({ project: find.scope, when: 'any' });
+    setF({ project: find.scope, when: 'any', ...(find.color ? { colors: [find.color.toLowerCase()] } : {}) });
     setColorOpen(false);
     setTrayOpen(false);
     setAcIdx(-1);
@@ -761,14 +761,17 @@ export function FindView({ find, entries, blocked, onOpen, onMenu, onDismiss, on
                 </span>
               )}
             </button>
-            <button
-              type="button"
-              className={f.deadEnd ? 'on' : ''}
-              aria-pressed={!!f.deadEnd}
-              onClick={() => set({ deadEnd: !f.deadEnd })}
-            >
-              Tried and dropped
-            </button>
+            {([['picture', 'Images'], ['film', 'Videos'], ['link', 'Links'], ['note', 'Notes']] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={f.kind === id ? 'on' : ''}
+                aria-pressed={f.kind === id}
+                onClick={() => set({ kind: f.kind === id ? null : id })}
+              >
+                {label}
+              </button>
+            ))}
             {(activeFilter || f.project) && (
               <button
                 type="button"

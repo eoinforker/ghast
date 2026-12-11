@@ -64,10 +64,10 @@ export interface Env {
 export interface PublicBlock {
   id: string; title: string; why: string; kind: string; body: string; link: string; project: string; madeAt: string;
   file: string; w?: number; h?: number; via?: { handle: string; slug: string; id: string }; connections?: number;
-  stage?: GrowthStage; links?: string[]; frames?: string[]; mediaType?: string;
+  stage?: GrowthStage; links?: string[]; frames?: string[]; mediaType?: string; poster?: string;
 }
 export interface PublicRoom {
-  handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[]; blocks?: PublicBlock[];
+  handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[]; coverTypes?: Record<string, string>; blocks?: PublicBlock[];
   /** Set when blocks were asked for a page at a time and there are more. */
   next?: string;
   /** Only ever shown to the room's owner. */
@@ -82,7 +82,7 @@ export interface PublicRoom {
   board?: Canvas;
 }
 /** As much of a block as a link to it shows. */
-export interface BlockRef { id: string; title: string; kind: string; body: string; file: string; w?: number; h?: number }
+export interface BlockRef { id: string; title: string; kind: string; body: string; file: string; w?: number; h?: number; mediaType?: string }
 /** Another public block by the same owner, resolved via [[Title]] or explicit links. */
 export interface GardenRef { id: string; title: string; slug: string; room: string; kind: string; stage?: GrowthStage }
 /** One block on its own page: where it sits in its room, its neighbours, and the public rooms of other people who connected it. */
@@ -278,7 +278,7 @@ const html = (body: string, status = 200, form = false) => new Response(body, { 
   'content-type': 'text/html; charset=utf-8', vary: 'Cookie', 'cache-control': form ? CACHE.never : status === 200 ? CACHE.page : CACHE.error,
   ...(status === 200 && !form ? { 'cdn-cache-control': CACHE.page } : {}),
   'x-content-type-options': 'nosniff', 'referrer-policy': form ? 'no-referrer' : 'strict-origin-when-cross-origin',
-  'content-security-policy': `default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action ${form ? "'self'" : "'none'"}; frame-ancestors 'none'`,
+  'content-security-policy': `default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action ${form ? "'self'" : "'none'"}; frame-ancestors 'none'`,
   ...(status === 200 && !form ? {} : { 'x-robots-tag': 'noindex' }),
 } });
 /**
@@ -287,7 +287,7 @@ const html = (body: string, status = 200, form = false) => new Response(body, { 
  */
 const framed = (body: string) => new Response(body, { headers: {
   'content-type': 'text/html; charset=utf-8', 'cache-control': CACHE.feed, 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-robots-tag': 'noindex',
-  'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *",
+  'content-security-policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *",
 } });
 /** Feeds, the sitemap and robots.txt: text any site may read. */
 const doc = (body: string, type: string, cache: string) => new Response(body, { headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': cache, 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } });
@@ -538,15 +538,24 @@ export function createApp(env: Env, opts: Options = {}) {
       WHERE ${where.join(' AND ')} ORDER BY r.updated_at DESC, r.id DESC LIMIT ?`, ...v, page.limit + 1);
     const more = rows.length > page.limit;
     if (more) rows.pop();
-    // The first six pictures of every room in one query per ninety rooms (D1 binds a hundred values at most).
+    // The first six pictures/videos of every room in one query per ninety rooms (D1 binds a hundred values at most).
     const covers = new Map<string, string[]>();
+    const coverTypes = new Map<string, Record<string, string>>();
     for (const part of pictures ? chunks(rows.map(r => r.id as string), 90) : []) {
-      for (const c of await many<{ room_id: string; file: string }>(`SELECT room_id, file FROM (SELECT room_id, file, pos, ROW_NUMBER() OVER (PARTITION BY room_id ORDER BY pos) AS k
-        FROM blocks WHERE room_id IN (${marks(part.length)}) AND file != '') WHERE k <= 6 ORDER BY room_id, pos`, ...part)) covers.set(c.room_id, [...(covers.get(c.room_id) ?? []), c.file]);
+      for (const c of await many<{ room_id: string; file: string; file_type: string | null }>(`SELECT room_id, file, file_type FROM (SELECT b.room_id, b.file, f.type AS file_type, b.pos, ROW_NUMBER() OVER (PARTITION BY b.room_id ORDER BY b.pos) AS k
+        FROM blocks b LEFT JOIN files f ON f.hash = b.file WHERE b.room_id IN (${marks(part.length)}) AND b.file != '') WHERE k <= 6 ORDER BY room_id, pos`, ...part)) {
+        covers.set(c.room_id, [...(covers.get(c.room_id) ?? []), c.file]);
+        if (c.file_type?.startsWith('video/')) {
+          const map = coverTypes.get(c.room_id) ?? {};
+          map[c.file] = c.file_type;
+          coverTypes.set(c.room_id, map);
+        }
+      }
     }
     const last = rows[rows.length - 1];
     return {
       rooms: rows.map(r => ({ handle: r.handle, name: r.name, slug: r.slug, title: r.title, note: r.note, updatedAt: r.updated_at, count: r.count, covers: covers.get(r.id) ?? [],
+        ...(coverTypes.get(r.id) ? { coverTypes: coverTypes.get(r.id) } : {}),
         ...(r.what === 'project' || r.what === 'standards' ? { what: r.what as 'project' | 'standards' } : {}),
         ...(own && r.visibility === 'link' ? { visibility: 'link' as const, linkPath: `/s/${r.link}` } : {}),
         ...(r.taken_down_at ? { takenDown: { at: r.taken_down_at, reason: r.taken_down_reason } } : {}) })),
@@ -579,7 +588,7 @@ export function createApp(env: Env, opts: Options = {}) {
   async function keptBy(handle: string): Promise<KeptBlock[] | null> {
     const u = await one<User>('SELECT * FROM users WHERE handle = ?', handle);
     if (!u || u.suspended_at) return null;
-    const rows = await many<any>(`SELECT b.*, r.slug AS room_slug, r.title AS room_title FROM blocks b JOIN rooms r ON r.id = b.room_id
+    const rows = await many<any>(`SELECT b.*, f.type AS file_type, r.slug AS room_slug, r.title AS room_title FROM blocks b LEFT JOIN files f ON f.hash = b.file JOIN rooms r ON r.id = b.room_id
       WHERE r.user_id = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL AND b.via_handle != '' ORDER BY r.updated_at DESC, b.pos LIMIT 240`, u.id);
     const once = new Set<string>(), out: KeptBlock[] = [];
     for (const b of rows) { const key = `${b.via_handle}/${b.via_id}`; if (once.has(key) || out.length >= 60) continue; once.add(key); out.push({ ...blockOf(b), slug: b.room_slug, room: b.room_title }); }
@@ -589,7 +598,7 @@ export function createApp(env: Env, opts: Options = {}) {
   async function gardenOf(handle: string): Promise<GardenBlock[] | null> {
     const u = await one<User>('SELECT * FROM users WHERE handle = ?', handle);
     if (!u || u.suspended_at) return null;
-    const rows = await many<any>(`SELECT b.*, r.slug AS room_slug, r.title AS room_title FROM blocks b JOIN rooms r ON r.id = b.room_id
+    const rows = await many<any>(`SELECT b.*, f.type AS file_type, r.slug AS room_slug, r.title AS room_title FROM blocks b LEFT JOIN files f ON f.hash = b.file JOIN rooms r ON r.id = b.room_id
       WHERE r.user_id = ? AND r.visibility = 'public' AND r.taken_down_at IS NULL ORDER BY b.title COLLATE NOCASE ASC, b.pos ASC LIMIT 500`, u.id);
     const once = new Set<string>(), out: GardenBlock[] = [];
     for (const b of rows) { if (once.has(b.id) || out.length >= 240) continue; once.add(b.id); out.push({ ...blockOf(b), slug: b.room_slug, room: b.room_title }); }
@@ -716,17 +725,17 @@ export function createApp(env: Env, opts: Options = {}) {
     return { ...v, ...res };
   }
 
-  const ref = (b: any): BlockRef => ({ id: b.id, title: b.title, kind: b.kind, body: b.body, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined });
+  const ref = (b: any): BlockRef & { mediaType?: string } => ({ id: b.id, title: b.title, kind: b.kind, body: b.body, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined, ...(typeof b.file_type === 'string' && b.file_type ? { mediaType: b.file_type } : {}) });
   const blockOf = (b: any): PublicBlock => ({ id: b.id, title: b.title, why: b.why, kind: b.kind, body: b.body, link: b.link, project: b.project, madeAt: b.made_at, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined,
     via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, ...blockGarden(b) });
   /** One block of a public room, with its neighbours and everyone else's public rooms it was connected to. */
   async function blockView(handle: string, slug: string, bid: string): Promise<BlockView | null> {
     const { rooms: [r], ids: [rid] } = await roomsOf(['u.handle = ?', 'r.slug = ?'], [handle, slug], { limit: 1 });
-    const b = r && await one<any>('SELECT * FROM blocks WHERE room_id = ? AND id = ?', rid, bid);
+    const b = r && await one<any>('SELECT b.*, f.type AS file_type FROM blocks b LEFT JOIN files f ON f.hash = b.file WHERE b.room_id = ? AND b.id = ?', rid, bid);
     if (!b) return null;
     const [prev, next, before, rooms, peers] = await Promise.all([
-      one<any>('SELECT * FROM blocks WHERE room_id = ? AND pos < ? ORDER BY pos DESC LIMIT 1', rid, b.pos),
-      one<any>('SELECT * FROM blocks WHERE room_id = ? AND pos > ? ORDER BY pos LIMIT 1', rid, b.pos),
+      one<any>('SELECT b.*, f.type AS file_type FROM blocks b LEFT JOIN files f ON f.hash = b.file WHERE b.room_id = ? AND b.pos < ? ORDER BY b.pos DESC LIMIT 1', rid, b.pos),
+      one<any>('SELECT b.*, f.type AS file_type FROM blocks b LEFT JOIN files f ON f.hash = b.file WHERE b.room_id = ? AND b.pos > ? ORDER BY b.pos LIMIT 1', rid, b.pos),
       one<{ n: number }>('SELECT COUNT(*) AS n FROM blocks WHERE room_id = ? AND pos < ?', rid, b.pos),
       many<any>(`SELECT c.id, r.slug, r.title, u.handle, u.name FROM blocks c JOIN rooms r ON r.id = c.room_id JOIN users u ON u.id = r.user_id
         WHERE c.via_id = ? AND c.via_handle = ? COLLATE NOCASE AND r.taken_down_at IS NULL AND r.visibility = 'public' AND u.suspended_at IS NULL ORDER BY r.updated_at DESC LIMIT 24`, b.id, handle),

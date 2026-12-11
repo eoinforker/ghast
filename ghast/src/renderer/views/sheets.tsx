@@ -248,13 +248,13 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
       blocked={project.localOnly ? 'Stored on this computer only.' : count ? undefined : 'Add an item before sharing.'}
       team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in to publish a shareable page.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
       extra={<>
-        {hasBoard && <p className="sh-note">Your Board arrangement becomes the page visitors see.</p>}
-        {project.pub && project.pub.how !== 'link' && <Row label="Show process" hint={project.pub.work ? 'Directions and decisions are live on the page.' : 'Include directions and decisions on the public page.'}>
+        {hasBoard && <p className="sh-note">Your Board arrangement becomes the live garden page visitors see.</p>}
+        {project.pub && project.pub.how !== 'link' && <Row label="Show process" hint={project.pub.work ? 'Timeline and notes are live on the page.' : 'Include timeline and notes on the public page.'}>
           {project.pub.work && <button className="btn quiet" onClick={() => call('openExternal', `${project.pub!.url}/process`)}>Open</button>}
           <Toggle label="Show process" on={!!project.pub.work} set={v => { if (!busy) showWork(v); }} />
         </Row>}
       </>}
-      agents={<div className="sh-agents"><p className="sh-note">{project.localOnly ? 'Readable locally via MCP. Nothing leaves this computer.' : 'Connected AI tools can read this collection via MCP. Private items stay out.'}</p>
+      agents={<div className="sh-agents"><p className="sh-note">{project.localOnly ? 'Optional: readable locally via MCP. Nothing leaves this computer.' : 'Optional: connect an AI tool via MCP. Private items stay out.'}</p>
         <div className="row"><button className="btn" onClick={async () => { const n = await call<number>('copyContext', project.name, state.entries.filter(e => e.project === project.name).map(e => e.id)); toast(`${n ?? 0} copied for AI tool`); }}><Icon d={I.agent} size={13} />Copy for AI tool</button></div></div>} />
   );
 

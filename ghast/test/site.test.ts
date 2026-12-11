@@ -118,7 +118,7 @@ describe('website', () => {
     const sketches = pages.flatMap(f => [...read(f).matchAll(/<svg class="sketch"[^>]*>/g)].map(m => [path.relative(pub, f), m[0]]));
     expect(sketches.map(([f]) => f)).toEqual(['index.html']);
     expect(sketches[0][1]).toMatch(/aria-hidden="true"/);
-    expect(read(path.join(pub, 'index.html'))).toMatch(/<h1 id="hero-h">[\s\S]*?<\/h1>\s*<div class="s-obj">[\s\S]*?<span class="s-perch" aria-hidden="true"><svg class="sketch"/);
+    expect(read(path.join(pub, 'index.html'))).toMatch(/<h1 id="hero-h">[\s\S]*?<\/h1>[\s\S]*?<span class="s-perch" aria-hidden="true"><svg class="sketch"/);
     for (const f of pages) {
       const html = read(f), name = path.relative(pub, f);
       expect(html, name).not.toMatch(/<use |<symbol /);
@@ -151,31 +151,30 @@ describe('website', () => {
     expect(home).not.toMatch(/class="cover"|class="coll"|--cover:/);
   });
 
-  it('says both halves, in lower case: keep why you designed it that way, and your reasons add up to your own standards; then the four jobs, each a tile with its sheet', () => {
+  it('leads with a kinetic visual hero, live search + colour wheel, and five interactive product feature cards', () => {
     const home = read(path.join(pub, 'index.html'));
     const words = (h: string) => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    // The hero is one lower-case line, and the line under the object carries the outcome.
+    // Tight two-line headline with inline mood pill, live search bar, and colour wheel filter.
     const h1 = home.match(/<h1 id="hero-h">([\s\S]*?)<\/h1>/)![1];
-    expect(words(h1)).toBe('keep what you love, and why.');
-    expect(words(home.match(/<p class="s-sub"[^>]*>([\s\S]*?)<\/p>/)![1])).toBe('your reasons add up to your own standards.');
-    // What it does: four tiles, in this order, each a button that opens its own sheet, which is on the page without the script.
-    const tiles = [...home.matchAll(/<button type="button" class="tile (t-[a-z]+)" data-sheet="(sh-[a-z]+)"><b>([^<]+)<\/b>[\s\S]*?<span>([^<]+)<\/span><\/button>/g)];
-    expect(tiles.map(t => t[3])).toEqual(['keep the why', 'your standards', 'publish', 'your agents']);
-    for (const [, kind, sheet, , line] of tiles) {
-      expect(line.length, sheet).toBeGreaterThan(20);
-      const dlg = home.match(new RegExp(`<dialog class="sheet ${kind}" id="${sheet}" aria-labelledby="${sheet}-h">[\\s\\S]*?<\\/dialog>`));
-      expect(dlg, sheet).toBeTruthy();
-      expect(dlg![0], sheet).toMatch(/<form method="dialog"><button class="round" aria-label="Close">/);
-      expect(dlg![0], sheet).toMatch(/<figure>[\s\S]*?<img [^>]*alt="[^"]{20,}"/);
-    }
-    // Every page's description says both halves.
+    expect(words(h1)).toBe('Find and keep what catches your eye');
+    expect(home).toMatch(/data-hero-search[\s\S]*?data-hero-input[\s\S]*?data-hero-colour/);
+    expect(home).toMatch(/<a class="hero-cta" href="\/download\/" data-get/);
+    // Five interactive product feature cards in "Build your world, your way".
+    const world = home.match(/<section class="s-world"[\s\S]*?<\/section>/)![0];
+    const cards = [...world.matchAll(/<article class="world-card"[\s\S]*?<h3>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)];
+    expect(cards.map(c => c[1])).toEqual(['Search by colour', 'Save from anywhere', 'Organise in grids or boards', 'Hide AI', '10 GB synced, free forever']);
+    for (const [, title, line] of cards) expect(line.length, title).toBeGreaterThan(20);
+    // Collector-first guardrails: no standards/dead_ends/chosen/dropped jargon on the home page, and zero em dashes across the site.
+    expect(home).not.toMatch(/get_standards|dead_ends|pile-status|\(chosen\)|\(exploring\)|\(dropped\)/i);
+    for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/—|&mdash;/);
+    // Core page descriptions highlight collecting, freeform boards, and live digital gardens.
     for (const f of ['index.html', 'manifesto/index.html']) {
       const d = read(path.join(pub, f)).match(/<meta name="description" content="([^"]+)">/)![1];
-      expect(d, f).toMatch(/\bwhy\b/i); expect(d, f).toMatch(/standards/i);
+      expect(d, f).toMatch(/collect/i); expect(d, f).toMatch(/boards/i); expect(d, f).toMatch(/gardens/i);
     }
   });
 
-  it('works the example project’s standards out exactly as the app does, and says on the home page what the Standards page does without promising more', async () => {
+  it('works the example project’s standards out exactly as the app does, and describes boards truthfully on the home page', async () => {
     const { buildMemory } = await import('../src/core/memory');
     const made = JSON.parse(fs.readFileSync(path.join(site, 'src', 'standards.json'), 'utf8'));
     const { pictures } = JSON.parse(fs.readFileSync(path.join(site, 'src', 'covers.json'), 'utf8'));
@@ -190,53 +189,46 @@ describe('website', () => {
     expect(made.rejected.map((r: any) => [r.what, r.why])).toEqual(m.rejected.map(r => [r.what, r.why]));
     expect(made.palette.map((s: any) => s.hex)).toEqual(m.palette.map(s => s.hex));
     expect(made.type.map((t: any) => t.name)).toEqual(m.type.map(t => t.name));
-    // The home page's standards sheet says what the built Standards page does, and nothing that is not built.
+    // The home page's boards card describes what the built app does, and nothing that is not built.
     const home = read(path.join(pub, 'index.html'));
-    const sheet = home.match(/<dialog class="sheet t-std" id="sh-std"[\s\S]*?<\/dialog>/)![0];
-    expect(sheet).toMatch(/correct a line, publish it as a room, or export it as markdown\./);
-    expect(sheet).not.toMatch(/next thing|coming|soon|being built/i);
+    const card = home.match(/<article class="world-card"[^>]*data-layout-card[\s\S]*?<\/article>/)![0];
+    expect(card).toMatch(/freeform spatial board/);
+    expect(card).toMatch(/timeline snapshots/);
+    expect(card).not.toMatch(/next thing|coming|soon|being built/i);
   });
 
-  it('publishes the communal way: private until published, a room that looks like the work, and nobody counted', () => {
+  it('publishes the communal way: private by default, live gardens with interactive preview, and nobody counted', () => {
     const home = read(path.join(pub, 'index.html'));
-    const sheet = home.match(/<dialog class="sheet t-pub" id="sh-pub"[\s\S]*?<\/dialog>/)![0];
-    expect(sheet).toMatch(/a room is a page that looks like the work/);
-    expect(sheet).toMatch(/everything is private until you publish it/);
+    const gardens = home.match(/<section class="s-gardens"[\s\S]*?<\/section>/)![0];
+    expect(gardens).toMatch(/Private by default/);
+    expect(gardens).toMatch(/Publish any collection or board/);
+    expect(gardens).toMatch(/<dialog class="sheet garden-sheet" id="garden-preview"/);
     // Following, credit and comments are never shown as if they were there.
     expect(home.replace(/<a class="by"[^>]*>[^<]*<\/a>/g, '')).not.toMatch(/\bfollowers\b|\bfollowing\b|\bcomments\b|\blikes\b/i);
     // No feed, no likes, no counts of people, anywhere on the site.
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/\b\d[\d,]*\+?\s+(people|designers|followers|members|users|creators|teams)\b/i);
   });
 
-  it('speaks to designers and artists, and says only once, near the end, that it is open to anyone who collects, builds a brand or follows their own eye', () => {
+  it('stays product-first on the home page with zero museum-catalog credit essays or boilerplate stanzas', () => {
     const home = read(path.join(pub, 'index.html'));
-    const text = home.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    expect(text.match(/open to anyone who collects/g)).toHaveLength(1);
-    const verse = home.match(/<section class="s-stanza"[\s\S]*?<\/section>/)![0];
-    expect(verse.replace(/<br>/g, ' ')).toMatch(/made for designers and artists\. open to anyone who collects, builds a brand of their own or follows their own eye\./);
-    expect(home.indexOf('class="s-stanza"')).toBeGreaterThan(home.indexOf('class="s-does"'));
+    expect(home).not.toMatch(/the lines under their work are ours|in the button, 12 matcha/i);
+    expect(home).not.toMatch(/class="s-(?:row|gal|rel|find|stanza|does)"/);
   });
 
-  it('shows the app itself in the sheets, in both themes, and credits every photograph and every guest', () => {
+  it('ships dark-theme app shots where used, and credits every photograph and guest in CREDITS.md and /colophon/', () => {
     const home = read(path.join(pub, 'index.html'));
     for (const f of pages) for (const m of read(f).matchAll(/src="\/shots\/([\w-]+)-light\.webp"/g)) expect(read(f), m[1]).toContain(`srcset="/shots/${m[1]}-dark.webp"`);
-    // Each sheet shows the real app, or what it hands an agent.
-    for (const id of ['sh-keep', 'sh-std', 'sh-pub', 'sh-agt']) expect(home.match(new RegExp(`id="${id}"[\\s\\S]*?<\\/dialog>`))![0], id).toMatch(/src="\/shots\/(block|evolution|web-room|agent)(-light)?\.webp"/);
     // The photographs are credited, on the colophon and beside the files.
     const credits = read(path.join(pub, 'photos', 'CREDITS.md')), colophon = read(path.join(pub, 'colophon', 'index.html'));
     for (const f of pages) for (const m of read(f).matchAll(/src="\/photos\/([\w-]+\.\w+)"/g)) {
       expect(credits, m[1]).toContain('`' + m[1] + '`');
       expect(colophon, m[1]).toMatch(/metmuseum\.org/);
     }
-    // Guests' work is theirs: every piece names its maker with a link out to them, and is listed in its own credits.
+    // Every guest work shown on the home page is listed in photos/guests/CREDITS.md.
     const guests = read(path.join(pub, 'photos', 'guests', 'CREDITS.md'));
     const pieces = [...home.matchAll(/(?:src|poster)="\/photos\/guests\/([\w-]+)\.(?:webp|mp4)"/g)].map(m => m[1]);
     expect(pieces.length).toBeGreaterThan(5);
     for (const g of new Set(pieces)) expect(guests, g).toContain(g);
-    for (const fig of home.matchAll(/<figure class="(?:cap|wk)"[^>]*>[\s\S]*?<\/figure>/g)) {
-      if (!/\/photos\/guests\//.test(fig[0])) continue;
-      expect(fig[0]).toMatch(/<a class="by" href="https:\/\/[\w.-]+[^"]*">(Carlos Bocai|Sofiia Matsiutsia)<\/a>/);
-    }
   });
 
   it('prints no address that is somebody’s own, and takes the service’s from the build', () => {
@@ -310,45 +302,28 @@ describe('website', () => {
     for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in ABC Diatype for what Ghast says, Allo for the interface, and ABC Gramercy Fine for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
   });
 
-  it('draws the example from the archive Ghast ships with: its whys are the designer’s own, a guest’s line is said to be ours, and every picture on the page is real', () => {
+  it('uses only real credited photographs and guest works on the home page, with no numbered labels or raw hex codes', () => {
     const home = read(path.join(pub, 'index.html'));
     const entries = JSON.parse(fs.readFileSync(path.join(site, '..', 'Resources', 'Demo', 'entries.json'), 'utf8')).filter((e: { project: string }) => e.project === 'Glasshouse');
-    const unesc = (t: string) => t.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&rsquo;/g, '’');
-    const written = new Set(entries.flatMap((e: { kind: string; rationale: string; body: string }) => [e.rationale, e.kind === 'decision' ? e.body : '']).filter(Boolean));
-    // Under a work the example keeps, the italic is the line a person wrote on it. Under a guest's work, the
-    // section says plainly that the lines are ours.
-    const works = [...home.matchAll(/<figure class="wk"[^>]*>([\s\S]*?)<\/figure>/g)].map(m => m[1]);
-    expect(works.length).toBeGreaterThanOrEqual(8);
-    let ours = 0;
-    for (const w of works) {
-      const why = unesc(w.match(/<i class="why">([^<]+)<\/i>/)![1]);
-      // A guest's piece, one of the owner's photographs (photos/forker-*), or a modern work or a picture from orbit
-      // (photos/, credited in works.json): the line under it is ours.
-      if (/\/photos\//.test(w)) { ours++; continue; }
-      expect(written.has(why), why).toBe(true);
-    }
-    if (ours) expect(home).toMatch(/the lines under their work are ours/);
-    // The why typed in the captures row is a real human line kept with its photograph.
-    const typed = home.match(/<i class="why" data-type-why>([^<]+)<\/i>/)![1];
-    expect(unesc(typed).trim().length, typed).toBeGreaterThanOrEqual(20);
-    // Every picture on the home page is real: a work the example keeps (shots/ex-), a credited photograph or guest's
-    // piece (photos/), or the app as it is built (shots/).
+    // Every picture on the home page is real: a credited photograph or guest's piece (photos/), or an app shot (shots/).
     const credits = read(path.join(pub, 'photos', 'CREDITS.md'));
+    const guests = read(path.join(pub, 'photos', 'guests', 'CREDITS.md'));
     const pics = [...home.matchAll(/<img[^>]*\bsrc="([^"]+)"|<source srcset="([^"]+)"|\bposter="([^"]+)"/g)].map(m => m[1] || m[2] || m[3]);
+    expect(pics.length).toBeGreaterThanOrEqual(25);
     for (const src of pics) {
       if (src.startsWith('/shots/ex-')) { expect(entries.some((e: any) => e.imageFile === `demo-${src.slice(10, -5)}.jpg`), src).toBe(true); continue; }
-      if (src.startsWith('/photos/guests/')) continue;
+      if (src.startsWith('/photos/guests/')) { expect(guests, src).toContain(src.slice(15).replace(/\.\w+$/, '')); continue; }
       if (src.startsWith('/photos/')) { expect(credits, src).toContain('`' + src.slice(8) + '`'); continue; }
       expect(src, 'a picture of the app').toMatch(/^\/shots\/(blocks|evolution|block|themes|web-room|agent)(-light|-dark)?\.webp$/);
     }
-    // No made-up screens and no generated tells: no numbered labels, no counts of reasons, no hex codes.
+    // No made-up screens and no generated tells: no numbered labels, no counts of reasons, no hex codes in visible copy.
     const text = home.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
     expect(text).not.toMatch(/\b0[1-9]\b|Said in \d|Named in \d|lately on/);
     expect(text).not.toMatch(/#[0-9a-f]{6}\b/i);
     expect(home).not.toMatch(/Umbrella/);
   });
 
-  it('keeps everything still for people who ask for less, gives the moving gallery a pause, and reads without the script', () => {
+  it('keeps everything still for people who ask for less, avoids infinite marquees, and reads without the script', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, ''), js = read(path.join(pub, 'assets', 'site.js'));
     const hcss = read(path.join(pub, 'assets', 'home.css')).replace(/\/\*[\s\S]*?\*\//g, ''), hjs = read(path.join(pub, 'assets', 'home.js'));
     // The site's fades are only switched on under html.motion, which the scripts set only when motion is not reduced.
@@ -359,18 +334,16 @@ describe('website', () => {
     }
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none !important/);
     expect(hcss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
-    // The gallery moves on its own, so it has a pause: hidden without the script, shown and pressed by it.
+    // No autonomous infinite marquee: user-controlled carousels and tabs instead.
     const home = read(path.join(pub, 'index.html'));
-    expect(home).toMatch(/<button type="button" class="s-pause" data-pause hidden>pause motion<\/button>/);
-    expect(hjs).toMatch(/pause\.hidden = false;/);
-    expect(hjs).toMatch(/pause\.setAttribute\('aria-pressed', paused \? 'true' : 'false'\);/);
-    expect(home).toMatch(/<div class="s-loop" data-loop tabindex="0" aria-label="[^"]+arrow keys[^"]*">/);
+    expect(home).not.toMatch(/class="s-loop"|data-loop/);
     // Films never start by themselves without the script, and are still under reduced motion: muted, with a poster.
     // (The pour inside the big button is decoration, hidden from screen readers; every other film is named.)
     for (const v of home.matchAll(/<video[^>]*>/g)) { expect(v[0]).not.toMatch(/autoplay/); expect(v[0]).toMatch(/\bmuted\b/); expect(v[0]).toMatch(/poster="/); expect(v[0]).toMatch(/aria-label="|aria-hidden="true"/); }
-    // Without the script the words that are typed are in the page already: the why and the search.
-    expect(home).toMatch(/<i class="why" data-type-why>[^<]{20,}<\/i>/);
-    expect(home).toMatch(/<span data-q>[^<]{10,}<\/span>/);
+    // Without the script, hero search, feature cards, garden cards, and exhibit titles are all present in static HTML.
+    expect(home).toMatch(/id="hero-q"[^>]*placeholder="Search by colour, mood, or note"/);
+    expect(home).toMatch(/data-garden-open/);
+    expect(home).toMatch(/data-ex-pick="after-rain"/);
     // The theme: System, Light or Dark from the footer, remembered, and set before the page is drawn.
     for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<select data-theme-pick aria-label="Theme"><option value="system">System<\/option><option value="light">Light<\/option><option value="dark">Dark<\/option><\/select>/);
     expect(home).toMatch(/<script>\(function\(r\)\{r\.classList\.add\('js'\);try\{var t=localStorage\.getItem\('ghast-theme'\)/);
@@ -468,21 +441,24 @@ describe('website', () => {
     expect(css).toMatch(/@view-transition \{ navigation: auto; \}/);
     expect(js).toMatch(/if \(doc\.startViewTransition && !still\) doc\.startViewTransition\(swap\); else swap\(\);/);
     expect(css).toMatch(/\.motion\.swapping::view-transition-old\(root\), \.motion\.swapping::view-transition-new\(root\) \{ animation: none; \}/);
-    // The wall of references: every work with its line of why.
-    const wall = home.match(/<section class="s-gal"[\s\S]*?<\/section>/)![0];
-    expect([...wall.matchAll(/<figure class="wk"[^>]*>[\s\S]*?<i class="why">[^<]+<\/i>[\s\S]*?<\/figure>/g)].length).toBeGreaterThanOrEqual(8);
+    // Public gardens and full-bleed visual moment: crisp counts and zero hover transforms in home.css.
+    const gardens = home.match(/<section class="s-gardens"[\s\S]*?<\/section>/)![0];
+    expect([...gardens.matchAll(/<article class="garden-card"/g)]).toHaveLength(4);
+    const exhibit = home.match(/<section class="s-exhibit"[\s\S]*?<\/section>/)![0];
+    expect([...exhibit.matchAll(/<img class="ex-bg/g)]).toHaveLength(3);
   });
 
-  it('opens on the hero, then what it does (a glimpse of the app behind each tile), the one line, then the captures row: references kept with a line of why, labelled in brackets', () => {
+  it('flows through five crisp visual sections (hero, world carousel, live gardens, full-bleed moment, closing call) with zero hover transforms in home.css', () => {
     const home = read(path.join(pub, 'index.html'));
     const sections = [...home.matchAll(/<section class="([\w -]+)"/g)].map(m => m[1]);
-    expect(sections.slice(0, 4)).toEqual(['s-hero', 's-does', 's-say', 's-row']);
-    const row = home.match(/<section class="s-row"[\s\S]*?<\/section>/)![0];
-    const labels = [...row.matchAll(/<figcaption>\(([a-z ]+)\)(?: <a class="by"[^>]*>[^<]+<\/a>)?<\/figcaption>/g)].map(m => m[1]);
-    expect(labels.length).toBeGreaterThanOrEqual(8);
-    // Brackets name what a thing is, in a word or two, never a count or a code.
-    for (const l of labels) expect(l.split(' ').length, l).toBeLessThanOrEqual(2);
-    expect(row).toMatch(/role="list" aria-label="References, kept with a line of why"/);
+    expect(sections).toEqual(['s-hero', 's-world', 's-gardens', 's-exhibit', 's-call']);
+    const hcss = read(path.join(pub, 'assets', 'home.css')).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(hcss).not.toMatch(/gradient\(|backdrop-filter|filter:\s*blur/);
+    for (const rule of hcss.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/^\s*(from|to|\d+%)/.test(rule[1]) && /:hover|:active/.test(rule[1])) {
+        expect(rule[2], rule[1]).not.toMatch(/transform|translate|scale/);
+      }
+    }
   });
 
   it('keeps every page in reach on a phone, and the bar calm on a computer', () => {
@@ -583,13 +559,10 @@ describe('website', () => {
 
   // The same check as site/scripts/overflow.cjs, where a Chromium is to hand (it is skipped where none is).
   const { browser, check } = require(path.join(site, 'scripts', 'overflow.cjs'));
-  // The home page says each idea once: one statement from the manifesto (the rest is on /manifesto/), the app shown
-  // large, the four jobs with together folded into publishing, the film behind a small card, one last call. That is
-  // about 8,860px at 1440, down from 12,853 when the site was measured against its references (docs/GAPS-SITE.md) and
-  // 10,934 before this cut. 9,000 is the ceiling: past it, cut, not pad.
-  it.skipIf(!browser())('never scrolls sideways, at any width from 320 to 1440, and the home page stays under 9,000px at 1440', async () => {
+  // The redesigned five-section visual-first home page stays tight and kinetic, well under 6,000px at 1440px.
+  it.skipIf(!browser())('never scrolls sideways, at any width from 320 to 1440, and the home page stays under 6,000px at 1440', async () => {
     const { problems, heights } = await check({ schemes: ['light'] });
     expect(problems).toEqual([]);
-    expect(heights[1440]).toBeLessThan(9000);
+    expect(heights[1440]).toBeLessThan(6000);
   }, 300_000);
 });

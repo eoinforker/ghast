@@ -58,7 +58,7 @@ function gridHero(id: string): HTMLElement | null {
   if (typeof document === 'undefined' || typeof CSS === 'undefined') return null;
   const esc = CSS.escape(id);
   const el = document.querySelector<HTMLElement>(
-    `.content .block[data-id="${esc}"] .b-pic > img, .content .thumb[data-id="${esc}"] .pic > img`,
+    `.content .block[data-id="${esc}"] .b-pic img, .content .block[data-id="${esc}"] .b-pic video, .content .thumb[data-id="${esc}"] .pic img, .content .thumb[data-id="${esc}"] .pic video`,
   );
   if (!el) return null;
   const r = el.getBoundingClientRect();
@@ -69,7 +69,7 @@ function gridHero(id: string): HTMLElement | null {
 function stageHero(): HTMLElement | null {
   if (typeof document === 'undefined') return null;
   return document.querySelector<HTMLElement>(
-    '.focus-stage .zoomer > img, .focus-stage > img, .focus-stage .player-still > img',
+    '.focus-stage .zoomer > img, .focus-stage > img, .focus-stage .player-still > img, .focus-stage video',
   );
 }
 

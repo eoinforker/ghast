@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { firstStandard } from '../../core/firstrun';
 import { Appearance } from '../../core/look';
-import { addOwn, cleanEdits } from '../../core/memory';
 import { startersFor } from '../../core/starters';
-import { Entry, iso, validProjectName } from '../../core/types';
+import { Entry, validProjectName } from '../../core/types';
 import { AppState, call, media, onWeb } from '../api';
 import { Icon, Mark } from '../parts';
 import './onboarding.css';
@@ -110,7 +109,6 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
   const [done, setDone] = useState(false);
   const [why, setWhy] = useState('');
   const [over, setOver] = useState(false);
-  const [offerKept, setOfferKept] = useState(false);
   const pool = usePool(state);
   const box = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -216,17 +214,6 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
       const made = await call<Entry | null>('keepPicture', project, f?.name ?? `${work.title || 'Item'}.${ext}`, bytes, type, w);
       if (made) { k.id = made.id; setKept(list => list.map(x => x === k ? { ...k } : x)); }
     } catch { /* it is shown here all the same; the project says what was kept */ }
-  };
-
-  const whys = kept.map(k => k.why).filter(Boolean);
-  const standard = useMemo(() => step === 'standard' ? firstStandard(project, whys) : null, [step, project, whys.join('\n')]);
-  const [offerText, setOfferText] = useState('');
-  useEffect(() => { if (standard?.offered) { setOfferText(standard.text); setOfferKept(false); } }, [standard?.text, standard?.offered]);
-  const keepOffered = async () => {
-    const clean = (offerText || standard?.text || '').trim();
-    if (!clean) return;
-    await call('saveSettings', { memory: addOwn(cleanEdits(state.settings.memory), clean, iso(new Date()), project) });
-    setOfferKept(true);
   };
 
   // Craft-matched starters: Visual collections blend curated classic prints from the example pool; every other craft gets bespoke studies.
@@ -360,7 +347,7 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
         {step === 'capture' && (
           <section className="fr-capture">
             <div className="fr-cap-head">
-              <h1 tabIndex={-1}>{n ? ['', 'one why kept.', 'two whys kept.', 'three whys kept.'][Math.min(n, 3)] : 'pick what catches your eye.'}</h1>
+              <h1 tabIndex={-1}>{n ? ['', '1 saved.', '2 saved.', '3 saved.'][Math.min(n, 3)] : 'pick what catches your eye.'}</h1>
               {!cur && (
                 <p className="fr-sub">
                   Choose a starter for <b>{project}</b>, drop an image, paste, or{' '}
@@ -379,9 +366,9 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                     </button>
                   ))}
                 </div>
-                {/* Once something is kept there is always a way on, whether or not another is picked. */}
+                {/* Once something is saved there is always a way on, whether or not another is picked. */}
                 {n > 0 && <div className="fr-acts fr-enough">
-                  {n >= 2 ? <button type="button" className="fr-btn" onClick={() => go('standard')}>See what they add up to</button> : <button type="button" className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
+                  <button type="button" className={n >= 2 ? 'fr-btn' : 'fr-link'} onClick={() => go('standard')}>Continue</button>
                 </div>}
               </div>
             ) : (
@@ -389,21 +376,20 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
                 <figure className="fr-land"><img src={cur.work.src} alt={cur.work.title} /></figure>
                 <div className="fr-side">
                   <p className="fr-item-title">{cur.work.title}</p>
-                  {done ? <p className="fr-said">{kept[kept.length - 1]?.why || <span className="quiet">Kept in {project}.</span>}</p>
+                  {done ? <p className="fr-said">{kept[kept.length - 1]?.why || <span className="quiet">Saved to {project}.</span>}</p>
                     : <>
                       <label className="sr" htmlFor="fr-why">Add a note (optional)</label>
-                      <textarea id="fr-why" rows={3} placeholder={cur.work.hint ? `Optional note — e.g. ${cur.work.hint}` : 'Add a line if you like (optional)'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} />
-                      <span className="fr-enter-hint">Press Enter to keep — a note is always optional</span>
+                      <textarea id="fr-why" rows={3} placeholder={cur.work.hint ? `Optional note — e.g. ${cur.work.hint}` : 'Add a note (optional)'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} />
+                      <span className="fr-enter-hint">Press Enter to save — a note is always optional</span>
                     </>}
                   {done ? (
                     <div className="fr-acts fr-pin-bottom">
-                      {n < 3 && <button type="button" className={n >= 2 ? 'fr-soft-pill' : 'fr-btn'} onClick={() => { setCur(null); setDone(false); }}>Keep another</button>}
-                      {n >= 2 && <button type="button" className="fr-btn" onClick={() => go('standard')}>See what they add up to</button>}
-                      {n < 2 && <button type="button" className="fr-link" onClick={() => go('standard')}>That’s enough</button>}
+                      {n < 3 && <button type="button" className={n >= 2 ? 'fr-soft-pill' : 'fr-btn'} onClick={() => { setCur(null); setDone(false); }}>Save another</button>}
+                      <button type="button" className={n >= 2 ? 'fr-btn' : 'fr-link'} onClick={() => go('standard')}>Continue</button>
                     </div>
                   ) : (
                     <div className="fr-acts fr-pin-bottom">
-                      <button type="button" className="fr-btn" onClick={keep}>Keep</button>
+                      <button type="button" className="fr-btn" onClick={keep}>Save</button>
                       <button type="button" className="fr-link" onClick={() => setCur(null)}>Another item</button>
                     </div>
                   )}
@@ -422,24 +408,13 @@ export function FirstRun({ state, welcome, onAccount, onDone }: { state: AppStat
 
         {step === 'standard' && (
           <section className="fr-std">
-            {standard && !standard.offered ? (
-              <><p className="fr-lbl">Your first principle</p><h1 className="fr-line" tabIndex={-1}>{standard.text}</h1><p className="fr-from">Emerged from {standard.from} notes in {project}</p></>
-            ) : standard?.offered ? (
-              <>
-                <p className="fr-lbl">These {standard.from} notes share a thread. Keep it as a principle?</p>
-                {offerKept
-                  ? <><h1 className="fr-line" tabIndex={-1}>{offerText || standard.text}</h1><p className="fr-from">Kept in {project}’s Standards</p></>
-                  : <>
-                    <h1 className="sr" tabIndex={-1}>Make it a principle</h1>
-                    <textarea className="fr-offer-edit" rows={2} aria-label="Principle wording" value={offerText} onChange={e => setOfferText(e.target.value)} />
-                    <div className="fr-acts"><button type="button" className="fr-soft-pill" disabled={!offerText.trim()} onClick={keepOffered}>Make it a principle</button></div>
-                  </>}
-              </>
-            ) : whys.length ? (
-              <><p className="fr-lbl">First note kept</p><h1 className="fr-line" tabIndex={-1}>{whys[0]}</h1><p className="fr-from">Add more notes whenever you want, and patterns will start to surface in {project}.</p></>
-            ) : (
-              <><p className="fr-lbl">Your space is open</p><h1 className="fr-line" tabIndex={-1}>{project} is set up.</h1><p className="fr-from">Save anything freely. Add a short note whenever something clicks — never required.</p></>
-            )}
+            <p className="fr-lbl">{project}</p>
+            <h1 className="fr-line" tabIndex={-1}>Your collection is ready.</h1>
+            <p className="fr-from">
+              {kept.length
+                ? `${kept.length} item${kept.length === 1 ? '' : 's'} saved to ${project}. Publish as a live garden anytime.`
+                : 'Drop photos, looping clips, links, or notes — publish as a live garden anytime.'}
+            </p>
 
             {kept.length > 0 && (
               <div className="fr-kept">

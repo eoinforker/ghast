@@ -124,6 +124,61 @@ describe('service: the profile', () => {
     expect(page).toContain('<meta name="robots" content="noindex">');
     expect((await call('GET', '/jon')).data).toContain('href="/jon?show=kept"');
   });
+
+  it('renders collector copy, clean profile masthead without duplicate prints, video covers, and sticky lightbox', async () => {
+    const { call, mira } = await make();
+    const mp4 = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    const vidHash = createHash('sha256').update(mp4).digest('hex');
+    const up = await call('PUT', `/api/files/${vidHash}`, mp4, mira);
+    // PUT with image/png helper won't sniff as video? Actually app.ts sniffs bytes directly!
+    expect(up.status).toBe(200);
+    await call('PUT', '/api/rooms/motion', {
+      title: 'Motion study',
+      what: 'project',
+      blocks: [
+        { id: 'v1', title: 'Looping clip', kind: 'recording', file: vidHash, link: 'https://example.com/reel' },
+      ],
+    }, mira);
+
+    // Explore page: collector copy, Garden badge kept, no Standards badge, video cover rendered as muted looping <video>
+    const explore = (await call('GET', '/')).data as string;
+    expect(explore).toContain('Public collections and digital gardens. Everything else stays private.');
+    expect(explore).toContain('Collected with Ghast. Free forever, private until published.');
+    expect(explore).toContain('<span class="kind-tag">Garden</span>');
+    expect(explore).not.toContain('<span class="kind-tag">Standards</span>');
+    expect(explore).toContain(`<video src="/files/${vidHash}" muted loop playsinline autoplay`);
+
+    // Profile page: no redundant .prints thumbnail strip in header, Share pill present, inline collection count on Collections tab
+    const prof = (await call('GET', '/mira')).data as string;
+    const headerHtml = /<header class="pf"[\s\S]*?<\/header>/.exec(prof)![0];
+    expect(headerHtml).not.toContain('class="prints');
+    expect(headerHtml).toContain('href="#share-profile">Share</a>');
+    expect(prof).toContain('id="share-profile"');
+    expect(prof).toContain('data-count="2">Collections</a>');
+
+    // Room page with notes (brand has 1 note) vs room page without notes (motion has 0 notes)
+    const brandRoom = (await call('GET', '/mira/brand')).data as string;
+    expect(brandRoom).toContain('<span class="label">Notes</span><b>1</b>');
+    expect(brandRoom).not.toContain('<span class="label">Whys</span>');
+    expect(brandRoom).toContain('>Report</a>');
+    expect(brandRoom).not.toContain('Report this room');
+    expect(brandRoom).toContain('>View details</a>');
+    expect(brandRoom).not.toContain('Open block page');
+    expect(brandRoom).toContain('<span class="lb-count">1 / 2</span>');
+    expect(brandRoom).toContain('position:sticky;top:0');
+    expect(brandRoom).toContain('@media(max-width:390px)');
+    expect(brandRoom).toContain('.pub-board-phone .pub-board-hint a{display:inline-flex');
+
+    const motionRoom = (await call('GET', '/mira/motion')).data as string;
+    expect(motionRoom).not.toContain('<span class="label">Notes</span>');
+    expect(motionRoom).toContain(`<video src="/files/${vidHash}" muted loop playsinline autoplay`);
+
+    // Item detail page: Open source ↗ CTA and video player controls
+    const detail = (await call('GET', '/mira/motion/v1')).data as string;
+    expect(detail).toContain('>Open source ↗</a>');
+    expect(detail).not.toContain('Open the real thing');
+    expect(detail).toContain(`<video src="/files/${vidHash}" muted loop playsinline autoplay controls`);
+  });
 });
 
 describe('service: a block of yours was connected', () => {

@@ -82,11 +82,9 @@ export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount
         <Seg label="Theme" value={isCustom ? '' as any : (state.settings.appearance ?? 'system')} options={APPEARANCES} set={a => call('saveSettings', { appearance: a })} />
       </div>
       {state.account && store && <div className="pop-line storage-line"><span>Storage</span><em>{size(store.used)} of {size(store.included)}</em></div>}
-      {/* AI tools are for a computer: on a phone there is nothing to connect them to. */}
-      {!phone && onAgents && <button className="pop-row you-ai" onClick={onAgents}><span>AI tools</span><em>What Claude or Cursor reads</em></button>}
       {/* In a browser on a computer, the app that captures the screen is one link away; a phone has no use for it. */}
       {onWeb && !phone && downloadPage() && <a className="pop-row you-get" href={downloadPage()!} target="_blank" rel="noopener noreferrer"><span>Get the desktop app</span></a>}
-      <button className="pop-row" onClick={onSettings}><span>Settings</span><em>{phone ? 'Account and archive' : 'Capture, archive and account'}</em></button>
+      <button className="pop-row" onClick={onSettings}><span>Settings</span><em>{phone ? 'Account and archive' : 'Theme, archive, AI tools and account'}</em></button>
       {state.account
         ? <button className="pop-row" onClick={async () => { await call('signOut'); onClose(); toast('Signed out'); }}><span>Sign out</span></button>
         : <button className="pop-row" onClick={onAccount}><span>{state.sessionEnded ? 'Signed out elsewhere. Sign in' : 'Sign in to sync and share'}</span></button>}

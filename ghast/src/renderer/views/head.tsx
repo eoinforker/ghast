@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { cleanEdits } from '../../core/memory';
 import { roomsOf } from '../../core/rooms';
 import { StdDeadEnd, Standards as Doc, buildStandards, deadEndKind } from '../../core/standards';
-import { Entry, ProjectMeta, hasWhy } from '../../core/types';
+import { Entry, ProjectMeta } from '../../core/types';
 import { AppState } from '../api';
 import { Block, Empty, Icon, press } from '../parts';
 
@@ -16,51 +16,50 @@ export function useStandards(state: AppState | null, scope: string | null): Doc 
 }
 
 /**
- * The head of a project: its name set large in the person's own capitalisation, its description in the serif, one quiet line of
- * facts, and, set quietly to the side, the standards its whys add up to. A standard is a way into the grid: choosing it
- * shows only the captures behind it.
+ * The head of a collection: its name, item count, optional description,
+ * extracted palette swatches (click any colour to filter in Search), and Share / Live garden pill.
  */
-export function ProjectHead({ meta, entries, doc, only, onStandard, onAbout, onStandards, onBoard, onShare }: {
+export function ProjectHead({ meta, entries, doc, onAbout, onStandards, onColor, onShare }: {
   meta: ProjectMeta; entries: Entry[]; doc: Doc; only?: string | null;
-  onStandard: (label: string, ids: string[]) => void; onAbout: () => void;
-  onStandards?: () => void; onBoard?: () => void; onShare?: () => void;
+  onStandard?: (label: string, ids: string[]) => void; onAbout: () => void;
+  onStandards?: () => void; onBoard?: () => void; onColor?: (hex: string) => void; onShare?: () => void;
 }) {
-  const kept = entries.length, whys = entries.filter(hasWhy).length;
-  const facts = [kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty', ...(kept && whys ? [`${whys.toLocaleString()} noted`] : [])].join(' · ');
-  const standards = doc.principles.filter(p => !p.struck && p.cites.length).slice(0, 3);
+  const kept = entries.length;
+  const facts = kept ? `${kept.toLocaleString()} item${kept === 1 ? '' : 's'}` : 'Empty';
   const swatches = doc.palette.slice(0, 5);
-  const showTaste = kept >= 2 && (swatches.length > 0 || standards.length > 0 || (!meta.example && !!onShare));
+  const showTaste = kept >= 1 && (swatches.length > 0 || (!meta.example && !!onShare));
   return (
     <header className="head proj-head">
       <div className="head-main">
         <div className="head-row">
-          <h1 className="head-name"><span>{meta.name}</span>{meta.example && <em className="ex-tag" title="This project came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
+          <h1 className="head-name"><span>{meta.name}</span>{meta.example && <em className="ex-tag" title="This collection came with Ghast, to look around in. It is not counted as your work.">Example</em>}</h1>
           <p className="head-meta">{facts}</p>
           {!meta.about && (
-            <button type="button" className="head-about none" aria-label="Add a project description" onClick={onAbout}>Add description</button>
+            <button type="button" className="head-about none" aria-label="Add a collection description" onClick={onAbout}>Add description</button>
           )}
         </div>
-        {meta.about && <p className="head-about" {...press(onAbout, `About this project: ${meta.about}. Change it`)}>{meta.about}</p>}
+        {meta.about && <p className="head-about" {...press(onAbout, `About this collection: ${meta.about}. Change it`)}>{meta.about}</p>}
         {showTaste && (
-          <div className="taste-strip" role="group" aria-label="Project taste and garden">
+          <div className="taste-strip" role="group" aria-label="Collection palette and sharing">
             {swatches.length > 0 && (
-              <button type="button" className="ts-pal" onClick={onStandards} title="View extracted palette in Standards">
-                {swatches.map(s => <i key={s.hex} style={{ background: s.hex }} />)}
-              </button>
-            )}
-            {standards.length > 0 && (
-              <button type="button" className="ts-pill" onClick={onStandards}>
-                {`${standards.length} principle${standards.length === 1 ? '' : 's'}`}
-              </button>
+              <div className="ts-pal" role="group" aria-label="Extracted palette">
+                {swatches.map(s => (
+                  <button
+                    key={s.hex}
+                    type="button"
+                    className="ts-sw"
+                    style={{ background: s.hex }}
+                    title={`Search ${s.hex}`}
+                    aria-label={`Search colour ${s.hex}`}
+                    onClick={() => onColor ? onColor(s.hex) : onStandards?.()}
+                  />
+                ))}
+              </div>
             )}
             {!meta.example && onShare && <button type="button" className="ts-pill" onClick={onShare}>{meta.pub ? 'Live garden' : 'Share'}</button>}
           </div>
         )}
       </div>
-      {standards.length > 0 && <aside className="head-std" aria-label="Standards from your whys">
-        <h2><b>Standards</b> from your whys</h2>
-        <ul>{standards.map(p => <li key={p.key}><button className={only === p.text ? 'on' : ''} aria-pressed={only === p.text} onClick={() => onStandard(p.text, p.cites.map(c => c.id))}>{p.text}</button></li>)}</ul>
-      </aside>}
     </header>
   );
 }
