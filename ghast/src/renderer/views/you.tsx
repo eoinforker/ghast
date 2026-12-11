@@ -89,16 +89,13 @@ export function YouMenu({ state, update, shelfNew, onPage, onSettings, onAccount
           </span>
           <Icon d={I.right} size={13} />
         </button>
-        <div className="you-head-acts">
-          {profileUrl && (
+        {profileUrl && (
+          <div className="you-head-acts">
             <button type="button" className="pf-circle-btn you-circle-btn" onClick={copyProfile} aria-label="Share profile link" title="Share link">
               <Icon d={I.share} size={16} />
             </button>
-          )}
-          <button type="button" className="pf-circle-btn you-circle-btn" onClick={onSettings} aria-label="Settings" title="Settings">
-            <Icon d={I.gear} size={16} />
-          </button>
-        </div>
+          </div>
+        )}
       </div>
       {update && <div className="pop-line update"><span>{update.text}</span><button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button></div>}
       <div className="pop-line theme-line">

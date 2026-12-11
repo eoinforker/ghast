@@ -1075,13 +1075,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {/* Where you are, small: the way back to the library and the place's name. The project's name switches project. */}
         <nav className="crumbs" aria-label="Where you are">
           {phone
-            ? (view === 'home' && (lib === 'projects' || lib === 'blocks') && !asked && !found)
+            ? ((view === 'home' && (lib === 'projects' || lib === 'blocks' || lib === 'shared') && !asked) || found)
               ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
-              : (view === 'home' && lib === 'shared' && !asked && !found)
-                ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
-                : found
-                  ? <button className="crumb-back" onClick={() => { setFound(null); setQuery(''); }}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />Library</button>
-                  : <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') ? 'Explore' : 'Library'}</button>
+              : <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') ? 'Explore' : 'Library'}</button>
             : found ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
             : view === 'home' && !asked && !openRoom && (lib === 'projects' || lib === 'blocks' || lib === 'shared')
               ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
@@ -1139,8 +1135,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
             )}
           </div>
         )}
-        {phone && !found && !isExplore && (
-          <button type="button" className="m-search" onClick={toSearch} aria-label="Search everything">
+        {phone && !found && view === 'project' && (
+          <button type="button" className="m-search" onClick={toSearch} aria-label="Search this collection">
             <Icon d={I.search} size={15} /><span>Search</span>
           </button>
         )}

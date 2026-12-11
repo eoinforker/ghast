@@ -3074,15 +3074,17 @@ function queryMatchesItem(item: DiscoveryItem, q: string): number {
   return Math.max(0, score);
 }
 
-const JUNK_SEED_RE = /\b(lutheran|methodist|rc church|catford|st\.?\s+(john|januarius|gregory|lawrence)|sacred heart|auferstehungskirche|heilig-kreuz|stiftskirche|kreuzkapelle|marienkapelle|temple beth|covina public library|carnegie public library|court house in riverside|ebel club|tule fog|goes|cave stream|fire pit|superposition|sabelsprinkhaan|insect world|marine snow|educational unit|bazylika|lichfield road|armchair|midwintermexicana|cauliflower teapot)\b/i;
+const JUNK_SEED_RE = /\b(lutheran|methodist|rc church|catford|st\.?\s+(john|januarius|gregory|lawrence)|sacred heart|auferstehungskirche|heilig-kreuz|stiftskirche|kreuzkapelle|marienkapelle|temple beth|covina public library|carnegie public library|court house in riverside|ebel club|tule fog|goes|cave stream|fire pit|superposition|sabelsprinkhaan|insect world|marine snow|educational unit|bazylika|lichfield road|armchair|midwintermexicana|cauliflower teapot|openai|sora)\b/i;
 
 function isCuratedSeed(seed: CompactSeed): boolean {
-  const [, , title, , , , thumb] = seed;
+  const [, , title, , srcCode, , thumb, , width, height] = seed;
+  if (srcCode === 2) return false;
+  if (Math.min(width || 0, height || 0) < 720) return false;
   return !JUNK_SEED_RE.test(`${title} ${thumb}`);
 }
 
 const DISCOVERY_META_SQL = `CREATE TABLE IF NOT EXISTS discovery_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`;
-const DISCOVERY_SEED_VERSION = 'v2';
+const DISCOVERY_SEED_VERSION = 'v3';
 
 /** Deterministic editorial interleave within a bucket: leads with contemporary studio photography & looping films, then weaves curated open-access items. */
 function interleaveEditorial(items: DiscoveryItem[]): DiscoveryItem[] {

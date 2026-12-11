@@ -33,52 +33,46 @@ const OPEN_LICENSE_RE = /\b(cc0|cc-zero|public domain|pd|cc[\s-]?by)\b/i;
 const VIDEO_MAX_BYTES = 16 * 1024 * 1024;
 const IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 
-// Reject archaic clutter, technical charts, raw camera filenames, and off-taste artifacts
-const REJECT_TITLE_RE = /\b(coin|medal|seal|denarius|tetradrachm|drachm|stater|aureus|solidus|shilling|penny|banknote|currency|postage|stamp|coat of arms|flag of|emblem|logo|icon|favicon|screenshot|diagram|chart|graph|map of|route map|floorplan|census|obituary|newspaper|passport|diploma|certificate|receipt|deed|signature|autograph|mugshot|arrest|grave|tombstone|cemetery|coffin|mummy|sarcophagus|skeleton|skull|crucifixion|martyrdom|corpse|funeral|battle of|war memorial|soldier|regiment|rifle|pistol|cannon|sword|dagger|helmet|armor|armour|shield|spear|arrowhead|fragment of a|sherd|shard|spindle whorl|loom weight|amulet|scarab|bead|beads|earring|brooch|buckle|button|comb|pin|needle|nail|hook|key|lock|hinge|knife|spoon|fork|wedding|selfie|protest|rally|politician|president|senator|minister|chancellor|wikipedia|wikimedia|test image|placeholder|wikimedia commons)\b/i;
+// Reject archaic clutter, technical charts, AI-generated clips, raw camera filenames, and off-taste artifacts
+const REJECT_TITLE_RE = /\b(openai|sora|midjourney|dall[\s-]?e|stable diffusion|ai[\s-]?generated|coin|medal|seal|denarius|tetradrachm|drachm|stater|aureus|solidus|shilling|penny|banknote|currency|postage|stamp|coat of arms|flag of|emblem|logo|icon|favicon|screenshot|diagram|chart|graph|map of|route map|floorplan|census|obituary|newspaper|passport|diploma|certificate|receipt|deed|signature|autograph|mugshot|arrest|grave|tombstone|cemetery|coffin|mummy|sarcophagus|skeleton|skull|crucifixion|martyrdom|corpse|funeral|battle of|war memorial|soldier|regiment|rifle|pistol|cannon|sword|dagger|helmet|armor|armour|shield|spear|arrowhead|fragment of a|sherd|shard|spindle whorl|loom weight|amulet|scarab|bead|beads|earring|brooch|buckle|button|comb|pin|needle|nail|hook|key|lock|hinge|knife|spoon|fork|wedding|selfie|protest|rally|politician|president|senator|minister|chancellor|wikipedia|wikimedia|test image|placeholder|wikimedia commons|engraving|16th century|17th century|18th century)\b/i;
 const RAW_CAMERA_RE = /^(img|dsc|dscf|dscn|pxl|mvimg|dji|gopr|p10\d|20\d{6}[_\s-]\d{4,}|photo[_\s-]?\d+|image[_\s-]?\d+|picture[_\s-]?\d+|untitled\s*\d*)$/i;
 
 export const GARDEN_CONFIG = {
   light: {
     palette: ['#e4964c', '#1f2b38', '#f2e7d5'],
     photoQueries: [
-      'golden hour shadow architecture',
-      'sunlight window interior shadow',
-      'twilight mist fog street lamp',
-      'neon rain night reflection tokyo',
-      'sunset light reflection water minimal',
-      'chiaroscuro shadow staircase light',
-      'morning fog bridge sunrise glow',
-      'blue hour dusk skyline minimal',
+      'James Turrell installation',
+      'Olafur Eliasson installation',
+      'Dan Flavin neon light',
+      'Tokyo neon rain night',
+      'sunlight shadow concrete architecture',
+      'golden hour shadow minimal architecture',
+      'blue hour dusk reflection urban',
+      'chiaroscuro staircase light shadow',
+      'twilight mist street lamp night',
+      'light installation contemporary art gallery',
     ],
-    metQueries: [
-      'moonlight landscape',
-      'twilight window light',
-      'night street photograph',
-      'sunlight shadow photograph',
-    ],
-    videoQueries: ['sunlight shadows', 'rain window night', 'sunset glow', 'fog street'],
-    tags: ['light', 'shadow', 'dusk', 'glow'],
+    metQueries: [],
+    videoQueries: ['sunlight shadows', 'rain night', 'sunset glow', 'fog street'],
+    tags: ['light', 'installation', 'shadow', 'neon'],
   },
   architecture: {
     palette: ['#8c7d6d', '#3a4654', '#ded6c9'],
     photoQueries: [
+      'Tadao Ando concrete architecture',
+      'Peter Zumthor architecture',
+      'Zaha Hadid architecture',
+      'SANAA museum architecture',
       'brutalist concrete architecture facade',
-      'modernist architecture concrete geometry',
-      'bauhaus dessau architecture facade',
+      'Le Corbusier concrete architecture',
+      'Bauhaus Dessau architecture',
       'spiral staircase concrete minimal',
-      'japanese modern architecture concrete wood',
-      'nordic minimalist architecture facade',
-      'stone colonnade arch shadow courtyard',
+      'Japanese modern architecture concrete',
       'contemporary museum concrete facade',
     ],
-    metQueries: [
-      'architecture facade',
-      'colonnade courtyard',
-      'bridge photograph',
-      'cathedral dome interior',
-    ],
+    metQueries: [],
     videoQueries: ['architecture shadows', 'brutalist concrete', 'city facade'],
-    tags: ['architecture', 'facade', 'concrete', 'geometry'],
+    tags: ['architecture', 'brutalism', 'concrete', 'modernism'],
   },
   film: {
     palette: ['#3d5c6c', '#c8834b', '#1b222a'],
@@ -86,130 +80,111 @@ export const GARDEN_CONFIG = {
     metQueries: [],
     videoQueries: [
       'ocean waves',
+      'rain night',
       'clouds timelapse',
-      'rain',
-      'wind grass',
-      'waterfall stream',
+      'fog mountain',
+      'sunlight shadow',
+      'water reflection',
       'snow falling',
-      'fog mist',
-      'water reflections',
-      'sunset sky',
+      'wind grass',
       'sea waves shore',
-      'trees wind',
       'river flow',
+      'sunset sky',
+      'waterfall mist',
       'night city lights',
-      'fireplace flame',
+      'trees wind',
+      'candle flame',
+      'wave beach iceland',
     ],
     tags: ['film', 'video', 'loop', 'motion'],
   },
   print: {
     palette: ['#2c4a6b', '#d95436', '#e8d7b5'],
     photoQueries: [
-      'japanese woodblock print hiroshige hokusai',
+      'Bauhaus poster graphic design',
+      'Swiss graphic design poster',
+      'contemporary art exhibition installation',
+      'Yayoi Kusama installation exhibition',
+      'abstract geometric modernist painting',
+      'Josef Albers color abstract',
       'modernist exhibition poster lithograph',
-      'swiss graphic design poster vintage',
-      'bauhaus exhibition poster print',
-      'art deco travel poster lithograph',
-      'hasui kawase woodblock print',
-      'mid century poster graphic art',
       'screenprint geometric abstract poster',
+      'mid century modern graphic poster',
+      'minimalist contemporary art gallery',
     ],
-    metQueries: [
-      'woodblock print japan',
-      'poster lithograph',
-      'hiroshige landscape',
-      'color etching print',
-    ],
+    metQueries: [],
     videoQueries: ['letterpress printing', 'ink water paper'],
-    tags: ['print', 'poster', 'lithograph', 'paper'],
+    tags: ['print', 'modern-art', 'poster', 'graphic'],
   },
   interiors: {
     palette: ['#c9a56b', '#4d6a5c', '#e6dfd1'],
     photoQueries: [
-      'minimalist modern interior architecture room',
-      'mid century modern chair lounge design',
-      'japanese tatami room shoji architecture',
-      'bauhaus chair tubular steel furniture',
-      'scandinavian minimalist living room wood',
-      'sunlit art gallery white wall interior',
-      'library wooden interior architecture light',
-      'stained glass modernist window interior',
+      'minimalist interior japan',
+      'Tadao Ando interior concrete',
+      'contemporary art gallery interior white',
+      'brutalist architecture interior',
+      'Alvar Aalto interior architecture',
+      'mid century modern chair lounge',
+      'Bauhaus furniture tubular steel chair',
+      'Scandinavian minimalist wood interior',
+      'Japanese tatami shoji modern interior',
+      'concrete skylight museum interior',
     ],
-    metQueries: [
-      'armchair wood furniture',
-      'interior room window',
-      'textile geometric pattern',
-      'stained glass window',
-    ],
+    metQueries: [],
     videoQueries: ['sunlight room curtain', 'minimalist interior'],
-    tags: ['interiors', 'room', 'chair', 'furniture'],
+    tags: ['interiors', 'minimalism', 'space', 'furniture'],
   },
   objects: {
     palette: ['#9e4e34', '#2c6b64', '#d7cbb9'],
     photoQueries: [
-      'braun industrial design',
-      'ceramic tea bowl pottery',
-      'glass vase design',
-      'vintage leica camera',
-      'bauhaus teapot lamp',
-      'porcelain ceramic vase',
-      'mid century table lamp',
-      'stoneware pottery vessel',
-      'modernist chair table design',
-      'japanese pottery ceramic bowl',
+      'Dieter Rams Braun design',
+      'Isamu Noguchi sculpture',
+      'Donald Judd sculpture installation',
+      'Olivetti typewriter industrial design',
+      'Bauhaus metal teapot lamp design',
+      'vintage Leica camera industrial design',
+      'contemporary ceramic pottery vessel',
+      'Murano modernist glass vase design',
+      'Japanese stoneware ceramic bowl',
+      'analog synthesizer turntable industrial design',
     ],
-    metQueries: [
-      'stoneware tea bowl',
-      'celadon porcelain vase',
-      'silver teapot',
-      'glass vase',
-    ],
+    metQueries: [],
     videoQueries: ['pottery wheel ceramic', 'handmade glass object'],
-    tags: ['objects', 'ceramic', 'industrial', 'vessel'],
+    tags: ['objects', 'industrial-design', 'sculpture', 'ceramic'],
   },
   nature: {
     palette: ['#3c6b53', '#527894', '#d98a5b'],
     photoQueries: [
-      'iceland coast mist',
-      'alpine mountain fog',
-      'sand dunes shadow',
-      'bamboo forest japan',
-      'botanical illustration flora',
-      'ocean horizon fog',
-      'water lilies pond',
-      'fjord mountain reflection',
+      'Iceland black sand beach mist',
+      'alpine mountain fog minimal',
+      'sand dunes shadow minimal',
+      'Kyoto bamboo forest mist',
+      'dark ocean horizon fog',
+      'minimalist moss stone garden japan',
+      'fjord mountain reflection mist',
+      'volcanic rock basalt iceland',
     ],
-    metQueries: [
-      'botanical flower watercolor',
-      'mountain landscape mist',
-      'seascape waves coast',
-      'forest trees photograph',
-    ],
+    metQueries: [],
     videoQueries: ['ocean swell', 'forest leaves wind', 'waterfall mist', 'mountain clouds'],
-    tags: ['nature', 'botanical', 'landscape', 'water'],
+    tags: ['nature', 'atmosphere', 'landscape', 'minimal'],
   },
   type: {
     palette: ['#1e1d1b', '#c9382a', '#efe8da'],
     photoQueries: [
-      'helvetica typography specimen poster',
-      'bauhaus typography graphic design',
-      'letterpress wood type movable',
+      'Swiss typography graphic design',
+      'Bauhaus typography specimen',
+      'Helvetica typography poster',
+      'Tokyo neon sign typography night',
       'constructivist poster typography',
-      'type specimen book page',
-      'neon sign night typography',
-      'swiss typography graphic design',
-      'carved stone lettering inscription',
-      'typography poster print',
-      'vintage book typography',
+      'letterpress movable type metal',
+      'modernist architectural signage typography',
+      'Seoul neon street sign night',
+      'kinetic typography contemporary art',
+      'minimalist graphic design book cover',
     ],
-    metQueries: [
-      'alphabet lettering print',
-      'calligraphy ornament',
-      'poster typography',
-      'specimen book page',
-    ],
+    metQueries: [],
     videoQueries: ['typography neon sign', 'book pages turning'],
-    tags: ['type', 'typography', 'specimen', 'grid'],
+    tags: ['type', 'typography', 'graphic-design', 'signage'],
   },
 };
 
@@ -272,16 +247,14 @@ export function isHighTasteItem(item) {
   if (REJECT_TITLE_RE.test(item.title)) return false;
   const w = Number(item.width) || 0;
   const h = Number(item.height) || 0;
-  if (w > 0 && h > 0) {
-    if (item.kind === 'video') {
-      if (w < 480 || h < 270) return false;
-      const ratio = w / h;
-      if (ratio < 0.5 || ratio > 2.4) return false;
-    } else {
-      if (w < 480 || h < 360) return false;
-      const ratio = w / h;
-      if (ratio < 0.48 || ratio > 2.15) return false;
-    }
+  if (w <= 0 || h <= 0) return false;
+  const shortSide = Math.min(w, h);
+  if (shortSide < 720) return false;
+  const ratio = w / h;
+  if (item.kind === 'video') {
+    if (ratio < 0.5 || ratio > 2.4) return false;
+  } else {
+    if (ratio < 0.48 || ratio > 2.15) return false;
   }
   return true;
 }
@@ -543,7 +516,7 @@ async function fetchMetPage(q, garden, offset = 0, limit = 24) {
 
 /**
  * Wikimedia Commons Open Media (CC0 / CC-BY) — uses valid Wikimedia thumbnail step widths
- * (`500px` for masonry thumbs, `960px` for crisp detail media when source > 1280px).
+ * (`500px` for fast masonry thumbs, `960px` or original for crisp >=720p detail media).
  */
 async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
   const gsrsearch = kind === 'video' ? `filetype:video filemime:video/webm ${q}` : `filetype:bitmap ${q}`;
@@ -566,16 +539,19 @@ async function fetchWikimediaPage(q, garden, kind, offset = 0, limit = 40) {
       .replace(/^https:\/\/thumb\.wikimedia\.org\//i, 'https://upload.wikimedia.org/');
     if (!origUrl.startsWith('https://upload.wikimedia.org/') || !thumb500.startsWith('https://upload.wikimedia.org/')) continue;
 
-    // For large images (>1280px wide), derive Wikimedia's valid 960px step thumbnail so detail views load fast
+    // Require genuine >= 720p source dimensions
+    const w = Number(info.width) || 0;
+    const h = Number(info.height) || 0;
+    if (Math.min(w, h) < 720) continue;
+
+    // For large images (>1280px wide), derive Wikimedia's valid 960px step thumbnail so detail views load fast & crisp
     let mediaUrl = origUrl;
-    if (kind === 'image' && (info.width || 0) > 1280 && /\/500px-/.test(thumb500)) {
+    if (kind === 'image' && w > 1280 && /\/500px-/.test(thumb500)) {
       mediaUrl = thumb500.replace(/\/500px-/, '/960px-');
     }
 
     const title = cleanTitle(p.title);
     if (!title) continue;
-    const w = Number(info.width) || 960;
-    const h = Number(info.height) || 720;
     const item = {
       id: `disc-wm-${p.pageid}`,
       title,
@@ -607,9 +583,10 @@ async function fetchPexelsPage(q, garden, kind, page, apiKey) {
   const out = [];
   if (kind === 'video') {
     for (const v of j?.videos || []) {
-      const f = (v.video_files || []).find(x => x.file_type === 'video/mp4' && (x.width || 0) <= 1280) || (v.video_files || []).find(x => x.file_type === 'video/mp4');
+      const mp4s = (v.video_files || []).filter(x => x.file_type === 'video/mp4' && Math.min(x.width || 0, x.height || 0) >= 720);
+      const f = mp4s.find(x => Math.max(x.width || 0, x.height || 0) <= 1920) || mp4s[0];
       if (!v?.id || !f?.link || !v?.image) continue;
-      out.push({
+      const item = {
         id: `disc-pexels-v-${v.id}`,
         title: (String(v.url || '').split('/').filter(Boolean).pop()?.replace(/-\d+$/, '').replace(/-/g, ' ') || q).slice(0, 160),
         creator: String(v.user?.name || 'Pexels').trim().slice(0, 120),
@@ -620,17 +597,18 @@ async function fetchPexelsPage(q, garden, kind, page, apiKey) {
         thumbUrl: v.image,
         mediaUrl: f.link,
         posterUrl: v.image,
-        width: v.width || 1280,
-        height: v.height || 720,
+        width: f.width || v.width || 1280,
+        height: f.height || v.height || 720,
         palette: buildPalette(null, garden),
         tags: [...new Set([garden, 'film', 'video', ...(GARDEN_CONFIG[garden]?.tags || []), ...q.toLowerCase().split(/\s+/)])].slice(0, 10),
         garden,
-      });
+      };
+      if (isHighTasteItem(item)) out.push(item);
     }
   } else {
     for (const p of j?.photos || []) {
-      if (!p?.id || !p?.src?.medium || !p?.src?.large2x) continue;
-      out.push({
+      if (!p?.id || !p?.src?.large || !p?.src?.large2x) continue;
+      const item = {
         id: `disc-pexels-${p.id}`,
         title: String(p.alt || `Photograph by ${p.photographer || 'Pexels'}`).trim().slice(0, 160),
         creator: String(p.photographer || 'Pexels').trim().slice(0, 120),
@@ -638,14 +616,15 @@ async function fetchPexelsPage(q, garden, kind, page, apiKey) {
         sourceLabel: 'Pexels',
         sourceUrl: p.url || `https://www.pexels.com/photo/${p.id}/`,
         kind: 'image',
-        thumbUrl: p.src.medium,
+        thumbUrl: p.src.large,
         mediaUrl: p.src.large2x,
         width: p.width || 1200,
         height: p.height || 1500,
         palette: buildPalette(p.avg_color, garden),
         tags: [...new Set([garden, ...(GARDEN_CONFIG[garden]?.tags || []), ...q.toLowerCase().split(/\s+/)])].slice(0, 10),
         garden,
-      });
+      };
+      if (isHighTasteItem(item)) out.push(item);
     }
   }
   return out;
@@ -662,9 +641,10 @@ async function fetchPixabayPage(q, garden, kind, page, apiKey) {
     if (!h?.id) continue;
     const rawTags = String(h.tags || '').split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
     if (kind === 'video') {
-      const vid = h.videos?.medium || h.videos?.small || h.videos?.tiny;
-      if (!vid?.url || !vid?.thumbnail) continue;
-      out.push({
+      const candidates = [h.videos?.large, h.videos?.medium].filter(v => v?.url && v?.thumbnail && Math.min(v.width || 0, v.height || 0) >= 720);
+      const vid = candidates[0];
+      if (!vid) continue;
+      const item = {
         id: `disc-pixabay-v-${h.id}`,
         title: (rawTags.slice(0, 3).join(' · ') || q).slice(0, 160),
         creator: String(h.user || 'Pixabay').trim().slice(0, 120),
@@ -680,9 +660,10 @@ async function fetchPixabayPage(q, garden, kind, page, apiKey) {
         palette: buildPalette(null, garden),
         tags: [...new Set([garden, 'film', 'video', ...rawTags])].slice(0, 10),
         garden,
-      });
+      };
+      if (isHighTasteItem(item)) out.push(item);
     } else if (h.webformatURL && h.largeImageURL) {
-      out.push({
+      const item = {
         id: `disc-pixabay-${h.id}`,
         title: (rawTags.slice(0, 3).join(' · ') || q).slice(0, 160),
         creator: String(h.user || 'Pixabay').trim().slice(0, 120),
@@ -697,7 +678,8 @@ async function fetchPixabayPage(q, garden, kind, page, apiKey) {
         palette: buildPalette(null, garden),
         tags: [...new Set([garden, ...rawTags])].slice(0, 10),
         garden,
-      });
+      };
+      if (isHighTasteItem(item)) out.push(item);
     }
   }
   return out;

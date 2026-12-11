@@ -647,9 +647,30 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   return (
     <div className="find" key={find.seq}>
       <header className="find-head" ref={barRef}>
+        <div className="find-title-row">
+          <h1>Search</h1>
+          <p className="find-count" role="status">
+            {shown.length
+              ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? ` · ${byWhy} in notes` : ''}</>
+              : !q.trim() && !activeFilter ? 'Titles, notes, collections, and colour'
+              : (remoteProfiles.length > 0 || remoteGardens.length > 0)
+                ? <>{[remoteProfiles.length ? `${remoteProfiles.length} ${remoteProfiles.length === 1 ? 'person' : 'people'}` : '', remoteGardens.length ? `${remoteGardens.length} ${remoteGardens.length === 1 ? 'garden' : 'gardens'}` : ''].filter(Boolean).join(' · ')} on Ghast</>
+                : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}
+            {(activeFilter || f.project) && (
+              <button
+                type="button"
+                className="find-clear-btn"
+                onClick={() => setF({ project: null, when: 'any' })}
+              >
+                Clear
+              </button>
+            )}
+          </p>
+        </div>
+
         <div className="find-bar">
           <div className="find-q" onClick={() => field.current?.focus()}>
-            <Icon d={I.search} size={22} />
+            <Icon d={I.search} size={17} />
             {f.project && (
               <button
                 type="button"
@@ -684,7 +705,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               aria-controls={showTray ? 'find-suggest-list' : undefined}
               aria-activedescendant={showTray && acIdx >= 0 ? `find-ac-${acIdx}` : undefined}
               spellCheck={false}
-              placeholder={f.project || pickerColors.length > 0 ? 'Search…' : 'Search everything…'}
+              placeholder={f.project || pickerColors.length > 0 ? 'Search…' : 'Search your library…'}
               onFocus={e => {
                 setColorOpen(false);
                 setCursor(e.currentTarget.selectionStart ?? e.currentTarget.value.length);
@@ -758,20 +779,16 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                 }
               }}
             />
-          </div>
-
-          {showTray && (
-            <SearchAutocompleteTray
-              suggestions={suggestions}
-              activeIdx={acIdx}
-              onHover={setAcIdx}
-              onPick={pickSuggestion}
-            />
-          )}
-        </div>
-
-        <div className="find-chips-bar">
-          <div className="find-chips" role="group" aria-label="Search tools">
+            {q && (
+              <button
+                type="button"
+                className="find-q-clear"
+                aria-label="Clear search text"
+                onClick={e => { e.stopPropagation(); setQ(''); setCursor(0); field.current?.focus(); }}
+              >
+                <Icon d={I.close} size={12} />
+              </button>
+            )}
             <button
               type="button"
               className={`find-color-pill${colorOpen || pickerColors.length > 0 ? ' on' : ''}`}
@@ -792,27 +809,16 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                 </span>
               )}
             </button>
-            {([['picture', 'Images'], ['film', 'Videos'], ['link', 'Links'], ['note', 'Notes']] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className={f.kind === id ? 'on' : ''}
-                aria-pressed={f.kind === id}
-                onClick={() => set({ kind: f.kind === id ? null : id })}
-              >
-                {label}
-              </button>
-            ))}
-            {(activeFilter || f.project) && (
-              <button
-                type="button"
-                className="find-clear-btn"
-                onClick={() => setF({ project: null, when: 'any' })}
-              >
-                Clear filters
-              </button>
-            )}
           </div>
+
+          {showTray && (
+            <SearchAutocompleteTray
+              suggestions={suggestions}
+              activeIdx={acIdx}
+              onHover={setAcIdx}
+              onPick={pickSuggestion}
+            />
+          )}
 
           {colorOpen && (
             <ColorPickerPopover
@@ -824,8 +830,6 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
             />
           )}
         </div>
-
-        <p className="find-count" role="status">{shown.length ? <><b>{shown.length} item{shown.length === 1 ? '' : 's'}</b>{inProjects > 1 ? ` in ${inProjects} collections` : f.project ? ` in ${f.project}` : ''}{byWhy ? `, ${byWhy} matched in notes` : ''}</> : !q.trim() && !activeFilter ? 'Type to search titles and notes, or pick a filter.' : (remoteProfiles.length > 0 || remoteGardens.length > 0) ? <>{[remoteProfiles.length ? `${remoteProfiles.length} ${remoteProfiles.length === 1 ? 'person' : 'people'}` : '', remoteGardens.length ? `${remoteGardens.length} ${remoteGardens.length === 1 ? 'garden' : 'gardens'}` : ''].filter(Boolean).join(' · ')} on Ghast</> : <>Nothing holds {q.trim() ? `“${q.trim()}”` : 'these filters'}{q.trim() && activeFilter ? ' with these filters' : ''}.</>}</p>
       </header>
       <div className="find-body">
         <aside className="find-filters" aria-label="Filters">
