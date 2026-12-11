@@ -1,6 +1,5 @@
-/* Settings: a page, not a dialog. Sections listed on the left, set out on
-   the right as ruled rows, one thing to a row: its name and what it means
-   on the left, its control on the right. Nothing to save, nothing to cancel. */
+/* Settings: calm floating cards on warm stone paper, plus shared layout rules
+   used by Memory and Team pages. Every change saves at once. */
 .settings { position: fixed; inset: 0; z-index: 45; background: var(--paper); display: flex; flex-direction: column; animation: fade-in var(--t-gentle) var(--ease-swap); outline: none; }
 .settings .focus-top { position: static; flex: none; background: none; }
 .set-kept { font: 12.5px var(--sans); color: var(--ink3); white-space: nowrap; }
@@ -15,7 +14,7 @@
 .set-main h2 { font: 600 13.5px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
 .set-main .set-note { color: var(--ink2); margin: 4px 0 0; max-width: 58ch; line-height: 1.45; }
 .set-rows { margin-top: 10px; }
-.set-main .set-row { border-top: 0; padding: 11px 0; min-height: 46px; gap: 24px; }
+.set-main .set-row { padding: 11px 0; min-height: 46px; gap: 24px; }
 .set-main .set-row b { font-weight: 500; font-size: 13.5px; color: var(--ink); } .set-main .set-row p { color: var(--ink3); font-size: 12.5px; line-height: 1.4; margin-top: 2px; max-width: 46ch; }
 .set-main .set-row .path { font: 11px/1.5 var(--mono); user-select: text; overflow-wrap: anywhere; }
 .set-main .ctl { max-width: 54%; gap: 8px; } .set-main .ctl kbd { font-size: 11px; padding: 3px 8px; }
@@ -38,19 +37,23 @@
 /* Sheets that are still sheets: signing in, a project's sources. */
 .sheet .seg.wide { margin: 2px 0 14px; } .sheet { outline: none; }
 .sheet > header { padding: 16px 16px 10px 20px; }
-/* How much Ghast does on its own: three choices side by side, chosen the way a reach is chosen in the sharing sheet
-   (a pale fill and the accent dot), not three ruled rows with ink radios. */
-.set-main .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; }
-.set-main .modes button { grid-template-columns: minmax(0, 1fr) 16px; grid-template-rows: auto 1fr; grid-template-areas: "b i" "s s"; align-items: center; align-content: start; gap: 5px 10px; padding: 12px 13px 14px; border: 0; border-radius: var(--r); text-align: left; box-shadow: inset 0 0 0 1px var(--line); transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-.set-main .modes button b { grid-area: b; font-size: 13.5px; }
-.set-main .modes button i { grid-area: i; align-self: center; width: 16px; height: 16px; box-shadow: inset 0 0 0 1.5px var(--edge); background: none; }
-.set-main .modes button span { grid-area: s; align-self: start; }
-@media (hover: hover) and (pointer: fine) { .set-main .modes button:hover { box-shadow: inset 0 0 0 1px var(--ink3); } .set-main .modes button:hover i { box-shadow: inset 0 0 0 1.5px var(--ink3); } }
-.set-main .modes button:active { background: var(--fill2); }
-.set-main .modes button.on { background: var(--fill); box-shadow: none; }
-.set-main .modes button.on i { background: none; box-shadow: inset 0 0 0 5px var(--accent); }
-@media (max-width: 760px) { .set-main .modes { grid-template-columns: minmax(0, 1fr); } }
-/* On a phone: an index of rows with a chevron, each opening its own page; the page shows only its section. */
+
+/* How much Ghast does on its own: three choices side by side. */
+.set-main .modes, .sc-modes-wrap .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; }
+.set-main .modes button, .sc-modes-wrap .modes button { grid-template-columns: minmax(0, 1fr) 16px; grid-template-rows: auto 1fr; grid-template-areas: "b i" "s s"; align-items: center; align-content: start; gap: 5px 10px; padding: 12px 13px 14px; border: 0; border-radius: 12px; text-align: left; box-shadow: inset 0 0 0 1px var(--line); transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+.set-main .modes button b, .sc-modes-wrap .modes button b { grid-area: b; font-size: 13.5px; }
+.set-main .modes button i, .sc-modes-wrap .modes button i { grid-area: i; align-self: center; width: 16px; height: 16px; box-shadow: inset 0 0 0 1.5px var(--edge); background: none; }
+.set-main .modes button span, .sc-modes-wrap .modes button span { grid-area: s; align-self: start; }
+@media (hover: hover) and (pointer: fine) {
+  .set-main .modes button:hover, .sc-modes-wrap .modes button:hover { box-shadow: inset 0 0 0 1px var(--ink3); }
+  .set-main .modes button:hover i, .sc-modes-wrap .modes button:hover i { box-shadow: inset 0 0 0 1.5px var(--ink3); }
+}
+.set-main .modes button:active, .sc-modes-wrap .modes button:active { background: var(--fill2); }
+.set-main .modes button.on, .sc-modes-wrap .modes button.on { background: var(--fill); box-shadow: none; }
+.set-main .modes button.on i, .sc-modes-wrap .modes button.on i { background: none; box-shadow: inset 0 0 0 5px var(--accent); }
+@media (max-width: 760px) { .set-main .modes, .sc-modes-wrap .modes { grid-template-columns: minmax(0, 1fr); } }
+
+/* On a phone: index/subview fallback for Memory/Team views that opt in. */
 .settings.phone-index .set-main { display: none; }
 .settings.phone-index .set-nav { position: static; display: grid; gap: 0; margin: 0; padding: 8px 0 120px; overflow: visible; mask-image: none; -webkit-mask-image: none; background: none; }
 .settings.phone-index .set-nav button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 4px; border-radius: 0; background: none; font: 400 16px/1.2 var(--sans); color: var(--ink); }
@@ -59,3 +62,225 @@
 .settings.phone-sub .set-nav { display: none; }
 .settings.phone-sub .set-main > h1, .settings.phone-sub .set-main > section:not(.shown) { display: none; }
 .settings.phone-sub .set-main > section.shown { padding-top: 6px; box-shadow: none; }
+
+/* ——— Cosmos-caliber Settings surface (.sc-settings) ——— */
+.sc-settings {
+  --sc-bg: var(--raised);
+  --sc-card: var(--float, var(--paper));
+  --sc-track: color-mix(in srgb, var(--ink) 4.5%, var(--sc-card));
+  --sc-card-sh: 0 1px 2px rgba(17, 17, 17, .035), 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
+  --sc-card-sh-hover: 0 6px 18px -8px rgba(17, 17, 17, .12), 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+  --sc-sep: inset 0 1px 0 color-mix(in srgb, var(--ink) 5.5%, transparent);
+  background: var(--sc-bg);
+  -webkit-app-region: no-drag;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sc-settings {
+    --sc-bg: var(--paper);
+    --sc-card: var(--raised);
+    --sc-track: var(--paper);
+    --sc-card-sh: 0 1px 2px rgba(0, 0, 0, .32), 0 0 0 1px color-mix(in srgb, var(--ink) 7.5%, transparent);
+    --sc-card-sh-hover: 0 8px 20px -8px rgba(0, 0, 0, .55), 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+    --sc-sep: inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+}
+
+:root[data-look="dusk"] .sc-settings {
+  --sc-bg: var(--paper);
+  --sc-card: var(--raised);
+  --sc-track: var(--paper);
+  --sc-card-sh: 0 1px 2px rgba(4, 7, 14, .38), 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  --sc-card-sh-hover: 0 8px 20px -8px rgba(4, 7, 14, .6), 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
+  --sc-sep: inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* Floating top bar */
+.sc-top { flex: none; padding: max(14px, env(safe-area-inset-top, 0px)) 20px 10px; background: var(--sc-bg); }
+.sc-top-inner { max-width: 580px; margin: 0 auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+.sc-back {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--sc-card); color: var(--ink);
+  box-shadow: var(--sc-card-sh);
+  display: grid; place-items: center;
+  transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease), transform var(--t-quick) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .sc-back:hover { box-shadow: var(--sc-card-sh-hover); } }
+.sc-back:active { transform: scale(.95); background: var(--fill2); }
+.sc-title { margin: 0; font: 600 16.5px/1.2 var(--display); letter-spacing: -.02em; color: var(--ink); text-align: center; }
+.sc-saved { font: 400 12px/1 var(--sans); color: var(--ink3); text-align: right; white-space: nowrap; }
+
+/* Scroll column */
+.sc-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; -webkit-app-region: no-drag; }
+.sc-inner { max-width: 580px; margin: 0 auto; padding: 10px 20px calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+/* 1. Top 2-up floating bento cards */
+.sc-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sc-bento-card {
+  background: var(--sc-card);
+  border-radius: 18px;
+  box-shadow: var(--sc-card-sh);
+  padding: 18px 18px 17px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+  min-width: 0; text-align: left;
+  transition: box-shadow var(--t-quick) var(--ease), transform var(--t-quick) var(--ease), background var(--t-quick) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .sc-bento-card:hover { box-shadow: var(--sc-card-sh-hover); } }
+.sc-bento-card:active { transform: scale(.985); }
+.sc-bento-av { display: block; width: 46px; height: 46px; flex: none; }
+.sc-bento-av .avatar { width: 46px; height: 46px; border-radius: 50%; display: block; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+.sc-grid-icon { width: 46px; height: 46px; display: grid; place-items: center; color: var(--ink); flex: none; }
+.sc-bento-copy { display: grid; gap: 3px; min-width: 0; width: 100%; }
+.sc-bento-copy b { font: 600 15.5px/1.2 var(--display); letter-spacing: -.02em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-bento-copy span { font: 400 13px/1.3 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
+
+/* Section groups & floating 18px cards */
+.sc-group { margin-top: 24px; }
+.sc-label { margin: 0; padding: 0 8px 8px; font: 500 12.5px/1.25 var(--sans); color: var(--ink3); letter-spacing: .004em; }
+.sc-stack { display: grid; gap: 12px; }
+.sc-card { background: var(--sc-card); border-radius: 18px; box-shadow: var(--sc-card-sh); overflow: hidden; }
+.sc-card-pad { padding: 16px; display: grid; gap: 14px; }
+
+/* 2. Ghast Storage Moat Card */
+.sc-moat { padding: 15px 16px; display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
+.sc-moat-mark {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--fill); color: var(--ink);
+  display: grid; place-items: center; flex: none;
+}
+.sc-moat-copy { flex: 1 1 170px; min-width: 0; display: grid; gap: 2px; }
+.sc-moat-copy b { font: 500 14.5px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.sc-moat-copy p { margin: 0; font: 400 12.5px/1.35 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.sc-emerald-badge {
+  display: inline-flex; align-items: center;
+  padding: 7px 12px; border-radius: 999px;
+  background: var(--g-tint); color: var(--g-deep);
+  font: 500 12px/1 var(--sans); letter-spacing: -.005em;
+  white-space: nowrap; flex: none;
+}
+
+/* Rows inside floating cards */
+.sc-card > * + * { box-shadow: var(--sc-sep); }
+.sc-card-pad > * + * { box-shadow: none; }
+.sc-card-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sc-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; min-height: 54px; }
+.sc-nav-row {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; min-height: 54px;
+  color: inherit; text-decoration: none; text-align: left;
+  transition: background var(--t-quick) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .sc-nav-row:hover { background: var(--fill); } }
+.sc-nav-row:active { background: var(--fill2); }
+.sc-ico { width: 22px; height: 22px; display: grid; place-items: center; color: var(--ink); flex: none; opacity: .88; }
+.sc-row-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sc-row-body b { font: 500 14.5px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.sc-row-body p { margin: 0; font: 400 12.5px/1.4 var(--sans); color: var(--ink3); overflow-wrap: anywhere; }
+.sc-row-ctl { display: flex; align-items: center; gap: 8px; flex: none; }
+.sc-val { font: 400 13.5px/1 var(--sans); color: var(--ink3); flex: none; }
+.sc-chev { display: grid; place-items: center; color: var(--ink3); flex: none; opacity: .75; }
+
+/* Standard <Row> / AgentAccess / TeamsRows cleanly adapted inside .sc-card */
+.sc-card .set-row {
+  padding: 14px 16px; min-height: 54px; gap: 12px 18px;
+  align-items: center;
+}
+.sc-card .set-row b { font: 500 14px/1.3 var(--sans); letter-spacing: -.008em; color: var(--ink); }
+.sc-card .set-row p { margin: 2px 0 0; font: 400 12.5px/1.4 var(--sans); color: var(--ink3); max-width: 44ch; }
+.sc-card .set-row .path { font: 11px/1.5 var(--mono); user-select: text; overflow-wrap: anywhere; }
+.sc-card .set-row .ctl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; max-width: 56%; }
+.sc-card .set-row .ctl kbd { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; }
+.sc-settings .sc-card .btn { border-radius: 999px; height: 34px; padding: 0 14px; font-weight: 500; }
+.sc-settings .sc-card input.wide { border-radius: 10px; background: var(--sc-track); }
+.sc-card .mem-settings-tokens { padding: 4px 16px 14px; }
+.sc-modes-wrap { padding: 14px 16px 6px; }
+.sc-modes-wrap .modes { margin: 0; }
+.sc-cant { margin: 14px 16px 4px; padding: 12px 14px; border-radius: 12px; background: var(--fill); }
+.sc-cant b { display: block; font: 500 13.5px/1.3 var(--sans); color: var(--ink); }
+.sc-cant p { margin: 3px 0 0; font: 400 12.5px/1.4 var(--sans); color: var(--ink3); }
+
+/* Pill buttons inside Settings cards */
+.sc-pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  background: var(--fill); color: var(--ink);
+  font: 500 13px/1 var(--sans); white-space: nowrap;
+  transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .sc-pill-btn:hover { background: var(--fill2); } }
+.sc-pill-btn:active { background: var(--edge); }
+.sc-pill-btn.primary { background: var(--ink); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .sc-pill-btn.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--paper)); } }
+.sc-pill-btn.quiet { background: none; color: var(--ink2); padding: 0 10px; }
+@media (hover: hover) and (pointer: fine) { .sc-pill-btn.quiet:hover { background: var(--fill); color: var(--ink); } }
+.sc-pill-btn.danger { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
+@media (hover: hover) and (pointer: fine) { .sc-pill-btn.danger:hover { background: color-mix(in srgb, var(--danger) 16%, transparent); } }
+
+/* Tactile 3-segment pill toggle (Cosmos Content Filtering & Appearance) */
+.sc-pill-seg {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px; gap: 2px;
+  border-radius: 999px;
+  background: var(--sc-track);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sc-pill-seg button {
+  min-height: 38px; padding: 0 10px;
+  border-radius: 999px;
+  font: 500 13.5px/1 var(--sans); letter-spacing: -.008em;
+  color: var(--ink2); text-align: center;
+  transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .sc-pill-seg button:not(.on):hover { color: var(--ink); } }
+.sc-pill-seg button.on {
+  background: var(--ink); color: var(--paper);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+
+/* Quiet privacy note & secondary studio paper tones */
+.sc-trust-note {
+  margin: -2px 0 0; display: flex; align-items: center; gap: 7px;
+  font: 400 12px/1.35 var(--sans); color: var(--ink3);
+}
+.sc-emerald-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--g-deep); flex: none; }
+
+.sc-tone-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: 2px;
+}
+.sc-tone-row > span { font: 400 12.5px/1 var(--sans); color: var(--ink3); }
+.sc-tone-chips { display: inline-flex; align-items: center; gap: 6px; }
+.sc-tone-chip {
+  height: 28px; padding: 0 12px; border-radius: 999px;
+  background: var(--fill); color: var(--ink2);
+  font: 500 12px/1 var(--sans);
+  transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .sc-tone-chip:hover { background: var(--fill2); color: var(--ink); } }
+.sc-tone-chip.on { background: var(--ink); color: var(--paper); }
+
+/* Calm footer */
+.sc-foot {
+  margin: 28px 0 0; display: flex; align-items: center; justify-content: center; gap: 7px;
+  font: 400 12px/1.2 var(--sans); color: var(--ink3);
+}
+
+/* Mobile polish */
+@media (max-width: 640px) {
+  .sc-scroll { scrollbar-width: none; }
+  .sc-scroll::-webkit-scrollbar { display: none; }
+  .sc-top { padding: max(12px, env(safe-area-inset-top, 0px)) 16px 8px; }
+  .sc-saved { visibility: hidden; }
+  .sc-inner { padding: 8px 16px calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .sc-bento-card { padding: 16px 15px 15px; gap: 14px; }
+  .sc-card .set-row { flex-wrap: wrap; gap: 10px 14px; }
+  .sc-card .set-row > div:first-child { flex: 1 1 180px; }
+  .sc-card .set-row .ctl { max-width: none; justify-content: flex-start; }
+  .sc-settings input.wide { width: 100%; }
+  .sc-pill-seg button { min-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-back:active, .sc-bento-card:active { transform: none; }
+}
+

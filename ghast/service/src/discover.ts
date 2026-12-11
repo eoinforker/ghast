@@ -1761,6 +1761,18 @@ function parseArenaBlock(
   };
 }
 
+/** Crisp contemporary Are.na queries per Staff Garden so topic tabs surface fresh design, architecture, and visual culture blocks. */
+const ARENA_GARDEN_QUERY: Record<GardenHandle, string> = {
+  light: 'light shadow',
+  architecture: 'architecture brutalism',
+  film: 'cinema still',
+  print: 'graphic design poster',
+  interiors: 'minimalist interior',
+  objects: 'industrial design object',
+  nature: 'landscape botanical',
+  type: 'typography editorial',
+};
+
 async function fetchArena(
   fetcher: typeof fetch,
   userAgent: string,
@@ -1789,7 +1801,7 @@ async function fetchArena(
   }
 
   const [blocksData, channelsData] = await Promise.all([
-    fetchJsonTimed(fetcher, `${ARENA_API}/v2/search/blocks?q=${encodeURIComponent(q)}&per=12`, headers, timeoutMs),
+    fetchJsonTimed(fetcher, `${ARENA_API}/v2/search/blocks?q=${encodeURIComponent(q)}&per=16`, headers, timeoutMs),
     fetchJsonTimed(fetcher, `${ARENA_API}/v2/search/channels?q=${encodeURIComponent(q)}&per=6`, headers, timeoutMs),
   ]);
 
@@ -1822,8 +1834,9 @@ async function fetchArena(
   }
 
   // When Are.na block search is sparse/empty (common on v2), pull live visual blocks from the top returned public channels.
-  if (items.length < 10 && channels.length > 0) {
-    const topChans = channels.filter(c => c.length >= 4).slice(0, 3);
+  if (items.length < 16 && channels.length > 0) {
+    const rich = channels.filter(c => c.length >= 4);
+    const topChans = (rich.length ? rich : channels.filter(c => c.length >= 2)).slice(0, 3);
     const chanContents = await Promise.all(
       topChans.map(ch =>
         fetchJsonTimed(
@@ -3641,11 +3654,20 @@ export function createDiscover(d: DiscoverDeps) {
           .map(x => x.item);
       } else {
         localItems = garden ? interleaveEditorial(mergedLocal) : balanceByGarden(mergedLocal);
-        if (!garden && !colorHex && source === 'all') {
-          const heroCovers = new Set(gardens.map(g => g.covers[0]?.thumbUrl).filter(Boolean));
-          const fresh = localItems.filter(i => !heroCovers.has(i.thumbUrl));
-          const covers = localItems.filter(i => heroCovers.has(i.thumbUrl));
-          localItems = [...fresh.slice(0, 16), ...covers, ...fresh.slice(16)];
+        if (!garden && !colorHex && (source === 'all' || source === 'gardens')) {
+          const heroCovers = new Set<string>();
+          gardens.forEach(g => {
+            for (const c of g.covers.slice(0, 3)) {
+              if (c?.thumbUrl) heroCovers.add(c.thumbUrl);
+            }
+          });
+          const isHeroCover = (item: DiscoveryItem) =>
+            heroCovers.has(item.thumbUrl) || Boolean(item.posterUrl && heroCovers.has(item.posterUrl));
+          const fresh = localItems.filter(i => !isHeroCover(i));
+          const covers = localItems.filter(isHeroCover);
+          // Push all visible Curated by Ghast triptych covers past page 1 (36 fresh items) so zero covers repeat in any column above the fold.
+          const leadCount = Math.min(fresh.length, 36);
+          localItems = [...fresh.slice(0, leadCount), ...covers, ...fresh.slice(leadCount)];
         }
       }
     }
@@ -3658,8 +3680,9 @@ export function createDiscover(d: DiscoverDeps) {
     if (shouldFederate) {
       const intent = extractQueryIntent(q);
       const effectiveQ = q || gardenMeta?.defaultQuery || (
-        source === 'film' ? 'waves clouds rain' : source === 'arena' ? 'visual archive design' : 'architecture light print'
+        source === 'film' ? 'waves clouds rain' : source === 'arena' ? 'visual design' : 'architecture light print'
       );
+      const arenaQ = q || (garden ? ARENA_GARDEN_QUERY[garden] : 'visual design');
       const tasks: Promise<void>[] = [];
 
       // Art Institute of Chicago CC0
@@ -3696,7 +3719,7 @@ export function createDiscover(d: DiscoverDeps) {
       // Live Are.na Public Search Pass-Through (+ channel contents fallback & direct channel browse)
       if (source === 'all' || source === 'arena' || arenaChannel) {
         tasks.push(
-          fetchArena(d.fetch, d.userAgent, effectiveQ, garden, timeoutMs, arenaChannel || undefined).then(res => {
+          fetchArena(d.fetch, d.userAgent, arenaQ, garden, timeoutMs, arenaChannel || undefined).then(res => {
             upstreamItems.push(...res.items);
             arenaChannels.push(...res.channels);
           }),
@@ -3758,6 +3781,27 @@ export function createDiscover(d: DiscoverDeps) {
     let items = dedupeItems([...community.profileBlocks, ...localItems, ...upstreamItems]);
     if (source === 'film') {
       items = items.filter(i => i.kind === 'video');
+    }
+
+    // Blend live contemporary Are.na visual blocks prominently into the top 8 of any non-film garden topic.
+    if (!q && !arenaChannel && garden && garden !== 'film' && source === 'all') {
+      const arenaUpstream = upstreamItems.filter(i => i.source === 'arena');
+      const otherUpstream = upstreamItems.filter(i => i.source !== 'arena');
+      if (arenaUpstream.length > 0) {
+        const blended: DiscoveryItem[] = [];
+        let li = 0;
+        let ai = 0;
+        let oi = 0;
+        while (li < 2 && li < localItems.length) blended.push(localItems[li++]);
+        while (ai < arenaUpstream.length || li < localItems.length || oi < otherUpstream.length) {
+          if (ai < arenaUpstream.length) blended.push(arenaUpstream[ai++]);
+          if (li < localItems.length) blended.push(localItems[li++]);
+          if (ai < arenaUpstream.length && blended.length < 18) blended.push(arenaUpstream[ai++]);
+          if (li < localItems.length) blended.push(localItems[li++]);
+          if (oi < otherUpstream.length && blended.length >= 8) blended.push(otherUpstream[oi++]);
+        }
+        items = dedupeItems([...community.profileBlocks, ...blended]);
+      }
     }
 
     if (q && !arenaChannel && source !== 'arena') {

@@ -634,7 +634,7 @@ const EXPLORE_SWATCHES: readonly { hex: string; name: string }[] = [
   { hex: '#19444c', name: 'Abyss' }, { hex: '#1c3252', name: 'Prussian' }, { hex: '#3b2752', name: 'Indigo' }, { hex: '#1f1f1e', name: 'Ink' },
 ];
 
-const LOUPE_ICON = `<svg class="ex-loupe-svg" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7" cy="7.5" r="4.2" fill="#c85a32"/><circle cx="13" cy="7.5" r="4.2" fill="#0c7a57"/><circle cx="10" cy="12.8" r="4.2" fill="#356b9c"/></svg>`;
+const LOUPE_ICON = `<svg class="ex-loupe-svg" width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6.75" stroke="currentColor" stroke-width="1.5"/><rect x="4.5" y="4.5" width="3.8" height="3.8" rx="1" fill="var(--ink)"/><rect x="9.2" y="4.5" width="3.8" height="3.8" rx="1" fill="#c45335"/><rect x="4.5" y="9.2" width="3.8" height="3.8" rx="1" fill="#d69b3a"/><rect x="9.2" y="9.2" width="3.8" height="3.8" rx="1" fill="#0c7a57"/><path d="M14.1 14.1L17.6 17.6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>`;
 const SEARCH_ICON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.8"/><path d="M10.9 10.9 14 14"/></svg>`;
 
 const EXPLORE_CSS = `
@@ -735,14 +735,14 @@ const EXPLORE_CSS = `
 .ex-mat img.ex-loading{opacity:0}
 .ex-mat img.ex-loaded{opacity:1}
 .ex-card .vid-play{right:auto;left:10px;top:10px}
-.ex-keep{position:absolute;top:10px;right:10px;z-index:4;display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 13px;border-radius:999px;background:var(--ink);color:var(--paper);font:500 13px/1 var(--sans);white-space:nowrap;opacity:0;transition:opacity var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease)}
+.ex-keep{position:absolute;top:10px;right:10px;z-index:4;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:32px;padding:0 13px;border-radius:999px;background:var(--ink);color:var(--paper);font:500 13px/1 var(--sans);white-space:nowrap;opacity:0;transition:opacity var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease)}
 .ex-keep:focus-visible{opacity:1}
+.ex-keep-plus{font-weight:500;line-height:1}
 .ex-veil{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px 12px;background:rgba(15,15,14,.78);color:#fff;display:grid;gap:2px;opacity:0;pointer-events:none;transition:opacity var(--t-quick) var(--ease)}
 .ex-veil b{font:500 13px/1.25 var(--sans);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-veil span{font:400 12px/1.2 var(--sans);color:rgba(255,255,255,.74);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-card:focus-visible .ex-keep,.ex-card:focus-visible .ex-veil{opacity:1}
 @media(hover:hover) and (pointer:fine){.ex-card:hover::after{box-shadow:inset 0 0 0 1px var(--ink2)}.ex-card:hover .ex-keep,.ex-card:hover .ex-veil{opacity:1}.ex-keep:hover{background:var(--accent);color:var(--on-accent)}}
-@media(hover:none){.ex-keep{opacity:.92}}
 .ex-more-wrap{display:flex;justify-content:center;margin-top:40px}
 .ex-more-wrap[hidden]{display:none}
 .ex-more-btn{height:44px;padding:0 24px;font-size:14.5px}
@@ -794,6 +794,10 @@ const EXPLORE_CSS = `
 .ex-shelf-nav{display:none}
 .ex-keep{height:28px;padding:0 10px;font-size:12px;top:8px;right:8px}
 }
+@media(hover:none),(pointer:coarse){
+.ex-keep{top:8px;right:8px;width:28px;height:28px;padding:0;gap:0;border-radius:50%;background:rgba(15,15,14,.52);color:#fff;font-size:17px;opacity:.86;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ex-keep-txt{display:none}
+}
 @media(max-width:390px){.ex-nav{padding:0 12px;gap:2px}.ex-nav .ex-signin{padding:0 8px;font-size:13px}.ex-nav>.pill{padding:0 10px;font-size:12.5px}}
 `;
 
@@ -822,7 +826,7 @@ function renderDiscoverCardSSR(s: Site, item: DiscoveryItem): string {
     ? `<video src="${esc(item.mediaUrl)}"${item.posterUrl ? ` poster="${esc(item.posterUrl)}"` : ''} muted loop playsinline autoplay preload="metadata" aria-label="${esc(item.title)}"></video>${PLAY_GLYPH}`
     : `<img src="${esc(item.thumbUrl)}" alt="${esc(item.title)}" width="${w}" height="${h}" loading="lazy" decoding="async">`;
   const sub = item.creator ? `${item.creator} · ${item.sourceLabel}` : item.sourceLabel;
-  return `<article class="ex-card" data-item-id="${esc(item.id)}" tabindex="0" role="button" aria-label="Inspect ${esc(item.title)}"><span class="ex-mat" style="aspect-ratio:${w}/${h}${bg}">${media}</span><a class="ex-keep" href="${esc(keepHref)}" aria-label="Keep ${esc(item.title)} in Ghast">+ Keep</a><span class="ex-veil"><b>${esc(item.title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></article>`;
+  return `<article class="ex-card" data-item-id="${esc(item.id)}" tabindex="0" role="button" aria-label="Inspect ${esc(item.title)}"><span class="ex-mat" style="aspect-ratio:${w}/${h}${bg}">${media}</span><a class="ex-keep" href="${esc(keepHref)}" aria-label="Keep ${esc(item.title)} in Ghast"><span class="ex-keep-plus" aria-hidden="true">+</span><span class="ex-keep-txt">Keep</span></a><span class="ex-veil"><b>${esc(item.title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></article>`;
 }
 
 /**
@@ -1007,7 +1011,15 @@ function buildCard(item,onInspect){
   var keep=document.createElement('a');
   keep.className='ex-keep';
   keep.href=keepHref(item);
-  keep.textContent='+ Keep';
+  var kPlus=document.createElement('span');
+  kPlus.className='ex-keep-plus';
+  kPlus.setAttribute('aria-hidden','true');
+  kPlus.textContent='+';
+  var kTxt=document.createElement('span');
+  kTxt.className='ex-keep-txt';
+  kTxt.textContent='Keep';
+  keep.appendChild(kPlus);
+  keep.appendChild(kTxt);
   keep.setAttribute('aria-label','Keep '+(item.title||'item')+' in Ghast');
   keep.addEventListener('click',function(e){e.stopPropagation();});
   art.appendChild(keep);
@@ -1504,7 +1516,7 @@ ${s.icon ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n' : ''}<
     <div class="ex-search-wrap">
       <form id="ex-search-form" class="ex-search-pill" role="search">
         <span class="ex-search-ico">${SEARCH_ICON}</span>
-        <input id="ex-q" class="ex-q" type="search" name="q" value="${esc(query.q)}" placeholder="Search photos, films, people (@handle), or gardens…" aria-label="Search visual discovery" autocomplete="off">
+        <input id="ex-q" class="ex-q" type="search" name="q" value="${esc(query.q)}" placeholder="Search photos, films, people…" aria-label="Search photos, films, people, or gardens" autocomplete="off">
         <button type="button" id="ex-clear" class="ex-ico-btn" aria-label="Clear search"${query.q || boot.color ? '' : ' hidden'}>${CLOSE_X}</button>
         <button type="button" id="ex-loupe-btn" class="ex-ico-btn" aria-label="Open Colour Loupe" aria-expanded="false" aria-controls="ex-loupe-pop">${boot.color ? `<span class="ex-loupe-dot" style="background:${esc(boot.color)}"></span>` : LOUPE_ICON}</button>
       </form>

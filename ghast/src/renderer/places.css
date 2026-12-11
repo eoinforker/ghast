@@ -319,6 +319,7 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .disc-save-pill { position: absolute; top: 10px; right: 10px; z-index: 5; height: 30px; padding: 0 13px; border-radius: 999px; background: #ffffff; color: #111111; font: 500 12.5px/1 var(--sans); white-space: nowrap; opacity: 0; pointer-events: none; box-shadow: var(--sh-3); transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 .disc-save-pill.saved { background: var(--g-tint); color: var(--g-deep); opacity: 1; pointer-events: auto; }
 .disc-save-pill:disabled { cursor: default; opacity: .95; }
+.disc-save-pill.saved:disabled { opacity: 1; }
 .disc-save-pill:focus-visible { opacity: 1; pointer-events: auto; }
 @media (hover: hover) and (pointer: fine) {
   .disc-card:hover .disc-scrim,
@@ -328,6 +329,13 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
   .disc-save-pill:not(:disabled):hover { background: #f0f0ed; color: #111111; }
 }
 .disc-save-pill:not(:disabled):active { background: #e6e6e2; transition-duration: var(--t-instant); }
+
+.disc-card.ai-blurred .disc-frame img,
+.disc-card.ai-blurred .disc-frame video { filter: blur(22px); transform: scale(1.08); transition: filter var(--t-gentle) var(--ease), transform var(--t-gentle) var(--ease), opacity var(--t-gentle) var(--ease); }
+.disc-card.ai-blurred .disc-scrim,
+.disc-card.ai-blurred .disc-hover-src { display: none; }
+.disc-ai-veil { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 12px; background: rgba(13, 13, 13, .28); pointer-events: none; }
+.disc-ai-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: rgba(15, 15, 14, .72); color: #ffffff; font: 500 12px/1 var(--sans); letter-spacing: -.005em; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 
 /* Community Public Gardens Shelf */
 .disc-community { display: grid; gap: 16px; margin-top: 12px; padding-top: 24px; box-shadow: inset 0 1px 0 var(--line); }

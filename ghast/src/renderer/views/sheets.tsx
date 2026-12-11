@@ -1,10 +1,10 @@
-import { APPEARANCES } from '../../core/look';
+import { Appearance } from '../../core/look';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { updateRow } from '../../core/update';
-import { ProjectMeta, Settings, validProjectName } from '../../core/types';
+import { AiContentFilter, ProjectMeta, Settings, validProjectName } from '../../core/types';
 import { AppState, call, onWeb } from '../api';
-import { AvatarPicker } from '../avatar';
+import { Avatar } from '../avatar';
 import { OnComputer } from '../web';
 import { useLayer, useLeave, useScrim, useSheetDrag } from '../dialog';
 import { frontSays } from '../../core/front';
@@ -60,14 +60,90 @@ export function ModePicker({ mode, set, only }: { mode: Settings['mode']; set: (
   return <div className="modes" role="radiogroup" aria-label="Documenting">{MODES.map((m, i) => <button key={m.id} role="radio" aria-checked={mode === m.id} tabIndex={mode === m.id ? 0 : -1} className={mode === m.id ? 'on' : ''} onClick={() => set(m.id)} onKeyDown={e => move(e, i)}><i /><b>{m.name}</b><span>{m.text}</span></button>)}</div>;
 }
 
-const ALL_SECTIONS = [['general', 'General'], ['import', 'Import'], ['capture', 'Capture'], ['agents', 'AI tools'], ['archive', 'Archive'], ['about', 'About']] as const;
-type SectionID = typeof ALL_SECTIONS[number][0];
-const BASE_SECTIONS = onWeb ? ALL_SECTIONS.filter(([id]) => id !== 'capture') : ALL_SECTIONS;
-
 const EXT_DOWNLOAD_URL = 'https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip';
+const AI_FILTER_KEY = 'ghast.aiFilter';
+const AI_FILTER_OPTIONS = [['show', 'Show'], ['blur', 'Blur'], ['hide', 'Hide']] as const;
+const CORE_APPEARANCES = [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']] as const;
+const EXTRA_TONES = [['dusk', 'Dusk'], ['dawn', 'Dawn']] as const;
+
+const validAiFilter = (v: unknown): v is AiContentFilter => v === 'show' || v === 'blur' || v === 'hide';
+
+function readAiFilter(fallback?: AiContentFilter): AiContentFilter {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(AI_FILTER_KEY) : null;
+    if (validAiFilter(raw)) return raw;
+  } catch { /* ignore storage errors */ }
+  return validAiFilter(fallback) ? fallback : 'show';
+}
+
+/** Tactile 3-segment pill toggle matching Cosmos's calm rounded capsule controls. */
+function PillSeg<T extends string>({ label, value, options, set }: {
+  label: string;
+  value: T | '';
+  options: readonly (readonly [T, string])[];
+  set: (v: T) => void;
+}) {
+  const move = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    const to = (i + d + options.length) % options.length;
+    set(options[to][0]);
+    (e.currentTarget.parentElement?.children[to] as HTMLElement | undefined)?.focus();
+  };
+  return (
+    <div className="sc-pill-seg" role="radiogroup" aria-label={label}>
+      {options.map(([v, text], i) => {
+        const on = value === v;
+        return (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            tabIndex={on || (value === '' && i === 0) ? 0 : -1}
+            className={on ? 'on' : ''}
+            onClick={() => set(v)}
+            onKeyDown={e => move(e, i)}
+          >
+            {text}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Crisp 2×2 studio grid glyph for the All Items bento card. */
+const StudioGridIcon = () => (
+  <span className="sc-grid-icon" aria-hidden>
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+      <rect x="4" y="4" width="16.5" height="16.5" rx="4.5" fill="currentColor" opacity=".16" />
+      <rect x="23.5" y="4" width="16.5" height="16.5" rx="4.5" fill="currentColor" opacity=".11" />
+      <rect x="4" y="23.5" width="16.5" height="16.5" rx="4.5" fill="currentColor" opacity=".11" />
+      <rect x="23.5" y="23.5" width="16.5" height="16.5" rx="4.5" fill="currentColor" opacity=".16" />
+    </svg>
+  </span>
+);
+
+/** Clean sliders glyph for Appearance. */
+const SlidersIcon = () => (
+  <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M2.5 5h11M2.5 11h11" />
+    <circle cx="6" cy="5" r="1.6" fill="var(--sc-card, var(--float, var(--paper)))" />
+    <circle cx="10.5" cy="11" r="1.6" fill="var(--sc-card, var(--float, var(--paper)))" />
+  </svg>
+);
+
+interface AccountInfo {
+  email: string;
+  emailVerified: boolean;
+  usage?: { archiveBytes?: number };
+  limits?: { archiveBytes?: number };
+}
 
 /**
- * Settings: one clean window with a short left list. Every change saves at once.
+ * Settings: calm floating rounded cards on warm stone paper. Every change saves immediately.
  */
 export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTeam, onArena, onImport, onExtension }: { state: AppState; onClose: () => void; toast: (t: string) => void; onAccount: () => void; onProfile: () => void; onTeam?: (id: string) => void; onArena?: () => void; onImport?: () => void; onExtension?: () => void }) {
   const s = state.settings;
@@ -76,12 +152,48 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const [figma, setFigma] = useState(s.figmaToken ?? '');
   const [apps, setApps] = useState(s.workApps.join(', '));
   const [narrow, setNarrow] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 600px)').matches);
-  const SECTIONS = onWeb && narrow ? BASE_SECTIONS.filter(([id]) => id !== 'agents') : BASE_SECTIONS;
-  const [at, setAt] = useState<SectionID>(SECTIONS[0][0]);
-  const [sub, setSub] = useState<SectionID | null>(null);
-  useEffect(() => { const m = matchMedia('(max-width: 600px)'), f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  const [aiFilter, setAiFilter] = useState<AiContentFilter>(() => readAiFilter(s.aiFilter));
+  const [acctInfo, setAcctInfo] = useState<AccountInfo | null>(null);
+  const [mailEnabled, setMailEnabled] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const m = matchMedia('(max-width: 600px)'), f = () => setNarrow(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setAiFilter(readAiFilter(s.aiFilter));
+    const onStorage = (e: StorageEvent) => { if (!e.key || e.key === AI_FILTER_KEY) sync(); };
+    window.addEventListener('ghast:aifilter', sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('ghast:aifilter', sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [s.aiFilter]);
+
+  const loadAccount = () => {
+    if (!state.account) return;
+    call('myAccount').then(r => { if (r && !r.error) setAcctInfo(r); });
+  };
+
+  useEffect(() => {
+    if (!state.account) { setAcctInfo(null); setMailEnabled(null); return; }
+    loadAccount();
+    call('serviceStatus').then(r => setMailEnabled(r?.error ? null : !!r.email));
+  }, [state.account?.handle]);
+
+  // The verification link opens in a browser; coming back to the window is the moment to check again.
+  useEffect(() => {
+    if (!state.account || !acctInfo || acctInfo.emailVerified) return;
+    window.addEventListener('focus', loadAccount);
+    return () => window.removeEventListener('focus', loadAccount);
+  }, [state.account?.handle, acctInfo?.emailVerified]);
+
   const page = useRef<HTMLDivElement>(null), main = useRef<HTMLDivElement>(null);
   useLayer(page, onClose, { blurFirst: true });
+
   const mac = state.platform === 'darwin', win = state.platform === 'win32';
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const update = updateRow(state.update);
@@ -89,117 +201,336 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onTe
   const cant = state.front && !state.front.ok ? frontSays(state.front.why) : null;
   const kept = state.keeping === 'keychain' ? `Saved in ${mac ? 'macOS Keychain' : win ? 'Credential Manager' : 'system keyring'}` : 'Saved in local settings';
 
-  const onScroll = () => {
-    const el = main.current; if (!el) return;
-    const top = el.getBoundingClientRect().top + 90;
-    let now: SectionID = SECTIONS[0][0];
-    for (const [id] of SECTIONS) { const sec = el.querySelector<HTMLElement>(`#set-${id}`); if (sec && sec.getBoundingClientRect().top <= top) now = id; }
-    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) now = SECTIONS[SECTIONS.length - 1][0];
-    setAt(now);
+  const displayName = (s.profile?.name || state.account?.name || (state.account?.handle ? `@${state.account.handle}` : '')).trim() || 'Your profile';
+  const itemCount = state.entries.length;
+
+  const setAiFilterMode = (next: AiContentFilter) => {
+    setAiFilter(next);
+    try { localStorage.setItem(AI_FILTER_KEY, next); } catch { /* ignore */ }
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('ghast:aifilter'));
+    save({ aiFilter: next });
   };
-  const go = (id: SectionID) => {
-    const sec = main.current?.querySelector<HTMLElement>(`#set-${id}`);
-    sec?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    sec?.focus({ preventScroll: true });
+
+  const setAppearance = (next: Appearance) => {
+    save({ appearance: next });
   };
-  const Section = ({ id, children }: { id: SectionID; children: React.ReactNode }) => (
-    <section id={`set-${id}`} tabIndex={-1} aria-labelledby={`set-${id}-h`} className={narrow && sub === id ? 'shown' : undefined}>
-      <h2 id={`set-${id}-h`}>{ALL_SECTIONS.find(x => x[0] === id)![1]}</h2>
-      <div className="set-rows">{children}</div>
-    </section>
-  );
+
+  const exportArchive = () => {
+    try {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        version: state.version,
+        projects: state.projects,
+        entries: state.entries,
+        themes: state.themes,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ghast-archive-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Archive exported');
+    } catch {
+      toast('Could not export archive');
+    }
+  };
+
+  const coreAppearance = s.appearance === 'system' || s.appearance === 'light' || s.appearance === 'dark' ? s.appearance : '';
+  const appearanceLabel = s.appearance === 'custom' ? 'Custom' : s.appearance.charAt(0).toUpperCase() + s.appearance.slice(1);
+  const usageNote = acctInfo?.limits?.archiveBytes
+    ? `${bytes(acctInfo.usage?.archiveBytes ?? 0)} of ${bytes(acctInfo.limits.archiveBytes)} synced`
+    : null;
 
   return (
-    <div className={`settings${narrow ? (sub ? ' phone-sub' : ' phone-index') : ''}`} ref={page} tabIndex={-1} role="dialog" aria-modal aria-label="Settings">
-      <div className="focus-top">
-        <button className="round" onClick={() => narrow && sub ? (setSub(null), main.current?.scrollTo(0, 0)) : onClose()} aria-label="Back" title="Back"><Icon d={I.back} /></button>
-        <span className="where"><button onClick={onClose}>Ghast</button> / {narrow && sub ? <><button onClick={() => setSub(null)}>Settings</button> / {ALL_SECTIONS.find(x => x[0] === sub)![1]}</> : 'Settings'}</span>
-        <span className="set-kept">Saved automatically</span>
-      </div>
-      <div className="set-page" ref={main} onScroll={onScroll}>
-        <nav className="set-nav" aria-label="Settings sections">
-          {SECTIONS.map(([id, name]) => <button key={id} className={at === id && !narrow ? 'on' : ''} aria-current={at === id && !narrow ? 'true' : undefined} onClick={() => { if (narrow) { setSub(id); main.current?.scrollTo(0, 0); } else go(id); }}>{name}{narrow && <Icon d={I.right} size={14} />}</button>)}
-        </nav>
-        <div className="set-main">
-          <h1>Settings</h1>
+    <div className="settings sc-settings" ref={page} tabIndex={-1} role="dialog" aria-modal aria-label="Settings">
+      <header className="sc-top">
+        <div className="sc-top-inner">
+          <button type="button" className="sc-back" onClick={onClose} aria-label="Back" title="Back">
+            <Icon d={I.left} size={17} />
+          </button>
+          <h1 className="sc-title">Settings</h1>
+          <span className="sc-saved">Saved</span>
+        </div>
+      </header>
 
-          {Section({ id: 'general', children: <>
-            <Row label="Profile" hint="Name and avatar"><AvatarPicker compact handle={state.account?.handle ?? ''} name={s.profile?.name || state.account?.name || ''} picture={s.profile?.picture} preset={s.profile?.avatarPreset} onChange={profile => save({ profile })} /></Row>
-            <Row label="Theme"><Seg label="Theme" value={s.appearance === 'custom' ? '' as any : s.appearance} options={APPEARANCES} set={a => save({ appearance: a })} /></Row>
-            <Row label="AI content" hint="Filter AI-generated media">
-              <Seg label="AI content" value={s.aiFilter ?? 'show'} options={[['show', 'Show'], ['blur', 'Blur'], ['hide', 'Hide']] as const} set={aiFilter => save({ aiFilter })} />
-            </Row>
-            {state.account ? <>
-              <Row label={`@${state.account.handle}`} hint={onWeb ? 'Public profile' : host}><button className="btn" onClick={onProfile}>Open page</button></Row>
-              {!onWeb && <Row label="Private sync" hint={s.sync === true ? (statusLine(state.sync) || 'On') : 'Off · This computer only'}>
-                <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'Private sync turned on' : 'Private sync paused'); }} />
-              </Row>}
-              <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} toast={toast} />
-            </> : <Row label="Account" hint="Sync and share collections"><button className="btn" onClick={onAccount}>Sign in</button></Row>}
-          </> })}
+      <div className="sc-scroll" ref={main}>
+        <div className="sc-inner">
+          {/* 1. Top 2-up floating bento cards */}
+          <div className="sc-bento">
+            <button type="button" className="sc-bento-card" onClick={onProfile}>
+              <span className="sc-bento-av">
+                <Avatar handle={state.account?.handle ?? ''} kept={0} size={46} picture={s.profile?.picture} preset={s.profile?.avatarPreset} name={displayName} />
+              </span>
+              <span className="sc-bento-copy">
+                <b>{displayName}</b>
+                <span>Edit profile</span>
+              </span>
+            </button>
 
-          {Section({ id: 'import', children: <>
-            {onImport && <Row label="Import file" hint="Bookmarks, CSV, Instagram, Pinterest, Notion, Markdown"><button className="btn" onClick={onImport}>Import…</button></Row>}
-            {onArena && <Row label="Are.na channel" hint="Paste any public channel URL"><button className="btn" onClick={onArena}>Import…</button></Row>}
-            <Row label="Folder" hint="Subfolders become collections"><button className="btn" onClick={async () => { const r = await call<{ projects: string[]; files: number } | null>('importFolder'); if (r?.projects.length) toast(`${r.files} imported into ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} collections`}`); }}>Choose…</button></Row>
-            <Row label="Browser extension" hint="Chrome, Arc, Brave, Edge, Firefox">
-              {onExtension
-                ? <button type="button" className="btn" onClick={onExtension}>Setup…</button>
-                : <a className="btn" href={EXT_DOWNLOAD_URL} download="ghast-extension.zip">Download</a>}
-            </Row>
-          </> })}
+            <button type="button" className="sc-bento-card" onClick={onClose}>
+              <StudioGridIcon />
+              <span className="sc-bento-copy">
+                <b>All items</b>
+                <span>{itemCount.toLocaleString()} {itemCount === 1 ? 'item' : 'items'}</span>
+              </span>
+            </button>
+          </div>
 
-          {!onWeb && Section({ id: 'capture', children: <>
-            {cant && <div className="set-cant" role="note"><b>{cant.title}</b><p>{cant.text}</p></div>}
-            <ModePicker mode={s.mode} set={mode => save({ mode })} only={!!cant} />
-            <Row label="Pick up screenshots" hint={mac ? '⇧⌘4 / ⇧⌘5' : win ? 'Win+Shift+S' : 'Screenshot key'}><Toggle label="Pick up my screenshots" on={s.watchScreenshots} set={v => save({ watchScreenshots: v })} /></Row>
-            <Row label={`Double-tap ${mac ? '⌘' : 'Ctrl'}`} hint={state.doubleTap ? 'Active anywhere' : `Fallback: ${state.shortcut}`}><Toggle label="Double-tap to capture" on={s.doubleTap} set={v => save({ doubleTap: v })} /></Row>
-            <Row label="Shortcut" hint="Works anywhere"><kbd>{state.shortcut}</kbd></Row>
-            <Row label="Prompt for a note" hint="Optional one-line note after capture"><Toggle label="Prompt for a note after capture" on={s.askWhy} set={v => save({ askWhy: v })} /></Row>
-            {!cant && <Row label="Auto-capture cadence" hint="Skips duplicates">
-              <Choose label="Automatic capture every" value={s.autoMinutes} disabled={s.mode === 'off'} options={[5, 10, 15, 30].map(m => [m, `${m} minutes`] as const)} set={m => save({ autoMinutes: m })} />
-            </Row>}
-            {!cant && <Row label="Watched apps" hint="Comma-separated names">
-              <input className="wide" aria-label="Watched apps" value={apps} spellCheck={false} onChange={e => setApps(e.target.value)} onBlur={() => save({ workApps: apps.split(',').map(a => a.trim()).filter(Boolean) })} />
-            </Row>}
-            {!cant && s.mode === 'remind' && <Row label="Daily reminder cap" hint="Dismissing slows future prompts">
-              <Choose label="Reminders a day, at most" value={s.nudgeDailyLimit} options={[1, 2, 3].map(n => [n, String(n)] as const)} set={n => save({ nudgeDailyLimit: n })} />
-            </Row>}
-            <Row label="Weekly digest" hint="Revisit recent saves">
-              {s.weeklyReview && <><Choose label="Day of the digest" value={s.reviewDay} options={days.map((d, i) => [i, d] as const)} set={d => save({ reviewDay: d })} />
-                <Choose label="Hour of the digest" value={s.reviewHour} options={[9, 12, 15, 16, 17, 18].map(h => [h, `${h}:00`] as const)} set={h => save({ reviewHour: h })} /></>}
-              <Toggle label="Weekly digest" on={s.weeklyReview} set={v => save({ weeklyReview: v })} />
-            </Row>
-            {mac && !state.screenAccess && <Row label="Screen Recording" hint="Needed for area capture"><button className="btn" onClick={() => call('openScreenSettings')}>Open System Settings</button></Row>}
-          </> })}
+          {/* 2. Ghast Storage Moat Card */}
+          <section className="sc-group" aria-label="Storage">
+            <h2 className="sc-label">Storage</h2>
+            <div className="sc-card sc-moat">
+              <span className="sc-moat-mark" aria-hidden><Mark size={24} /></span>
+              <div className="sc-moat-copy">
+                <b>Free forever locally · 10 GB synced free</b>
+                {usageNote && <p>{usageNote}</p>}
+              </div>
+              <span className="sc-emerald-badge">$0.05/GB/mo at cost</span>
+            </div>
+          </section>
 
-          {!(onWeb && narrow) && Section({ id: 'agents', children: <>
-            <AgentAccess state={state} toast={toast} />
-            {!onWeb && <>
-              <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off · Local only' : 'Uses your API key'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
-              {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
-            </>}
-          </> })}
+          {/* 3. General: Account details, Content filtering, Appearance */}
+          <section className="sc-group" aria-labelledby="sc-h-general">
+            <h2 id="sc-h-general" className="sc-label">General</h2>
+            <div className="sc-stack">
+              {/* Account details */}
+              <div className="sc-card">
+                {state.account ? (
+                  <>
+                    <div className="sc-row">
+                      <span className="sc-ico" aria-hidden><Icon d={I.people} size={17} /></span>
+                      <div className="sc-row-body">
+                        <b>Account details</b>
+                        <p>@{state.account.handle}{!onWeb && host ? ` · ${host}` : ''}</p>
+                      </div>
+                      <div className="sc-row-ctl">
+                        <button type="button" className="sc-pill-btn" onClick={onProfile}>Open page</button>
+                      </div>
+                    </div>
+                    {!onWeb && (
+                      <Row label="Private sync" hint={s.sync === true ? (statusLine(state.sync) || 'On') : 'Off · This computer only'}>
+                        <Toggle label="Keep a private copy of the archive in the account" on={s.sync === true} set={v => { save({ sync: v }); toast(v ? 'Private sync turned on' : 'Private sync paused'); }} />
+                      </Row>
+                    )}
+                    <AccountRows key={state.account.handle} host={host ?? ''} handle={state.account.handle} mine={acctInfo} mail={mailEnabled} reload={loadAccount} toast={toast} />
+                  </>
+                ) : (
+                  <div className="sc-row">
+                    <span className="sc-ico" aria-hidden><Icon d={I.people} size={17} /></span>
+                    <div className="sc-row-body">
+                      <b>Account details</b>
+                      <p>Sign in to sync and share collections</p>
+                    </div>
+                    <div className="sc-row-ctl">
+                      <button type="button" className="sc-pill-btn primary" onClick={onAccount}>Sign in</button>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-          {onWeb && Section({ id: 'archive', children: <>
-            <Row label="Contents" hint={inIt(state)} />
-            <Row label="Sync status" hint={statusLine(state.sync) || 'Up to date'} />
-          </> })}
-          {!onWeb && Section({ id: 'archive', children: <>
-            <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button className="btn" onClick={() => call('openPath', state.archivePath)}>Open</button></Row>
-            <Row label="Contents" hint={inIt(state)} />
-            <Row label="Margin archive" hint="Import without modifying originals"><button className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} items imported`); }}>Import…</button></Row>
-            <Row label="Figma token" hint={`Personal read token · ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
-          </> })}
+              {/* Content filtering */}
+              <div className="sc-card sc-card-pad">
+                <div className="sc-card-head">
+                  <span className="sc-ico" aria-hidden><Icon d={I.never} size={17} /></span>
+                  <div className="sc-row-body">
+                    <b>AI content</b>
+                    <p>Content detected as likely generated by AI</p>
+                  </div>
+                </div>
+                <PillSeg label="AI content" value={aiFilter} options={AI_FILTER_OPTIONS} set={setAiFilterMode} />
+                <p className="sc-trust-note"><span className="sc-emerald-dot" aria-hidden />Never trains AI on your taste</p>
+              </div>
 
-          {Section({ id: 'about', children: <>
-            <Row label={`Ghast ${state.version}`} hint={update ? update.text : onWeb ? 'Web' : state.platform === 'darwin' ? 'macOS' : state.platform === 'win32' ? 'Windows' : 'Linux'}>{update && <button className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button>}</Row>
-            {state.update && (state.update.mode !== 'off' || s.updates === false) && <Row label="Check for updates" hint="GitHub releases only"><Toggle label="Look for new versions" on={s.updates !== false} set={v => save({ updates: v })} /></Row>}
-            <TeamsRows state={state} onTeam={id => onTeam?.(id)} toast={toast} />
-          </> })}
+              {/* Appearance */}
+              <div className="sc-card sc-card-pad">
+                <div className="sc-card-head">
+                  <span className="sc-ico" aria-hidden><SlidersIcon /></span>
+                  <div className="sc-row-body">
+                    <b>Appearance</b>
+                  </div>
+                  <span className="sc-val">{appearanceLabel}</span>
+                </div>
+                <PillSeg label="Appearance" value={coreAppearance} options={CORE_APPEARANCES} set={setAppearance} />
+                <div className="sc-tone-row" role="group" aria-label="Studio paper tones">
+                  <span>Paper tones</span>
+                  <div className="sc-tone-chips">
+                    {EXTRA_TONES.map(([id, name]) => (
+                      <button key={id} type="button" className={`sc-tone-chip${s.appearance === id ? ' on' : ''}`} aria-pressed={s.appearance === id} onClick={() => setAppearance(id)}>{name}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
-          {onWeb && <OnComputer>Desktop app adds global capture and local folders.</OnComputer>}
-          <p className="set-foot"><Mark size={12} /> Private by default.</p>
+          {/* 4. Import & Tools */}
+          <section className="sc-group" aria-labelledby="sc-h-import">
+            <h2 id="sc-h-import" className="sc-label">Import &amp; Tools</h2>
+            <div className="sc-card">
+              {onImport && (
+                <button type="button" className="sc-nav-row" onClick={onImport}>
+                  <span className="sc-ico" aria-hidden><Icon d={I.arena} size={17} /></span>
+                  <span className="sc-row-body">
+                    <b>Import</b>
+                    <p>Are.na, Pinterest, Instagram, Bookmarks, CSV</p>
+                  </span>
+                  <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+                </button>
+              )}
+              {onArena && (
+                <button type="button" className="sc-nav-row" onClick={onArena}>
+                  <span className="sc-ico" aria-hidden><Icon d={I.link} size={17} /></span>
+                  <span className="sc-row-body">
+                    <b>Are.na channel</b>
+                    <p>Paste any public channel URL</p>
+                  </span>
+                  <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="sc-nav-row"
+                onClick={async () => {
+                  const r = await call<{ projects: string[]; files: number } | null>('importFolder');
+                  if (r?.projects.length) toast(`${r.files} imported into ${r.projects.length === 1 ? r.projects[0] : `${r.projects.length} collections`}`);
+                }}
+              >
+                <span className="sc-ico" aria-hidden><Icon d={I.folder} size={17} /></span>
+                <span className="sc-row-body">
+                  <b>Import folder</b>
+                  <p>Subfolders become collections</p>
+                </span>
+                <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+              </button>
+              {onExtension ? (
+                <button type="button" className="sc-nav-row" onClick={onExtension}>
+                  <span className="sc-ico" aria-hidden><Icon d={I.globe} size={17} /></span>
+                  <span className="sc-row-body">
+                    <b>Save from web</b>
+                    <p>Browser extension for Chrome, Arc, Brave, Firefox</p>
+                  </span>
+                  <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+                </button>
+              ) : (
+                <a className="sc-nav-row" href={EXT_DOWNLOAD_URL} download="ghast-extension.zip">
+                  <span className="sc-ico" aria-hidden><Icon d={I.globe} size={17} /></span>
+                  <span className="sc-row-body">
+                    <b>Save from web</b>
+                    <p>Browser extension for Chrome, Arc, Brave, Firefox</p>
+                  </span>
+                  <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+                </a>
+              )}
+              <button type="button" className="sc-nav-row" onClick={exportArchive}>
+                <span className="sc-ico" aria-hidden><Icon d={I.out} size={17} /></span>
+                <span className="sc-row-body">
+                  <b>Export archive</b>
+                  <p>Download library JSON</p>
+                </span>
+                <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
+              </button>
+            </div>
+          </section>
+
+          {/* 5. Capture (desktop) */}
+          {!onWeb && (
+            <section className="sc-group" aria-labelledby="sc-h-capture">
+              <h2 id="sc-h-capture" className="sc-label">Capture</h2>
+              <div className="sc-card">
+                {cant && <div className="set-cant sc-cant" role="note"><b>{cant.title}</b><p>{cant.text}</p></div>}
+                <div className="sc-modes-wrap"><ModePicker mode={s.mode} set={mode => save({ mode })} only={!!cant} /></div>
+                <Row label="Pick up screenshots" hint={mac ? '⇧⌘4 / ⇧⌘5' : win ? 'Win+Shift+S' : 'Screenshot key'}><Toggle label="Pick up my screenshots" on={s.watchScreenshots} set={v => save({ watchScreenshots: v })} /></Row>
+                <Row label={`Double-tap ${mac ? '⌘' : 'Ctrl'}`} hint={state.doubleTap ? 'Active anywhere' : `Fallback: ${state.shortcut}`}><Toggle label="Double-tap to capture" on={s.doubleTap} set={v => save({ doubleTap: v })} /></Row>
+                <Row label="Shortcut" hint="Works anywhere"><kbd>{state.shortcut}</kbd></Row>
+                <Row label="Prompt for a note" hint="Optional one-line note after capture"><Toggle label="Prompt for a note after capture" on={s.askWhy} set={v => save({ askWhy: v })} /></Row>
+                {!cant && <Row label="Auto-capture cadence" hint="Skips duplicates">
+                  <Choose label="Automatic capture every" value={s.autoMinutes} disabled={s.mode === 'off'} options={[5, 10, 15, 30].map(m => [m, `${m} minutes`] as const)} set={m => save({ autoMinutes: m })} />
+                </Row>}
+                {!cant && <Row label="Watched apps" hint="Comma-separated names">
+                  <input className="wide" aria-label="Watched apps" value={apps} spellCheck={false} onChange={e => setApps(e.target.value)} onBlur={() => save({ workApps: apps.split(',').map(a => a.trim()).filter(Boolean) })} />
+                </Row>}
+                {!cant && s.mode === 'remind' && <Row label="Daily reminder cap" hint="Dismissing slows future prompts">
+                  <Choose label="Reminders a day, at most" value={s.nudgeDailyLimit} options={[1, 2, 3].map(n => [n, String(n)] as const)} set={n => save({ nudgeDailyLimit: n })} />
+                </Row>}
+                <Row label="Weekly digest" hint="Revisit recent saves">
+                  {s.weeklyReview && <><Choose label="Day of the digest" value={s.reviewDay} options={days.map((d, i) => [i, d] as const)} set={d => save({ reviewDay: d })} />
+                    <Choose label="Hour of the digest" value={s.reviewHour} options={[9, 12, 15, 16, 17, 18].map(h => [h, `${h}:00`] as const)} set={h => save({ reviewHour: h })} /></>}
+                  <Toggle label="Weekly digest" on={s.weeklyReview} set={v => save({ weeklyReview: v })} />
+                </Row>
+                {mac && !state.screenAccess && <Row label="Screen Recording" hint="Needed for area capture"><button type="button" className="btn" onClick={() => call('openScreenSettings')}>Open System Settings</button></Row>}
+              </div>
+            </section>
+          )}
+
+          {/* 6. AI tools & MCP */}
+          {!(onWeb && narrow) && (
+            <section className="sc-group" aria-labelledby="sc-h-agents">
+              <h2 id="sc-h-agents" className="sc-label">AI tools &amp; MCP</h2>
+              <div className="sc-card">
+                <AgentAccess state={state} toast={toast} />
+                {!onWeb && <>
+                  <Row label="AI descriptions & Ask" hint={s.ai.provider === 'none' ? 'Off · Local only' : 'Uses your API key'}><Seg label="Provider" value={s.ai.provider} options={[['none', 'Off'], ['anthropic', 'Claude'], ['gemini', 'Gemini']] as const} set={p => { if (p !== s.ai.provider) { setKey(''); save({ ai: { ...s.ai, provider: p, key: '' } }); } }} /></Row>
+                  {s.ai.provider !== 'none' && <Row label="API key" hint={kept}><input className="wide" aria-label="API key" type="password" value={key} placeholder={s.ai.provider === 'anthropic' ? 'sk-ant-…' : 'AIza…'} onChange={e => setKey(e.target.value)} onBlur={() => key.trim() !== (s.ai.key ?? '') && save({ ai: { ...s.ai, key: key.trim() } })} /></Row>}
+                </>}
+              </div>
+            </section>
+          )}
+
+          {/* 7. Archive & Sync */}
+          <section className="sc-group" aria-labelledby="sc-h-archive">
+            <h2 id="sc-h-archive" className="sc-label">Archive</h2>
+            <div className="sc-card">
+              {onWeb ? (
+                <>
+                  <Row label="Contents" hint={inIt(state)} />
+                  <Row label="Sync status" hint={statusLine(state.sync) || 'Up to date'} />
+                </>
+              ) : (
+                <>
+                  <Row label="Archive folder" hint={<span className="path">{state.archivePath}</span>}><button type="button" className="btn" onClick={() => call('openPath', state.archivePath)}>Open</button></Row>
+                  <Row label="Contents" hint={inIt(state)} />
+                  <Row label="Margin archive" hint="Import without modifying originals"><button type="button" className="btn" onClick={async () => { const r = await call('importMargin'); if (r?.error) toast(r.error); else if (r) toast(`${r.added} items imported`); }}>Import…</button></Row>
+                  <Row label="Figma token" hint={`Personal read token · ${kept}`}><input className="wide" aria-label="Figma token" type="password" value={figma} onChange={e => setFigma(e.target.value)} onBlur={() => (figma.trim() || undefined) !== s.figmaToken && save({ figmaToken: figma.trim() || undefined })} /></Row>
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* 8. Teams */}
+          <section className="sc-group" aria-labelledby="sc-h-teams">
+            <h2 id="sc-h-teams" className="sc-label">Teams</h2>
+            <div className="sc-card">
+              {state.account ? (
+                <TeamsRows state={state} onTeam={id => onTeam?.(id)} toast={toast} />
+              ) : (
+                <Row label="Team spaces" hint="Sign in to create or join a team">
+                  <button type="button" className="sc-pill-btn" onClick={onAccount}>Sign in</button>
+                </Row>
+              )}
+            </div>
+          </section>
+
+          {/* 9. About */}
+          <section className="sc-group" aria-labelledby="sc-h-about">
+            <h2 id="sc-h-about" className="sc-label">About</h2>
+            <div className="sc-card">
+              <Row label={`Ghast ${state.version}`} hint={update ? update.text : onWeb ? 'Web' : state.platform === 'darwin' ? 'macOS' : state.platform === 'win32' ? 'Windows' : 'Linux'}>
+                {update && <button type="button" className="btn" onClick={() => call(update.action === 'restart' ? 'updateRestart' : 'updateDownload')}>{update.button}</button>}
+              </Row>
+              {state.update && (state.update.mode !== 'off' || s.updates === false) && (
+                <Row label="Check for updates" hint="GitHub releases only">
+                  <Toggle label="Look for new versions" on={s.updates !== false} set={v => save({ updates: v })} />
+                </Row>
+              )}
+              {onWeb && (
+                <Row label="Desktop app" hint="Global capture and local folders" />
+              )}
+            </div>
+          </section>
+
+          <p className="sc-foot"><Mark size={13} /><span>Private by default.</span></p>
         </div>
       </div>
     </div>
@@ -364,37 +695,27 @@ export function ReportSheet({ handle, slug, title, block, onClose, toast }: { ha
 }
 
 /**
- * Account upkeep rows in Settings: email verification, storage usage, password, sign out, and deletion.
+ * Account upkeep rows in Settings: email verification, password, sign out, and deletion.
  */
-function AccountRows({ host, handle, toast }: { host: string; handle: string; toast: (t: string) => void }) {
-  const [mine, setMine] = useState<{ email: string; emailVerified: boolean; usage?: { archiveBytes?: number }; limits?: { archiveBytes?: number } } | null>(null);
-  const [mail, setMail] = useState<boolean | null>(null);
+function AccountRows({ host, handle, mine, mail, reload, toast }: { host: string; handle: string; mine: AccountInfo | null; mail: boolean | null; reload: () => void; toast: (t: string) => void }) {
   const [sheet, setSheet] = useState<'password' | 'delete' | null>(null);
   const [sent, setSent] = useState(false);
-  const load = () => { call('myAccount').then(r => { if (r && !r.error) setMine(r); }); };
-  useEffect(() => { load(); call('serviceStatus').then(r => setMail(r?.error ? null : !!r.email)); }, []);
-  // The link is opened in a browser; coming back to the window is the moment to look again.
-  useEffect(() => { if (!mine || mine.emailVerified) return; window.addEventListener('focus', load); return () => window.removeEventListener('focus', load); }, [mine?.emailVerified]);
   const again = async () => {
     const r = await call('sendVerify');
     if (r?.error) return toast(r.error);
-    if (r?.emailVerified) { load(); return toast('Already confirmed'); }
+    if (r?.emailVerified) { reload(); return toast('Already confirmed'); }
     setSent(true); toast(`Confirmation link sent to ${mine?.email}`);
   };
-  const storageHint = mine?.limits?.archiveBytes
-    ? `${bytes(mine.usage?.archiveBytes ?? 0)} of ${bytes(mine.limits.archiveBytes)} free · $0.05/GB/mo extra`
-    : '10 GB free · $0.05/GB/mo extra';
   return <>
     {mine && <Row label="Email" hint={mine.emailVerified ? `${mine.email} · Verified` : mail === false ? mine.email : sent ? `${mine.email} · Link sent` : `${mine.email} · Unverified`}>
-      {!mine.emailVerified && mail && <button className="btn" disabled={sent} onClick={again}>{sent ? 'Sent' : 'Resend'}</button>}
+      {!mine.emailVerified && mail && <button type="button" className="sc-pill-btn" disabled={sent} onClick={again}>{sent ? 'Sent' : 'Resend'}</button>}
     </Row>}
-    <Row label="Storage" hint={storageHint} />
-    <Row label="Password" hint="Signs out other devices"><button className="btn" onClick={() => setSheet('password')}>Change…</button></Row>
+    <Row label="Password" hint="Signs out other devices"><button type="button" className="sc-pill-btn" onClick={() => setSheet('password')}>Change…</button></Row>
     <Row label="Sign out">
-      <button className="btn quiet" onClick={async () => { const r = await call('signOutEverywhere'); toast(r?.error ?? 'Signed out everywhere'); }}>Everywhere</button>
-      <button className="btn" onClick={async () => { await call('signOut'); toast('Signed out'); }}>Sign out</button>
+      <button type="button" className="sc-pill-btn quiet" onClick={async () => { const r = await call('signOutEverywhere'); toast(r?.error ?? 'Signed out everywhere'); }}>Everywhere</button>
+      <button type="button" className="sc-pill-btn" onClick={async () => { await call('signOut'); toast('Signed out'); }}>Sign out</button>
     </Row>
-    <Row label="Delete account" hint={`Removes @${handle} and synced data`}><button className="btn danger" onClick={() => setSheet('delete')}>Delete…</button></Row>
+    <Row label="Close account" hint={`Permanently delete @${handle} and synced data`}><button type="button" className="sc-pill-btn danger" onClick={() => setSheet('delete')}>Delete…</button></Row>
     {/* Drawn at the top of the page, not inside the row that opened them, so they look like every other sheet. */}
     {sheet === 'password' && createPortal(<PasswordSheet onClose={() => setSheet(null)} toast={toast} />, document.body)}
     {sheet === 'delete' && createPortal(<DeleteAccountSheet handle={handle} host={host} onClose={() => setSheet(null)} toast={toast} />, document.body)}

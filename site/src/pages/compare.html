@@ -5,7 +5,7 @@ path: /compare/
 <section class="page-hero">
   <p class="br-kicker">Compare</p>
   <h1>how is ghast different?</h1>
-  <p class="lede">Free forever locally, 10 GB synced free, and $0.05/GB/mo at cost after that. Zero shopping ads, zero algorithmic slop feeds, never trains AI on your taste, and one-click export of all your files anytime.</p>
+  <p class="lede">Free forever locally, 10 GB synced free, and $0.05/GB/mo at cost after that. No ads, no algorithmic feeds, no AI training on your archive, and one-click export of every file anytime.</p>
 </section>
 
 <div class="br-wrap">
@@ -14,78 +14,88 @@ path: /compare/
       <h2 id="matrix-h">At a glance</h2>
       <p class="br-sub">How the tools visual collectors use most compare on price, limits, ads, AI training, layouts, and export.</p>
     </header>
-    <p class="cmp-scroll-hint" aria-hidden="true">Scroll sideways to compare all five tools &rarr;</p>
-    <div class="cmp-matrix-wrap" role="region" aria-label="Comparison matrix" tabindex="0">
-      <table class="cmp-matrix">
-        <thead>
-          <tr>
-            <th scope="col">Feature</th>
-            <th scope="col" class="is-ghast">Ghast</th>
-            <th scope="col">Cosmos</th>
-            <th scope="col">Are.na</th>
-            <th scope="col">Pinterest</th>
-            <th scope="col">Sublime</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Price</th>
-            <td class="is-ghast"><b>Free forever locally</b> ($0.05/GB/mo past 10 GB at cost)</td>
-            <td>$7&ndash;$12/mo paid tiers</td>
-            <td>$7/mo ($70/yr)</td>
-            <td>Free (ad-funded)</td>
-            <td>$8&ndash;$12/mo paid tiers</td>
-          </tr>
-          <tr>
-            <th scope="row">Free sync</th>
-            <td class="is-ghast"><b>10 GB synced free</b> + unlimited local</td>
-            <td>Capped saves on free</td>
-            <td>200 blocks max</td>
-            <td>Unlimited (with ads)</td>
-            <td>Capped saves on free</td>
-          </tr>
-          <tr>
-            <th scope="row">Ads &amp; AI training</th>
-            <td class="is-ghast"><b>Zero shopping ads, zero slop feeds, never trains AI on your taste</b></td>
-            <td>Shopping tab &amp; curated discovery</td>
-            <td>Ad-free, independent</td>
-            <td>Shopping ads, AI slop &amp; algorithmic feed</td>
-            <td>AI-driven recommendations</td>
-          </tr>
-          <tr>
-            <th scope="row">Browse &amp; privacy</th>
-            <td class="is-ghast"><b>Open Explore without signup; private by default</b></td>
-            <td>Signup wall &amp; shopping tab</td>
-            <td>Quiet, public-first</td>
-            <td>Login wall &amp; tracked feed</td>
-            <td>Account &amp; discovery feed</td>
-          </tr>
-          <tr>
-            <th scope="row">Video &amp; GIFs</th>
-            <td class="is-ghast"><b>Uncropped clips, GIFs &amp; stills</b></td>
-            <td>Images &amp; video</td>
-            <td>Cropped thumbnails &amp; files</td>
-            <td>Video pins &amp; ads</td>
-            <td>Links, highlights &amp; images</td>
-          </tr>
-          <tr>
-            <th scope="row">Boards &amp; gardens</th>
-            <td class="is-ghast"><b>Grids, freeform boards &amp; live gardens</b></td>
-            <td>Visual clusters</td>
-            <td>Linear channels</td>
-            <td>Algorithmic boards</td>
-            <td>Collections &amp; streams</td>
-          </tr>
-          <tr>
-            <th scope="row">Files &amp; export</th>
-            <td class="is-ghast"><b>One-click export of all your files anytime (plain folders, Markdown &amp; JSON)</b></td>
-            <td>Web &amp; mobile only, limited export</td>
-            <td>JSON &amp; PDF export</td>
-            <td>No export</td>
-            <td>Docs &amp; AI integrations</td>
-          </tr>
-        </tbody>
-      </table>
+    <p class="cmp-scroll-hint" aria-hidden="true"><span>Swipe to compare all 5 tools</span><i aria-hidden="true">&rarr;</i></p>
+    <div class="cmp-matrix-shell">
+      <div class="cmp-matrix-wrap" role="region" aria-label="Comparison matrix" tabindex="0">
+        <table class="cmp-matrix">
+          <colgroup>
+            <col class="cmp-col-feat">
+            <col class="cmp-col-ghast">
+            <col class="cmp-col-peer">
+            <col class="cmp-col-peer">
+            <col class="cmp-col-peer">
+            <col class="cmp-col-peer">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col" class="is-ghast">Ghast</th>
+              <th scope="col">Cosmos</th>
+              <th scope="col">Are.na</th>
+              <th scope="col">Pinterest</th>
+              <th scope="col">Sublime</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Price</th>
+              <td class="is-ghast"><b>Free forever locally</b> &middot; $0.05/GB/mo past 10 GB</td>
+              <td>$7&ndash;$12/mo paid tiers</td>
+              <td>$7/mo ($70/yr)</td>
+              <td>Free (ad-funded)</td>
+              <td>$8&ndash;$12/mo paid tiers</td>
+            </tr>
+            <tr>
+              <th scope="row">Free sync</th>
+              <td class="is-ghast"><b>10 GB synced free</b> + unlimited local</td>
+              <td>Capped saves on free</td>
+              <td>200 blocks max</td>
+              <td>Unlimited (with ads)</td>
+              <td>Capped saves on free</td>
+            </tr>
+            <tr>
+              <th scope="row">Ads &amp; AI</th>
+              <td class="is-ghast"><b>No ads, no algorithms, no AI training</b></td>
+              <td>Shopping tab &amp; curated discovery</td>
+              <td>Ad-free, independent</td>
+              <td>Shopping ads &amp; algorithmic feed</td>
+              <td>AI-driven recommendations</td>
+            </tr>
+            <tr>
+              <th scope="row">Privacy</th>
+              <td class="is-ghast"><b>Open Explore without signup; private by default</b></td>
+              <td>Signup wall &amp; shopping tab</td>
+              <td>Quiet, public-first</td>
+              <td>Login wall &amp; tracked feed</td>
+              <td>Account &amp; discovery feed</td>
+            </tr>
+            <tr>
+              <th scope="row">Video &amp; GIFs</th>
+              <td class="is-ghast"><b>Uncropped clips, GIFs &amp; stills</b></td>
+              <td>Images &amp; video</td>
+              <td>Cropped thumbnails &amp; files</td>
+              <td>Video pins &amp; ads</td>
+              <td>Links, highlights &amp; images</td>
+            </tr>
+            <tr>
+              <th scope="row">Layouts</th>
+              <td class="is-ghast"><b>Grids, freeform boards &amp; live gardens</b></td>
+              <td>Visual clusters</td>
+              <td>Linear channels</td>
+              <td>Algorithmic boards</td>
+              <td>Collections &amp; streams</td>
+            </tr>
+            <tr>
+              <th scope="row">Export</th>
+              <td class="is-ghast"><b>One-click export anytime</b> (folders, Markdown &amp; JSON)</td>
+              <td>Web &amp; mobile only, limited export</td>
+              <td>JSON &amp; PDF export</td>
+              <td>No export</td>
+              <td>Docs &amp; AI integrations</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -108,10 +118,10 @@ path: /compare/
         </div>
         <div class="sub-row">
           <h3>Your taste stays yours</h3>
-          <p>Keep images, looping clips, freeform boards, and live gardens at their true proportions, with colour search, optional notes, zero shopping ads, zero algorithmic slop feeds, and zero AI training on your archive.</p>
+          <p>Keep images, looping clips, freeform boards, and live gardens at their true proportions, with colour search, optional notes, no ads, no algorithmic feeds, and no AI training on your archive.</p>
         </div>
         <div class="sub-row">
-          <h3>One-click export of all your files anytime</h3>
+          <h3>Export every file anytime</h3>
           <p>Open source with plain local folders, clean Markdown and JSON exports, optional MCP access for Claude or Cursor, and clear terms on our <a href="/privacy/">privacy page</a>.</p>
         </div>
       </div>
@@ -134,5 +144,5 @@ path: /compare/
 <section class="call last" aria-label="Get Ghast">
   <h2 class="call-h">keep what moves you.</h2>
   <a class="soft" href="/download/">get ghast</a>
-  <p>Free forever locally &middot; 10 GB synced free &middot; $0.05/GB/mo at cost &middot; Zero ads or AI training &middot; Export anytime.</p>
+  <p>Free forever locally &middot; 10 GB synced free &middot; $0.05/GB/mo at cost &middot; No ads or AI training &middot; Export anytime.</p>
 </section>

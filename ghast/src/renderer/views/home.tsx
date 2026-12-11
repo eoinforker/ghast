@@ -671,17 +671,54 @@ const resolveDiscoverUrl = (raw: string | undefined, base: string) => {
   return onWeb ? raw : `${base.replace(/\/$/, '')}${raw.startsWith('/') ? '' : '/'}${raw}`;
 };
 
-/** 3-pigment Ghast Colour Loupe icon matching Ghast's flat colour-search glyph. */
+const GHAST_LOUPE_TILES: readonly { x: number; y: number; fill: string }[] = [
+  { x: 4.5, y: 4.5, fill: 'var(--ink)' },
+  { x: 9.2, y: 4.5, fill: '#c45335' },
+  { x: 4.5, y: 9.2, fill: '#d69b3a' },
+  { x: 9.2, y: 9.2, fill: '#0c7a57' },
+];
+
+/** 4-swatch Ghast Colour Loupe magnifying glass matching Find and public /explore 100%. */
 function ExploreColorLoupeIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <circle cx="8.8" cy="8.8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="8.8" cy="6.1" r="1.55" fill="#c45335" />
-      <circle cx="6.4" cy="10.4" r="1.55" fill="#d69b3a" />
-      <circle cx="11.2" cy="10.4" r="1.55" fill="#0c7a57" />
-      <path d="M13.8 13.8L17.4 17.4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="9" cy="9" r="6.75" stroke="currentColor" strokeWidth="1.5" />
+      {GHAST_LOUPE_TILES.map((tile, idx) => (
+        <rect
+          key={idx}
+          x={tile.x}
+          y={tile.y}
+          width="3.8"
+          height="3.8"
+          rx="1"
+          fill={tile.fill}
+        />
+      ))}
+      <path d="M14.1 14.1L17.6 17.6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   );
+}
+
+type AiFilterMode = 'show' | 'blur' | 'hide';
+const AI_FILTER_KEY = 'ghast.aiFilter';
+const AI_ITEM_RE = /\b(ai[\s-]?generated|ai[\s-]?art|ai[\s-]?image|ai[\s-]?illustration|ai[\s-]?render|ai[\s-]?photo|generative[\s-]?ai|midjourney|dall[\s-]?e|stable[\s-]?diffusion|sdxl|comfyui|adobe[\s-]?firefly|leonardo\.?ai|runway[\s-]?ml|text[\s-]?to[\s-]?image|synthetic[\s-]?media)\b/i;
+const AI_TAG_EXACT = new Set([
+  'ai', 'ai-art', 'ai-generated', 'aiart', 'aigenerated', 'midjourney',
+  'dalle', 'dall-e', 'stable-diffusion', 'stablediffusion', 'sdxl',
+  'comfyui', 'generative-ai', 'synthetic-media',
+]);
+
+const parseAiFilter = (v: unknown): AiFilterMode | null =>
+  v === 'blur' || v === 'hide' || v === 'show' ? v : null;
+
+const readStoredAiFilter = (): AiFilterMode | null => {
+  try { return parseAiFilter(localStorage.getItem(AI_FILTER_KEY)); } catch { return null; }
+};
+
+function isAiGeneratedItem(item: DiscoverItem): boolean {
+  if (item.tags?.some(t => AI_TAG_EXACT.has(t.trim().toLowerCase()) || AI_ITEM_RE.test(t))) return true;
+  const text = `${item.title || ''} ${item.creator || ''} ${item.sourceLabel || ''}`;
+  return AI_ITEM_RE.test(text);
 }
 
 /** Uncropped discovery image with gentle opacity fade-in and fallback URL support. */
@@ -775,11 +812,13 @@ function DiscoverVideo({ src, poster, alt, aspect, onFail }: { src: string; post
 }
 
 /** Pure zero-clutter uncropped masonry artwork tile: artwork only at rest, clean 38% hover scrim on fine pointers. */
-function DiscoverTile({ item, base, isSaving, isSaved, onOpen, onSave }: {
+function DiscoverTile({ item, base, isSaving, isSaved, aiBlurred = false, onRevealAi, onOpen, onSave }: {
   item: DiscoverItem;
   base: string;
   isSaving: boolean;
   isSaved: boolean;
+  aiBlurred?: boolean;
+  onRevealAi?: (id: string) => void;
   onOpen: (item: DiscoverItem) => void;
   onSave: (item: DiscoverItem) => void;
 }) {
@@ -802,40 +841,53 @@ function DiscoverTile({ item, base, isSaving, isSaved, onOpen, onSave }: {
   const hoverLabel = !baseLabel.startsWith('@') && item.sourceUrl ? `${baseLabel} ↗` : baseLabel;
 
   return (
-    <article className={`disc-card${isSaved ? ' is-saved' : ''}`}>
+    <article className={`disc-card${isSaved ? ' is-saved' : ''}${aiBlurred ? ' ai-blurred' : ''}`}>
       <div
         className="disc-frame"
         style={frameStyle}
-        {...press(() => onOpen(item), `Inspect ${item.title}`)}
+        {...press(
+          () => (aiBlurred && onRevealAi ? onRevealAi(item.id) : onOpen(item)),
+          aiBlurred ? `Reveal AI-generated item ${item.title}` : `Inspect ${item.title}`,
+        )}
       >
         {item.kind === 'video' ? (
           <DiscoverVideo src={mediaSrc} poster={posterSrc} alt={item.title} aspect={aspect} onFail={() => setBroken(true)} />
         ) : (
           <DiscoverImage src={thumbSrc} fallbackSrc={mediaSrc} alt={item.title} aspect={aspect} onFail={() => setBroken(true)} />
         )}
+        {aiBlurred && (
+          <span className="disc-ai-veil" aria-hidden="true">
+            <span className="disc-ai-pill">AI · Reveal</span>
+          </span>
+        )}
         <span className="disc-scrim" aria-hidden="true" />
         <span className="disc-hover-src" aria-hidden="true">{hoverLabel}</span>
       </div>
-      <button
-        type="button"
-        className={`disc-save-pill${isSaved ? ' saved' : ''}`}
-        disabled={isSaved || isSaving}
-        onClick={e => { e.stopPropagation(); onSave(item); }}
-        aria-label={isSaved ? `Kept ${item.title}` : `Keep ${item.title} in your Ghast`}
-      >
-        {isSaved ? '✓ Kept' : '+ Keep'}
-      </button>
+      {!aiBlurred && (
+        <button
+          type="button"
+          className={`disc-save-pill${isSaved ? ' saved' : ''}`}
+          disabled={isSaved || isSaving}
+          onClick={e => { e.stopPropagation(); onSave(item); }}
+          aria-label={isSaved ? `Kept ${item.title}` : `Keep ${item.title} in your Ghast`}
+        >
+          {isSaved ? '✓ Kept' : '+ Keep'}
+        </button>
+      )}
     </article>
   );
 }
 
 /** Cosmos-caliber split-pane Discover Detail Overlay with interactive colour/tag filters and live "More like this" masonry. */
-function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, onBack, onClose, onSave, onNavigate, onPickColor, onPickTag, onPickGarden, onSimilar }: {
+function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, revealedAiIds, onRevealAi, onBack, onClose, onSave, onNavigate, onPickColor, onPickTag, onPickGarden, onSimilar }: {
   item: DiscoverItem;
   canGoBack: boolean;
   base: string;
   savingIds: Set<string>;
   savedIds: Set<string>;
+  aiFilter: AiFilterMode;
+  revealedAiIds: Set<string>;
+  onRevealAi: (id: string) => void;
   onBack: () => void;
   onClose: () => void;
   onSave: (item: DiscoverItem) => void;
@@ -892,6 +944,7 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, onBack, on
     ? { background: `color-mix(in srgb, ${tone} 14%, var(--raised))` }
     : undefined;
   const sourceText = item.sourceLabel || (item.garden ? `@${item.garden}` : item.source);
+  const visibleMore = aiFilter === 'hide' ? moreItems.filter(x => !isAiGeneratedItem(x)) : moreItems;
 
   const modal = (
     <div
@@ -1047,21 +1100,23 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, onBack, on
         <section className="disc-detail-more" aria-label="More like this">
           <div className="disc-sec-head">
             <h3 className="disc-sec-title">More like this</h3>
-            {!moreBusy && moreItems.length > 0 && (
-              <span className="disc-sec-meta">{countWords(moreItems.length, 'item')}</span>
+            {!moreBusy && visibleMore.length > 0 && (
+              <span className="disc-sec-meta">{countWords(visibleMore.length, 'item')}</span>
             )}
           </div>
           {moreBusy ? (
             <Skeleton kind="covers" n={5} label="Finding visually similar works" />
-          ) : moreItems.length > 0 ? (
+          ) : visibleMore.length > 0 ? (
             <div className="disc-masonry disc-more-masonry">
-              {moreItems.map(sim => (
+              {visibleMore.map(sim => (
                 <DiscoverTile
                   key={sim.id}
                   item={sim}
                   base={base}
                   isSaving={savingIds.has(sim.id)}
                   isSaved={savedIds.has(sim.id)}
+                  aiBlurred={aiFilter === 'blur' && isAiGeneratedItem(sim) && !revealedAiIds.has(sim.id)}
+                  onRevealAi={onRevealAi}
                   onOpen={onNavigate}
                   onSave={onSave}
                 />
@@ -1080,7 +1135,7 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, onBack, on
 
 /**
  * Shared -> Explore: Cosmos-caliber visual discovery translated into Ghast Brand v6,
- * featuring an airy topic bar, centered search pill with embedded 3-pigment Colour Loupe,
+ * featuring an airy topic bar, centered search pill with embedded 4-swatch Colour Loupe,
  * 3-slice triptych Staff & Community Garden shelves, zero-clutter 5-column uncropped masonry,
  * and a split-pane Detail Overlay with live "More like this" visual similarity.
  */
@@ -1099,6 +1154,13 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   const [online, setOnline] = useState(navigator.onLine);
   const [res, setRes] = useState<{ key: string; rooms: ExploreRoom[] | null; error: string | null; code: ExploreTrouble | null }>({ key: '', rooms: null, error: null, code: null });
   const [connected, setConnected] = useState<Connected[]>([]);
+
+  // AI content preference ('show' | 'blur' | 'hide'): reads localStorage('ghast.aiFilter'), Settings, and live events.
+  const [aiFilter, setAiFilter] = useState<AiFilterMode>(
+    () => readStoredAiFilter() ?? parseAiFilter(state.settings.aiFilter) ?? 'show',
+  );
+  const [revealedAiIds, setRevealedAiIds] = useState<Set<string>>(() => new Set());
+  const prevSettingsAiRef = useRef(state.settings.aiFilter);
 
   // Discovery filter state
   const [search, setSearch] = useState(() => {
@@ -1143,6 +1205,47 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
   const signedIn = !!state.account;
   const base = state.account?.url || state.serviceURL;
   const offline = !online && !isLocalHost(base);
+
+  useEffect(() => {
+    if (state.settings.aiFilter !== prevSettingsAiRef.current) {
+      prevSettingsAiRef.current = state.settings.aiFilter;
+      const next = parseAiFilter(state.settings.aiFilter);
+      if (next) setAiFilter(next);
+    }
+  }, [state.settings.aiFilter]);
+
+  useEffect(() => {
+    const syncAiFilter = (e: Event) => {
+      if (e.type === 'storage') {
+        const se = e as StorageEvent;
+        if (se.key && se.key !== AI_FILTER_KEY) return;
+        setAiFilter(parseAiFilter(se.newValue) ?? readStoredAiFilter() ?? 'show');
+        return;
+      }
+      const detail = (e as CustomEvent).detail;
+      const next = parseAiFilter(detail)
+        ?? parseAiFilter(detail?.mode)
+        ?? parseAiFilter(detail?.value)
+        ?? readStoredAiFilter()
+        ?? 'show';
+      setAiFilter(next);
+    };
+    window.addEventListener('ghast:aifilter', syncAiFilter);
+    window.addEventListener('storage', syncAiFilter);
+    return () => {
+      window.removeEventListener('ghast:aifilter', syncAiFilter);
+      window.removeEventListener('storage', syncAiFilter);
+    };
+  }, []);
+
+  const revealAiItem = (id: string) => {
+    setRevealedAiIds(prev => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     const f = () => setOnline(navigator.onLine);
@@ -1474,6 +1577,11 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
     setSimilar(null);
   };
 
+  const visibleItems = useMemo(
+    () => (aiFilter === 'hide' ? items.filter(it => !isAiGeneratedItem(it)) : items),
+    [items, aiFilter],
+  );
+
   if (!base) return (
     <Empty title="Sign in to explore">
       <p className="quiet">Public gardens live on a Ghast service.</p>
@@ -1540,7 +1648,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
         })}
       </nav>
 
-      {/* 2. Centered Rounded Search Pill with Embedded 3-Pigment Colour Loupe + Compact Source Switcher */}
+      {/* 2. Centered Rounded Search Pill with Embedded 4-Swatch Colour Loupe + Compact Source Switcher */}
       <div className="disc-search-stage">
         <div className="disc-search-shell" ref={colorWrapRef}>
           <div className="disc-search">
@@ -1549,7 +1657,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
               <input
                 value={search}
                 aria-label="Search photos, films, people, or gardens"
-                placeholder="Search photos, films, people (@handle), or gardens…"
+                placeholder="Search photos, films, people…"
                 spellCheck={false}
                 onChange={e => { setSearch(e.target.value); if (similar) setSimilar(null); }}
                 onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
@@ -1826,16 +1934,18 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
           <p className="quiet">{discError}</p>
           <button type="button" className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
         </Empty>
-      ) : items.length > 0 ? (
+      ) : visibleItems.length > 0 ? (
         <>
           <section className={`disc-masonry${discBusy ? ' busy' : ''}`} aria-label="Visual discovery">
-            {items.map(item => (
+            {visibleItems.map(item => (
               <DiscoverTile
                 key={item.id}
                 item={item}
                 base={base}
                 isSaving={savingIds.has(item.id)}
                 isSaved={savedIds.has(item.id)}
+                aiBlurred={aiFilter === 'blur' && isAiGeneratedItem(item) && !revealedAiIds.has(item.id)}
+                onRevealAi={revealAiItem}
                 onOpen={it => setDetailStack([it])}
                 onSave={saveDiscoverItem}
               />
@@ -1852,7 +1962,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
                 {loadingMore ? 'Loading more…' : 'Load more'}
               </button>
               {totalCount !== null && totalCount > items.length && (
-                <span className="disc-more-meta">Showing {items.length.toLocaleString()} of {totalCount.toLocaleString()}</span>
+                <span className="disc-more-meta">Showing {visibleItems.length.toLocaleString()} of {totalCount.toLocaleString()}</span>
               )}
             </div>
           )}
@@ -1911,6 +2021,9 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox }: {
           base={base}
           savingIds={savingIds}
           savedIds={savedIds}
+          aiFilter={aiFilter}
+          revealedAiIds={revealedAiIds}
+          onRevealAi={revealAiItem}
           onBack={() => setDetailStack(prev => (prev.length > 1 ? prev.slice(0, -1) : []))}
           onClose={() => setDetailStack([])}
           onSave={saveDiscoverItem}

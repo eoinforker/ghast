@@ -62,8 +62,8 @@
   /* The site's controls: every hover is a colour or a fill in --t-hover on --ease-hover; a press is one step darker at
      once. The big button fades its pour in over --t-fill. A line waiting to be read sits at --dim. */
   --t-hover: 150ms; --ease-hover: cubic-bezier(.2, 0, 0, 1); --t-swap: 180ms; --t-fill: 360ms; --dim: .38;
-  /* The one living detail: the ghost draws itself once and opens its eyes. */
-  --t-draw: 1.4s; --hold-draw: .4s; --ease-draw: cubic-bezier(.6, 0, .3, 1); --t-blink: .5s; --hold-blink: 2s; --type-char: 28ms;
+  /* The one living detail: the ghost draws itself once and blinks softly as you linger. */
+  --t-draw: 1.4s; --hold-draw: .4s; --ease-draw: cubic-bezier(.6, 0, .3, 1); --t-blink: 6.4s; --hold-blink: 2.2s; --type-char: 28ms;
   /* The four works round the hero's stone come up one after another, after the ghost has drawn itself. */
   --hold-kept: 1.2s; --step-kept: .25s;
 }
@@ -115,7 +115,9 @@ code { font-family: var(--mono); font-size: .88em; }
 /* The bar: the mark and the name in pure ink, calm navigation words, one green pill. */
 .bar { view-transition-name: site-bar; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; padding: 0 clamp(16px, 2.2vw, 28px); background: var(--bg); }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font: 500 20px/1 var(--say); letter-spacing: -.03em; }
-@media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink-2); } }
+.brand .mark { flex: none; color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink); } .brand:hover .mark { color: var(--go); } }
+.brand:active .mark { color: var(--go-press); }
 .bar-pills { display: flex; align-items: center; gap: 2px; }
 .bar-word { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font: 500 14.5px/1 var(--sans); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
 .bar-explore { color: var(--ink); }
@@ -443,7 +445,7 @@ html:has(.menu[open]) { overflow: hidden; }
 .page-hero .object { width: min(480px, 64vw); margin-top: clamp(18px, 2.8vh, 32px); }
 /* A picture of the app sits under the words, never over the heading: it comes after the generic object so its margin wins. */
 .page-hero .object.app-pic { width: min(920px, 100%); margin: clamp(24px, 3.6vh, 38px) auto 0; }
-.page-hero .lede { max-width: 34em; margin-top: clamp(14px, 2vh, 22px); color: var(--ink-3); font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.44; letter-spacing: -.012em; }
+.page-hero .lede { max-width: 34em; margin-top: clamp(14px, 2vh, 22px); color: var(--ink-3); font-size: clamp(16.5px, 1.3vw, 19px); line-height: 1.44; letter-spacing: -.012em; text-wrap: pretty; }
 .prose { max-width: calc(40rem + 40px); margin: 0 auto; padding: clamp(64px, 8vh, 96px) 20px 44px; }
 .prose h2 { margin: 60px 0 14px; font-size: clamp(28px, 2.5vw, 34px); font-weight: 400; letter-spacing: -.034em; line-height: 1.06; }
 .prose h2:first-child { margin-top: 0; }
@@ -591,7 +593,9 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
    darker at once: the :active rules set no transition of their own, so the darker fill lands in the first frame. */
 .motion a, .motion button, .motion summary, .motion .pill, .motion select { transition: color var(--t-hover) var(--ease-hover), background-color var(--t-hover) var(--ease-hover), outline-color var(--t-hover) var(--ease-hover); }
 .motion .blk img, .motion .film-card img { transition: outline-color var(--t-hover) var(--ease-hover); }
+.motion .brand .mark { transition: color var(--t-hover) var(--ease-hover); }
 .motion a:active, .motion button:active, .motion summary:active, .motion .pill:active { transition-duration: var(--t-instant); }
+.motion .brand:active .mark { transition-duration: var(--t-instant); }
 /* A page changes by crossfading in place: the old leaves quickly, the new comes in gently; the bar stays. */
 @view-transition { navigation: auto; }
 .motion::view-transition-old(root) { animation: fade-out var(--t-quick) var(--ease-exit) both; }
@@ -612,11 +616,12 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 /* A line comes up to full as it reaches the middle of the screen. */
 .motion [data-fade] { opacity: var(--dim); transition: opacity var(--t-reveal) var(--ease); }
 .motion [data-fade].in { opacity: 1; }
-/* The ghost draws itself and opens its eyes once; then its eyes follow the pointer, a pixel or two (site.js). It never lifts or tilts. */
+/* The ghost draws itself once, blinks gently on a quiet rhythm, and follows the pointer a pixel or two (site.js). It never lifts or tilts. */
 .motion .sk-body { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw var(--t-draw) var(--hold-draw) var(--ease-draw) forwards; }
-.motion .sk-eye { animation: blink var(--t-blink) var(--hold-blink) both; translate: var(--ex, 0) var(--ey, 0); transition: translate var(--t-quick) var(--ease); }
+.motion .sk-eye { animation: blink var(--t-blink) var(--hold-blink) infinite; translate: var(--ex, 0) var(--ey, 0); transition: translate var(--t-quick) var(--ease), fill var(--t-hover) var(--ease-hover); }
+@media (hover: hover) and (pointer: fine) { .hero-plate-center:hover .sk-eye { fill: var(--go); } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes blink { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(.1); } }
+@keyframes blink { 0%, 2%, 9%, 100% { transform: scaleY(1); } 5.5% { transform: scaleY(.08); } }
 /* The file name follows the pointer over the stone. */
 .motion .chip.follow { position: fixed; z-index: 30; left: 0; top: 0; right: auto; pointer-events: none; opacity: 0; transition: opacity var(--t-quick) var(--ease); }
 .motion .chip.follow.on { opacity: 1; }
@@ -702,8 +707,8 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .br-jump a { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 13.5px/1 var(--sans); letter-spacing: -.01em; }
 @media (hover: hover) and (pointer: fine) { .br-jump a:hover { background: var(--fill-2); color: var(--ink); } }
 .br-jump a:active { background: var(--fill-3); color: var(--ink); }
-.br-wrap { max-width: 1120px; margin: 0 auto; padding: clamp(24px, 3.8vh, 42px) clamp(20px, 3vw, 40px) 16px; display: grid; gap: clamp(44px, 6.4vh, 72px); }
-.br-sec { display: grid; gap: 22px; min-width: 0; }
+.br-wrap { max-width: 1120px; margin: 0 auto; padding: clamp(24px, 3.8vh, 42px) clamp(20px, 3vw, 40px) 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(44px, 6.4vh, 72px); }
+.br-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
 .br-head { display: grid; gap: 8px; }
 .br-head h2 { font: 500 clamp(28px, 3vw, 42px)/1.02 var(--say); letter-spacing: -.036em; color: var(--ink); }
 .br-sub { max-width: 36em; margin-top: 0; color: var(--ink-3); font-size: clamp(15.5px, 1.25vw, 17.5px); line-height: 1.45; letter-spacing: -.012em; }
@@ -815,13 +820,18 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .pr-list li b { color: var(--ink); font-weight: 500; }
 
 /* Compare matrix & deep-dive cards. */
-.cmp-scroll-hint { display: none; margin: -10px 0 0; color: var(--ink-3); font: 500 13px/1.3 var(--sans); letter-spacing: -.01em; }
-.cmp-matrix-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--r); }
-.cmp-matrix { width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 6px 8px; text-align: left; }
-.cmp-matrix th, .cmp-matrix td { padding: 14px 16px; border-radius: var(--r); vertical-align: top; font-size: 14.5px; line-height: 1.42; color: var(--ink-2); background: var(--fill); }
+.cmp-scroll-hint { display: none; align-items: center; gap: 8px; width: fit-content; margin: -8px 0 0; padding: 6px 12px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font: 500 12.5px/1.2 var(--sans); letter-spacing: -.01em; }
+.cmp-scroll-hint i { font-style: normal; color: var(--go); }
+.cmp-matrix-shell { position: relative; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
+.cmp-matrix-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--r); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.cmp-matrix { width: 100%; min-width: 780px; table-layout: fixed; border-collapse: separate; border-spacing: 6px 8px; text-align: left; }
+.cmp-col-feat { width: 13%; }
+.cmp-col-ghast { width: 25%; }
+.cmp-col-peer { width: 15.5%; }
+.cmp-matrix th, .cmp-matrix td { padding: 14px 16px; border-radius: var(--r); vertical-align: top; font-size: 14.5px; line-height: 1.42; color: var(--ink-2); background: var(--fill); overflow-wrap: break-word; }
 .cmp-matrix thead th { font: 500 15.5px/1.2 var(--say); letter-spacing: -.02em; color: var(--ink); background: var(--fill); }
-.cmp-matrix thead th:first-child { background: transparent; color: var(--ink-3); font: 500 13px/1.2 var(--mono); }
-.cmp-matrix tbody th { font: 500 14.5px/1.35 var(--say); letter-spacing: -.016em; color: var(--ink); background: var(--bg); white-space: nowrap; }
+.cmp-matrix thead th:first-child { background: var(--bg); color: var(--ink-3); font: 500 12.5px/1.2 var(--mono); padding-left: 2px; border-radius: 0; }
+.cmp-matrix tbody th { font: 500 14.5px/1.35 var(--say); letter-spacing: -.016em; color: var(--ink); background: var(--bg); padding-left: 2px; border-radius: 0; }
 .cmp-matrix .is-ghast { background: var(--tint); color: var(--ink); }
 .cmp-matrix thead .is-ghast { color: var(--go); font-weight: 500; }
 .cmp-matrix .is-ghast b { color: var(--ink); font-weight: 500; }
@@ -926,11 +936,35 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 @media (max-width: 780px) {
   .pr-grid, .cmp-pairs, .dl-notes, .cl-notes, .co-blocks, .doc-grid { grid-template-columns: minmax(0, 1fr); }
   .mf-rules li:last-child { grid-column: auto; }
-  .cmp-scroll-hint { display: block; }
+  .cmp-scroll-hint { display: inline-flex; }
+  .cmp-matrix-shell::before, .cmp-matrix-shell::after { content: ""; position: absolute; top: 0; right: 0; bottom: 8px; pointer-events: none; z-index: 3; }
+  .cmp-matrix-shell::before { width: 20px; background: color-mix(in srgb, var(--bg) 34%, transparent); }
+  .cmp-matrix-shell::after { width: 9px; background: color-mix(in srgb, var(--bg) 74%, transparent); }
+  .cmp-matrix-wrap { padding-bottom: 6px; scroll-snap-type: x proximity; scroll-padding-left: 78px; }
+  .cmp-matrix { min-width: 688px; width: 688px; margin-left: -6px; border-spacing: 6px 6px; }
+  .cmp-col-feat { width: 72px; }
+  .cmp-col-ghast { width: 134px; }
+  .cmp-col-peer { width: 112px; }
+  .cmp-matrix th, .cmp-matrix td { padding: 10px 11px; font-size: 13px; line-height: 1.36; scroll-snap-align: start; }
+  .cmp-matrix thead th { padding: 9px 11px; font-size: 14px; }
+  .cmp-matrix thead th:first-child, .cmp-matrix tbody th { position: sticky; left: 0; z-index: 2; padding: 10px 6px 10px 0; background: var(--bg); font-size: 12px; line-height: 1.26; scroll-snap-align: none; }
+  .cmp-matrix thead th:first-child { font-size: 11px; }
 }
 @media (max-width: 700px) {
   .cl-pills { grid-template-columns: minmax(0, 1fr); }
   .pr-tier, .sub-row, .cmp-pair, .dl-ext, .dl-note { padding: 20px 18px; }
+}
+@media (max-width: 375px) {
+  .cmp-matrix-shell::before { width: 16px; }
+  .cmp-matrix-shell::after { width: 7px; }
+  .cmp-matrix-wrap { scroll-padding-left: 70px; }
+  .cmp-matrix { min-width: 642px; width: 642px; margin-left: -5px; border-spacing: 5px 6px; }
+  .cmp-col-feat { width: 64px; }
+  .cmp-col-ghast { width: 118px; }
+  .cmp-col-peer { width: 108px; }
+  .cmp-matrix th, .cmp-matrix td { padding: 9px 9px; font-size: 12.5px; line-height: 1.34; }
+  .cmp-matrix thead th { padding: 8px 9px; font-size: 13.5px; }
+  .cmp-matrix thead th:first-child, .cmp-matrix tbody th { padding: 9px 5px 9px 0; font-size: 11.5px; }
 }
 
 

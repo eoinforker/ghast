@@ -5,7 +5,7 @@ import { buildStaticGarden } from '../../core/staticgarden';
 import { Entry, PROFILE_FONTS, ProfileFont, byTime, validProfileBanner, validProfileFont, validProfilePicture } from '../../core/types';
 import { AppState, call, fmtDay, picture } from '../api';
 import { AVATAR_PRESETS, Avatar, KeepsakeArt, cropAvatarFile } from '../avatar';
-import { Block, Empty, Icon, I } from '../parts';
+import { Block, Empty, Icon, I, Mark } from '../parts';
 import { CoverArt } from '../cover';
 import { PWork, WorkCards } from './process';
 
@@ -236,57 +236,108 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
     ? <img className="avatar avatar-photo" src={avatarSrc} width={size} height={size} alt={`${name}’s picture`} draggable={false} />
     : <Avatar handle={handle} kept={kept} size={size} picture={avatarSrc || undefined} preset={avatarPreset} name={mine ? (f.name || prof?.name || p?.name || state.account?.name) : p?.name} />;
 
+  const profileUrl = handle && publicBase ? `${publicBase.replace(/\/$/, '')}/${handle}` : '';
+  const hasUserCollections = state.projects.some(pr => !pr.archived && !pr.example);
+  const shareProfile = async () => {
+    if (!profileUrl) {
+      if (mine && !signedIn) return onAccount();
+      return toast('Sign in to get a shareable profile link');
+    }
+    const nav = typeof navigator !== 'undefined' ? navigator : null;
+    if (nav && 'share' in nav && typeof nav.share === 'function' && typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) {
+      try { await nav.share({ title: name, url: profileUrl }); return; } catch { /* cancelled or unsupported */ }
+    }
+    try { await navigator.clipboard.writeText(profileUrl); toast('Profile link copied'); }
+    catch { call('openExternal', profileUrl); }
+  };
+  const openSettings = () => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ',', metaKey: true, bubbles: true, cancelable: true }));
+  };
+  const openLibrary = () => {
+    document.querySelector<HTMLButtonElement>('.dock .tile.lib')?.click();
+  };
+  const openCreate = () => {
+    document.querySelector<HTMLButtonElement>('.fab')?.click();
+  };
+
   return <>
     <header className="room-head person pf-head" data-font={activeFont}>
+      {!editing && (
+        <div className="pf-top-bar">
+          {profileUrl || mine ? (
+            <button type="button" className="pf-circle-btn" onClick={shareProfile} aria-label={mine ? 'Share profile link' : `Share @${handle}’s link`} title="Share link">
+              <Icon d={I.share} size={17} />
+            </button>
+          ) : <span />}
+          {mine && (
+            <button type="button" className="pf-circle-btn" onClick={openSettings} aria-label="Settings" title="Settings">
+              <Icon d={I.gear} size={17} />
+            </button>
+          )}
+        </div>
+      )}
       {!editing && bannerSrc && (
         <div className="pf-banner">
           <img src={bannerSrc} alt="" draggable={false} />
         </div>
       )}
       <div className="pf-who">
-        {!editing && renderAvatar(72)}
         {editing ? (
           <form className="me-edit" onSubmit={e => { e.preventDefault(); if ((f.name.trim() || !signedIn) && !busy) save(); }} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } }}>
-            <div className="pf-banner-sec">
+            <div className="pf-edit-bar">
+              <button type="button" className="pf-circle-btn" onClick={cancel} aria-label="Back" title="Back">
+                <Icon d={I.left} size={16} />
+              </button>
+              <h3>Edit profile</h3>
+              <button type="submit" className="btn primary pf-edit-done" disabled={(signedIn && !f.name.trim()) || busy}>
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+
+            <div className="pf-card-sec pf-banner-sec">
               <div className="pf-field-head"><span>Cover image</span><em>16:5 banner</em></div>
-              <div className={`pf-banner-pick ${f.bannerPreview ? 'has-img' : ''}`}>
-                {f.bannerPreview ? <img src={f.bannerPreview} alt="Cover preview" draggable={false} /> : <span className="pf-banner-empty">Optional editorial cover above your profile</span>}
-              </div>
-              <div className="pf-file-row">
-                <label className="btn pf-file-btn">
-                  {f.bannerPreview ? 'Replace banner' : 'Upload banner'}
-                  <input type="file" accept="image/*" className="pf-file-in" onChange={e => { pickBanner(e.target.files?.[0]); e.target.value = ''; }} />
-                </label>
-                {f.bannerPreview && <button type="button" className="btn quiet pf-touch" onClick={() => setF(cur => ({ ...cur, bannerPreview: '', bannerPatch: '' }))}>Remove banner</button>}
+              <div className="pf-card">
+                <div className={`pf-banner-pick ${f.bannerPreview ? 'has-img' : ''}`}>
+                  {f.bannerPreview ? <img src={f.bannerPreview} alt="Cover preview" draggable={false} /> : <span className="pf-banner-empty">Optional editorial cover above your profile</span>}
+                </div>
+                <div className="pf-file-row">
+                  <label className="btn pf-file-btn">
+                    {f.bannerPreview ? 'Replace banner' : 'Upload banner'}
+                    <input type="file" accept="image/*" className="pf-file-in" onChange={e => { pickBanner(e.target.files?.[0]); e.target.value = ''; }} />
+                  </label>
+                  {f.bannerPreview && <button type="button" className="btn quiet pf-touch" onClick={() => setF(cur => ({ ...cur, bannerPreview: '', bannerPatch: '' }))}>Remove banner</button>}
+                </div>
               </div>
             </div>
 
-            <div className="pf-av-sec">
+            <div className="pf-card-sec pf-av-sec">
               <div className="pf-field-head"><span>Picture</span><em>Photo or monogram</em></div>
-              <div className="pf-av-row">
-                <div className="pf-av-prev">{renderAvatar(64)}</div>
-                <div className="pf-av-ctrls">
-                  <div className="pf-file-row">
-                    <label className="btn pf-file-btn">
-                      {f.picturePreview ? 'Replace photo' : 'Upload photo'}
-                      <input type="file" accept="image/*" className="pf-file-in" onChange={e => { pickAvatar(e.target.files?.[0]); e.target.value = ''; }} />
-                    </label>
-                    {f.picturePreview && <button type="button" className="btn quiet pf-touch" onClick={() => setF(cur => ({ ...cur, picturePreview: '', picturePatch: '' }))}>Remove</button>}
-                  </div>
-                  <div className="pf-av-presets" role="group" aria-label="Monogram tones">
-                    {AVATAR_PRESETS.map(opt => (
-                      <button key={opt.id} type="button" className={`pf-av-opt ${activePreset === opt.id ? 'on' : ''}`}
-                        aria-label={opt.label} aria-pressed={activePreset === opt.id} title={opt.label}
-                        onClick={() => setF(cur => ({ ...cur, picturePreview: '', picturePatch: '', avatarPreset: opt.id }))}>
-                        <Avatar handle="" kept={0} size={30} preset={opt.id} name={f.name || handle} />
-                      </button>
-                    ))}
+              <div className="pf-card">
+                <div className="pf-av-row">
+                  <div className="pf-av-prev">{renderAvatar(64)}</div>
+                  <div className="pf-av-ctrls">
+                    <div className="pf-file-row">
+                      <label className="btn pf-file-btn">
+                        {f.picturePreview ? 'Replace photo' : 'Upload photo'}
+                        <input type="file" accept="image/*" className="pf-file-in" onChange={e => { pickAvatar(e.target.files?.[0]); e.target.value = ''; }} />
+                      </label>
+                      {f.picturePreview && <button type="button" className="btn quiet pf-touch" onClick={() => setF(cur => ({ ...cur, picturePreview: '', picturePatch: '' }))}>Remove</button>}
+                    </div>
+                    <div className="pf-av-presets" role="group" aria-label="Monogram tones">
+                      {AVATAR_PRESETS.map(opt => (
+                        <button key={opt.id} type="button" className={`pf-av-opt ${activePreset === opt.id ? 'on' : ''}`}
+                          aria-label={opt.label} aria-pressed={activePreset === opt.id} title={opt.label}
+                          onClick={() => setF(cur => ({ ...cur, picturePreview: '', picturePatch: '', avatarPreset: opt.id }))}>
+                          <Avatar handle="" kept={0} size={30} preset={opt.id} name={f.name || handle} />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pf-font-sec">
+            <div className="pf-card-sec pf-font-sec">
               <div className="pf-field-head"><span>Typeface</span><em>Headline &amp; bio voice</em></div>
               <div className="pf-font-grid" role="group" aria-label="Profile typeface">
                 {PROFILE_FONTS.map(opt => {
@@ -303,38 +354,54 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
               </div>
             </div>
 
-            <label><span>Name</span><input autoFocus value={f.name} maxLength={80} onChange={e => setF({ ...f, name: e.target.value })} /></label>
-            <label>
-              <span className="pf-field-head"><span>In your own words</span><span className={`pf-bio-count ${f.bio.length >= 380 ? 'near' : ''}`} aria-live="polite">{f.bio.length}/400</span></span>
-              <textarea value={f.bio} maxLength={400} rows={3} placeholder="A line or two, in your own words. Optional." onChange={e => setF({ ...f, bio: e.target.value })} />
+            <label className="pf-field">
+              <span className="pf-field-head"><span>Name</span>{signedIn && handle && <em>@{handle}</em>}</span>
+              <input className="pf-input pf-input-name" autoFocus value={f.name} maxLength={80} placeholder="Your name" onChange={e => setF({ ...f, name: e.target.value })} />
             </label>
-            {signedIn && <label><span>Where you’re from</span><input className="plain" value={f.place} maxLength={60} placeholder="A city, a studio. Optional." onChange={e => setF({ ...f, place: e.target.value })} /></label>}
-            <div className="me-links">
-              <span>Links <em>up to 5</em></span>
-              {f.links.map((u, idx) => (
-                <div key={idx} className="me-link-row">
-                  <input className="plain" value={u} maxLength={200} spellCheck={false} placeholder="example.com" onChange={e => setF(cur => ({ ...cur, links: cur.links.map((x, i) => i === idx ? e.target.value : x) }))} />
-                  {f.links.length > 1 && <button type="button" className="icon pf-link-del" aria-label="Remove link" onClick={() => setF(cur => ({ ...cur, links: cur.links.filter((_, i) => i !== idx) }))}><Icon d={I.close} size={12} /></button>}
-                </div>
-              ))}
+            <label className="pf-field">
+              <span className="pf-field-head"><span>Bio</span><span className={`pf-bio-count ${f.bio.length >= 380 ? 'near' : ''}`} aria-live="polite">{f.bio.length}/400</span></span>
+              <textarea className="pf-input pf-textarea" value={f.bio} maxLength={400} rows={3} placeholder="A line or two, in your own words. Optional." onChange={e => setF({ ...f, bio: e.target.value })} />
+            </label>
+            {signedIn && (
+              <label className="pf-field">
+                <span className="pf-field-head"><span>Where you’re from</span><em>Optional</em></span>
+                <input className="plain pf-input" value={f.place} maxLength={60} placeholder="A city, a studio" onChange={e => setF({ ...f, place: e.target.value })} />
+              </label>
+            )}
+            <div className="pf-card-sec me-links">
+              <div className="pf-field-head"><span>Links</span><em>Up to 5</em></div>
+              <div className="pf-card me-links-card">
+                {f.links.map((u, idx) => (
+                  <div key={idx} className="me-link-row">
+                    <span className="me-link-ico" aria-hidden="true"><Icon d={idx === 0 ? I.globe : I.link} size={16} /></span>
+                    <input className="plain" value={u} maxLength={200} spellCheck={false} placeholder={idx === 0 ? 'example.com' : 'Add another URL'} onChange={e => setF(cur => ({ ...cur, links: cur.links.map((x, i) => i === idx ? e.target.value : x) }))} />
+                    {f.links.length > 1 && <button type="button" className="icon pf-link-del" aria-label="Remove link" onClick={() => setF(cur => ({ ...cur, links: cur.links.filter((_, i) => i !== idx) }))}><Icon d={I.close} size={12} /></button>}
+                  </div>
+                ))}
+              </div>
               {f.links.length < 5 && <button type="button" className="link me-add-link" onClick={() => setF(cur => ({ ...cur, links: [...cur.links, ''] }))}>+ Add another link</button>}
             </div>
             {(p?.rooms.length ?? 0) > 0 && (
-              <div className="me-shelves">
-                <span>Pinned shelves <em>shown first on your page</em></span>
-                <div className="me-shelf-chips">
-                  {p!.rooms.map(r => {
-                    const on = f.pinned.includes(r.slug);
-                    return <button key={r.slug} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => togglePin(r.slug)}>{r.title}</button>;
-                  })}
+              <div className="pf-card-sec me-shelves">
+                <div className="pf-field-head"><span>Pinned shelves</span><em>Shown first on your page</em></div>
+                <div className="pf-card">
+                  <div className="me-shelf-chips">
+                    {p!.rooms.map(r => {
+                      const on = f.pinned.includes(r.slug);
+                      return <button key={r.slug} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => togglePin(r.slug)}>{r.title}</button>;
+                    })}
+                  </div>
                 </div>
               </div>
             )}
             {signedIn && (
-              <div className="me-show">
-                <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show archive counts on your public page<small>{f.showFacts ? 'Items kept, collections, and join date appear on your page.' : 'Off: your page stays calm and minimal.'}</small></span><i /></button>
-                <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the item it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
-                <button type="button" role="switch" aria-checked={f.siteMode} className={`st-switch ${f.siteMode ? 'on' : ''}`} onClick={() => setF({ ...f, siteMode: !f.siteMode })}><span>Show as a standalone site<small>{f.siteMode ? 'Hides Ghast’s Explore bar so your address reads as your own digital garden.' : 'Off: shown with Ghast’s Explore navigation.'}</small></span><i /></button>
+              <div className="pf-card-sec">
+                <div className="pf-field-head"><span>Public page</span><em>What visitors see</em></div>
+                <div className="pf-card me-show">
+                  <button type="button" role="switch" aria-checked={f.showFacts} className={`st-switch ${f.showFacts ? 'on' : ''}`} onClick={() => setF({ ...f, showFacts: !f.showFacts })}><span>Show archive counts on your public page<small>{f.showFacts ? 'Items kept, collections, and join date appear on your page.' : 'Off: your page stays calm and minimal.'}</small></span><i /></button>
+                  <button type="button" role="switch" aria-checked={f.showKeepsakes} className={`st-switch ${f.showKeepsakes ? 'on' : ''}`} onClick={() => setF({ ...f, showKeepsakes: !f.showKeepsakes })}><span>Show your keepsakes<small>{f.showKeepsakes ? 'Each with its date and the title of the item it came from.' : 'Off: the shelf is yours alone.'}</small></span><i /></button>
+                  <button type="button" role="switch" aria-checked={f.siteMode} className={`st-switch ${f.siteMode ? 'on' : ''}`} onClick={() => setF({ ...f, siteMode: !f.siteMode })}><span>Show as a standalone site<small>{f.siteMode ? 'Hides Ghast’s Explore bar so your address reads as your own digital garden.' : 'Off: shown with Ghast’s Explore navigation.'}</small></span><i /></button>
+                </div>
               </div>
             )}
             <div className="row pf-save-row">
@@ -345,9 +412,12 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
           </form>
         ) : (
           <div className="pf-words">
-            <div className="pf-id">
-              {handle && <span className="pf-handle">@{handle}</span>}
-              <h2>{name}</h2>
+            <div className="pf-hero">
+              {renderAvatar(72)}
+              <div className="pf-id">
+                <h2>{name}</h2>
+                {handle && <span className="pf-handle">@{handle}</span>}
+              </div>
             </div>
             {bio ? <p className="g-note">{bio}</p> : mine && signedIn && p && <p className="g-note none">Add a short line about your work.</p>}
             {(p?.place || shownLinks.length > 0) && <p className="pf-from">{p?.place && <span>{p.place}</span>}{shownLinks.map(u => <button key={u} className="link" onClick={() => call('openExternal', /^https?:\/\//i.test(u) ? u : `https://${u}`)}>{linkLabel(u)}</button>)}</p>}
@@ -356,9 +426,25 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             )}
             {mine && !signedIn && <p className="quiet pf-local">This page is on this device only. Sign in to claim a handle and shareable garden link.</p>}
             <div className="row pf-acts">
-              {mine ? (signedIn ? (p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>) : <><button className="btn primary" onClick={onAccount}>Sign in or create an account</button><button className="btn" onClick={() => setEditing(true)}>Edit profile</button></>)
-                : <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>}
-              {p && publicBase && <button className="btn" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />{mine ? 'Public page' : 'Open garden'}</button>}
+              {mine ? (
+                signedIn ? (
+                  <>
+                    {p && publicBase && <button className="btn primary" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />Public page</button>}
+                    {p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>}
+                    {!p && <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>}
+                  </>
+                ) : (
+                  <>
+                    <button className="btn primary" onClick={onAccount}>Sign in</button>
+                    <button className="btn" onClick={() => setEditing(true)}>Edit profile</button>
+                  </>
+                )
+              ) : (
+                <>
+                  <button className={`btn ${p?.followed ? '' : 'primary'}`} onClick={async () => { if (!signedIn) return onAccount(); const r = await call('follow', p!.handle, !p!.followed); if (r?.error) toast(r.error); again(); }}>{p?.followed ? 'Following' : 'Follow'}</button>
+                  {p && publicBase && <button className="btn" onClick={() => call('openExternal', `${publicBase}/${p.handle}`)}><Icon d={I.out} size={14} />Open garden</button>}
+                </>
+              )}
               {mine && <button className="btn quiet pf-export" onClick={() => exportGarden(name)}>Export HTML</button>}
             </div>
           </div>
@@ -388,7 +474,32 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, toast, a
             <span className="cc-body"><b>{r.title}</b><span className="cc-meta">{r.count} item{r.count === 1 ? '' : 's'}</span></span>
           </button>
         </div>))}</section>
-      : <Empty title="No public collections yet">{mine && <p className="quiet">{signedIn ? 'Open any collection and choose Share to publish it here.' : 'Collections stay private until you sign in and choose to publish them.'}</p>}</Empty>)}
+      : (
+        <div className="pf-empty-card" role="region" aria-label="No public collections yet">
+          <div className="pf-empty-mark" aria-hidden="true">
+            <Mark size={30} mood="curious" />
+          </div>
+          <h3>{mine ? 'No public collections yet' : 'Nothing public here yet'}</h3>
+          <p>
+            {mine
+              ? (signedIn
+                  ? 'Open any collection and choose Share to publish it here.'
+                  : 'Collections stay private until you sign in and publish them.')
+              : `${name} hasn’t published a public collection yet.`}
+          </p>
+          {mine && (
+            signedIn ? (
+              <button type="button" className="btn pf-empty-cta" onClick={() => { if (hasUserCollections) openLibrary(); else openCreate(); }}>
+                {hasUserCollections ? 'Share a collection' : 'Create collection'}
+              </button>
+            ) : (
+              <button type="button" className="btn primary pf-empty-cta" onClick={onAccount}>
+                Sign in to publish
+              </button>
+            )
+          )}
+        </div>
+      ))}
 
     {tab === 'kept' && (mine
       ? (localKept.length ? <><p className="quiet small pf-note">What you kept from other people, marked with whose it was. Only what sits in a public room of yours is on your page.</p><div className="blocks">{localKept.map(e => <Block key={e.id} entry={e} onClick={() => onOpen(e.id)} />)}</div></>
