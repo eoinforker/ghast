@@ -28,6 +28,7 @@ import { Canvas, cleanCanvas, shareableCanvas } from '../../src/core/board';
 import { arenaProxy } from './arena';
 import { embedRelay } from './embed';
 import { openArchiveProxy } from './openarchive';
+import { createDiscover } from './discover';
 
 /** The subset of Cloudflare D1 this service uses. */
 export interface Stmt { bind(...values: unknown[]): Stmt; first<T = any>(): Promise<T | null>; all<T = any>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -59,6 +60,8 @@ export interface Env {
   ATTEST_KEY?: string;
   /** Ghast for teams: the most teams one person may own, people in a team, shares in a team, live agent tokens and open invitations. Configuration only, never sold against. */
   TEAM_MAX_TEAMS?: string; TEAM_MAX_PEOPLE?: string; TEAM_MAX_SHARES?: string; TEAM_MAX_TOKENS?: string; TEAM_MAX_INVITES?: string;
+  /** Optional external discovery media API keys (Cloudflare Worker secrets). Discovery works out of the box without them. */
+  PEXELS_API_KEY?: string; UNSPLASH_ACCESS_KEY?: string; PIXABAY_API_KEY?: string;
 }
 
 export interface PublicBlock {
@@ -400,6 +403,11 @@ export function createApp(env: Env, opts: Options = {}) {
   const arena = arenaProxy({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
   const embed = embedRelay({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
   const openArchive = openArchiveProxy({ need: req => need(req), hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init), userAgent: 'Ghast (+https://github.com/eoinforker/ghast)' });
+  const discover = createDiscover({
+    db, hit, fetch: (input, init) => (opts.fetch ?? fetch)(input, init),
+    userAgent: 'Ghast (+https://github.com/eoinforker/ghast)',
+    pexelsKey: env.PEXELS_API_KEY, unsplashKey: env.UNSPLASH_ACCESS_KEY, pixabayKey: env.PIXABAY_API_KEY,
+  });
   const forgive = async (name: RateName, subject: string) => run('DELETE FROM rate_limits WHERE key = ?', `${name}:${(await sha256(subject)).slice(0, 24)}`);
 
   // Sessions last ninety days from when they were last used; the date moves at most once a day.
@@ -1072,6 +1080,7 @@ export function createApp(env: Env, opts: Options = {}) {
     if (a === 'arena') return arena(req, parts.slice(1), url);
     if (a === 'embed') return embed(req, parts.slice(1), url);
     if (a === 'open') return openArchive(req, parts.slice(1), url);
+    if (a === 'discover') return discover(req, parts.slice(1), url);
 
     if (a === 'signup' && m === 'POST') {
       await hit(req, 'signupIP');

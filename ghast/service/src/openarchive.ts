@@ -33,6 +33,28 @@ export interface OpenWork {
   sourceUrl: string;
   thumbUrl: string;
   imageUrl: string;
+  color?: string;
+  width?: number;
+  height?: number;
+}
+
+/** Converts HSL (h: 0-360, s: 0-100, l: 0-100) into a lowercase #rrggbb hex string. */
+export function hslToHex(h: number, s: number, l: number): string {
+  const hh = ((Number.isFinite(h) ? h : 0) % 360 + 360) % 360;
+  const ss = Math.max(0, Math.min(100, Number.isFinite(s) ? s : 0)) / 100;
+  const ll = Math.max(0, Math.min(100, Number.isFinite(l) ? l : 0)) / 100;
+  const c = (1 - Math.abs(2 * ll - 1)) * ss;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = ll - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (hh < 60) { r = c; g = x; }
+  else if (hh < 120) { r = x; g = c; }
+  else if (hh < 180) { g = c; b = x; }
+  else if (hh < 240) { g = x; b = c; }
+  else if (hh < 300) { r = x; b = c; }
+  else { r = c; b = x; }
+  const toHex = (v: number) => Math.round(Math.max(0, Math.min(255, (v + m) * 255))).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
 const say = (status: number, error: string) =>
@@ -70,7 +92,7 @@ export function openArchiveProxy(d: Deps) {
       await d.hit(req, 'arenaIP');
       const q = (url.searchParams.get('q') ?? '').trim();
       if (q.length < 2 || q.length > 120) return say(400, 'Search needs 2 to 120 characters.');
-      const endpoint = `${ARTIC_API}?q=${encodeURIComponent(q)}&query[term][is_public_domain]=true&fields=id,title,artist_title,date_display,image_id,artwork_type_title&limit=16`;
+      const endpoint = `${ARTIC_API}?q=${encodeURIComponent(q)}&query[term][is_public_domain]=true&fields=id,title,artist_title,date_display,image_id,artwork_type_title,color,thumbnail&limit=16`;
       let res: Response;
       try {
         res = await d.fetch(endpoint, {
@@ -112,6 +134,12 @@ export function openArchiveProxy(d: Deps) {
         const artist = typeof c.artist_title === 'string' ? c.artist_title.trim().slice(0, 120) : '';
         const date = typeof c.date_display === 'string' ? c.date_display.trim().slice(0, 60) : '';
         const kind = typeof c.artwork_type_title === 'string' ? c.artwork_type_title.trim().slice(0, 60) : '';
+        const col = c.color as { h?: unknown; s?: unknown; l?: unknown } | null | undefined;
+        const color = col && typeof col.h === 'number' && typeof col.s === 'number' && typeof col.l === 'number'
+          ? hslToHex(col.h, col.s, col.l) : undefined;
+        const thumb = c.thumbnail as { width?: unknown; height?: unknown } | null | undefined;
+        const width = typeof thumb?.width === 'number' && thumb.width > 0 ? Math.round(thumb.width) : undefined;
+        const height = typeof thumb?.height === 'number' && thumb.height > 0 ? Math.round(thumb.height) : undefined;
         works.push({
           id,
           imageId,
@@ -122,6 +150,8 @@ export function openArchiveProxy(d: Deps) {
           sourceUrl: `https://www.artic.edu/artworks/${id}`,
           thumbUrl: `/api/open/image?id=${imageId}&w=400`,
           imageUrl: `/api/open/image?id=${imageId}&w=843`,
+          ...(color ? { color } : {}),
+          ...(width && height ? { width, height } : {}),
         });
         if (works.length >= 16) break;
       }

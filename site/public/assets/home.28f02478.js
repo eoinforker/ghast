@@ -1,33 +1,61 @@
-// Ghast home page interactions: kinetic hero search & colour wheel, interactive feature cards,
-// live garden preview modal, full-bleed visual switcher, and calm scroll-linked motion.
-// Every interactive control works with or without reduced motion; scroll drift and ambient
-// video playback enable only under html.motion when motion is not reduced.
+// Ghast home page interactions: editorial mark-why note card, 3-frame cinema search & Colour Loupe,
+// 4 colour-flood Dresser studio sheets, interactive product demos (colour, Grid/Board/Garden with
+// live grass film, 1-click import orbit, Hide AI), 2px-split garden preview modal, full-bleed exhibit,
+// and calm scroll-linked motion under html.motion when motion is not reduced.
 (function () {
   var doc = document, root = doc.documentElement, win = window;
   var $$ = function (s, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(s)); };
 
-  // Section 1: Kinetic Hero (mood pill, search bar, colour wheel, clickable visual plates).
+  // Section 1a: "love" emerald highlight note card (#why-note).
+  $$('[data-why]').forEach(function (w) {
+    var hero = w.closest('.s-hero'), note = doc.getElementById(w.getAttribute('aria-controls'));
+    if (!hero || !note) return;
+    var over = false, pinned = false;
+    var place = function () {
+      var h = hero.getBoundingClientRect(), r = w.getBoundingClientRect(), half = note.offsetWidth / 2, vw = root.clientWidth;
+      var x = Math.max(16 + half, Math.min(vw - 16 - half, r.left + r.width / 2)) - h.left;
+      var bar = doc.querySelector('.bar'), top = bar ? bar.getBoundingClientRect().bottom : 0;
+      var below = r.top + r.height * 0.08 - note.offsetHeight - 12 < top + 8, h1 = w.closest('h1').getBoundingClientRect();
+      note.classList.toggle('below', below);
+      note.style.setProperty('--nx', x.toFixed(1) + 'px');
+      note.style.setProperty('--ny', ((below ? h1.bottom : r.top + r.height * 0.08) - h.top).toFixed(1) + 'px');
+    };
+    var show = function () {
+      var on = over || pinned || w.matches(':focus-visible');
+      if (on) place();
+      hero.classList.toggle('why-on', on);
+      w.setAttribute('aria-expanded', on ? 'true' : 'false');
+    };
+    w.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; show(); } });
+    w.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { over = false; show(); } });
+    w.addEventListener('click', function () { pinned = !pinned; show(); });
+    w.addEventListener('focus', function () { setTimeout(show, 0); });
+    w.addEventListener('blur', function () { pinned = false; show(); });
+    w.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && hero.classList.contains('why-on')) {
+        pinned = over = false;
+        hero.classList.remove('why-on');
+        w.setAttribute('aria-expanded', 'false');
+      }
+    });
+    doc.addEventListener('pointerdown', function (e) { if (pinned && e.target !== w) { pinned = false; show(); } });
+    win.addEventListener('resize', function () { if (hero.classList.contains('why-on')) place(); });
+  });
+
+  // Section 1b: Hero Search + Colour Loupe filtering across the 3-frame Cinema Stage.
   $$('[data-hero]').forEach(function (hero) {
-    var phraseEl = hero.querySelector('[data-hero-phrase]');
-    var moodBtn = hero.querySelector('[data-hero-mood-btn]');
-    var moodImgs = $$('[data-mood-img]', hero);
     var form = hero.querySelector('[data-hero-search]');
     var input = hero.querySelector('[data-hero-input]');
     var wheel = hero.querySelector('[data-hero-colour]');
     var plates = $$('.h-plate', hero);
 
-    var moods = [
-      { label: 'what catches your eye', key: 'all', query: '' },
-      { label: 'every quiet room', key: 'rooms', query: 'quiet rooms' },
-      { label: 'bold street type', key: 'type', query: 'street type' }
-    ];
     var colours = [
       { key: 'all', label: 'all colours', placeholder: 'Search by colour, mood, or note' },
-      { key: 'amber', label: 'amber', placeholder: 'Filtering: amber light' },
-      { key: 'emerald', label: 'emerald', placeholder: 'Filtering: emerald rooms' },
-      { key: 'cobalt', label: 'cobalt', placeholder: 'Filtering: cobalt & type' }
+      { key: 'amber', label: 'amber', placeholder: 'Filtering: amber dawn' },
+      { key: 'emerald', label: 'emerald', placeholder: 'Filtering: emerald courtyard' },
+      { key: 'cobalt', label: 'cobalt', placeholder: 'Filtering: cobalt street type' }
     ];
-    var moodIdx = 0, colourIdx = 0, swapTimer = 0;
+    var colourIdx = 0;
 
     var applyFilter = function (opts) {
       var mode = opts.mode || 'all';
@@ -42,55 +70,23 @@
         var pc = (p.getAttribute('data-plate-colour') || '').toLowerCase();
         var pq = (p.getAttribute('data-plate-query') || '').toLowerCase();
         var match = false;
-        if (mode === 'mood') match = pm === val;
-        else if (mode === 'colour') match = pc === val;
+        if (mode === 'colour') match = pc === val;
+        else if (mode === 'mood') match = pm === val;
         else if (mode === 'text') {
           var tokens = val.split(/\s+/).filter(Boolean);
           match = tokens.every(function (t) {
             return pm.indexOf(t) >= 0 || pc.indexOf(t) >= 0 || pq.indexOf(t) >= 0 ||
               (t === 'blue' && pc === 'cobalt') ||
               (t === 'green' && pc === 'emerald') ||
-              ((t === 'gold' || t === 'orange' || t === 'warm') && pc === 'amber') ||
-              ((t === 'night' || t === 'sun' || t === 'sea') && pm === 'light');
+              ((t === 'pink' || t === 'warm' || t === 'gold' || t === 'cloud') && pc === 'amber') ||
+              ((t === 'chair' || t === 'stone' || t === 'shutter') && pm === 'rooms') ||
+              ((t === 'letter' || t === 'poster' || t === 'motion') && pm === 'type');
           });
         }
         p.classList.toggle('is-hit', match);
         p.classList.toggle('is-dim', !match);
       });
     };
-
-    var setMood = function (idx) {
-      moodIdx = idx % moods.length;
-      colourIdx = 0;
-      if (wheel) {
-        wheel.classList.remove('is-filtered');
-        wheel.setAttribute('aria-label', 'Filter by colour: all colours');
-      }
-      var m = moods[moodIdx];
-      moodImgs.forEach(function (im, j) { im.classList.toggle('is-on', j === moodIdx); });
-      if (moodBtn) moodBtn.setAttribute('aria-label', 'Switch visual mood: currently ' + m.label);
-      if (phraseEl) {
-        clearTimeout(swapTimer);
-        if (root.classList.contains('motion')) {
-          phraseEl.classList.add('is-swap');
-          swapTimer = setTimeout(function () {
-            phraseEl.textContent = m.label;
-            phraseEl.classList.remove('is-swap');
-          }, 80);
-        } else {
-          phraseEl.textContent = m.label;
-        }
-      }
-      if (input) {
-        input.value = m.query;
-        input.placeholder = colours[0].placeholder;
-      }
-      applyFilter({ mode: m.key === 'all' ? 'all' : 'mood', value: m.key });
-    };
-
-    if (moodBtn) {
-      moodBtn.addEventListener('click', function () { setMood(moodIdx + 1); });
-    }
 
     if (wheel) {
       wheel.addEventListener('click', function () {
@@ -141,22 +137,16 @@
     });
   });
 
-  // Section 2: Horizontal Feature Carousel buttons.
-  $$('[data-carousel-wrap]').forEach(function (wrap) {
-    var rail = wrap.querySelector('[data-car-rail]');
-    var prev = wrap.querySelector('[data-car-prev]');
-    var next = wrap.querySelector('[data-car-next]');
-    if (!rail) return;
-    var step = function (dir) {
-      var card = rail.querySelector('.world-card');
-      var dist = card ? card.getBoundingClientRect().width + 20 : 360;
-      rail.scrollBy({ left: dir * dist, behavior: root.classList.contains('motion') ? 'smooth' : 'auto' });
-    };
-    if (prev) prev.addEventListener('click', function () { step(-1); });
-    if (next) next.addEventListener('click', function () { step(1); });
+  // Section 2: 4 Colour-Flood Studio Tile Sheets.
+  $$('[data-sheet]').forEach(function (b) {
+    var sh = doc.getElementById(b.getAttribute('data-sheet'));
+    if (!sh || !sh.showModal) return;
+    b.addEventListener('click', function () { sh.showModal(); });
+    sh.addEventListener('click', function (e) { if (e.target === sh) sh.close(); });
+    sh.addEventListener('close', function () { b.focus(); });
   });
 
-  // Card 1: Search by colour switcher.
+  // Section 3 Card 1: Search by colour switcher.
   $$('[data-colour-card]').forEach(function (card) {
     var btns = $$('[data-pick-shade]', card);
     var clusters = $$('[data-cluster]', card);
@@ -177,7 +167,43 @@
     });
   });
 
-  // Card 2: Save from anywhere platform orbit.
+  // Section 3 Card 2: Grid | Board | Garden live switcher (with looping grass film).
+  $$('[data-layout-card]').forEach(function (card) {
+    var btns = $$('[data-ly-mode]', card);
+    var vp = card.querySelector('[data-ly-state]');
+    var canvas = card.querySelector('[data-ly-canvas]');
+    var garden = card.querySelector('[data-ly-garden]');
+    var tag = card.querySelector('[data-ly-tag]');
+    if (!vp) return;
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-ly-mode');
+        vp.setAttribute('data-ly-state', mode);
+        var isGarden = mode === 'garden';
+        if (canvas) canvas.hidden = isGarden;
+        if (garden) {
+          garden.hidden = !isGarden;
+          var vid = garden.querySelector('video.gv');
+          if (vid && root.classList.contains('motion')) {
+            if (isGarden) {
+              vid.preload = 'auto';
+              var p = vid.play(); if (p && p.catch) p.catch(function () {});
+            } else {
+              vid.pause();
+            }
+          }
+        }
+        if (tag && !isGarden) tag.textContent = mode === 'board' ? 'Freeform spatial board' : 'Masonry grid';
+        btns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      });
+    });
+  });
+
+  // Section 3 Card 3: Import in one click platform orbit.
   $$('[data-import-card]').forEach(function (card) {
     var badges = $$('[data-imp-label]', card);
     var out = card.querySelector('[data-imp-out]');
@@ -192,25 +218,7 @@
     });
   });
 
-  // Card 3: Grid | Board live layout switcher.
-  $$('[data-layout-card]').forEach(function (card) {
-    var btns = $$('[data-org-mode]', card);
-    var thumbs = card.querySelector('[data-org-view]');
-    if (!thumbs) return;
-    btns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var mode = btn.getAttribute('data-org-mode');
-        thumbs.setAttribute('data-org-view', mode);
-        btns.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle('is-on', on);
-          b.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-      });
-    });
-  });
-
-  // Card 4: Hide AI (Show | Blur | Hide) segmented toggle.
+  // Section 3 Card 4: Hide AI (Show | Blur | Hide) segmented toggle.
   $$('[data-ai-card]').forEach(function (card) {
     var frame = card.querySelector('[data-ai-state]');
     var btns = $$('[data-ai-mode]', card);
@@ -228,7 +236,7 @@
     });
   });
 
-  // Section 3: Live Public Garden Preview Modal.
+  // Section 4: Live Public Garden Preview Modal.
   $$('[data-gardens]').forEach(function (sec) {
     var dlg = doc.getElementById('garden-preview');
     if (!dlg || !dlg.showModal) return;
@@ -261,7 +269,7 @@
         var title = card.getAttribute('data-g-title') || '';
         var sub = card.getAttribute('data-g-sub') || '';
         var notes = (card.getAttribute('data-g-notes') || '').split('|');
-        var imgs = $$('.garden-collage img', card);
+        var imgs = $$('.garden-triptych img', card);
         if (pathEl) pathEl.textContent = 'ghast / ' + slug;
         if (titleEl) titleEl.textContent = title;
         if (subEl) subEl.textContent = sub;
@@ -287,7 +295,7 @@
     dlg.addEventListener('close', function () { if (lastTrigger) lastTrigger.focus(); });
   });
 
-  // Section 4: Full-Bleed Visual Moment switcher.
+  // Section 5: Full-Bleed Cinema Moment switcher.
   $$('[data-exhibit]').forEach(function (sec) {
     var picks = $$('[data-ex-pick]', sec);
     var bgs = $$('[data-ex-bg]', sec);
@@ -314,11 +322,11 @@
   var vh = function () { return win.innerHeight || root.clientHeight; };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
-  // Gentle desktop scroll drift on the hero's floating visual plates.
+  // Gentle desktop scroll drift on the 3-frame Cinema Stage.
   var drifts = $$('[data-drift-y]'), queued = false;
   var frame = function () {
     queued = false;
-    if (win.innerWidth <= 1060) {
+    if (win.innerWidth <= 700) {
       drifts.forEach(function (el) { el.style.translate = ''; });
       return;
     }
@@ -340,6 +348,7 @@
   var vids = $$('video.gv');
   var playVid = function (v) {
     if (!v._seen) return;
+    if (v.closest('[hidden]')) return;
     if (v.readyState >= 2) {
       var r = v.play(); if (r && r.catch) r.catch(function () {});
       return;
@@ -349,7 +358,7 @@
       v.preload = 'auto';
       v.addEventListener('canplay', function onReady() {
         v.removeEventListener('canplay', onReady);
-        if (v._seen) { var r = v.play(); if (r && r.catch) r.catch(function () {}); }
+        if (v._seen && !v.closest('[hidden]')) { var r = v.play(); if (r && r.catch) r.catch(function () {}); }
       });
     }
   };

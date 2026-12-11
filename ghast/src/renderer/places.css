@@ -179,6 +179,128 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
 .home .people .empty .btn { margin-top: 8px; }
 .home .people-bar > button.people-state:only-child { margin-left: -10px; }
 
+/* Shared -> Explore: Cosmos × Are.na Discovery experience in pure Brand v6. */
+.disc-wrap { display: grid; gap: 16px; min-width: 0; }
+.disc-wrap > .people-bar { margin-bottom: 0; }
+
+/* 1. Curated Staff Gardens horizontal pill strip */
+.disc-gardens { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 1px; scrollbar-width: none; min-width: 0; }
+.disc-gardens::-webkit-scrollbar { display: none; }
+.disc-garden { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font: 500 13px/1 var(--sans); white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-garden:hover { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-garden:active { background: var(--fill2); transition-duration: var(--t-instant); }
+.disc-garden.on { background: var(--ink); color: var(--paper); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .disc-garden.on:hover { background: var(--ink); color: var(--paper); box-shadow: none; } }
+.disc-swatches { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.disc-swatch-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
+.disc-garden.on .disc-swatch-dot { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 28%, transparent); }
+.disc-garden-handle { letter-spacing: -.01em; }
+.disc-garden-count { font: 400 11.5px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink3); }
+.disc-garden.on .disc-garden-count { color: color-mix(in srgb, var(--paper) 72%, transparent); }
+
+/* 2. Unified Discovery Search + Ghast Colour Loupe + Source Filter Pills */
+.disc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; min-width: 0; }
+.disc-bar { display: flex; align-items: center; gap: 8px; flex: 1 1 280px; max-width: 480px; min-width: 0; }
+.disc-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink3); transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.disc-search:focus-within { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.disc-search svg { flex: none; }
+.disc-search input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; color: var(--ink); font: 400 13.5px/1 var(--sans); outline: none; }
+.disc-search input::placeholder { color: var(--ink3); }
+.disc-search .icon { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); flex: none; }
+
+.disc-loupe-wrap { position: relative; flex: none; }
+.disc-loupe-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-loupe-btn:hover { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-loupe-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
+.disc-loupe-btn.on { background: var(--fill2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.disc-color-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px var(--edge); }
+
+.disc-color-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: 236px; padding: 12px; display: grid; gap: 10px; background: var(--float); border-radius: var(--r-float); box-shadow: var(--sh-3); animation: rise-in var(--t-quick) var(--ease); }
+.disc-color-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; justify-items: center; }
+.disc-color-swatch { width: 26px; height: 26px; border-radius: 50%; padding: 0; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-color-swatch:hover:not(.on) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3px var(--ink3); } }
+.disc-color-swatch.on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3.5px var(--ink); }
+.disc-color-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 12px/1.2 var(--sans); color: var(--ink3); }
+.disc-color-clear { font: 500 12px/1.2 var(--sans); color: var(--ink2); transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-color-clear:hover { color: var(--ink); } }
+
+.disc-sources { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.disc-src-pill { height: 30px; padding: 0 12px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink2); font: 500 12.5px/1 var(--sans); white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-src-pill:hover { background: var(--fill); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-src-pill:active { background: var(--fill2); transition-duration: var(--t-instant); }
+.disc-src-pill.on { background: var(--ink); color: var(--paper); box-shadow: none; }
+.disc-status { font: 400 12px/1 var(--sans); color: var(--ink3); margin-left: 4px; }
+
+/* Active filter context strip (Similar chip / active Staff Garden note / colour chip) */
+.disc-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.disc-active-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; height: 28px; padding: 0 10px 0 12px; border-radius: 999px; background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font: 500 12.5px/1 var(--sans); transition: background var(--t-quick) var(--ease); }
+.disc-active-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34ch; }
+@media (hover: hover) and (pointer: fine) { .disc-active-chip:hover { background: var(--fill); } }
+.disc-garden-lead { display: inline-flex; align-items: center; gap: 8px; font: 400 13px/1.35 var(--sans); color: var(--ink2); min-width: 0; }
+.disc-garden-lead b { font-weight: 600; color: var(--ink); }
+.disc-chip-x { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--ink3); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-chip-x:hover { background: var(--fill2); color: var(--ink); } }
+
+/* 3. Live Are.na Channels Row */
+.disc-arena { display: grid; gap: 10px; min-width: 0; }
+.disc-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.disc-sec-title { margin: 0; font: 600 13.5px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.disc-sec-meta { font: 400 12px/1.2 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.disc-arena-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; min-width: 0; }
+.disc-arena-row::-webkit-scrollbar { display: none; }
+.disc-arena-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; width: 268px; max-width: 82vw; padding: 10px 12px; border-radius: var(--r-float); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-arena-card:hover { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); } }
+.disc-arena-copy { display: grid; gap: 2px; min-width: 0; }
+.disc-arena-title { font: 500 13px/1.3 var(--sans); color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .disc-arena-title:hover { text-decoration: underline; text-underline-offset: 2px; } }
+.disc-arena-meta { font: 400 12px/1.25 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.disc-arena-import { flex: none; height: 28px; padding: 0 11px; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font: 500 12px/1 var(--sans); white-space: nowrap; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-arena-import:hover { background: var(--ink); color: var(--paper); box-shadow: none; } }
+.disc-arena-import:active { background: var(--ink); color: var(--paper); transition-duration: var(--t-instant); }
+.disc-arena-hint { margin: 0; font: 400 13px/1.4 var(--sans); color: var(--ink3); }
+
+/* 4. Pure Uncropped Masonry Discovery Grid */
+.disc-masonry { column-count: 4; column-gap: 14px; transition: opacity var(--t-quick) var(--ease); }
+.disc-masonry.busy { opacity: .6; }
+.disc-card { break-inside: avoid; margin: 0 0 14px; display: grid; gap: 6px; min-width: 0; }
+.disc-media { position: relative; min-width: 0; }
+.disc-frame { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: var(--raised); box-shadow: 0 0 0 1px var(--line); }
+.disc-frame img, .disc-frame video { display: block; width: 100%; height: auto; opacity: 0; transition: opacity var(--t-gentle) var(--ease); }
+.disc-frame img.loaded, .disc-frame video.loaded { opacity: 1; }
+.disc-vid-badge { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: color-mix(in srgb, var(--ink) 72%, transparent); color: var(--paper); pointer-events: none; }
+
+.disc-acts { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .disc-card:hover .disc-acts { opacity: 1; pointer-events: auto; } }
+.disc-card:focus-within .disc-acts, .disc-card.is-saved .disc-acts { opacity: 1; pointer-events: auto; }
+
+.disc-act-btn { height: 28px; padding: 0 11px; border-radius: 999px; font: 500 12px/1 var(--sans); white-space: nowrap; box-shadow: var(--sh-3); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), opacity var(--t-quick) var(--ease); }
+.disc-save-btn { background: var(--ink); color: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .disc-save-btn:not(:disabled):hover { opacity: .88; } }
+.disc-save-btn:not(:disabled):active { opacity: .78; transition-duration: var(--t-instant); }
+.disc-save-btn.saved { background: var(--g-tint); color: var(--g-deep); opacity: 1; }
+.disc-save-btn:disabled { cursor: default; opacity: .9; }
+.disc-sim-btn { background: var(--float); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .disc-sim-btn:hover { background: var(--raised); } }
+.disc-sim-btn:active { background: var(--fill2); transition-duration: var(--t-instant); }
+
+.disc-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 1px; min-width: 0; }
+.disc-title { font: 400 12px/1.35 var(--sans); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.disc-src { flex: none; font: 500 11.5px/1.35 var(--sans); color: var(--ink3); text-decoration: none; white-space: nowrap; transition: color var(--t-quick) var(--ease); }
+@media (hover: hover) and (pointer: fine) { a.disc-src:hover, button.disc-src:hover { color: var(--ink); } }
+
+/* 5. Community Public Gardens shelf */
+.disc-community { display: grid; gap: 14px; margin-top: 12px; padding-top: 20px; box-shadow: inset 0 1px 0 var(--line); }
+
+@media (max-width: 1040px) {
+  .disc-masonry { column-count: 3; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .disc-acts { position: static; opacity: 1; pointer-events: auto; margin-top: 6px; }
+  .disc-act-btn { box-shadow: inset 0 0 0 1px var(--line); }
+  .disc-save-btn { box-shadow: none; }
+}
+
 @media (max-width: 640px) {
   .pf-banner { max-height: 160px; aspect-ratio: 16 / 6; margin-bottom: 16px; }
   .pf-who .me-edit { width: 100%; max-width: 100%; min-width: 0; gap: 16px; }
@@ -197,4 +319,13 @@ textarea.c-note.editing { display: block; z-index: 6; min-height: 46px; field-si
   .home .shared-sec { margin-bottom: 24px; }
   .home .shared-shelf { margin-top: 20px; }
   .home .people .explore-search { max-width: none; margin-bottom: 16px; }
+  .disc-bar { max-width: none; }
+  .disc-search { height: 40px; }
+  .disc-loupe-btn { min-width: 40px; height: 40px; }
+  .disc-masonry { column-count: 2; column-gap: 12px; }
+  .disc-card { margin-bottom: 12px; }
+  .disc-acts { position: static; opacity: 1; pointer-events: auto; margin-top: 6px; }
+  .disc-act-btn { flex: 1; text-align: center; height: 30px; padding: 0 8px; box-shadow: inset 0 0 0 1px var(--line); }
+  .disc-save-btn { box-shadow: none; }
+  .disc-arena-card { width: 248px; }
 }

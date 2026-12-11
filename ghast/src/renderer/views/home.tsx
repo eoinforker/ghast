@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { FIND_COLORS } from '../../core/find';
 import { projectStats } from '../../core/sense';
 import { reorder } from '../../core/select';
 import { Entry, ProjectMeta, RoomKind, ThemeBoard, byTime, displayTitle, hasWhy, isAutomatic, own } from '../../core/types';
@@ -8,6 +9,7 @@ import { AppState, call, fmtDay, media, onWeb, picture } from '../api';
 import { useLayer, useLeave, useScrim } from '../dialog';
 import { Block, Empty, Icon, I, Pop, Skeleton, Thumb, press } from '../parts';
 import { CoverArt, coverItems } from '../cover';
+import { ArenaSheet } from './arena';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
 import { ConnectedLines } from './profile';
@@ -326,7 +328,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
           <section className="shared-sec shared-discover people" aria-labelledby="sh-people">
             <h2 id="sh-people" className="shared-sr">People</h2>
             {where.at === 'explore'
-              ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
+              ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} phoneNewcomer={phoneNewcomer} />
               : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
           </section>
         );
@@ -363,7 +365,7 @@ export function Home({ state, where, go, onAccount, frame, view, rooms, saveRoom
       })()}
       {view === 'people' && <section className="people">
         {where.at === 'explore'
-          ? <ExploreView state={state} go={go} onAccount={onAccount} onSaveOpenWork={onSaveOpenWork} phoneNewcomer={phoneNewcomer} />
+          ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} phoneNewcomer={phoneNewcomer} />
           : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} toast={toast} phoneNewcomer={phoneNewcomer} />}
       </section>}
       {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
@@ -585,30 +587,205 @@ export interface OpenArchiveWork {
   thumbUrl: string;
   imageUrl: string;
 }
+interface DiscoverGarden {
+  handle: string;
+  title: string;
+  note: string;
+  palette: string[];
+  count: number;
+}
+interface DiscoverItem {
+  id: string;
+  title: string;
+  creator: string;
+  source: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  kind: 'image' | 'video';
+  thumbUrl: string;
+  mediaUrl: string;
+  posterUrl?: string;
+  width?: number;
+  height?: number;
+  palette: string[];
+  tags: string[];
+  garden?: string;
+}
+interface DiscoverArenaChannel {
+  slug: string;
+  title: string;
+  author: string;
+  length: number;
+  url: string;
+}
+type DiscoverSource = 'all' | 'gardens' | 'arena' | 'film' | 'open';
 type ExploreTrouble = 'unreachable' | 'signed-out' | 'missing' | 'refused';
 
+const DISCOVER_SOURCES: readonly { id: DiscoverSource; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'gardens', label: 'Gardens' },
+  { id: 'arena', label: 'Are.na' },
+  { id: 'film', label: 'Film' },
+  { id: 'open', label: 'Museums' },
+];
+
+const DEFAULT_STAFF_GARDENS: readonly DiscoverGarden[] = [
+  { handle: 'light', title: 'Light', note: 'Atmosphere, shadow, dusk and glare.', palette: ['#e4964c', '#1f2b38', '#f2e7d5'], count: 0 },
+  { handle: 'architecture', title: 'Architecture', note: 'Concrete, glass, courtyards and structure.', palette: ['#8d867d', '#242629', '#dcd6cc'], count: 0 },
+  { handle: 'film', title: 'Film', note: 'Looping motion, quiet frames and cinema.', palette: ['#2e4052', '#c85a32', '#17191c'], count: 0 },
+  { handle: 'print', title: 'Print', note: 'Posters, risograph, woodblocks and paper.', palette: ['#c45335', '#ece7de', '#1c2433'], count: 0 },
+  { handle: 'interiors', title: 'Interiors', note: 'Rooms, timber, daylight and stillness.', palette: ['#b89b78', '#3c3128', '#ede6da'], count: 0 },
+  { handle: 'objects', title: 'Objects', note: 'Ceramics, brass, tools and industrial form.', palette: ['#7c644f', '#1d6f52', '#e5dfd6'], count: 0 },
+  { handle: 'nature', title: 'Nature', note: 'Botanicals, water, stone and horizon.', palette: ['#1d6f52', '#7d9986', '#d6cbb8'], count: 0 },
+  { handle: 'type', title: 'Type', note: 'Letterforms, signage, grids and book pages.', palette: ['#161616', '#d69b3a', '#ece7de'], count: 0 },
+];
+
+const HEX6 = /^#[0-9a-f]{6}$/i;
 const exploreHost = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const isLocalHost = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
 const countWords = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const resolveDiscoverUrl = (raw: string | undefined, base: string) => {
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return onWeb ? raw : `${base.replace(/\/$/, '')}${raw.startsWith('/') ? '' : '/'}${raw}`;
+};
+
+/** 3-pigment Ghast Colour Loupe icon matching Ghast's flat colour-search glyph. */
+function ExploreColorLoupeIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="8.8" cy="8.8" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8.8" cy="6.1" r="1.55" fill="#c45335" />
+      <circle cx="6.4" cy="10.4" r="1.55" fill="#d69b3a" />
+      <circle cx="11.2" cy="10.4" r="1.55" fill="#0c7a57" />
+      <path d="M13.8 13.8L17.4 17.4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Uncropped discovery image with gentle opacity fade-in and fallback URL support. */
+function DiscoverImage({ src, fallbackSrc, alt, aspect }: { src: string; fallbackSrc?: string; alt: string; aspect?: string }) {
+  const [cur, setCur] = useState(src);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { setCur(src); setLoaded(false); }, [src]);
+  return (
+    <img
+      src={cur}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className={loaded ? 'loaded' : undefined}
+      style={aspect ? { aspectRatio: aspect } : undefined}
+      onLoad={() => setLoaded(true)}
+      onError={() => {
+        if (fallbackSrc && cur !== fallbackSrc) setCur(fallbackSrc);
+        else setLoaded(true);
+      }}
+    />
+  );
+}
+
+/** Muted looping video card: plays on-screen, pauses off-screen and under prefers-reduced-motion with a quiet play glyph. */
+function DiscoverVideo({ src, poster, alt, aspect }: { src: string; poster?: string; alt: string; aspect?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    setLoaded(v.readyState >= 2);
+    const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const syncPlay = (visible: boolean) => {
+      if (visible && !document.hidden && !reduced()) {
+        v.muted = true;
+        const p = v.play();
+        if (p) p.then(() => setPaused(false)).catch(() => setPaused(true));
+      } else {
+        if (!v.paused) v.pause();
+        setPaused(true);
+      }
+    };
+    let inView = true;
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(entries => { inView = !!entries[0]?.isIntersecting; syncPlay(inView); }, { rootMargin: '80px' })
+      : null;
+    if (io) io.observe(v);
+    else syncPlay(true);
+    const vis = () => syncPlay(inView);
+    document.addEventListener('visibilitychange', vis);
+    return () => { io?.disconnect(); document.removeEventListener('visibilitychange', vis); };
+  }, [src]);
+  return (
+    <>
+      <video
+        ref={ref}
+        src={src}
+        poster={poster}
+        aria-label={alt}
+        className={loaded ? 'loaded' : undefined}
+        style={aspect ? { aspectRatio: aspect } : undefined}
+        onLoadedData={() => setLoaded(true)}
+        onPlay={() => setPaused(false)}
+        onPause={() => setPaused(true)}
+        preload="metadata"
+        autoPlay
+        muted
+        loop
+        playsInline
+      />
+      {paused && (
+        <span className="disc-vid-badge" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5v7l6-3.5Z" /></svg>
+        </span>
+      )}
+    </>
+  );
+}
 
 /**
- * Shared -> Explore: curated public Ghast gardens (excluding raw inbox rooms) with instant local filtering
- * and debounced live search across CC0 public-domain museum archives (Art Institute of Chicago) for 1-tap saving.
+ * Shared -> Explore: fast, tactile Cosmos × Are.na Discovery experience powered by `/api/discover`,
+ * with Staff Gardens, Ghast Colour Loupe, source pills, live Are.na channels, uncropped masonry,
+ * 1-tap saving, chromatic similarity, and real community public gardens.
  */
-function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
-  state: AppState; go: (w: Where) => void; onAccount: () => void; onSaveOpenWork?: (work: OpenArchiveWork) => Promise<boolean>; phoneNewcomer?: boolean;
+function ExploreView({ state, go, onAccount, onProject, toast, inbox, phoneNewcomer }: {
+  state: AppState;
+  go: (w: Where) => void;
+  onAccount: () => void;
+  onProject: (name: string) => void;
+  toast: (t: string) => void;
+  inbox?: string | null;
+  phoneNewcomer?: boolean;
 }) {
   const [tick, setTick] = useState(0);
   const [ended, setEnded] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
   const [res, setRes] = useState<{ key: string; rooms: ExploreRoom[] | null; error: string | null; code: ExploreTrouble | null }>({ key: '', rooms: null, error: null, code: null });
   const [connected, setConnected] = useState<Connected[]>([]);
+
+  // Discovery filter state
   const [search, setSearch] = useState('');
-  const [openWorks, setOpenWorks] = useState<OpenArchiveWork[]>([]);
-  const [openBusy, setOpenBusy] = useState(false);
-  const [openDone, setOpenDone] = useState(false);
-  const [savingIds, setSavingIds] = useState<Set<number>>(() => new Set());
-  const [savedIds, setSavedIds] = useState<Set<number>>(() => new Set());
+  const [garden, setGarden] = useState('');
+  const [color, setColor] = useState('');
+  const [source, setSource] = useState<DiscoverSource>('all');
+  const [similar, setSimilar] = useState<{ id: string; title: string } | null>(null);
+  const [colorOpen, setColorOpen] = useState(false);
+
+  // Discovery payload state
+  const [staffGardens, setStaffGardens] = useState<DiscoverGarden[]>(() => [...DEFAULT_STAFF_GARDENS]);
+  const [items, setItems] = useState<DiscoverItem[]>([]);
+  const [arenaChannels, setArenaChannels] = useState<DiscoverArenaChannel[]>([]);
+  const [discBusy, setDiscBusy] = useState(false);
+  const [discDone, setDiscDone] = useState(false);
+  const [discError, setDiscError] = useState<string | null>(null);
+
+  // Save & Are.na import state
+  const [savingIds, setSavingIds] = useState<Set<string>>(() => new Set());
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
+  const [arenaImport, setArenaImport] = useState<string | null>(null);
+
+  const colorWrapRef = useRef<HTMLDivElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
+  const prevQRef = useRef('');
 
   const signedIn = !!state.account;
   const base = state.account?.url || state.serviceURL;
@@ -623,6 +800,19 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
   useEffect(() => { if (online && !wasOnline.current) setTick(t => t + 1); wasOnline.current = online; }, [online]);
   useEffect(() => { if (signedIn) setEnded(false); }, [signedIn]);
 
+  // Close Colour Loupe popover on Escape or outside pointerdown.
+  useEffect(() => {
+    if (!colorOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setColorOpen(false); } };
+    const onDown = (e: PointerEvent) => {
+      if (colorWrapRef.current && !colorWrapRef.current.contains(e.target as Node)) setColorOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown, true);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown, true); };
+  }, [colorOpen]);
+
+  // Community public gardens (`/api/explore`).
   const fetchKey = base && !offline ? `/api/explore#${tick}` : '';
   useEffect(() => {
     if (!fetchKey) return;
@@ -647,42 +837,165 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
     return () => { live = false; };
   }, [signedIn, offline]);
 
+  // Federated Discovery Engine (`/api/discover`).
   const q = search.trim();
   useEffect(() => {
-    if (q.length < 2 || !signedIn || offline || !base) {
-      setOpenWorks([]); setOpenBusy(false); setOpenDone(false);
-      return;
-    }
+    if (!base || offline) return;
     const ctrl = new AbortController();
-    setOpenBusy(true); setOpenDone(false);
-    const timer = window.setTimeout(async () => {
-      try {
-        const endpoint = onWeb ? `/api/open/search?q=${encodeURIComponent(q)}` : `${base}/api/open/search?q=${encodeURIComponent(q)}`;
-        const r = await fetch(endpoint, { credentials: 'same-origin', signal: ctrl.signal });
-        if (!r.ok) { if (!ctrl.signal.aborted) { setOpenWorks([]); setOpenDone(true); } return; }
-        const body = await r.json().catch(() => null);
-        if (!ctrl.signal.aborted) {
-          setOpenWorks(Array.isArray(body?.works) ? body.works : []);
-          setOpenDone(true);
-        }
-      } catch {
-        if (!ctrl.signal.aborted) { setOpenWorks([]); setOpenDone(true); }
-      } finally {
-        if (!ctrl.signal.aborted) setOpenBusy(false);
-      }
-    }, 350);
-    return () => { window.clearTimeout(timer); ctrl.abort(); };
-  }, [q, signedIn, offline, base]);
+    const qChanged = prevQRef.current !== q;
+    prevQRef.current = q;
+    const delay = qChanged && q.length > 0 ? 220 : 0;
 
-  const saveWork = async (work: OpenArchiveWork) => {
-    if (!onSaveOpenWork || savingIds.has(work.id) || savedIds.has(work.id)) return;
-    setSavingIds(prev => new Set(prev).add(work.id));
-    try {
-      const ok = await onSaveOpenWork(work);
-      if (ok) setSavedIds(prev => new Set(prev).add(work.id));
-    } finally {
-      setSavingIds(prev => { const next = new Set(prev); next.delete(work.id); return next; });
+    setDiscBusy(true);
+    setDiscError(null);
+
+    const run = async () => {
+      try {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (garden) params.set('garden', garden);
+        if (color) params.set('color', color);
+        if (source && source !== 'all') params.set('source', source);
+        if (similar?.id) params.set('similar', similar.id);
+        const qs = params.toString();
+        const path = qs ? `/api/discover?${qs}` : '/api/discover';
+        const endpoint = onWeb ? path : `${base.replace(/\/$/, '')}${path}`;
+        const r = await fetch(endpoint, { credentials: 'same-origin', signal: ctrl.signal });
+        if (ctrl.signal.aborted) return;
+        if (!r.ok) {
+          setDiscError(r.status === 404 ? 'Discovery is not enabled on this server yet.' : `Could not load discovery (${r.status}).`);
+          setDiscDone(true);
+          return;
+        }
+        const body = await r.json().catch(() => null);
+        if (ctrl.signal.aborted) return;
+        if (Array.isArray(body?.gardens) && body.gardens.length > 0) setStaffGardens(body.gardens);
+        setItems(Array.isArray(body?.items) ? body.items : []);
+        setArenaChannels(Array.isArray(body?.arenaChannels) ? body.arenaChannels : []);
+        setDiscDone(true);
+      } catch {
+        if (!ctrl.signal.aborted) {
+          setDiscError(`Couldn’t reach ${exploreHost(base)}.`);
+          setDiscDone(true);
+        }
+      } finally {
+        if (!ctrl.signal.aborted) setDiscBusy(false);
+      }
+    };
+
+    if (delay > 0) {
+      const timer = window.setTimeout(run, delay);
+      return () => { window.clearTimeout(timer); ctrl.abort(); };
     }
+    run();
+    return () => { ctrl.abort(); };
+  }, [base, offline, tick, q, garden, color, source, similar?.id]);
+
+  // 1-tap Save for any Discovery image, video, or URL with attribution & sourceUrl preserved.
+  const saveDiscoverItem = async (item: DiscoverItem) => {
+    if (savingIds.has(item.id) || savedIds.has(item.id)) return;
+    if (!signedIn && onWeb) { onAccount(); return; }
+    const curProj = state.settings.currentProject;
+    const into = (curProj && !state.projects.find(p => p.name === curProj)?.example ? curProj : inbox) || 'Inbox';
+    const attribution = [item.creator, item.sourceLabel].filter(Boolean).join(' · ');
+    const safeBase = item.title.replace(/[^\w\s-]/g, '').trim().slice(0, 72) || `ghast-${item.id.replace(/[^\w-]/g, '').slice(0, 24)}`;
+    const mediaSrc = resolveDiscoverUrl(item.mediaUrl || item.thumbUrl, base);
+    const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
+    const palette = Array.isArray(item.palette) ? item.palette.filter(h => HEX6.test(h)).slice(0, 6) : [];
+
+    setSavingIds(prev => new Set(prev).add(item.id));
+    try {
+      let made: Entry | null = null;
+      const trySaveBinary = async (url: string, allowVideo: boolean) => {
+        if (!url) return null;
+        try {
+          const r = await fetch(url, { credentials: 'same-origin' });
+          if (!r.ok) return null;
+          const rawType = (r.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+          const isVid = rawType.startsWith('video/');
+          if (isVid && (!allowVideo || !onWeb)) return null;
+          if (!isVid && !rawType.startsWith('image/')) return null;
+          const buf = await r.arrayBuffer();
+          if (!buf.byteLength || buf.byteLength > 25 * 1024 * 1024) return null;
+          const ext = isVid
+            ? (rawType === 'video/webm' ? 'webm' : rawType === 'video/quicktime' ? 'mov' : 'mp4')
+            : (rawType === 'image/png' ? 'png' : rawType === 'image/webp' ? 'webp' : rawType === 'image/gif' ? 'gif' : 'jpg');
+          return await call<Entry | null>('keepPicture', into, `${safeBase}.${ext}`, buf, rawType, '');
+        } catch {
+          return null;
+        }
+      };
+
+      if (item.kind === 'video') {
+        made = await trySaveBinary(mediaSrc, true);
+        if (!made?.id && posterSrc) made = await trySaveBinary(posterSrc, false);
+      } else {
+        made = await trySaveBinary(mediaSrc, false);
+        if (!made?.id && posterSrc && posterSrc !== mediaSrc) made = await trySaveBinary(posterSrc, false);
+      }
+
+      if (made?.id) {
+        await call('update', made.id, {
+          title: item.title.slice(0, 300),
+          link: item.sourceUrl || mediaSrc,
+          sourceApp: item.sourceLabel || item.source,
+          label: (attribution ? `${item.title} · ${attribution}` : item.title).slice(0, 200),
+          body: attribution || item.sourceLabel || '',
+          ...(palette.length ? { colours: palette } : {}),
+        });
+      } else {
+        const linkTarget = item.sourceUrl || mediaSrc;
+        if (linkTarget) {
+          made = await call<Entry | null>('addNote', into, {
+            kind: 'link',
+            link: linkTarget,
+            title: item.title.slice(0, 300),
+            label: (attribution ? `${item.title} · ${attribution}` : item.title).slice(0, 200),
+            sourceApp: item.sourceLabel || item.source,
+            body: attribution || item.sourceLabel || '',
+          });
+        }
+      }
+
+      if (made?.id) {
+        setSavedIds(prev => new Set(prev).add(item.id));
+        toast(`Saved to ${into}`);
+      } else {
+        toast('Could not save that item.');
+      }
+    } catch {
+      toast('Could not save that item.');
+    } finally {
+      setSavingIds(prev => { const next = new Set(prev); next.delete(item.id); return next; });
+    }
+  };
+
+  const triggerSimilar = (item: DiscoverItem) => {
+    setGarden('');
+    setColor('');
+    setSearch('');
+    setSource('all');
+    setSimilar({ id: item.id, title: item.title || item.sourceLabel });
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const toggleGarden = (handle: string) => {
+    setSimilar(null);
+    setGarden(prev => (prev === handle ? '' : handle));
+  };
+
+  const pickColor = (hex: string) => {
+    const norm = hex.toLowerCase();
+    setColor(prev => (prev.toLowerCase() === norm ? '' : norm));
+    setColorOpen(false);
+  };
+
+  const clearAllFilters = () => {
+    setSearch('');
+    setGarden('');
+    setColor('');
+    setSource('all');
+    setSimilar(null);
   };
 
   if (!base) return (
@@ -694,7 +1007,7 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
 
   const me = state.account;
   const bar = (
-    <div className="people-bar">
+    <div className="people-bar" ref={topRef}>
       {!phoneNewcomer && <div className="seg people-seg">
         <button className="on" onClick={() => go({ at: 'explore' })}>Explore</button>
         <button onClick={() => go({ at: 'following' })}>Following</button>
@@ -706,7 +1019,7 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
   );
 
   if (offline) return <>{bar}<Empty title="Offline">
-    <p className="quiet">Your library works offline. Shared gardens return when connected.</p>
+    <p className="quiet">Your library works offline. Discovery and shared gardens return when connected.</p>
     <button className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
   </Empty></>;
   if ((ended || state.sessionEnded) && !signedIn) return <>{bar}<Empty title="Session ended">
@@ -714,102 +1027,335 @@ function ExploreView({ state, go, onAccount, onSaveOpenWork, phoneNewcomer }: {
     <button className="btn primary" onClick={onAccount}>Sign in</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); setTick(t => t + 1); }}>Browse Explore</button>
   </Empty></>;
 
-  const loading = !!fetchKey && res.key !== fetchKey;
-  if (!loading && res.error) return <>{bar}<Empty title={res.code === 'unreachable' ? `Couldn’t reach ${exploreHost(base)}` : 'Could not load'}>
-    <p className="quiet">{res.error}{res.code === 'unreachable' ? ' Your local library is unaffected.' : ''}</p>
-    <button className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
-  </Empty></>;
-  if (loading || !res.rooms) return <>{bar}<Skeleton kind="covers" n={6} label={`Fetching from ${exploreHost(base)}`} /></>;
+  const activeGarden = staffGardens.find(g => g.handle === garden) ?? null;
+  const activeColorMeta = color ? FIND_COLORS.find(c => c.hex.toLowerCase() === color.toLowerCase()) : null;
+  const hasFilters = !!(q || garden || color || similar || source !== 'all');
 
-  const curated = res.rooms.filter(r => r.slug !== 'inbox');
-  const ql = q.toLowerCase();
-  const gardens = ql
-    ? curated.filter(r => `${r.title} ${r.handle} ${r.name} ${r.note}`.toLowerCase().includes(ql))
-    : curated;
+  const curatedCommunity = (res.rooms ?? []).filter(r => r.slug !== 'inbox');
+  const showCommunity = !q && !garden && !color && !similar && (source === 'all' || source === 'gardens') && curatedCommunity.length > 0;
+  const showArenaRow = arenaChannels.length > 0 || source === 'arena';
 
   return (
-    <>
+    <div className="disc-wrap">
       {bar}
       <ConnectedLines list={connected} go={go} />
-      <label className="explore-search">
-        <Icon d={I.search} size={15} />
-        <input
-          value={search}
-          aria-label="Search gardens and open archives"
-          placeholder="Search gardens & open archives…"
-          spellCheck={false}
-          onChange={e => setSearch(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
-        />
-        {search && <button type="button" className="icon" onClick={() => setSearch('')} aria-label="Clear search" title="Clear"><Icon d={I.close} size={11} /></button>}
-      </label>
 
-      {gardens.length > 0 ? (
-        <section className="chans" aria-label="Public Ghast gardens">
-          {gardens.map(r => (
-            <div className="chan" key={r.handle + r.slug}>
-              <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
-                <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={picture} empty="" />
-                <span className="cc-body"><b>{r.title}</b><span className="cc-meta">@{r.handle} · {countWords(r.count, 'item')}</span></span>
+      {/* 1. Curated Staff Gardens Shelf */}
+      <div className="disc-gardens" role="region" aria-label="Staff gardens">
+        {staffGardens.map(g => {
+          const on = garden === g.handle;
+          const dots = (g.palette ?? []).filter(h => HEX6.test(h)).slice(0, 3);
+          return (
+            <button
+              key={g.handle}
+              type="button"
+              className={`disc-garden${on ? ' on' : ''}`}
+              aria-pressed={on}
+              title={g.note ? `${g.title} · ${g.note}` : g.title}
+              onClick={() => toggleGarden(g.handle)}
+            >
+              <span className="disc-swatches" aria-hidden="true">
+                {dots.map((hex, idx) => <i key={idx} className="disc-swatch-dot" style={{ background: hex }} />)}
+              </span>
+              <span className="disc-garden-handle">@{g.handle}</span>
+              {g.count > 0 && <span className="disc-garden-count">{g.count}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 2. Unified Discovery Search Bar + Interactive Colour Loupe + Source Filter Pills */}
+      <div className="disc-toolbar">
+        <div className="disc-bar">
+          <label className="disc-search">
+            <Icon d={I.search} size={15} />
+            <input
+              value={search}
+              aria-label="Search gardens, Are.na, film, or colour"
+              placeholder="Search gardens, Are.na, film, or colour…"
+              spellCheck={false}
+              onChange={e => { setSearch(e.target.value); if (similar) setSimilar(null); }}
+              onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
+            />
+            {search && (
+              <button type="button" className="icon" onClick={() => setSearch('')} aria-label="Clear search" title="Clear">
+                <Icon d={I.close} size={11} />
               </button>
+            )}
+          </label>
+
+          <div className="disc-loupe-wrap" ref={colorWrapRef}>
+            <button
+              type="button"
+              className={`disc-loupe-btn${colorOpen || color ? ' on' : ''}`}
+              aria-label={activeColorMeta ? `Filter by colour: ${activeColorMeta.name}` : 'Filter by colour'}
+              aria-haspopup="dialog"
+              aria-expanded={colorOpen}
+              title="Filter by colour"
+              onClick={() => setColorOpen(o => !o)}
+            >
+              <ExploreColorLoupeIcon />
+              {color && <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />}
+            </button>
+
+            {colorOpen && (
+              <div className="disc-color-pop" role="dialog" aria-label="Filter discovery by colour">
+                <div className="disc-color-grid">
+                  {FIND_COLORS.map(swatch => {
+                    const selected = color.toLowerCase() === swatch.hex.toLowerCase();
+                    return (
+                      <button
+                        key={swatch.hex}
+                        type="button"
+                        className={`disc-color-swatch${selected ? ' on' : ''}`}
+                        style={{ background: swatch.hex }}
+                        title={swatch.name}
+                        aria-label={swatch.name}
+                        aria-pressed={selected}
+                        onClick={() => pickColor(swatch.hex)}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="disc-color-foot">
+                  <span>{activeColorMeta ? activeColorMeta.name : 'Pick a shade'}</span>
+                  {color && (
+                    <button type="button" className="disc-color-clear" onClick={() => { setColor(''); setColorOpen(false); }}>
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="disc-sources" role="group" aria-label="Filter by source">
+          {DISCOVER_SOURCES.map(s => {
+            const on = source === s.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                className={`disc-src-pill${on ? ' on' : ''}`}
+                aria-pressed={on}
+                onClick={() => setSource(s.id)}
+              >
+                {s.label}
+              </button>
+            );
+          })}
+          {discBusy && discDone && <span className="disc-status" role="status">Updating…</span>}
+        </div>
+      </div>
+
+      {/* Active context strip: Similar chip, active Staff Garden note, or active colour chip */}
+      {(similar || activeGarden || color) && (
+        <div className="disc-context" role="region" aria-label="Active discovery filters">
+          {similar && (
+            <button
+              type="button"
+              className="disc-active-chip"
+              onClick={() => setSimilar(null)}
+              aria-label={`Clear similar filter for ${similar.title}`}
+            >
+              <span>Similar to “{similar.title}”</span>
+              <Icon d={I.close} size={11} />
+            </button>
+          )}
+          {activeGarden && (
+            <span className="disc-garden-lead">
+              <b>@{activeGarden.handle}</b>
+              {activeGarden.note && <span>{activeGarden.note}</span>}
+              <button type="button" className="disc-chip-x" onClick={() => setGarden('')} aria-label={`Clear @${activeGarden.handle} filter`} title="Show all gardens">
+                <Icon d={I.close} size={11} />
+              </button>
+            </span>
+          )}
+          {color && (
+            <button
+              type="button"
+              className="disc-active-chip"
+              onClick={() => setColor('')}
+              aria-label={`Clear colour filter ${activeColorMeta?.name ?? color}`}
+            >
+              <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />
+              <span>{activeColorMeta?.name ?? color}</span>
+              <Icon d={I.close} size={11} />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 3. Live Are.na Channels Row */}
+      {showArenaRow && (
+        <section className="disc-arena" aria-label="Are.na channels">
+          <div className="disc-sec-head">
+            <h3 className="disc-sec-title">Are.na channels</h3>
+            {arenaChannels.length > 0 && <span className="disc-sec-meta">{countWords(arenaChannels.length, 'channel')}</span>}
+          </div>
+          {arenaChannels.length > 0 ? (
+            <div className="disc-arena-row">
+              {arenaChannels.map(ch => (
+                <div key={ch.slug} className="disc-arena-card">
+                  <div className="disc-arena-copy">
+                    <a
+                      className="disc-arena-title"
+                      href={ch.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={e => { e.preventDefault(); call('openExternal', ch.url); }}
+                      title={ch.title}
+                    >
+                      {ch.title}
+                    </a>
+                    <span className="disc-arena-meta">
+                      {ch.author ? `@${ch.author} · ` : ''}{countWords(ch.length, 'block')}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="disc-arena-import"
+                    onClick={() => {
+                      if (!signedIn && onWeb) { onAccount(); return; }
+                      setArenaImport(ch.url || ch.slug);
+                    }}
+                  >
+                    Import
+                  </button>
+                </div>
+              ))}
             </div>
-          ))}
+          ) : (
+            <p className="disc-arena-hint">
+              {q ? (discBusy ? 'Searching Are.na…' : `No public Are.na channels found for “${q}”.`) : 'Type a word above to search live public Are.na channels and blocks.'}
+            </p>
+          )}
         </section>
-      ) : q ? (
-        <p className="explore-none">No gardens match “{q}”.</p>
+      )}
+
+      {/* 4. Pure Uncropped Masonry Discovery Grid */}
+      {!discDone && discBusy ? (
+        <Skeleton kind="covers" n={8} label={`Fetching discovery from ${exploreHost(base)}`} />
+      ) : discError && items.length === 0 ? (
+        <Empty title="Could not load discovery">
+          <p className="quiet">{discError}</p>
+          <button type="button" className="btn" onClick={() => setTick(t => t + 1)}>Try again</button>
+        </Empty>
+      ) : items.length > 0 ? (
+        <section className={`disc-masonry${discBusy ? ' busy' : ''}`} aria-label="Visual discovery">
+          {items.map(item => {
+            const isSaving = savingIds.has(item.id);
+            const isSaved = savedIds.has(item.id);
+            const tone = item.palette?.[0] && HEX6.test(item.palette[0]) ? item.palette[0] : '';
+            const frameStyle: React.CSSProperties | undefined = tone
+              ? { background: `color-mix(in srgb, ${tone} 28%, var(--raised))` }
+              : undefined;
+            const aspect = item.width && item.height && item.width > 0 && item.height > 0
+              ? `${item.width} / ${item.height}`
+              : undefined;
+            const thumbSrc = resolveDiscoverUrl(item.thumbUrl || item.mediaUrl, base);
+            const mediaSrc = resolveDiscoverUrl(item.mediaUrl || item.thumbUrl, base);
+            const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
+            const labelText = item.sourceLabel || (item.garden ? `@${item.garden}` : item.source);
+            const showArrow = !!item.sourceUrl && !labelText.startsWith('@');
+
+            return (
+              <article key={item.id} className={`disc-card${isSaved ? ' is-saved' : ''}`}>
+                <div className="disc-media">
+                  <div className="disc-frame" style={frameStyle}>
+                    {item.kind === 'video' ? (
+                      <DiscoverVideo src={mediaSrc} poster={posterSrc} alt={item.title} aspect={aspect} />
+                    ) : (
+                      <DiscoverImage src={thumbSrc} fallbackSrc={mediaSrc} alt={item.title} aspect={aspect} />
+                    )}
+                  </div>
+                  <div className="disc-acts">
+                    <button
+                      type="button"
+                      className={`disc-act-btn disc-save-btn${isSaved ? ' saved' : ''}`}
+                      disabled={isSaving || isSaved}
+                      onClick={() => saveDiscoverItem(item)}
+                      aria-label={isSaved ? `Saved ${item.title}` : `Save ${item.title} to Ghast`}
+                    >
+                      {isSaving ? 'Saving…' : isSaved ? '✓ Saved' : '+ Save'}
+                    </button>
+                    <button
+                      type="button"
+                      className="disc-act-btn disc-sim-btn"
+                      onClick={() => triggerSimilar(item)}
+                      aria-label={`Find items similar to ${item.title}`}
+                    >
+                      Similar
+                    </button>
+                  </div>
+                </div>
+                <footer className="disc-foot">
+                  <span className="disc-title" title={item.title}>{item.title}</span>
+                  {item.sourceUrl ? (
+                    <a
+                      className="disc-src"
+                      href={item.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={e => { e.preventDefault(); call('openExternal', item.sourceUrl); }}
+                      title={item.creator ? `${item.creator} · ${labelText}` : labelText}
+                    >
+                      {labelText}{showArrow ? ' ↗' : ''}
+                    </a>
+                  ) : item.garden ? (
+                    <button
+                      type="button"
+                      className="disc-src"
+                      onClick={() => toggleGarden(item.garden!)}
+                    >
+                      @{item.garden}
+                    </button>
+                  ) : (
+                    <span className="disc-src">{labelText}</span>
+                  )}
+                </footer>
+              </article>
+            );
+          })}
+        </section>
       ) : (
-        <Empty title="No public gardens yet">
-          <p className="quiet">Publish any collection to share it here.</p>
+        <Empty title="Nothing matches">
+          <p className="quiet">Try a different word, colour, or source.</p>
+          {hasFilters && <button type="button" className="btn" onClick={clearAllFilters}>Reset filters</button>}
         </Empty>
       )}
 
-      {q.length >= 2 && (
-        <section className="explore-open" aria-label="Open archive · Art Institute of Chicago">
-          <div className="explore-open-head">
-            <h3 className="explore-sub">Open archive · Art Institute of Chicago</h3>
-            <span className="explore-open-src">CC0</span>
+      {/* 5. Real Community Public Gardens (`/api/explore`) */}
+      {showCommunity && (
+        <section className="disc-community" aria-label="Community public gardens">
+          <div className="disc-sec-head">
+            <h3 className="disc-sec-title">Community gardens</h3>
+            <span className="disc-sec-meta">{countWords(curatedCommunity.length, 'garden')}</span>
           </div>
-          {!signedIn ? (
-            <p className="explore-open-note">Sign in to search open archives. <button type="button" className="link" onClick={onAccount}>Sign in</button></p>
-          ) : openBusy ? (
-            <p className="explore-open-note" role="status">Searching open archive…</p>
-          ) : openWorks.length > 0 ? (
-            <ul className="open-grid">
-              {openWorks.map(w => {
-                const isSaving = savingIds.has(w.id);
-                const isSaved = savedIds.has(w.id);
-                const imgSrc = onWeb ? w.thumbUrl : `${base}${w.thumbUrl}`;
-                const attribution = [w.artist, w.date].filter(Boolean).join(' · ') || w.kind || 'Public domain';
-                return (
-                  <li key={w.id} className="open-card">
-                    <div className="open-frame">
-                      <img src={imgSrc} alt={w.title} loading="lazy" decoding="async" />
-                    </div>
-                    <div className="open-body">
-                      <div className="open-copy">
-                        <b className="open-title" title={w.title}>{w.title}</b>
-                        <span className="open-meta" title={attribution}>{attribution}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className={`open-save-btn${isSaved ? ' saved' : ''}`}
-                        disabled={isSaving || isSaved}
-                        onClick={() => saveWork(w)}
-                        aria-label={isSaved ? `Saved ${w.title}` : `Save ${w.title} to Ghast`}
-                      >
-                        {isSaving ? 'Saving…' : isSaved ? 'Saved' : '+ Save'}
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : openDone ? (
-            <p className="explore-open-note">No works found for “{q}”.</p>
-          ) : null}
+          <div className="chans">
+            {curatedCommunity.map(r => (
+              <div className="chan" key={r.handle + r.slug}>
+                <button className="chan-card cover-card room-card" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
+                  <CoverArt seed={`${r.handle}/${r.slug}`} files={r.covers} src={picture} empty="" />
+                  <span className="cc-body"><b>{r.title}</b><span className="cc-meta">@{r.handle} · {countWords(r.count, 'item')}</span></span>
+                </button>
+              </div>
+            ))}
+          </div>
         </section>
       )}
-    </>
+
+      {arenaImport && (
+        <ArenaSheet
+          state={state}
+          initialChannel={arenaImport}
+          onClose={() => setArenaImport(null)}
+          onOpen={name => { setArenaImport(null); onProject(name); }}
+          toast={toast}
+        />
+      )}
+    </div>
   );
 }
 

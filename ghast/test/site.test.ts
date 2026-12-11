@@ -151,19 +151,38 @@ describe('website', () => {
     expect(home).not.toMatch(/class="cover"|class="coll"|--cover:/);
   });
 
-  it('leads with a kinetic visual hero, live search + colour wheel, and five interactive product feature cards', () => {
+  it('leads with Ghast’s signature 3-frame cinema hero, 4 Dresser colour-flood tiles, and 4 interactive product demos', () => {
     const home = read(path.join(pub, 'index.html'));
     const words = (h: string) => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-    // Tight two-line headline with inline mood pill, live search bar, and colour wheel filter.
+    // Ghast's lowercase editorial headline with flat emerald highlight + quiet note card.
     const h1 = home.match(/<h1 id="hero-h">([\s\S]*?)<\/h1>/)![1];
-    expect(words(h1)).toBe('Find and keep what catches your eye');
+    expect(words(h1)).toBe('keep what you love.');
+    expect(home).toMatch(/class="mark-why"[\s\S]*?id="why-note"/);
+    // 3-frame Kinetic Cinema Stage + interactive Search & Colour Loupe dock.
+    const trio = home.match(/<div class="hero-trio"[\s\S]*?<\/div>\s*<div class="hero-dock">/)![0];
+    expect([...trio.matchAll(/<figure class="h-plate /g)]).toHaveLength(3);
+    expect(trio).toContain('bocai-pride-jfk-t4.mp4');
+    expect(trio).toContain('forker-dawn.mp4');
+    expect(trio).toContain('forker-courtyard.webp');
     expect(home).toMatch(/data-hero-search[\s\S]*?data-hero-input[\s\S]*?data-hero-colour/);
     expect(home).toMatch(/<a class="hero-cta" href="\/download\/" data-get/);
-    // Five interactive product feature cards in "Build your world, your way".
-    const world = home.match(/<section class="s-world"[\s\S]*?<\/section>/)![0];
-    const cards = [...world.matchAll(/<article class="world-card"[\s\S]*?<h3>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)];
-    expect(cards.map(c => c[1])).toEqual(['Search by colour', 'Save from anywhere', 'Organise in grids or boards', 'Hide AI', '10 GB synced, free forever']);
+    // 4 iconic colour-flood tiles with the 4 real Christopher Dresser ceramic cutouts.
+    const does = home.match(/<section class="s-does"[\s\S]*?<\/section>/)![0];
+    const tiles = [...does.matchAll(/<button type="button" class="tile [^"]+" data-sheet="([^"]+)">\s*<b>([^<]+)<\/b>/g)];
+    expect(tiles.map(t => [t[1], t[2]])).toEqual([
+      ['sh-keep', 'collect anything'],
+      ['sh-std', 'arrange boards'],
+      ['sh-pub', 'live gardens'],
+      ['sh-agt', 'own your archive'],
+    ]);
+    for (const cut of ['dresser-horn-jug', 'dresser-bottle', 'dresser-pitcher', 'dresser-jug']) expect(does).toContain(`/photos/${cut}.webp`);
+    expect([...does.matchAll(/<dialog class="sheet tile-sheet /g)]).toHaveLength(4);
+    // 4 interactive Ghast demo cards in "inside your library" (zero Cosmos pill clone).
+    const play = home.match(/<section class="s-play"[\s\S]*?<\/section>/)![0];
+    const cards = [...play.matchAll(/<article class="play-card"[\s\S]*?<h3>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)];
+    expect(cards.map(c => c[1])).toEqual(['Search by colour', 'Grid, board, or garden', 'Import in one click', 'Hide AI &amp; stay free']);
     for (const [, title, line] of cards) expect(line.length, title).toBeGreaterThan(20);
+    expect(home).not.toMatch(/org-pills|garden-avatar/);
     // Collector-first guardrails: no standards/dead_ends/chosen/dropped jargon on the home page, and zero em dashes across the site.
     expect(home).not.toMatch(/get_standards|dead_ends|pile-status|\(chosen\)|\(exploring\)|\(dropped\)/i);
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/—|&mdash;/);
@@ -189,11 +208,12 @@ describe('website', () => {
     expect(made.rejected.map((r: any) => [r.what, r.why])).toEqual(m.rejected.map(r => [r.what, r.why]));
     expect(made.palette.map((s: any) => s.hex)).toEqual(m.palette.map(s => s.hex));
     expect(made.type.map((t: any) => t.name)).toEqual(m.type.map(t => t.name));
-    // The home page's boards card describes what the built app does, and nothing that is not built.
+    // The home page's Grid/Board/Garden card describes what the built app does, and includes the looping grass garden film.
     const home = read(path.join(pub, 'index.html'));
-    const card = home.match(/<article class="world-card"[^>]*data-layout-card[\s\S]*?<\/article>/)![0];
+    const card = home.match(/<article class="play-card"[^>]*data-layout-card[\s\S]*?<\/article>/)![0];
     expect(card).toMatch(/freeform spatial board/);
     expect(card).toMatch(/timeline snapshots/);
+    expect(card).toContain('/photos/forker-grass.mp4');
     expect(card).not.toMatch(/next thing|coming|soon|being built/i);
   });
 
@@ -203,6 +223,8 @@ describe('website', () => {
     expect(gardens).toMatch(/Private by default/);
     expect(gardens).toMatch(/Publish any collection or board/);
     expect(gardens).toMatch(/<dialog class="sheet garden-sheet" id="garden-preview"/);
+    expect([...gardens.matchAll(/class="garden-triptych"/g)]).toHaveLength(4);
+    expect(gardens).not.toMatch(/garden-avatar/);
     // Following, credit and comments are never shown as if they were there.
     expect(home.replace(/<a class="by"[^>]*>[^<]*<\/a>/g, '')).not.toMatch(/\bfollowers\b|\bfollowing\b|\bcomments\b|\blikes\b/i);
     // No feed, no likes, no counts of people, anywhere on the site.
@@ -212,7 +234,7 @@ describe('website', () => {
   it('stays product-first on the home page with zero museum-catalog credit essays or boilerplate stanzas', () => {
     const home = read(path.join(pub, 'index.html'));
     expect(home).not.toMatch(/the lines under their work are ours|in the button, 12 matcha/i);
-    expect(home).not.toMatch(/class="s-(?:row|gal|rel|find|stanza|does)"/);
+    expect(home).not.toMatch(/class="s-(?:row|gal|rel|find|stanza|world)"/);
   });
 
   it('ships dark-theme app shots where used, and credits every photograph and guest in CREDITS.md and /colophon/', () => {
@@ -448,10 +470,10 @@ describe('website', () => {
     expect([...exhibit.matchAll(/<img class="ex-bg/g)]).toHaveLength(3);
   });
 
-  it('flows through five crisp visual sections (hero, world carousel, live gardens, full-bleed moment, closing call) with zero hover transforms in home.css', () => {
+  it('flows through six crisp Ghast visual sections (hero, Dresser tiles, interactive demos, live gardens, full-bleed moment, closing call) with zero hover transforms in home.css', () => {
     const home = read(path.join(pub, 'index.html'));
     const sections = [...home.matchAll(/<section class="([\w -]+)"/g)].map(m => m[1]);
-    expect(sections).toEqual(['s-hero', 's-world', 's-gardens', 's-exhibit', 's-call']);
+    expect(sections).toEqual(['s-hero', 's-does', 's-play', 's-gardens', 's-exhibit', 's-call']);
     const hcss = read(path.join(pub, 'assets', 'home.css')).replace(/\/\*[\s\S]*?\*\//g, '');
     expect(hcss).not.toMatch(/gradient\(|backdrop-filter|filter:\s*blur/);
     for (const rule of hcss.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {

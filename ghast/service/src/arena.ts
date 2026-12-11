@@ -5,6 +5,8 @@
 //
 //   GET /api/arena/v3/channels/:slug                      a channel
 //   GET /api/arena/v3/channels/:slug/contents?per&page    a page of its blocks
+//   GET /api/arena/v2/search/channels?q&per&page          public channel search
+//   GET /api/arena/v2/search/blocks?q&per&page            public block search
 //   GET /api/arena/picture?u=https://images.are.na/…      one picture
 //
 // GET only, for a signed-in account, counted per account and per caller. A
@@ -61,6 +63,13 @@ export function arenaTarget(parts: string[], url: URL): { kind: 'api' | 'picture
     try { u = new URL(url.searchParams.get('u') ?? ''); } catch { return null; }
     if (u.protocol !== 'https:' || !ARENA_PICTURE_HOSTS.has(u.hostname) || u.port || u.username || u.password) return null;
     return { kind: 'picture', to: u.toString() };
+  }
+  if (v === 'v2' && channels === 'search' && (slug === 'channels' || slug === 'blocks') && contents === undefined && more === undefined) {
+    const q = (url.searchParams.get('q') ?? '').trim();
+    if (q.length < 1 || q.length > 120) return null;
+    const per = whole(url.searchParams.get('per') ?? '12', 50), page = whole(url.searchParams.get('page') ?? '1', 100);
+    if (!per || !page) return null;
+    return { kind: 'api', to: `${ARENA_API}/v2/search/${slug}?q=${encodeURIComponent(q)}&per=${per}&page=${page}` };
   }
   if (v !== 'v3' || channels !== 'channels' || !slug || !SLUG.test(slug) || more !== undefined) return null;
   if (contents === undefined) return { kind: 'api', to: `${ARENA_API}/v3/channels/${slug}` };
