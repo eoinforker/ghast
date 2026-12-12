@@ -8,10 +8,41 @@ import {
 import { Entry, isImageFile } from '../../core/types';
 import { layered } from '../dialog';
 import { Block, ColorLoupeIcon, Icon, I, Mark } from '../parts';
-import { useColours } from '../colours';
+import { ImageQuery, extractImageSignature, useColours } from '../colours';
 import './find.css';
 
 export interface FindState { q: string; scope: string | null; color?: string; seq: number }
+
+const FIND_PROMPTS: readonly string[] = [
+  "Try 'warm evening light'",
+  "Try 'brutalist concrete'",
+  "Try 'japanese ceramics'",
+  "Try 'quiet interiors'",
+  "Try 'swiss typography'",
+];
+
+function ViewfinderIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2M13 3.5h2A1.5 1.5 0 0 1 16.5 5v2M16.5 13v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 16.5H5A1.5 1.5 0 0 1 3.5 15v-2" />
+      <circle cx="10" cy="10" r="2.75" />
+    </svg>
+  );
+}
+
+const parseInitialColors = (raw?: string): string[] | undefined => {
+  if (!raw) return undefined;
+  const list = raw.split(',').map(s => s.trim().toLowerCase()).filter(s => !!parseHex(s)).slice(0, MAX_FIND_COLORS);
+  return list.length ? list : undefined;
+};
+
+const pickImageFile = (files: FileList | null | undefined): File | null => {
+  if (!files?.length) return null;
+  for (const file of Array.from(files)) {
+    if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i.test(file.name)) return file;
+  }
+  return null;
+};
 
 const SV_W = 280;
 const SV_H = 150;
@@ -233,7 +264,7 @@ function ColorPickerPopover({
           className="find-color-apply"
           onClick={() => onAddColor(draftHex, true)}
         >
-          {alreadySelected ? 'Apply' : 'Add'}
+          {alreadySelected ? 'Done' : 'Add'}
         </button>
       </div>
 
@@ -415,19 +446,29 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   onColor?: (hex: string | undefined) => void;
   onOpenProfile?: (handle: string) => void; onOpenGarden?: (handle: string, slug: string) => void; onOpenExplore?: (q: string) => void;
 }) {
-  const [f, setF] = useState<FindFilters>(() => ({ project: find.scope, when: 'any', ...(find.color ? { colors: [find.color.toLowerCase()] } : {}) }));
+  const [f, setF] = useState<FindFilters>(() => {
+    const initialColors = parseInitialColors(find.color);
+    return { project: find.scope, when: 'any', ...(initialColors ? { colors: initialColors } : {}) };
+  });
   const [q, setQ] = useState(find.q);
   const [cursor, setCursor] = useState(find.q.length);
   const [colorOpen, setColorOpen] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
   const [acIdx, setAcIdx] = useState(-1);
+  const [focused, setFocused] = useState(false);
+  const [promptIdx, setPromptIdx] = useState(0);
+  const [imgQuery, setImgQuery] = useState<ImageQuery | null>(null);
+  const [imgDrag, setImgDrag] = useState(false);
   const [remoteProfiles, setRemoteProfiles] = useState<RemoteProfileHit[]>([]);
   const [remoteGardens, setRemoteGardens] = useState<RemoteGardenHit[]>([]);
   const dq = useDeferredValue(q);
   useEffect(() => {
     setQ(find.q);
     setCursor(find.q.length);
-    setF({ project: find.scope, when: 'any', ...(find.color ? { colors: [find.color.toLowerCase()] } : {}) });
+    const initialColors = parseInitialColors(find.color);
+    setF({ project: find.scope, when: 'any', ...(initialColors ? { colors: initialColors } : {}) });
+    setImgQuery(null);
+    setImgDrag(false);
     setColorOpen(false);
     setTrayOpen(false);
     setAcIdx(-1);
@@ -465,6 +506,21 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   const parsedQuery = useMemo(() => parseSearchQuery(dq), [dq]);
   const pickerColors = useMemo(() => resolveActiveColors(f), [f.colors, f.color]);
   const allActiveColors = useMemo(() => resolveActiveColors(f, parsedQuery.filters.colors), [f.colors, f.color, parsedQuery.filters.colors]);
+  const imgHexSet = useMemo(() => new Set((imgQuery?.hexes ?? []).map(h => h.toLowerCase())), [imgQuery]);
+  const visibleColorChips = useMemo(
+    () => (imgQuery ? pickerColors.filter(hex => !imgHexSet.has(hex.toLowerCase())) : pickerColors),
+    [imgQuery, pickerColors, imgHexSet],
+  );
+
+  // Gently cycle curated search prompts when empty & unfocused (respecting prefers-reduced-motion).
+  useEffect(() => {
+    if (q || focused || f.project || pickerColors.length > 0 || imgQuery) return;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      setPromptIdx(i => (i + 1) % FIND_PROMPTS.length);
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [q, focused, f.project, pickerColors.length, imgQuery]);
 
   const allCollections = useMemo(() => {
     const by = new Map<string, number>();
@@ -530,6 +586,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
 
   const field = useRef<HTMLInputElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const imgInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!colorOpen && !trayOpen) return;
@@ -571,7 +628,32 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   const setColors = (next: string[]) => {
     const clean = next.slice(0, MAX_FIND_COLORS);
     setF(x => ({ ...x, color: null, colors: clean.length ? clean : undefined }));
-    onColor?.(clean[0]);
+    onColor?.(clean.length ? clean.join(',') : undefined);
+  };
+
+  const runImageSearch = useCallback(async (file: File | Blob | null | undefined) => {
+    if (!file) return;
+    const sig = await extractImageSignature(file);
+    if (!sig || !sig.hexes.length) return;
+    setColorOpen(false);
+    setTrayOpen(false);
+    // Use up to 3 dominant colours when they match, gracefully relaxing to 2 or 1 for high recall in smaller libraries.
+    let applied = sig.hexes.slice(0, 3);
+    if (applied.length > 2 && findEntries(mine, dq, { ...f, color: null, colors: applied }).length === 0) {
+      applied = sig.hexes.slice(0, 2);
+    }
+    if (applied.length > 1 && findEntries(mine, dq, { ...f, color: null, colors: applied }).length === 0) {
+      applied = sig.hexes.slice(0, 1);
+    }
+    setImgQuery({ ...sig, hexes: applied });
+    setF(x => ({ ...x, color: null, colors: applied }));
+    onColor?.(applied.join(','));
+  }, [mine, dq, f, onColor]);
+
+  const clearImageSearch = () => {
+    const remaining = pickerColors.filter(c => !imgHexSet.has(c.toLowerCase()));
+    setImgQuery(null);
+    setColors(remaining);
   };
 
   const addColor = (hex: string, closeAfter: boolean) => {
@@ -622,6 +704,8 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
     <button key={key ?? label} className={`find-opt${on ? ' on' : ''}${cls ? ` ${cls}` : ''}`} aria-pressed={on} disabled={!on && n === 0} onClick={pick}><span>{label}</span>{n !== null && <em>{n}</em>}</button>
   );
 
+  const chipCount = (f.project ? 1 : 0) + (imgQuery ? 1 : 0) + visibleColorChips.length + (f.kind ? 1 : 0) + (f.why && f.why !== 'any' ? 1 : 0) + (f.when && f.when !== 'any' ? 1 : 0);
+
   return (
     <div className="find" key={find.seq}>
       <header className="find-head" ref={barRef}>
@@ -637,8 +721,48 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
           </p>
         </div>
 
-        <div className="find-bar">
-          <div className="find-q" onClick={() => field.current?.focus()}>
+        <div
+          className={`find-bar${imgDrag ? ' img-drag' : ''}`}
+          onDragOver={e => {
+            if (!e.dataTransfer.types.includes('Files')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (!imgDrag) setImgDrag(true);
+          }}
+          onDragLeave={e => {
+            if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+            setImgDrag(false);
+          }}
+          onDrop={e => {
+            const file = pickImageFile(e.dataTransfer.files);
+            setImgDrag(false);
+            if (!file) return;
+            e.preventDefault();
+            e.stopPropagation();
+            void runImageSearch(file);
+          }}
+        >
+          <div
+            className="find-q"
+            onClick={() => field.current?.focus()}
+            onPaste={e => {
+              const items = e.clipboardData?.items;
+              let imgFile: File | null = null;
+              if (items) {
+                for (const item of Array.from(items)) {
+                  if (item.kind === 'file' && item.type.startsWith('image/')) {
+                    imgFile = item.getAsFile();
+                    if (imgFile) break;
+                  }
+                }
+              }
+              if (!imgFile) imgFile = pickImageFile(e.clipboardData?.files);
+              if (imgFile) {
+                e.preventDefault();
+                void runImageSearch(imgFile);
+              }
+            }}
+          >
             <Icon d={I.search} size={17} />
             <input
               ref={field}
@@ -650,8 +774,9 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               aria-controls={showTray ? 'find-suggest-list' : undefined}
               aria-activedescendant={showTray && acIdx >= 0 ? `find-ac-${acIdx}` : undefined}
               spellCheck={false}
-              placeholder={f.project || pickerColors.length > 0 ? 'Search…' : 'Search your library…'}
+              placeholder={f.project || pickerColors.length > 0 || imgQuery ? 'Search…' : FIND_PROMPTS[promptIdx]}
               onFocus={e => {
+                setFocused(true);
                 setColorOpen(false);
                 setCursor(e.currentTarget.selectionStart ?? e.currentTarget.value.length);
                 setTrayOpen(true);
@@ -673,6 +798,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                 }
               }}
               onBlur={() => {
+                setFocused(false);
                 setTrayOpen(false);
                 onQuery(q.trim());
               }}
@@ -709,7 +835,8 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                   return;
                 }
                 if (e.key === 'Backspace' && !q) {
-                  if (pickerColors.length) setColors(pickerColors.slice(0, -1));
+                  if (imgQuery) clearImageSearch();
+                  else if (pickerColors.length) setColors(pickerColors.slice(0, -1));
                   else if (f.project) set({ project: null });
                   return;
                 }
@@ -734,6 +861,33 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                 <Icon d={I.close} size={12} />
               </button>
             )}
+            <input
+              ref={imgInputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              aria-hidden="true"
+              tabIndex={-1}
+              onChange={e => {
+                const file = pickImageFile(e.target.files);
+                e.target.value = '';
+                if (file) void runImageSearch(file);
+              }}
+            />
+            <button
+              type="button"
+              className={`find-img-btn${imgQuery ? ' on' : ''}`}
+              title="Search by image"
+              aria-label="Search by image"
+              onClick={e => {
+                e.stopPropagation();
+                setColorOpen(false);
+                setTrayOpen(false);
+                imgInputRef.current?.click();
+              }}
+            >
+              <ViewfinderIcon size={18} />
+            </button>
             <button
               type="button"
               className={`find-color-pill${colorOpen || pickerColors.length > 0 ? ' on' : ''}`}
@@ -750,7 +904,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               <ColorLoupeIcon size={18} />
             </button>
           </div>
-          {(f.project || pickerColors.length > 0 || activeFilter) && (
+          {(f.project || pickerColors.length > 0 || imgQuery || activeFilter) && (
             <div className="find-active-chips" role="group" aria-label="Active filters">
               {f.project && (
                 <button
@@ -763,7 +917,19 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                   <Icon d={I.close} size={11} />
                 </button>
               )}
-              {pickerColors.map(hex => (
+              {imgQuery && (
+                <button
+                  type="button"
+                  className="find-scope-chip find-img-chip"
+                  onClick={clearImageSearch}
+                  aria-label={`Remove visual match for ${imgQuery.name}`}
+                >
+                  <img src={imgQuery.thumb} alt="" />
+                  <span>Visual match</span>
+                  <Icon d={I.close} size={11} />
+                </button>
+              )}
+              {visibleColorChips.map(hex => (
                 <button
                   key={hex}
                   type="button"
@@ -776,11 +942,11 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                   <Icon d={I.close} size={11} />
                 </button>
               ))}
-              {((f.project ? 1 : 0) + pickerColors.length + (f.kind ? 1 : 0) + (f.why ? 1 : 0) + (f.when && f.when !== 'any' ? 1 : 0)) >= 2 && (
+              {(chipCount >= 2 || !!imgQuery) && (
                 <button
                   type="button"
                   className="find-clear-pill"
-                  onClick={() => { setF({ project: null, when: 'any' }); onColor?.(undefined); }}
+                  onClick={() => { setImgQuery(null); setF({ project: null, when: 'any' }); onColor?.(undefined); }}
                 >
                   Clear all
                 </button>
@@ -802,7 +968,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               activeColors={pickerColors}
               onAddColor={addColor}
               onToggleSwatch={toggleSwatch}
-              onClearColors={() => setColors([])}
+              onClearColors={() => { setImgQuery(null); setColors([]); }}
               onClose={() => setColorOpen(false)}
             />
           )}
@@ -892,11 +1058,13 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
               ? 'Reading the colours of your kept pictures…'
               : q.trim()
                 ? 'Nothing in your own library matches yet.'
-                : allActiveColors.length > 0
-                  ? 'No kept pictures match those colours closely yet.'
-                  : activeFilter
-                    ? 'Try clearing a filter to see more of your library.'
-                    : '';
+                : imgQuery
+                  ? 'No kept pictures match that image closely yet.'
+                  : allActiveColors.length > 0
+                    ? 'No kept pictures match those colours closely yet.'
+                    : activeFilter
+                      ? 'Try clearing a filter to see more of your library.'
+                      : '';
             return (
               <div className="find-empty" style={searching ? { display: 'grid', justifyItems: 'start', gap: 12, paddingTop: 4 } : undefined}>
                 {searching && <Mark size={28} mood="curious" style={{ color: 'var(--ink2)' }} />}

@@ -107,6 +107,7 @@ export function ImportSheet({ project, projects = [], onDone, onClose, toast }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [fileLabel, setFileLabel] = useState('');
+  const [dragging, setDragging] = useState(false);
 
   const pastedItems = useMemo(() => fromGranola(parseGranola(rawNotes)), [rawNotes]);
   const pastedDecisions = useMemo(() => pastedItems.filter(i => i.kind === 'decision').length, [pastedItems]);
@@ -203,7 +204,7 @@ export function ImportSheet({ project, projects = [], onDone, onClose, toast }: 
         {mode === 'file' ? (
           <>
             <p className="set-note">
-              Instagram, Pinterest, Raindrop, Readwise, Pocket, Chrome/Safari/Arc/Firefox bookmarks, Notion &amp; Obsidian (<code>.json</code>, <code>.csv</code>, <code>.html</code>, <code>.md</code>, <code>.txt</code>). Format is detected automatically.
+              Cosmos, Pinterest, Instagram, Raindrop, Readwise, Pocket, Chrome/Safari/Arc/Firefox bookmarks, Notion &amp; Obsidian (<code>.json</code>, <code>.csv</code>, <code>.html</code>, <code>.md</code>, <code>.txt</code>). Format is detected automatically.
             </p>
             <input
               ref={fileRef}
@@ -213,11 +214,34 @@ export function ImportSheet({ project, projects = [], onDone, onClose, toast }: 
               hidden
               onChange={e => { readFiles(e.target.files); e.target.value = ''; }}
             />
-            <div className="row">
-              <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-                <Icon d={I.folder} size={14} />{fileLabel ? `Replace (${fileLabel})` : 'Choose file'}
-              </button>
-            </div>
+            <button
+              type="button"
+              className={`imp-dropzone${dragging ? ' drag' : ''}${fileLabel ? ' has-file' : ''}`}
+              onClick={() => fileRef.current?.click()}
+              onDragOver={e => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!dragging) setDragging(true);
+              }}
+              onDragLeave={e => {
+                if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                setDragging(false);
+              }}
+              onDrop={e => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDragging(false);
+                readFiles(e.dataTransfer.files);
+              }}
+            >
+              <span className="imp-drop-ico" aria-hidden="true">
+                <Icon d={I.folder} size={18} />
+              </span>
+              <span className="imp-drop-copy">
+                <b>{dragging ? 'Drop files to import' : fileLabel ? `Replace (${fileLabel})` : 'Drop a file here, or click to choose'}</b>
+                <span>JSON, CSV, HTML bookmarks, or Markdown files</span>
+              </span>
+            </button>
             {error && <p className="acct-error" role="alert">{error}</p>}
             {items.length > 0 && (
               <div className="imp-preview">

@@ -457,7 +457,7 @@ export function WhyField({ id, value, kept, onChange, inputRef }: {
 }
 
 /** One capture, big, with its note and the way back to the real thing. */
-export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onClose, onGo, onProject, onDelete, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, onAddTo, onColor }: {
+export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onClose, onGo, onProject, onDelete, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, onAddTo, onColor, onFind }: {
   entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board?: ThemeBoard; projects?: string[];
   rooms: Room[]; saveRooms: (r: Room[]) => void; onRoom: (id: string) => void;
   onClose: () => void; onGo: (id: string) => void; onEvolution?: (threadID: string) => void;
@@ -473,6 +473,8 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
   onAddTo?: (id: string) => void;
   /** Searches or filters matching items by colour when a palette swatch is clicked. */
   onColor?: (hex: string) => void;
+  /** Opens search pre-filled with a clicked metadata value or tag. */
+  onFind?: (q: string) => void;
   handle?: string;
   /** Something done that can be taken back (Ctrl/⌘Z) and done again. */
   did?: (label: string, undo: () => Promise<string | void> | string | void, redo?: () => Promise<string | void> | string | void) => void;
@@ -1061,16 +1063,66 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
 
           <p className="f-byline" title={new Date(entry.createdAt).toLocaleString()}>
             <span>{fmtDay(entry.createdAt)} · {ago(entry.createdAt)}</span>
-            {entry.embed?.author ? <span> · {entry.embed.author}</span> : null}
-            {entry.arena ? (
-              <span> · <a href={entry.arena.url} target="_blank" rel="noreferrer" onClick={e => { e.preventDefault(); call('openExternal', entry.arena!.url); }}>Are.na · {entry.arena.channel}</a></span>
-            ) : entry.sourceApp ? (
-              <span> · {entry.sourceApp}</span>
-            ) : entry.link ? (
-              <span> · {domainOf(entry.link)}</span>
-            ) : null}
             {entry.width && entry.height ? <span> · {entry.width} × {entry.height}</span> : null}
           </p>
+          {(() => {
+            const pills: React.ReactNode[] = [];
+            const author = entry.embed?.author?.trim();
+            if (author) {
+              pills.push(
+                <button key="author" type="button" className="f-meta-pill" title={`Find "${author}"`} onClick={() => onFind?.(author)}>
+                  <span>{author}</span>
+                </button>,
+              );
+            }
+            if (entry.arena) {
+              const arenaUrl = entry.arena.url;
+              pills.push(
+                <a
+                  key="arena"
+                  className="f-meta-pill is-link"
+                  href={arenaUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={`Open Are.na · ${entry.arena.channel}`}
+                  onClick={e => { e.preventDefault(); call('openExternal', arenaUrl); }}
+                >
+                  <span>Are.na · {entry.arena.channel}</span>
+                  <Icon d={I.out} size={11} />
+                </a>,
+              );
+            } else if (entry.sourceApp?.trim()) {
+              const app = entry.sourceApp.trim();
+              pills.push(
+                <button key="app" type="button" className="f-meta-pill" title={`Find "${app}"`} onClick={() => onFind?.(app)}>
+                  <span>{app}</span>
+                </button>,
+              );
+            } else if (entry.link) {
+              const dom = domainOf(entry.link);
+              if (dom) {
+                pills.push(
+                  <button key="domain" type="button" className="f-meta-pill" title={`Find "${dom}"`} onClick={() => onFind?.(dom)}>
+                    <span>{dom}</span>
+                  </button>,
+                );
+              }
+            }
+            const seenTags = new Set<string>();
+            for (const raw of entry.tags ?? []) {
+              const tag = raw.trim().replace(/^#+/, '');
+              const key = tag.toLowerCase();
+              if (!tag || seenTags.has(key)) continue;
+              seenTags.add(key);
+              pills.push(
+                <button key={`tag:${key}`} type="button" className="f-meta-pill is-tag" title={`Find #${tag}`} onClick={() => onFind?.(tag)}>
+                  <span>#{tag}</span>
+                </button>,
+              );
+              if (seenTags.size >= 6) break;
+            }
+            return pills.length ? <div className="f-meta-pills" role="group" aria-label="Details and tags">{pills}</div> : null;
+          })()}
 
           {(() => {
             const cited = findBacklinks(entry, all), refs = outgoingMentions(entry, all);

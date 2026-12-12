@@ -707,6 +707,8 @@ const EXPLORE_CSS = `
 .ex-chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--pill);color:var(--ink);font:500 13px/1 var(--sans);cursor:pointer;transition:background-color var(--t-quick) var(--ease)}
 @media(hover:hover) and (pointer:fine){.ex-chip:hover{background:var(--pill-hover)}}
 .ex-chip-dot{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ex-chip-thumb{width:20px;height:20px;border-radius:50%;object-fit:cover;display:block;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.ex-search-pill.drag-over{box-shadow:0 0 0 2px var(--accent)}
 .ex-garden-note{font:400 13.5px/1.4 var(--sans);color:var(--ink3);text-align:center}
 .ex-sec{margin-top:26px}
 .ex-sec[hidden]{display:none}
@@ -938,12 +940,15 @@ if(!bootEl)return;
 var boot;
 try{boot=JSON.parse(bootEl.textContent||'{}');}catch(_){return;}
 var origin=boot.origin||location.origin;
-var state={q:boot.q||'',color:boot.color||'',garden:boot.garden||'',source:boot.source||'all',items:boot.items||[],gardens:boot.gardens||[],arenaChannels:boot.arenaChannels||[],profiles:boot.profiles||[],publicGardens:boot.publicGardens||[],offset:(boot.items||[]).length,hasMore:!!boot.hasMore,busy:false,loadingMore:false,stack:[],reqId:0};
+var state={q:boot.q||'',color:boot.color||'',garden:boot.garden||'',source:boot.source||'all',imageMatch:null,items:boot.items||[],gardens:boot.gardens||[],arenaChannels:boot.arenaChannels||[],profiles:boot.profiles||[],publicGardens:boot.publicGardens||[],offset:(boot.items||[]).length,hasMore:!!boot.hasMore,busy:false,loadingMore:false,stack:[],reqId:0};
 var itemMap=new Map();
 for(var i=0;i<state.items.length;i++)itemMap.set(state.items[i].id,state.items[i]);
 
+var searchForm=document.getElementById('ex-search-form');
 var qInput=document.getElementById('ex-q');
 var clearBtn=document.getElementById('ex-clear');
+var imgBtn=document.getElementById('ex-img-btn');
+var imgFile=document.getElementById('ex-img-file');
 var loupeBtn=document.getElementById('ex-loupe-btn');
 var loupePop=document.getElementById('ex-loupe-pop');
 var loupeClear=document.getElementById('ex-loupe-clear');
@@ -1250,7 +1255,15 @@ function syncChrome(){
 
   activeEl.textContent='';
   if(filtered){
-    if(state.color){
+    if(state.imageMatch&&state.color){
+      var imChip=document.createElement('button');
+      imChip.type='button';imChip.className='ex-chip';
+      var imPic=document.createElement('img');imPic.className='ex-chip-thumb';imPic.src=state.imageMatch.thumb;imPic.alt='';
+      imChip.appendChild(imPic);
+      imChip.appendChild(document.createTextNode('Visual match \\u00d7'));
+      imChip.addEventListener('click',function(){state.imageMatch=null;state.color='';fetchDiscover(false);});
+      activeEl.appendChild(imChip);
+    }else if(state.color){
       var cChip=document.createElement('button');
       cChip.type='button';cChip.className='ex-chip';
       var cd=document.createElement('span');cd.className='ex-chip-dot';cd.style.background=state.color;
@@ -1585,8 +1598,75 @@ document.getElementById('ex-search-form').addEventListener('submit',function(e){
   fetchDiscover(false);
 });
 clearBtn.addEventListener('click',function(){
-  state.q='';state.color='';qInput.value='';qInput.focus();fetchDiscover(false);
+  state.q='';state.color='';state.imageMatch=null;qInput.value='';qInput.focus();fetchDiscover(false);
 });
+function matchImageFile(file){
+  if(!file||!/^image\\//.test(file.type||''))return;
+  function processSource(srcEl,sw,sh){
+    try{
+      var c=document.createElement('canvas');c.width=40;c.height=40;
+      var ctx=c.getContext('2d');if(!ctx)return;
+      ctx.drawImage(srcEl,0,0,40,40);
+      var d=ctx.getImageData(0,0,40,40).data;
+      var bins=new Map();
+      for(var i=0;i<d.length;i+=4){
+        if(d[i+3]<128)continue;
+        var r=d[i],g=d[i+1],b=d[i+2];
+        var mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;
+        var qr=Math.round(r/32)*32,qg=Math.round(g/32)*32,qb=Math.round(b/32)*32;
+        var key=qr+','+qg+','+qb;
+        var w=1+sat*2.4;
+        var prev=bins.get(key)||{w:0,r:0,g:0,b:0};
+        prev.w+=w;prev.r+=r*w;prev.g+=g*w;prev.b+=b*w;
+        bins.set(key,prev);
+      }
+      var best=null;
+      bins.forEach(function(v){if(!best||v.w>best.w)best=v;});
+      var toHex=function(n){return Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0');};
+      var hex=best?('#'+toHex(best.r/best.w)+toHex(best.g/best.w)+toHex(best.b/best.w)):'#6b6b68';
+      var tc=document.createElement('canvas');tc.width=48;tc.height=48;
+      var tctx=tc.getContext('2d');
+      var side=Math.min(sw||1,sh||1);
+      tctx.drawImage(srcEl,((sw||1)-side)/2,((sh||1)-side)/2,side,side,0,0,48,48);
+      var thumb=tc.toDataURL('image/jpeg',0.72);
+      state.imageMatch={thumb:thumb,hex:hex};
+      state.color=hex;
+      loupePop.hidden=true;loupeBtn.setAttribute('aria-expanded','false');
+      fetchDiscover(false);
+    }catch(_){}
+  }
+  if(typeof createImageBitmap==='function'){
+    createImageBitmap(file).then(function(bmp){
+      try{processSource(bmp,bmp.width,bmp.height);}finally{if(bmp.close)bmp.close();}
+    }).catch(function(){
+      var fr=new FileReader();
+      fr.onload=function(){var img=new Image();img.onload=function(){processSource(img,img.naturalWidth,img.naturalHeight);};img.src=String(fr.result||'');};
+      fr.readAsDataURL(file);
+    });
+  }else{
+    var fr=new FileReader();
+    fr.onload=function(){var img=new Image();img.onload=function(){processSource(img,img.naturalWidth,img.naturalHeight);};img.src=String(fr.result||'');};
+    fr.readAsDataURL(file);
+  }
+}
+if(imgBtn&&imgFile){
+  imgBtn.addEventListener('click',function(){imgFile.click();});
+  imgFile.addEventListener('change',function(){if(imgFile.files&&imgFile.files[0])matchImageFile(imgFile.files[0]);imgFile.value='';});
+}
+if(searchForm){
+  searchForm.addEventListener('dragover',function(e){if(e.dataTransfer&&e.dataTransfer.types&&Array.prototype.indexOf.call(e.dataTransfer.types,'Files')!==-1){e.preventDefault();searchForm.classList.add('drag-over');}});
+  searchForm.addEventListener('dragleave',function(){searchForm.classList.remove('drag-over');});
+  searchForm.addEventListener('drop',function(e){searchForm.classList.remove('drag-over');if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]){e.preventDefault();matchImageFile(e.dataTransfer.files[0]);}});
+}
+var PROMPTS=["Try 'sunset film'","Try 'brutalist concrete'","Try 'quiet interiors'","Try 'woodblock print'","Try 'ceramic vessel'"];
+var promptIdx=0;
+if(!reducedMotion&&qInput){
+  setInterval(function(){
+    if(document.activeElement===qInput||qInput.value)return;
+    promptIdx=(promptIdx+1)%PROMPTS.length;
+    qInput.placeholder=PROMPTS[promptIdx];
+  },4500);
+}
 loupeBtn.addEventListener('click',function(e){
   e.stopPropagation();
   loupePop.hidden=!loupePop.hidden;
@@ -1595,19 +1675,21 @@ loupeBtn.addEventListener('click',function(e){
 loupePop.addEventListener('click',function(e){
   var sw=e.target.closest('[data-swatch]');
   if(sw){
+    state.imageMatch=null;
     state.color=sw.getAttribute('data-swatch')||'';
     loupePop.hidden=true;loupeBtn.setAttribute('aria-expanded','false');
     fetchDiscover(false);
   }
 });
 loupeClear.addEventListener('click',function(){
-  state.color='';loupePop.hidden=true;loupeBtn.setAttribute('aria-expanded','false');fetchDiscover(false);
+  state.imageMatch=null;state.color='';loupePop.hidden=true;loupeBtn.setAttribute('aria-expanded','false');fetchDiscover(false);
 });
 colorNative.addEventListener('input',function(){
   if(colorHexLabel)colorHexLabel.textContent=colorNative.value.toUpperCase();
 });
 colorApply.addEventListener('click',function(){
   if(HEX.test(colorNative.value)){
+    state.imageMatch=null;
     state.color=colorNative.value.toLowerCase();
     loupePop.hidden=true;loupeBtn.setAttribute('aria-expanded','false');
     fetchDiscover(false);
@@ -1641,7 +1723,7 @@ if(sPrev&&shelfTrack)sPrev.addEventListener('click',function(){shelfTrack.scroll
 if(sNext&&shelfTrack)sNext.addEventListener('click',function(){shelfTrack.scrollBy({left:580,behavior:reducedMotion?'auto':'smooth'});});
 moreBtn.addEventListener('click',function(){if(!state.loadingMore&&state.hasMore)fetchDiscover(true);});
 var resetBtn=document.getElementById('ex-reset');
-if(resetBtn)resetBtn.addEventListener('click',function(){state.q='';state.color='';state.garden='';state.source='all';qInput.value='';fetchDiscover(false);});
+if(resetBtn)resetBtn.addEventListener('click',function(){state.q='';state.color='';state.imageMatch=null;state.garden='';state.source='all';qInput.value='';fetchDiscover(false);});
 mClose.addEventListener('click',closeDetail);
 mBack.addEventListener('click',function(){if(state.stack.length>1){state.stack.pop();renderModal();}});
 document.addEventListener('keydown',function(e){
@@ -1712,6 +1794,8 @@ ${s.icon ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n' : ''}<
         <span class="ex-search-ico">${SEARCH_ICON}</span>
         <input id="ex-q" class="ex-q" type="search" name="q" value="${esc(query.q)}" placeholder="Search photos, films, people…" aria-label="Search photos, films, people, or gardens" autocomplete="off">
         <button type="button" id="ex-clear" class="ex-ico-btn" aria-label="Clear search"${query.q || boot.color ? '' : ' hidden'}>${CLOSE_X}</button>
+        <input id="ex-img-file" type="file" accept="image/*" hidden>
+        <button type="button" id="ex-img-btn" class="ex-ico-btn" aria-label="Search by image" title="Search by image"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V4.5A1.5 1.5 0 0 1 4.5 3H6M12 3h1.5A1.5 1.5 0 0 1 15 4.5V6M15 12v1.5a1.5 1.5 0 0 1-1.5 1.5H12M6 15H4.5A1.5 1.5 0 0 1 3 13.5V12"/><circle cx="9" cy="9" r="2.4"/></svg></button>
         <button type="button" id="ex-loupe-btn" class="ex-ico-btn" aria-label="Open Colour Loupe" aria-expanded="false" aria-controls="ex-loupe-pop">${boot.color ? `<span class="ex-loupe-dot" style="background:${esc(boot.color)}"></span>` : LOUPE_ICON}</button>
       </form>
       <div id="ex-loupe-pop" class="ex-loupe-pop" role="dialog" aria-label="Colour Loupe" hidden>

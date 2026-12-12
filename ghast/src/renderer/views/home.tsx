@@ -9,6 +9,7 @@ import { Connected } from '../../core/rewards';
 import { AppState, call, fmtDay, media, onWeb, picture } from '../api';
 import { useLayer, useScrim } from '../dialog';
 import { ColorLoupeIcon, Empty, Icon, I, Pop, Skeleton, press } from '../parts';
+import { ImageQuery, extractImageSignature } from '../colours';
 import { CoverArt, coverItems } from '../cover';
 import { ArenaSheet } from './arena';
 import { BlockList, ViewOptions, applyView } from './blocks';
@@ -1029,6 +1030,31 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
  */
 const DISCOVER_PAGE_SIZE = 36;
 
+const EXPLORE_PROMPTS: readonly string[] = [
+  "Try 'sunset film'",
+  "Try 'brutalist concrete'",
+  "Try 'quiet interiors'",
+  "Try 'woodblock print'",
+  "Try 'ceramic vessel'",
+];
+
+function ExploreViewfinderIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2M13 3.5h2A1.5 1.5 0 0 1 16.5 5v2M16.5 13v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 16.5H5A1.5 1.5 0 0 1 3.5 15v-2" />
+      <circle cx="10" cy="10" r="2.75" />
+    </svg>
+  );
+}
+
+const pickExploreImageFile = (files: FileList | null | undefined): File | null => {
+  if (!files?.length) return null;
+  for (const file of Array.from(files)) {
+    if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i.test(file.name)) return file;
+  }
+  return null;
+};
+
 function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreInit }: {
   state: AppState;
   go: (w: Where) => void;
@@ -1056,11 +1082,15 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
     if (exploreInit?.q) return exploreInit.q;
     try { return new URLSearchParams(location.search).get('q') ?? ''; } catch { return ''; }
   });
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [promptIdx, setPromptIdx] = useState(0);
   const [garden, setGarden] = useState('');
   const [color, setColor] = useState(() => {
     if (exploreInit?.color && HEX6.test(exploreInit.color)) return exploreInit.color.toLowerCase();
     try { const c = new URLSearchParams(location.search).get('color') ?? ''; return HEX6.test(c) ? c.toLowerCase() : ''; } catch { return ''; }
   });
+  const [imgMatch, setImgMatch] = useState<ImageQuery | null>(null);
+  const [imgDrag, setImgDrag] = useState(false);
   const [customColor, setCustomColor] = useState('#356b9c');
   const [source, setSource] = useState<DiscoverSource>('all');
   const [similar, setSimilar] = useState<{ id: string; title: string } | null>(null);
@@ -1071,9 +1101,20 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
   useEffect(() => {
     if (!exploreInit) return;
     if (exploreInit.q !== undefined) setSearch(exploreInit.q);
-    if (exploreInit.color && HEX6.test(exploreInit.color)) setColor(exploreInit.color.toLowerCase());
+    if (exploreInit.color && HEX6.test(exploreInit.color)) {
+      setImgMatch(null);
+      setColor(exploreInit.color.toLowerCase());
+    }
     if (exploreInit.colorOpen) setColorOpen(true);
   }, [exploreInit?.seq]);
+
+  useEffect(() => {
+    if (search || searchFocused || prefersReducedMotion()) return;
+    const id = window.setInterval(() => {
+      setPromptIdx(i => (i + 1) % EXPLORE_PROMPTS.length);
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [search, searchFocused]);
 
   // Discovery payload & pagination state
   const [staffGardens, setStaffGardens] = useState<DiscoverGarden[]>(() => [...DEFAULT_STAFF_GARDENS]);
@@ -1098,6 +1139,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
   const [arenaImport, setArenaImport] = useState<string | null>(null);
 
   const colorWrapRef = useRef<HTMLDivElement>(null);
+  const imgInputRef = useRef<HTMLInputElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
   const prevQRef = useRef('');
@@ -1430,6 +1472,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
       setDetailStack([]);
       setGarden('');
       setColor('');
+      setImgMatch(null);
       setSearch('');
       setSource('all');
       setSimilar({ id: item.id, title: item.title || item.sourceLabel });
@@ -1461,6 +1504,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
 
   const pickColor = (hex: string) => {
     const norm = hex.toLowerCase();
+    setImgMatch(null);
     setColor(prev => (prev.toLowerCase() === norm ? '' : norm));
     setColorOpen(false);
   };
@@ -1469,6 +1513,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
     startTransitionView(() => {
       setDetailStack([]);
       setSimilar(null);
+      setImgMatch(null);
       setColor(hex.toLowerCase());
     });
     scrollToTop();
@@ -1484,10 +1529,29 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
     scrollToTop();
   };
 
+  const runExploreImageMatch = async (file: File | Blob | null | undefined) => {
+    if (!file) return;
+    const sig = await extractImageSignature(file);
+    if (!sig || !sig.hexes.length) {
+      toast('Couldn’t read that image.');
+      return;
+    }
+    setColorOpen(false);
+    setSimilar(null);
+    setImgMatch(sig);
+    setColor(sig.hexes[0].toLowerCase());
+  };
+
+  const clearImgMatch = () => {
+    setImgMatch(null);
+    setColor('');
+  };
+
   const clearAllFilters = () => {
     setSearch('');
     setGarden('');
     setColor('');
+    setImgMatch(null);
     setSource('all');
     setSimilar(null);
   };
@@ -1571,17 +1635,56 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
         })}
       </nav>
 
-      {/* 2. Centered Rounded Search Pill with Embedded 4-Swatch Colour Loupe + Compact Source Switcher */}
+      {/* 2. Centered Rounded Search Pill with Embedded Image Search, 4-Swatch Colour Loupe + Compact Source Switcher */}
       <div className="disc-search-stage">
         <div className="disc-search-shell" ref={colorWrapRef}>
-          <div className="disc-search">
+          <div
+            className={`disc-search${imgDrag ? ' img-drag' : ''}`}
+            onDragOver={e => {
+              if (!e.dataTransfer.types.includes('Files')) return;
+              e.preventDefault();
+              e.stopPropagation();
+              if (!imgDrag) setImgDrag(true);
+            }}
+            onDragLeave={e => {
+              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+              setImgDrag(false);
+            }}
+            onDrop={e => {
+              const file = pickExploreImageFile(e.dataTransfer.files);
+              setImgDrag(false);
+              if (!file) return;
+              e.preventDefault();
+              e.stopPropagation();
+              void runExploreImageMatch(file);
+            }}
+            onPaste={e => {
+              const items = e.clipboardData?.items;
+              let imgFile: File | null = null;
+              if (items) {
+                for (const item of Array.from(items)) {
+                  if (item.kind === 'file' && item.type.startsWith('image/')) {
+                    imgFile = item.getAsFile();
+                    if (imgFile) break;
+                  }
+                }
+              }
+              if (!imgFile) imgFile = pickExploreImageFile(e.clipboardData?.files);
+              if (imgFile) {
+                e.preventDefault();
+                void runExploreImageMatch(imgFile);
+              }
+            }}
+          >
             <label className="disc-search-field">
               <Icon d={I.search} size={16} />
               <input
                 value={search}
                 aria-label="Search photos, films, people, or gardens"
-                placeholder="Search photos, films, people…"
+                placeholder={EXPLORE_PROMPTS[promptIdx]}
                 spellCheck={false}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setSearchFocused(false)}
                 onChange={e => { setSearch(e.target.value); if (similar) setSimilar(null); }}
                 onKeyDown={e => { if (e.key === 'Escape' && search) { e.stopPropagation(); setSearch(''); } }}
               />
@@ -1591,9 +1694,34 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
                 <Icon d={I.close} size={12} />
               </button>
             )}
+            <input
+              ref={imgInputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              aria-hidden="true"
+              tabIndex={-1}
+              onChange={e => {
+                const file = pickExploreImageFile(e.target.files);
+                e.target.value = '';
+                if (file) void runExploreImageMatch(file);
+              }}
+            />
             <button
               type="button"
-              className={`disc-loupe-btn${colorOpen || color ? ' on' : ''}`}
+              className={`disc-img-btn${imgMatch ? ' on' : ''}`}
+              aria-label="Search by image"
+              title="Search by image"
+              onClick={() => {
+                setColorOpen(false);
+                imgInputRef.current?.click();
+              }}
+            >
+              <ExploreViewfinderIcon size={18} />
+            </button>
+            <button
+              type="button"
+              className={`disc-loupe-btn${colorOpen || (color && !imgMatch) ? ' on' : ''}`}
               aria-label={activeColorMeta ? `Filter by colour: ${activeColorMeta.name}` : color ? `Filter by colour: ${color}` : 'Filter by colour'}
               aria-haspopup="dialog"
               aria-expanded={colorOpen}
@@ -1601,7 +1729,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
               onClick={() => setColorOpen(o => !o)}
             >
               <ColorLoupeIcon size={19} />
-              {color && <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />}
+              {color && !imgMatch && <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />}
             </button>
           </div>
 
@@ -1610,7 +1738,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
               <div className="disc-color-head">
                 <span>{activeColorMeta ? activeColorMeta.name : color ? color.toUpperCase() : 'Colour loupe'}</span>
                 {color && (
-                  <button type="button" className="disc-color-clear" onClick={() => { setColor(''); setColorOpen(false); }}>
+                  <button type="button" className="disc-color-clear" onClick={() => { setImgMatch(null); setColor(''); setColorOpen(false); }}>
                     Clear
                   </button>
                 )}
@@ -1646,6 +1774,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
                   onClick={() => {
                     const hex = customColor.toLowerCase();
                     setSimilar(null);
+                    setImgMatch(null);
                     setColor(hex);
                     setColorOpen(false);
                   }}
@@ -1656,6 +1785,21 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
             </div>
           )}
         </div>
+
+        {imgMatch && (
+          <div className="disc-img-chip-row" role="region" aria-label="Visual image match">
+            <button
+              type="button"
+              className="disc-img-chip"
+              onClick={clearImgMatch}
+              aria-label={`Clear image match for ${imgMatch.name}`}
+            >
+              <img src={imgMatch.thumb} alt="" />
+              <span>Matching image</span>
+              <Icon d={I.close} size={11} />
+            </button>
+          </div>
+        )}
 
         {(q || color || similar || source !== 'all') ? (
           <div className="disc-sources" role="group" aria-label="Filter by source">
@@ -1679,9 +1823,9 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
       </div>
 
       {/* Active Colour Bar & Filter Context Strip */}
-      {(color || similar || activeGarden) && (
+      {((color && !imgMatch) || similar || activeGarden) && (
         <div className="disc-context" role="region" aria-label="Active discovery filters">
-          {color && (
+          {color && !imgMatch && (
             <span className="disc-color-bar-chip">
               <i className="disc-color-dot" style={{ background: color }} aria-hidden="true" />
               <b>{color.toUpperCase()}</b>

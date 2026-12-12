@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BoardItem, Canvas, TEXT_SIZES, TextSize, addFrame, addText, bounds, canvasFor, inFrame, moveItems, patchItem, placeRef, pxOf, removeItems, resizeItem, toBack, toFront } from '../../core/board';
-import { Entry, ThemeBoard, displayTitle } from '../../core/types';
+import { BoardItem, Canvas, SnapGuides, TEXT_SIZES, TextSize, addFrame, addText, bounds, canvasFor, duplicateItems, inFrame, moveItems, patchItem, placeRef, pxOf, removeItems, resizeItem, snapMove, tidyCanvas, toBack, toFront } from '../../core/board';
+import { Entry, ThemeBoard, displayTitle, isVideoFile } from '../../core/types';
 import { call, media } from '../api';
 import { layered } from '../dialog';
 import { Empty, Icon, I } from '../parts';
@@ -11,7 +11,7 @@ type Tool = 'select' | 'text' | 'frame';
 interface View { x: number; y: number; k: number }
 type Drag =
   | { kind: 'pan'; sx: number; sy: number; ox: number; oy: number }
-  | { kind: 'move'; ids: string[]; sx: number; sy: number; dx: number; dy: number; moved: boolean; hit: string; add: boolean }
+  | { kind: 'move'; ids: string[]; sx: number; sy: number; dx: number; dy: number; moved: boolean; hit: string; add: boolean; guides?: SnapGuides }
   | { kind: 'size'; id: string; sx: number; sy: number; w: number; h: number; ratio: boolean; dw: number; dh: number }
   | { kind: 'draw'; sx: number; sy: number; x: number; y: number };
 const MIN_K = 0.1, MAX_K = 3;
@@ -140,13 +140,24 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     return () => { el.removeEventListener('pointerdown', down, true); el.removeEventListener('pointermove', move, true); el.removeEventListener('pointerup', up, true); el.removeEventListener('pointercancel', up, true); };
   }, []);
 
-  // Keys: V selects, T writes, F frames; Delete takes what is selected off the board; [ and ] send it back and forward;
-  // 0 fits everything in view, + and - zoom. Escape lets go of the tool, then of the selection.
+  // Keys: V selects, T writes, F frames; Delete takes what is selected off the board; ⌘D duplicates text and frames;
+  // [ and ] send items back and forward; 0 fits everything in view, + and - zoom. Escape lets go of the tool, then of the selection.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable || e.metaKey || e.ctrlKey || e.altKey || layered() || document.querySelector('.focus, .palette, .scrim, .quick')) return;
+      if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable || layered() || document.querySelector('.focus, .palette, .scrim, .quick')) return;
       const k = e.key.toLowerCase();
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && k === 'd') {
+        if (!sel.size) return;
+        const dup = duplicateItems(now.current, sel);
+        if (!dup.ids.length) return;
+        e.preventDefault();
+        e.stopPropagation();
+        save(dup.canvas, dup.ids.length === 1 ? 'Duplicated' : `${dup.ids.length} duplicated`);
+        setSel(new Set(dup.ids));
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (k === 'v') setTool('select');
       else if (k === 't') setTool('text');
       else if (k === 'f') setTool('frame');
@@ -203,7 +214,9 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
   const onSizeDown = (e: React.PointerEvent, it: BoardItem) => {
     e.stopPropagation(); e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    setDrag({ kind: 'size', id: it.id, sx: e.clientX, sy: e.clientY, w: it.w, h: it.h, ratio: it.kind === 'ref' && !!byID.get(it.ref ?? '')?.imageFile && !e.shiftKey, dw: 0, dh: 0 });
+    const refEntry = it.kind === 'ref' ? byID.get(it.ref ?? '') : undefined;
+    const ratio = !!refEntry && (!!refEntry.imageFile || isVideoFile(refEntry.mediaFile)) && !e.shiftKey;
+    setDrag({ kind: 'size', id: it.id, sx: e.clientX, sy: e.clientY, w: it.w, h: it.h, ratio, dw: 0, dh: 0 });
   };
   const onMove = (e: React.PointerEvent) => {
     if (!drag) return;
@@ -211,8 +224,15 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     if (drag.kind === 'pan') { setSmooth(false); setView(v => ({ ...v, x: drag.ox + e.clientX - drag.sx, y: drag.oy + e.clientY - drag.sy })); return; }
     if (drag.kind === 'draw') { const p = world(e); setDrag({ ...drag, x: p.x, y: p.y }); return; }
     const dx = (e.clientX - drag.sx) / k, dy = (e.clientY - drag.sy) / k;
-    if (drag.kind === 'move') setDrag({ ...drag, dx, dy, moved: drag.moved || Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 3 });
-    else setDrag({ ...drag, dw: dx, dh: dy });
+    if (drag.kind === 'move') {
+      const moved = drag.moved || Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 3;
+      if (moved && !e.altKey) {
+        const snapped = snapMove(now.current.items, drag.ids, dx, dy);
+        setDrag({ ...drag, dx: snapped.dx, dy: snapped.dy, moved, guides: snapped.guides });
+      } else {
+        setDrag({ ...drag, dx, dy, moved, guides: undefined });
+      }
+    } else setDrag({ ...drag, dw: dx, dh: dy });
   };
   const onUp = (e: React.PointerEvent) => {
     const d = drag; setDrag(null);
@@ -248,10 +268,17 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     return it;
   };
   const items = canvas.items;
+  const hasRefs = items.some(i => i.kind === 'ref');
   const hiddenRefs = (canvas.hidden ?? []).map(id => byID.get(id)).filter((e): e is Entry => !!e);
   const selected = items.filter(i => sel.has(i.id));
   const oneText = selected.length === 1 && selected[0].kind === 'text' ? selected[0] : null;
   const draft = drag?.kind === 'draw' ? { x: Math.min(drag.sx, drag.x), y: Math.min(drag.sy, drag.y), w: Math.abs(drag.x - drag.sx), h: Math.abs(drag.y - drag.sy) } : null;
+  const guides = drag?.kind === 'move' && drag.moved ? drag.guides : undefined;
+  const tidy = () => {
+    const next = tidyCanvas(now.current, entries);
+    if (next !== now.current) save(next, 'Board tidied', false);
+    fit(true);
+  };
   const putBack = (e: Entry) => {
     const el = stage.current, v = viewNow.current;
     const cx = el ? (el.clientWidth / 2 - v.x) / (v.k || 1) - 120 : 0;
@@ -268,7 +295,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     <div className={`board tool-${tool} ${drag?.kind === 'pan' ? 'panning' : ''}`}>
       <div ref={stage} className="board-stage" style={tall ? { height: tall } : undefined} role="application" aria-label={`${project}: Board`} aria-roledescription="canvas"
         onPointerDown={onStageDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => setDrag(null)}>
-        <div className={`board-world ${smooth ? 'smooth' : ''}`} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k || 1})` }}>
+        <div className={`board-world ${smooth ? 'smooth' : ''}`} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k || 1})`, '--bk': view.k || 1 } as React.CSSProperties}>
           {[...items].sort((a, b) => a.z - b.z).map(raw => {
             const it = live(raw), on = sel.has(it.id), e = it.ref ? byID.get(it.ref) : undefined;
             const minTextH = it.kind === 'text' ? Math.ceil(pxOf(it.size) * 1.35 + 28) : 0;
@@ -293,6 +320,8 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
               </div>
             );
           })}
+          {guides?.x !== undefined && <div className="b-guide-x" style={{ left: guides.x }} aria-hidden="true" />}
+          {guides?.y !== undefined && <div className="b-guide-y" style={{ top: guides.y }} aria-hidden="true" />}
           {draft && <div className="b-item b-frame draft" style={{ left: draft.x, top: draft.y, width: draft.w, height: draft.h }} />}
         </div>
       </div>
@@ -312,6 +341,8 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
         <button type="button" className={tool === 'select' ? 'on' : ''} aria-pressed={tool === 'select'} onClick={() => setTool('select')} title="Select (V)"><Icon d="M4 2.5 12.5 8 8.3 9 6 13.5Z" size={15} /><span>Select</span></button>
         <button type="button" className={tool === 'text' ? 'on' : ''} aria-pressed={tool === 'text'} onClick={() => setTool(tool === 'text' ? 'select' : 'text')} title="Text (T): click where it goes"><Icon d="M3 3.5h10M8 3.5v9.5M6 13h4" size={15} /><span>Text</span></button>
         <button type="button" className={tool === 'frame' ? 'on' : ''} aria-pressed={tool === 'frame'} onClick={() => setTool(tool === 'frame' ? 'select' : 'frame')} title="Frame (F): draw it around things"><Icon d="M2.5 4.5h11v9h-11ZM2.5 2.5h5" size={15} /><span>Frame</span></button>
+        <i className="sep" aria-hidden />
+        <button type="button" onClick={tidy} disabled={!hasRefs} title="Tidy references into columns"><Icon d="M2.5 2.5h4.5v5h-4.5ZM9 2.5h4.5v3.5h-4.5ZM2.5 9.5h4.5v4h-4.5ZM9 8h4.5v5.5h-4.5Z" size={14} /><span>Tidy</span></button>
         <i className="sep" aria-hidden />
         {oneText ? <span className="b-sizes" role="radiogroup" aria-label="Text size">{TEXT_SIZES.map(t => <button type="button" key={t.id} role="radio" aria-checked={oneText.size === t.id} className={oneText.size === t.id ? 'on' : ''} title={t.name} onClick={() => setSize(oneText, t.id)}>{t.name[0]}</button>)}</span>
           : <span className="b-zoom" role="group" aria-label="Zoom">
@@ -341,8 +372,18 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
   }
 }
 
-/** A reference on the board: its picture, filling its place, or its words on a quiet card. */
+/** A reference on the board: its live video, its picture, or its words on a quiet card. */
 function RefFace({ e }: { e: Entry }) {
+  if (isVideoFile(e.mediaFile)) {
+    return (
+      <>
+        <video className="b-video" src={media(e.mediaFile!)} poster={e.imageFile ? media(e.imageFile) : undefined} autoPlay muted loop playsInline preload="metadata" draggable={false} />
+        <span className="b-vid-mark" aria-hidden="true">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M2 1.2 6.8 4 2 6.8Z" /></svg>
+        </span>
+      </>
+    );
+  }
   if (e.imageFile) return <img src={media(e.imageFile)} alt="" draggable={false} decoding="async" />;
   const words = (e.kind === 'link' ? e.link?.replace(/^https?:\/\/(www\.)?/, '') : e.body)?.slice(0, 280);
   return <div className="b-card"><b>{displayTitle(e)}</b>{words && <span>{words}</span>}{e.rationale?.trim() && <p className="b-why">{e.rationale.trim().slice(0, 200)}</p>}</div>;

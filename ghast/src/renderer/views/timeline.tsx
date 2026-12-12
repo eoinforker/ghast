@@ -114,13 +114,12 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
 function Chapters({ list, onOpen }: { list: Chapter[]; onOpen: TimelineProps['onOpen'] }) {
   return (
     <div className="chapters">
-      {list.map((c, i) => {
+      {list.map(c => {
         const shown = (c.keyMoments.length ? c.keyMoments : c.entries).filter(e => e.imageFile).slice(0, 7);
         const lead = c.lead && c.lead.rationale.trim() ? c.lead : c.keyMoments.find(e => e.rationale.trim());
         return (
           <section className="chapter" key={c.id}>
             <div className="ch-head">
-              <span className="ch-n">{String(i + 1).padStart(2, '0')}</span>
               <h3>{c.title || 'Untitled stretch'}</h3>
               <span className="ch-meta">{fmtDay(c.from)}{fmtDay(c.to) !== fmtDay(c.from) ? ` – ${fmtDay(c.to)}` : ''} · {c.entries.length} captures · {c.keyMoments.length} key</span>
             </div>

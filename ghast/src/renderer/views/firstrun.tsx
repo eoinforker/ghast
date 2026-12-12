@@ -265,7 +265,7 @@ export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDon
             </figure>
             <div className="fr-form">
               <h1 tabIndex={-1}>keep what moves you.</h1>
-              <p className="fr-sub">A calm place for images, films, links, and notes — private by default, free to export anytime.</p>
+              <p className="fr-sub">A calm place for images, films, links, and notes. Private by default, free to export anytime.</p>
               <div className="fr-acts">
                 <button type="button" className="fr-btn" onClick={next}>Start</button>
                 <button type="button" className="fr-soft-pill" onClick={skipToExplore}>Skip straight to Explore</button>
@@ -278,7 +278,7 @@ export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDon
         {step === 'welcome' && !perch && (
           <section className="fr-q">
             <h1 tabIndex={-1}>keep what moves you.</h1>
-            <p className="fr-sub center">A calm place for images, films, links, and notes — private by default, free to export anytime.</p>
+            <p className="fr-sub center">A calm place for images, films, links, and notes. Private by default, free to export anytime.</p>
             <div className="fr-acts center">
               <button type="button" className="fr-btn" onClick={next}>Start</button>
               <button type="button" className="fr-soft-pill" onClick={skipToExplore}>Skip straight to Explore</button>
@@ -324,12 +324,10 @@ export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDon
                   <Icon d={REFRESH_ICON} size={14} />
                   <span>Randomize</span>
                 </button>
-                {trimmedName && (
-                  <div className="fr-enter-row">
-                    <button type="button" className="fr-btn fr-continue-pill" onClick={continueWithName}>Continue</button>
-                    <span className="fr-enter-hint">Press Enter</span>
-                  </div>
-                )}
+                <div className="fr-enter-row">
+                  <button type="button" className="fr-btn fr-continue-pill" onClick={continueWithName}>Continue</button>
+                  {trimmedName && <span className="fr-enter-hint">Press Enter</span>}
+                </div>
               </div>
             </div>
 
@@ -402,8 +400,8 @@ export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDon
                   {done ? <p className="fr-said">{kept[kept.length - 1]?.why || <span className="quiet">Saved to {project}.</span>}</p>
                     : <>
                       <label className="sr" htmlFor="fr-why">Add a note (optional)</label>
-                      <textarea id="fr-why" rows={3} placeholder={cur.work.hint ? `Optional note — e.g. ${cur.work.hint}` : 'Add a note (optional)'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} />
-                      <span className="fr-enter-hint">Press Enter to save — a note is always optional</span>
+                      <textarea id="fr-why" rows={3} placeholder={cur.work.hint ? `Optional note, e.g. ${cur.work.hint}` : 'Add a note (optional)'} spellCheck={false} value={why} onChange={e => setWhy(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); keep(); } }} />
+                      <span className="fr-enter-hint">Press Enter to save. A note is always optional.</span>
                     </>}
                   {done ? (
                     <div className="fr-acts fr-pin-bottom">
@@ -436,7 +434,7 @@ export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDon
             <p className="fr-from">
               {kept.length
                 ? `${kept.length} item${kept.length === 1 ? '' : 's'} saved to ${project}. Publish as a live garden anytime.`
-                : 'Drop photos, looping clips, links, or notes — publish as a live garden anytime.'}
+                : 'Drop photos, looping clips, links, or notes. Publish as a live garden anytime.'}
             </p>
 
             {kept.length > 0 && (
@@ -448,7 +446,7 @@ export function FirstRun({ state, welcome, onAccount, onExplore, onImport, onDon
             <div className="fr-tip">
               <div className="fr-tip-copy">
                 <b>{isPhone ? 'Add Ghast to your Home Screen' : 'Save from anywhere with the browser extension'}</b>
-                <span>{isPhone ? 'Open Share → Add to Home Screen for instant full-screen collecting on the go.' : 'Save images, links, and optional notes from any tab — or paste directly into your library anytime.'}</span>
+                <span>{isPhone ? 'Open Share → Add to Home Screen for instant full-screen collecting on the go.' : 'Save images, links, and optional notes from any tab, or paste directly into your library anytime.'}</span>
               </div>
               {!isPhone && (
                 <a className="fr-tip-link" href="https://ghast-site.eoinfr7.workers.dev/downloads/ghast-extension.zip" target="_blank" rel="noopener">Download (.zip)</a>

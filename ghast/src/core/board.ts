@@ -9,7 +9,7 @@
 // Pure, so it can be tested.
 
 import { CELL, layoutMap } from './map';
-import { Entry, ThemeBoard, byTime } from './types';
+import { Entry, ThemeBoard, byTime, isVideoFile } from './types';
 
 export type BoardKind = 'ref' | 'text' | 'frame';
 export type TextSize = 's' | 'm' | 'l' | 'xl';
@@ -42,9 +42,14 @@ export const pxOf = (s?: TextSize) => TEXT_SIZES.find(t => t.id === s)?.px ?? 26
 export const PLACE = { w: 240, gap: 28, words: 180 };
 export const LIMITS = { items: 1500, text: 4000, title: 120, coord: 1e6, size: 20_000 };
 
-/** The proportions a reference is shown at: a picture's own, or a card for words. */
+/** The proportions a reference is shown at: a picture's or video's own, or a card for words. */
 export type RatioOf = (e: Entry) => number | undefined;
-export const ratioOf: RatioOf = e => e.imageFile ? (e.width && e.height ? e.width / e.height : 1.4) : undefined;
+export const ratioOf: RatioOf = e =>
+  isVideoFile(e.mediaFile)
+    ? (e.width && e.height ? e.width / e.height : 16 / 9)
+    : e.imageFile
+      ? (e.width && e.height ? e.width / e.height : 1.4)
+      : undefined;
 const heightFor = (e: Entry, w: number, ratio: RatioOf) => { const r = ratio(e); return Math.round(r ? w / Math.min(Math.max(r, 0.4), 3) : w * PLACE.words / PLACE.w); };
 
 /** The top of every item, so a new one goes above them all. */
@@ -189,6 +194,115 @@ export function addFrame(c: Canvas, x: number, y: number, w = 520, h = 360, titl
 }
 export const patchItem = (c: Canvas, id: string, p: Partial<Pick<BoardItem, 'text' | 'size' | 'title' | 'w' | 'h'>>): Canvas =>
   ({ ...c, items: c.items.map(i => i.id === id ? { ...i, ...p } : i) });
+
+export interface SnapGuides { x?: number; y?: number }
+
+/** Snaps a move delta (dx, dy) against non-dragged items' left/center/right and top/middle/bottom edges within threshold. */
+export function snapMove(
+  items: BoardItem[],
+  movingIds: Iterable<string>,
+  dx: number,
+  dy: number,
+  threshold = 8,
+): { dx: number; dy: number; guides?: SnapGuides } {
+  const movingSet = new Set(movingIds);
+  const moving = items.filter(i => movingSet.has(i.id));
+  const others = items.filter(i => !movingSet.has(i.id));
+  const b = bounds(moving);
+  if (!b || !others.length) return { dx, dy };
+
+  const mx = [b.x + dx, b.x + b.w / 2 + dx, b.x + b.w + dx];
+  const my = [b.y + dy, b.y + b.h / 2 + dy, b.y + b.h + dy];
+
+  let bestX = threshold + 1e-6, shiftX = 0, gx: number | undefined;
+  let bestY = threshold + 1e-6, shiftY = 0, gy: number | undefined;
+
+  for (const o of others) {
+    const ox = [o.x, o.x + o.w / 2, o.x + o.w];
+    for (const a of mx) {
+      for (const t of ox) {
+        const d = Math.abs(t - a);
+        if (d < bestX) { bestX = d; shiftX = t - a; gx = t; }
+      }
+    }
+    const oy = [o.y, o.y + o.h / 2, o.y + o.h];
+    for (const a of my) {
+      for (const t of oy) {
+        const d = Math.abs(t - a);
+        if (d < bestY) { bestY = d; shiftY = t - a; gy = t; }
+      }
+    }
+  }
+
+  const guides = gx !== undefined || gy !== undefined
+    ? { ...(gx !== undefined ? { x: gx } : {}), ...(gy !== undefined ? { y: gy } : {}) }
+    : undefined;
+  return { dx: dx + shiftX, dy: dy + shiftY, guides };
+}
+
+/**
+ * Re-packs all reference items currently on the board into balanced columns from (0, 0),
+ * keeping any frames and text blocks intact neatly below them with their relative arrangement preserved.
+ */
+export function tidyCanvas(c: Canvas, entries: Entry[], ratio: RatioOf = ratioOf): Canvas {
+  const byID = new Map(entries.map(e => [e.id, e]));
+  const seen = new Set<string>();
+  const refEntries: Entry[] = [];
+  const others: BoardItem[] = [];
+  for (const it of c.items) {
+    if (it.kind === 'ref') {
+      if (it.ref && !seen.has(it.ref) && byID.has(it.ref)) {
+        seen.add(it.ref);
+        refEntries.push(byID.get(it.ref)!);
+      }
+    } else {
+      others.push(it);
+    }
+  }
+  if (!refEntries.length) return c;
+  refEntries.sort((a, b) => byTime(a, b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  const frameTopZ = others.filter(o => o.kind === 'frame').reduce((m, o) => Math.max(m, o.z), 0);
+  const packed = autoPlace(refEntries, { x: 0, y: 0 }, frameTopZ, ratio);
+  const rb = bounds(packed)!;
+  let placedOthers = others;
+  if (others.length) {
+    const ob = bounds(others)!;
+    const dx = Math.round(rb.x - ob.x);
+    const dy = Math.round(rb.y + rb.h + 80 - ob.y);
+    placedOthers = others.map(o => ({ ...o, x: o.x + dx, y: o.y + dy }));
+  }
+
+  const nextItems = [...placedOthers, ...packed];
+  if (nextItems.length === c.items.length) {
+    const prevByID = new Map(c.items.map(i => [i.id, i]));
+    const unchanged = nextItems.every(i => {
+      const p = prevByID.get(i.id);
+      return !!p && p.x === i.x && p.y === i.y && p.w === i.w && p.h === i.h;
+    });
+    if (unchanged) return c;
+  }
+  return { ...c, items: nextItems };
+}
+
+/** Duplicates selected text and frame items offset by (+28, +28) with fresh IDs. */
+export function duplicateItems(c: Canvas, ids: Iterable<string>): { canvas: Canvas; ids: string[] } {
+  const set = new Set(ids);
+  const sources = c.items
+    .filter(i => set.has(i.id) && (i.kind === 'text' || i.kind === 'frame'))
+    .sort((a, b) => a.z - b.z);
+  if (!sources.length) return { canvas: c, ids: [] };
+
+  let zTop = topZ(c.items);
+  let zLow = c.items.reduce((m, i) => Math.min(m, i.z), 1);
+  const clones: BoardItem[] = sources.map(src => {
+    const kind = src.kind as 'text' | 'frame';
+    const id = newID(kind);
+    const z = kind === 'frame' ? --zLow : ++zTop;
+    return { ...src, id, x: Math.round(src.x + 28), y: Math.round(src.y + 28), z };
+  });
+  return { canvas: { ...c, items: [...c.items, ...clones] }, ids: clones.map(i => i.id) };
+}
 
 const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= LIMITS.coord ? v : null;
 const str = (v: unknown, n: number) => typeof v === 'string' ? v.slice(0, n) : undefined;

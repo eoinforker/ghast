@@ -1239,7 +1239,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {pop === 'sources' && (
           // Import: one smart file/notes importer, Are.na channels, and folders.
           <Pop className="add add-sheet sources" label="Import" onClose={() => setPop(null)}>
-            <button className="pop-row" onClick={() => { setPop(null); setSheet('import'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>Import a file or notes</b><em>Instagram, Pinterest, bookmarks, CSV, Markdown, or Granola</em></span></button>
+            <button className="pop-row" onClick={() => { setPop(null); setSheet('import'); }}><Icon d={I.clip} size={18} /><span className="src-copy"><b>Import a file or notes</b><em>Cosmos, Pinterest, Instagram, bookmarks, CSV, or Markdown</em></span></button>
             <button className="pop-row" onClick={() => { setPop(null); setSheet('arena'); }}><Icon d={I.arena} size={18} /><span className="src-copy"><b>Are.na channel</b><em>Any public channel, with pictures and descriptions as notes</em></span></button>
             {!(phone || onPhone) && <button className="pop-row" onClick={() => {
               setPop(null);
@@ -1254,7 +1254,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 }
               };
               runImport();
-            }}><Icon d={I.folder} size={18} /><span className="src-copy"><b>Import a folder</b><em>Images and files — each subfolder becomes a collection</em></span></button>}
+            }}><Icon d={I.folder} size={18} /><span className="src-copy"><b>Import a folder</b><em>Images and files, with each subfolder as a collection</em></span></button>}
           </Pop>
         )}
         {pop === 'why' && whyFor && <SavedSheet key={whyFor.ids.join()} kept={whyFor} start={whyFor.why ?? ''} noWhy={!!whyFor.note} items={whyFor.ids.map(id => byId.get(id)).filter((e): e is Entry => !!e)} projects={recentNames} onMove={async to => { await call('move', whyFor.ids, to); setWhyFor({ ...whyFor, into: to }); }}
@@ -1292,7 +1292,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
         onClose={() => setFocus(null)} onGo={setFocus} toast={toast} did={did}
         meta={state.projects.find(p => p.name === focused.project)} frame={state.settings.frame} frameFirst={frameFirst} whyFirst={whyFirst}
-        onAddTo={id => setAddToIds([id])} onColor={hex => openFind('', current, hex)}
+        onAddTo={id => setAddToIds([id])} onColor={hex => openFind('', current, hex)} onFind={q => { setFocus(null); openFind(q, null); }}
         onDelete={id => { setFocus(null); removeIDs([id]); }} onMove={(id, to) => moveIDs([id], to)}
         onProject={name => { open(name); }} />}
       {palette && <Palette key={palette.n} cmds={commands()} names={state.projects.map(p => p.name)} rooms={rooms.map(r => r.title)} mac={state.platform === 'darwin'} start={palette.start}
