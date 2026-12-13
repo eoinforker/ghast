@@ -3,8 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { updateRow } from '../../core/update';
 import { roomsOf } from '../../core/rooms';
-import { buildStaticGarden } from '../../core/staticgarden';
-import { AiContentFilter, ProjectMeta, Settings, validProjectName } from '../../core/types';
+import { AiContentFilter, ProjectMeta, Settings, byTime, validProjectName } from '../../core/types';
 import { AppState, call, downloadPage, onWeb } from '../api';
 import { Avatar } from '../avatar';
 import { OnComputer } from '../web';
@@ -13,7 +12,7 @@ import { frontSays } from '../../core/front';
 import { statusLine } from '../../core/syncstatus';
 import { Choose, Icon, I, Mark, Seg } from '../parts';
 import { TeamsRows } from './team';
-import { How, ShareSheet, whoCanSee } from './share';
+import { How, ShareSheet, exportStaticGarden, whoCanSee } from './share';
 
 export function Sheet({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null);
@@ -164,6 +163,8 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onEv
   const [aiFilter, setAiFilter] = useState<AiContentFilter>(() => readAiFilter(s.aiFilter));
   const [acctInfo, setAcctInfo] = useState<AccountInfo | null>(null);
   const [mailEnabled, setMailEnabled] = useState<boolean | null>(null);
+  const [exportingHtml, setExportingHtml] = useState(false);
+  const [htmlProg, setHtmlProg] = useState<{ done: number; total: number } | null>(null);
 
   useEffect(() => {
     const m = matchMedia('(max-width: 600px)'), f = () => setNarrow(m.matches);
@@ -246,26 +247,27 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onEv
     }
   };
 
-  const exportGardenHTML = () => {
+  const exportGardenHTML = async () => {
+    if (exportingHtml) return;
+    setExportingHtml(true);
+    setHtmlProg(null);
     try {
       const handle = state.account?.handle ?? '';
-      const html = buildStaticGarden({
+      await exportStaticGarden({
         title: `${displayName}’s archive`,
         bio: s.profile?.note ?? '',
         handle: handle || undefined,
         entries: state.entries,
         rooms: roomsOf(state.themes),
+        filename: `${(handle || 'ghast-garden').replace(/[^a-z0-9_-]/gi, '-')}.html`,
+        onProgress: (done, total) => setHtmlProg(total > 0 ? { done, total } : null),
       });
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${(handle || 'ghast-garden').replace(/[^a-z0-9_-]/gi, '-')}.html`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('HTML archive downloaded');
+      toast('Standalone HTML garden downloaded');
     } catch {
       toast('Could not export HTML archive');
+    } finally {
+      setExportingHtml(false);
+      setHtmlProg(null);
     }
   };
 
@@ -445,11 +447,11 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onEv
                 </span>
                 <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
               </button>
-              <button type="button" className="sc-nav-row" onClick={exportGardenHTML}>
+              <button type="button" className="sc-nav-row" disabled={exportingHtml} onClick={exportGardenHTML}>
                 <span className="sc-ico" aria-hidden><Icon d={I.download} size={17} /></span>
                 <span className="sc-row-body">
-                  <b>Export HTML garden</b>
-                  <p>Download a standalone HTML file of your collections</p>
+                  <b>{exportingHtml ? 'Exporting HTML garden…' : 'Export HTML garden'}</b>
+                  <p>{exportingHtml && htmlProg && htmlProg.total > 0 ? `Embedding images (${htmlProg.done}/${htmlProg.total})` : 'Download a standalone visual HTML file of your collections'}</p>
                 </span>
                 <span className="sc-chev" aria-hidden><Icon d={I.right} size={15} /></span>
               </button>
@@ -595,12 +597,23 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
 
   const how: How = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private';
   const hasBoard = !!(state.themes[project.name]?.canvas?.items?.length);
-  if (sharing) return (
-    <ShareSheet state={state} what="project" title={project.name} how={how} url={project.pub?.url} busy={busy === 'share'} setHow={share} count={count}
-      blocked={project.localOnly ? 'Stored on this computer only.' : count ? undefined : 'Add an item before sharing.'}
-      team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in to publish a shareable page.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
-      extra={hasBoard ? <p className="sh-note">Your Board arrangement becomes the live page visitors see.</p> : undefined} />
-  );
+  if (sharing) {
+    const newest = state.entries.filter(e => e.project === project.name).sort(byTime).reverse();
+    const order = state.themes[project.name]?.order;
+    const projectEntries = order?.length
+      ? (() => {
+          const rank = new Map<string, number>();
+          for (const id of order) if (!rank.has(id)) rank.set(id, rank.size);
+          return newest.map((e, idx) => ({ e, k: rank.get(e.id) ?? rank.size + idx })).sort((a, b) => a.k - b.k).map(x => x.e);
+        })()
+      : newest;
+    return (
+      <ShareSheet state={state} what="project" title={project.name} bio={project.about} entries={projectEntries} how={how} url={project.pub?.url} busy={busy === 'share'} setHow={share} count={count}
+        blocked={project.localOnly ? 'Stored on this computer only.' : count ? undefined : 'Add an item before sharing.'}
+        team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in to publish a shareable page.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
+        extra={hasBoard ? <p className="sh-note">Your Board arrangement becomes the live page visitors see.</p> : undefined} />
+    );
+  }
 
   const dirtyName = name.replace(/\s+/g, ' ').trim() !== project.name;
   return (

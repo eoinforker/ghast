@@ -113,7 +113,7 @@ hr { display: none; }
 .blocks.grid:not(.win) .block:not(.small) figcaption { height: auto; padding-top: var(--s2); }
 .block:not(.small) { margin: 0; }
 .block:not(.small) .b-pic { position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 0; background: none; box-shadow: none; border-radius: var(--r); overflow: visible; }
-.block.pure:not(.small) .b-pic { overflow: hidden; }
+.block.pure:not(.small) .b-pic { overflow: hidden; transition: box-shadow var(--t-quick) var(--ease); }
 .block:not(.small) .b-pic img, .block:not(.small) .b-pic video { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r); box-shadow: 0 0 0 1px var(--line); background-color: var(--mat, var(--raised)); opacity: 0; transition: opacity var(--t-gentle) var(--ease), box-shadow var(--t-quick) var(--ease); }
 .block.pure:not(.small) .b-pic > :is(img, video) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent); }
 .block:not(.small) .b-pic img.loaded, .block:not(.small) .b-pic video.loaded { opacity: 1; }
@@ -137,6 +137,7 @@ hr { display: none; }
 .block:not(.small) .b-linkcard .lc-domain, .block:not(.small) .b-linkcard .lc-path { margin-top: auto; font: 400 12px/1.35 var(--sans); color: var(--ink3); text-transform: none; letter-spacing: 0; }
 @media (hover: hover) and (pointer: fine) {
   .block:not(.small):hover .b-pic > :is(img, video) { box-shadow: 0 0 0 1px var(--ink3); }
+  .block.pure:not(.small):hover .b-pic { box-shadow: 0 0 0 1px var(--ink3); }
   .block:not(.small):hover .b-pic > :is(.b-words, .b-linkcard) { box-shadow: inset 0 0 0 1px var(--ink3); }
 }
 .block .b-marks { left: var(--s2); bottom: var(--s2); gap: 4px; }
@@ -151,7 +152,7 @@ hr { display: none; }
 .b-vid-paused { position: absolute; top: 10px; right: 10px; z-index: 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(17, 17, 17, .68); color: #fff; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
 .b-vid-paused svg { display: block; margin-left: 1px; }
 /* Pure visual print quick-add "+" button: quiet 32x32 circular top-right overlay, opacity-only hover reveal, zero transform. */
-.block.pure:not(.small) .b-quick-add { position: absolute; top: 10px; right: 10px; z-index: 3; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(17, 17, 17, .82); color: #fff; opacity: 0; transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.block.pure:not(.small) .b-quick-add { position: absolute; top: 10px; right: 10px; z-index: 3; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(17, 17, 17, .82); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .24); opacity: 0; transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 .block.pure:not(.small) .b-quick-add:focus-visible { opacity: 1; }
 .block.pure:not(.small) .b-quick-add.added { background: var(--go); color: var(--on-accent); opacity: 1; }
 .block.pure:not(.small) .b-quick-add:active { background: #111; transition-duration: var(--t-instant); }
@@ -172,6 +173,10 @@ hr { display: none; }
 .block:not(.small) figcaption .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/1.35 var(--sans); color: var(--ink3); }
 .block.cur:not(.small) .b-pic > :is(img, video, .b-words, .b-linkcard) { outline: 2px solid var(--g-deep); outline-offset: 4px; box-shadow: none; }
 .block.sel:not(.small) .b-pic > :is(img, video, .b-words, .b-linkcard) { outline: 2px solid var(--go); outline-offset: 4px; }
+.block.pure.cur:not(.small) .b-pic { outline: 2px solid var(--g-deep); outline-offset: 3px; }
+.block.pure.sel:not(.small) .b-pic { outline: 2px solid var(--go); outline-offset: 3px; }
+.block.pure.cur:not(.small) .b-pic > :is(img, video, .b-words, .b-linkcard),
+.block.pure.sel:not(.small) .b-pic > :is(img, video, .b-words, .b-linkcard) { outline: none; }
 .blocks.grid.win > div { min-height: 0; }
 
 /* ——— The library ——— */
@@ -538,10 +543,101 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 .activity-pill button { font-weight: 600; color: var(--go-ink); }
 .activity-pill.err { color: var(--ink); }
 
-/* ——— Selection bar anchored bottom-right, clear of the bottom-left dock + add button ——— */
-.app .selbar { left: auto; right: var(--s5); bottom: var(--s5); translate: none; }
+/* ——— Floating multi-select action capsule: obsidian/paper pill matching .dock above the foot bar ——— */
+.app .selbar {
+  left: 50%;
+  right: auto;
+  bottom: calc(52px + var(--s5) + var(--s3));
+  translate: -50% 0;
+  z-index: 32;
+  max-width: calc(100vw - var(--s5) * 2);
+  height: 52px;
+  padding: 5px 6px 5px 16px;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--sh-3);
+}
+.app .selbar b {
+  font: 600 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+  margin-right: 6px;
+  padding-right: 4px;
+  color: inherit;
+  white-space: nowrap;
+}
+.app .selbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font: 500 13px/1 var(--sans);
+  color: inherit;
+  background: transparent;
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+.app .selbar button:not(.icon) span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+.app .selbar button svg { width: 15px; height: 15px; flex: none; }
+.app .selbar button:active { background: color-mix(in srgb, var(--paper) 22%, transparent); transition-duration: var(--t-instant); }
+@media (hover: hover) and (pointer: fine) {
+  .app .selbar button:hover { background: color-mix(in srgb, var(--paper) 14%, transparent); }
+  .app .selbar button.sel-danger:hover { background: color-mix(in srgb, var(--danger) 32%, transparent); }
+}
+.app .selbar .icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+}
+.app .selbar .choose-btn {
+  height: 40px;
+  padding: 0 12px 0 13px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 12%, transparent);
+  color: inherit;
+  box-shadow: none;
+  font: 500 13px/1 var(--sans);
+}
+@media (hover: hover) and (pointer: fine) {
+  .app .selbar .choose-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--paper) 20%, transparent); box-shadow: none; }
+}
+.app .selbar .choose.open .choose-btn { background: color-mix(in srgb, var(--paper) 24%, transparent); box-shadow: none; }
+.app .selbar .choose-btn > svg:last-child { color: color-mix(in srgb, var(--paper) 62%, transparent); }
+.app:has(.selbar) .toast { bottom: calc(52px + 52px + var(--s5) + var(--s3) * 2); }
+@media (max-width: 720px) {
+  .app .selbar button:not(.icon) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .app .selbar button:not(.icon) { width: 38px; height: 38px; padding: 0; }
+  .app .selbar .choose-btn { width: auto; padding: 0 10px; }
+}
 @media (max-width: 640px) {
-  .app .selbar { left: var(--s3); right: var(--s3); bottom: calc(var(--bar, 64px) + var(--s3)); justify-content: space-between; overflow-x: auto; }
+  .app .selbar {
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--bar, 68px) + var(--s3));
+    translate: -50% 0;
+    max-width: calc(100vw - var(--s4) * 2);
+    height: 48px;
+    padding: 4px 6px 4px 14px;
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .app .selbar::-webkit-scrollbar { display: none; }
+  .app.web:has(.selbar) .toast { bottom: calc(var(--bar, 68px) + 48px + var(--s3) * 2); }
 }
 
 /* ——— Profile picture, AvatarPicker & Pond-inspired onboarding identity step ——— */
@@ -1497,5 +1593,51 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
   .f-coll-wrap:focus-within .f-coll-preview { opacity: 1; translate: 0 -50%; }
 }
 
-
-
+/* ——— Persistent Topbar Search by Image button & drop target highlight ——— */
+.topbar-img-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink2);
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
+}
+.topbar-img-btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .topbar-img-btn:hover {
+    background: var(--fill);
+    color: var(--ink);
+  }
+}
+.topbar-img-btn:active {
+  background: var(--fill2);
+  transition-duration: var(--t-instant);
+}
+.topbar-img-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.app .topbar-search-shell .search.topbar-search.img-drag {
+  background: var(--fill);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--ink);
+}
+.app .topbar-search-shell .search.topbar-search.img-drag .topbar-img-btn {
+  background: var(--fill2);
+  color: var(--accent);
+}
+@media (max-width: 860px) {
+  .topbar-img-btn {
+    width: 30px;
+    height: 30px;
+  }
+}

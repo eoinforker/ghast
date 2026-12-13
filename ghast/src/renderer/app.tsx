@@ -16,7 +16,8 @@ import { Choose, ColorLoupeIcon, ContextMenu, Focus, Ghost, Icon, I, Mark, MenuI
 import { installPictures, knowTinies } from './pictures';
 import { Keys } from './keys';
 import { cellOf, cells, selection, useSelection } from './selection';
-import { FindState, FindView } from './views/find';
+import { FindState, FindView, ViewfinderIcon, pickImageFile } from './views/find';
+import { ImageQuery, extractImageSignature } from './colours';
 import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
 import { ExploreInit, Home, LibView, OpenArchiveWork, PROJECTS_ORDER_KEY } from './views/home';
 import { Where } from './views/people';
@@ -38,7 +39,7 @@ import { Timeline } from './views/timeline';
 import { LibHead, MoreIcon, ProjectHead } from './views/head';
 import { YouMenu } from './views/you';
 import { SORTS, TYPES, applyFilter, filterLabel, typeCounts } from '../core/filter';
-import { COLOR_MATCH_THRESHOLD, FIND_COLORS, colorDistance } from '../core/find';
+import { COLOR_MATCH_THRESHOLD, FIND_COLORS, colorDistance, findEntries } from '../core/find';
 import { APPEARANCES, applyLook, themeFor } from '../core/look';
 import { projectWhys } from '../core/why';
 import { installNativeShareListener, nativeHaptic, syncNativeStatusBar } from './native-bridge';
@@ -212,7 +213,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const [palette, setPalette] = useState<{ start: string; n: number } | null>(null);
   const [found, setFound] = useState<FindState | null>(null);
   const findSeq = useRef(0);
-  const openFind = (q: string, scope: string | null, color?: string) => { setFocus(null); selection.clear(); setFound({ q, scope, ...(color ? { color } : {}), seq: ++findSeq.current }); };
+  const openFind = (q: string, scope: string | null, color?: string, imageQuery?: ImageQuery | null) => {
+    setFocus(null);
+    selection.clear();
+    setFound({ q, scope, ...(color ? { color } : {}), ...(imageQuery ? { imageQuery } : {}), seq: ++findSeq.current });
+  };
   const openPalette = (start = '') => { setPop(null); setMenu(null); setPalette(p => ({ start, n: (p?.n ?? 0) + 1 })); };
 
   // The collection on screen can be renamed or deleted while it is open. A rename is followed (`moved` says where to,
@@ -428,7 +433,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
     }
   };
   const [topbarColorOpen, setTopbarColorOpen] = useState(false);
+  const [topbarImgDrag, setTopbarImgDrag] = useState(false);
   const topbarSearchRef = useRef<HTMLDivElement>(null);
+  const topbarImgInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!topbarColorOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setTopbarColorOpen(false); } };
@@ -1019,6 +1026,33 @@ export function App({ initialRoute }: { initialRoute: string }) {
     }
   };
 
+  const runTopbarImageSearch = async (file: File | null | undefined) => {
+    if (!file) return;
+    setTopbarColorOpen(false);
+    setTopbarImgDrag(false);
+    const sig = await extractImageSignature(file);
+    if (!sig || !sig.hexes.length) {
+      toast('Couldn’t read colours from that image');
+      return;
+    }
+    const scope = view === 'project' ? current : null;
+    let applied = sig.hexes.slice(0, 3);
+    if (applied.length > 2 && findEntries(state.entries, '', { project: scope, when: 'any', colors: applied }).length === 0) {
+      applied = sig.hexes.slice(0, 2);
+    }
+    if (applied.length > 1 && findEntries(state.entries, '', { project: scope, when: 'any', colors: applied }).length === 0) {
+      applied = sig.hexes.slice(0, 1);
+    }
+    setQuery('');
+    openFind('', scope, applied.join(','), { ...sig, hexes: applied });
+  };
+  const combineIDs = async (ids: string[]) => {
+    const picCount = ids.filter(id => byId.get(id)?.imageFile).length;
+    if (picCount < 2 || picCount > 12) return;
+    const made = await call<Entry | null>('combineSequence', ids);
+    if (made) { selection.clear(); toast(`Combined ${picCount} frames into one sequence`); setFocus(made.id); }
+  };
+
   const isExplore = !found && view === 'home' && (lib === 'shared' || lib === 'people') && where.at === 'explore';
   const showCenterSearch = !found && !isExplore && !phone;
 
@@ -1044,12 +1078,76 @@ export function App({ initialRoute }: { initialRoute: string }) {
         </nav>
         {showCenterSearch && (
           <div className="topbar-search-shell" ref={topbarSearchRef}>
-            <div className="search topbar-search">
+            <div
+              className={`search topbar-search${topbarImgDrag ? ' img-drag' : ''}`}
+              onDragOver={e => {
+                if (!e.dataTransfer.types.includes('Files')) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (dropping) setDropping(false);
+                if (!topbarImgDrag) setTopbarImgDrag(true);
+              }}
+              onDragLeave={e => {
+                if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+                setTopbarImgDrag(false);
+              }}
+              onDrop={e => {
+                const file = pickImageFile(e.dataTransfer.files);
+                setTopbarImgDrag(false);
+                setDropping(false);
+                if (!file) return;
+                e.preventDefault();
+                e.stopPropagation();
+                void runTopbarImageSearch(file);
+              }}
+              onPaste={e => {
+                const items = e.clipboardData?.items;
+                let imgFile: File | null = null;
+                if (items) {
+                  for (const item of Array.from(items)) {
+                    if (item.kind === 'file' && item.type.startsWith('image/')) {
+                      imgFile = item.getAsFile();
+                      if (imgFile) break;
+                    }
+                  }
+                }
+                if (!imgFile) imgFile = pickImageFile(e.clipboardData?.files);
+                if (imgFile) {
+                  e.preventDefault();
+                  void runTopbarImageSearch(imgFile);
+                }
+              }}
+            >
               <label className="topbar-search-field">
                 <Icon d={I.search} size={15} />
                 <input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); e.currentTarget.blur(); openFind(query.trim(), null); } }} />
               </label>
               {query && <button type="button" className="icon" onClick={() => { setQuery(''); setFound(null); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>}
+              <input
+                ref={topbarImgInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                aria-hidden="true"
+                tabIndex={-1}
+                onChange={e => {
+                  const file = pickImageFile(e.target.files);
+                  e.target.value = '';
+                  if (file) void runTopbarImageSearch(file);
+                }}
+              />
+              <button
+                type="button"
+                className="topbar-img-btn"
+                aria-label="Search by image"
+                title="Search by image"
+                onClick={() => {
+                  setTopbarColorOpen(false);
+                  topbarImgInputRef.current?.click();
+                }}
+              >
+                <ViewfinderIcon size={17} />
+              </button>
               <button
                 type="button"
                 className={`topbar-loupe-btn${topbarColorOpen ? ' on' : ''}`}
@@ -1286,7 +1384,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {pop === 'voice' && current && <VoiceCard into={current} onClose={() => setPop(null)} toast={toast} onKept={id => { setWhyFor({ ids: [id], into: current }); setPop('why'); }} />}
       </div>
 
-      {!focused && <SelBar phone={onPhone} current={current} entries={state.entries} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onAddTo={ids => setAddToIds(ids)} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
+      {!focused && <SelBar phone={onPhone} current={current} entries={state.entries} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onAddTo={ids => setAddToIds(ids)} onCombine={combineIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
 
       {focused && <Focus entry={focused} list={focusList} thread={focusThread} all={state.entries} board={reconcileBoard(state.themes[focused.project], focusEntries)} projects={names} rooms={rooms} saveRooms={saveRooms}
         onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
@@ -1352,24 +1450,26 @@ export function App({ initialRoute }: { initialRoute: string }) {
 }
 
 /** What can be done to a selection, in the dark of the dock. It listens for the selection itself, so the page behind it doesn't redraw. */
-function SelBar({ entries, projects, rooms, room, toast, onMove, onAddTo, onConnect, onTakeOut, onDelete }: {
+function SelBar({ entries, projects, rooms, room, toast, onMove, onAddTo, onCombine, onConnect, onTakeOut, onDelete }: {
   phone?: boolean; current: string | null; entries: Entry[]; projects: string[]; rooms: Room[]; room: Room | null; toast: (t: string) => void;
-  onMove: (ids: string[], to: string) => void; onAddTo?: (ids: string[]) => void; onConnect: (ids: string[], roomID: string) => void; onTakeOut: (ids: string[], roomID: string) => void; onDelete: (ids: string[]) => void;
+  onMove: (ids: string[], to: string) => void; onAddTo?: (ids: string[]) => void; onCombine?: (ids: string[]) => void; onConnect: (ids: string[], roomID: string) => void; onTakeOut: (ids: string[], roomID: string) => void; onDelete: (ids: string[]) => void;
 }) {
   const sel = useSelection();
   if (!sel.ids.size) return null;
   const ids = [...sel.ids];
   const allHidden = ids.every(id => entries.find(e => e.id === id)?.neverShare);
+  const picCount = ids.filter(id => entries.find(e => e.id === id)?.imageFile).length;
   return (
     <div className="selbar" role="toolbar" aria-label="Selection">
       <b aria-live="polite">{ids.length} selected</b>
       {onAddTo ? <button title="Add to collection" onClick={() => onAddTo(ids)}><Icon d={I.folder} /><span>Add to…</span></button>
         : <Choose up icon={I.folder} label="Move to a collection" title="Move to…" options={projects.map(n => [n, n] as const)} set={n => onMove(ids, n)} />}
+      {onCombine && picCount >= 2 && picCount <= 12 && <button title={`Combine ${picCount} into sequence`} onClick={() => onCombine(ids)}><Icon d={I.photo} /><span>Combine</span></button>}
       {rooms.some(r => r.id !== room?.id) && <Choose up icon={I.arrow} label="Add to a shared collection" title="Shared…" options={rooms.filter(r => r.id !== room?.id).map(r => [r.id, r.title] as const)} set={id => { onConnect(ids, id); selection.clear(); }} />}
       <button title="Favourite" onClick={() => { call('updateMany', ids, { favorite: true }); selection.clear(); }}><Icon d={I.star} /><span>Favourite</span></button>
       <button title={allHidden ? 'Allow sharing again' : 'Never share'} onClick={async () => { await call('updateMany', ids, { neverShare: !allHidden }); selection.clear(); toast(!allHidden ? 'Never shared: off pages and AI tools' : 'Can be shared again'); }}><Icon d={I.lock} /><span>{allHidden ? 'Allow sharing' : 'Never share'}</span></button>
       {room && <button title="Take out of this collection" onClick={() => onTakeOut(ids, room.id)}><Icon d={I.close} /><span>Take out</span></button>}
-      <button title="Delete" onClick={() => onDelete(ids)}><Icon d={I.trash} /><span>Delete</span></button>
+      <button className="sel-danger" title="Delete" onClick={() => onDelete(ids)}><Icon d={I.trash} /><span>Delete</span></button>
       <button className="icon" onClick={() => selection.clear()} aria-label="Clear the selection" title="Clear the selection"><Icon d={I.close} /></button>
     </div>
   );

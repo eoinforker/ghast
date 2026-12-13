@@ -11,7 +11,7 @@ import { Block, ColorLoupeIcon, Icon, I, Mark } from '../parts';
 import { ImageQuery, extractImageSignature, useColours } from '../colours';
 import './find.css';
 
-export interface FindState { q: string; scope: string | null; color?: string; seq: number }
+export interface FindState { q: string; scope: string | null; color?: string; imageQuery?: ImageQuery | null; seq: number }
 
 const FIND_PROMPTS: readonly string[] = [
   "Try 'warm evening light'",
@@ -21,7 +21,7 @@ const FIND_PROMPTS: readonly string[] = [
   "Try 'swiss typography'",
 ];
 
-function ViewfinderIcon({ size = 18 }: { size?: number }) {
+export function ViewfinderIcon({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2M13 3.5h2A1.5 1.5 0 0 1 16.5 5v2M16.5 13v2a1.5 1.5 0 0 1-1.5 1.5h-2M7 16.5H5A1.5 1.5 0 0 1 3.5 15v-2" />
@@ -36,7 +36,7 @@ const parseInitialColors = (raw?: string): string[] | undefined => {
   return list.length ? list : undefined;
 };
 
-const pickImageFile = (files: FileList | null | undefined): File | null => {
+export const pickImageFile = (files: FileList | null | undefined): File | null => {
   if (!files?.length) return null;
   for (const file of Array.from(files)) {
     if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i.test(file.name)) return file;
@@ -447,7 +447,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   onOpenProfile?: (handle: string) => void; onOpenGarden?: (handle: string, slug: string) => void; onOpenExplore?: (q: string) => void;
 }) {
   const [f, setF] = useState<FindFilters>(() => {
-    const initialColors = parseInitialColors(find.color);
+    const initialColors = parseInitialColors(find.color) ?? (find.imageQuery?.hexes.length ? find.imageQuery.hexes.slice(0, MAX_FIND_COLORS) : undefined);
     return { project: find.scope, when: 'any', ...(initialColors ? { colors: initialColors } : {}) };
   });
   const [q, setQ] = useState(find.q);
@@ -457,7 +457,7 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   const [acIdx, setAcIdx] = useState(-1);
   const [focused, setFocused] = useState(false);
   const [promptIdx, setPromptIdx] = useState(0);
-  const [imgQuery, setImgQuery] = useState<ImageQuery | null>(null);
+  const [imgQuery, setImgQuery] = useState<ImageQuery | null>(() => find.imageQuery ?? null);
   const [imgDrag, setImgDrag] = useState(false);
   const [remoteProfiles, setRemoteProfiles] = useState<RemoteProfileHit[]>([]);
   const [remoteGardens, setRemoteGardens] = useState<RemoteGardenHit[]>([]);
@@ -465,9 +465,9 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
   useEffect(() => {
     setQ(find.q);
     setCursor(find.q.length);
-    const initialColors = parseInitialColors(find.color);
+    const initialColors = parseInitialColors(find.color) ?? (find.imageQuery?.hexes.length ? find.imageQuery.hexes.slice(0, MAX_FIND_COLORS) : undefined);
     setF({ project: find.scope, when: 'any', ...(initialColors ? { colors: initialColors } : {}) });
-    setImgQuery(null);
+    setImgQuery(find.imageQuery ?? null);
     setImgDrag(false);
     setColorOpen(false);
     setTrayOpen(false);

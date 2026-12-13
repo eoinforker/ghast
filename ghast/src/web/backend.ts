@@ -240,16 +240,171 @@ function letFileGo(name: string) { const u = urls.get(name); if (u) URL.revokeOb
 const dropped = new Map<string, File>();
 let dropN = 0;
 export function tokenFor(file: File): string { const t = `web-file:${++dropN}`; dropped.set(t, file); return t; }
+const UPLOAD_MAX_DIM = 2200;
+const UPLOAD_KEEP_BYTES = 1_400_000;
+const OPTIMIZABLE_EXT = new Set(['jpg', 'jpeg', 'png', 'webp']);
+const SKIP_OPTIMIZE_MIME = new Set(['image/gif', 'image/svg+xml', 'image/heic', 'image/heif', 'image/avif']);
+
+async function isAnimatedWebP(file: File): Promise<boolean> {
+  try {
+    const head = new Uint8Array(await file.slice(0, 21).arrayBuffer());
+    return head.length >= 21
+      && head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46 // RIFF
+      && head[8] === 0x57 && head[9] === 0x45 && head[10] === 0x42 && head[11] === 0x50 // WEBP
+      && head[12] === 0x56 && head[13] === 0x50 && head[14] === 0x38 && head[15] === 0x58 // VP8X
+      && (head[20] & 0x02) !== 0; // Animation flag
+  } catch {
+    return false;
+  }
+}
+
+async function encodeCanvas(
+  canvas: OffscreenCanvas | HTMLCanvasElement,
+  type: string,
+  quality?: number,
+): Promise<Blob | null> {
+  try {
+    if (typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas) {
+      return await canvas.convertToBlob(quality !== undefined ? { type, quality } : { type });
+    }
+    return await new Promise<Blob | null>(resolve => {
+      (canvas as HTMLCanvasElement).toBlob(resolve, type, quality);
+    });
+  } catch {
+    return null;
+  }
+}
+
+function canvasHasTransparency(
+  ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D,
+  width: number,
+  height: number,
+): boolean {
+  try {
+    const { data } = ctx.getImageData(0, 0, width, height);
+    const totalPixels = width * height;
+    const step = totalPixels > 250_000 ? Math.max(1, Math.floor(totalPixels / 250_000)) : 1;
+    const byteStep = step * 4;
+    for (let i = 3; i < data.length; i += byteStep) {
+      if (data[i] < 255) return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Downscales and re-encodes oversized static raster uploads (jpg/jpeg/png/webp) before keeping and syncing.
+ * Small or already-optimized images are returned untouched; gif, svg, heic, avif, animated webp and videos are never touched.
+ */
+export async function optimizeUploadImage(
+  file: File,
+): Promise<{ blob: Blob; ext: string; width?: number; height?: number } | null> {
+  const mime = (file.type || '').split(';')[0].trim().toLowerCase();
+  if (SKIP_OPTIMIZE_MIME.has(mime)) return null;
+  const ext = extOf(file.name) || EXT[mime] || (mime === 'image/jpg' ? 'jpg' : '');
+  if (!OPTIMIZABLE_EXT.has(ext)) return null;
+  if (ext === 'webp' && await isAnimatedWebP(file)) return null;
+  if (typeof createImageBitmap !== 'function') return null;
+
+  let bmp: ImageBitmap | null = null;
+  let canvas: OffscreenCanvas | HTMLCanvasElement | null = null;
+  try {
+    bmp = await createImageBitmap(file);
+    const natW = bmp.width, natH = bmp.height;
+    if (!natW || !natH) return null;
+
+    const maxSide = Math.max(natW, natH);
+    if (maxSide <= UPLOAD_MAX_DIM && file.size <= UPLOAD_KEEP_BYTES) {
+      return { blob: file, ext, width: natW, height: natH };
+    }
+
+    const scale = maxSide > UPLOAD_MAX_DIM ? UPLOAD_MAX_DIM / maxSide : 1;
+    const width = Math.max(1, Math.round(natW * scale));
+    const height = Math.max(1, Math.round(natH * scale));
+
+    let ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null = null;
+    if (typeof OffscreenCanvas === 'function' && typeof OffscreenCanvas.prototype?.convertToBlob === 'function') {
+      try {
+        const oc = new OffscreenCanvas(width, height);
+        const ocCtx = oc.getContext('2d');
+        if (ocCtx) { canvas = oc; ctx = ocCtx; }
+      } catch { /* fall back to DOM canvas */ }
+    }
+    if (!canvas && typeof document !== 'undefined') {
+      const el = document.createElement('canvas');
+      el.width = width;
+      el.height = height;
+      const elCtx = el.getContext('2d');
+      if (elCtx) { canvas = el; ctx = elCtx; }
+    }
+    if (!canvas || !ctx) return { blob: file, ext, width: natW, height: natH };
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, 0, 0, width, height);
+
+    const isPng = ext === 'png' || mime === 'image/png';
+    let out: Blob | null = null;
+    let outExt = ext;
+
+    if (isPng) {
+      const webp = await encodeCanvas(canvas, 'image/webp', 0.88);
+      if (webp && webp.type === 'image/webp') {
+        out = webp;
+        outExt = 'webp';
+      } else if (!canvasHasTransparency(ctx, width, height)) {
+        const jpg = await encodeCanvas(canvas, 'image/jpeg', 0.88);
+        if (jpg && jpg.type === 'image/jpeg') { out = jpg; outExt = 'jpg'; }
+      } else {
+        const png = await encodeCanvas(canvas, 'image/png');
+        if (png && png.type === 'image/png') { out = png; outExt = 'png'; }
+      }
+    } else {
+      const webp = await encodeCanvas(canvas, 'image/webp', 0.86);
+      if (webp && webp.type === 'image/webp') {
+        out = webp;
+        outExt = 'webp';
+      } else {
+        const hasAlpha = ext === 'webp' && canvasHasTransparency(ctx, width, height);
+        if (!hasAlpha) {
+          const jpg = await encodeCanvas(canvas, 'image/jpeg', 0.88);
+          if (jpg && jpg.type === 'image/jpeg') { out = jpg; outExt = 'jpg'; }
+        }
+      }
+    }
+
+    if (out && out.size > 0 && out.size < file.size * 0.92) {
+      return { blob: out, ext: outExt, width, height };
+    }
+    return { blob: file, ext, width: natW, height: natH };
+  } catch {
+    return null;
+  } finally {
+    bmp?.close();
+    if (canvas) { canvas.width = 0; canvas.height = 0; }
+  }
+}
+
 async function importFile(file: File, project: string): Promise<Entry | null> {
   if (!file || file.size > FILE_MAX) return null;
   const name = file.name || 'Pasted', ext = extOf(name) || EXT[file.type] || '', when = file.lastModified && file.name ? new Date(file.lastModified) : new Date();
   let e: Entry;
   if (isImageFile(`x.${ext}`)) {
     e = newEntry('capture', project, when);
-    e.imageFile = newName(ext, when);
-    await keepFile(e.imageFile, file);
     try { const note = readPictureNote(new Uint8Array(await file.arrayBuffer())); if (note) e.rationale = note; } catch { /* unread metadata */ }
-    try { const bmp = await createImageBitmap(file); e.width = bmp.width; e.height = bmp.height; bmp.close(); } catch { /* a kind this browser can't draw */ }
+    const opt = await optimizeUploadImage(file);
+    const storedBlob = opt?.blob ?? file;
+    const storedExt = opt?.ext || ext;
+    e.imageFile = newName(storedExt, when);
+    await keepFile(e.imageFile, storedBlob);
+    if (opt?.width && opt?.height) {
+      e.width = opt.width;
+      e.height = opt.height;
+    } else {
+      try { const bmp = await createImageBitmap(storedBlob); try { e.width = bmp.width; e.height = bmp.height; } finally { bmp.close(); } } catch { /* a kind this browser can't draw */ }
+    }
   } else if (isVideoFile(`x.${ext}`)) {
     e = newEntry('recording', project, when); e.mediaFile = newName(ext, when); await keepFile(e.mediaFile, file);
   } else if (['txt', 'md', 'markdown'].includes(ext) && file.size < 400_000) {

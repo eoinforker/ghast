@@ -427,7 +427,7 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
         </header>
         {list.length ? <BlockList list={list} view={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} />
           : <Empty title="Empty collection"><p className="quiet">Add items from any collection’s menu or detail view.</p></Empty>}
-        {sharing && state && <ShareSheet state={state} what="room" title={room.title} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
+        {sharing && state && <ShareSheet state={state} what="room" title={room.title} bio={room.note} entries={list} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
           blocked={list.length || room.pub ? undefined : 'An empty collection has no page to give. Put something in it first.'}
           setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast} />}
       </section>

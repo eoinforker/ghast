@@ -134,6 +134,18 @@ export function inFrame(c: Canvas, frameID: string): string[] {
   return c.items.filter(i => i.id !== f.id && i.z > f.z && i.x + i.w / 2 >= f.x && i.x + i.w / 2 <= f.x + f.w && i.y + i.h / 2 >= f.y && i.y + i.h / 2 <= f.y + f.h).map(i => i.id);
 }
 
+/** Every item whose bounding box intersects the given marquee rectangle (in canvas units). */
+export function itemsInBox(c: Canvas, box: { x: number; y: number; w: number; h: number }): string[] {
+  const bx0 = Math.min(box.x, box.x + box.w);
+  const by0 = Math.min(box.y, box.y + box.h);
+  const bx1 = Math.max(box.x, box.x + box.w);
+  const by1 = Math.max(box.y, box.y + box.h);
+  if (bx1 === bx0 || by1 === by0) return [];
+  return c.items
+    .filter(i => i.x < bx1 && i.x + i.w > bx0 && i.y < by1 && i.y + i.h > by0)
+    .map(i => i.id);
+}
+
 /** Resizes one item from its bottom-right corner. A picture keeps its proportions; words and frames don't need to. */
 export function resizeItem(c: Canvas, id: string, w: number, h: number, keepRatio: boolean): Canvas {
   return { ...c, items: c.items.map(i => {

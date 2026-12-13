@@ -5,11 +5,194 @@ import { Icon, I, Mark } from '../parts';
 import { Sheet } from './sheets';
 import { ShareToTeam, useTeams } from './team';
 import { can } from '../../core/teams';
+import { Room } from '../../core/rooms';
+import { buildStaticGarden } from '../../core/staticgarden';
+import { Entry, isAutomatic, isImageFile } from '../../core/types';
 import './share.css';
 
 import { How, ShareWhat, shareConfirm, whoCanSee } from '../../core/share';
 export type { How, ShareWhat };
 export { whoCanSee };
+
+const MAX_EMBED_IMAGES = 60;
+const MAX_IMG_DIM = 1200;
+const IMG_QUALITY = 0.82;
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+let webpSupported: boolean | null = null;
+function supportsWebpEncode(): boolean {
+  if (webpSupported !== null) return webpSupported;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    webpSupported = c.toDataURL('image/webp', IMG_QUALITY).startsWith('data:image/webp;base64,');
+  } catch {
+    webpSupported = false;
+  }
+  return webpSupported;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function colorDist(a: string, b: string): number {
+  const [ar, ag, ab] = hexToRgb(a);
+  const [br, bg, bb] = hexToRgb(b);
+  return Math.hypot(ar - br, ag - bg, ab - bb);
+}
+
+/** Extract up to `max` visually distinct dominant hex colours from entries' `.colours`. */
+export function extractDominantPalette(entries: Entry[], max = 6): string[] {
+  const scores = new Map<string, number>();
+  for (const e of entries) {
+    if (e.neverShare || isAutomatic(e) || !e.colours?.length) continue;
+    e.colours.forEach((raw, idx) => {
+      const hex = String(raw ?? '').trim().toLowerCase();
+      if (!HEX6.test(hex)) return;
+      const weight = idx === 0 ? 3 : idx === 1 ? 2 : 1;
+      scores.set(hex, (scores.get(hex) ?? 0) + weight);
+    });
+  }
+  const ranked = [...scores.entries()].sort((a, b) => b[1] - a[1]).map(([hex]) => hex);
+  const picked: string[] = [];
+  for (const hex of ranked) {
+    if (picked.every(p => colorDist(p, hex) >= 34)) {
+      picked.push(hex);
+      if (picked.length >= max) break;
+    }
+  }
+  return picked;
+}
+
+async function decodeImageSource(bytes: Uint8Array): Promise<{ source: CanvasImageSource; width: number; height: number; release: () => void } | null> {
+  const blob = new Blob([bytes as BlobPart]);
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bmp = await createImageBitmap(blob);
+      return { source: bmp, width: bmp.width, height: bmp.height, release: () => bmp.close() };
+    } catch {
+      // Fall back to HTMLImageElement below for formats createImageBitmap cannot decode directly.
+    }
+  }
+  if (typeof Image === 'undefined') return null;
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('decode failed'));
+      el.src = url;
+    });
+    return { source: img, width: img.naturalWidth, height: img.naturalHeight, release: () => URL.revokeObjectURL(url) };
+  } catch {
+    URL.revokeObjectURL(url);
+    return null;
+  }
+}
+
+async function compressImageToDataUri(bytes: Uint8Array): Promise<string | null> {
+  const decoded = await decodeImageSource(bytes);
+  if (!decoded) return null;
+  try {
+    const { source, width, height } = decoded;
+    if (width <= 0 || height <= 0) return null;
+    const scale = Math.min(1, MAX_IMG_DIM / Math.max(width, height));
+    const w = Math.max(1, Math.round(width * scale));
+    const h = Math.max(1, Math.round(height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (supportsWebpEncode()) {
+      ctx.drawImage(source, 0, 0, w, h);
+      const webp = canvas.toDataURL('image/webp', IMG_QUALITY);
+      if (webp.startsWith('data:image/webp;base64,')) return webp;
+    }
+    ctx.fillStyle = '#fbfbf9';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(source, 0, 0, w, h);
+    const jpeg = canvas.toDataURL('image/jpeg', IMG_QUALITY);
+    return jpeg.startsWith('data:image/jpeg;base64,') ? jpeg : null;
+  } finally {
+    decoded.release();
+  }
+}
+
+/**
+ * Builds and downloads a self-contained, zero-JavaScript visual HTML garden with up to 60
+ * compressed images (<=1200px WebP/JPEG @ 0.82) and up to 6 dominant palette swatches.
+ */
+export async function exportStaticGarden({
+  title,
+  bio,
+  handle,
+  entries,
+  rooms = [],
+  filename,
+  onProgress,
+}: {
+  title: string;
+  bio?: string;
+  handle?: string;
+  entries: Entry[];
+  rooms?: Room[];
+  filename?: string;
+  onProgress?: (done: number, total: number) => void;
+}): Promise<{ imageCount: number; filename: string }> {
+  const pool = entries.filter(e => !e.neverShare && !isAutomatic(e));
+  const visualEntries = pool.filter(e => e.imageFile && isImageFile(e.imageFile)).slice(0, MAX_EMBED_IMAGES);
+  const images: Record<string, string> = {};
+  const total = visualEntries.length;
+  let done = 0;
+  onProgress?.(0, total);
+
+  const CONCURRENCY = 4;
+  for (let i = 0; i < visualEntries.length; i += CONCURRENCY) {
+    const batch = visualEntries.slice(i, i + CONCURRENCY);
+    await Promise.all(batch.map(async e => {
+      try {
+        const bytes = await call<Uint8Array | null>('readMedia', e.imageFile);
+        if (bytes && bytes.byteLength > 0) {
+          const uri = await compressImageToDataUri(bytes);
+          if (uri) images[e.id] = uri;
+        }
+      } catch {
+        // Skip unreadable files so the rest of the garden exports cleanly.
+      } finally {
+        done += 1;
+        onProgress?.(done, total);
+      }
+    }));
+  }
+
+  const palette = extractDominantPalette(pool, 6);
+  const html = buildStaticGarden({
+    title,
+    bio,
+    handle,
+    entries,
+    rooms,
+    images,
+    palette,
+  });
+
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'ghast-garden';
+  const downloadName = filename || `${slug}.html`;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = blobUrl;
+  a.download = downloadName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  return { imageCount: Object.keys(images).length, filename: downloadName };
+}
 
 const REACH: { how: How; icon: string; name: string; says: string }[] = [
   { how: 'private', icon: I.lock, name: 'Only you', says: 'Private to your account' },
@@ -21,10 +204,14 @@ type ShareProgress = { phase: 'prepare' | 'files' | 'page'; done: number; total:
 
 /**
  * The one sharing sheet, for a collection or shared collection: status pill, visibility radios,
- * link controls, and optional team sharing.
+ * link controls, optional team sharing, and one-click standalone HTML export.
  */
-export function ShareSheet({ state, what, title, how, url, busy, setHow, count, team, extra, blocked, onAccount, onClose, toast }: {
+export function ShareSheet({ state, what, title, bio, entries, how, url, busy, setHow, count, team, extra, blocked, onAccount, onClose, toast }: {
   state: AppState; what: ShareWhat; title: string;
+  /** Optional description included in standalone HTML export. */
+  bio?: string;
+  /** Entries in this collection or room for one-click standalone HTML export. */
+  entries?: Entry[];
   /** Where its page stands now, and its address once it has one. */
   how: How; url?: string; busy?: boolean;
   /** Changes who can open it, once confirmed in the sheet; returns an error message if it fails. */
@@ -47,6 +234,8 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [prog, setProg] = useState<ShareProgress | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportProg, setExportProg] = useState<{ done: number; total: number } | null>(null);
   useEffect(() => ghast.on('share:progress', (p: ShareProgress) => setProg(p)), []);
   const busyNow = busy || sending;
   const go = async (h: How) => {
@@ -60,6 +249,29 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
     if (h === how) return setAsking(null);
     if (h !== 'private' && !state.account) { onClose(); return onAccount(); }
     setError(''); setAsking(h);
+  };
+  const exportEntries = entries ?? [];
+  const exportableCount = exportEntries.filter(e => !e.neverShare && !isAutomatic(e)).length;
+  const downloadHtml = async () => {
+    if (exporting || !exportableCount) return;
+    setExporting(true);
+    setExportProg(null);
+    try {
+      await exportStaticGarden({
+        title,
+        bio,
+        handle: state.account?.handle,
+        entries: exportEntries,
+        rooms: [],
+        onProgress: (done, total) => setExportProg(total > 0 ? { done, total } : null),
+      });
+      toast('Standalone HTML garden downloaded');
+    } catch {
+      toast('Could not export HTML garden');
+    } finally {
+      setExporting(false);
+      setExportProg(null);
+    }
   };
   const ask = asking ? shareConfirm(what, asking, how, count) : null;
   const bare = url?.replace(/^https?:\/\//, '');
@@ -110,6 +322,24 @@ export function ShareSheet({ state, what, title, how, url, busy, setHow, count, 
             <ShareToTeam bare state={state} what={team.what} refName={team.refName} title={title} toast={toast} onShared={setTeams} />
             <p className="sh-note">Shared privately from your copy.</p>
           </section>}
+
+          {entries !== undefined && (
+            <section className="sh-sec sh-archive" aria-labelledby="sh-archive-h">
+              <h4 id="sh-archive-h">Own your archive</h4>
+              <div className="sh-export">
+                <div className="sh-export-copy">
+                  <b>Download standalone HTML</b>
+                  <span>Self-contained offline gallery, zero JavaScript.</span>
+                </div>
+                <button type="button" className="btn sh-export-btn" disabled={exporting || !exportableCount} onClick={downloadHtml}>
+                  <Icon d={I.download} size={13} />
+                  {exporting
+                    ? (exportProg && exportProg.total > 0 ? `Packing ${exportProg.done}/${exportProg.total}` : 'Exporting…')
+                    : 'Export .html'}
+                </button>
+              </div>
+            </section>
+          )}
         </div>
       </Sheet>, document.querySelector('.app') ?? document.body)}
   </>;
