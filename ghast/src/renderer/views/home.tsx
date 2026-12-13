@@ -16,6 +16,8 @@ import { ArenaSheet } from './arena';
 import { BlockList, ViewOptions, applyView } from './blocks';
 import { People, Where } from './people';
 import { ConnectedLines } from './profile';
+import { ProvenanceRail } from './provenance';
+import { SharedWithYouShelf } from './collab';
 import { Seasons } from './seasons';
 import { ShareSheet, whoCanSee } from './share';
 
@@ -70,10 +72,10 @@ function roomCard(r: Room, entries: Entry[], open: () => void) {
  */
 export interface ExploreInit { q?: string; color?: string; colorOpen?: boolean; seq: number }
 
-export function Home({ state, where, go, onAccount, onSettings, exploreInit, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, showWhys = false, onProject, onOpen, onMenu, onRemoveExamples, onNew, onNewSheet, inbox, onRecap, onRenameProject, onDeleteProject, onShareProject, onReorderProjects }: {
+export function Home({ state, where, go, onAccount, onSettings, exploreInit, frame, view, rooms, saveRooms, room, setRoom, toast, entries, projects, query, opts, showWhys = false, onProject, onOpen, onOpenCollab, onMenu, onRemoveExamples, onNew, onNewSheet, inbox, onRecap, onRenameProject, onDeleteProject, onShareProject, onReorderProjects }: {
   state: AppState; where: Where; go: (w: Where) => void; onAccount: () => void; onSettings?: () => void; exploreInit?: ExploreInit | null; frame?: import('../../core/frame').FrameStyle;
   view: LibView; setView: (v: LibView) => void; rooms: Room[]; saveRooms: (r: Room[]) => void; room: string | null; setRoom: (id: string | null) => void; toast: (t: string) => void; entries: Entry[]; projects: ProjectMeta[]; query: string; opts: ViewOptions; showWhys?: boolean;
-  onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
+  onProject: (name: string) => void; onOpen: (id: string, e?: React.MouseEvent) => void; onOpenCollab?: (id: string) => void; onMenu: (id: string, e: React.MouseEvent) => void; onRemoveExamples: () => void;
   /** Starts a project by name, from the New project tile. */
   onNew?: (name: string) => void;
   /** Opens the Cosmos-inspired New Collection modal sheet. */
@@ -312,6 +314,7 @@ export function Home({ state, where, go, onAccount, onSettings, exploreInit, fra
           {shipped.map(s => chan(s))}
         </section>
       )}
+      {view === 'projects' && <SharedWithYouShelf state={state} onOpenCollab={onOpenCollab} />}
       {view === 'projects' && onWeb && <HomeScreenHint />}
       {view === 'projects' && onRecap && mine.length > 0 && <p className="lib-foot"><button className="link" onClick={onRecap}>Recap &amp; Year in review</button></p>}
 
@@ -321,15 +324,15 @@ export function Home({ state, where, go, onAccount, onSettings, exploreInit, fra
           <h2 id="sh-people" className="shared-sr">Explore</h2>
           {where.at === 'explore'
             ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} exploreInit={exploreInit} />
-            : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} onSettings={onSettings} toast={toast} />}
+            : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} onOpenCollab={onOpenCollab} onSettings={onSettings} toast={toast} />}
         </section>
       )}
       {view === 'people' && <section className="people">
         {where.at === 'explore'
           ? <ExploreView state={state} go={go} onAccount={onAccount} onProject={onProject} toast={toast} inbox={inbox} exploreInit={exploreInit} />
-          : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} onSettings={onSettings} toast={toast} />}
+          : <People state={state} where={where} go={go} rooms={rooms} onAccount={onAccount} onOpen={id => onOpen(id)} onOpenCollab={onOpenCollab} onSettings={onSettings} toast={toast} />}
       </section>}
-      {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
+      {view === 'rooms' && <Rooms state={state} account={state.account} onAccount={onAccount} onOpenCollab={onOpenCollab} rooms={rooms} save={saveRooms} open={room} setOpen={setRoom} entries={entries} opts={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} toast={toast} />}
 
       {view === 'blocks' && (all.length ? <BlockList list={all} view={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} />
         : <Empty title="Nothing matches"><p className="quiet">Try fewer words, or change what the view shows.</p></Empty>)}
@@ -342,10 +345,10 @@ export function Home({ state, where, go, onAccount, onSettings, exploreInit, fra
 /**
  * Shared collections: curated sets gathered from across your library that can be published as a live page.
  */
-function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, showWhys = false, onOpen, onMenu, toast, state }: {
+function Rooms({ account, onAccount, onOpenCollab, rooms, save, open, setOpen, entries, opts, showWhys = false, onOpen, onMenu, toast, state }: {
   /** For sharing a room with a team. */
   state?: AppState;
-  account: AppState['account']; onAccount: () => void; rooms: Room[]; save: (r: Room[]) => void; open: string | null; setOpen: (id: string | null) => void; entries: Entry[]; opts: ViewOptions; showWhys?: boolean;
+  account: AppState['account']; onAccount: () => void; onOpenCollab?: (id: string) => void; rooms: Room[]; save: (r: Room[]) => void; open: string | null; setOpen: (id: string | null) => void; entries: Entry[]; opts: ViewOptions; showWhys?: boolean;
   onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void; toast: (t: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -391,6 +394,17 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
       save(rooms.filter(r => r.id !== room.id)); setOpen(null);
       toast(`Closed “${room.title}”`);
     };
+    const ensureRoomPublished = async (): Promise<string | null> => {
+      if (room.pub?.slug) return room.pub.slug;
+      if (!account) return null;
+      setBusy(true);
+      const r = await call('publishOnline', room.id, 'link').finally(() => setBusy(false));
+      if (!r || r.error) {
+        if (r?.error) toast(r.error);
+        return null;
+      }
+      return r.pub?.slug ?? null;
+    };
     return (
       <section className="room" key={room.id}>
         {/* The collection's head is its cover: its name and note set on the colour its pictures give, the pictures beside them. */}
@@ -429,6 +443,9 @@ function Rooms({ account, onAccount, rooms, save, open, setOpen, entries, opts, 
         {list.length ? <BlockList list={list} view={opts} showWhys={showWhys} onOpen={onOpen} onMenu={onMenu} />
           : <Empty title="Empty collection"><p className="quiet">Add items from any collection’s menu or detail view.</p></Empty>}
         {sharing && state && <ShareSheet state={state} what="room" title={room.title} bio={room.note} entries={list} how={room.pub ? (linked ? 'link' : 'public') : 'private'} url={room.pub?.url} busy={busy} count={list.length}
+          roomSlug={room.pub?.slug}
+          ensurePublished={ensureRoomPublished}
+          onOpenCollab={onOpenCollab}
           blocked={list.length || room.pub ? undefined : 'An empty collection has no page to give. Put something in it first.'}
           setHow={h => h === 'private' ? unpublish() : publish(h)} team={{ what: 'room', refName: room.id }} onAccount={onAccount} onClose={() => setSharing(false)} toast={toast} />}
       </section>
@@ -776,7 +793,7 @@ function DiscoverTile({ item, base, isSaving, isSaved, aiBlurred = false, onReve
 }
 
 /** Cosmos-caliber split-pane Discover Detail Overlay with interactive colour/tag filters and live "More like this" masonry. */
-function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, revealedAiIds, onRevealAi, onBack, onClose, onSave, onNavigate, onPickColor, onPickTag, onPickGarden, onSimilar }: {
+function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, revealedAiIds, onRevealAi, onBack, onClose, onSave, onNavigate, onPickColor, onPickTag, onPickGarden, onOpenGarden, onSimilar }: {
   item: DiscoverItem;
   canGoBack: boolean;
   base: string;
@@ -792,6 +809,7 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
   onPickColor: (hex: string) => void;
   onPickTag: (tag: string) => void;
   onPickGarden: (handle: string) => void;
+  onOpenGarden: (handle: string, slug: string) => void;
   onSimilar: (item: DiscoverItem) => void;
 }) {
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -994,6 +1012,13 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
                 </div>
               </div>
             )}
+
+            <ProvenanceRail
+              link={item.sourceUrl || undefined}
+              title={item.title}
+              base={onWeb ? '' : base}
+              onOpenGarden={(handle, slug) => { onClose(); onOpenGarden(handle, slug); }}
+            />
           </aside>
         </div>
 
@@ -1572,6 +1597,16 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
     [items, aiFilter],
   );
 
+  const [activityUnread, setActivityUnread] = useState(0);
+  useEffect(() => {
+    if (!signedIn || offline || !base) { setActivityUnread(0); return; }
+    let live = true;
+    call<{ unread?: number; error?: string }>('collabCall', 'GET', '/api/activity?limit=1').then(r => {
+      if (live && r && !r.error) setActivityUnread(Number(r.unread) || 0);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [signedIn, offline, base, tick]);
+
   if (!base) return (
     <Empty title="Sign in to explore">
       <p className="quiet">Public gardens live on a Ghast service.</p>
@@ -1584,7 +1619,9 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
     <div className="people-bar" ref={topRef}>
       <div className="seg people-seg">
         <button className="on" onClick={() => go({ at: 'explore' })}>Explore</button>
-        <button onClick={() => go({ at: 'following' })}>Following</button>
+        <button onClick={() => go({ at: 'following' })}>
+          Following{activityUnread > 0 && <span className="act-num" aria-label={`${activityUnread} new`}>{activityUnread}</span>}
+        </button>
       </div>
       {offline ? <span className="people-state">Offline</span>
         : !me ? <span className="people-state">Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>
@@ -2134,6 +2171,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
           onPickColor={pickColorFromDetail}
           onPickTag={pickTagFromDetail}
           onPickGarden={openGarden}
+          onOpenGarden={(handle, slug) => go({ at: 'room', handle, slug })}
           onSimilar={triggerSimilar}
         />
       )}

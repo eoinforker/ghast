@@ -25,11 +25,15 @@ const clampK = (k: number) => Math.min(MAX_K, Math.max(MIN_K, k));
  * fingers. One small floating bar holds the tools: Select, Text, Frame and the zoom. What is arranged is kept with the
  * project, and travels with sync.
  */
-export function Board({ project, entries, saved, onOpen, onMenu, did, toast, phone }: {
+export function Board({ project, entries, saved, onOpen, onMenu, did, toast, phone, onSaveCanvas, addedByMap, mediaSrc }: {
   project: string; entries: Entry[]; saved?: ThemeBoard;
   onOpen: (id: string, e?: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
   did?: (label: string, undo: Step, redo?: Step, quiet?: boolean) => void; toast: (t: string) => void; phone?: boolean;
+  onSaveCanvas?: (canvas: Canvas) => void;
+  addedByMap?: Record<string, string>;
+  mediaSrc?: (file: string) => string;
 }) {
+  const srcOf = mediaSrc ?? media;
   const byID = useMemo(() => new Map(entries.map(e => [e.id, e])), [entries]);
   const fromSaved = useMemo(() => canvasFor(saved, entries), [saved, entries]);
   const [canvas, setCanvas] = useState<Canvas>(fromSaved);
@@ -52,7 +56,12 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
 
   const save = (next: Canvas, label?: string, quiet = true) => {
     const before = now.current;
-    const put = (c: Canvas) => { setCanvas(c); now.current = c; call('saveThemes', project, { groups: saved?.groups ?? [], ...(saved?.touched ? { touched: true } : {}), canvas: c }); };
+    const put = (c: Canvas) => {
+      setCanvas(c);
+      now.current = c;
+      if (onSaveCanvas) onSaveCanvas(c);
+      else call('saveThemes', project, { groups: saved?.groups ?? [], ...(saved?.touched ? { touched: true } : {}), canvas: c });
+    };
     put(next);
     if (did) did(label ?? 'Board arranged', () => { put(before); return 'Put back as it was'; }, () => { put(next); }, quiet);
   };
@@ -361,7 +370,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
               } catch { /* fall through to Image loader */ }
             }
             if (!drawn && e.imageFile) {
-              const img = await loadBoardImage(media(e.imageFile));
+              const img = await loadBoardImage(srcOf(e.imageFile));
               if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
                 try {
                   drawMediaCover(ctx, img, img.naturalWidth, img.naturalHeight, it.x, it.y, it.w, it.h, theme.r, theme.line);
@@ -453,6 +462,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
         <div className={`board-world ${smooth ? 'smooth' : ''}`} style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k || 1})`, '--bk': view.k || 1 } as React.CSSProperties}>
           {[...items].sort((a, b) => a.z - b.z).map(raw => {
             const it = live(raw), e = it.ref ? byID.get(it.ref) : undefined;
+            const addedBy = it.kind === 'ref' && e ? addedByMap?.[e.id] : undefined;
             const on = marqueeHits
               ? (drag?.kind === 'marquee' && drag.additive ? sel.has(it.id) || marqueeHits.has(it.id) : marqueeHits.has(it.id))
               : sel.has(it.id);
@@ -461,8 +471,9 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
             return (
               <div key={it.id} data-item={it.id} data-id={e?.id} className={`b-item b-${it.kind} ${on ? 'on' : ''} ${editing === it.id ? 'editing' : ''}`} style={style}
                 onPointerDown={ev => onItemDown(ev, it)} onContextMenu={ev => { if (e) { ev.preventDefault(); ev.stopPropagation(); onMenu(e.id, ev); } }}
-                title={e ? displayTitle(e) : undefined} aria-label={e ? displayTitle(e) : it.kind === 'text' ? it.text || 'Text' : `Frame: ${it.title}`}>
-                {it.kind === 'ref' && e && <RefFace e={e} />}
+                title={e ? (addedBy ? `${displayTitle(e)} · by @${addedBy}` : displayTitle(e)) : undefined} aria-label={e ? displayTitle(e) : it.kind === 'text' ? it.text || 'Text' : `Frame: ${it.title}`}>
+                {it.kind === 'ref' && e && <RefFace e={e} srcOf={srcOf} />}
+                {addedBy && <span className="b-by">by @{addedBy}</span>}
                 {it.kind === 'text' && (editing === it.id
                   ? <textarea autoFocus className="b-text-edit" style={{ fontSize: pxOf(it.size) }} defaultValue={it.text} aria-label="Text" placeholder="Write something"
                       onPointerDown={ev => ev.stopPropagation()}
@@ -489,7 +500,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
           <span className="b-off-h">Off the board</span>
           {hiddenRefs.map(e => (
             <button type="button" key={e.id} onClick={() => putBack(e)}>
-              {e.imageFile && <img src={media(e.imageFile)} alt="" />}
+              {e.imageFile && <img src={srcOf(e.imageFile)} alt="" />}
               <span>{displayTitle(e)}</span>
             </button>
           ))}
@@ -759,18 +770,18 @@ function refCardParts(e: Entry): { heading: string; body: string } {
 }
 
 /** A reference on the board: its live video, its picture, or its words on a quiet card. */
-function RefFace({ e }: { e: Entry }) {
+function RefFace({ e, srcOf = media }: { e: Entry; srcOf?: (file: string) => string }) {
   if (isVideoFile(e.mediaFile)) {
     return (
       <>
-        <video className="b-video" src={media(e.mediaFile!)} poster={e.imageFile ? media(e.imageFile) : undefined} autoPlay muted loop playsInline preload="metadata" draggable={false} />
+        <video className="b-video" src={srcOf(e.mediaFile!)} poster={e.imageFile ? srcOf(e.imageFile) : undefined} autoPlay muted loop playsInline preload="metadata" draggable={false} />
         <span className="b-vid-mark" aria-hidden="true">
           <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M2 1.2 6.8 4 2 6.8Z" /></svg>
         </span>
       </>
     );
   }
-  if (e.imageFile) return <img src={media(e.imageFile)} alt="" draggable={false} decoding="async" />;
+  if (e.imageFile) return <img src={srcOf(e.imageFile)} alt="" draggable={false} decoding="async" />;
   const { heading, body } = refCardParts(e);
   return (
     <div className="b-card">

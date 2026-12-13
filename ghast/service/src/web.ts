@@ -76,7 +76,7 @@ const cacheFor = (path: string) => /-[A-Z0-9]{8}\.(js|css)$/.test(path) || path.
  * views, an item, settings. Each is answered with the app's page, which then reads where it is. Nothing that climbs
  * out (.., //, an encoded dot or slash) is one.
  */
-export const appPlace = (path: string) => /^\/app\/(library|rooms|p|i|settings|share|shared|search)(\/[^/]+)*\/?$/.test(path) && !/\.\.|\/\/|%2e|%2f|%5c/i.test(path);
+export const appPlace = (path: string) => /^\/app\/(library|rooms|collab|activity|p|i|settings|share|shared|search)(\/[^/]+)*\/?$/.test(path) && !/\.\.|\/\/|%2e|%2f|%5c/i.test(path);
 
 /** A path on this address to go back to after a form, or the front page: never another site. */
 const back = (v: unknown) => typeof v === 'string' && /^\/(?!\/)[\w\-./%~]*(\?[\w=&%-]*)?$/.test(v) && !v.startsWith('/api/') ? v : '/';
@@ -183,11 +183,13 @@ export function withWeb(inner: (req: Request) => Promise<Response>, o: WebOption
     return no(404, 'There is nothing at that address.');
   }
 
-  /** The two forms a public page carries for someone signed in: follow, and keep a block. Plain posts, no scripts. */
+  /** The plain forms a public page carries for someone signed in: follow, keep a block, and join a collaborative collection. Plain posts, no scripts. */
   async function form(req: Request, what: string, token: string | null): Promise<Response> {
     if (req.method !== 'POST') return no(405, 'Not here.');
     const f = new URLSearchParams((await req.text()).slice(0, 4000)), to = back(f.get('back'));
-    if (!token) return go(`/app/?then=${encodeURIComponent(to)}`);
+    const joinTok = what === 'join' ? (f.get('token') ?? '') : '';
+    const joinBack = /^gcol_[\w-]{43}$/.test(joinTok) ? `/join/${joinTok}` : to;
+    if (!token) return go(`/app/?then=${encodeURIComponent(what === 'join' ? joinBack : to)}`);
     if (!ours(req) || !same(f.get('csrf') ?? '', await csrfOf(token))) return no(403, 'That didn’t come from Ghast.');
     if (what === 'follow') {
       const handle = f.get('handle') ?? '';
@@ -202,6 +204,13 @@ export function withWeb(inner: (req: Request) => Promise<Response>, o: WebOption
       const r = await keep(req, token, handle, slug, block);
       if (r.status === 401) return go(`/app/?then=${encodeURIComponent(to)}`, { 'set-cookie': dropCookie });
       return r.ok ? go(`${to.split('?')[0]}?kept=1`) : no(r.status, r.error);
+    }
+    if (what === 'join') {
+      if (!/^gcol_[\w-]{43}$/.test(joinTok)) return no(400, 'That invite link is not valid.');
+      const { res, data } = await call(req, token, 'POST', `/api/join/${joinTok}`, {});
+      if (res.status === 401) return go(`/app/?then=${encodeURIComponent(joinBack)}`, { 'set-cookie': dropCookie });
+      if (!res.ok || !data?.room?.id) return no(res.status, data?.error ?? 'Could not join this collection.');
+      return go(`/app/collab/${encodeURIComponent(String(data.room.id))}`);
     }
     return no(404, 'There is nothing at that address.');
   }

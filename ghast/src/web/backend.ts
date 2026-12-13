@@ -1080,8 +1080,9 @@ const api: Record<string, Handler> = {
 
   // Other people
   remote: (pathname: string) => guarded(() => {
-    if (!/^\/api\/(explore|following|followers|connections|me|status|kept\/[\w-]+|process\/[\w-]+\/[\w-]+|u\/[\w-]+(\/[\w-]+(\/[\w.:%-]+)?)?)$/.test(pathname)) throw new Error('Ghast doesn’t read that.');
-    return req('GET', pathname);
+    const p = String(pathname ?? '');
+    if (p.includes('..') || p.includes('//') || !/^\/api\/(explore|following|followers|connections|me|status|collab(\/[\w-]{1,80})?|activity(\?[^\s#]*)?|provenance(\?[^\s#]*)?|join\/[\w-]{8,80}|rooms\/[\w-]{1,80}\/collaborators|kept\/[\w-]+|process\/[\w-]+\/[\w-]+|u\/[\w-]+(\/[\w-]+(\/[\w.:%-]+)?)?)$/.test(p)) throw new Error('Ghast doesn’t read that.');
+    return req('GET', p);
   }),
   follow: (handle: string, on: boolean) => guarded(() => req(on ? 'PUT' : 'DELETE', `/api/follow/${encodeURIComponent(handle)}`, on ? {} : undefined)),
   saveProfile: (name: string, bio: string, more: { place?: string; link?: string; links?: string[]; pinned?: string[]; siteMode?: boolean; font?: ProfileFont; picture?: string; banner?: string; avatarPreset?: string } = {}) => guarded(async () => {
@@ -1216,6 +1217,73 @@ const api: Record<string, Handler> = {
     if (!/^(GET|POST|PUT|PATCH|DELETE)$/.test(String(method)) || !teamPathOK(pathname)) throw new Error('Ghast doesn’t send that.');
     return req(String(method), pathname, body);
   }).catch(e => ({ ...Object.fromEntries(Object.entries((e as any)?.more ?? {}).filter(([k, v]) => /^(sso|notSynced|limit|email|saml)$/.test(k) && v === true)), ...fault(e) })),
+
+  // Lightweight multiplayer collections, invites, activity and provenance.
+  collabCall: (method: string, pathname: string, body?: unknown) => guarded(() => {
+    const m = String(method).toUpperCase(), p = String(pathname ?? '');
+    if (!/^(GET|POST|PUT|DELETE)$/.test(m) || p.includes('..') || p.includes('//')
+      || !/^\/api\/(collab(\/[\w-]{1,80}(\/(items(\/[\w.:%-]{1,120})?|board))?)?|rooms\/[\w-]{1,80}\/(invite|collaborators(\/[\w-]{1,80})?)|join\/[\w-]{8,80}|activity(\/seen|\?[^\s#]*)?|provenance(\?[^\s#]*)?)$/.test(p)) {
+      throw new Error('Ghast doesn’t send that.');
+    }
+    return req(m, p, body);
+  }),
+  collabUploadFile: (input: File | { name?: string; type?: string; bytes: ArrayBuffer | Uint8Array; width?: number; height?: number }) => guarded(async () => {
+    const MEDIA_BY_EXT: Record<string, string> = { ...TYPES, mp4: 'video/mp4', webm: 'video/webm' };
+    const ALLOWED = new Set(Object.values(MEDIA_BY_EXT));
+    let file: File;
+    let initW: number | undefined, initH: number | undefined;
+    if (typeof File !== 'undefined' && input instanceof File) {
+      file = input;
+    } else if (input && typeof input === 'object' && !(input instanceof Blob)) {
+      const payload = input as { name?: string; type?: string; bytes?: ArrayBuffer | Uint8Array; width?: number; height?: number };
+      if (!payload.bytes) throw trouble('Choose a PNG, JPEG, WebP, GIF, MP4, or WebM file.', 'refused');
+      const rawBytes = payload.bytes instanceof ArrayBuffer ? payload.bytes : new Uint8Array(payload.bytes);
+      file = new File([rawBytes as BlobPart], String(payload.name || 'upload'), { type: String(payload.type || '') });
+      initW = typeof payload.width === 'number' ? payload.width : undefined;
+      initH = typeof payload.height === 'number' ? payload.height : undefined;
+    } else {
+      throw trouble('Choose a PNG, JPEG, WebP, GIF, MP4, or WebM file.', 'refused');
+    }
+    const rawMime = (file.type || '').split(';')[0].trim().toLowerCase();
+    const rawExt = extOf(file.name) || EXT[rawMime] || (rawMime === 'video/mp4' ? 'mp4' : rawMime === 'video/webm' ? 'webm' : '');
+    let mime = ALLOWED.has(rawMime) ? rawMime : MEDIA_BY_EXT[rawExt] ?? '';
+    if (!mime) throw trouble('Only PNG, JPEG, WebP, GIF, MP4 and WebM files can be shared.', 'refused');
+
+    let blob: Blob = file;
+    let width = initW, height = initH;
+    let outExt = rawExt || EXT[mime] || (mime === 'video/mp4' ? 'mp4' : 'webm');
+    if (mime.startsWith('image/')) {
+      const opt = await optimizeUploadImage(file);
+      if (opt) {
+        blob = opt.blob;
+        outExt = opt.ext || outExt;
+        mime = MEDIA_BY_EXT[outExt] || blob.type || mime;
+        if (opt.width && opt.height) { width = opt.width; height = opt.height; }
+      }
+      if ((!width || !height) && typeof createImageBitmap === 'function') {
+        try {
+          const bmp = await createImageBitmap(blob);
+          try { width = bmp.width; height = bmp.height; } finally { bmp.close(); }
+        } catch { /* ignore unreadable dimensions */ }
+      }
+    }
+    if (!blob.size || blob.size > PICTURE_MAX) throw trouble('That file is over 10 MB.', 'refused');
+    const hash = await hashBytes(await blob.arrayBuffer());
+    const { missing } = await req<{ missing: string[] }>('POST', '/api/files/missing', { hashes: [hash] });
+    if (Array.isArray(missing) && missing.includes(hash)) {
+      await req('PUT', `/api/files/${hash}`, undefined, { bytes: blob, type: mime }, true, 35_000);
+    }
+    return { hash, width, height, ext: outExt, type: mime, name: file.name, isVideo: mime.startsWith('video/') };
+  }),
+  fileHash: (name: string) => guarded(async () => {
+    const key = String(name ?? '');
+    if (!key) return null;
+    const ref = fileOf(key);
+    if (ref?.hash && HASH.test(ref.hash)) return ref.hash;
+    const b = await bytesOf(key);
+    if (!b) return null;
+    return hashBytes(await b.arrayBuffer());
+  }),
 };
 
 async function backdrop(file?: File): Promise<string | null> {

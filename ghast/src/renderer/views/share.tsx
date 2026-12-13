@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AppState, call, ghast } from '../api';
+import { Avatar } from '../avatar';
 import { Icon, I, Mark } from '../parts';
 import { Sheet } from './sheets';
 import { ShareToTeam, useTeams } from './team';
@@ -202,11 +203,271 @@ const REACH: { how: How; icon: string; name: string; says: string }[] = [
 
 type ShareProgress = { phase: 'prepare' | 'files' | 'page'; done: number; total: number };
 
+interface CollabInviteMeta {
+  id: string;
+  createdAt: string;
+  expiresAt?: string | null;
+  uses: number;
+  maxUses?: number;
+}
+interface CollabPerson {
+  handle: string;
+  name: string;
+  picture?: string;
+  role: 'editor';
+  joinedAt: string;
+}
+interface CollabInfo {
+  roomId: string;
+  slug: string;
+  collabEnabled: boolean;
+  invite: CollabInviteMeta | null;
+  owner: { handle: string; name: string; picture?: string };
+  collaborators: CollabPerson[];
+}
+
+/**
+ * Calm one-link invite panel for collaborative collections:
+ * one tap creates and copies `/join/gcol_...`, with in-place Copied feedback,
+ * link rotation/revocation, and collaborator management.
+ */
+export function InviteSection({ state, roomSlug, ensurePublished, onOpenCollab, onChanged, toast, compact = false }: {
+  state: AppState;
+  roomSlug?: string;
+  ensurePublished?: () => Promise<string | null>;
+  onOpenCollab?: (roomId: string) => void;
+  onChanged?: () => void;
+  toast: (t: string) => void;
+  compact?: boolean;
+}) {
+  const [slug, setSlug] = useState(roomSlug ?? '');
+  const [info, setInfo] = useState<CollabInfo | null>(null);
+  const [inviteLink, setInviteLink] = useState('');
+  const [busy, setBusy] = useState<'copy' | 'rotate' | 'revoke' | 'remove' | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [err, setErr] = useState('');
+  const [removing, setRemoving] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (roomSlug && roomSlug !== slug) setSlug(roomSlug);
+  }, [roomSlug]);
+
+  const loadInfo = async (targetSlug: string) => {
+    if (!targetSlug || !state.account) return;
+    const r = await call<CollabInfo & { error?: string }>('collabCall', 'GET', `/api/rooms/${encodeURIComponent(targetSlug)}/collaborators`);
+    if (r && !r.error) setInfo(r);
+  };
+
+  useEffect(() => {
+    if (!slug || !state.account) { setInfo(null); return; }
+    void loadInfo(slug);
+  }, [slug, state.account?.handle]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2200);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const resolveSlug = async (): Promise<string | null> => {
+    if (slug) return slug;
+    if (!ensurePublished) return null;
+    const published = await ensurePublished();
+    if (published) setSlug(published);
+    return published;
+  };
+
+  const issueAndCopy = async (rotate = false) => {
+    if (busy) return;
+    setErr('');
+    if (!rotate && inviteLink) {
+      await call('copy', inviteLink);
+      setCopied(true);
+      toast('Invite link copied');
+      return;
+    }
+    setBusy(rotate ? 'rotate' : 'copy');
+    try {
+      const targetSlug = await resolveSlug();
+      if (!targetSlug) {
+        setErr('Could not publish collection for collaboration.');
+        return;
+      }
+      const r = await call<{ ok?: boolean; link?: string; invite?: CollabInviteMeta; error?: string }>(
+        'collabCall',
+        'POST',
+        `/api/rooms/${encodeURIComponent(targetSlug)}/invite`,
+        { rotate },
+      );
+      if (!r || r.error || !r.link) {
+        setErr(r?.error || 'Could not create invite link.');
+        return;
+      }
+      setInviteLink(r.link);
+      await call('copy', r.link);
+      setCopied(true);
+      toast(rotate ? 'New invite link copied' : 'Invite link copied');
+      await loadInfo(targetSlug);
+      onChanged?.();
+    } catch (e) {
+      setErr((e as Error)?.message || 'Could not create invite link.');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const revokeInvite = async () => {
+    if (busy || !slug) return;
+    setErr('');
+    setBusy('revoke');
+    try {
+      const r = await call<{ ok?: boolean; error?: string }>('collabCall', 'DELETE', `/api/rooms/${encodeURIComponent(slug)}/invite`);
+      if (r?.error) {
+        setErr(r.error);
+        return;
+      }
+      setInviteLink('');
+      setCopied(false);
+      toast('Invite link revoked');
+      await loadInfo(slug);
+      onChanged?.();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const removeCollaborator = async (handle: string) => {
+    if (busy || !slug) return;
+    setErr('');
+    setRemoving(handle);
+    setBusy('remove');
+    try {
+      const r = await call<{ ok?: boolean; error?: string }>(
+        'collabCall',
+        'DELETE',
+        `/api/rooms/${encodeURIComponent(slug)}/collaborators/${encodeURIComponent(handle)}`,
+      );
+      if (r?.error) {
+        setErr(r.error);
+        return;
+      }
+      setInfo(prev => prev ? { ...prev, collaborators: prev.collaborators.filter(c => c.handle !== handle) } : prev);
+      toast(`Removed @${handle}`);
+      onChanged?.();
+    } finally {
+      setRemoving(null);
+      setBusy(null);
+    }
+  };
+
+  const collaborators = info?.collaborators ?? [];
+  const hasLiveInvite = Boolean(inviteLink || info?.invite);
+  const bareInvite = inviteLink ? inviteLink.replace(/^https?:\/\//, '') : '';
+  const usesText = info?.invite?.uses ? `${info.invite.uses} ${info.invite.uses === 1 ? 'join' : 'joins'}` : '';
+
+  return (
+    <section className={`sh-sec sh-collab${compact ? ' compact' : ''}`} aria-labelledby="sh-collab-h">
+      <div className="sh-collab-head">
+        <div className="sh-collab-title">
+          <h4 id="sh-collab-h">Invite to collect</h4>
+          <p className="sh-note">Anyone with the invite link can add items and arrange the board.</p>
+        </div>
+        {info?.roomId && onOpenCollab && (hasLiveInvite || collaborators.length > 0) && (
+          <button type="button" className="btn quiet sh-collab-open" onClick={() => onOpenCollab(info.roomId)}>
+            Open live view
+          </button>
+        )}
+      </div>
+
+      {inviteLink ? (
+        <div className="sh-collab-box">
+          <div className="sh-link">
+            <span className="sh-url" title={inviteLink}>{bareInvite}</span>
+            <div className="sh-link-acts">
+              <button type="button" className={`btn${copied ? ' sh-copied' : ''}`} disabled={busy !== null} onClick={() => void issueAndCopy(false)}>
+                <Icon d={copied ? I.check : I.copy} size={13} />
+                {copied ? 'Copied' : 'Copy link'}
+              </button>
+            </div>
+          </div>
+          <div className="sh-collab-sub">
+            <span className="sh-note">{usesText ? `Link active · ${usesText}` : 'Link active · Editor access'}</span>
+            <div className="sh-collab-sub-acts">
+              <button type="button" className="btn quiet" disabled={busy !== null} onClick={() => void issueAndCopy(true)}>
+                {busy === 'rotate' ? 'Rotating…' : 'Rotate link'}
+              </button>
+              <button type="button" className="btn quiet danger" disabled={busy !== null} onClick={() => void revokeInvite()}>
+                {busy === 'revoke' ? 'Revoking…' : 'Revoke'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : hasLiveInvite ? (
+        <div className="sh-collab-box">
+          <div className="sh-collab-active">
+            <div className="sh-collab-active-copy">
+              <b>Invite link active</b>
+              <span>{usesText ? `${usesText} so far` : 'Ready for collaborators'}</span>
+            </div>
+            <div className="sh-link-acts">
+              <button type="button" className={`btn${copied ? ' sh-copied' : ''}`} disabled={busy !== null} onClick={() => void issueAndCopy(true)}>
+                <Icon d={copied ? I.check : I.link} size={13} />
+                {busy === 'rotate' ? 'Creating…' : copied ? 'Copied' : 'Copy new link'}
+              </button>
+              <button type="button" className="btn quiet danger" disabled={busy !== null} onClick={() => void revokeInvite()}>
+                Revoke
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="sh-collab-cta-row">
+          <button type="button" className="btn sh-collab-btn" disabled={busy !== null} onClick={() => void issueAndCopy(false)}>
+            <Icon d={copied ? I.check : I.people} size={14} />
+            {busy === 'copy' ? 'Creating link…' : copied ? 'Copied' : 'Create & copy invite link'}
+          </button>
+          {!slug && <span className="sh-note">Publishes unlisted by link automatically.</span>}
+        </div>
+      )}
+
+      {err && <p className="sh-error" role="alert">{err}</p>}
+
+      {collaborators.length > 0 && (
+        <div className="sh-members" aria-label="Collaborators">
+          <span className="sh-members-label">
+            Collaborators · {collaborators.length}
+          </span>
+          <ul className="sh-members-list">
+            {collaborators.map(c => (
+              <li key={c.handle} className="sh-member">
+                <Avatar handle={c.handle} name={c.name} picture={c.picture} size={26} />
+                <span className="sh-member-copy">
+                  <b>{c.name || `@${c.handle}`}</b>
+                  <span>@{c.handle}</span>
+                </span>
+                <span className="sh-member-role">Editor</span>
+                <button
+                  type="button"
+                  className="btn quiet sh-member-rm"
+                  disabled={removing === c.handle || busy !== null}
+                  onClick={() => void removeCollaborator(c.handle)}
+                >
+                  {removing === c.handle ? 'Removing…' : 'Remove'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /**
  * The one sharing sheet, for a collection or shared collection: status pill, visibility radios,
- * link controls, optional team sharing, and one-click standalone HTML export.
+ * link controls, one-link collaborative invite, optional team sharing, and standalone HTML export.
  */
-export function ShareSheet({ state, what, title, bio, entries, how, url, busy, setHow, count, team, extra, blocked, onAccount, onClose, toast }: {
+export function ShareSheet({ state, what, title, bio, entries, how, url, busy, setHow, count, team, extra, blocked, roomSlug, ensurePublished, onOpenCollab, onAccount, onClose, toast }: {
   state: AppState; what: ShareWhat; title: string;
   /** Optional description included in standalone HTML export. */
   bio?: string;
@@ -226,6 +487,12 @@ export function ShareSheet({ state, what, title, bio, entries, how, url, busy, s
   extra?: React.ReactNode;
   /** Reason publishing is unavailable (e.g. local-only or empty). */
   blocked?: string;
+  /** Published room slug for Invite to collect. */
+  roomSlug?: string;
+  /** Publishes the collection as unlisted link-only if needed and returns its slug. */
+  ensurePublished?: () => Promise<string | null>;
+  /** Opens the live collaborative collection view (`/app/collab/:id`). */
+  onOpenCollab?: (roomId: string) => void;
   onAccount: () => void; onClose: () => void; toast: (t: string) => void;
 }) {
   const [teams, setTeams] = useState<string[]>([]);
@@ -316,6 +583,16 @@ export function ShareSheet({ state, what, title, bio, entries, how, url, busy, s
             {!state.account && !blocked && <p className="sh-note"><button className="sh-inline" onClick={() => { onClose(); onAccount(); }}>Sign in</button> to publish a shareable page.</p>}
             {extra}
           </section>
+
+          {state.account && !blocked && (roomSlug || ensurePublished) && (
+            <InviteSection
+              state={state}
+              roomSlug={roomSlug}
+              ensurePublished={ensurePublished}
+              onOpenCollab={onOpenCollab ? id => { onClose(); onOpenCollab(id); } : undefined}
+              toast={toast}
+            />
+          )}
 
           {team && state.account && mayShare && <section className="sh-sec" aria-labelledby="sh-teams">
             <h4 id="sh-teams">Teams</h4>

@@ -9,16 +9,18 @@
 
 import { Mailer, mailerFrom } from './mail';
 import { Feed, jsonFeed, robots, rssFeed, sitemap } from './feeds';
-import { Site, blockPage, explorePage, gonePage, linkPage, messagePage, notFoundPage, profilePage, publicExplorePage, reportPage, resetPage, roomEmbedPage, roomPage } from './pages';
+import { Site, blockPage, explorePage, gonePage, joinPage, linkPage, messagePage, notFoundPage, profilePage, publicExplorePage, reportPage, resetPage, roomEmbedPage, roomPage } from './pages';
 import { BLOB_MAX, CHUNK, createSync, partKey } from './sync';
 import { csrfOf, withWeb } from './web';
 import { createMemory } from './memory';
 import { createTeams } from './teams';
+import { createCollab } from './collab';
+import { createProvenance } from './provenance';
 import { BILLING, PLANS, teamLimits } from '../../src/core/plans';
 import { createAttest, receiptOf as receiptOfRow } from './attest';
 import { Process, ProcessMarks, VerifyView, WorkItem, badgeSVG, embedPage, processJSON, processPage, verifyPage, workItem } from './process';
 import { VERIFY_SCRIPT } from './verifyscript';
-import { ogPNG } from './og';
+import { joinOgPNG, ogPNG, profileOgPNG, roomOgPNG } from './og';
 import { standardsPage } from './standards';
 import { Standards, cleanStandards } from '../../src/core/standards';
 import { contentHashes, receiptOut, signerFrom, verifyReceipt, whyText } from '../../src/core/attest';
@@ -68,6 +70,7 @@ export interface PublicBlock {
   id: string; title: string; why: string; kind: string; body: string; link: string; project: string; madeAt: string;
   file: string; w?: number; h?: number; via?: { handle: string; slug: string; id: string }; connections?: number;
   stage?: GrowthStage; links?: string[]; frames?: string[]; mediaType?: string; poster?: string;
+  addedBy?: string; addedAt?: string;
 }
 export interface PublicRoom {
   handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[]; coverTypes?: Record<string, string>; blocks?: PublicBlock[];
@@ -149,6 +152,8 @@ export const RATES = {
   arenaUser: [3000, 3600], arenaIP: [6000, 3600],
   // A pasted link read as the thing itself (embed.ts), per account and per caller.
   embedUser: [600, 3600], embedIP: [1200, 3600],
+  // Collaborative collections and cross-garden provenance.
+  collabUser: [1200, 3600], collabInvite: [60, 3600], collabJoin: [60, 3600], provenanceIP: [600, 3600],
 } satisfies Record<string, [number, number]>;
 export type RateName = keyof typeof RATES;
 export const REPORT_REASONS = ['spam', 'harassment', 'copyright', 'sexual', 'violence', 'illegal', 'other'] as const;
@@ -181,7 +186,7 @@ export function videoType(b: Uint8Array): string | null {
   if (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'video/webm';
   return null;
 }
-const RESERVED = new Set(['api', 'files', 'explore', 'about', 'login', 'signup', 'settings', 'admin', 'ghast', 'help', 'static', 'assets', 'www', 'u', 'room', 'rooms', 'verify', 'reset', 'report', 'privacy', 'terms', 'fonts', 'feed', 'download', 'manifesto', 'changelog', 's', 'sync', 'share', 'app', 'web', 'sso', 'teams', 'team', 'pricing', 'join']);
+const RESERVED = new Set(['api', 'files', 'explore', 'about', 'login', 'signup', 'settings', 'admin', 'ghast', 'help', 'static', 'assets', 'www', 'u', 'room', 'rooms', 'verify', 'reset', 'report', 'privacy', 'terms', 'fonts', 'feed', 'download', 'manifesto', 'changelog', 's', 'sync', 'share', 'app', 'web', 'sso', 'teams', 'team', 'pricing', 'join', 'collab', 'activity']);
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,29}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,59}$/;
 const HASH = /^[a-f0-9]{64}$/;
@@ -647,10 +652,15 @@ export function createApp(env: Env, opts: Options = {}) {
       WHERE c.user_id = ? AND c.seen_at IS NULL AND r.visibility = 'public' AND r.taken_down_at IS NULL AND u.suspended_at IS NULL ORDER BY c.created_at, c.room_id, c.block_id LIMIT 12`, user.id);
     return { connections: rows.map(c => ({ handle: c.handle, name: c.name, slug: c.slug, room: c.room_title, block: c.block_id, title: c.title, words: c.words, at: c.created_at })), until: rows.length ? rows[rows.length - 1].created_at : '' };
   }
+  /** A room and its id + blocks: all of them, or with a page, that many after the cursor. */
+  async function roomWithId(handle: string, slug: string, page?: Page): Promise<{ room: PublicRoom; rid: string } | null> {
+    const { rooms: [r], ids: [rid] } = await roomsOf(['u.handle = ?', 'r.slug = ?'], [handle, slug], { limit: 1 });
+    return r ? { room: await withBlocks(r, rid, page), rid } : null;
+  }
   /** A room and its blocks: all of them, or with a page, that many after the cursor. */
   async function room(handle: string, slug: string, page?: Page): Promise<PublicRoom | null> {
-    const { rooms: [r], ids: [rid] } = await roomsOf(['u.handle = ?', 'r.slug = ?'], [handle, slug], { limit: 1 });
-    return r ? withBlocks(r, rid, page) : null;
+    const found = await roomWithId(handle, slug, page);
+    return found ? found.room : null;
   }
   /** A standards room's document, as this service cleaned and kept it, or null. */
   async function standardsOf(rid: string): Promise<Standards | null> {
@@ -684,7 +694,8 @@ export function createApp(env: Env, opts: Options = {}) {
     const more = rows.length > limit;
     if (more) rows.pop();
     r.blocks = rows.map(b => ({ id: b.id, title: b.title, why: b.why, kind: b.kind, body: b.body, link: b.link, project: b.project, madeAt: b.made_at, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined,
-      via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, connections: b.connections, ...blockGarden(b) }));
+      via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, connections: b.connections, ...blockGarden(b),
+      ...(b.added_by ? { addedBy: b.added_by } : {}), ...(b.added_at ? { addedAt: b.added_at } : {}) }));
     if (r.what === 'project') {
       await ensureGardenCols();
       const bRow = await one<{ board: string }>('SELECT board FROM rooms WHERE id = ?', rid);
@@ -742,9 +753,10 @@ export function createApp(env: Env, opts: Options = {}) {
 
   const ref = (b: any): BlockRef & { mediaType?: string } => ({ id: b.id, title: b.title, kind: b.kind, body: b.body, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined, ...(typeof b.file_type === 'string' && b.file_type ? { mediaType: b.file_type } : {}) });
   const blockOf = (b: any): PublicBlock => ({ id: b.id, title: b.title, why: b.why, kind: b.kind, body: b.body, link: b.link, project: b.project, madeAt: b.made_at, file: b.file, w: b.w ?? undefined, h: b.h ?? undefined,
-    via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, ...blockGarden(b) });
-  /** One block of a public room, with its neighbours and everyone else's public rooms it was connected to. */
-  async function blockView(handle: string, slug: string, bid: string): Promise<BlockView | null> {
+    via: b.via_handle ? { handle: b.via_handle, slug: b.via_slug, id: b.via_id } : undefined, ...blockGarden(b),
+    ...(b.added_by ? { addedBy: b.added_by } : {}), ...(b.added_at ? { addedAt: b.added_at } : {}) });
+  /** One block of a public room, with its room id, neighbours, and public rooms it was connected to. */
+  async function blockViewWithRoomId(handle: string, slug: string, bid: string): Promise<{ view: BlockView; rid: string } | null> {
     const { rooms: [r], ids: [rid] } = await roomsOf(['u.handle = ?', 'r.slug = ?'], [handle, slug], { limit: 1 });
     const b = r && await one<any>('SELECT b.*, f.type AS file_type FROM blocks b LEFT JOIN files f ON f.hash = b.file WHERE b.room_id = ? AND b.id = ?', rid, bid);
     if (!b) return null;
@@ -791,8 +803,16 @@ export function createApp(env: Env, opts: Options = {}) {
       const cited = extractPublicMentions(`${peer.row.body ?? ''}\n${peer.row.why ?? ''}`);
       if (cited.some(m => { const k = normTitle(m); return k === selfIdKey || (!!selfTitleKey && k === selfTitleKey); })) backlinks.push(peer.ref);
     }
-    return { room: r, block, index: before!.n + 1, total: r.count, prev: prev ? ref(prev) : undefined, next: next ? ref(next) : undefined, rooms,
-      ...(mentions.length ? { mentions } : {}), ...(backlinks.length ? { backlinks } : {}) };
+    return {
+      rid,
+      view: { room: r, block, index: before!.n + 1, total: r.count, prev: prev ? ref(prev) : undefined, next: next ? ref(next) : undefined, rooms,
+        ...(mentions.length ? { mentions } : {}), ...(backlinks.length ? { backlinks } : {}) },
+    };
+  }
+  /** One block of a public room, with its neighbours and everyone else's public rooms it was connected to. */
+  async function blockView(handle: string, slug: string, bid: string): Promise<BlockView | null> {
+    const found = await blockViewWithRoomId(handle, slug, bid);
+    return found ? found.view : null;
   }
   /**
    * The newest blocks of one room, or of all of a person's public rooms. Newest by when the thing was made, which is
@@ -829,6 +849,13 @@ export function createApp(env: Env, opts: Options = {}) {
     for (const part of chunks(hashes, 90)) for (const f of await many<{ hash: string; size: number; blocked_at: string | null }>(`SELECT hash, size, blocked_at FROM files WHERE hash IN (${marks(part.length)})`, ...part)) found.set(f.hash, f);
     return found;
   }
+  const collab = createCollab({
+    db, one, many, run, need: req => need(req), who: req => who(req), verified: u => verified(u as User), hit, fail, json, body, clock, iso, id, secret, sha256, origin,
+    max: { roomBytes: max.roomBytes }, ensureSiteModeCol, ensureGardenCols,
+    noteConnections: (by, roomID, list, at) => noteConnections(by as User, roomID, list, at),
+    blockGarden, filesByHash,
+  });
+  const provenance = createProvenance({ db, one, many, hit, fail, json });
   const usedBytes = async (userID: string) => (await one<{ n: number }>('SELECT COALESCE(SUM(size), 0) AS n FROM files WHERE user_id = ? AND blocked_at IS NULL', userID))!.n;
   /**
    * Deletes pictures no room uses any more: this account's, and those left by deleted accounts. A few at a time,
@@ -1088,6 +1115,13 @@ export function createApp(env: Env, opts: Options = {}) {
     if (a === 'embed') return embed(req, parts.slice(1), url);
     if (a === 'open') return openArchive(req, parts.slice(1), url);
     if (a === 'discover') return discover(req, parts.slice(1), url);
+    if (a === 'collab') return collab.collabApi(req, parts.slice(1), url);
+    if (a === 'activity') return collab.activityApi(req, parts.slice(1), url);
+    if (a === 'provenance' && !b && m === 'GET') return provenance.api(req, url);
+    if (a === 'join' && b && !c && (m === 'GET' || m === 'POST')) return collab.joinApi(req, b);
+    if (a === 'rooms' && b && c === 'invite' && !d && (m === 'POST' || m === 'DELETE')) return collab.roomInvite(req, b);
+    if (a === 'rooms' && b && c === 'collaborators' && !d && m === 'GET') return collab.roomCollaborators(req, b, url);
+    if (a === 'rooms' && b && c === 'collaborators' && d && parts.length === 4 && m === 'DELETE') return collab.removeCollaborator(req, b, d, url);
 
     if (a === 'signup' && m === 'POST') {
       await hit(req, 'signupIP');
@@ -1190,9 +1224,11 @@ export function createApp(env: Env, opts: Options = {}) {
       if (m === 'DELETE') {
         // Out of every team first: what they shared goes with them, and a team they ran passes on or closes.
         await teams.forget(user.id, user.handle);
+        await collab.ensureSchema();
         const rooms = await many<{ id: string }>('SELECT id FROM rooms WHERE user_id = ?', user.id);
         await db.batch([
           ...rooms.map(r => db.prepare('DELETE FROM blocks WHERE room_id = ?').bind(r.id)),
+          ...collab.forgetUser(user.id, rooms.map(r => r.id)),
           db.prepare('DELETE FROM rooms WHERE user_id = ?').bind(user.id), db.prepare('DELETE FROM follows WHERE follower = ? OR followee = ?').bind(user.id, user.id),
           db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id), db.prepare('DELETE FROM email_tokens WHERE user_id = ?').bind(user.id),
           db.prepare('DELETE FROM gone WHERE user_id = ?').bind(user.id), db.prepare('DELETE FROM connections WHERE user_id = ? OR by_user = ?').bind(user.id, user.id),
@@ -1241,7 +1277,7 @@ export function createApp(env: Env, opts: Options = {}) {
     }
 
     // Rooms
-    if (a === 'rooms' && b && m === 'PUT') {
+    if (a === 'rooms' && b && !c && m === 'PUT') {
       const user = await need(req);
       verified(user);
       await hit(req, 'publishUser', user.id);
@@ -1260,7 +1296,8 @@ export function createApp(env: Env, opts: Options = {}) {
       if (pictures.some(f => f.blocked_at)) fail(403, 'A picture in this room was removed from Ghast and can’t be published.');
       const bytes = pictures.reduce((n, f) => n + f.size, 0);
       if (bytes > max.roomBytes) fail(413, `A public room can hold ${size(max.roomBytes)} of pictures. This one has ${size(bytes)}.`, { limit: max.roomBytes });
-      const existing = await one<{ id: string; created_at: string; taken_down_at: string | null; taken_down_reason: string; visibility: string; link: string }>('SELECT id, created_at, taken_down_at, taken_down_reason, visibility, link FROM rooms WHERE user_id = ? AND slug = ?', user.id, b);
+      await collab.ensureSchema();
+      const existing = await one<{ id: string; created_at: string; taken_down_at: string | null; taken_down_reason: string; visibility: string; link: string; collab_enabled: number; board: string }>('SELECT id, created_at, taken_down_at, taken_down_reason, visibility, link, collab_enabled, board FROM rooms WHERE user_id = ? AND slug = ?', user.id, b);
       if (existing?.taken_down_at) fail(403, `This room was taken down${existing.taken_down_reason ? `: ${existing.taken_down_reason}` : ' and can’t be published again.'}`, { takenDown: true });
       if (!existing && (await one<{ n: number }>('SELECT COUNT(*) AS n FROM rooms WHERE user_id = ?', user.id))!.n >= max.rooms) fail(403, `An account can have ${max.rooms} public rooms. Take one down to publish another.`, { limit: max.rooms });
       const roomID = existing?.id ?? id(), at = iso();
@@ -1274,18 +1311,33 @@ export function createApp(env: Env, opts: Options = {}) {
         const frameList = Array.isArray(k.frames) ? k.frames.filter((h: unknown): h is string => typeof h === 'string' && HASH.test(h)).slice(0, 12) : [];
         return { k, bid, file, why, stage, links: links.length ? JSON.stringify(links) : '', frames: frameList.length > 1 ? JSON.stringify(frameList) : '', ...(await contentHashes({ block: bid, file: HASH.test(file) ? file : '', why })), process: bp ? JSON.stringify(bp) : '' };
       }));
-      const board = what === 'project' && p.board ? shareableCanvas(p.board, new Set(rows.map(r => r.bid))) : undefined;
-      await ensureGardenCols();
+      // Preserve collaborator-added blocks on owner republish, appended after owner positions (capped at LIMITS.blocks).
+      const ownerIds = new Set(rows.map(r => r.bid));
+      const existingCollab = existing
+        ? await many<{ id: string }>("SELECT id FROM blocks WHERE room_id = ? AND added_by != '' AND lower(added_by) != lower(?) ORDER BY pos ASC", roomID, user.handle)
+        : [];
+      const nonCollidingCollab = existingCollab.filter(x => !ownerIds.has(x.id));
+      const remainingCap = Math.max(0, LIMITS.blocks - rows.length);
+      const preservedCollab = nonCollidingCollab.slice(0, remainingCap);
+      const overflowCollab = nonCollidingCollab.slice(remainingCap);
+      const allowedIds = new Set([...ownerIds, ...preservedCollab.map(x => x.id)]);
+      const board = what === 'project' && p.board
+        ? shareableCanvas(p.board, allowedIds)
+        : p.board === undefined && existing?.collab_enabled && existing.board
+          ? shareableCanvas(parsed(existing.board), allowedIds)
+          : undefined;
       await db.batch([
         db.prepare('INSERT INTO rooms (id, user_id, slug, title, note, created_at, updated_at, visibility, link, what, work, process, standards, board) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET title = excluded.title, note = excluded.note, updated_at = excluded.updated_at, visibility = excluded.visibility, link = excluded.link, what = excluded.what, work = excluded.work, process = excluded.process, standards = excluded.standards, board = excluded.board')
           .bind(roomID, user.id, b, title, clip(p.note), existing?.created_at ?? at, at, visibility, link, what, work ? 1 : 0, work ? JSON.stringify(cleanProjectProcess(p.process)) : '', standards ? JSON.stringify(standards) : '', board ? JSON.stringify(board) : ''),
-        db.prepare('DELETE FROM blocks WHERE room_id = ?').bind(roomID),
+        db.prepare("DELETE FROM blocks WHERE room_id = ? AND (added_by = '' OR lower(added_by) = lower(?))").bind(roomID, user.handle),
+        ...overflowCollab.map(x => db.prepare('DELETE FROM blocks WHERE room_id = ? AND id = ?').bind(roomID, x.id)),
         // A public room that becomes link-only leaves its public address saying it is gone; public again, the address is good again.
         visibility === 'public' ? db.prepare('DELETE FROM gone WHERE handle = ? AND slug = ?').bind(user.handle, b)
           : existing?.visibility === 'public' ? db.prepare('INSERT OR REPLACE INTO gone (handle, slug, user_id, at) VALUES (?, ?, ?, ?)').bind(user.handle, b, user.id, at) : db.prepare('SELECT 1'),
         ...rows.map(({ k, bid, file, why, stage, links, frames, content, picture, process }, i) => db.prepare('INSERT OR REPLACE INTO blocks (room_id, id, pos, title, why, kind, body, link, project, made_at, file, w, h, via_handle, via_slug, via_id, content, picture, process, stage, links, frames) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .bind(roomID, bid, i, clip(k.title, 300), why, clip(k.kind, 30) || 'capture', clip(k.body), /^https?:\/\//i.test(k.link ?? '') ? clip(k.link, 2000) : '', clip(k.project, 120), clip(k.madeAt, 40),
             file, Number.isFinite(k.w) ? Math.round(k.w) : null, Number.isFinite(k.h) ? Math.round(k.h) : null, clip(k.via?.handle, 40).toLowerCase(), clip(k.via?.slug, 60), clip(k.via?.id, 80), content, picture, process, stage, links, frames)),
+        ...preservedCollab.map((x, idx) => db.prepare('UPDATE blocks SET pos = ? WHERE room_id = ? AND id = ?').bind(rows.length + idx, roomID, x.id)),
       ]);
       // What is on the page now is in the record from now, if it wasn't already: a block first seen here is dated here.
       // A block kept from someone else is theirs to have attested, not this account's.
@@ -1294,15 +1346,17 @@ export function createApp(env: Env, opts: Options = {}) {
       if (visibility === 'public') await noteConnections(user, roomID, list, at);
       else await run('DELETE FROM connections WHERE room_id = ? AND seen_at IS NULL', roomID);
       // dropped: blocks past the five hundred a public room holds, so the app can say so.
-      return json({ ok: true, handle: user.handle, slug: b, path: link ? `/s/${link}` : `/${user.handle}/${b}`, visibility, count: list.length, ...(all.length > list.length ? { dropped: all.length - list.length } : {}),
+      return json({ ok: true, handle: user.handle, slug: b, path: link ? `/s/${link}` : `/${user.handle}/${b}`, visibility, count: list.length + preservedCollab.length, ...(all.length > list.length ? { dropped: all.length - list.length } : {}),
         ...(work ? { work: true, process: `/${user.handle}/${b}/process` } : {}), ...(standards ? { standards: true } : {}) });
     }
-    if (a === 'rooms' && b && m === 'DELETE') {
+    if (a === 'rooms' && b && !c && m === 'DELETE') {
       const user = await need(req);
       const r = await one<{ id: string; visibility: string }>('SELECT id, visibility FROM rooms WHERE user_id = ? AND slug = ?', user.id, b);
       if (r) {
+        await collab.ensureSchema();
         // The address is remembered as gone, so its page answers 410 and search engines drop it at once. A link is simply forgotten: it says nothing was ever there.
         await db.batch([db.prepare('DELETE FROM blocks WHERE room_id = ?').bind(r.id), db.prepare('DELETE FROM rooms WHERE id = ?').bind(r.id), db.prepare('DELETE FROM connections WHERE room_id = ?').bind(r.id),
+          ...collab.forgetRoom(r.id),
           r.visibility === 'public' ? db.prepare('INSERT OR REPLACE INTO gone (handle, slug, user_id, at) VALUES (?, ?, ?, ?)').bind(user.handle, b, user.id, iso()) : db.prepare('SELECT 1')]);
         await sweep(user.id);
       }
@@ -1462,6 +1516,16 @@ export function createApp(env: Env, opts: Options = {}) {
       const nonce = id();
       return exploreHtml(publicExplorePage(mine, { rooms, initial, query: { q, color, garden, source }, nonce }), nonce, !!me);
     }
+    // Collaborative invite landing page and dynamic OG card: never cached, never indexed, no referrer.
+    if (parts[0] === 'join' && parts.length === 3 && parts[2] === 'og.png') {
+      const preview = await collab.previewInvite(parts[1], null);
+      if (!preview) return fail(404, 'This invite link is no longer active.');
+      return new Response(await joinOgPNG(preview) as BodyInit, { headers: { 'content-type': 'image/png', 'cache-control': CACHE.never, 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } });
+    }
+    if (parts[0] === 'join' && parts.length === 2) {
+      const preview = await collab.previewInvite(parts[1], me);
+      return html(joinPage(mine, preview), preview ? 200 : 404, true);
+    }
     const sitePreview = url.searchParams.get('site') === '1';
     const siteFor = (base: Site, ownerSiteMode?: boolean): Site => (sitePreview || ownerSiteMode ? { ...base, standalone: true, sitePreview } : base);
     if (parts.length === 1) {
@@ -1471,13 +1535,28 @@ export function createApp(env: Env, opts: Options = {}) {
       const garden = p && show === 'garden' ? await gardenOf(p.handle) : null;
       return p ? html(profilePage(siteFor(mine, p.siteMode), p, paged, kept ?? undefined, garden ?? undefined), 200, !!me) : missing(parts[0]);
     }
+    if (parts.length === 2 && parts[1] === 'og.png') {
+      const p = await profile(parts[0], null, { limit: 6 });
+      if (!p) return fail(404, 'Nobody has that handle.');
+      return new Response(await profileOgPNG(p) as BodyInit, { headers: { 'content-type': 'image/png', 'cache-control': CACHE.feed, 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*', 'content-security-policy': "default-src 'none'; sandbox" } });
+    }
     if (parts.length === 2) {
-      const r = await room(parts[0], parts[1]);
-      if (r?.what === 'standards') { const doc = await standardsByAddress(parts[0], parts[1]); if (doc) return html(standardsPage(s, r, doc)); }
-      if (!r) return missing(parts[0], parts[1]);
-      const owner = sitePreview ? null : await one<User>('SELECT * FROM users WHERE handle = ?', r.handle);
+      const found = await roomWithId(parts[0], parts[1]);
+      if (found?.room.what === 'standards') { const doc = await standardsByAddress(parts[0], parts[1]); if (doc) return html(standardsPage(s, found.room, doc)); }
+      if (!found) return missing(parts[0], parts[1]);
+      const [owner, collaborators, provMap] = await Promise.all([
+        sitePreview ? Promise.resolve(null) : one<User>('SELECT * FROM users WHERE handle = ?', found.room.handle),
+        collab.collaboratorsForRoom(found.rid),
+        provenance.forRoom(found.rid, found.room.handle, found.room.slug, found.room.blocks ?? []),
+      ]);
       const vm = url.searchParams.get('view');
-      return html(roomPage(siteFor(mine, !!owner?.site_mode), r, vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined, url.searchParams.has('kept')), 200, !!me);
+      return html(roomPage(siteFor(mine, !!owner?.site_mode), found.room, vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined, url.searchParams.has('kept'), provMap, collaborators), 200, !!me);
+    }
+    if (parts.length === 3 && parts[2] === 'og.png') {
+      const found = await roomWithId(parts[0], parts[1]);
+      if (!found) return fail(404, 'That room isn’t public.');
+      const collaborators = await collab.collaboratorsForRoom(found.rid);
+      return new Response(await roomOgPNG(found.room, collaborators) as BodyInit, { headers: { 'content-type': 'image/png', 'cache-control': CACHE.feed, 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*', 'content-security-policy': "default-src 'none'; sandbox" } });
     }
     // Drop-in room embed: zero scripts, frame-ancestors *, links back to the room.
     if (parts[2] === 'embed' && parts.length === 3) {
@@ -1495,13 +1574,18 @@ export function createApp(env: Env, opts: Options = {}) {
       return fail(404, 'There is nothing at that address.');
     }
     if (parts.length === 3) {
-      const v = await blockView(parts[0], parts[1], parts[2]);
-      if (!v) return missing(parts[0], parts[1]);
-      const owner = sitePreview ? null : await one<User>('SELECT * FROM users WHERE handle = ?', v.room.handle);
-      return html(blockPage(siteFor(mine, !!owner?.site_mode), v, url.searchParams.has('kept')), 200, !!me);
+      const found = await blockViewWithRoomId(parts[0], parts[1], parts[2]);
+      if (!found) return missing(parts[0], parts[1]);
+      const [owner, prov] = await Promise.all([
+        sitePreview ? Promise.resolve(null) : one<User>('SELECT * FROM users WHERE handle = ?', found.view.room.handle),
+        provenance.forBlock(found.rid, found.view.room.handle, found.view.room.slug, found.view.block),
+      ]);
+      return html(blockPage(siteFor(mine, !!owner?.site_mode), found.view, url.searchParams.has('kept'), prov), 200, !!me);
     }
     return html(notFoundPage(s), 404);
   }
+
+  const redactPath = (p: string) => p.replace(/^(\/report)?\/s\/[^/]+/, '$1/s/…').replace(/^(\/api)?\/join\/[^/]+/, '$1/join/…');
 
   async function handle(req: Request): Promise<Response> {
     const started = clock(), ctx: { ip: string; user?: string } = { ip: ipOf(req) };
@@ -1523,7 +1607,7 @@ export function createApp(env: Env, opts: Options = {}) {
       if (e instanceof Fail) res = json({ error: e.message, ...e.extra }, e.status, e.headers);
       else if (e instanceof URIError) res = json({ error: 'That address isn’t valid.' }, 400);
       else {
-        log(JSON.stringify({ t: iso(), level: 'error', path, error: e instanceof Error ? e.message : String(e) }));
+        log(JSON.stringify({ t: iso(), level: 'error', path: redactPath(path), error: e instanceof Error ? e.message : String(e) }));
         res = json({ error: 'Something went wrong on our side.' }, 500);
       }
     }
@@ -1531,8 +1615,8 @@ export function createApp(env: Env, opts: Options = {}) {
     if (req.url.startsWith('https:')) { try { res.headers.set('strict-transport-security', 'max-age=31536000'); } catch { /* headers that can't be changed */ } }
     // One line per request. The path without its query (links from emails carry their token there), no headers,
     // no bodies, and the caller's address only as a short hash: enough to see one caller's requests together.
-    // The address of a page shared by link is its permission, so the log keeps only that it was one.
-    path = path.replace(/^(\/report)?\/s\/[^/]+/, '$1/s/…');
+    // The address of a page shared by link or invite token is its permission, so the log keeps only that it was one.
+    path = redactPath(path);
     log(JSON.stringify({ t: iso(started), method: req.method, path, status: res.status, ms: clock() - started, ip: (await sha256(ctx.ip)).slice(0, 12), ...(ctx.user ? { user: ctx.user } : {}) }));
     return res;
   }

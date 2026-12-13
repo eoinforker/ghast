@@ -798,6 +798,25 @@ function wireIPC() {
     // Ghast for teams: one door, to the team addresses only (core/teams.ts says which), with the account's session.
     teamCall: (method: string, pathname: string, body?: unknown) => Promise.resolve().then(() => online.team(String(method), String(pathname), body)).catch(e => ({ ...teamMore(e), ...fault(e) })),
 
+    // Lightweight multiplayer collections, invites, activity and provenance.
+    collabCall: (method: string, pathname: string, body?: unknown) => Promise.resolve().then(() => online.collab(String(method), String(pathname), body)).catch(fault),
+    collabUploadFile: (payload: { name?: string; type?: string; bytes: ArrayBuffer | Uint8Array; width?: number; height?: number }) => Promise.resolve().then(async () => {
+      if (!payload || !payload.bytes) throw new Error('No file provided.');
+      const buf = Buffer.from(payload.bytes instanceof ArrayBuffer ? new Uint8Array(payload.bytes) : payload.bytes);
+      const uploaded = await online.uploadPublicFile(buf, String(payload.type ?? ''), String(payload.name ?? 'upload'));
+      let width = typeof payload.width === 'number' ? payload.width : undefined;
+      let height = typeof payload.height === 'number' ? payload.height : undefined;
+      if ((!width || !height) && !uploaded.isVideo) {
+        try { const s = nativeImage.createFromBuffer(buf).getSize(); if (s.width && s.height) { width = s.width; height = s.height; } } catch { /* ignore */ }
+      }
+      return { ...uploaded, width, height };
+    }).catch(fault),
+    fileHash: (file: string) => {
+      const p = typeof file === 'string' ? archive.mediaPath(file) : null;
+      if (!p) return null;
+      try { return createHash('sha256').update(fs.readFileSync(p)).digest('hex'); } catch { return null; }
+    },
+
     // Updates. Restarting only ever happens from here: a button the person pressed.
     updateRestart: () => updates?.restart(),
     updateDownload: () => updates?.download(),

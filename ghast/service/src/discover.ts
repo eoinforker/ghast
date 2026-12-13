@@ -183,65 +183,65 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
   {
     handle: 'light',
     title: 'Light',
-    note: 'Twilight, window glow, fog lamps, rain-slick glare, and low sun.',
+    note: 'Rain-slick streetlamps, blue-hour windows, fog lamps, and low afternoon sun on plaster.',
     palette: ['#e4964c', '#1f2b38', '#f2e7d5'],
-    tags: ['light', 'shadow', 'dusk', 'mist', 'glow', 'atmosphere'],
+    tags: ['light', 'shadow', 'dusk', 'mist', 'glow', 'atmosphere', 'photography', 'twilight', 'golden', 'night'],
     defaultQuery: 'moonlight twilight rain window',
   },
   {
     handle: 'architecture',
     title: 'Architecture',
-    note: 'Stone facades, ironwork ornament, domes, elevations, and civic form.',
+    note: 'Civic stone facades, cast concrete courtyards, ironwork ornament, domes, and drawn elevations.',
     palette: ['#8c7d6d', '#3a4654', '#ded6c9'],
-    tags: ['architecture', 'facade', 'ornament', 'elevation', 'stone', 'ironwork'],
+    tags: ['architecture', 'facade', 'ornament', 'elevation', 'stone', 'ironwork', 'concrete', 'courtyard', 'pavilion', 'spatial'],
     defaultQuery: 'architectural facade elevation ornament',
   },
   {
     handle: 'film',
     title: 'Film',
-    note: 'Quiet open-license loops of ocean swell, falling rain, clouds, and wind.',
+    note: 'Quiet open-license moving plates: ocean swell, falling rain, drifting cloud decks, and wind in grass.',
     palette: ['#3d5c6c', '#c8834b', '#1b222a'],
-    tags: ['film', 'video', 'loop', 'motion', 'water', 'clouds'],
+    tags: ['film', 'video', 'loop', 'motion', 'water', 'clouds', 'cinema', 'still', 'camera', '16mm'],
     defaultQuery: 'waves clouds rain stream',
   },
   {
     handle: 'print',
     title: 'Print',
-    note: 'Woodblocks, lithographs, flat colour planes, and poster composition.',
+    note: 'Woodblocks, Swiss posters, lithographs, flat ink planes, and unhurried book design.',
     palette: ['#2c4a6b', '#d95436', '#e8d7b5'],
-    tags: ['print', 'woodblock', 'poster', 'lithograph', 'ink', 'paper'],
+    tags: ['print', 'woodblock', 'poster', 'lithograph', 'ink', 'paper', 'editorial', 'design', 'book', 'risograph'],
     defaultQuery: 'woodblock poster lithograph print',
   },
   {
     handle: 'interiors',
     title: 'Interiors',
-    note: 'Quiet rooms, modernist chairs, stained glass, and textile swatches.',
+    note: 'Sunlit studios, bentwood chairs, leaded glass, oak shelving, and woven textile swatches.',
     palette: ['#c9a56b', '#4d6a5c', '#e6dfd1'],
-    tags: ['interiors', 'room', 'chair', 'furniture', 'window', 'textile'],
+    tags: ['interiors', 'room', 'chair', 'furniture', 'window', 'textile', 'studio', 'wood', 'lighting', 'minimal'],
     defaultQuery: 'interior room chair stained glass',
   },
   {
     handle: 'objects',
     title: 'Objects',
-    note: 'Tea bowls, glazed stoneware, metalwork, and vessels shaped for daily use.',
+    note: 'Wheel-thrown tea bowls, glazed stoneware, machined metal, and everyday tools built to outlast trends.',
     palette: ['#9e4e34', '#2c6b64', '#d7cbb9'],
-    tags: ['objects', 'ceramic', 'vessel', 'metalwork', 'craft', 'stoneware'],
+    tags: ['objects', 'ceramic', 'vessel', 'metalwork', 'craft', 'stoneware', 'industrial', 'product', 'pottery', 'tool'],
     defaultQuery: 'ceramic vessel tea bowl stoneware',
   },
   {
     handle: 'nature',
     title: 'Nature',
-    note: 'Water lilies, alpine brooks, botanical plates, pines, and open coast.',
+    note: 'Pressed botanical plates, alpine water, ink-black pines, moss, and quiet northern coastline.',
     palette: ['#3c6b53', '#527894', '#d98a5b'],
-    tags: ['nature', 'botanical', 'water', 'mountain', 'flora', 'landscape'],
+    tags: ['nature', 'botanical', 'water', 'mountain', 'flora', 'landscape', 'coast', 'forest', 'garden', 'moss'],
     defaultQuery: 'botanical water lilies landscape flower',
   },
   {
     handle: 'type',
     title: 'Type',
-    note: 'Type specimens, constructivist geometry, engraved alphabets, and grids.',
+    note: 'Foundry specimens, grotesque alphabets, engraved letterforms, editorial grids, and optical sizing.',
     palette: ['#1e1d1b', '#c9382a', '#efe8da'],
-    tags: ['type', 'typography', 'specimen', 'alphabet', 'lettering', 'grid'],
+    tags: ['type', 'typography', 'specimen', 'alphabet', 'lettering', 'grid', 'serif', 'sans', 'wordmark', 'design'],
     defaultQuery: 'typography specimen alphabet lettering',
   },
 ] as const;
@@ -4029,4 +4029,332 @@ export function createDiscover(d: DiscoverDeps) {
     if (parts.length === 1 && parts[0] === 'media') return handleMediaProxy(req, url);
     return say(404, 'There is nothing at that discovery address.');
   };
+}
+
+// ============================================================================
+// Day-1 Tastemaker Provenance Matching ("Also kept in...")
+// ============================================================================
+
+export interface ProvenanceGarden {
+  handle: string;
+  name: string;
+  slug: string;
+  title: string;
+  cover: string;
+  blockId: string;
+  why: string;
+  url: string;
+  curated?: boolean;
+}
+
+interface TastemakerVoice {
+  garden: GardenHandle;
+  handle: string;
+  name: string;
+  slug: string;
+  title: string;
+  why: string;
+  domains: readonly string[];
+  keywords: readonly string[];
+}
+
+const TASTEMAKER_VOICES: readonly TastemakerVoice[] = [
+  {
+    garden: 'light',
+    handle: 'light',
+    name: 'Ghast Curated',
+    slug: 'light',
+    title: 'Night & Window Light',
+    why: 'Kept for atmospheric light, wet reflections, and low-sun tonal balance.',
+    domains: ['unsplash.com', 'pexels.com', 'magnumphotos.com', 'flickr.com', 'are.na'],
+    keywords: [
+      'light', 'shadow', 'dusk', 'twilight', 'fog', 'mist', 'glow', 'rain', 'window',
+      'sunset', 'sunrise', 'golden', 'amber', 'night', 'neon', 'reflection', 'lantern',
+      'lamp', 'sunlight', 'photo', 'photograph', 'photography', '35mm', 'street', 'atmosphere',
+      'moonlight', 'sky', 'horizon', 'bluehour', 'glare',
+    ],
+  },
+  {
+    garden: 'architecture',
+    handle: 'architecture',
+    name: 'Ghast Curated',
+    slug: 'architecture',
+    title: 'Stone, Concrete & Elevation',
+    why: 'Kept for proportion, material permanence, and civic form.',
+    domains: ['archdaily.com', 'dezeen.com', 'divisare.com', 'wallpaper.com', 'domusweb.it'],
+    keywords: [
+      'architecture', 'architectural', 'facade', 'building', 'brutalist', 'concrete', 'stone',
+      'elevation', 'dome', 'courtyard', 'pavilion', 'stair', 'staircase', 'bridge', 'ironwork',
+      'arch', 'column', 'monolith', 'spatial', 'blueprint', 'tower', 'museum', 'gallery',
+      'ornament', 'civic', 'vault', 'masonry', 'plaster', 'temple',
+    ],
+  },
+  {
+    garden: 'film',
+    handle: 'film',
+    name: 'Ghast Curated',
+    slug: 'film',
+    title: 'Quiet Cinema & Motion',
+    why: 'Kept for patient framing, ambient movement, and unhurried pacing.',
+    domains: ['vimeo.com', 'mubi.com', 'criterion.com', 'letterboxd.com', 'youtube.com', 'youtu.be'],
+    keywords: [
+      'film', 'cinema', 'movie', 'frame', 'still', 'loop', 'motion', 'reel', 'scene',
+      'shot', 'camera', 'lens', 'ocean', 'waves', 'swell', 'clouds', 'wind', 'video',
+      'clip', 'director', 'documentary', '16mm', 'super8', 'cinematography', 'short',
+    ],
+  },
+  {
+    garden: 'print',
+    handle: 'print',
+    name: 'Ghast Curated',
+    slug: 'print',
+    title: 'Print, Poster & Paper',
+    why: 'Kept for flat colour planes, paper grain, and poster composition.',
+    domains: ['printmag.com', 'itsnicethat.com', 'artic.edu', 'clevelandart.org', 'underconsideration.com'],
+    keywords: [
+      'print', 'poster', 'woodblock', 'lithograph', 'risograph', 'riso', 'editorial',
+      'magazine', 'book', 'zine', 'cover', 'layout', 'ink', 'paper', 'etching',
+      'illustration', 'collage', 'graphic', 'artwork', 'painting', 'monograph', 'ukiyo',
+      'screenprint', 'folio', 'catalogue',
+    ],
+  },
+  {
+    garden: 'interiors',
+    handle: 'interiors',
+    name: 'Ghast Curated',
+    slug: 'interiors',
+    title: 'Quiet Rooms & Modernist Craft',
+    why: 'Kept for daylight rooms, honest joinery, and tactile surfaces.',
+    domains: ['cerealmag.com', 'kinfolk.com', 'sightunseen.com', 'remodelista.com', 'architecturaldigest.com'],
+    keywords: [
+      'interior', 'interiors', 'room', 'chair', 'table', 'furniture', 'lighting', 'sofa',
+      'shelf', 'shelving', 'studio', 'living', 'kitchen', 'wood', 'oak', 'linen', 'textile',
+      'rug', 'stained', 'glass', 'minimal', 'warm', 'home', 'apartment', 'cabin', 'bauhaus',
+      'bentwood', 'atelier', 'workspace',
+    ],
+  },
+  {
+    garden: 'objects',
+    handle: 'objects',
+    name: 'Ghast Curated',
+    slug: 'objects',
+    title: 'Daily Vessels & Industrial Form',
+    why: 'Kept for tactile utility, honest materials, and enduring silhouettes.',
+    domains: ['vitra.com', 'core77.com', 'minimalissimo.com', 'muji.com', 'dieter-rams.com'],
+    keywords: [
+      'object', 'objects', 'ceramic', 'ceramics', 'pottery', 'vessel', 'bowl', 'vase',
+      'tea', 'stoneware', 'clay', 'porcelain', 'metal', 'metalwork', 'steel', 'aluminum',
+      'brass', 'industrial', 'product', 'hardware', 'watch', 'tool', 'craft', 'sculpture',
+      'glassware', 'kettle', 'teapot', 'glaze', 'silver', 'toaster', 'rack',
+    ],
+  },
+  {
+    garden: 'nature',
+    handle: 'nature',
+    name: 'Ghast Curated',
+    slug: 'nature',
+    title: 'Botanical Plates & Open Coast',
+    why: 'Kept for organic rhythm, mineral colour, and quiet northern landscapes.',
+    domains: ['kew.org', 'nationalgeographic.com', 'bhl.org'],
+    keywords: [
+      'nature', 'botanical', 'flora', 'flower', 'plant', 'leaf', 'leaves', 'tree', 'pine',
+      'forest', 'mountain', 'alpine', 'water', 'river', 'sea', 'coast', 'garden', 'moss',
+      'landscape', 'field', 'meadow', 'lily', 'lilies', 'bird', 'wild', 'herbarium', 'fern',
+    ],
+  },
+  {
+    garden: 'type',
+    handle: 'type',
+    name: 'Ghast Curated',
+    slug: 'type',
+    title: 'Type Specimens & Lettering',
+    why: 'Kept for optical balance, disciplined grids, and timeless letterforms.',
+    domains: [
+      'fontsinuse.com', 'typewolf.com', 'futurefonts.xyz', 'pangrampangram.com',
+      'klim.co.nz', 'abcdinamo.com', 'colophon-foundry.org', 'commercialtype.com',
+    ],
+    keywords: [
+      'type', 'typography', 'typeface', 'font', 'serif', 'sans', 'mono', 'monospace',
+      'glyph', 'specimen', 'alphabet', 'lettering', 'calligraphy', 'wordmark', 'logotype',
+      'logo', 'brand', 'branding', 'identity', 'grotesque', 'italic', 'kerning', 'grid',
+      'foundry', 'editorial', 'design',
+    ],
+  },
+] as const;
+
+const PROV_STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'onto', 'over', 'under',
+  'about', 'your', 'our', 'their', 'http', 'https', 'www', 'com', 'org', 'net', 'html',
+  'htm', 'php', 'index', 'page', 'post', 'item', 'untitled', 'image', 'file', 'view',
+]);
+
+function canonicalizeProvenanceUrl(raw: string | undefined): { full: string; host: string; pathTokens: string[] } | null {
+  if (!raw || typeof raw !== 'string') return null;
+  let u: URL;
+  try {
+    u = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  const keptParams: [string, string][] = [];
+  for (const [k, v] of u.searchParams.entries()) {
+    const lk = k.toLowerCase();
+    if (lk.startsWith('utm_') || lk === 'ref' || lk === 'fbclid' || lk === 'gclid' || lk.startsWith('mc_')) continue;
+    keptParams.push([k, v]);
+  }
+  keptParams.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+  const pathname = u.pathname.replace(/\/+$/, '') || '';
+  const query = keptParams.length ? `?${new URLSearchParams(keptParams).toString()}` : '';
+  const full = `${host}${pathname}${query}`;
+  const pathTokens = pathname
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(t => t.length >= 3 && !PROV_STOP_WORDS.has(t));
+  return { full, host, pathTokens };
+}
+
+function tokenizeProvenance(text: string): string[] {
+  return text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter(t => t.length >= 3 && !PROV_STOP_WORDS.has(t));
+}
+
+function safeSelfCover(item: DiscoveryItem | undefined): string {
+  if (!item) return '';
+  const candidate = item.kind === 'video' ? (item.posterUrl || item.thumbUrl) : item.thumbUrl;
+  if (!candidate) return '';
+  if (candidate.startsWith('/files/') || candidate.startsWith('/api/discover/media?') || candidate.startsWith('/app/example/')) {
+    return candidate;
+  }
+  return '';
+}
+
+const BUILTIN_BY_GARDEN: ReadonlyMap<GardenHandle, readonly DiscoveryItem[]> = (() => {
+  const m = new Map<GardenHandle, DiscoveryItem[]>();
+  for (const g of STAFF_GARDENS) m.set(g.handle, []);
+  for (const item of BUILTIN_CATALOG) {
+    if (item.garden && m.has(item.garden)) m.get(item.garden)!.push(item);
+  }
+  return m;
+})();
+
+const BUILTIN_CANONICAL_URLS: ReadonlyMap<string, DiscoveryItem> = (() => {
+  const m = new Map<string, DiscoveryItem>();
+  for (const item of BUILTIN_CATALOG) {
+    const c = canonicalizeProvenanceUrl(item.sourceUrl);
+    if (c && !m.has(c.full)) m.set(c.full, item);
+  }
+  return m;
+})();
+
+/**
+ * Matches an item against Ghast's curated Tastemaker Gardens by canonical URL,
+ * source domain, topic keywords, and title/creator overlap so "Also kept in..."
+ * opens meaningful human-curated gardens even on Day 1.
+ * Every returned `cover` is guaranteed to be a `'self'` path or `''`.
+ */
+export function findTastemakerProvenance(opts: {
+  link?: string;
+  title?: string;
+  file?: string;
+  limit?: number;
+}): ProvenanceGarden[] {
+  const limit = Math.max(1, Math.min(8, Math.floor(opts.limit ?? 4)));
+  const parsedUrl = canonicalizeProvenanceUrl(opts.link);
+  const titleTokens = tokenizeProvenance(opts.title ?? '');
+  const allTokens = new Set<string>([...titleTokens, ...(parsedUrl?.pathTokens ?? [])]);
+
+  if (!parsedUrl && allTokens.size === 0) return [];
+
+  const exactItem = parsedUrl ? BUILTIN_CANONICAL_URLS.get(parsedUrl.full) : undefined;
+
+  const scored: { voice: TastemakerVoice; score: number; order: number; matchedItem?: DiscoveryItem }[] = [];
+
+  for (let idx = 0; idx < TASTEMAKER_VOICES.length; idx++) {
+    const voice = TASTEMAKER_VOICES[idx];
+    let score = 0;
+    let bestItem: DiscoveryItem | undefined;
+    let bestItemScore = 0;
+
+    // 1. Exact canonical source URL match in BUILTIN_CATALOG
+    if (exactItem && exactItem.garden === voice.garden) {
+      score += 100;
+      bestItem = exactItem;
+      bestItemScore = 100;
+    }
+
+    // 2. Curated domain affinity
+    if (parsedUrl) {
+      for (const dom of voice.domains) {
+        if (parsedUrl.host === dom || parsedUrl.host.endsWith(`.${dom}`)) {
+          score += 20;
+          break;
+        }
+      }
+    }
+
+    // 3. Keyword & editorial tag overlap
+    if (allTokens.size > 0) {
+      const kwSet = new Set(voice.keywords);
+      for (const tok of allTokens) {
+        if (kwSet.has(tok)) {
+          score += 12;
+        } else if (tok.length >= 5) {
+          for (const kw of voice.keywords) {
+            if (kw.length >= 5 && (kw.startsWith(tok) || tok.startsWith(kw))) {
+              score += 6;
+              break;
+            }
+          }
+        }
+      }
+
+      // 4. Overlap with specific BUILTIN_CATALOG items in this garden
+      const items = BUILTIN_BY_GARDEN.get(voice.garden) ?? [];
+      for (const item of items) {
+        const itemTokens = new Set([
+          ...tokenizeProvenance(item.title),
+          ...tokenizeProvenance(item.creator),
+          ...item.tags.map(t => t.toLowerCase()),
+        ]);
+        let itemHit = 0;
+        for (const tok of allTokens) {
+          if (itemTokens.has(tok)) itemHit += 8;
+        }
+        if (itemHit > bestItemScore) {
+          bestItemScore = itemHit;
+          bestItem = item;
+        }
+      }
+      if (bestItemScore > 0 && bestItemScore < 100) {
+        score += Math.min(24, bestItemScore);
+      }
+    }
+
+    if (score > 0) {
+      scored.push({ voice, score, order: idx, matchedItem: bestItem });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.order - b.order);
+
+  return scored.slice(0, limit).map(({ voice, matchedItem }) => {
+    const fallbackItem = matchedItem ?? BUILTIN_BY_GARDEN.get(voice.garden)?.[0];
+    return {
+      handle: voice.handle,
+      name: voice.name,
+      slug: voice.slug,
+      title: voice.title,
+      cover: safeSelfCover(fallbackItem),
+      blockId: fallbackItem?.id ?? voice.slug,
+      why: voice.why,
+      url: `/explore?garden=${encodeURIComponent(voice.garden)}`,
+      curated: true,
+    };
+  });
 }

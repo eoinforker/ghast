@@ -35,6 +35,7 @@ import { ArenaSheet } from './views/arena';
 import { ImportSheet } from './views/import';
 import { JoinSheet, TeamPage, TeamsPop } from './views/team';
 import { inviteToken } from '../core/teams';
+import { CollabJoinSheet, CollabView, collabInviteToken } from './views/collab';
 import { Board } from './views/board';
 import { Timeline } from './views/timeline';
 import { LibHead, MoreIcon, ProjectHead } from './views/head';
@@ -166,6 +167,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // A team's page, by its id; and an invitation link that arrived with the address (#join=…), to be said before anything is joined.
   const [teamOpen, setTeamOpen] = useState<string | null>(null);
   const [joinLink, setJoinLink] = useState<string | null>(() => inviteToken(location.hash) ? location.hash : null);
+  const [collabId, setCollabId] = useState<string | null>(null);
+  const [collabJoinToken, setCollabJoinToken] = useState<string | null>(() => collabInviteToken(location.search, location.hash));
   const [where, setWhere] = useState<Where>(linked ?? { at: 'explore' });
   const [exploreInit, setExploreInit] = useState<ExploreInit | null>(null);
   const exploreSeq = useRef(0);
@@ -241,8 +244,10 @@ export function App({ initialRoute }: { initialRoute: string }) {
   }, [!!state]);
 
   useEffect(() => ghast.on('route', (r: string) => {
+    const collabTok = collabInviteToken('', r);
+    if (collabTok) { setCollabJoinToken(collabTok); return; }
     const link = routeLink(r);
-    if (link) { setFound(null); setPalette(null); setSheet(null); setSettings(false); setPop(null); setFocus(null); setRoom(null); setWhere(link); setLib('people'); setView('home'); }
+    if (link) { setCollabId(null); setFound(null); setPalette(null); setSheet(null); setSettings(false); setPop(null); setFocus(null); setRoom(null); setWhere(link); setLib('people'); setView('home'); }
   }), []);
   // What the menu bar hands over (a Mac's takes these keys before the page sees them): Settings, and undo, redo and
   // select all, which mean text in a field and blocks anywhere else. Outside a field they are replayed as the key.
@@ -283,7 +288,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'f') { e.preventDefault(); setFocus(null); setFound(null); setTimeout(() => search.current?.focus(), 30); }
       if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); setPop(null); setMenu(null); setSettings(true); return; }
       if (layered()) return; // a menu or popover is open: its keys are its own
-      if (!typing && !focus && !e.metaKey && !e.ctrlKey && !e.altKey && e.key >= '1' && e.key <= '3') { setFound(null); setView('project'); setTab((['blocks', 'board', 'timeline'] as Tab[])[Number(e.key) - 1]); }
+      if (!typing && !focus && !e.metaKey && !e.ctrlKey && !e.altKey && e.key >= '1' && e.key <= '3') { setCollabId(null); setFound(null); setView('project'); setTab((['blocks', 'board', 'timeline'] as Tab[])[Number(e.key) - 1]); }
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
       // / goes to search, as on the web: the field in the bar, or Search itself where there is no field.
       if (e.key === '/' && !focus && !found) { e.preventDefault(); if (search.current && search.current.offsetParent) search.current.focus(); else openPalette(); return; }
@@ -291,7 +296,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       if (e.key === '?') { e.preventDefault(); setKeys(true); return; }
       const k = e.key.toLowerCase();
       if (Date.now() - goKey.current < 1200 && 'lpry'.includes(k)) {
-        goKey.current = 0; e.preventDefault(); setFound(null); setFocus(null);
+        goKey.current = 0; e.preventDefault(); setCollabId(null); setFound(null); setFocus(null);
         if (k === 'p') setView('project');
         else if (k === 'y') setSettings(true);
         else { setLib(k === 'r' ? 'shared' : 'projects'); setRoom(null); setView('home'); }
@@ -302,12 +307,12 @@ export function App({ initialRoute }: { initialRoute: string }) {
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [focus, pop, onboarded, !!palette, settings, sheet, keys, view, !!found]);
-  useEffect(() => { setFound(null); selection.clear(); }, [view, tab, lib, room, project]);
+  useEffect(() => { setFound(null); selection.clear(); }, [view, tab, lib, room, project, collabId]);
 
   // The dock floats on a strip of its own at the foot of the window (look.css): the page scrolls above it, so nothing
   // is ever under it and it never needs to step aside.
   // A toast belongs to the screen it was said on: changing screen clears it.
-  useEffect(() => { toastIs.clear(); }, [view, tab, lib, room, project, !!focus, settings, teamOpen, where]);
+  useEffect(() => { toastIs.clear(); }, [view, tab, lib, room, project, collabId, !!focus, settings, teamOpen, where]);
 
   // A phone has its own bar: four places with their names, and the add button floating over the page (MOBILE-REFERENCE.md).
   const phone = usePhone(onWeb);
@@ -408,7 +413,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // you were. The address follows what is on screen; going Back or opening an address puts that on screen.
   const routeNow: Route = !state ? { at: 'none' } : settings ? { at: 'settings' } : focus ? { at: 'item', id: focus }
     : found ? { at: 'search', ...(found.q.trim() ? { q: found.q.trim() } : {}), ...(found.color ? { color: found.color } : {}) }
-    : view === 'home' ? (lib === 'rooms' && room ? { at: 'room', room } : lib === 'rooms' || lib === 'shared' ? { at: 'shared' } : lib === 'people' ? { at: 'shared', people: true } : { at: 'library', lib })
+    : collabId ? { at: 'collab', id: collabId }
+    : view === 'home' ? (lib === 'rooms' && room ? { at: 'room', room } : lib === 'rooms' || lib === 'shared' ? { at: 'shared', ...(where.at === 'following' && where.sub === 'activity' ? { activity: true } : {}) } : lib === 'people' ? { at: 'shared', people: true } : { at: 'library', lib })
     : current ? { at: 'project', project: current, view: tab } : { at: 'none' };
   const routePath = pathOf(routeNow);
   const stateNow = useRef(state); stateNow.current = state;
@@ -424,9 +430,17 @@ export function App({ initialRoute }: { initialRoute: string }) {
     if (r.at === 'settings') return;
     if (r.at === 'item') { if (s.entries.some(e => e.id === r.id)) setFocusNow(r.id); else setFocusNow(null); return; }
     setFocusNow(null); selection.clear();
+    if (r.at === 'collab') { setRoom(null); setCollabId(r.id); return; }
+    setCollabId(null);
     if (r.at === 'search') { setFound({ q: r.q ?? '', scope: null, ...(r.color ? { color: r.color } : {}), seq: ++findSeq.current }); return; }
     if (r.at === 'library') { setRoom(null); setLibNow((LIB_VIEWS as string[]).includes(r.lib) && r.lib !== 'shared' && r.lib !== 'rooms' && r.lib !== 'people' ? r.lib as LibView : 'projects'); setViewNow('home'); }
-    else if (r.at === 'shared') { setRoom(null); if (r.people) { setLibNow('people'); setWhere(w => w.at === 'explore' || w.at === 'following' ? { at: 'me' } : w); } else { setLibNow('shared'); setWhere(w => w.at === 'explore' || w.at === 'following' ? w : { at: 'explore' }); } setViewNow('home'); }
+    else if (r.at === 'shared') {
+      setRoom(null);
+      if (r.activity) { setLibNow('shared'); setWhere({ at: 'following', sub: 'activity' }); }
+      else if (r.people) { setLibNow('people'); setWhere(w => w.at === 'explore' || w.at === 'following' ? { at: 'me' } : w); }
+      else { setLibNow('shared'); setWhere(w => w.at === 'explore' || w.at === 'following' ? w : { at: 'explore' }); }
+      setViewNow('home');
+    }
     else if (r.at === 'room') { setRoom(r.room); setLibNow('rooms'); setViewNow('home'); }
     else if (r.at === 'project') {
       if (!s.projects.some(p => p.name === r.project)) { setRoom(null); setLibNow('projects'); setViewNow('home'); return; }
@@ -584,7 +598,17 @@ export function App({ initialRoute }: { initialRoute: string }) {
   });
   if (!state) return <SkeletonApp />;
 
-  const open = (name: string) => { setFound(null); setProject(name); setView('project'); setTab('blocks'); setFocus(null); selection.clear(); setQuery(''); setPop(null); call('saveSettings', { currentProject: name }); };
+  const open = (name: string) => { setCollabId(null); setFound(null); setProject(name); setView('project'); setTab('blocks'); setFocus(null); selection.clear(); setQuery(''); setPop(null); call('saveSettings', { currentProject: name }); };
+  const openCollab = (id: string) => { setFound(null); setFocus(null); setRoom(null); setPop(null); setSettings(false); setSheet(null); selection.clear(); setCollabId(id); };
+  const clearCollabJoinUrl = () => {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('join');
+      u.searchParams.delete('collab');
+      const nextHash = /^#(?:collab|join)=gcol_/.test(u.hash) ? '' : u.hash;
+      history.replaceState(history.state, '', u.pathname + (u.searchParams.toString() ? `?${u.searchParams.toString()}` : '') + nextHash);
+    } catch { /* ignore */ }
+  };
   // A new collection by name. Some names can't be one (they start with @, or are words like "constructor"); say so rather than open nothing.
   const start = async (name: string) => {
     const n = name.replace(/\s+/g, ' ').trim();
@@ -651,7 +675,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const mode: DocMode = canFront && !web ? state.settings.mode : 'off';
   const update = updateRow(state.update);
   // Your own page: from the me menu, the palette and Settings. It is there with or without an account.
-  const toMyPage = () => { localStorage.setItem(SHELF_SEEN, String(shelf.length)); setFound(null); setPalette(null); setSettings(false); setPop(null); setFocus(null); setRoom(null); setWhere({ at: 'me' }); setLib('people'); setView('home'); };
+  const toMyPage = () => { localStorage.setItem(SHELF_SEEN, String(shelf.length)); setCollabId(null); setFound(null); setPalette(null); setSettings(false); setPop(null); setFocus(null); setRoom(null); setWhere({ at: 'me' }); setLib('people'); setView('home'); };
   const shelf = keepsakesFrom(state.settings.keepsakes), shelfNew = shelf.length > (Number(localStorage.getItem(SHELF_SEEN)) || 0);
   const set = (patch: Partial<ViewOptions>) => {
     if (patch.sort && view === 'project' && current) userSort.current.set(current, patch.sort);
@@ -905,8 +929,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const menuEntry = menu ? state.entries.find(e => e.id === menu.id) : null;
 
   const commands = (): Cmd[] => {
-    const mac = state.platform === 'darwin', go = (t: Tab) => () => { setFound(null); setView('project'); setTab(t); setFocus(null); };
-    const lib_ = (v: LibView) => () => { setFound(null); setLib(v); setRoom(null); setView('home'); setFocus(null); if (v === 'shared') setWhere({ at: 'explore' }); };
+    const mac = state.platform === 'darwin', go = (t: Tab) => () => { setCollabId(null); setFound(null); setView('project'); setTab(t); setFocus(null); };
+    const lib_ = (v: LibView) => () => { setCollabId(null); setFound(null); setLib(v); setRoom(null); setView('home'); setFocus(null); if (v === 'shared') setWhere({ at: 'explore' }); };
     const counts = new Map<string, number>(); for (const e of state.entries) counts.set(e.project, (counts.get(e.project) ?? 0) + 1);
     const blocks = (n: number) => n ? `${n} item${n === 1 ? '' : 's'}` : 'Empty';
     const VIEW_NAMES: [Tab, string][] = [['blocks', 'Grid'], ['board', 'Board'], ['timeline', 'Timeline']];
@@ -923,10 +947,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
     })();
     return [
       ...state.projects.filter(p => !p.archived).map((p): Cmd => ({ id: 'project:' + p.name, kind: 'project', title: p.name, sub: blocks(counts.get(p.name) ?? 0) + (p.name === state.settings.currentProject ? ' · saves land here' : ''), words: 'collection ' + (p.about ?? ''), run: () => open(p.name) })),
-      ...rooms.map((r): Cmd => ({ id: 'room:' + r.id, kind: 'room', title: r.title, sub: blocks(r.ids.length), words: 'shared collection ' + (r.note ?? ''), run: () => { setFound(null); setRoom(r.id); setLib('rooms'); setView('home'); setFocus(null); } })),
+      ...rooms.map((r): Cmd => ({ id: 'room:' + r.id, kind: 'room', title: r.title, sub: blocks(r.ids.length), words: 'shared collection ' + (r.note ?? ''), run: () => { setCollabId(null); setFound(null); setRoom(r.id); setLib('rooms'); setView('home'); setFocus(null); } })),
       ...(current ? VIEW_NAMES.map(([id, name]): Cmd => ({ id: 'view:' + id, kind: 'view', title: name, sub: current, hint: id === 'blocks' ? '1' : id === 'board' ? '2' : '3', words: 'view tab ' + (id === 'board' ? 'canvas arrange' : ''), run: go(id) })) : []),
       ...PLACES.map(([id, name, words]): Cmd => ({ id: 'lib:' + id, kind: 'view', title: name, sub: id === 'shared' ? undefined : 'Library', words, run: lib_(id) })),
-      { id: 'lib:following', kind: 'view', title: 'Following', sub: 'Explore', words: 'following people feed updates', run: () => { setFound(null); setRoom(null); setPop(null); setFocus(null); setWhere({ at: 'following' }); setLib('shared'); setView('home'); } },
+      { id: 'lib:activity', kind: 'view', title: 'Activity', sub: 'Following', words: 'activity collaborators connections updates notifications', run: () => { setCollabId(null); setFound(null); setRoom(null); setPop(null); setFocus(null); setWhere({ at: 'following', sub: 'activity' }); setLib('shared'); setView('home'); } },
+      { id: 'lib:following', kind: 'view', title: 'Following', sub: 'Explore', words: 'following people feed updates', run: () => { setCollabId(null); setFound(null); setRoom(null); setPop(null); setFocus(null); setWhere({ at: 'following', sub: 'following' }); setLib('shared'); setView('home'); } },
       ...(web ? [] : [{ id: 'do:capture', kind: 'action' as const, title: 'Capture an area', icon: I.camera, hint: state.gesture, words: 'screenshot shoot grab picture', run: () => call('shoot') },
         { id: 'do:record', kind: 'action' as const, title: 'Record an area', icon: I.rec, words: 'film video screen recording', run: () => call('record') }]),
       { id: 'do:image-search', kind: 'action', title: 'Search by image', icon: I.camera, words: 'visual image photo match colour similar upload', run: () => { setTopbarColorOpen(false); topbarImgInputRef.current?.click(); } },
@@ -998,11 +1023,11 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const inbox = names.includes('Inbox') ? 'Inbox' : state.settings.currentProject;
   const mine = view === 'home' && lib === 'people' && where.at === 'me';
   // Four places: Library (a collection is in it), Search, Explore and You.
-  const here = palette || found ? 'search' : pop === 'me' || mine ? 'you' : view === 'home' && (lib === 'rooms' || lib === 'shared' || lib === 'people') ? 'shared' : 'library';
-  const toShared = () => { setFound(null); setFocus(null); setRoom(null); setPop(null); setWhere({ at: 'explore' }); setLib('shared'); setView('home'); };
+  const here = palette || found ? 'search' : pop === 'me' || mine ? 'you' : !collabId && view === 'home' && (lib === 'rooms' || lib === 'shared' || lib === 'people') ? 'shared' : 'library';
+  const toShared = () => { setCollabId(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setWhere({ at: 'explore' }); setLib('shared'); setView('home'); };
   const toExploreColors = () => { setExploreInit({ colorOpen: true, seq: ++exploreSeq.current }); toShared(); };
   const toSearch = () => { setPop(null); setMenu(null); openFind('', view === 'project' ? current : null); };
-  const openLibrary = (which: LibView = 'projects') => { setFound(null); setFocus(null); setRoom(null); setPop(null); setLib(which); setView('home'); };
+  const openLibrary = (which: LibView = 'projects') => { setCollabId(null); setFound(null); setFocus(null); setRoom(null); setPop(null); setLib(which); setView('home'); };
 
   const everything = lib !== 'blocks' ? '' : (() => {
     const mine = state.entries.filter(e => !e.example), all = mine.length ? mine : state.entries;
@@ -1013,7 +1038,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const recentNames = (() => { const at = new Map<string, string>(); for (const e of state.entries) if (!e.example && (at.get(e.project) ?? '') < e.createdAt) at.set(e.project, e.createdAt); return names.filter(n => !state.projects.find(p => p.name === n)?.example).sort((x, y) => (at.get(y) ?? '').localeCompare(at.get(x) ?? '')).slice(0, 6); })();
   const toLibrary = () => openLibrary('projects');
   // The grid's filter is there wherever the grid has items.
-  const gridShown = !found && ((view === 'project' && tab === 'blocks' && entries.length > 0) || (view === 'home' && lib === 'blocks' && state.entries.length > 0));
+  const gridShown = !found && !collabId && ((view === 'project' && tab === 'blocks' && entries.length > 0) || (view === 'home' && lib === 'blocks' && state.entries.length > 0));
   const shownCount = view === 'project' && (tab === 'blocks' || tab === 'board') ? applyFilter(entries, viewWithColor, { board: state.themes[current ?? ''], only: viewWithColor.only?.ids }).length : 0;
   const libFacts = (() => {
     const mineE = state.entries.filter(e => !e.example), all = mineE.length ? mineE : state.entries;
@@ -1023,8 +1048,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'Everything', recap: 'Monthly recap', shared: 'Explore', rooms: 'Explore', people: 'Explore' };
   const libTitle = LIB_NAME[lib] ?? 'Library';
   const libHead = <LibHead title={lib === 'blocks' || lib === 'recap' ? 'Library' : libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : undefined} />;
-  const goLib = (id: LibView) => { setFound(null); setLib(id); setRoom(null); };
-  const goTab = (id: Tab) => { setTab(id); setFound(null); };
+  const goLib = (id: LibView) => { setCollabId(null); setFound(null); setLib(id); setRoom(null); };
+  const goTab = (id: Tab) => { setCollabId(null); setTab(id); setFound(null); };
   const projectTabs = (
     <nav className="tabs" aria-label="Collection views">
       {TABS.map(t => <button key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => goTab(t.id)}>{t.name}</button>)}
@@ -1110,10 +1135,14 @@ export function App({ initialRoute }: { initialRoute: string }) {
         {/* Where you are, small: the way back to the library and the place's name. The collection's name switches collection. */}
         <nav className="crumbs" aria-label="Where you are">
           {phone
-            ? ((view === 'home' && (lib === 'projects' || lib === 'blocks' || lib === 'shared')) || found)
+            ? collabId && !found
+              ? <button className="crumb-back" onClick={toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />Library</button>
+              : ((view === 'home' && (lib === 'projects' || lib === 'blocks' || lib === 'shared')) || found)
               ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
               : <button className="crumb-back" onClick={view === 'home' && (lib === 'rooms' || lib === 'people') ? toShared : toLibrary}><Icon d="M10 3.5 5.5 8l4.5 4.5" size={14} />{view === 'home' && (lib === 'rooms' || lib === 'people') ? 'Explore' : 'Library'}</button>
             : found ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
+            : collabId
+              ? <><button onClick={toLibrary}>Library</button><i aria-hidden>/</i><span className="crumb-here">Shared collection</span></>
             : view === 'home' && !openRoom && (lib === 'projects' || lib === 'blocks' || lib === 'shared')
               ? <span className="crumb-here crumb-brand"><Mark size={16} />Ghast</span>
             : view === 'home' && (lib === 'shared' || lib === 'rooms' || lib === 'people')
@@ -1224,7 +1253,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
         <div className="tools">
           {showSync && <span className={`sync-pill${syncBusy ? ' busy' : ' off'}`} title={statusLine(state.sync) || (syncBusy ? 'Syncing' : 'Offline')} role="status" aria-live="polite"><span>{syncBusy ? 'Syncing…' : 'Offline'}</span></span>}
           {gridShown && <button className={`filter-btn ${pop === 'view' ? 'on' : ''}`} onClick={() => setPop(pop === 'view' ? null : 'view')} title="Filter and sort" aria-label={`Filter and sort: ${filterLabel(opts)}`} aria-haspopup="dialog" aria-expanded={pop === 'view'}><Icon d="M2 4.500h12M4.500 8h7M6.500 11.500h3" size={15} /><span>{filterLabel(opts)}</span></button>}
-          {view === 'project' && meta && <button className={`icon more ${pop === 'project' ? 'on' : ''}`} onClick={() => setPop(pop === 'project' ? null : 'project')} title="Collection options" aria-label={`${current}: settings and actions`} aria-haspopup="menu" aria-expanded={pop === 'project'}><Icon d={I.more} /></button>}
+          {!collabId && view === 'project' && meta && <button className={`icon more ${pop === 'project' ? 'on' : ''}`} onClick={() => setPop(pop === 'project' ? null : 'project')} title="Collection options" aria-label={`${current}: settings and actions`} aria-haspopup="menu" aria-expanded={pop === 'project'}><Icon d={I.more} /></button>}
         </div>
       </header>
       <input
@@ -1242,8 +1271,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
       />
 
       <main className="main" onPointerDown={gridDown}>
-        {found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} baseUrl={onWeb ? '' : (state.account?.url || state.serviceURL || '')} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} onColor={color => setFound(f => f && { ...f, color })} onOpenProfile={handle => { setFound(null); setQuery(''); setView('home'); setLib('people'); setWhere({ at: 'person', handle }); }} onOpenGarden={(handle, slug) => { setFound(null); setQuery(''); setView('home'); setLib('people'); setWhere({ at: 'room', handle, slug }); }} onOpenExplore={qText => { setFound(null); setQuery(''); setExploreInit({ q: qText, seq: ++exploreSeq.current }); setView('home'); setLib('shared'); setWhere({ at: 'explore' }); }} /></div>
-        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && lib !== 'shared' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} onSettings={() => setSettings(true)} exploreInit={exploreInit} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} showWhys={showWhys} onProject={open} onOpen={openEntry} onMenu={openMenu} onRemoveExamples={removeExamples} onNew={start} onNewSheet={() => setSheet('newCollection')} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onReorderProjects={reorderProjects} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
+        {found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} baseUrl={onWeb ? '' : (state.account?.url || state.serviceURL || '')} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} onColor={color => setFound(f => f && { ...f, color })} onOpenProfile={handle => { setCollabId(null); setFound(null); setQuery(''); setView('home'); setLib('people'); setWhere({ at: 'person', handle }); }} onOpenGarden={(handle, slug) => { setCollabId(null); setFound(null); setQuery(''); setView('home'); setLib('people'); setWhere({ at: 'room', handle, slug }); }} onOpenExplore={qText => { setCollabId(null); setFound(null); setQuery(''); setExploreInit({ q: qText, seq: ++exploreSeq.current }); setView('home'); setLib('shared'); setWhere({ at: 'explore' }); }} /></div>
+        : collabId ? <div className="content" key={'collab:' + collabId}><CollabView id={collabId} state={state} onBack={toLibrary} onOpenGarden={(handle, slug) => { setCollabId(null); setView('home'); setLib('people'); setWhere({ at: 'room', handle, slug }); }} onOpenPerson={handle => { setCollabId(null); setView('home'); setLib('people'); setWhere({ at: 'person', handle }); }} onAccount={() => setSheet('account')} toast={toast} phone={phone} /></div>
+        : view === 'home' ? <div className="content" key="lib">{lib !== 'people' && lib !== 'shared' && !openRoom && libHead}{libTabs}<Home state={state} where={where} go={w => { setWhere(w); if (w.at !== 'explore' && w.at !== 'following' && lib === 'shared') setLib('people'); }} onAccount={() => setSheet('account')} onSettings={() => setSettings(true)} exploreInit={exploreInit} frame={state.settings.frame} view={lib} setView={setLib} rooms={rooms} saveRooms={saveRooms} room={room} setRoom={setRoom} toast={toast} entries={state.entries} projects={state.projects} query={query} opts={opts} showWhys={showWhys} onProject={open} onOpen={openEntry} onOpenCollab={openCollab} onMenu={openMenu} onRemoveExamples={removeExamples} onNew={start} onNewSheet={() => setSheet('newCollection')} inbox={inbox} onRecap={() => goLib('recap')} onRenameProject={rename} onDeleteProject={async name => { await call('removeProject', name); if (project === name) setProject(null); toast(`${name} deleted`); }} onShareProject={name => { setProject(name); setSheet('share'); }} onReorderProjects={reorderProjects} onSaveOpenWork={saveOpenWork} /></div> : current && meta && (
           <div className="content" key={current}>
             <ProjectHead
               meta={meta}
@@ -1435,20 +1465,32 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {!focused && <SelBar phone={onPhone} current={current} entries={state.entries} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onAddTo={ids => setAddToIds(ids)} onCombine={combineIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
 
       {focused && <Focus entry={focused} list={focusList} thread={focusThread} all={state.entries} board={reconcileBoard(safeBoardFor(focused.project), focusEntries)} projects={names} rooms={rooms} saveRooms={saveRooms}
-        onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
+        handle={state.account?.handle}
+        onRoom={id => { setCollabId(null); setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
+        onOpenGarden={(handle, slug) => { setFocus(null); setCollabId(null); setFound(null); setRoom(null); setView('home'); setLib('people'); setWhere({ at: 'room', handle, slug }); }}
         onClose={() => setFocus(null)} onGo={setFocus} toast={toast} did={did}
         meta={state.projects.find(p => p.name === focused.project)} frame={state.settings.frame} frameFirst={frameFirst} whyFirst={whyFirst}
         onAddTo={id => setAddToIds([id])} onColor={hex => openFind('', current, hex)} onFind={q => { setFocus(null); openFind(q, null); }}
         onDelete={id => { setFocus(null); removeIDs([id]); }} onMove={(id, to) => moveIDs([id], to)}
         onProject={name => { open(name); }} />}
       {palette && <Palette key={palette.n} cmds={commands()} names={state.projects.map(p => p.name)} rooms={rooms.map(r => r.title)} mac={state.platform === 'darwin'} start={palette.start}
-        onNew={(what, name) => { if (what === 'project') start(name); else { const made = addRoom(rooms, name); saveRooms(made.rooms); setRoom(made.room.id); setLib('rooms'); setView('home'); setFocus(null); toast(`Made a shared collection: ${made.room.title}`); } }}
+        onNew={(what, name) => { if (what === 'project') start(name); else { const made = addRoom(rooms, name); saveRooms(made.rooms); setCollabId(null); setRoom(made.room.id); setLib('rooms'); setView('home'); setFocus(null); toast(`Made a shared collection: ${made.room.title}`); } }}
         onFind={q => openFind(q, null)} onClose={() => setPalette(null)} />}
       {keys && <Keys mac={state.platform === 'darwin'} web={onWeb} onClose={() => setKeys(false)} />}
       {menu && menuEntry && <ContextMenu at={menu} items={menuFor(menuEntry)} onClose={() => setMenu(null)} />}
       {settings && <SettingsPage state={state} onClose={() => setSettings(false)} toast={toast} onAccount={() => setSheet('account')} onArena={() => { setSettings(false); setSheet('arena'); }} onImport={() => { setSettings(false); setSheet('import'); }} onExtension={() => { setSettings(false); setSheet('extension'); }} onProfile={toMyPage} onEverything={() => { setSettings(false); openLibrary('blocks'); }} onTeam={id => { setSettings(false); setTeamOpen(id); }} />}
       {teamOpen && <TeamPage key={teamOpen} state={state} id={teamOpen} onClose={() => setTeamOpen(null)} onSwitch={setTeamOpen} toast={toast} />}
       {joinLink && state.account && <JoinSheet state={state} link={joinLink} onClose={() => { setJoinLink(null); history.replaceState(null, '', location.pathname + location.search); }} onJoined={id => { setJoinLink(null); history.replaceState(null, '', location.pathname + location.search); setTeamOpen(id); }} toast={toast} />}
+      {collabJoinToken && (
+        <CollabJoinSheet
+          token={collabJoinToken}
+          state={state}
+          onClose={() => { setCollabJoinToken(null); clearCollabJoinUrl(); }}
+          onJoined={id => { setCollabJoinToken(null); clearCollabJoinUrl(); openCollab(id); }}
+          onAccount={() => setSheet('account')}
+          toast={toast}
+        />
+      )}
       {sheet === 'newCollection' && (
         <NewCollectionSheet
           existing={state.projects.map(p => p.name)}
@@ -1486,7 +1528,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {sheet === 'account' && <AccountSheet state={state} onClose={() => setSheet(null)} toast={toast} />}
       {sheet === 'arena' && <ArenaSheet state={state} project={view === 'project' ? current : null} onClose={() => setSheet(null)} onOpen={name => open(name)} toast={toast} />}
       {sheet === 'import' && <ImportSheet project={view === 'project' && current ? current : inbox ?? 'Inbox'} projects={state.projects.filter(p => !p.archived && !p.example).map(p => p.name)} onDone={name => open(name)} onClose={() => setSheet(null)} toast={toast} />}
-      {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
+      {(sheet === 'project' || sheet === 'share') && meta && <ProjectSheet key={sheet} sharing={sheet === 'share'} onAccount={() => setSheet('account')} onOpenCollab={openCollab} project={meta} state={state} count={entries.length} onClose={() => setSheet(null)} toast={toast} onRename={to => rename(meta.name, to)} onDeleted={() => { setSheet(null); setProject(null); setFocus(null); setView('home'); setLib('projects'); toast(`${meta.name} deleted`); }} />}
       {dropping && <div className="dropzone" role="status"><div>Drop to bring into <b>{current}</b></div></div>}
       <GridLayer entries={state.entries} projects={names} rooms={rooms} current={current} onOpen={id => setFocus(id)} />
       {welcome && <FirstRun state={state} welcome={false} onExplore={() => firstDone(null, false, 'explore')} onImport={() => firstDone(null, false, 'import')} onDone={p => firstDone(p)} />}

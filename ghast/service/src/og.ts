@@ -54,6 +54,49 @@ class Canvas {
       if (cover > 0) this.set(x, y, c, cover);
     }
   }
+  /** A rounded rectangle with anti-aliased corners. */
+  roundedRect(x: number, y: number, w: number, h: number, r: number, c: RGB, a = 1) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+    const x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h));
+    for (let py = y0; py < y1; py++) {
+      for (let px = x0; px < x1; px++) {
+        const cx = px + 0.5, cy = py + 0.5;
+        let dx = 0, dy = 0;
+        if (cx < x + rad) dx = x + rad - cx;
+        else if (cx > x + w - rad) dx = cx - (x + w - rad);
+        if (cy < y + rad) dy = y + rad - cy;
+        else if (cy > y + h - rad) dy = cy - (y + h - rad);
+        if (dx === 0 || dy === 0) {
+          this.set(px, py, c, a);
+        } else {
+          const d = Math.hypot(dx, dy);
+          const cover = Math.max(0, Math.min(1, rad - d + 0.5));
+          if (cover > 0) this.set(px, py, c, a * cover);
+        }
+      }
+    }
+  }
+  /** Draws the Ghast ghost silhouette + two eyes cleanly at (x, y) inside a size x size box. */
+  ghost(x: number, y: number, size: number, fg: RGB, bg: RGB) {
+    const cx = x + size * 0.5;
+    const headR = size * 0.36;
+    const headCy = y + size * 0.42;
+    this.disc(cx, headCy, headR, fg);
+    this.rect(Math.round(cx - headR), Math.round(headCy), Math.round(headR * 2), Math.round(size * 0.38), fg);
+    // Scalloped hem: three rounded lobes along the foot.
+    const lobeR = headR / 3;
+    const lobeY = headCy + size * 0.38;
+    for (let k = -1; k <= 1; k++) this.disc(cx + k * lobeR * 2, lobeY, lobeR, fg);
+    // Two calm upright eyes punched out in background colour.
+    const eyeRx = Math.max(2, size * 0.068);
+    const eyeCy = headCy + size * 0.02;
+    for (const side of [-1, 1]) {
+      const ex = cx + side * size * 0.135;
+      this.disc(ex, eyeCy - eyeRx * 0.3, eyeRx, bg);
+      this.disc(ex, eyeCy + eyeRx * 0.3, eyeRx, bg);
+    }
+  }
   /** Sets words in the bitmap face, `scale` pixels to a dot. Returns how wide they were. */
   text(x: number, y: number, words: string, scale: number, c: RGB, a = 1): number {
     let at = x;
@@ -64,6 +107,16 @@ class Canvas {
       at += 6 * scale;
     }
     return at - x - scale;
+  }
+  /** Draws a pill with centered text and returns its total width. */
+  pill(x: number, y: number, label: string, scale: number, bg: RGB, fg: RGB, padX = 24, padY = 14): number {
+    const tw = width(label, scale);
+    const th = 7 * scale;
+    const pw = tw + padX * 2;
+    const ph = th + padY * 2;
+    this.roundedRect(x, y, pw, ph, ph / 2, bg);
+    this.text(Math.round(x + padX), Math.round(y + padY), label, scale, fg);
+    return pw;
   }
 }
 const width = (words: string, scale: number) => Math.max(0, words.length * 6 * scale - scale);
@@ -106,6 +159,226 @@ export async function png(px: Uint8Array, w = W, h = H): Promise<Uint8Array> {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let at = 0; for (const p of parts) { out.set(p, at); at += p.length; }
   return out;
+}
+
+// Warm Paper + Studio Ink + Signal Green palette for Ghast OG cards.
+const PAPER: RGB = [251, 251, 249];     // #FBFBF9
+const RAISED: RGB = [244, 244, 241];    // #F4F4F1
+const INK: RGB = [18, 18, 18];          // #121212
+const INK_MUTED: RGB = [104, 102, 97];  // #686661
+const LINE: RGB = [226, 224, 218];      // #E2E0DA
+const ACCENT: RGB = [12, 122, 87];      // #0C7A57
+const WHITE: RGB = [255, 255, 255];
+
+const blend = (a: RGB, b: RGB, t: number): RGB => [
+  Math.round(a[0] * (1 - t) + b[0] * t),
+  Math.round(a[1] * (1 - t) + b[1] * t),
+  Math.round(a[2] * (1 - t) + b[2] * t),
+];
+
+function drawGalleryTriptych(cv: Canvas, x: number, y: number, w: number, h: number, seed: string) {
+  const c0 = parseHex(coverOf({ seed }).fill);
+  const c1 = parseHex(coverOf({ seed: `${seed}:b` }).fill);
+  const c2 = parseHex(coverOf({ seed: `${seed}:c` }).fill);
+  const gap = 8;
+  const leftW = Math.round((w - gap) * 0.58);
+  const rightW = w - gap - leftW;
+  const rightH = Math.round((h - gap) * 0.5);
+  // Subtle mat frame
+  cv.roundedRect(x - 10, y - 10, w + 20, h + 20, 22, RAISED);
+  // 60/40 asymmetrical gallery triptych
+  cv.roundedRect(x, y, leftW, h, 14, c0);
+  cv.roundedRect(x + leftW + gap, y, rightW, rightH, 14, blend(c1, PAPER, 0.16));
+  cv.roundedRect(x + leftW + gap, y + rightH + gap, rightW, h - rightH - gap, 14, blend(c2, PAPER, 0.24));
+  // Subtle geometric editorial accents inside the plates
+  cv.disc(x + leftW * 0.5, y + h * 0.52, Math.min(leftW, h) * 0.22, PAPER, 0.22);
+  cv.roundedRect(x + leftW + gap + 22, y + 22, Math.max(24, rightW - 44), Math.max(12, Math.round(rightH * 0.22)), 6, PAPER, 0.32);
+  cv.disc(x + leftW + gap + rightW * 0.5, y + rightH + gap + (h - rightH - gap) * 0.5, Math.min(rightW, rightH) * 0.24, INK, 0.12);
+}
+
+function drawPaperBase(cv: Canvas) {
+  cv.rect(0, 0, W, H, PAPER);
+  // Subtle architectural corner framing inset on Warm Paper
+  cv.rect(40, 40, W - 80, 1, LINE);
+  cv.rect(40, H - 41, W - 80, 1, LINE);
+}
+
+function plural(n: number, one: string): string {
+  return `${n} ${one}${n === 1 ? '' : 'S'}`;
+}
+
+export interface OgRoomInput {
+  handle: string;
+  name: string;
+  slug: string;
+  title: string;
+  note?: string;
+  count: number;
+  what?: string;
+  covers?: string[];
+}
+
+export interface OgProfileInput {
+  handle: string;
+  name: string;
+  bio?: string;
+  roomCount: number;
+  rooms?: { title: string; slug: string; count?: number }[];
+  place?: string;
+}
+
+export interface OgJoinInput {
+  token?: string;
+  valid?: boolean;
+  already?: boolean;
+  isOwner?: boolean;
+  room: {
+    id?: string;
+    handle: string;
+    name: string;
+    slug: string;
+    title: string;
+    note?: string;
+    count: number;
+    covers?: string[];
+    collaboratorCount?: number;
+    ownerPicture?: string;
+  };
+}
+
+/** Dynamic 1200x630 Warm Paper OG card for a public or collaborative collection. */
+export async function roomOgPNG(r: OgRoomInput, collaborators?: { handle: string; name: string }[]): Promise<Uint8Array> {
+  const cv = new Canvas();
+  drawPaperBase(cv);
+
+  // Top brand row: Ghast ghost mark + wordmark + collection label
+  cv.ghost(72, 68, 44, INK, PAPER);
+  cv.text(128, 79, faceText('GHAST'), 4, INK);
+
+  const others = (collaborators ?? []).filter(c => c.handle && c.handle !== r.handle);
+  const badgeText = faceText(others.length ? 'COLLABORATIVE COLLECTION' : r.what === 'project' ? 'PUBLIC GARDEN' : 'PUBLIC COLLECTION');
+  cv.pill(288, 66, badgeText, 3, RAISED, INK_MUTED, 18, 12);
+
+  // Right-side 60/40 gallery palette triptych
+  drawGalleryTriptych(cv, 780, 118, 348, 394, `${r.handle}/${r.slug}`);
+
+  // Left editorial column: title, note, and attribution
+  const titleLines = lines(faceText(r.title) || 'COLLECTION', 17, 2);
+  titleLines.forEach((l, i) => cv.text(72, 166 + i * 82, l, 9, INK));
+
+  let cursorY = 166 + titleLines.length * 82 + 18;
+  const noteText = faceText(r.note ?? '');
+  if (noteText) {
+    const noteLines = lines(noteText, 36, 2);
+    noteLines.forEach((l, i) => cv.text(72, cursorY + i * 34, l, 3, INK_MUTED));
+    cursorY += noteLines.length * 34 + 22;
+  }
+
+  // Attribution: @owner + collaborators
+  const collabNames = others.slice(0, 2).map(c => `@${c.handle}`);
+  const extra = others.length > 2 ? ` +${others.length - 2}` : '';
+  const byLine = faceText(others.length ? `BY @${r.handle} WITH ${collabNames.join(', ')}${extra}` : `CURATED BY @${r.handle}`);
+  cv.text(72, Math.min(cursorY + 6, 446), byLine, 3, INK, 0.84);
+
+  // Footer pills: item count + Signal Green collector badge
+  const itemsLabel = faceText(plural(r.count, 'ITEM'));
+  const w1 = cv.pill(72, 514, itemsLabel, 3, INK, PAPER, 22, 14);
+  if (others.length) {
+    cv.pill(72 + w1 + 14, 514, faceText(plural(others.length + 1, 'COLLECTOR')), 3, ACCENT, WHITE, 22, 14);
+  } else {
+    cv.pill(72 + w1 + 14, 514, faceText(`@${r.handle}`), 3, RAISED, INK, 22, 14);
+  }
+
+  return png(cv.px);
+}
+
+/** Dynamic 1200x630 Warm Paper OG card for a public profile. */
+export async function profileOgPNG(p: OgProfileInput): Promise<Uint8Array> {
+  const cv = new Canvas();
+  drawPaperBase(cv);
+
+  // Top brand row
+  cv.ghost(72, 68, 44, INK, PAPER);
+  cv.text(128, 79, faceText('GHAST'), 4, INK);
+  const place = faceText(p.place ?? '');
+  const headerTag = faceText(place ? `@${p.handle} · ${place}` : `@${p.handle}`);
+  cv.pill(288, 66, headerTag, 3, RAISED, INK_MUTED, 18, 12);
+
+  // Right-side editorial monogram disc + collection palette strip
+  const discCx = 954, discCy = 264, discR = 118;
+  cv.disc(discCx, discCy, discR + 10, RAISED);
+  const accent = parseHex(coverOf({ seed: `@${p.handle}` }).fill);
+  cv.disc(discCx, discCy, discR, accent);
+  const parts = (p.name || p.handle || 'G').trim().split(/\s+/).filter(Boolean);
+  const rawInit = parts.length >= 2 ? `${parts[0][0] ?? ''}${parts[1][0] ?? ''}` : (parts[0]?.[0] ?? 'G');
+  const init = faceText(rawInit) || 'G';
+  const initScale = init.length > 1 ? 11 : 13;
+  const iw = width(init, initScale);
+  const initInk = parseHex(coverOf({ seed: `@${p.handle}` }).ink);
+  cv.text(Math.round(discCx - iw / 2), Math.round(discCy - (7 * initScale) / 2), init, initScale, initInk);
+
+  // Three quiet collection swatches below monogram
+  const rooms = p.rooms ?? [];
+  for (let i = 0; i < 3; i++) {
+    const seed = rooms[i] ? `${p.handle}/${rooms[i].slug}` : `@${p.handle}:${i}`;
+    const sw = parseHex(coverOf({ seed }).fill);
+    cv.roundedRect(816 + i * 96, 422, 82, 82, 12, blend(sw, PAPER, 0.12));
+  }
+
+  // Left editorial column: name + bio
+  const nameLines = lines(faceText(p.name) || faceText(p.handle) || 'COLLECTOR', 17, 2);
+  nameLines.forEach((l, i) => cv.text(72, 174 + i * 82, l, 9, INK));
+
+  const bioY = 174 + nameLines.length * 82 + 20;
+  const bio = faceText(p.bio ?? '');
+  if (bio) {
+    lines(bio, 36, 3).forEach((l, i) => cv.text(72, bioY + i * 34, l, 3, INK_MUTED));
+  }
+
+  // Bottom metadata pills
+  const colsLabel = faceText(plural(p.roomCount, 'PUBLIC COLLECTION'));
+  const w1 = cv.pill(72, 514, colsLabel, 3, INK, PAPER, 22, 14);
+  cv.pill(72 + w1 + 14, 514, faceText(`@${p.handle}`), 3, ACCENT, WHITE, 22, 14);
+
+  return png(cv.px);
+}
+
+/** Dynamic 1200x630 Warm Paper OG card for a collaborative collection invite link (/join/:token). */
+export async function joinOgPNG(j: OgJoinInput): Promise<Uint8Array> {
+  const cv = new Canvas();
+  drawPaperBase(cv);
+  const r = j.room;
+
+  // Top brand row + Signal Green invite badge
+  cv.ghost(72, 68, 44, INK, PAPER);
+  cv.text(128, 79, faceText('GHAST'), 4, INK);
+  cv.pill(288, 66, faceText('INVITED TO COLLECT'), 3, ACCENT, WHITE, 20, 12);
+
+  // Right-side 60/40 gallery cover triptych
+  drawGalleryTriptych(cv, 780, 118, 348, 394, `${r.handle}/${r.slug}`);
+
+  // Left editorial column: collection title, note, owner
+  const titleLines = lines(faceText(r.title) || 'COLLECTION', 17, 2);
+  titleLines.forEach((l, i) => cv.text(72, 166 + i * 82, l, 9, INK));
+
+  let cursorY = 166 + titleLines.length * 82 + 18;
+  const note = faceText(r.note ?? '');
+  if (note) {
+    const noteLines = lines(note, 36, 2);
+    noteLines.forEach((l, i) => cv.text(72, cursorY + i * 34, l, 3, INK_MUTED));
+    cursorY += noteLines.length * 34 + 20;
+  }
+
+  const hostLine = faceText(`STARTED BY @${r.handle}`);
+  cv.text(72, Math.min(cursorY + 6, 446), hostLine, 3, INK, 0.85);
+
+  // Bottom CTA pill + item & collector counts
+  const w1 = cv.pill(72, 514, faceText('JOIN COLLECTION'), 3, ACCENT, WHITE, 24, 14);
+  const totalCollectors = (r.collaboratorCount ?? 0) + 1;
+  const stats = faceText(`${plural(r.count, 'ITEM')} · ${plural(totalCollectors, 'COLLECTOR')}`);
+  cv.pill(72 + w1 + 14, 514, stats, 3, RAISED, INK, 20, 14);
+
+  return png(cv.px);
 }
 
 /** The link card for a process: drawn from what is public about it, and nothing else. */

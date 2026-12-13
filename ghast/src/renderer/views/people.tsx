@@ -1,19 +1,45 @@
 import { useEffect, useRef, useState } from 'react';
 import { Room } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
-import { AppState, call, onWeb, picture } from '../api';
+import { AppState, ago, call, onWeb, picture } from '../api';
+import { Avatar } from '../avatar';
 import { layered } from '../dialog';
 import { ContextMenu, Empty, Icon, I, Mark, MenuItem, Skeleton } from '../parts';
 import { CoverArt } from '../cover';
 import { ConnectedLines, Profile } from './profile';
 import { ReportSheet } from './sheets';
+import './collab.css';
 
 interface Via { handle: string; slug: string; id: string }
 interface RBlock { id: string; title: string; why: string; kind: string; body: string; link: string; project: string; madeAt: string; file: string; w?: number; h?: number; via?: Via; connections?: number }
 interface RRoom { handle: string; name: string; slug: string; title: string; note: string; updatedAt: string; count: number; covers: string[]; blocks?: RBlock[] }
 interface RRef { id: string; title: string; kind: string; body: string; file: string }
 interface RView { room: RRoom; block: RBlock; index: number; total: number; prev?: RRef; next?: RRef; rooms: { handle: string; name: string; slug: string; title: string; id: string }[] }
-export type Where = { at: 'explore' } | { at: 'following' } | { at: 'me' } | { at: 'person'; handle: string } | { at: 'room'; handle: string; slug: string } | { at: 'block'; handle: string; slug: string; id: string };
+interface ActivityItem {
+  id: string;
+  kind: 'collab_add' | 'connection' | 'follow_update';
+  at: string;
+  actor: { handle: string; name: string; picture?: string };
+  room: { id?: string; handle: string; slug: string; title: string };
+  block?: { id: string; title: string; file?: string; why?: string };
+  words?: string;
+  count?: number;
+  covers?: string[];
+  unread: boolean;
+}
+interface ActivityFeed {
+  unread: number;
+  latest: string;
+  seenAt: string;
+  items: ActivityItem[];
+}
+export type Where =
+  | { at: 'explore' }
+  | { at: 'following'; sub?: 'activity' | 'following' }
+  | { at: 'me' }
+  | { at: 'person'; handle: string }
+  | { at: 'room'; handle: string; slug: string }
+  | { at: 'block'; handle: string; slug: string; id: string };
 type Trouble = 'unreachable' | 'signed-out' | 'missing' | 'refused';
 
 const pic = picture;
@@ -58,16 +84,23 @@ const Chan = ({ r, owner, go }: { r: RRoom; owner: boolean; go: (w: Where) => vo
 
 /**
  * Other people's public rooms. Nothing here is a feed that fills itself:
- * Explore is what was published lately, Following is only who you chose.
- * A block opens as a page of its own: the thing, the owner's why in their
- * words, and where it was connected. Keeping it copies it into your own
- * archive, marked with whose it was. Without a connection, or without an
- * account, the page says which it is and what still works.
+ * Explore is what was published lately, Following is only who you chose and
+ * calm chronological Activity across collaborators, connections, and followed gardens.
  */
-export function People({ state, where, go, rooms, onAccount, onOpen, onSettings, toast, phoneNewcomer }: { state: AppState; where: Where; go: (w: Where) => void; rooms: Room[]; onAccount: () => void; onOpen: (id: string) => void; onSettings?: () => void; toast: (t: string) => void; phoneNewcomer?: boolean }) {
+export function People({ state, where, go, rooms, onAccount, onOpen, onOpenCollab, onSettings, toast, phoneNewcomer }: { state: AppState; where: Where; go: (w: Where) => void; rooms: Room[]; onAccount: () => void; onOpen: (id: string) => void; onOpenCollab?: (id: string) => void; onSettings?: () => void; toast: (t: string) => void; phoneNewcomer?: boolean }) {
   const [tick, setTick] = useState(0);
   const [menu, setMenu] = useState<{ block: RBlock; x: number; y: number } | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [followTab, setFollowTab] = useState<'activity' | 'following'>(() => (where.at === 'following' && where.sub ? where.sub : 'activity'));
+  const [activity, setActivity] = useState<ActivityFeed | null>(null);
+  const [activityLoaded, setActivityLoaded] = useState(false);
+  const [unreadBadge, setUnreadBadge] = useState(0);
+  const markedSeenRef = useRef('');
+
+  useEffect(() => {
+    if (where.at === 'following' && where.sub) setFollowTab(where.sub);
+  }, [where.at, where.at === 'following' ? where.sub : undefined]);
+
   const signedIn = !!state.account, base = state.account?.url || state.serviceURL;
   const online = useOnline(), offline = !online && !isLocal(base);
   const enc = encodeURIComponent;
@@ -84,6 +117,32 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
   useEffect(() => { if (online && !was.current) setTick(t => t + 1); was.current = online; }, [online]);
   // A page that shows the archive's facts shows them as they stand: they go up before the page is read by anyone else.
   useEffect(() => { if (mineHere && signedIn && !offline) call('refreshProfile'); }, [mineHere, signedIn, offline]);
+
+  // Fetch calm chronological Activity stream when signed in on Following/Explore.
+  useEffect(() => {
+    if (!signedIn || offline || !base || (where.at !== 'following' && where.at !== 'explore')) return;
+    let live = true;
+    call<ActivityFeed & { error?: string }>('collabCall', 'GET', '/api/activity?limit=40').then(r => {
+      if (!live) return;
+      if (r && !r.error && Array.isArray(r.items)) {
+        setActivity(r);
+        setUnreadBadge(Number(r.unread) || 0);
+      }
+      setActivityLoaded(true);
+    }).catch(() => { if (live) setActivityLoaded(true); });
+    return () => { live = false; };
+  }, [signedIn, offline, base, where.at, tick]);
+
+  // Mark Activity as seen cleanly when viewed on the Activity tab.
+  useEffect(() => {
+    if (!signedIn || offline || where.at !== 'following' || followTab !== 'activity') return;
+    if (!activity || !activity.latest || activity.unread <= 0) return;
+    if (markedSeenRef.current === activity.latest) return;
+    markedSeenRef.current = activity.latest;
+    setUnreadBadge(0);
+    call('collabCall', 'POST', '/api/activity/seen', { until: activity.latest }).catch(() => {});
+  }, [signedIn, offline, where.at, followTab, activity?.latest, activity?.unread]);
+
   // Connections of your blocks into other people's rooms are said once: read when People is opened, marked as seen
   // the moment they are on screen, and kept on screen only until People is left.
   const [connected, setConnected] = useState<Connected[]>([]);
@@ -97,7 +156,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
     });
     return () => { live = false; };
   }, [signedIn, offline]);
-  const lines = where.at === 'block' || where.at === 'room' ? null : <ConnectedLines list={connected} go={go} />;
+  const lines = where.at === 'block' || where.at === 'room' || where.at === 'following' ? null : <ConnectedLines list={connected} go={go} />;
 
   // What was last read of your own page stays on screen while it is read again, so saving or following doesn't blank it.
   const lastMine = useRef<any>(null);
@@ -107,7 +166,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
     const p = signedIn && !error && lastMine.current?.handle === state.account?.handle ? lastMine.current : null;
     return <>
       {lines}
-      {signedIn && error && <p className="quiet small pf-note">{code === 'unreachable' ? 'Offline — showing your local copy.' : error}</p>}
+      {signedIn && error && <p className="quiet small pf-note">{code === 'unreachable' ? 'Offline. Showing your local copy.' : error}</p>}
       <Profile key={`me:${state.account?.handle ?? ''}`} p={p} mine state={state} rooms={rooms} go={go} onAccount={onAccount} onOpen={onOpen} onSettings={onSettings} toast={toast} again={() => setTick(t => t + 1)} />
     </>;
   }
@@ -123,11 +182,13 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
     <div className="people-bar">
       {!phoneNewcomer && <div className="seg people-seg">
         <button className={where.at === 'explore' ? 'on' : ''} onClick={() => go({ at: 'explore' })}>Explore</button>
-        <button className={where.at === 'following' ? 'on' : ''} onClick={() => go({ at: 'following' })}>Following</button>
+        <button className={where.at === 'following' ? 'on' : ''} onClick={() => go({ at: 'following' })}>
+          Following{unreadBadge > 0 && <span className="act-num" aria-label={`${unreadBadge} new`}>{unreadBadge}</span>}
+        </button>
       </div>}
       {offline ? <span className="people-state">Offline</span>
         : !me ? <span className="people-state">Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>
-        : !inFeed ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{host(me.url)}</span>}</button>
+        : !inFeed ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page">@{me.handle}{!onWeb && <span>{host(me.url)}</span>}</button>
         : null}
     </div>
   );
@@ -144,7 +205,7 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
     <div className="follow-empty">
       <span className="follow-empty-mark" aria-hidden="true"><Mark size={26} mood="curious" /></span>
       <h2>Sign in to follow people</h2>
-      <p>Follow people to see their published gardens here.</p>
+      <p>Follow people to see their published gardens and activity here.</p>
       <button type="button" className="btn primary follow-cta" onClick={onAccount}>Sign in</button>
     </div>
   );
@@ -154,33 +215,146 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
   );
   if (loading || !data) return wrapFeed(<Skeleton kind="covers" n={6} label={`Fetching from ${host(base)}`} />);
 
+  const openActivityItem = (item: ActivityItem) => {
+    if (item.kind === 'collab_add' && item.room.id && onOpenCollab) {
+      onOpenCollab(item.room.id);
+      return;
+    }
+    if (item.kind === 'connection' && item.block?.id) {
+      go({ at: 'block', handle: item.room.handle, slug: item.room.slug, id: item.block.id });
+      return;
+    }
+    go({ at: 'room', handle: item.room.handle, slug: item.room.slug });
+  };
+
   if (where.at === 'explore' || where.at === 'following') {
     const list: RRoom[] = data.rooms ?? [];
+    const activityItems = activity?.items ?? [];
+    const activityUnreadDisplay = followTab === 'activity' ? 0 : unreadBadge;
     return wrapFeed(<>
       {lines}
-      {where.at === 'following' && (data.people ?? []).length > 0 && <div className="line-chips people-chips">{data.people.map((p: any) => <button key={p.handle} className="chip" onClick={() => go({ at: 'person', handle: p.handle })}>{p.name}<span>@{p.handle}</span></button>)}</div>}
-      {list.length ? (where.at === 'following' ? (
-        <section className="follow-col" aria-label="Following updates">
-          {list.map(r => (
-            <button key={r.handle + r.slug} type="button" className="follow-row" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
-              <span className="follow-line"><b>{r.name}</b> kept {count(r.count, 'thing')} in <b>{r.title}</b></span>
-              {r.covers.length > 0 && <span className="follow-strip">{r.covers.slice(0, 4).map(c => <img key={c} src={pic(c)} alt="" loading="lazy" />)}</span>}
+      {where.at === 'following' && (
+        <div className="act-sub-bar">
+          <div className="act-sub-seg" role="tablist" aria-label="Activity and Following">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={followTab === 'activity'}
+              className={followTab === 'activity' ? 'on' : ''}
+              onClick={() => setFollowTab('activity')}
+            >
+              <span>Activity</span>
+              {activityUnreadDisplay > 0 && <em>{activityUnreadDisplay}</em>}
             </button>
-          ))}
-        </section>
-      ) : <section className="chans">{list.map(r => <Chan key={r.handle + r.slug} r={r} owner go={go} />)}</section>)
-        : where.at === 'following' ? (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={followTab === 'following'}
+              className={followTab === 'following' ? 'on' : ''}
+              onClick={() => setFollowTab('following')}
+            >
+              <span>Following</span>
+              {list.length > 0 && <em>{list.length}</em>}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {where.at === 'following' && followTab === 'activity' ? (
+        !activityLoaded ? (
+          <Skeleton kind="covers" n={4} label="Loading activity" />
+        ) : activityItems.length > 0 ? (
+          <section className="act-list" aria-label="Activity">
+            {activityItems.map(item => (
+              <article key={item.id} className={`act-card${item.unread ? ' unread' : ''}`}>
+                <button type="button" className="act-av" onClick={() => go({ at: 'person', handle: item.actor.handle })} aria-label={`View @${item.actor.handle}`}>
+                  <Avatar handle={item.actor.handle} name={item.actor.name} picture={item.actor.picture} size={28} />
+                </button>
+                <div className="act-body">
+                  <p className="act-line">
+                    <button type="button" className="act-actor" onClick={() => go({ at: 'person', handle: item.actor.handle })}>
+                      @{item.actor.handle}
+                    </button>
+                    {item.kind === 'collab_add' && (
+                      <>
+                        {' added '}
+                        <b>“{item.block?.title || 'an item'}”</b>
+                        {' to '}
+                        <b>{item.room.title}</b>
+                      </>
+                    )}
+                    {item.kind === 'connection' && (
+                      <>
+                        {' kept your '}
+                        <b>“{item.block?.title || 'item'}”</b>
+                        {' in '}
+                        <b>{item.room.title}</b>
+                      </>
+                    )}
+                    {item.kind === 'follow_update' && (
+                      <>
+                        {' updated '}
+                        <b>{item.room.title}</b>
+                        {item.count ? ` · ${count(item.count, 'item')}` : ''}
+                      </>
+                    )}
+                  </p>
+                  {item.kind === 'connection' && item.words?.trim() && (
+                    <p className="act-words">“{item.words.trim()}”</p>
+                  )}
+                  {item.kind === 'follow_update' && (item.covers?.length ?? 0) > 0 && (
+                    <div className="act-thumbs">
+                      {item.covers!.slice(0, 3).map(h => (
+                        <img key={h} src={pic(h)} alt="" loading="lazy" />
+                      ))}
+                    </div>
+                  )}
+                  <span className="act-time">{ago(item.at)}</span>
+                </div>
+                <div className="act-aside">
+                  {(item.kind === 'collab_add' || item.kind === 'connection') && item.block?.file && (
+                    <img className="act-thumb" src={pic(item.block.file)} alt="" loading="lazy" />
+                  )}
+                  <button type="button" className="act-open" onClick={() => openActivityItem(item)}>Open</button>
+                </div>
+              </article>
+            ))}
+          </section>
+        ) : (
           <div className="follow-empty">
             <span className="follow-empty-mark" aria-hidden="true"><Mark size={26} mood="curious" /></span>
-            <h2>Not following anyone yet</h2>
-            <p>People you follow appear here as they publish gardens.</p>
+            <h2>All quiet for now</h2>
+            <p>Collaborator additions, connections to your items, and updates from people you follow appear here.</p>
             <button type="button" className="btn primary follow-cta" onClick={() => go({ at: 'explore' })}>Browse Explore</button>
           </div>
-        ) : (
-          <Empty title="No public gardens yet">
-            <p className="quiet">Publish any collection to share it here.</p>
-          </Empty>
-        )}
+        )
+      ) : (
+        <>
+          {where.at === 'following' && (data.people ?? []).length > 0 && <div className="line-chips people-chips">{data.people.map((p: any) => <button key={p.handle} className="chip" onClick={() => go({ at: 'person', handle: p.handle })}>{p.name}<span>@{p.handle}</span></button>)}</div>}
+          {list.length ? (where.at === 'following' ? (
+            <section className="follow-col" aria-label="Following updates">
+              {list.map(r => (
+                <button key={r.handle + r.slug} type="button" className="follow-row" onClick={() => go({ at: 'room', handle: r.handle, slug: r.slug })}>
+                  <span className="follow-line"><b>{r.name}</b> kept {count(r.count, 'thing')} in <b>{r.title}</b></span>
+                  {r.covers.length > 0 && <span className="follow-strip">{r.covers.slice(0, 4).map(c => <img key={c} src={pic(c)} alt="" loading="lazy" />)}</span>}
+                </button>
+              ))}
+            </section>
+          ) : <section className="chans">{list.map(r => <Chan key={r.handle + r.slug} r={r} owner go={go} />)}</section>)
+            : where.at === 'following' ? (
+              <div className="follow-empty">
+                <span className="follow-empty-mark" aria-hidden="true"><Mark size={26} mood="curious" /></span>
+                <h2>Not following anyone yet</h2>
+                <p>People you follow appear here as they publish gardens.</p>
+                <button type="button" className="btn primary follow-cta" onClick={() => go({ at: 'explore' })}>Browse Explore</button>
+              </div>
+            ) : (
+              <Empty title="No public gardens yet">
+                <p className="quiet">Publish any collection to share it here.</p>
+              </Empty>
+            )}
+        </>
+      )}
     </>);
   }
 

@@ -291,12 +291,43 @@ export class Online {
     return { url, count: r.count, skipped, dropped: Number(r.dropped) || 0, how, pub };
   }
 
-  /** Reads from the service: explore, a profile, a room, who you follow. */
+  /** Reads from the service: explore, a profile, a room, who you follow, collab, activity, provenance, and invite previews. */
   get(pathname: string) {
-    if (!/^\/api\/(explore|following|followers|connections|me|status|kept\/[\w-]+|process\/[\w-]+\/[\w-]+|u\/[\w-]+(\/[\w-]+(\/[\w.:%-]+)?)?)$/.test(pathname)) throw new Error('Ghast doesn’t read that.');
+    const p = String(pathname ?? '');
+    if (p.includes('..') || p.includes('//') || !/^\/api\/(explore|following|followers|connections|me|status|collab(\/[\w-]{1,80})?|activity(\?[^\s#]*)?|provenance(\?[^\s#]*)?|join\/[\w-]{8,80}|rooms\/[\w-]{1,80}\/collaborators|kept\/[\w-]+|process\/[\w-]+\/[\w-]+|u\/[\w-]+(\/[\w-]+(\/[\w.:%-]+)?)?)$/.test(p)) throw new Error('Ghast doesn’t read that.');
     const base = this.account?.url || this.defaultURL;
     if (!base) throw new Error('No service address yet.');
-    return this.req(base, 'GET', pathname);
+    return this.req(base, 'GET', p);
+  }
+  /** Collaborative collections, invites, activity and provenance endpoints, using the account's session. */
+  collab<T = any>(method: string, pathname: string, body?: unknown): Promise<T> {
+    const m = String(method).toUpperCase(), p = String(pathname ?? '');
+    if (!/^(GET|POST|PUT|DELETE)$/.test(m) || p.includes('..') || p.includes('//')
+      || !/^\/api\/(collab(\/[\w-]{1,80}(\/(items(\/[\w.:%-]{1,120})?|board))?)?|rooms\/[\w-]{1,80}\/(invite|collaborators(\/[\w-]{1,80})?)|join\/[\w-]{8,80}|activity(\/seen|\?[^\s#]*)?|provenance(\?[^\s#]*)?)$/.test(p)) {
+      throw new Error('Ghast doesn’t send that.');
+    }
+    const base = p.startsWith('/api/provenance') || (p.startsWith('/api/join/') && m === 'GET')
+      ? (this.account?.url || this.defaultURL)
+      : this.base();
+    if (!base) throw new Error('No service address yet.');
+    return this.req<T>(base, m, p, body);
+  }
+  /** Content-addressed upload for collaborative collection media (PNG, JPEG, WebP, GIF, MP4, WebM <= 10 MB). */
+  async uploadPublicFile(bytes: Buffer, type: string, name = 'upload'): Promise<{ hash: string; type: string; name: string; isVideo: boolean }> {
+    const base = this.base();
+    const MEDIA_BY_EXT: Record<string, string> = { ...TYPES, mp4: 'video/mp4', webm: 'video/webm' };
+    const ALLOWED = new Set(Object.values(MEDIA_BY_EXT));
+    const rawMime = String(type || '').split(';')[0].trim().toLowerCase();
+    const ext = path.extname(name).slice(1).toLowerCase();
+    const mime = ALLOWED.has(rawMime) ? rawMime : MEDIA_BY_EXT[ext] ?? '';
+    if (!mime) throw trouble('Only PNG, JPEG, WebP, GIF, MP4 and WebM files can be shared.', 'refused');
+    if (!bytes.length || bytes.length > 10 * 1024 * 1024) throw trouble('That file is over 10 MB.', 'refused');
+    const hash = createHash('sha256').update(bytes).digest('hex');
+    const { missing } = await this.req<{ missing: string[] }>(base, 'POST', '/api/files/missing', { hashes: [hash] });
+    if (Array.isArray(missing) && missing.includes(hash)) {
+      await this.req(base, 'PUT', `/api/files/${hash}`, undefined, { bytes, type: mime });
+    }
+    return { hash, type: mime, name, isVideo: mime.startsWith('video/') };
   }
   follow(handle: string, on: boolean) { return this.req(this.base(), on ? 'PUT' : 'DELETE', `/api/follow/${encodeURIComponent(handle)}`, on ? {} : undefined); }
   /**

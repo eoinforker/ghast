@@ -564,7 +564,7 @@ export function SettingsPage({ state, onClose, toast, onAccount, onProfile, onEv
   );
 }
 
-export function ProjectSheet({ project, state, onClose, toast, count, onRename, onDeleted, onAccount, sharing: startSharing }: { project: ProjectMeta; state: AppState; onClose: () => void; toast: (t: string) => void; count: number; onRename: (to: string) => void; onDeleted: () => void; onAccount?: () => void; sharing?: boolean }) {
+export function ProjectSheet({ project, state, onClose, toast, count, onRename, onDeleted, onAccount, onOpenCollab, sharing: startSharing }: { project: ProjectMeta; state: AppState; onClose: () => void; toast: (t: string) => void; count: number; onRename: (to: string) => void; onDeleted: () => void; onAccount?: () => void; onOpenCollab?: (roomId: string) => void; sharing?: boolean }) {
   const [name, setName] = useState(project.name);
   const [sharing, setSharing] = useState(!!startSharing);
   const [about, setAbout] = useState(project.about ?? '');
@@ -593,6 +593,17 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
     if (how === 'link' && was !== 'link') call('copy', r.url);
     toast(r.dropped ? `Shared newest ${r.count} items.` : was === how ? 'Page updated' : how === 'link' ? 'Link copied' : 'Collection is public');
   };
+  const ensurePublished = async (): Promise<string | null> => {
+    if (project.pub?.slug) return project.pub.slug;
+    if (!state.account || project.localOnly) return null;
+    setBusy('share');
+    const r = await call('shareProject', project.name, 'link').finally(() => setBusy(''));
+    if (!r || r.error) {
+      if (r?.error) toast(r.error);
+      return null;
+    }
+    return r.pub?.slug ?? null;
+  };
   const report = (r: any, what: string) => { setBusy(''); if (!r) return; toast(r.error ? r.error : r.added ? `${r.added} ${what} imported` : 'Nothing new'); };
 
   const how: How = project.pub ? (project.pub.how === 'link' ? 'link' : 'public') : 'private';
@@ -609,6 +620,9 @@ export function ProjectSheet({ project, state, onClose, toast, count, onRename, 
       : newest;
     return (
       <ShareSheet state={state} what="project" title={project.name} bio={project.about} entries={projectEntries} how={how} url={project.pub?.url} busy={busy === 'share'} setHow={share} count={count}
+        roomSlug={project.pub?.slug}
+        ensurePublished={ensurePublished}
+        onOpenCollab={onOpenCollab}
         blocked={project.localOnly ? 'Stored on this computer only.' : count ? undefined : 'Add an item before sharing.'}
         team={project.localOnly ? undefined : { what: 'project', refName: project.name }} onAccount={onAccount ?? (() => toast('Sign in to publish a shareable page.'))} onClose={() => startSharing ? onClose() : setSharing(false)} toast={toast}
         extra={hasBoard ? <p className="sh-note">Your Board arrangement becomes the live page visitors see.</p> : undefined} />

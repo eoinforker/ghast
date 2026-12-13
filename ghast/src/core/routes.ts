@@ -17,7 +17,8 @@
 
 export type Route =
   | { at: 'library'; lib: string }
-  | { at: 'shared'; people?: boolean }
+  | { at: 'shared'; people?: boolean; activity?: boolean }
+  | { at: 'collab'; id: string }
   | { at: 'search'; q?: string; color?: string }
   | { at: 'room'; room: string }
   | { at: 'project'; project: string; view: string }
@@ -46,7 +47,8 @@ const cleanColor = (raw: string | null | undefined): string | undefined => {
 export function pathOf(r: Route): string {
   switch (r.at) {
     case 'library': { const s = r.lib in LIB_SLUG ? LIB_SLUG[r.lib] : r.lib; return `${APP_BASE}library${s ? '/' + enc(s) : ''}`; }
-    case 'shared': return `${APP_BASE}shared${r.people ? '/people' : ''}`;
+    case 'shared': return `${APP_BASE}shared${r.activity ? '/activity' : r.people ? '/people' : ''}`;
+    case 'collab': return `${APP_BASE}collab/${enc(r.id)}`;
     case 'search': {
       const params = new URLSearchParams();
       if (r.q?.trim()) params.set('q', r.q.trim());
@@ -77,7 +79,14 @@ export function routeOf(input: string, search?: string): Route {
   if (!head || DEAD_ROUTES.has(head)) return { at: 'none' };
   // What were library views of their own: rooms and people are Shared now, and the views that went open the library.
   if (head === 'library' && (a === 'rooms' || a === 'people') && parts.length === 2) return { at: 'shared', ...(a === 'people' ? { people: true } : {}) };
-  if (head === 'shared' && (!a || (a === 'people' && parts.length === 2))) return { at: 'shared', ...(a ? { people: true } : {}) };
+  if (head === 'shared' && (!a || ((a === 'people' || a === 'activity') && parts.length === 2))) {
+    return { at: 'shared', ...(a === 'people' ? { people: true } : a === 'activity' ? { activity: true } : {}) };
+  }
+  if (head === 'activity' && parts.length === 1) return { at: 'shared', activity: true };
+  if (head === 'collab' && a && parts.length === 2) {
+    const id = dec(a);
+    return id && /^[\w-]{1,80}$/.test(id) ? { at: 'collab', id } : { at: 'none' };
+  }
   if (head === 'search' && parts.length === 1) {
     if (!qs) return { at: 'search' };
     const params = new URLSearchParams(qs);

@@ -11,8 +11,37 @@ import { KEEPSAKES, KeepsakeKind } from '../../src/core/rewards';
 import { Canvas, bounds as boardBounds, pxOf } from '../../src/core/board';
 import type { GrowthStage, ProfileFont } from '../../src/core/types';
 import type { BlockView, GardenBlock, GardenRef, KeptBlock, Profile, PublicBlock, PublicRoom } from './app';
-import type { DiscoveryItem, DiscoveryResponse, StaffGardenMeta } from './discover';
+import type { DiscoveryItem, DiscoveryResponse, ProvenanceGarden, StaffGardenMeta } from './discover';
 import { WORK_CSS, workSection } from './process';
+
+export type { ProvenanceGarden };
+
+export interface CollabMember {
+  handle: string;
+  name: string;
+  picture?: string;
+  role?: string;
+  joinedAt?: string;
+}
+
+export interface JoinPreview {
+  token?: string;
+  valid?: boolean;
+  already?: boolean;
+  isOwner?: boolean;
+  room: {
+    id: string;
+    handle: string;
+    name: string;
+    slug: string;
+    title: string;
+    note?: string;
+    count: number;
+    covers: string[];
+    collaboratorCount?: number;
+    ownerPicture?: string;
+  };
+}
 
 /** What a page needs to know about where it is served. */
 export interface Site {
@@ -400,6 +429,48 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .lb-meta a{color:var(--ink2);font-weight:500;text-decoration:none;transition:color var(--t-quick) var(--ease)}@media(hover:hover) and (pointer:fine){.lb-meta a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}}
 .lb-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.lb-acts form{display:contents}.lb-acts form .pill{height:40px;padding:0 17px}
 
+/* Collaborator attribution, cross-garden provenance rail, and zero-JS invite landing page. */
+.collab-chip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:8px;padding:3px 10px;border-radius:999px;background:var(--pill);font:400 12.5px/1.25 var(--sans);color:var(--ink2)}
+.collab-chip a{color:var(--ink);font-weight:500;text-decoration:none}
+@media(hover:hover) and (pointer:fine){.collab-chip a:hover{text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:2px}}
+.blk-by-row{padding-top:6px;font:400 12px/1.3 var(--sans);color:var(--ink3)}
+.blk-by-row a{color:var(--ink2);font-weight:500;text-decoration:none}
+@media(hover:hover) and (pointer:fine){.blk-by-row a:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:2px}}
+.prov-rail{margin-top:22px;display:grid;gap:10px}
+.prov-head{font:600 13.5px/1.2 var(--display);letter-spacing:-.012em;color:var(--ink2)}
+.prov-list{display:grid;gap:6px}
+.prov-pill{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:background-color var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease);min-width:0}
+@media(hover:hover) and (pointer:fine){.prov-pill:hover{background:var(--pill-hover);box-shadow:inset 0 0 0 1px var(--edge)}}
+.prov-thumb,.prov-swatch{flex:none;width:36px;height:36px;border-radius:7px;overflow:hidden}
+.prov-thumb{object-fit:cover;object-position:center;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.prov-swatch{display:grid;place-items:center;background:var(--prov-c,var(--pill));color:var(--paper);font:600 13px/1 var(--display);letter-spacing:-.02em}
+.prov-meta{display:grid;gap:2px;min-width:0;flex:1}
+.prov-meta b{font:500 13.5px/1.25 var(--display);letter-spacing:-.012em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prov-meta small{font:400 12px/1.25 var(--sans);color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prov-meta i{font:italic 400 13px/1.3 var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.join-shell{max-width:740px;margin:clamp(12px,3vh,36px) auto 0}
+.join-card{display:grid;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.join-art{padding:clamp(14px,2.2vw,22px) clamp(14px,2.2vw,22px) 0}
+.join-art .art{aspect-ratio:16/9}
+.join-art .art.n0{display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;background:var(--raised)}
+.join-art .empty-mark{display:grid;place-items:center;color:var(--ink3);opacity:.48}
+.join-body{padding:clamp(22px,3.2vw,36px);display:grid;gap:16px}
+.join-eyebrow{font:500 13px/1.2 var(--sans);color:var(--g-deep);letter-spacing:-.005em}
+.join-body h1{font:700 clamp(30px,4.4vw,52px)/.98 var(--display);letter-spacing:-.042em;text-wrap:balance;overflow-wrap:anywhere}
+.join-body .words{margin-top:0;font-size:clamp(19px,1.8vw,23px)}
+.join-who{display:flex;align-items:center;gap:12px;margin-top:2px}
+.join-who .avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--line);flex:none}
+.join-who .avatar-photo{object-fit:cover;object-position:center;background:var(--raised)}
+.join-who-meta{display:grid;gap:2px;min-width:0}
+.join-who-meta a{font:500 14.5px/1.25 var(--display);color:var(--ink)}
+.join-who-meta span{font:400 13px/1.25 var(--sans);color:var(--ink3)}
+.join-body .facts{margin-top:4px}
+.join-acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.join-form{display:contents}
+.join-err{padding:10px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--bad) 10%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 26%,transparent);font:500 13.5px/1.4 var(--sans);color:var(--bad)}
+.join-foot{font:400 13px/1.45 var(--sans);color:var(--ink3);margin-top:2px}
+
 @media(max-width:900px){.one,.lb-main{grid-template-columns:minmax(0,1fr)}.lb-main{align-items:start;gap:20px;padding:16px 14px 36px}.lb-stage img,.lb-stage video{max-height:62dvh}.lb-info{padding:0}.show{padding:22px 0;min-height:0}.show.show-note{padding:16px 0 24px}.side{border-left:0;padding:22px 0 0}}
 @media(max-width:820px){.foot-main{grid-template-columns:1fr}.foot-cols{grid-template-columns:repeat(2,minmax(0,max-content));gap:16px 28px}}
 @media(max-width:640px){
@@ -448,7 +519,8 @@ main{padding:20px 14px 0}
 .garden-index{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;margin-top:12px;padding-bottom:2px;max-width:100%}.garden-index::-webkit-scrollbar{display:none}.garden-index .label,.garden-index a{flex:none;white-space:nowrap}.garden-index a{height:32px;padding:0 12px}
 .tabs+.chans,.tabs+.grid,.tabs+.none,.garden-index+.chans{margin-top:16px}
 .bar{flex-wrap:wrap}.step{margin-left:auto}.turn{grid-template-columns:1fr}
-.pbz-group label{padding:0 8px;font-size:11.5px}}
+.pbz-group label{padding:0 8px;font-size:11.5px}
+.join-body{padding:20px 18px 24px}.join-acts .pill{width:100%}}
 @media(max-width:390px){
 .nav{padding:0 12px;gap:2px}
 .brand{font-size:17px;gap:5px}.brand .mark{width:20px;height:20px}
@@ -2004,7 +2076,7 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
     ? `<section class="share-pop" id="share-profile" aria-label="Share ${esc(p.name)}"><div class="share-card"><div class="share-head"><b>Share ${esc(p.name)}</b><a class="pill round" href="#_" aria-label="Close share dialog">${CLOSE_X}</a></div><code class="share-url" tabindex="0">${esc(s.origin + path)}</code><div class="share-links"><a class="pill" href="${esc(path)}/feed.xml">RSS feed</a><a class="pill" href="${esc(path)}/feed.json">JSON feed</a><a class="pill" href="${esc(path)}?site=1">Personal site view</a></div></div></section>`
     : '';
   return page(s, { title: isSite ? p.name : `${p.name} (@${p.handle}) · Ghast`, desc: p.bio || `${count(p.roomCount, 'public collection')} by ${p.name} on Ghast.`, path, type: 'profile', noindex: paged || !!kept, feed: { base: `${path}/feed`, title: isSite ? p.name : `${p.name} on Ghast` },
-    image: banHash ? { src: `/files/${banHash}`, w: 1200, h: 380, alt: p.name } : coverImg ? { src: `/files/${coverImg}`, alt: `${cover!.title}, a collection by ${p.name}` } : undefined, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}), font,
+    image: banHash ? { src: `/files/${banHash}`, w: 1200, h: 380, alt: p.name } : coverImg ? { src: `/files/${coverImg}`, alt: `${cover!.title}, a collection by ${p.name}` } : { src: `${path}/og.png`, w: 1200, h: 630, alt: p.name }, open: `person/${p.handle}`, ...(p.work?.length ? { css: WORK_CSS } : {}), font,
     standalone: isSite ? { handle: p.handle, name: p.name, preview, here: garden ? 'garden' : showingRooms ? 'rooms' : undefined } : undefined },
     `<div class="top" data-font="${esc(font)}">${banner}<header class="pf" ${coverAttr(coverOf({ seed: `@${p.handle}` }))}><div class="who">${avatar}<div><span class="handle">@${esc(p.handle)}</span><h1>${esc(p.name)}</h1>${p.bio ? `<p class="words">${esc(p.bio)}</p>` : ''}${from ? `<p class="from">${from}</p>` : ''}</div></div>${pfActs}</header>
 ${facts.length ? `<div class="facts quietfacts">${facts.join('')}</div>` : ''}${shelf}</div>
@@ -2024,8 +2096,62 @@ export const hero = (r: { handle: string; slug: string }, words: string, files: 
 const keepSignupHref = (keepUrl: string, title: string, sourceUrl: string) =>
   `/app/?signup=1&keep=${enc(keepUrl)}&title=${enc(title)}&source=${enc(sourceUrl)}`;
 
-/** Pure-CSS Exhibition Lightbox dialogs (#lb-1 .. #lb-N) with sticky header, frame counter, stepping, italic note, and source link. */
-function lightboxMarkup(list: PublicBlock[], blockHref?: (b: PublicBlock) => string | null, keepHtml?: (b: PublicBlock) => string): string {
+const SAFE_FILE_PATH_RE = /^\/files\/[a-zA-Z0-9._-]+$/;
+const blockAddedBy = (b: PublicBlock): string => {
+  const raw = (b as PublicBlock & { addedBy?: string }).addedBy;
+  return typeof raw === 'string' ? raw.trim() : '';
+};
+
+/** Zero-JS cross-garden provenance rail ("Also kept in N public gardens"). Only emits <img> for verified /files/ paths so strict CSP and img-src invariants are never violated. */
+function provenanceRailMarkup(items: ProvenanceGarden[] | undefined, preview = false): string {
+  if (!items?.length) return '';
+  const heading = `Also kept in ${items.length} public ${items.length === 1 ? 'garden' : 'gardens'}`;
+  const pills = items.slice(0, 6).map(g => {
+    const rawHref = g.url && g.url.startsWith('/') && !g.url.startsWith('//')
+      ? g.url
+      : g.curated
+        ? `/explore?q=${enc(g.title || g.handle)}`
+        : roomPath(g);
+    const href = g.curated ? rawHref : withSiteQ(rawHref, preview);
+    const hasFileImg = typeof g.cover === 'string' && SAFE_FILE_PATH_RE.test(g.cover.trim());
+    const initial = ([...(g.title || g.handle || 'G').trim()][0] ?? 'G').toUpperCase();
+    const swatchColor = coverOf({ seed: `${g.handle}/${g.slug}` }).fill;
+    const media = hasFileImg
+      ? `<img class="prov-thumb" src="${esc(g.cover.trim())}" alt="" loading="lazy" decoding="async">`
+      : `<span class="prov-swatch" style="--prov-c:${esc(swatchColor)}" aria-hidden="true">${esc(initial)}</span>`;
+    const sub = g.curated ? `@${esc(g.handle)} · Curated` : `@${esc(g.handle)}`;
+    const why = g.why?.trim() ? `<i>${esc(cut(g.why, 96))}</i>` : '';
+    return `<a class="prov-pill" href="${esc(href)}">${media}<span class="prov-meta"><b>${esc(cut(g.title || g.slug, 48))}</b><small>${sub}</small>${why}</span></a>`;
+  }).join('');
+  return `<section class="prov-rail" aria-label="${esc(heading)}"><h3 class="prov-head">${esc(heading)}</h3><div class="prov-list">${pills}</div></section>`;
+}
+
+/** Subtle collaborator attribution chip for room headers (e.g. "with @nia, @sam"). Zero decorative dots. */
+function collabChipMarkup(collaborators: CollabMember[] | undefined, ownerHandle: string, preview = false): { chip: string; others: CollabMember[] } {
+  if (!collaborators?.length) return { chip: '', others: [] };
+  const seen = new Set<string>();
+  const others: CollabMember[] = [];
+  for (const c of collaborators) {
+    const h = (c.handle || '').trim();
+    if (!h || h === ownerHandle || seen.has(h)) continue;
+    seen.add(h);
+    others.push(c);
+  }
+  if (!others.length) return { chip: '', others: [] };
+  const shown = others.slice(0, 3).map(c => `<a href="${withSiteQ(`/${enc(c.handle)}`, preview)}">@${esc(c.handle)}</a>`);
+  const tail = others.length > 3 ? ` and ${others.length - 3} more` : '';
+  return { chip: `<span class="collab-chip">with ${shown.join(', ')}${tail}</span>`, others };
+}
+
+/** Pure-CSS Exhibition Lightbox dialogs (#lb-1 .. #lb-N) with sticky header, frame counter, stepping, italic note, source link, and provenance rail. */
+function lightboxMarkup(
+  list: PublicBlock[],
+  blockHref?: (b: PublicBlock) => string | null,
+  keepHtml?: (b: PublicBlock) => string,
+  provenance?: Record<string, ProvenanceGarden[]>,
+  roomHandle = '',
+  preview = false,
+): string {
   if (!list.length) return '';
   const total = list.length;
   return list.map((b, i) => {
@@ -2035,10 +2161,12 @@ function lightboxMarkup(list: PublicBlock[], blockHref?: (b: PublicBlock) => str
     const why = b.why.trim(), text = (b.body || '').trim();
     const to = blockHref?.(b) ?? null;
     const kindLabel = b.kind ? b.kind.charAt(0).toUpperCase() + b.kind.slice(1) : '';
+    const addedBy = blockAddedBy(b);
     const meta = [
       b.stage ? esc(STAGE_LABEL[b.stage]) : '',
       esc(day(b.madeAt)),
       esc(kindLabel),
+      addedBy && addedBy !== roomHandle ? `by <a href="${withSiteQ(`/${enc(addedBy)}`, preview)}">@${esc(addedBy)}</a>` : '',
       b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '',
       b.connections ? `connected ${b.connections}×` : '',
     ].filter(Boolean).join(' · ');
@@ -2049,7 +2177,8 @@ function lightboxMarkup(list: PublicBlock[], blockHref?: (b: PublicBlock) => str
       outside(b.link) ? `<a class="pill" href="${esc(b.link)}" rel="nofollow noopener noreferrer">${esc(cut(host(b.link), 28))} ↗</a>` : '',
       b.file ? `<a class="pill" href="/files/${esc(b.file)}">Full size</a>` : '',
     ].filter(Boolean).join('');
-    return `<section class="lb" id="lb-${n}" aria-label="${esc(b.title || `Item ${n}`)}"><div class="lb-top"><div class="lb-top-in"><span class="lb-count">${n} / ${total}</span><div class="lb-nav">${prev}${next}<a class="pill round" href="#_" aria-label="Close lightbox">${CLOSE_X}</a></div></div></div><div class="lb-main"><div class="lb-stage">${media}</div><div class="lb-info"><h2>${esc(b.title || 'Untitled')}</h2>${why ? `<p class="lb-why">${esc(why)}</p>` : ''}${b.file && text ? `<p class="lb-body">${esc(cut(text, 600))}</p>` : ''}${meta ? `<p class="lb-meta">${meta}</p>` : ''}${acts ? `<div class="lb-acts">${acts}</div>` : ''}</div></div></section>`;
+    const prov = provenanceRailMarkup(provenance?.[b.id], preview);
+    return `<section class="lb" id="lb-${n}" aria-label="${esc(b.title || `Item ${n}`)}"><div class="lb-top"><div class="lb-top-in"><span class="lb-count">${n} / ${total}</span><div class="lb-nav">${prev}${next}<a class="pill round" href="#_" aria-label="Close lightbox">${CLOSE_X}</a></div></div></div><div class="lb-main"><div class="lb-stage">${media}</div><div class="lb-info"><h2>${esc(b.title || 'Untitled')}</h2>${why ? `<p class="lb-why">${esc(why)}</p>` : ''}${b.file && text ? `<p class="lb-body">${esc(cut(text, 600))}</p>` : ''}${meta ? `<p class="lb-meta">${meta}</p>` : ''}${acts ? `<div class="lb-acts">${acts}</div>` : ''}${prov}</div></div></section>`;
   }).join('\n');
 }
 
@@ -2097,7 +2226,14 @@ function boardMarkup(board: Canvas, list: PublicBlock[], hrefOf: (b: PublicBlock
 </div>`;
 }
 
-export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | boolean, kept = false): string {
+export function roomPage(
+  s: Site,
+  r: PublicRoom,
+  viewMode?: 'grid' | 'board' | boolean,
+  kept = false,
+  provenance?: Record<string, ProvenanceGarden[]>,
+  collaborators?: CollabMember[],
+): string {
   const path = roomPath(r), list = r.blocks ?? [], cover = list.find(b => b.file && !b.mediaType?.startsWith('video/'));
   const isSite = !!s.standalone, preview = !!s.sitePreview;
   const link = (href: string) => withSiteQ(href, preview);
@@ -2106,6 +2242,7 @@ export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | b
   const forceBoard = viewMode === 'board';
   const showBoard = hasBoard && !forceGrid;
   const whyCount = list.filter(b => b.why.trim()).length;
+  const { chip: collabChip, others: collabOthers } = collabChipMarkup(collaborators, r.handle, preview);
   const viewSwitch = hasBoard ? `<nav class="pub-view" aria-label="View"><a href="${link(path)}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${link(`${path}?view=grid`)}"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav>` : '';
   const dock = hasBoard ? `<div class="pub-dock"><nav class="pub-dock-in" aria-label="Switch exhibition view"><a href="${link(path)}"${showBoard ? ' aria-current="page"' : ''}>Board</a><a href="${link(`${path}?view=grid`)}"${!showBoard ? ' aria-current="page"' : ''}>Grid</a></nav></div>` : '';
   const keepControl = (b: PublicBlock, inLightbox = false) => {
@@ -2122,29 +2259,43 @@ export function roomPage(s: Site, r: PublicRoom, viewMode?: 'grid' | 'board' | b
     const to = link(blockPath(r, b.id)), why = b.why.trim();
     const isMedia = !!(b.file || (b.frames && b.frames.length > 1));
     const keepPill = keepControl(b, false);
+    const addedBy = blockAddedBy(b);
+    const byOther = addedBy && addedBy !== r.handle ? addedBy : '';
     if (isMedia) {
       const veil = why || b.title.trim();
       const label = b.title ? `Inspect ${b.title}` : `Inspect item ${i + 1}`;
-      return `<figure class="blk blk-media" id="${esc(b.id)}"><a class="pic" href="#lb-${i + 1}" aria-label="${esc(label)}">${thumb(b)}${veil ? `<span class="why-veil"><span>${esc(veil)}</span></span>` : ''}</a>${keepPill}</figure>`;
+      const byRow = byOther ? `<figcaption class="blk-by-row"><a href="${link(`/${enc(byOther)}`)}">by @${esc(byOther)}</a></figcaption>` : '';
+      return `<figure class="blk blk-media" id="${esc(b.id)}"><a class="pic" href="#lb-${i + 1}" aria-label="${esc(label)}">${thumb(b)}${veil ? `<span class="why-veil"><span>${esc(veil)}</span></span>` : ''}</a>${keepPill}${byRow}</figure>`;
     }
-    const small = [b.stage ? esc(STAGE_LABEL[b.stage]) : '', esc(day(b.madeAt)), b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '', b.connections ? `connected ${b.connections}×` : ''].filter(Boolean).join(' · ');
+    const small = [
+      b.stage ? esc(STAGE_LABEL[b.stage]) : '',
+      esc(day(b.madeAt)),
+      byOther ? `by <a href="${link(`/${enc(byOther)}`)}">@${esc(byOther)}</a>` : '',
+      b.via ? `via <a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>` : '',
+      b.connections ? `connected ${b.connections}×` : '',
+    ].filter(Boolean).join(' · ');
     return `<figure class="blk blk-text" id="${esc(b.id)}"><a class="pic" href="${to}" aria-label="${esc(b.title || 'Untitled')}">${thumb(b)}</a>${keepPill}<a class="lb-open" href="#lb-${i + 1}" aria-label="Inspect ${esc(b.title || 'item')}">${EXPAND}</a><figcaption class="cap"><b><a href="${to}">${esc(b.title)}</a></b>${why ? `<i>${esc(why)}</i>` : ''}${small ? `<small>${small}</small>` : ''}</figcaption></figure>`;
   }).join('\n');
   const gridHtml = list.length ? `<div class="grid">${blocks}</div>` : empty('Nothing in this collection yet.');
   const boardHtml = showBoard ? boardMarkup(r.board!, list, (_b, idx) => `#lb-${idx + 1}`) : '';
-  const lightboxes = lightboxMarkup(list, b => link(blockPath(r, b.id)), b => keepControl(b, true));
+  const lightboxes = lightboxMarkup(list, b => link(blockPath(r, b.id)), b => keepControl(b, true), provenance, r.handle, preview);
   const body = showBoard
     ? (forceBoard ? boardHtml : `<div class="pub-board-auto"><div class="pub-board-desktop">${boardHtml}</div><div class="pub-board-phone"><p class="pub-board-hint"><a href="${link(`${path}?view=board`)}">View arranged Board</a></p>${gridHtml}</div></div>`)
     : gridHtml;
   const keptNotice = kept && s.me ? '<p class="kept-banner" role="status">Kept in your Inbox. It is in Ghast wherever you are signed in.</p>' : '';
   const shareRoomBtn = `<a class="pill pf-share" href="#share-room">Share</a>`;
   const shareRoomModal = `<section class="share-pop" id="share-room" aria-label="Share ${esc(r.title)}"><div class="share-card"><div class="share-head"><b>Share ${esc(r.title)}</b><a class="pill round" href="#_" aria-label="Close share dialog">${CLOSE_X}</a></div><code class="share-url" tabindex="0">${esc(s.origin + path)}</code><div class="share-links"><a class="pill" href="${esc(path)}/feed.xml">RSS feed</a><a class="pill" href="${esc(path)}/feed.json">JSON feed</a><a class="pill" href="${esc(link(`/${enc(r.handle)}`))}">@${esc(r.handle)}</a></div></div></section>`;
+  const ogImage = collabOthers.length
+    ? { src: `${path}/og.png`, w: 1200, h: 630, alt: `${r.title} by ${r.name}` }
+    : cover
+      ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title }
+      : { src: `${path}/og.png`, w: 1200, h: 630, alt: r.title };
   return page(s, { title: isSite ? `${r.title} · ${r.name}` : `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'item')} curated by ${r.name} on Ghast.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
-    image: cover ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title } : undefined,
+    image: ogImage,
     foot: `<li><a href="/report${path}" rel="nofollow">Report</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
-    `<div class="top top-room">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'collection'}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
-<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div><div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Notes</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div></div><div class="pf-acts">${viewSwitch}${shareRoomBtn}</div></div>${keptNotice}</div>
+    `<div class="top top-room">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'collection'}${collabChip}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
+<div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div>${collabOthers.length ? `<div><span class="label">Collectors</span><b>${collabOthers.length + 1}</b></div>` : ''}<div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Notes</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div></div><div class="pf-acts">${viewSwitch}${shareRoomBtn}</div></div>${keptNotice}</div>
 ${body}${dock}${lightboxes}${shareRoomModal}`);
 }
 
@@ -2229,7 +2380,7 @@ ${body}${dock}${lightboxes}`);
 }
 
 /** One block on its own page: the thing large, its facts and the owner's note beside it, and the way on through the collection. */
-export function blockPage(s: Site, v: BlockView, kept = false): string {
+export function blockPage(s: Site, v: BlockView, kept = false, provenance?: ProvenanceGarden[]): string {
   const { room: r, block: b } = v, path = blockPath(r, b.id), why = b.why.trim(), text = (b.body || '').trim();
   const isSite = !!s.standalone, preview = !!s.sitePreview, isNote = b.kind === 'note' && !b.file;
   const link = (href: string) => withSiteQ(href, preview);
@@ -2240,6 +2391,8 @@ export function blockPage(s: Site, v: BlockView, kept = false): string {
   const keep = s.me && s.me.handle !== r.handle ? `<form method="post" action="/web/keep"><input type="hidden" name="csrf" value="${esc(s.me.csrf)}"><input type="hidden" name="handle" value="${esc(r.handle)}"><input type="hidden" name="slug" value="${esc(r.slug)}"><input type="hidden" name="block" value="${esc(b.id)}"><input type="hidden" name="back" value="${esc(path)}"><button class="pill keep">Keep</button></form>` : '';
   const turn = (n: BlockView['prev'], d: 'l' | 'r') => n ? `<a class="${d === 'l' ? 'prev' : 'next'}" href="${link(blockPath(r, n.id))}"><div class="pic">${thumb({ ...n, link: '' }, true, 60)}</div><div><span class="label">${d === 'l' ? 'Previous' : 'Next'}</span><b>${esc(n.title || 'Untitled')}</b></div></a>` : '<span></span>';
   const stageRow = b.stage ? row('Stage', esc(STAGE_LABEL[b.stage])) : '';
+  const addedBy = blockAddedBy(b);
+  const addedByRow = addedBy && addedBy !== r.handle ? row('Added by', `<a href="${link(`/${enc(addedBy)}`)}">@${esc(addedBy)}</a>`) : '';
   const mentionsSection = v.mentions?.length
     ? `<h2>Mentions <small>${v.mentions.length}</small></h2><div class="conn">${v.mentions.map(m => `<a href="${link(blockPath({ handle: r.handle, slug: m.slug }, m.id))}"><span>${esc(m.title || 'Untitled')}</span><small>${esc(cut(m.room, 28))}</small></a>`).join('')}</div>`
     : '';
@@ -2253,6 +2406,7 @@ export function blockPage(s: Site, v: BlockView, kept = false): string {
   const sideHead = isNote
     ? ''
     : `<h1>${esc(b.title || 'Untitled')}</h1>${why ? `<p class="why">${targets.length ? linkifyInline(why, r.handle, targets, preview) : esc(why)}</p>` : ''}${b.file && text ? `<p class="body">${targets.length ? linkifyInline(cut(text, 1200), r.handle, targets, preview) : esc(cut(text, 1200))}</p>` : ''}`;
+  const provSection = provenanceRailMarkup(provenance, preview);
   return page(s, { title: `${b.title || 'Item'} · ${r.title} · ${r.name}`, desc: why || cut(text, 200) || `In ${r.title}, collected by ${r.name} on Ghast.`, path, type: 'article',
     image: b.file && !isVideo ? { src: `/files/${b.file}`, w: b.w, h: b.h, alt: b.title || r.title } : undefined,
     foot: `<li><a href="/report${roomPath(r)}" rel="nofollow">Report</a></li>`, open: `room/${r.handle}/${r.slug}`,
@@ -2261,13 +2415,72 @@ export function blockPage(s: Site, v: BlockView, kept = false): string {
 <div class="step"><span class="label">${v.index} of ${v.total}</span>${step(v.prev, 'l')}${step(v.next, 'r')}</div></div>
 <article class="one">${mainShow}
 <div class="side">${sideHead}
-<dl class="rows">${stageRow}${row('Added', esc(day(b.madeAt)))}${row('Kind', esc(b.kind.charAt(0).toUpperCase() + b.kind.slice(1)))}${row('Project', esc(b.project))}${row('Kept by', `<a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a>`)}${b.via ? row('First kept by', `<a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>`) : ''}${outside(b.link) ? row('Source', `<a href="${esc(b.link)}" rel="nofollow noopener">${esc(cut(host(b.link), 34))}</a>`) : ''}</dl>
+<dl class="rows">${stageRow}${row('Added', esc(day(b.madeAt)))}${row('Kind', esc(b.kind.charAt(0).toUpperCase() + b.kind.slice(1)))}${row('Project', esc(b.project))}${row('Kept by', `<a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a>`)}${addedByRow}${b.via ? row('First kept by', `<a href="${blockPath(b.via, b.via.id)}">@${esc(b.via.handle)}</a>`) : ''}${outside(b.link) ? row('Source', `<a href="${esc(b.link)}" rel="nofollow noopener">${esc(cut(host(b.link), 34))}</a>`) : ''}</dl>
 ${outside(b.link) || b.file || keep ? `<div class="acts">${keep}${outside(b.link) ? `<a class="pill" href="${esc(b.link)}" rel="nofollow noopener">Open source ↗</a>` : ''}${b.file ? `<a class="pill" href="/files/${esc(b.file)}">Full size</a>` : ''}</div>` : ''}${kept && s.me ? '<p class="kept" role="status">Kept in your Inbox. It is in Ghast wherever you are signed in.</p>' : ''}
 ${mentionsSection}${backlinksSection}
 <h2>Connections <small>${v.rooms.length + 1}</small></h2>
 <div class="conn"><a href="${link(roomPath(r))}"><span>${esc(r.title)}</span><small>${esc(r.name)}</small></a>${v.rooms.map(c => `<a href="${blockPath(c, c.id)}"><span>${esc(c.title)}</span><small>${esc(c.name)}</small></a>`).join('')}</div>
-${v.rooms.length ? '' : '<p class="quiet">Nobody else has connected this to a collection of their own yet.</p>'}</div></article>
+${v.rooms.length ? '' : '<p class="quiet">Nobody else has connected this to a collection of their own yet.</p>'}${provSection}</div></article>
 <nav class="turn" aria-label="More in this collection">${turn(v.prev, 'l')}${turn(v.next, 'r')}</nav>`);
+}
+
+/** Zero-JS invite landing page for one-link collaborative collections (/join/:token). */
+export function joinPage(
+  s: Site,
+  info: JoinPreview | null,
+  opts?: { error?: string; joined?: boolean; token?: string },
+): string {
+  const token = (info?.token ?? opts?.token ?? '').trim();
+  const ogImage = token
+    ? { src: `/join/${enc(token)}/og.png`, w: 1200, h: 630, alt: info?.room ? `Join ${info.room.title} on Ghast` : 'Collection invite on Ghast' }
+    : undefined;
+
+  if (!info || info.valid === false || !info.room) {
+    return page(s, {
+      title: 'Invite unavailable · Ghast',
+      desc: 'This invite link is no longer active.',
+      noindex: true,
+      image: ogImage,
+    }, `<section class="lost"><div>${SLEEPY}<h1>This invite link is no longer active.</h1><p>Ask the collection owner for a fresh link, or browse public collections on Ghast.</p><div class="cta"><a class="pill ink big" href="/explore">Explore public gardens</a>${s.app ? '<a class="pill big" href="/app/">Open Ghast</a>' : ''}</div></div></section>`);
+  }
+
+  const r = info.room;
+  const cleanCovers = (r.covers ?? [])
+    .map(c => (typeof c === 'string' ? c.trim().replace(/^\/files\//, '') : ''))
+    .filter(c => COVER_FILE_RE.test(c))
+    .slice(0, 3);
+  const coverArt = cleanCovers.length
+    ? `<span class="art n${Math.min(3, cleanCovers.length)}" ${coverAttr(coverFor(r))} aria-hidden="true">${prints(cleanCovers, undefined, undefined, true)}</span>`
+    : `<span class="art n0" ${coverAttr(coverFor(r))} aria-hidden="true"><span class="empty-mark">${mark(44)}</span></span>`;
+
+  const rawPic = (r.ownerPicture ?? '').trim().replace(/^\/files\//, '');
+  const ownerPicHash = /^[a-f0-9]{64}$/.test(rawPic) ? rawPic : '';
+  const ownerAvatar = ownerPicHash
+    ? `<img class="avatar avatar-photo" src="/files/${esc(ownerPicHash)}" width="40" height="40" alt="${esc(r.name)}’s picture" decoding="async">`
+    : monogramAvatarSVG(r.name, r.handle, 40);
+
+  const collabCount = Math.max(0, Number(r.collaboratorCount ?? 0));
+  const isMember = Boolean(info.already || info.isOwner || opts?.joined);
+  const thenPath = token ? `/join/${enc(token)}` : '/explore';
+
+  const actions = s.me
+    ? isMember
+      ? `<a class="pill keep big" href="/app/collab/${esc(enc(r.id))}">Open collection</a><a class="pill big" href="${esc(roomPath(r))}">View page</a>`
+      : `<form class="join-form" method="post" action="/web/join"><input type="hidden" name="csrf" value="${esc(s.me.csrf)}"><input type="hidden" name="token" value="${esc(token)}"><button class="pill keep big" type="submit">Join collection</button></form>`
+    : `<a class="pill keep big" href="/app/?signup=1&amp;then=${esc(enc(thenPath))}">Sign up &amp; join</a><a class="pill big" href="/app/?signin=1&amp;then=${esc(enc(thenPath))}">Sign in</a>`;
+
+  const statusHtml = opts?.error
+    ? `<p class="join-err" role="alert">${esc(opts.error)}</p>`
+    : opts?.joined
+      ? `<p class="kept-banner" role="status">You joined ${esc(r.title)}. Open it in Ghast to start collecting together.</p>`
+      : '';
+
+  return page(s, {
+    title: `Join ${r.title} · ${r.name} · Ghast`,
+    desc: r.note || `${r.name} invited you to collect together in ${r.title} on Ghast.`,
+    noindex: true,
+    image: ogImage,
+  }, `<section class="join-shell" aria-label="Collection invite"><article class="join-card"><div class="join-art">${coverArt}</div><div class="join-body"><span class="join-eyebrow">Invited to collect</span><h1>${esc(r.title)}</h1>${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}<div class="join-who">${ownerAvatar}<div class="join-who-meta"><a href="/${esc(enc(r.handle))}">${esc(r.name)}</a><span>@${esc(r.handle)}</span></div></div><div class="facts"><div><span class="label">Items</span><b>${r.count}</b></div><div><span class="label">Collaborators</span><b>${collabCount}</b></div></div>${statusHtml}<div class="join-acts">${actions}</div><p class="join-foot">Free forever. Items you add carry your handle, and you can leave any time.</p></div></article></section>`);
 }
 
 const lost = (s: Site, title: string, head: string, text: string) => page(s, { title: `${title} · Ghast`, desc: text, noindex: true },

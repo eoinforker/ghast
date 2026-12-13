@@ -15,6 +15,7 @@ import { Zoomable } from './zoomable';
 import { Studio } from './views/studio';
 import { CropStage } from './views/crop';
 import { FilmExport, FilmStage } from './views/film';
+import { ProvenanceRail } from './views/provenance';
 import { VoiceNote } from './voice';
 import { nativeHaptic, nativeShareFile } from './native-bridge';
 import { trimOf, trimToKeep } from '../core/film';
@@ -492,7 +493,7 @@ export function WhyField({ id, value, kept, onChange, inputRef }: {
 }
 
 /** One capture, big, with its note and the way back to the real thing. */
-export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onClose, onGo, onProject, onDelete, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, onAddTo, onColor, onFind }: {
+export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onClose, onGo, onProject, onDelete, toast, did, meta, frame: lastFrame, frameFirst, whyFirst, onAddTo, onColor, onFind, handle, onOpenGarden }: {
   entry: Entry; list: Entry[]; thread: Thread | null; all: Entry[]; board?: ThemeBoard; projects?: string[];
   rooms: Room[]; saveRooms: (r: Room[]) => void; onRoom: (id: string) => void;
   onClose: () => void; onGo: (id: string) => void; onEvolution?: (threadID: string) => void;
@@ -511,6 +512,8 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
   /** Opens search pre-filled with a clicked metadata value or tag. */
   onFind?: (q: string) => void;
   handle?: string;
+  /** Opens another person's public garden from cross-garden provenance. */
+  onOpenGarden?: (handle: string, slug: string) => void;
   /** Something done that can be taken back (Ctrl/⌘Z) and done again. */
   did?: (label: string, undo: () => Promise<string | void> | string | void, redo?: () => Promise<string | void> | string | void) => void;
 }) {
@@ -1239,6 +1242,15 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
               </div>
             </>;
           })()}
+          <ProvenanceRail
+            file={image && /^[a-f0-9]{64}(?:\.[a-z0-9]+)?$/i.test(image) ? image.slice(0, 64).toLowerCase() : undefined}
+            imageFile={image}
+            link={entry.link || undefined}
+            via={entry.via}
+            title={displayTitle(entry)}
+            exclude={handle && meta?.pub?.slug ? `${handle}/${meta.pub.slug}` : undefined}
+            onOpenGarden={onOpenGarden}
+          />
           {thread && (
             <div className="f-thread">
               <div className="strip">
