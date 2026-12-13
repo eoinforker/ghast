@@ -1067,28 +1067,29 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
 /* Live Day-1 Taste Strip: clickable palette swatches, active colour filter pill, and quiet Share pill. */
 .taste-strip { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: 6px; overflow-x: auto; scrollbar-width: none; }
 .taste-strip::-webkit-scrollbar { display: none; }
-.ts-pal { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 2px; flex: none; }
-.ts-sw { position: relative; display: block; width: 14px; height: 14px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent); transition: box-shadow var(--t-quick) var(--ease); }
-.ts-sw.on { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+.ts-pal { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 2px; flex: none; }
+.ts-sw { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; padding: 0; background: none; border-radius: 50%; flex: none; }
+.ts-sw-dot { display: block; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent); transition: box-shadow var(--t-quick) var(--ease); }
+.ts-sw.on .ts-sw-dot { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
 .ts-color-chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 7px; border-radius: 999px; background: var(--fill2); color: var(--ink); font: 500 12px/1 var(--sans); white-space: nowrap; flex: none; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 .ts-color-chip i, .ts-color-chip .ts-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent); flex: none; }
-.ts-pill { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--fill); color: var(--ink2); font: 500 12px/1 var(--sans); white-space: nowrap; flex: none; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.ts-pill { position: relative; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--fill); color: var(--ink2); font: 500 12px/1 var(--sans); white-space: nowrap; flex: none; transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) {
-  .ts-sw:hover { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--ink3); }
-  .ts-sw.on:hover { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
+  .ts-sw:hover .ts-sw-dot { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 1.5px var(--paper), 0 0 0 2.5px var(--ink3); }
+  .ts-sw.on:hover .ts-sw-dot { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
   .ts-color-chip:hover { background: var(--edge); }
   .ts-pill:hover { background: var(--fill2); color: var(--ink); }
 }
 .ts-color-chip:active, .ts-pill:active { background: var(--fill2); transition-duration: var(--t-instant); }
 @media (max-width: 640px) {
-  .taste-strip { gap: 10px; }
-  .ts-pal { height: 36px; gap: 0; padding: 0; margin-left: -10px; }
-  .ts-sw { width: 36px; height: 36px; padding: 10px; box-sizing: border-box; background-clip: content-box; border-radius: 50%; box-shadow: none; }
-  .ts-sw::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent); pointer-events: none; transition: box-shadow var(--t-quick) var(--ease); }
-  .ts-sw.on { box-shadow: none; }
-  .ts-sw.on::after { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--ink); }
-  .ts-pill { min-height: 36px; height: 36px; padding: 0 14px; font-size: 13px; }
-  .ts-color-chip { min-height: 36px; height: 36px; padding: 0 12px 0 10px; font-size: 13px; }
+  .taste-strip { gap: 8px; overflow: visible; }
+  .ts-pal { height: 26px; gap: 0; padding: 0; margin-left: -6px; }
+  .ts-sw { width: 26px; height: 26px; }
+  .ts-sw::after { content: ""; position: absolute; inset: -6px; }
+  .ts-sw-dot { width: 14px; height: 14px; }
+  .ts-pill { height: 30px; min-height: 30px; padding: 0 12px; font-size: 12.5px; }
+  .ts-pill::after { content: ""; position: absolute; inset: -6px -4px; }
+  .ts-color-chip { height: 30px; min-height: 30px; padding: 0 11px 0 9px; font-size: 12.5px; }
 }
 
 /* Empty project clarity & 23-platform paste hint. */

@@ -71,12 +71,13 @@ export function ProjectHead({ meta, entries, activeColor, filteredCount, onAbout
                     key={hex}
                     type="button"
                     className={`ts-sw${active ? ' on' : ''}`}
-                    style={{ background: hex, ...(active ? {} : { boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent)' }) }}
                     aria-pressed={active}
                     title={active ? `Clear colour filter ${hex.toUpperCase()}` : `Filter by ${hex.toUpperCase()}`}
                     aria-label={active ? `Clear colour filter ${hex.toUpperCase()}` : `Filter by colour ${hex.toUpperCase()}`}
                     onClick={() => onColorToggle?.(hex)}
-                  />
+                  >
+                    <i className="ts-sw-dot" style={{ backgroundColor: hex }} aria-hidden="true" />
+                  </button>
                 );
               })}
             </div>
