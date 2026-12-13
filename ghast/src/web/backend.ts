@@ -19,7 +19,7 @@ import type { SyncStatus } from '../core/syncstatus';
 import { statusLine } from '../core/syncstatus';
 import { frameName } from '../core/frame';
 import { EXAMPLE_PROJECTS } from '../core/examples';
-import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProfileFont, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, cleanProfile, displayTitle, filesOf, isImageFile, isVideoFile, iso, newEntry, validProfileBanner, validProfileFont, validProfilePicture, validProjectName, validTiny } from '../core/types';
+import { DEFAULT_SETTINGS, Entry, KIND_LABEL, ProfileFont, ProjectMeta, Settings, Shared, ThemeBoard, byName, byTime, cleanProfile, displayTitle, filesOf, isImageFile, isRawFilename, isVideoFile, iso, newEntry, validProfileBanner, validProfileFont, validProfilePicture, validProjectName, validTiny } from '../core/types';
 import { Canvas, shareableCanvas } from '../core/board';
 import * as store from './store';
 import { onPhone, shell } from './shell';
@@ -43,7 +43,7 @@ export const NEEDS_COMPUTER = 'That needs Ghast on a computer.';
 
 const CHUNK = 8 * 1024 * 1024, FILE_MAX = 200 * 1024 * 1024, PICTURE_MAX = 10 * 1024 * 1024;
 const TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
-const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
 const HASH = /^[a-f0-9]{64}$/;
 const extOf = (name: string) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? '').toLowerCase();
 const slug = (title: string) => title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'room';
@@ -421,13 +421,85 @@ async function importAll(files: File[], project: string): Promise<number> {
   if (n) changed();
   return n;
 }
+const DIRECT_IMAGE_PATH = /\.(jpe?g|png|webp|gif|avif)$/i;
+
+/** True when a web URL's pathname ends with a direct raster image extension (ignoring query/hash). */
+export function isDirectImageUrl(u: string): boolean {
+  if (!u) return false;
+  try {
+    const parsed = new URL(u);
+    return /^https?:$/.test(parsed.protocol) && DIRECT_IMAGE_PATH.test(parsed.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function filenameFromUrl(u: string, ext: string): { fileName: string; cleanTitle: string } {
+  let seg = '';
+  try {
+    const parts = new URL(u).pathname.split('/').filter(Boolean);
+    const last = parts[parts.length - 1] ?? '';
+    try { seg = decodeURIComponent(last); } catch { seg = last; }
+  } catch { /* fallback below */ }
+  const stem = seg.replace(/\.[^.]+$/, '').replace(/[\\/]+/g, ' ').trim();
+  const fileName = `${(stem || 'image').slice(0, 120)}.${ext}`;
+  const clean = stem.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+  const cleanTitle = clean && !isRawFilename(stem) ? clean : '';
+  return { fileName, cleanTitle };
+}
+
+async function keepOptimizedPicture(
+  blob: Blob,
+  type: string,
+  ext: string,
+  createdAt: string,
+  fileName: string,
+): Promise<{ name: string; width?: number; height?: number }> {
+  const file = new File([blob], fileName, { type });
+  const opt = await optimizeUploadImage(file);
+  const storedBlob = opt?.blob ?? blob;
+  const storedExt = opt?.ext || ext;
+  const name = newName(storedExt, new Date(createdAt));
+  await keepFile(name, storedBlob);
+  let width = opt?.width, height = opt?.height;
+  if (!width || !height) {
+    try {
+      const bmp = await createImageBitmap(storedBlob);
+      try { width = bmp.width; height = bmp.height; } finally { bmp.close(); }
+    } catch { /* unread */ }
+  }
+  return { name, width, height };
+}
+
 /**
- * A kept link, read as the thing itself through the service's narrow relay (service/src/embed.ts): its title, author,
- * source and date on the block, its thumbnail kept with the archive's pictures. A moment later: the save never waits.
+ * A kept link, read as the thing itself through the service's narrow relay (service/src/embed.ts): direct image URLs
+ * become full-bleed captures with their source URL intact; webpages keep their title, author, source, date and an
+ * optimized copy of their thumbnail. A moment later: the save never waits.
  */
 async function enrich(id: string) {
   const e = archive.entries.find(x => x.id === id);
   if (!e || !e.link || !account || !fetchable(e.link)) return;
+  if (isDirectImageUrl(e.link) && !e.imageFile) {
+    try {
+      const res = await fetch(`/api/embed/picture?u=${encodeURIComponent(e.link)}`, { credentials: 'same-origin', cache: 'no-store' });
+      const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase(), ext = EXT[type];
+      if (res.ok && ext) {
+        const blob = await res.blob();
+        const now = archive.entries.find(x => x.id === id);
+        if (!now || now.imageFile || !blob.size) return;
+        const { fileName, cleanTitle } = filenameFromUrl(now.link, ext);
+        const kept = await keepOptimizedPicture(blob, type, ext, now.createdAt, fileName);
+        now.imageFile = kept.name;
+        if (kept.width && kept.height) { now.width = kept.width; now.height = kept.height; }
+        now.kind = 'capture';
+        if (!now.title && cleanTitle) now.title = cleanTitle;
+        if (now.label && (now.label === now.link || now.label === now.link.replace(/^https?:\/\//i, ''))) delete now.label;
+        if (!now.sourceApp) { try { now.sourceApp = new URL(now.link).hostname.replace(/^www\./, ''); } catch { /* ignore */ } }
+        changed();
+        return;
+      }
+    } catch { /* fall back to normal embed lookup */ }
+  }
   let f: EmbedFacts;
   try { f = await req<EmbedFacts>('GET', `/api/embed?url=${encodeURIComponent(e.link)}`); } catch { return; }
   const now = archive.entries.find(x => x.id === id);
@@ -440,12 +512,15 @@ async function enrich(id: string) {
   if (f.thumbnail && !now.imageFile && fetchable(f.thumbnail)) {
     try {
       const res = await fetch(`/api/embed/picture?u=${encodeURIComponent(f.thumbnail)}`, { credentials: 'same-origin', cache: 'no-store' });
-      const type = (res.headers.get('content-type') ?? '').split(';')[0], ext = EXT[type];
+      const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase(), ext = EXT[type];
       if (res.ok && ext) {
-        const blob = await res.blob(), name = newName(ext, new Date(now.createdAt));
-        await keepFile(name, blob);
-        now.imageFile = name;
-        try { const bmp = await createImageBitmap(blob); now.width = bmp.width; now.height = bmp.height; bmp.close(); } catch { /* unread */ }
+        const blob = await res.blob();
+        const cur = archive.entries.find(x => x.id === id);
+        if (cur && !cur.imageFile && blob.size) {
+          const kept = await keepOptimizedPicture(blob, type, ext, cur.createdAt, `thumbnail.${ext}`);
+          cur.imageFile = kept.name;
+          if (kept.width && kept.height) { cur.width = kept.width; cur.height = kept.height; }
+        }
       }
     } catch { /* the link stays as it was kept */ }
   }

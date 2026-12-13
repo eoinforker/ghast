@@ -29,6 +29,7 @@ import { useVoiceRecorder, Waveform } from './voice';
 import { voiceClock } from '../core/voice';
 import { Cmd, Palette } from './views/palette';
 import { AccountSheet, ProjectSheet, SettingsPage } from './views/sheets';
+import { exportStaticGarden } from './views/share';
 import { AddToSheet, ExtensionSheet, NewCollectionSheet } from './views/collection';
 import { ArenaSheet } from './views/arena';
 import { ImportSheet } from './views/import';
@@ -893,13 +894,41 @@ export function App({ initialRoute }: { initialRoute: string }) {
     const VIEW_NAMES: [Tab, string][] = [['blocks', 'Grid'], ['board', 'Board'], ['timeline', 'Timeline']];
     const PLACES: [LibView, string, string][] = [['projects', 'Library', 'library collections inbox home'], ['blocks', 'Everything', 'library everything all items'], ['shared', 'Explore', 'explore discover shared collections people following'], ['recap', 'Monthly recap', 'month recap letter year']];
     const look = state.settings.appearance;
+    const projectEntries = (() => {
+      if (!current) return entries;
+      const newest = entries.slice().reverse();
+      const order = state.themes[current]?.order;
+      if (!order?.length) return newest;
+      const rank = new Map<string, number>();
+      for (const id of order) if (!rank.has(id)) rank.set(id, rank.size);
+      return newest.map((e, idx) => ({ e, k: rank.get(e.id) ?? rank.size + idx })).sort((a, b) => a.k - b.k).map(x => x.e);
+    })();
     return [
       ...state.projects.filter(p => !p.archived).map((p): Cmd => ({ id: 'project:' + p.name, kind: 'project', title: p.name, sub: blocks(counts.get(p.name) ?? 0) + (p.name === state.settings.currentProject ? ' · saves land here' : ''), words: 'collection ' + (p.about ?? ''), run: () => open(p.name) })),
       ...rooms.map((r): Cmd => ({ id: 'room:' + r.id, kind: 'room', title: r.title, sub: blocks(r.ids.length), words: 'shared collection ' + (r.note ?? ''), run: () => { setFound(null); setRoom(r.id); setLib('rooms'); setView('home'); setFocus(null); } })),
       ...(current ? VIEW_NAMES.map(([id, name]): Cmd => ({ id: 'view:' + id, kind: 'view', title: name, sub: current, hint: id === 'blocks' ? '1' : id === 'board' ? '2' : '3', words: 'view tab ' + (id === 'board' ? 'canvas arrange' : ''), run: go(id) })) : []),
       ...PLACES.map(([id, name, words]): Cmd => ({ id: 'lib:' + id, kind: 'view', title: name, sub: id === 'shared' ? undefined : 'Library', words, run: lib_(id) })),
+      { id: 'lib:following', kind: 'view', title: 'Following', sub: 'Explore', words: 'following people feed updates', run: () => { setFound(null); setRoom(null); setPop(null); setFocus(null); setWhere({ at: 'following' }); setLib('shared'); setView('home'); } },
       ...(web ? [] : [{ id: 'do:capture', kind: 'action' as const, title: 'Capture an area', icon: I.camera, hint: state.gesture, words: 'screenshot shoot grab picture', run: () => call('shoot') },
         { id: 'do:record', kind: 'action' as const, title: 'Record an area', icon: I.rec, words: 'film video screen recording', run: () => call('record') }]),
+      { id: 'do:image-search', kind: 'action', title: 'Search by image', icon: I.camera, words: 'visual image photo match colour similar upload', run: () => { setTopbarColorOpen(false); topbarImgInputRef.current?.click(); } },
+      { id: 'do:color-search', kind: 'action', title: 'Search by colour', icon: I.search, words: 'colour color hex palette loupe swatch', run: () => openFind('', view === 'project' ? current : null) },
+      ...(current && meta && !meta.example && entries.length > 0 ? [{
+        id: 'do:export-html',
+        kind: 'action' as const,
+        title: 'Export standalone HTML',
+        icon: I.download,
+        sub: current,
+        words: 'export html static garden offline download archive website',
+        run: async () => {
+          try {
+            await exportStaticGarden({ title: current, bio: meta.about, handle: state.account?.handle, entries: projectEntries, rooms: [] });
+            toast('Standalone HTML garden downloaded');
+          } catch {
+            toast('Could not export standalone HTML');
+          }
+        },
+      }] : []),
       { id: 'do:note', kind: 'action', title: 'Write a note', icon: I.note, sub: current ? `Into ${current}` : undefined, words: 'new note text', run: () => { setFocus(null); compose('note'); } },
       { id: 'do:link', kind: 'action', title: 'Paste a link', icon: I.link, sub: current ? `Into ${current}` : undefined, words: 'new website url bookmark', run: () => { setFocus(null); compose('link'); } },
       { id: 'do:files', kind: 'action', title: 'Add files', icon: I.clip, words: 'import bring in pictures', run: async () => { if (current) { const n = await call('pickFiles', current); if (n) toast(`${n} brought in`); } } },
@@ -1123,19 +1152,6 @@ export function App({ initialRoute }: { initialRoute: string }) {
                 <input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); e.currentTarget.blur(); openFind(query.trim(), null); } }} />
               </label>
               {query && <button type="button" className="icon" onClick={() => { setQuery(''); setFound(null); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>}
-              <input
-                ref={topbarImgInputRef}
-                type="file"
-                accept="image/*"
-                hidden
-                aria-hidden="true"
-                tabIndex={-1}
-                onChange={e => {
-                  const file = pickImageFile(e.target.files);
-                  e.target.value = '';
-                  if (file) void runTopbarImageSearch(file);
-                }}
-              />
               <button
                 type="button"
                 className="topbar-img-btn"
@@ -1192,6 +1208,19 @@ export function App({ initialRoute }: { initialRoute: string }) {
           {view === 'project' && meta && <button className={`icon more ${pop === 'project' ? 'on' : ''}`} onClick={() => setPop(pop === 'project' ? null : 'project')} title="Collection options" aria-label={`${current}: settings and actions`} aria-haspopup="menu" aria-expanded={pop === 'project'}><Icon d={I.more} /></button>}
         </div>
       </header>
+      <input
+        ref={topbarImgInputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-hidden="true"
+        tabIndex={-1}
+        onChange={e => {
+          const file = pickImageFile(e.target.files);
+          e.target.value = '';
+          if (file) void runTopbarImageSearch(file);
+        }}
+      />
 
       <main className="main" onPointerDown={gridDown}>
         {found ? <div className="content" key={'find' + found.seq}><FindView find={found} entries={state.entries} blocked={!!focus || !!palette || !!sheet || settings || !!pop} baseUrl={onWeb ? '' : (state.account?.url || state.serviceURL || '')} onOpen={id => setFocus(id)} onMenu={openMenu} onDismiss={() => { setFound(null); setQuery(''); }} onQuery={q => { setQuery(q); setFound(f => f && { ...f, q }); }} onColor={color => setFound(f => f && { ...f, color })} onOpenProfile={handle => { setFound(null); setQuery(''); setView('home'); setLib('people'); setWhere({ at: 'person', handle }); }} onOpenGarden={(handle, slug) => { setFound(null); setQuery(''); setView('home'); setLib('people'); setWhere({ at: 'room', handle, slug }); }} onOpenExplore={qText => { setFound(null); setQuery(''); setExploreInit({ q: qText, seq: ++exploreSeq.current }); setView('home'); setLib('shared'); setWhere({ at: 'explore' }); }} /></div>

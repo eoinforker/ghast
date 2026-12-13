@@ -1641,3 +1641,103 @@ iframe.player { width: min(960px, 100%); aspect-ratio: 16 / 9; border: 0; backgr
     height: 30px;
   }
 }
+
+/* ——— Command Palette (⌘K / Ctrl+K): blurred scrim, crisp floating geometry, rounded thumbnails ——— */
+.pal-scrim {
+  background: color-mix(in srgb, #0c0d10 26%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.palette {
+  background: var(--float);
+  border-radius: var(--r-float);
+  box-shadow: var(--sh-3), 0 0 0 1px var(--line);
+}
+.pal-field {
+  height: 54px;
+  padding: 0 16px;
+  gap: 11px;
+}
+.pal-field input {
+  font: 400 15.5px/1.3 var(--sans);
+  letter-spacing: -.012em;
+}
+.pal-kinds {
+  gap: 6px;
+  padding: 8px 12px 4px;
+}
+.pal-list {
+  padding: 6px 8px 10px;
+  max-height: min(56vh, 480px);
+}
+.pal-list h4 {
+  padding: 12px 10px 5px;
+  font: 500 11.5px/1.2 var(--sans);
+  letter-spacing: .01em;
+  color: var(--ink3);
+}
+.pal-list section:first-child h4 {
+  padding-top: 6px;
+}
+.pal-row {
+  min-height: 40px;
+  padding: 6px 10px 6px 8px;
+  gap: 10px;
+  border-radius: var(--r-float);
+}
+.pal-row.on {
+  background: var(--fill2);
+}
+.pal-ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--fill);
+  color: var(--ink3);
+  transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
+}
+.pal-row.on .pal-ic {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.pal-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.pal-foot {
+  padding: 9px 16px 11px;
+  gap: 14px;
+  background: var(--raised);
+  color: var(--ink3);
+}
+.pal-foot kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink2);
+}
+@media (min-width: 641px) {
+  .app .pal-foot kbd,
+  .app.web .pal-foot kbd,
+  .app .quick-keys kbd,
+  .app.web .quick-keys kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+@media (max-width: 640px) {
+  .pal-scrim {
+    padding: 8vh 12px 12px;
+  }
+  .pal-list {
+    max-height: min(62dvh, 460px);
+  }
+}
+

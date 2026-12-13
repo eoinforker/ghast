@@ -99,8 +99,8 @@ export function Palette({ cmds, names, rooms, mac, start = '', onNew, onFind, on
             onChange={e => setQuery(e.target.value)} onKeyDown={key} />
         </label>
         {kinds.length > 1 && <div className="pal-kinds" role="group" aria-label="Show only">
-          <button className={only && kinds.includes(only) ? '' : 'on'} aria-pressed={!only || !kinds.includes(only)} onMouseDown={e => e.preventDefault()} onClick={() => setOnly(null)}>All</button>
-          {kinds.map(k => <button key={k} className={only === k ? 'on' : ''} aria-pressed={only === k} onMouseDown={e => e.preventDefault()} onClick={() => setOnly(only === k ? null : k)}>{k}</button>)}
+          <button type="button" className={only && kinds.includes(only) ? '' : 'on'} aria-pressed={!only || !kinds.includes(only)} onMouseDown={e => e.preventDefault()} onClick={() => setOnly(null)}>All</button>
+          {kinds.map(k => <button type="button" key={k} className={only === k ? 'on' : ''} aria-pressed={only === k} onMouseDown={e => e.preventDefault()} onClick={() => setOnly(only === k ? null : k)}>{k}</button>)}
         </div>}
         <div className="pal-list" id="pal-list" role="listbox" ref={list}>
           {nothing && <div className="pal-none"><div><b>Nothing is called “{q.length > 38 ? q.slice(0, 36) + '…' : q}”.</b><span>Search everything, or create a new collection.</span></div></div>}
@@ -110,7 +110,7 @@ export function Palette({ cmds, names, rooms, mac, start = '', onNew, onFind, on
               {s.rows.map(row => {
                 n++; const i = n;
                 return (
-                  <button key={row.key} id={'pal-' + i} role="option" aria-selected={i === at} className={`pal-row r-${row.type} ${i === at ? 'on' : ''}`} onMouseMove={() => i !== at && setAt(i)} onClick={() => choose(row)}>
+                  <button type="button" key={row.key} id={'pal-' + i} role="option" aria-selected={i === at} className={`pal-row r-${row.type} ${i === at ? 'on' : ''}`} onMouseMove={() => i !== at && setAt(i)} onClick={() => choose(row)}>
                     {row.type === 'cmd' ? <CmdRow hit={row.hit} />
                       : row.type === 'find' ? <>
                           <span className="pal-ic"><Icon d={I.search} size={15} /></span>

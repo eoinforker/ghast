@@ -167,7 +167,7 @@ export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onI
             <Icon d={I.folder} size={17} />
             <span className="starter-body">
               <b className="starter-title">Import…</b>
-              <span className="starter-desc">Are.na, bookmarks, CSV, Notion, or Granola.</span>
+              <span className="starter-desc">Cosmos, Are.na, Pinterest, Instagram, or bookmarks.</span>
             </span>
           </button>
         </div>

@@ -1,9 +1,10 @@
 import { layered } from './dialog';
-import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { validHex } from '../core/cover';
 import { Room } from '../core/rooms';
 import { Box, Dir, boxOf, click, hits, range, reorder, slot, step } from '../core/select';
 import { Entry, KIND_LABEL, displayTitle, isVideoFile } from '../core/types';
-import { fmtDay, media } from './api';
+import { call, fmtDay, media } from './api';
 import { cellOf, cells, orderNow, rectsNow, reveal, selection, useCursor } from './selection';
 
 /** What the grid needs from the app. Read through a ref, so it is always the latest. */
@@ -31,6 +32,7 @@ interface Carry { ids: string[]; x: number; y: number; target: Target | null; li
 // What the pointer is doing right now. Outside React's tree, like the selection, so that dragging redraws the layer and not the page.
 interface UI { carry: Carry | null; band: Box | null; quick: boolean }
 let ui: UI = { carry: null, band: null, quick: false };
+let latestOpts: React.RefObject<GridOpts | null> | null = null;
 const watchers = new Set<() => void>();
 const put = (patch: Partial<UI>) => { ui = { ...ui, ...patch }; watchers.forEach(f => f()); };
 const watch = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
@@ -50,6 +52,7 @@ const gridHere = () => !!document.querySelector('.content')?.querySelector(GRIDS
  * the room it is in, arrows walk, Space looks, Enter opens.
  */
 export function useGrid(opts: React.RefObject<GridOpts | null>) {
+  latestOpts = opts;
   const live = useRef<{ cancel(): void } | null>(null);
 
   const down = (e: React.PointerEvent) => {
@@ -182,6 +185,7 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
   };
 
   useEffect(() => {
+    latestOpts = opts;
     const key = (e: KeyboardEvent) => {
       const o = opts.current;
       if (!o) return;
@@ -192,10 +196,7 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
       if (mod && ((e.shiftKey && e.key.toLowerCase() === 'z') || (!e.shiftKey && e.key.toLowerCase() === 'y'))) { e.preventDefault(); o.redo(); return; }
       const sel = selection.get(), cur = selection.cursor();
       // Quick Look handles its own keyboard in its dedicated capture-phase listener.
-      if (ui.quick) {
-        if ((e.key === 'w' || e.key === 'W') && !mod && !e.altKey && cur && o.openWhy) { e.preventDefault(); e.stopPropagation(); setQuick(false); o.openWhy(cur); }
-        return;
-      }
+      if (ui.quick) return;
       // A menu open over the grid (the selection bar's own) has the keys until it is let go.
       if (!o.on || layered() || !gridHere()) return;
       if (mod && e.key.toLowerCase() === 'a') {
@@ -246,7 +247,10 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
       if (e.key === 'Escape' && (sel.ids.size || cur)) { selection.clear(); }
     };
     window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      if (latestOpts === opts) latestOpts = null;
+    };
   }, []);
 
   return down;
@@ -259,7 +263,7 @@ export function clickSelect(id: string, e: { shiftKey: boolean; metaKey: boolean
 }
 
 /** Drawn over the window while the pointer is doing something to blocks: the band, the carried stack, where it would land. */
-export function GridLayer({ entries, projects, rooms, current, onOpen }: { entries: Entry[]; projects: string[]; rooms: Room[]; current: string | null; onOpen: (id: string) => void }) {
+export function GridLayer({ entries, projects, rooms, current, onOpen, onWhy }: { entries: Entry[]; projects: string[]; rooms: Room[]; current: string | null; onOpen: (id: string) => void; onWhy?: (id: string) => void }) {
   const { carry, band, quick } = useSyncExternalStore(watch, () => ui);
   const cur = useCursor();
   const by = useMemo(() => carry || quick ? new Map(entries.map(e => [e.id, e])) : null, [entries, !!carry, quick]);
@@ -280,6 +284,10 @@ export function GridLayer({ entries, projects, rooms, current, onOpen }: { entri
   })();
   const idx = look ? list.indexOf(look.id) : -1;
   const go = (to?: string) => { if (to) { selection.setCursor(to); reveal(to); } };
+  const openWhy = (id: string) => {
+    const fn = onWhy ?? latestOpts?.current?.openWhy;
+    if (fn) fn(id); else onOpen(id);
+  };
   return <>
     {band && band.w + band.h > 4 && <div className="band" style={{ left: band.x, top: band.y, width: band.w, height: band.h }} />}
     {carry?.shelf && (
@@ -307,25 +315,57 @@ export function GridLayer({ entries, projects, rooms, current, onOpen }: { entri
     {look && <QuickLook entry={look} pos={idx >= 0 ? idx + 1 : 0} total={list.length}
       onPrev={idx > 0 ? () => go(list[idx - 1]) : null}
       onNext={idx >= 0 && idx < list.length - 1 ? () => go(list[idx + 1]) : null}
-      onClose={() => setQuick(false)} onOpen={() => { setQuick(false); onOpen(look.id); }} />}
+      onClose={() => setQuick(false)} onOpen={() => { setQuick(false); onOpen(look.id); }}
+      onNote={() => { setQuick(false); openWhy(look.id); }}
+      onFav={() => { void call('update', look.id, { favorite: !look.favorite }); }} />}
   </>;
 }
 
-/** A closer look without leaving the grid. Space or Escape closes; arrows, j/k, swipe or buttons walk the list; Enter opens Focus. */
-function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen }: {
-  entry: Entry; pos: number; total: number; onPrev: (() => void) | null; onNext: (() => void) | null; onClose: () => void; onOpen: () => void;
+/** A closer look without leaving the grid. Space or Escape closes; arrows, j/k, swipe or buttons walk the list; F favourites; N/W edits note; Enter opens Focus. */
+function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen, onNote, onFav }: {
+  entry: Entry; pos: number; total: number; onPrev: (() => void) | null; onNext: (() => void) | null; onClose: () => void; onOpen: () => void; onNote: () => void; onFav: () => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const swipeRef = useRef<{ x: number; y: number } | null>(null);
-  const actionsRef = useRef({ onPrev, onNext, onClose, onOpen });
-  actionsRef.current = { onPrev, onNext, onClose, onOpen };
+  const actionsRef = useRef({ onPrev, onNext, onClose, onOpen, onNote, onFav });
+  actionsRef.current = { onPrev, onNext, onClose, onOpen, onNote, onFav };
+  const [copiedHex, setCopiedHex] = useState<string | null>(null);
+  const copiedTimer = useRef<number>(0);
+
+  const palette = useMemo(() => {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const c of entry.colours ?? []) {
+      if (!validHex(c)) continue;
+      const hex = c.toUpperCase();
+      if (seen.has(hex)) continue;
+      seen.add(hex);
+      out.push(hex);
+      if (out.length >= 5) break;
+    }
+    return out;
+  }, [entry.colours]);
+
+  useEffect(() => {
+    setCopiedHex(null);
+    window.clearTimeout(copiedTimer.current);
+  }, [entry.id]);
+
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
+
+  const copyHex = (hex: string) => {
+    navigator.clipboard?.writeText(hex).catch(() => {});
+    setCopiedHex(hex);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopiedHex(null), 1600);
+  };
 
   useEffect(() => {
     const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     rootRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const { onPrev: prev, onNext: next, onClose: close, onOpen: open } = actionsRef.current;
+      const { onPrev: prev, onNext: next, onClose: close, onOpen: open, onNote: note, onFav: fav } = actionsRef.current;
       if (e.key === 'Escape' || e.key === ' ') {
         e.preventDefault(); e.stopPropagation(); close();
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'k' || e.key === 'K') {
@@ -334,6 +374,10 @@ function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen }: {
         e.preventDefault(); e.stopPropagation(); next?.();
       } else if (e.key === 'Enter') {
         e.preventDefault(); e.stopPropagation(); open();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault(); e.stopPropagation(); fav();
+      } else if (e.key === 'n' || e.key === 'N' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault(); e.stopPropagation(); note();
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -376,6 +420,22 @@ function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen }: {
             {entry.rationale.trim() && <span className="why">{entry.rationale.trim()}</span>}
             <span className="m">{entry.project} · {fmtDay(entry.createdAt)}</span>
           </figcaption>
+          {palette.length > 0 && (
+            <div className="quick-palette" role="group" aria-label="Colour palette" onDoubleClick={e => e.stopPropagation()}>
+              {palette.map(hex => (
+                <button
+                  key={hex}
+                  type="button"
+                  className={`quick-swatch${copiedHex === hex ? ' copied' : ''}`}
+                  style={{ background: hex }}
+                  title={`Copy ${hex}`}
+                  aria-label={`Copy colour ${hex}`}
+                  onClick={e => { e.stopPropagation(); copyHex(hex); }}
+                />
+              ))}
+              {copiedHex && <span className="quick-copied" role="status" aria-live="polite">Copied {copiedHex}</span>}
+            </div>
+          )}
         </figure>
         <button type="button" className="quick-nav next" disabled={!onNext} onClick={() => onNext?.()} aria-label="Next reference" title="Next (→)">›</button>
       </div>
@@ -383,6 +443,20 @@ function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen }: {
         <button type="button" onClick={onClose}><kbd>Space</kbd> Close</button>
         <button type="button" disabled={!onPrev} onClick={() => onPrev?.()}><kbd>←</kbd> Prev</button>
         <button type="button" disabled={!onNext} onClick={() => onNext?.()}><kbd>→</kbd> Next</button>
+        <button
+          type="button"
+          className={entry.favorite ? 'fav-on' : undefined}
+          aria-pressed={!!entry.favorite}
+          title={entry.favorite ? 'Remove favourite (F)' : 'Favourite (F)'}
+          onClick={onFav}
+        >
+          <kbd>F</kbd>
+          <svg className="quick-star" width="13" height="13" viewBox="0 0 16 16" fill={entry.favorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z" />
+          </svg>
+          {entry.favorite ? 'Favourited' : 'Favourite'}
+        </button>
+        <button type="button" title="Add or edit note (N)" onClick={onNote}><kbd>N</kbd> Note</button>
         <button type="button" className="on" onClick={onOpen}><kbd>Enter</kbd> Open</button>
       </div>
     </div>
