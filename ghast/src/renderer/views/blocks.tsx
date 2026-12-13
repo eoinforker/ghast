@@ -82,17 +82,16 @@ export function BlockList({ list, view, showWhys = false, threadSize, onOpen, on
 }
 
 import { media } from '../api';
-import { SuggestedFill } from './collection';
 
 /**
  * A project's front page, set out like a channel: what it is, where it
  * comes from, what it connects to, then every block in a natural masonry grid.
  */
-export function Blocks({ meta, entries, allEntries, threads, saved, view, showWhys = false, query, onOpen, onQuickAdd, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, gesture, fresh, onExample }: {
+export function Blocks({ meta, entries, allEntries, threads, saved, view, showWhys = false, query, onOpen, onQuickAdd, onMenu, onThemes, onDecisions, toast, onSources, onAdd, onPhoto, onImport, phone, gesture, fresh, onExample }: {
   meta: ProjectMeta; entries: Entry[]; allEntries?: Entry[]; threads: Thread[]; saved?: ThemeBoard; view: ViewOptions; showWhys?: boolean; query: string;
   onOpen: (id: string, e: React.MouseEvent) => void; onQuickAdd?: (id: string, e: React.MouseEvent) => void; onMenu: (id: string, e: React.MouseEvent) => void;
   onThemes: () => void; onDecisions?: () => void; toast?: (t: string) => void; onSources: () => void; onAdd: (what: 'note' | 'link') => void;
-  onPhoto?: () => void; onImport?: () => void; onSuggestAdd?: (id: string) => Promise<void> | void; phone?: boolean; gesture: string;
+  onPhoto?: () => void; onImport?: () => void; phone?: boolean; gesture: string;
   /** In a browser: nothing of the person's anywhere yet, and the way to open the example. */
   fresh?: boolean; onExample?: () => void;
 }) {
@@ -110,7 +109,7 @@ export function Blocks({ meta, entries, allEntries, threads, saved, view, showWh
         </div>
       );
     }
-    return <Start project={meta.name} allEntries={allEntries ?? []} onSources={onSources} onAdd={onAdd} onPhoto={onPhoto} onImport={onImport} onSuggestAdd={onSuggestAdd} phone={phone} gesture={gesture} fresh={!!fresh} onExample={onExample} />;
+    return <Start project={meta.name} allEntries={allEntries ?? []} onSources={onSources} onAdd={onAdd} onPhoto={onPhoto} onImport={onImport} phone={phone} gesture={gesture} fresh={!!fresh} onExample={onExample} />;
   }
   return (
     <div className="channel">
@@ -123,9 +122,9 @@ export function Blocks({ meta, entries, allEntries, threads, saved, view, showWh
 
 import { startersFor } from '../../core/starters';
 
-/** An empty project: calm visual backdrop from your library (or starters on Day 1), four clean ways to start, and Suggested matches to fill it in one tap. */
-export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onImport, onSuggestAdd, phone, fresh, onExample }: {
-  project: string; allEntries?: Entry[]; onSources: () => void; onAdd: (what: 'note' | 'link') => void; onPhoto?: () => void; onImport?: () => void; onSuggestAdd?: (id: string) => Promise<void> | void; phone?: boolean; gesture: string;
+/** An empty project: pure blank studio with four clean ways to add and drag-and-drop. */
+export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onImport, phone, fresh, onExample }: {
+  project: string; allEntries?: Entry[]; onSources: () => void; onAdd: (what: 'note' | 'link') => void; onPhoto?: () => void; onImport?: () => void; phone?: boolean; gesture: string;
   fresh?: boolean; onExample?: () => void;
 }) {
   const drift = useMemo(() => {
@@ -171,7 +170,6 @@ export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onI
             </span>
           </button>
         </div>
-        {onSuggestAdd && <SuggestedFill project={project} allEntries={allEntries} onAdd={onSuggestAdd} />}
         {fresh && onExample && (
           <div className="starter-example">
             <button type="button" className="starter-example-btn" onClick={onExample}>

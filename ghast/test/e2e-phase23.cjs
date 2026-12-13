@@ -122,7 +122,7 @@ const PASSWORD = 'correct horse battery';
 
     await ctx.close();
 
-    // 2. Mobile viewport (390x844): 4 places, A2HS hint, 4-line + menu, NewCollectionSheet + SuggestedFill, zero overflow
+    // 2. Mobile viewport (390x844): 4 places, A2HS hint, 4-line + menu, NewCollectionSheet + blank studio, zero overflow
     const phoneCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const phone = await phoneCtx.newPage();
     phone.on('pageerror', e => errors.push(e.message));
@@ -146,11 +146,11 @@ const PASSWORD = 'correct horse battery';
     await phone.locator('.nc-input').fill('Field notes');
     await phone.locator('.nc-go').tap();
     await until('new collection opened on phone', async () => (await phone.evaluate(() => location.pathname)) === '/app/p/Field%20notes');
-    await phone.waitForSelector('.sug-fill');
+    await phone.waitForSelector('.starter-empty .starter-grid');
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(overflow <= 1, `no horizontal overflow on phone (${overflow}px)`);
     await phoneCtx.close();
-    step('mobile (390x844): 4 places, dismissible A2HS hint, 4-line + menu, working New Collection + Suggested fill, zero overflow');
+    step('mobile (390x844): 4 places, dismissible A2HS hint, 4-line + menu, working New Collection + blank studio, zero overflow');
 
     assert.deepEqual(errors, [], 'no page or console errors');
     console.log('\nphase 2 + 3: all passed');

@@ -1240,7 +1240,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             />
             {projectTabs}
             {tab === 'blocks' && <Blocks meta={meta} entries={entries} allEntries={state.entries} threads={threads} saved={state.themes[current]?.order?.length && !state.themes[current]?.groups?.length ? { ...state.themes[current], groups: [{ id: 'unsorted', title: 'Unsorted', ids: state.themes[current].order! }] } : state.themes[current]} view={viewWithColor} showWhys={showWhys} query={query} onOpen={openEntry} onQuickAdd={id => setAddToIds([id])} onMenu={openMenu}
-              onThemes={() => setTab('board')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} onSuggestAdd={id => moveIDs([id], current)} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
+              onThemes={() => setTab('board')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'board' && <Board project={current} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} saved={state.themes[current]} onOpen={openEntry} onMenu={openMenu} did={did} toast={toast} phone={phone} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
           </div>
