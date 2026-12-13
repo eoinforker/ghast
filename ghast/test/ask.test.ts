@@ -227,15 +227,15 @@ describe('palette', () => {
     expect(titles('dark')).toEqual(['Dark theme']);
     expect(titles('night')).toEqual(['Dark theme']);
     expect(titles('zzz')).toEqual([]);
-    expect(search(items, 'umb')[0].label).toBe('Projects');
+    expect(search(items, 'umb')[0].label).toBe('Collections');
   });
   it('with nothing typed, shows what was used lately, then places and actions, and no blocks', () => {
     const s = search(items, '', ['do:dark', 'gone', 'project:Umbrella']);
-    expect(s.map(x => x.label)).toEqual(['Recent', 'Projects', 'Rooms', 'Go to', 'Do']);
+    expect(s.map(x => x.label)).toEqual(['Recent', 'Collections', 'Shared', 'Go to', 'Do']);
     expect(s[0].hits.map(h => h.item.id)).toEqual(['do:dark', 'project:Umbrella']);
     expect(flatten(s).filter(h => h.item.id === 'do:dark').length).toBe(1);
     expect(flatten(s).some(h => h.item.kind === 'block')).toBe(false);
-    expect(search(items, '   ')[0].label).toBe('Projects');
+    expect(search(items, '   ')[0].label).toBe('Collections');
   });
   it('lifts what was used lately', () => {
     expect(titles('t')[0]).not.toBe('Tell');

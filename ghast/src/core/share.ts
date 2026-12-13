@@ -3,7 +3,7 @@
 export type How = 'private' | 'link' | 'public';
 export type ShareWhat = 'project' | 'room' | 'standards';
 
-const NOUN: Record<ShareWhat, string> = { project: 'this project', room: 'this room', standards: 'these standards' };
+const NOUN: Record<ShareWhat, string> = { project: 'this collection', room: 'this room', standards: 'these standards' };
 
 /** A list of names as a sentence says it: "A", "A and B", "A, B and C". */
 const and = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;

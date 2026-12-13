@@ -7,7 +7,7 @@
 //   beyond it, so a word cut by the edge reads as "there's more", never as a broken word.
 
 /** Rows that can be wider than the screen and scroll sideways. */
-export const SCROLLING_ROWS = '.topbar .tabs, .deck-chips, .set-nav, .lenses, .evo-list, .tl-filters, .zoom-track, .pal-kinds, .room-kind .seg, .people-bar .seg, .th-bar .seg, .related > .seg, .map-tools';
+export const SCROLLING_ROWS = '.topbar .tabs, .content > .tabs, .deck-chips, .set-nav, .lenses, .evo-list, .tl-filters, .zoom-track, .pal-kinds, .room-kind .seg, .people-bar .seg, .th-bar .seg, .related > .seg, .map-tools, .find-filters, .disc-topics, .disc-arena-row';
 
 /** Which edges of a row have more beyond them: '', 'l', 'r' or 'lr'. Half a pixel either way is the edge itself. */
 export function edgesOf(left: number, width: number, scrollWidth: number): '' | 'l' | 'r' | 'lr' {

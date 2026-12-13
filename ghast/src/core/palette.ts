@@ -104,7 +104,7 @@ export function match<T extends PaletteItem>(item: T, query: string): Hit<T> | n
 }
 
 const ORDER: ItemKind[] = ['project', 'room', 'view', 'action', 'block'];
-const LABEL: Record<ItemKind, string> = { project: 'Projects', room: 'Rooms', view: 'Go to', action: 'Do', block: 'Blocks' };
+const LABEL: Record<ItemKind, string> = { project: 'Collections', room: 'Shared', view: 'Go to', action: 'Do', block: 'Items' };
 /** Places come before things: a project called "Type" outranks forty blocks that mention type. */
 const WEIGHT: Record<ItemKind, number> = { project: 8, room: 7, view: 6, action: 5, block: 0 };
 const LIMIT: Record<ItemKind, number> = { project: 5, room: 5, view: 6, action: 6, block: 8 };

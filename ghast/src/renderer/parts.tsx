@@ -43,8 +43,8 @@ function keptLine(e: Entry, entries: Entry[], p?: ProjectMeta | null): string {
   return ['Kept with a reason', together > 1 ? `together with ${together - 1} other${together === 2 ? '' : 's'}` : '', d ? `on ${d.name}` : ''].filter(Boolean).join(' · ');
 }
 
-export const Icon = ({ d, size = 16 }: { d: string; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
+export const Icon = ({ d, size = 16, fill = 'none' }: { d: string; size?: number; fill?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill={fill} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
 );
 
 const LOUPE_TILES: readonly { x: number; y: number; fill: string }[] = [
@@ -148,35 +148,46 @@ function useSettling(why: string) {
   return on;
 }
 
-export function Thumb({ entry, height, onClick, selected, caption, why, draggable, onDragStart }: {
+export function Thumb({ entry, height, onClick, selected, caption, why, draggable, onDragStart, justify }: {
   entry: Entry; height: number; onClick?: (e: React.MouseEvent) => void; selected?: boolean;
-  caption?: boolean; why?: boolean; draggable?: boolean; onDragStart?: (e: React.DragEvent) => void;
+  caption?: boolean; why?: boolean; draggable?: boolean; onDragStart?: (e: React.DragEvent) => void; justify?: boolean;
 }) {
   const title = displayTitle(entry), mark = useMarks(entry.id), arrived = useArrived(entry.id);
   const video = !entry.imageFile && isVideoFile(entry.mediaFile);
   const ratio = entry.width && entry.height ? entry.width / entry.height : undefined;
+  const clampedRatio = entry.imageFile ? (ratio ? Math.min(Math.max(ratio, 0.5), 2.4) : 1.25) : 1.35;
+  const baseW = Math.round(height * clampedRatio);
+  const figStyle: React.CSSProperties | undefined = justify
+    ? { flexGrow: Math.round(clampedRatio * 100), flexShrink: 1, flexBasis: `${baseW}px`, maxWidth: `${Math.round(baseW * 1.55)}px`, minWidth: 0 }
+    : undefined;
   let body: React.ReactNode;
   if (entry.imageFile) {
     const soft = shaped(entry);
     body = <img src={media(entry.imageFile)} loading="lazy" decoding="async" alt={title} draggable={false} {...soft}
-      style={{ ...(soft.style as React.CSSProperties), aspectRatio: undefined, height, width: ratio ? Math.round(height * Math.min(Math.max(ratio, 0.45), 2.6)) : undefined, objectFit: ratio ? 'cover' : undefined }} />;
+      style={{
+        ...(soft.style as React.CSSProperties),
+        aspectRatio: undefined,
+        height,
+        width: justify ? '100%' : ratio ? Math.round(height * Math.min(Math.max(ratio, 0.45), 2.6)) : undefined,
+        objectFit: justify || ratio ? 'cover' : undefined,
+      }} />;
   } else if (video) {
-    body = <video src={media(entry.mediaFile) + '#t=0.1'} preload="metadata" muted style={{ height }} />;
+    body = <video src={media(entry.mediaFile) + '#t=0.1'} preload="metadata" muted style={{ height, width: justify ? '100%' : undefined, objectFit: justify ? 'cover' : undefined }} />;
   } else {
     const text = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
     body = (
-      <div className={`words k-${entry.kind}`} style={{ height, width: Math.round(height * 1.35) }}>
+      <div className={`words k-${entry.kind}`} style={{ height, width: justify ? '100%' : Math.round(height * 1.35) }}>
         <p>{entry.kind === 'text' ? quoted(text.slice(0, 220)) : text.slice(0, 220)}</p>
       </div>
     );
   }
   return (
-    <figure className={`thumb ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''}`} onClick={onClick} {...reach(entry, title, onClick)} draggable={draggable} onDragStart={onDragStart} data-id={entry.id} title={caption ? undefined : title}>
-      <div className="pic">
+    <figure className={`thumb ${arrived ? 'arrived' : ''} ${selected ? 'sel' : ''} ${marks(mark)} ${isAutomatic(entry) ? 'auto' : ''}`} style={figStyle} onClick={onClick} {...reach(entry, title, onClick)} draggable={draggable} onDragStart={onDragStart} data-id={entry.id} title={caption ? undefined : title}>
+      <div className="pic" style={justify ? { width: '100%' } : undefined}>
         {body}
         {(entry.kind === 'recording' || isVideoFile(entry.mediaFile)) && <span className="badge"><Icon d={I.play} size={10} />{entry.duration ? `${Math.round(entry.duration)}s` : ''}</span>}
         {(entry.frames?.length ?? 0) > 1 && <span className="badge">{entry.frames!.length} frames</span>}
-        {entry.favorite && <span className="fav">★</span>}
+        {entry.favorite && <span className="fav"><Icon d={I.star} size={10} fill="currentColor" /></span>}
       </div>
       {caption && (
         <figcaption>
@@ -230,6 +241,16 @@ export function SkeletonApp() {
 
 const loadedSrcs = new Set<string>();
 const HEX6 = /^#[0-9a-f]{6}$/i;
+
+function isChromaticHex(hex: string): boolean {
+  if (!HEX6.test(hex)) return false;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  return chroma >= 28 && luma > 28 && luma < 236;
+}
 
 /**
  * Grid picture with calm warm-stone (or subtle dominant-colour) placeholder and smooth opacity reveal.
@@ -285,6 +306,8 @@ export function Block({ entry, onClick, onQuickAdd, selected, why, pure, count, 
   const video = isVideoFile(entry.mediaFile);
   const isPrint = !!(entry.imageFile || video);
   const purePrint = !!pure && isPrint && !small;
+  const pureCard = !!pure && !isPrint && !small;
+  const pureAny = !!pure && !small;
   const text = entry.kind === 'iteration' ? (entry.prompt || entry.title) : entry.kind === 'link' ? (entry.label || entry.link) : (entry.body || entry.title);
   const whyText = entry.rationale.trim();
   // A note's or a quote's words are its picture: the grey line under it doesn't say them a second time.
@@ -307,7 +330,19 @@ export function Block({ entry, onClick, onQuickAdd, selected, why, pure, count, 
         {video ? <HoverVideo file={entry.mediaFile!} poster={entry.imageFile ? thumb(entry.imageFile, 280) : undefined} aspect={entry.width && entry.height ? `${entry.width} / ${entry.height}` : undefined} />
           : entry.imageFile ? <BlockImage entry={entry} title={title} small={small} />
           : entry.kind === 'link' ? <LinkCard entry={entry} />
-          : <div className={`b-words k-${entry.kind}`}><p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p></div>}
+          : (
+            <div className={`b-words k-${entry.kind}`}>
+              {pureCard && !said && title.trim() && (
+                <span className="b-words-t" style={{ font: '500 12px/1.3 var(--sans)', color: 'var(--ink3)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
+              )}
+              <p>{entry.kind === 'text' ? quoted((text ?? '').slice(0, 260)) : (text ?? '').slice(0, 260)}</p>
+              {pureCard && entry.favorite && (
+                <span style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', color: 'var(--ink3)' }} aria-hidden="true">
+                  <Icon d={I.star} size={11} fill="currentColor" />
+                </span>
+              )}
+            </div>
+          )}
         {/* What marks a block sits quietly in one row; pure visual grids omit metadata pills so artwork breathes. */}
         {hasMarks && <span className="b-marks">
           {(entry.frames?.length ?? 0) > 1 && <span className="b-tag">{entry.frames!.length}</span>}
@@ -346,7 +381,7 @@ export function Block({ entry, onClick, onQuickAdd, selected, why, pure, count, 
         )}
       </div>
       {/* One caption everywhere: the why in the person's serif, then one small grey line (the title, or when it was decided). */}
-      {!small && !purePrint && <figcaption>{why && whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : null}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : line}</span></figcaption>}
+      {!small && !pureAny && <figcaption>{why && whyText ? <span className={`why ${settling ? 'settling' : ''}`}>{renderWhy(whyText)}</span> : null}<span className="t">{entry.favorite ? '★ ' : ''}{entry.kind === 'decision' && !entry.imageFile ? `Decided, ${new Date(entry.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}` : line}</span></figcaption>}
     </figure>
   );
 }
@@ -493,7 +528,16 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
   const [linkQ, setLinkQ] = useState('');
   const [more, setMore] = useState(false);
   const [moreAt, setMoreAt] = useState<'side' | 'bar'>('side');
+  const [isPhone, setIsPhone] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches);
   const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(max-width: 640px)');
+    const on = () => setIsPhone(mq.matches);
+    on();
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
   const prevProj = useRef<{ id: string; project: string }>({ id: entry.id, project: entry.project });
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (savedTimer.current) clearTimeout(savedTimer.current); }, []);
@@ -508,7 +552,7 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
       setJustSaved(false);
     }
   }, [entry.id, entry.project]);
-  useEffect(() => { if (!more) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-actions, .f-mobile-bar, .f-menu')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more]);
+  useEffect(() => { if (!more || isPhone) return; const p = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest?.('.f-connect, .f-actions, .f-mobile-bar, .f-menu')) setMore(false); }; window.addEventListener('pointerdown', p, true); return () => window.removeEventListener('pointerdown', p, true); }, [more, isPhone]);
   const page = useRef<HTMLDivElement>(null), titleRef = useRef<HTMLTextAreaElement>(null), whyRef = useRef<HTMLTextAreaElement>(null), canFrame = useRef(false), canCrop = useRef(false);
   const focusNoteField = useCallback(() => {
     const el = whyRef.current ?? page.current?.querySelector<HTMLTextAreaElement>('.f-why');
@@ -930,10 +974,10 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
 
   const stageMedia = film ? <FilmStage entry={entry} file={film} trim={trim} setTrim={setTrim} duration={duration} setDuration={setDuration} onKeep={keepTrim} trimming={trimming} onDoneTrim={() => setTrimming(false)} />
     : cropping && croppable ? <CropStage key={entry.id} entry={entry} onKeep={keepCrop} onCancel={() => setCropping(false)} />
-    : live && onWeb ? (image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} /> : <div className="focus-words"><OnComputer>This is a page that was kept whole. It opens in Ghast on a computer.</OnComputer></div>)
+    : live && onWeb ? (image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} onDismiss={onClose} /> : <div className="focus-words"><OnComputer>This is a page that was kept whole. It opens in Ghast on a computer.</OnComputer></div>)
     : live ? <iframe key={live} src={media(live)} sandbox="allow-scripts" title={displayTitle(entry)} />
     : entry.link && playerOf(entry.link) ? <Player key={entry.id} entry={entry} image={image} />
-    : image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} />
+    : image ? <Zoomable key={image} file={image} title={displayTitle(entry)} toast={toast} onDismiss={onClose} />
     : <div className={`focus-words fw-${entry.kind}`}>
         {entry.kind !== 'text' && entry.kind !== 'iteration' && <span className="fw-k">{KIND_LABEL[entry.kind]}</span>}
         {entry.kind === 'iteration' && entry.prompt ? <p className="quote">“{entry.prompt}”</p> : null}
@@ -944,6 +988,22 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
         {entry.kind !== 'note' && !entry.body.trim() && !entry.prompt && <p className="quiet">{displayTitle(entry)}</p>}
       </div>;
 
+  const menuRows = (
+    <>
+      {!isPhone && <button className="pop-row" role="menuitem" onClick={shareItem}><Icon d={I.share} size={14} /><span>Share</span></button>}
+      {film && <button className="pop-row" role="menuitem" onClick={() => setTrimming(t => !t)}><Icon d={I.trim} size={14} /><span>{trimming ? 'Hide clip trimmer' : 'Trim & export clip'}</span></button>}
+      {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
+      {croppable && entry.crop && <button className="pop-row f-uncrop" role="menuitem" onClick={uncrop} title="Show the whole picture again"><Icon d={I.close} size={14} /><span>Take the crop off</span></button>}
+      {framable && !film && <button className="pop-row" role="menuitem" onClick={() => setFraming(true)} title="Export framed PNG (E)"><Icon d={I.cover} size={14} /><span>Export framed…</span><kbd>E</kbd></button>}
+      <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: stays private' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
+      {image && <button className="pop-row" role="menuitem" onClick={() => { call('copyImage', image); toast('Picture copied'); }}><Icon d={I.copy} size={14} /><span>Copy picture</span></button>}
+      {image && <button className="pop-row" role="menuitem" onClick={async () => { if (await call('saveImage', image, displayTitle(entry))) toast('Picture saved'); }}><Icon d={I.download} size={14} /><span>Save picture</span></button>}
+      {!onWeb && (entry.imageFile || entry.mediaFile) && <button className="pop-row" role="menuitem" onClick={() => call('reveal', entry.mediaFile ?? entry.imageFile)}><Icon d={I.folder} size={14} /><span>Show file</span></button>}
+      <hr />
+      <button className="pop-row danger" role="menuitem" onClick={() => onDelete(entry.id)}><Icon d={I.trash} size={14} /><span>Delete</span></button>
+    </>
+  );
+
   return (
     <div className="focus" ref={page}>
       <div className="focus-top">
@@ -951,8 +1011,12 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
         <span className="where"><button onClick={() => { onProject(entry.project); }}>{entry.project}</button> / {displayTitle(entry)}</span>
         <div className="focus-nav">
           {i >= 0 && <span className="pos">{i + 1} of {list.length}</span>}
-          <button disabled={!prev} onClick={() => prev && onGo(prev.id)} aria-label="Earlier"><Icon d={I.left} /></button>
-          <button disabled={!next} onClick={() => next && onGo(next.id)} aria-label="Later"><Icon d={I.right} /></button>
+          {!isPhone && (
+            <>
+              <button disabled={!prev} onClick={() => prev && onGo(prev.id)} aria-label="Earlier"><Icon d={I.left} /></button>
+              <button disabled={!next} onClick={() => next && onGo(next.id)} aria-label="Later"><Icon d={I.right} /></button>
+            </>
+          )}
         </div>
       </div>
       <div className="focus-sheet">
@@ -1034,8 +1098,15 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
               </button>
             )}
             <button type="button" className={`btn f-link f-fav${entry.favorite ? ' on' : ''}`} aria-pressed={!!entry.favorite} aria-label={entry.favorite ? 'Favourited' : 'Favourite'} title={entry.favorite ? 'Favourited' : 'Favourite'} onClick={() => save({ favorite: !entry.favorite })}>
-              <Icon d={I.star} size={13} />
+              <Icon d={I.star} size={13} fill={entry.favorite ? 'currentColor' : 'none'} />
             </button>
+            {!isPhone && (
+              <span className="f-actions" style={{ display: 'contents' }}>
+                <button type="button" className={`btn f-link f-fav f-more${more ? ' on' : ''}`} onClick={() => { setMoreAt('side'); setMore(m => !m); }} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More">
+                  <Icon d={I.more} size={15} />
+                </button>
+              </span>
+            )}
           </div>
 
           {connecting && (
@@ -1056,7 +1127,7 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
             </div>
           )}
 
-          {kept && <p className="f-kept"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>{kept}{entry.keptAt ? <time dateTime={entry.keptAt}> · {fmtDay(entry.keptAt)}, {fmtTime(entry.keptAt)}</time> : null}</p>}
+          {kept && <p className="f-kept" style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', marginTop: 3 }}><path d="M3.5 8.5l3 3 6-7" /></svg><span>{kept}{entry.keptAt ? <time dateTime={entry.keptAt}> · {fmtDay(entry.keptAt)}, {fmtTime(entry.keptAt)}</time> : null}</span></p>}
           {/* Notes that came with it (Are.na's description, say): beside the picture, never in the why. */}
           {image && entry.body.trim() && entry.kind !== 'note' && entry.kind !== 'decision' && <p className="f-notes">{entry.body.trim()}</p>}
           {entry.voice && <VoiceNote key={entry.voice.file} voice={entry.voice} onRemove={onWeb ? undefined : dropVoice} />}
@@ -1180,32 +1251,31 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
 
           {film && trimming && <FilmExport key={film} entry={entry} file={film} trim={trim} duration={duration} toast={toast} onWhole={wholeFilm} onFrame={framable ? () => setFraming(true) : undefined} />}
 
-          {/* Clean secondary actions tucked in one menu. */}
-          <div className="f-actions">
-            <button className={`f-more ${more ? 'on' : ''}`} onClick={() => { setMoreAt('side'); setMore(!more); }} aria-haspopup="menu" aria-expanded={more} aria-label="More" title="More"><Icon d={I.more} /></button>
-            {more && createPortal(
+          {more && createPortal(
+            isPhone ? (
+              <FocusMenuSheet onClose={() => setMore(false)}>
+                {menuRows}
+              </FocusMenuSheet>
+            ) : (
               <AnchoredDiv anchor={moreAt === 'bar' ? '.focus .f-mobile-bar .f-mb-more' : '.focus .f-actions .f-more'} className="pop f-menu" role="menu" aria-label="More" onClick={e => { if ((e.target as HTMLElement).closest('button')) setMore(false); }}>
-                <button className="pop-row" role="menuitem" onClick={shareItem}><Icon d={I.share} size={14} /><span>Share</span></button>
-                {film && <button className="pop-row" role="menuitem" onClick={() => setTrimming(t => !t)}><Icon d={I.trim} size={14} /><span>{trimming ? 'Hide clip trimmer' : 'Trim & export clip'}</span></button>}
-                {croppable && <button className="pop-row f-crop" role="menuitem" onClick={() => setCropping(true)} title="Crop this picture (C). The original is kept."><Icon d={I.crop} size={14} /><span>{entry.crop ? 'Change the crop' : 'Crop'}</span><kbd>C</kbd></button>}
-                {croppable && entry.crop && <button className="pop-row f-uncrop" role="menuitem" onClick={uncrop} title="Show the whole picture again"><Icon d={I.close} size={14} /><span>Take the crop off</span></button>}
-                {framable && !film && <button className="pop-row" role="menuitem" onClick={() => setFraming(true)} title="Export framed PNG (E)"><Icon d={I.cover} size={14} /><span>Export framed…</span><kbd>E</kbd></button>}
-                <button className="pop-row" role="menuitem" onClick={async () => { const next = !entry.neverShare; await save({ neverShare: next }); toast(next ? 'Never shared: stays private' : 'Can be shared again'); }}><Icon d={I.lock} size={14} /><span>{entry.neverShare ? 'Allow sharing again' : 'Never share'}</span></button>
-                {image && <button className="pop-row" role="menuitem" onClick={() => { call('copyImage', image); toast('Picture copied'); }}><Icon d={I.copy} size={14} /><span>Copy picture</span></button>}
-                {image && <button className="pop-row" role="menuitem" onClick={async () => { if (await call('saveImage', image, displayTitle(entry))) toast('Picture saved'); }}><Icon d={I.download} size={14} /><span>Save picture</span></button>}
-                {!onWeb && (entry.imageFile || entry.mediaFile) && <button className="pop-row" role="menuitem" onClick={() => call('reveal', entry.mediaFile ?? entry.imageFile)}><Icon d={I.folder} size={14} /><span>Show file</span></button>}
-                <hr />
-                <button className="pop-row danger" role="menuitem" onClick={() => onDelete(entry.id)}><Icon d={I.trash} size={14} /><span>Delete</span></button>
-              </AnchoredDiv>,
-              document.querySelector('.app') ?? document.body,
-            )}
-          </div>
+                {menuRows}
+              </AnchoredDiv>
+            ),
+            document.querySelector('.app') ?? document.body,
+          )}
         </aside>
       </div>
       <section className="f-more-like" aria-label="More like this">
         <div className="f-ml-head">
           <h3 className="f-head">More like this</h3>
-          {primaryHex && (localVisual.length > 0 || discoverHits.length > 0) && <span className="f-ml-cue"><i className="f-ml-dot" style={{ background: primaryHex }} aria-hidden="true" />Visual matches</span>}
+          {(localVisual.length > 0 || discoverHits.length > 0) && (
+            <span className="f-ml-cue">
+              {isChromaticHex(primaryHex) && (
+                <i className="f-ml-dot" style={{ background: primaryHex, boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent)' }} aria-hidden="true" />
+              )}
+              Visual matches
+            </span>
+          )}
         </div>
         {moreLikeLocal.length > 0 || discoverHits.length > 0 ? (
           <div className="f-ml-grid">
@@ -1287,6 +1357,43 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
         >
           <Icon d={I.more} size={18} />
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** Mobile Focus More menu rendered as a scrim-backed draggable bottom sheet with grabber. */
+function FocusMenuSheet({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayer(box, onClose, { rows: '.pop-row' });
+  useSheetDrag(box, onClose);
+  return (
+    <div
+      className="scrim nc-scrim f-menu-scrim"
+      style={{ zIndex: 65, alignItems: 'end', padding: 0 }}
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        ref={box}
+        tabIndex={-1}
+        className="pop f-menu"
+        role="menu"
+        aria-label="More"
+        style={{
+          position: 'relative',
+          left: 'auto',
+          right: 'auto',
+          bottom: 'auto',
+          width: '100%',
+          maxHeight: '78dvh',
+          borderRadius: '22px 22px 0 0',
+          padding: '8px 10px max(18px, env(safe-area-inset-bottom, 0px))',
+          boxSizing: 'border-box',
+        }}
+        onClick={e => { if ((e.target as HTMLElement).closest('button')) onClose(); }}
+      >
+        <div className="nc-grab" style={{ display: 'block', margin: '0 auto 8px' }} aria-hidden />
+        {children}
       </div>
     </div>
   );

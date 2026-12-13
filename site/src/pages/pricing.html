@@ -1,11 +1,11 @@
 title: Pricing. Ghast is free forever; extra synced storage is $0.05 / GB / month.
-description: Ghast is free forever with unlimited local storage and 10 GB synced across devices. Extra synced storage is $0.05/GB/month at cost.
+description: Ghast is free forever with 10 GB synced across devices and unlimited local folders. Extra synced storage is $0.05/GB/month at cost, with every feature included.
 path: /pricing/
 ---
 <section class="page-hero">
   <p class="br-kicker">Pricing</p>
   <h1>free forever. pay only for extra space.</h1>
-  <p class="lede">Free forever locally, 10 GB synced free across every device, and $0.05/GB/mo at cost after that. No Shop tabs, no ads, no AI training, notes on every save, and one-click static HTML export.</p>
+  <p class="lede">Every layout, note, visual search, and export stays free. Start with 10 GB synced across devices and pay $0.05/GB/mo at cost only if you outgrow it.</p>
 </section>
 
 <section class="pr-grid" aria-label="Pricing overview">
@@ -14,52 +14,125 @@ path: /pricing/
       <span class="br-num">Free forever</span>
       <h2>Ghast</h2>
       <div class="pr-figure"><strong>$0</strong><span>forever</span></div>
-      <p class="pr-desc">Every feature included from day one, with notes on every save, no block limits, no Shop tabs, and no expiring trial.</p>
+      <p class="pr-desc">Every feature unlocked from day one, with zero block limits, free downloads, and no expiring trial.</p>
     </div>
     <ul class="pr-list">
-      <li><b>Free forever locally</b> in plain folders on desktop, web, and mobile</li>
       <li><b>10 GB synced free</b> across browser, iPhone, Android, and desktop</li>
-      <li><b>Notes right on every save</b>, with zero Shop tabs, zero ads, and no AI training</li>
-      <li><b>Grid + freeform spatial boards</b>, standalone customizable gardens, video clips, and GIFs uncropped</li>
-      <li><b>One-click imports and static HTML export</b> alongside plain folders, Markdown, and JSON anytime</li>
+      <li><b>Unlimited local folders</b> when you keep an archive on your own computer</li>
+      <li><b>Notes on every save</b>, uncropped video clips, GIFs, links, and quotes</li>
+      <li><b>Masonry grids, spatial boards &amp; live gardens</b> with customizable links and RSS</li>
+      <li><b>Free downloads &amp; one-click export</b> to static HTML, plain folders, Markdown, and JSON</li>
     </ul>
+    {{pricing_ctas}}
   </div>
 
   <div class="pr-tier">
     <div class="pr-tier-top">
-      <span class="br-num">Extra space</span>
+      <span class="br-num">Extra synced space</span>
       <h2>At-cost storage</h2>
       <div class="pr-figure"><strong>$0.05</strong><span>/ GB / month</span></div>
-      <p class="pr-desc">Past 10 GB, you pay only for the storage you use. Features, privacy, and exports stay free.</p>
+      <p class="pr-desc">Past 10 GB, you pay only for the extra gigabytes you sync. Features, privacy, and exports never sit behind a subscription.</p>
     </div>
     <ul class="pr-list">
-      <li><b>100 GB synced is $4.50/mo</b> instead of a $70&ndash;$72/yr subscription</li>
-      <li><b>Storage only</b>, with zero features locked behind a paid tier</li>
-      <li><b>Safe when full</b>: sync pauses cleanly and your device keeps everything</li>
-      <li><b>One-click static HTML export</b> whether you use free storage or extra space</li>
+      <li><b>20 GB synced is $0.50/mo</b> ($6/yr) instead of a $70&ndash;$100/yr plan</li>
+      <li><b>50 GB is $2.00/mo</b> and <b>100 GB is $4.50/mo</b>, billed purely on storage</li>
+      <li><b>Zero feature gates</b>: individual downloads, bulk export, and boards stay free</li>
+      <li><b>Safe when full</b>: sync pauses cleanly and your device keeps every file</li>
       <li><b>Shared spaces</b> included free during preview</li>
     </ul>
+    <p class="pr-foot-note">No credit card needed to start</p>
   </div>
 </section>
 
 <div class="br-wrap">
+  <section class="br-sec" id="calculator" aria-labelledby="calc-h">
+    <header class="br-head">
+      <h2 id="calc-h">Compare by archive size</h2>
+      <p class="br-sub">Most visual libraries fit comfortably inside 10 GB ($0/mo). Slide to see what a larger synced archive costs compared with fixed subscriptions.</p>
+    </header>
+    <div class="pr-calc" data-pr-calc>
+      <div class="pr-calc-head">
+        <div class="pr-calc-val">
+          <label for="pr-gb-slider">Synced library size</label>
+          <div class="pr-calc-gb"><span data-pr-gb>20 GB</span></div>
+        </div>
+        <div class="pr-calc-presets" role="group" aria-label="Archive size presets">
+          <button type="button" class="pr-preset" data-pr-preset="10" aria-pressed="false">10 GB</button>
+          <button type="button" class="pr-preset is-on" data-pr-preset="20" aria-pressed="true">20 GB</button>
+          <button type="button" class="pr-preset" data-pr-preset="50" aria-pressed="false">50 GB</button>
+          <button type="button" class="pr-preset" data-pr-preset="100" aria-pressed="false">100 GB</button>
+          <button type="button" class="pr-preset" data-pr-preset="200" aria-pressed="false">200 GB</button>
+        </div>
+      </div>
+
+      <div class="pr-slider-wrap">
+        <input id="pr-gb-slider" class="pr-slider" type="range" min="0" max="200" step="5" value="20" data-pr-slider aria-label="Synced storage in gigabytes">
+        <div class="pr-slider-ticks" aria-hidden="true">
+          <span>0 GB</span>
+          <span>10 GB free</span>
+          <span>50 GB</span>
+          <span>100 GB</span>
+          <span>200 GB</span>
+        </div>
+      </div>
+
+      <div class="pr-bars" aria-live="polite">
+        <div class="pr-bar-row is-ghast">
+          <div class="pr-bar-name">
+            <b>Ghast</b>
+            <span data-pr-ghast-sub>10 GB free + 10 GB at $0.05/GB</span>
+          </div>
+          <div class="pr-bar-track"><span class="pr-bar-fill" style="--pct: 5%;" data-pr-ghast-bar></span></div>
+          <div class="pr-bar-price"><span data-pr-ghast-price>$0.50 / mo</span><small data-pr-ghast-yr>$6.00 / yr</small></div>
+        </div>
+
+        <div class="pr-bar-row">
+          <div class="pr-bar-name">
+            <b>Cosmos Premium</b>
+            <span>Required for downloads &amp; bulk export</span>
+          </div>
+          <div class="pr-bar-track"><span class="pr-bar-fill" style="--pct: 80%;"></span></div>
+          <div class="pr-bar-price">$8.00 / mo<small>$72 / yr annual</small></div>
+        </div>
+
+        <div class="pr-bar-row">
+          <div class="pr-bar-name">
+            <b>Are.na Premium</b>
+            <span>Required past 200 total blocks</span>
+          </div>
+          <div class="pr-bar-track"><span class="pr-bar-fill" style="--pct: 70%;"></span></div>
+          <div class="pr-bar-price">$7.00 / mo<small>$70 / yr annual</small></div>
+        </div>
+
+        <div class="pr-bar-row">
+          <div class="pr-bar-name">
+            <b>Sublime</b>
+            <span>Full library &amp; unlimited canvases</span>
+          </div>
+          <div class="pr-bar-track"><span class="pr-bar-fill" style="--pct: 83.3%;"></span></div>
+          <div class="pr-bar-price">$8.33 / mo<small>$100 / yr annual</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="br-sec" aria-labelledby="never-h">
     <header class="br-head">
       <h2 id="never-h">What you never pay with</h2>
-      <p class="br-sub">Most visual tools stay cheap by turning your saves into Shop tabs, ad inventory, or training data. Ghast charges at cost for extra storage so your library stays clean.</p>
+      <p class="br-sub">Most visual tools stay free by turning your saves into Shop tabs, ad inventory, or training data. Ghast charges at cost for extra storage so your library stays quiet.</p>
     </header>
     <ul class="br-spine">
       <li>
         <h3>No ads or Shop tabs</h3>
-        <p>No promoted pins, no Shop tabs or &ldquo;Shop the Look&rdquo; links inside your saves, no algorithmic feeds, and no trackers following what you collect.</p>
+        <p>No promoted pins, no Shop tabs inside your saves, no algorithmic feeds, and no trackers following what you collect.</p>
       </li>
       <li>
         <h3>No AI training</h3>
-        <p>Your images, boards, and notes are never scraped, sold, or used to train models. AI stays off unless you add your own key.</p>
+        <p>Your images, boards, and notes are never scraped, sold, or used to train models. Optional AI stays off unless you add your own key.</p>
       </li>
       <li>
-        <h3>Local ownership &amp; HTML export</h3>
-        <p>Keep a plain local folder on desktop and take every file, note, and garden out in one click as static HTML, Markdown, or JSON. No lock-in, ever.</p>
+        <h3>Full export, never paywalled</h3>
+        <p>Download any original file individually or export your entire archive as static HTML, plain folders, Markdown, or JSON anytime.</p>
       </li>
     </ul>
   </section>
@@ -87,7 +160,7 @@ path: /pricing/
         </div>
         <div class="sub-row" id="preview">
           <h3>Teams preview</h3>
-          <p>Shared collections and team spaces are free during preview, with no credit card asked for. Still ahead: self-serve storage billing, SAML (OIDC already works), SCIM, and a self-hoster admin console. Read our <a href="/privacy/">Privacy</a> and <a href="/terms/">Terms</a>.</p>
+          <p>Shared collections and team spaces are free during preview, with no credit card asked for. Read our <a href="/privacy/">Privacy</a> and <a href="/terms/">Terms</a> for plain details.</p>
         </div>
       </div>
     </div>
@@ -97,5 +170,5 @@ path: /pricing/
 <section class="call last" aria-label="Get Ghast">
   <h2 class="call-h">keep what moves you.</h2>
   <a class="soft" href="/download/">get ghast</a>
-  <p>Free forever locally &middot; 10 GB synced free &middot; $0.05/GB/mo at cost &middot; No Shop tabs or ads &middot; Notes on every save &middot; Static HTML export.</p>
+  <p>10 GB synced free &middot; $0.05/GB/mo past that &middot; Every feature included.</p>
 </section>

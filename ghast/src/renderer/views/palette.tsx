@@ -46,10 +46,10 @@ export function Palette({ cmds, names, rooms, mac, start = '', onNew, onFind, on
       out.push(...found);
       return out;
     }
-    const all: { label: string; rows: Row[] } | null = onFind && (found.some(s => s.label === 'Blocks') || !found.length) ? { label: 'Search', rows: [{ key: 'find', type: 'find', q }] } : null;
-    // A block named exactly what was typed is where Enter goes: the results page follows it.
+    const all: { label: string; rows: Row[] } | null = onFind && (found.some(s => s.label === 'Items') || !found.length) ? { label: 'Search', rows: [{ key: 'find', type: 'find', q }] } : null;
+    // An item named exactly what was typed is where Enter goes: the results page follows it.
     const top = found[0]?.rows[0], named = top?.type === 'cmd' && top.hit.item.title.trim().toLowerCase() === q.toLowerCase();
-    const lead = all && found[0]?.label === 'Blocks' && !named;
+    const lead = all && found[0]?.label === 'Items' && !named;
     if (lead) out.push(all!);
     out.push(...found.slice(0, 1));
     if (all && !lead) out.push(all);

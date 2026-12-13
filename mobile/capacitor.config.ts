@@ -34,7 +34,7 @@ const config: CapacitorConfig = {
 
   ios: {
     scheme: 'Ghast',
-    contentInset: 'automatic',
+    contentInset: 'never',
     backgroundColor: GHAST_OBSIDIAN,
     preferredContentMode: 'mobile',
     limitsNavigationsToAppBoundDomains: false,
@@ -49,17 +49,17 @@ const config: CapacitorConfig = {
 
   plugins: {
     StatusBar: {
-      overlaysWebView: false,
+      overlaysWebView: true,
       style: 'DARK',
       backgroundColor: GHAST_OBSIDIAN,
     },
     Keyboard: {
       resize: 'body' as const,
-      style: 'DARK' as const,
+      style: 'DEFAULT' as const,
       resizeOnFullScreen: true,
     },
     SplashScreen: {
-      launchShowDuration: 350,
+      launchShowDuration: 1500,
       launchAutoHide: true,
       launchFadeOutDuration: 220,
       // Dark obsidian default; light-mode launch uses GHAST_PAPER (#fcfbf9) in

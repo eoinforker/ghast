@@ -234,6 +234,7 @@ select, .sheet input.wide { background: var(--paper); box-shadow: inset 0 0 0 1p
 
 /* Home */
 .home h3 { font-size: 17px; letter-spacing: -.018em; margin-bottom: 4px; } .home section { margin-top: 48px; max-width: 1120px; }
+.home .disc-wrap section { max-width: none; margin-top: 0; }
 .proj .cover { border-radius: var(--r); outline-color: var(--line); margin-bottom: 10px; } @media (hover: hover) and (pointer: fine) { .proj:hover .cover { box-shadow: 0 0 0 1px var(--ink3); } }
 .p-name { font: 600 14px var(--sans); letter-spacing: -.01em; } .l-name { font-weight: 500; }
 .line-chips .chip { padding: 5px 10px; } .line-chips .chip.theme { font-weight: 500; }

@@ -3,7 +3,7 @@ import { Chapter, Zoom, chapters, days } from '../../core/sense';
 import { findBlocks } from '../../core/palette';
 import { Entry, displayTitle, isAutomatic, isKeyMoment } from '../../core/types';
 import { fmtDay, fmtLong, onWeb } from '../api';
-import { Empty, Thumb, press } from '../parts';
+import { Empty, Icon, I, Thumb, press } from '../parts';
 import { Near, chunks } from '../near';
 import { useShown } from '../selection';
 
@@ -78,7 +78,10 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
           </div>
         </div>
         <div className="tl-filters">
-          <button className={`chip ${filter === 'fav' ? 'on' : ''}`} onClick={() => setFilter(filter === 'fav' ? 'all' : 'fav')}>★ Favourites</button>
+          <button className={`chip ${filter === 'fav' ? 'on' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }} onClick={() => setFilter(filter === 'fav' ? 'all' : 'fav')}>
+            <Icon d={I.star} size={13} fill={filter === 'fav' ? 'currentColor' : 'none'} />
+            <span>Favourites</span>
+          </button>
           {zoom === 0 && autoCount > 0 && !searching && <button className={`chip ${showAuto ? 'on' : ''}`} onClick={() => setShowAuto(!showAuto)}>{showAuto ? 'Hide' : 'Show'} {autoCount} automatic</button>}
         </div>
       </div>
@@ -94,10 +97,10 @@ export function Timeline({ entries, zoom, setZoom, query, onOpen, gesture }: Tim
 
       {byDay && dayList.map((d, n) => {
         const key = zoom === 1 && !searching, height = key ? 190 : 132;
-        const thumb = (e: Entry) => <Thumb key={e.id} entry={e} height={height} caption why={zoom === 1 || searching} onClick={ev => onOpen(e.id, ev)} />;
+        const thumb = (e: Entry) => <Thumb key={e.id} entry={e} height={height} caption why={zoom === 1 || searching} justify onClick={ev => onOpen(e.id, ev)} />;
         return (
           <section className="day" key={d.key}>
-            <header><h3>{fmtLong(d.date)}</h3><span className="n">{d.entries.length}</span></header>
+            <header><h3>{fmtLong(d.date)}</h3><span className="n">{d.entries.length} {d.entries.length === 1 ? 'item' : 'items'}</span></header>
             {long
               ? <div className="runs">{chunks(d.entries, RUN).map((run, i) => <Near key={run[0].id} className={`table ${key ? 'key' : ''}`} first={n < 3 && i === 0} guess={Math.ceil(run.length / 4) * (height + (key ? 110 : 60))}>{() => run.map(thumb)}</Near>)}</div>
               : <div className={`table ${key ? 'key' : ''}`}>{d.entries.map(thumb)}</div>}

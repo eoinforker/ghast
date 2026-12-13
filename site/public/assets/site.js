@@ -303,4 +303,41 @@
       li.replaceChild(input, b); input.focus();
     });
   });
+
+  // Pricing storage calculator: compares Ghast ($0 up to 10 GB, $0.05/GB/mo past 10 GB) against fixed subscriptions.
+  each('[data-pr-calc]', function (calc) {
+    var slider = $('[data-pr-slider]', calc);
+    var gbOut = $('[data-pr-gb]', calc);
+    var ghastPrice = $('[data-pr-ghast-price]', calc);
+    var ghastYr = $('[data-pr-ghast-yr]', calc);
+    var ghastBar = $('[data-pr-ghast-bar]', calc);
+    var ghastSub = $('[data-pr-ghast-sub]', calc);
+    var presets = $$('[data-pr-preset]', calc);
+    if (!slider) return;
+    var fmt = function (n) { return n === 0 ? '$0' : '$' + n.toFixed(2); };
+    var update = function (raw) {
+      var gb = Math.max(0, Math.min(200, Number(raw) || 0));
+      var extra = Math.max(0, gb - 10);
+      var mo = extra * 0.05;
+      var yr = mo * 12;
+      if (gbOut) gbOut.textContent = gb + ' GB';
+      if (ghastPrice) ghastPrice.textContent = mo === 0 ? '$0 / mo' : fmt(mo) + ' / mo';
+      if (ghastYr) ghastYr.textContent = yr === 0 ? 'Free forever' : fmt(yr) + ' / yr';
+      if (ghastSub) ghastSub.textContent = gb <= 10 ? 'Included in free 10 GB sync' : '10 GB free + ' + extra + ' GB at $0.05/GB';
+      if (ghastBar) ghastBar.style.setProperty('--pct', Math.min(100, (mo / 10) * 100).toFixed(1) + '%');
+      presets.forEach(function (btn) {
+        var on = Number(btn.getAttribute('data-pr-preset')) === gb;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    slider.addEventListener('input', function () { update(slider.value); });
+    presets.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        slider.value = btn.getAttribute('data-pr-preset');
+        update(slider.value);
+      });
+    });
+    update(slider.value);
+  });
 })();

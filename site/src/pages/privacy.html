@@ -1,5 +1,5 @@
 title: Privacy. What Ghast knows about you.
-description: A plain-language draft of Ghast's privacy policy. What you keep is yours and private by default: on your computer, and privately in your account if you sign in. It is shared only when you choose.
+description: Ghast's privacy policy in plain language. What you keep is yours and private by default: on your device, and privately in your account if you sign in. It is shared only when you choose.
 path: /privacy/
 ---
 <section class="page-hero">
@@ -19,7 +19,6 @@ path: /privacy/
 <div class="br-wrap">
   <section class="br-sec" aria-label="Summary">
     <div class="doc-intro">
-      <p class="draft"><span class="label">Draft</span><span>This is a plain-language draft, not a finished policy. It has not been reviewed by a lawyer and must be before Ghast is offered to the public. Highlighted gaps are still to be filled in.</span></p>
       <ul class="br-spine">
         <li>
           <h3>Private by default</h3>
@@ -31,7 +30,7 @@ path: /privacy/
         </li>
         <li>
           <h3>Plain files you own</h3>
-          <p>Your local archive lives in plain files you can copy, move, or back up anytime. If anything changes here, this page changes first.</p>
+          <p>Your archive lives in formats you can download, export, or back up anytime. If anything changes here, this page changes first.</p>
         </li>
       </ul>
     </div>
@@ -40,7 +39,7 @@ path: /privacy/
   <section class="br-sec" id="local" aria-labelledby="local-h">
     <header class="br-head">
       <h2 id="local-h">The app, on its own</h2>
-      <p class="br-sub">Without an account, your folder on disk is the only place your archive exists.</p>
+      <p class="br-sub">Without an account, your device is the only place your archive exists.</p>
     </header>
     <div class="sub-split">
       <article>
@@ -56,15 +55,15 @@ path: /privacy/
         </div>
         <div class="sub-row">
           <h3>No telemetry</h3>
-          <p>The app has no analytics, no crash reporting, and no advertising, and it does not require an account.</p>
+          <p>The app has no analytics, no crash reporting, and no advertising, and local mode does not require an account.</p>
         </div>
         <div class="sub-row">
           <h3>Optional update checks</h3>
-          <p>A released copy of the app checks GitHub now and then for a newer version and downloads it from there. GitHub sees that request and IP address; nothing about you or your work is sent. Settings has a switch to stop it.</p>
+          <p>Desktop builds check GitHub periodically for a newer version and download updates from there. GitHub sees that request and IP address; nothing about you or your work is sent. Settings includes a switch to turn checks off.</p>
         </div>
         <div class="sub-row">
           <h3>Optional integrations</h3>
-          <p>If you connect a project to Figma, the app asks Figma for that file&rsquo;s named versions using the token you gave it. If you connect a git repository, it reads the log locally on your computer.</p>
+          <p>If you connect a project to Figma, the app requests that file&rsquo;s named versions using the token you supplied. If you connect a git repository, it reads the log locally on your computer.</p>
         </div>
       </div>
     </div>
@@ -77,28 +76,28 @@ path: /privacy/
     </header>
     <div class="doc-card">
       <p>With a key added, Ghast sends a capture&rsquo;s image to that provider for a short description to improve search. When you ask a question of your archive, it also sends your question along with capture titles and notes so the model can suggest what to look for.</p>
-      <p>That provider&rsquo;s terms apply to what is sent. <strong>Ghast never asks a model to write your notes.</strong> Remove the key in Settings and all AI requests stop immediately.</p>
+      <p>That provider&rsquo;s privacy terms apply to what is sent. <strong>Ghast never trains models on your archive and never asks a model to write your notes.</strong> Remove the key in Settings and all AI requests stop immediately.</p>
     </div>
   </section>
 
   <section class="br-sec" id="account" aria-labelledby="account-h">
     <header class="br-head">
       <h2 id="account-h">If you sign in</h2>
-      <p class="br-sub">Signing in keeps a private copy of your archive across your devices and lets you publish when you choose. The sign-in sheet tells you before anything is sent.</p>
+      <p class="br-sub">Signing in keeps a private copy of your archive across your devices and lets you publish when you choose. The sign-in sheet explains what syncs before anything leaves your device.</p>
     </header>
     <div class="doc-grid">
       <div class="doc-card">
         <h3>Stored privately in your account</h3>
         <ul>
           <li>Your handle, name, email address, a salted hash of your password (never the password itself), and hashes of sign-in tokens.</li>
-          <li><strong>Your archive, privately:</strong> blocks, titles, words, notes, links, dates, capture context (app, window title, file or repo path), collections, boards, rooms, theme boards, profile settings, media (images, videos, GIFs, recordings), and app preferences. Readable only with your sign-in; no public address.</li>
+          <li><strong>Your archive, privately:</strong> blocks, titles, notes, links, dates, capture context (app, window title, file or repo path), collections, boards, rooms, profile settings, media (images, videos, GIFs, recordings), and app preferences. Readable only with your sign-in; no public address.</li>
         </ul>
       </div>
       <div class="doc-card">
         <h3>Never uploaded</h3>
         <ul>
           <li>Your AI API key or Figma token.</li>
-          <li>Which folders and repositories a project follows, or the bundled example projects.</li>
+          <li>Which folders and repositories a project follows, or bundled example projects.</li>
           <li>Anything at all from a project switched to <em>Keep on this computer only</em>.</li>
         </ul>
       </div>
@@ -107,22 +106,22 @@ path: /privacy/
         <ul>
           <li>Rooms, boards, collections, and public gardens you explicitly share: titles, notes, blocks, and media.</li>
           <li>Who you follow, and public blocks you kept from someone else.</li>
-          <li>The address (handle and room name only) of a room made private again, so old links state it is gone, plus any reports submitted about public rooms.</li>
+          <li>The address (handle and room name only) of a room made private again, so old links state it is gone, plus any abuse reports submitted about public rooms.</li>
         </ul>
       </div>
       <div class="doc-card">
-        <h3>Security, infrastructure &amp; gaps</h3>
+        <h3>Security &amp; infrastructure</h3>
         <ul>
-          <li><strong>Private, not end-to-end encrypted:</strong> protected by your sign-in and encrypted in transit, but readable by the service operator and storage host. Keep strictly confidential projects local-only. <mark>[Whether, and when, to offer end-to-end encryption.]</mark></li>
-          <li><strong>Abuse &amp; request logs:</strong> counts and one log line per request using a shortened IP hash, path, and signed-in handle. <mark>[How long these counts and logs are kept.]</mark></li>
-          <li><strong>Infrastructure &amp; email:</strong> runs on Cloudflare, which processes requests and IP addresses. <mark>[Where the data is stored, how long server logs are kept, and any other processors.]</mark> Email delivery is currently off. <mark>[Name the email provider before switching it on.]</mark></li>
+          <li><strong>Transport &amp; storage security:</strong> synced data is encrypted in transit over HTTPS and encrypted at rest in cloud storage, but is not end-to-end encrypted. Keep strictly confidential work local-only on your computer.</li>
+          <li><strong>Abuse &amp; request logs:</strong> rate-limit counters and minimal request logs (shortened IP hash, path, and signed-in handle) are kept on a rolling 30-day window strictly to prevent abuse and diagnose service errors.</li>
+          <li><strong>Processors &amp; email:</strong> the hosted service runs on Cloudflare Workers, D1, and R2, which process requests and IP addresses under Cloudflare&rsquo;s data processing terms. Transactional email is currently disabled; any future email provider will be listed here before activation.</li>
         </ul>
       </div>
     </div>
     <div class="doc-card">
       <h3>Deletion, sharing links &amp; storage</h3>
-      <p>Deleting a block removes it from your account, leaving only a random ID and timestamp marker so your other devices remove it too. Turning off private copy stops sync on that device; existing account data stays until you delete the account. Every account includes <strong>10 GB synced free</strong>; extra synced storage is $0.05/GB/month at cost (self-serve top-ups coming soon, always shown clearly before you pay).</p>
-      <p>Public rooms can be read by anyone; link-shared rooms use a long random URL, stay unlisted, and block search indexing. Making a page private takes it down (cached browser copies or blocks someone already kept stay with them). Deleting your account removes your private copy, shared pages, and their media from the service.</p>
+      <p>Deleting a block removes it from your account, leaving only a random ID and timestamp marker so your other devices remove it too. Turning off private copy stops sync on that device; existing account data stays until you delete the account. Every account includes <strong>10 GB synced free</strong>; extra synced storage is $0.05/GB/month at cost, always shown clearly before you pay.</p>
+      <p>Public rooms can be read by anyone; link-shared rooms use a long random URL, stay unlisted, and block search indexing. Making a page private takes it down (cached browser copies or blocks someone already kept stay with them). Deleting your account permanently removes your private copy, shared pages, and their media from the service.</p>
     </div>
   </section>
 
@@ -132,19 +131,19 @@ path: /privacy/
       <p class="br-sub">Static pages served without cookies, trackers, or analytics scripts.</p>
     </header>
     <div class="doc-card">
-      <p>Fonts and pictures are served directly from this site. The download page asks GitHub which release is newest, so GitHub sees that request; desktop installers themselves download from GitHub.</p>
+      <p>Fonts and pictures are served directly from this site. When desktop releases are active, the download page checks GitHub for the latest release, so GitHub sees that request; desktop installers download directly from GitHub.</p>
     </div>
   </section>
 
   <section class="br-sec" id="choices" aria-labelledby="choices-h">
     <header class="br-head">
       <h2 id="choices-h">Your choices</h2>
-      <p class="br-sub">Direct controls for inspecting, keeping local, unpublishing, or removing your data.</p>
+      <p class="br-sub">Direct controls for inspecting, keeping local, exporting, unpublishing, or removing your data.</p>
     </header>
     <ol class="br-rules">
       <li>
-        <h3>Inspect or move your archive</h3>
-        <p>Open the archive folder on your computer. Everything lives as plain files you can copy or back up.</p>
+        <h3>Inspect or export your archive</h3>
+        <p>Export everything anytime as static HTML, plain folders, Markdown, or JSON, or open your local archive folder directly on desktop.</p>
       </li>
       <li>
         <h3>Stay local-only</h3>
@@ -156,7 +155,7 @@ path: /privacy/
       </li>
       <li>
         <h3>Privacy rights &amp; questions</h3>
-        <p>To ask anything or exercise rights under laws such as GDPR or CCPA, contact <mark>[contact address]</mark>.</p>
+        <p>To request access, correction, export, or deletion under GDPR, UK GDPR, or CCPA, write to <a href="mailto:hello@ghast.app">hello@ghast.app</a>.</p>
       </li>
     </ol>
   </section>
@@ -164,23 +163,23 @@ path: /privacy/
   <section class="br-sec" id="governance" aria-labelledby="governance-h">
     <header class="br-head">
       <h2 id="governance-h">Children &amp; responsibility</h2>
-      <p class="br-sub">Who operates Ghast and how changes are announced.</p>
+      <p class="br-sub">Who operates Ghast and how policy updates are announced.</p>
     </header>
     <ol class="br-rules">
       <li>
         <h3>Children</h3>
-        <p>Ghast is not directed at children. <mark>[Minimum age for an account, to be set with counsel.]</mark></p>
+        <p>Ghast is not directed at children. You must be at least 13 years old (or the minimum digital consent age in your country, such as 16 where required in the EU) to create a hosted account.</p>
       </li>
       <li>
         <h3>Who is responsible</h3>
-        <p><mark>[The legal name and address of whoever operates Ghast.]</mark> Material changes to this policy are listed in the <a href="/changelog/">changelog</a> before they take effect.</p>
+        <p>Ghast is created and operated independently by Eoin Forker (<a href="mailto:hello@ghast.app">hello@ghast.app</a>). Material changes to this policy are listed in the <a href="/changelog/">changelog</a> before they take effect.</p>
       </li>
     </ol>
-    <p class="doc-stamp">Draft of December 2026 &middot; See also <a href="/terms/">Terms</a></p>
+    <p class="doc-stamp">Updated December 2026 &middot; See also <a href="/terms/">Terms</a></p>
   </section>
 </div>
 
 <section class="call last" aria-label="Get Ghast">
-  <a class="soft" href="/download/">Get Ghast</a>
+  <a class="soft" href="/download/">get ghast</a>
   <p>Free forever &middot; 10 GB synced &middot; $0.05/GB/mo at cost.</p>
 </section>

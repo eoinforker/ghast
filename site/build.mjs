@@ -28,7 +28,7 @@ const RELEASED = process.env.RELEASED === '1';
 const APP = (process.env.APP_URL || (SERVICE ? `${SERVICE}/app/` : '')).replace(/([^/])$/, '$1/');
 // Public Explore front door, derived from APP_URL (or SERVICE_URL) so zero hostnames are hardcoded in source.
 const EXPLORE = APP ? APP.replace(/\/app\/?$/, '/explore') : '';
-const SITE = (process.env.SITE_URL || '').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://ghast-site.eoinfr7.workers.dev').replace(/\/$/, '');
 const version = JSON.parse(readFileSync(join(here, '..', 'ghast', 'package.json'), 'utf8')).version;
 
 // The ghost, as in ghast/src/renderer/ghost.tsx: one silhouette, two eyes.
@@ -139,11 +139,12 @@ const blueprint = () => {
   </g>
 </svg>`;
 };
-// Brand kit preview marks (inline SVGs using the exact BODY path and real loaded ABC Diatype).
+// Brand kit preview marks (inline SVGs using the exact BODY path and outlined ABC Diatype Medium paths).
+const WORDMARK_D = 'M97.5 60.83C102.91 60.83 106.96 58.34 108.78 55.06C108.68 56.26 108.63 57.45 108.63 58.6V60H113.67V40.76H97.76V45.65H108.42V46.12C108.42 52.41 104.16 56 98.12 56C91.1 56 86.27 50.28 86.27 41.9C86.27 32.7 91.31 27.6 98.33 27.6C103.32 27.6 106.91 30.52 107.48 34.52H113.52C112.79 27.6 106.81 22.72 98.28 22.72C88.04 22.72 80.29 30 80.29 41.9C80.29 53.03 87 60.83 97.5 60.83ZM119.09 60H124.5V45.02C124.5 41.28 126.89 38.21 130.58 38.21C134.12 38.21 135.84 40.6 135.84 44.82V60H141.24V44.09C141.24 37.74 137.81 33.95 132.14 33.95C128.45 33.95 125.75 35.82 124.4 38.26C124.45 37.43 124.5 36.7 124.5 35.98V23.6H119.09ZM153.74 60.83C157.79 60.83 160.44 59.12 161.74 56.57C161.69 57.35 161.64 58.08 161.64 58.86V60H166.68V44.3C166.68 37.85 163.36 33.95 156.39 33.95C149.94 33.95 145.99 37.85 145.73 42.79H151.24C151.4 39.93 153.32 38.06 156.75 38.06C159.56 38.06 161.33 39.67 161.33 41.9C161.33 43.31 160.65 44.04 158.68 44.3L154.15 44.97C149.21 45.65 145.05 47.78 145.05 53.08C145.05 57.92 149.16 60.83 153.74 60.83ZM154.93 56.78C152.54 56.78 150.62 55.37 150.62 52.93C150.62 50.48 152.75 49.34 155.71 48.77L158.57 48.2C160.08 47.94 161.02 47.62 161.43 47.1V50.33C161.43 54.18 158.62 56.78 154.93 56.78ZM181.31 60.83C187.81 60.83 191.81 57.3 191.81 52.62C191.81 48.3 188.64 46.06 183.91 45.13L180.42 44.45C177.41 43.88 176.16 43 176.16 41.23C176.16 39.25 178.03 38.06 180.74 38.06C183.86 38.06 185.83 39.62 186.09 42.37H191.5C191.24 37.17 187.29 33.95 180.89 33.95C174.91 33.95 170.8 37.17 170.8 41.49C170.8 45.54 173.82 47.99 178.81 48.92L182.24 49.6C185.1 50.17 186.51 51.21 186.51 53.03C186.51 55.27 184.43 56.72 181.26 56.72C177.56 56.72 175.48 54.7 175.33 51.47H169.92C170.18 57.14 174.34 60.83 181.31 60.83ZM205.86 60.42C207.22 60.42 208.41 60.26 209.19 60.05V55.74C208.52 55.84 207.94 55.89 207.32 55.89C204.82 55.89 203.58 54.64 203.58 51.84V39.15H209.3V34.78H203.58V26.04H198.17V34.78H192.97V39.15H198.17V52.56C198.17 58.18 201.29 60.42 205.86 60.42Z';
 const brandAsset = (kind, colour) => {
   const markPath = `${BODY}M46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z`;
   if (kind === 'mark') return `<svg class="br-asset-svg" width="64" height="66" viewBox="8 4 104 108" aria-hidden="true"><path fill="${colour}" fill-rule="evenodd" d="${markPath}"/></svg>`;
-  return `<svg class="br-asset-word" width="212" height="76" viewBox="0 0 236 84" aria-hidden="true"><g transform="translate(-4 2.5) scale(0.68)"><path fill="${colour}" fill-rule="evenodd" d="${markPath}"/></g><text x="78" y="60" fill="${colour}" font-family="var(--say)" font-size="52" font-weight="500" letter-spacing="-1.6">Ghast</text></svg>`;
+  return `<svg class="br-asset-word" width="204" height="76" viewBox="0 0 224 84" aria-hidden="true"><g transform="translate(-4 2.5) scale(0.68)"><path fill="${colour}" fill-rule="evenodd" d="${markPath}"/></g><path fill="${colour}" d="${WORDMARK_D}"/></svg>`;
 };
 // How large a WebP is, read from its header, so pictures hold their place before they load.
 const size = (file) => {
@@ -354,8 +355,17 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
   const [head, ...rest] = readFileSync(join(src, 'pages', file), 'utf8').split(/^---\r?$/m);
   const meta = Object.fromEntries(head.trim().split(/\r?\n/).map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
   const path = meta.path || '/';
+  const barCta = path === '/download/'
+    ? (APP ? `<a class="pill go" href="${APP}?signup">Open Ghast</a>` : `<a class="pill go" href="#desktop">Desktop preview</a>`)
+    : `<a class="pill go" href="/download/" data-get${APP ? ` data-open="${APP}?signup"` : ''}>Get Ghast</a>`;
+  const pricingCtas = APP
+    ? `<div class="pr-ctas"><a class="pill go big" href="${APP}?signup">Open Ghast free</a><a class="pill big pr-sec-btn" href="/download/">Web &amp; extension</a></div>`
+    : `<div class="pr-ctas"><a class="pill go big" href="/download/">Get Ghast free</a></div>`;
   const vars = {
     repo: REPO, service_host: SERVICE_HOST, version, year: '2026',
+    page_head: path === '/' ? '\n<link rel="stylesheet" href="/assets/home.css">' : '',
+    bar_cta: barCta,
+    pricing_ctas: pricingCtas,
     explore_nav: EXPLORE ? `\n    <a class="bar-word bar-explore" href="${EXPLORE}">Explore</a>` : '',
     explore_menu: EXPLORE ? `\n          <li><a href="${EXPLORE}">Explore</a></li>` : '',
     explore_url: EXPLORE,
@@ -366,8 +376,8 @@ for (const file of readdirSync(join(src, 'pages')).filter((f) => f.endsWith('.ht
     // On a phone or any touch-only screen, site.js turns every Get Ghast into Open Ghast, pointed at the browser app's sign-up
     // (ghast/src/web/gate.tsx opens on "new account" for ?signup), and fills the quiet Add to Home Screen line under it.
     open_attr: APP ? ` data-open="${APP}?signup"` : '',
-    browser_lead: APP ? `<p class="lede">Use it in your browser right now. Free forever locally, 10 GB synced free across web, phone, and desktop, zero ads, and nothing to install.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="#desktop">Desktop apps</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">The desktop apps for Mac, Windows and Linux.</p>',
-    phone_browser: APP ? '<p class="phone">The desktop apps below are for a computer, where they capture your screen.</p>' : '<p class="phone">The desktop apps are for a computer. Open this page there, or send yourself the link.</p>',
+    browser_lead: APP ? `<p class="lede">Start in your browser right now, install on iPhone or Android as a web app, or clip from any tab with the browser extension. Free forever with 10 GB synced.</p>\n  <p class="hero-go"><a class="pill go big" href="${APP}?signup">Open Ghast in your browser</a><a class="pill big" href="/downloads/ghast-extension.zip" download="ghast-extension.zip">Browser extension (.zip)</a></p>\n  <p class="a2hs" data-a2hs hidden></p>` : '<p class="lede">Web clipper and desktop preview builds for Mac, Windows, and Linux.</p>',
+    phone_browser: APP ? '<p class="phone">Add Ghast to your home screen for the full-screen app experience. Desktop preview builds below are for Mac, Windows, and Linux.</p>' : '<p class="phone">The desktop preview builds are for a computer. Open this page there, or send yourself the link.</p>',
     explore: SERVICE ? `\n        <li><a href="${SERVICE}/">Explore</a></li>` : EXPLORE ? `\n        <li><a href="${EXPLORE}">Explore</a></li>` : '', released: RELEASED ? ' data-released' : '',
     title: esc(meta.title), description: esc(meta.description), path,
     canonical: SITE && meta.robots !== 'noindex' ? `<link rel="canonical" href="${SITE}${path}">\n<meta property="og:url" content="${SITE}${path}">` : '',

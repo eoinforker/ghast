@@ -236,7 +236,7 @@ export function Gate() {
         {GATE_THEMES.map(t => (
           <button key={t.id} type="button" role="radio" aria-checked={theme === t.id}
             className={`gate-th ${theme === t.id ? 'on' : ''}`}
-            onClick={() => setTheme(t.id)} title={t.label}>
+            onClick={() => setTheme(t.id)} title={t.label} aria-label={t.label}>
             <i className="gate-th-dot" style={{ background: t.dot }} aria-hidden="true" />
             <span>{t.label}</span>
           </button>

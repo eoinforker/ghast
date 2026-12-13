@@ -364,7 +364,8 @@ describe('the sign-in page', () => {
     expect(home).not.toMatch(/<ExploreView[^>]*phoneNewcomer/);
     expect(home).toContain("params.set('offset', String(offset))");
     expect(home).toContain('Load more');
-    expect(home).toContain("isSaved ? '✓ Kept' : '+ Keep'");
+    expect(home).toContain("isSaved ? '✓' : '+'");
+    expect(home).toContain("isSaved ? 'Kept' : 'Keep'");
     expect(home).toContain("isSaved ? '✓ Kept' : '+ Keep in Ghast'");
 
     // FirstRun offers prominent 1-click escape to Explore and Are.na/Pinterest import shortcut.

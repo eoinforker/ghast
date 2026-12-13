@@ -78,9 +78,18 @@ export interface CoverItem { file?: string; video?: string; text?: string; kind?
 
 const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv)(\?|$)/i;
 
-/** The latest captures to put on a shelf cover, newest first: pictures and moving films at their shape, words as a small card. */
-export function coverItems(list: { imageFile?: string; mediaFile?: string; kind?: string; title?: string; body?: string; label?: string; link?: string }[], most = 4): CoverItem[] {
-  return list.slice(0, most).map(e => {
+const isVisualCoverEntry = (e: { imageFile?: string; mediaFile?: string }) =>
+  Boolean((e.mediaFile && VIDEO_EXT.test(e.mediaFile)) || e.imageFile);
+
+/** The captures to put on a shelf cover: visual media (films & pictures) first so photos lead, then words as fallback cards. */
+export function coverItems(list: { imageFile?: string; mediaFile?: string; kind?: string; title?: string; body?: string; label?: string; link?: string }[], most = 3): CoverItem[] {
+  const visuals: typeof list = [];
+  const words: typeof list = [];
+  for (const e of list) {
+    if (isVisualCoverEntry(e)) visuals.push(e);
+    else words.push(e);
+  }
+  return [...visuals, ...words].slice(0, most).map(e => {
     if (e.mediaFile && VIDEO_EXT.test(e.mediaFile)) return { video: e.mediaFile, file: e.imageFile };
     if (e.imageFile) return { file: e.imageFile };
     return { text: firstWords(e.body || e.title || e.label || e.link || ''), kind: e.kind };
@@ -89,10 +98,10 @@ export function coverItems(list: { imageFile?: string; mediaFile?: string; kind?
 
 
 /**
- * A cover as it is drawn: the work itself. On a shelf (pick 1) it is the latest four captures at their real shapes,
- * each with a hairline, on the paper: no mat, no colour field. A picture chosen as the cover fills it instead. With
- * nothing in it yet it is a quiet unadorned matte tile (`empty`). Away from a shelf (a room's header, a profile)
- * the colour the pictures give is kept for where there is no work to show.
+ * A cover as it is drawn: the work itself. On a shelf it is a cohesive 60/40 asymmetrical 3-slice triptych
+ * (matching Explore), with visual captures prioritized ahead of text notes. A picture chosen as the cover fills it
+ * instead. With nothing in it yet it is a serene editorial matte tile (`empty`). Away from a shelf (a room's header,
+ * a profile) the colour the pictures give is kept for where there is no work to show.
  */
 export function CoverArt({ seed, files, items, theme, picture, src = media, className = '', say, empty, children }: {
   seed: string; files: string[]; theme?: string | null; picture?: string | null; className?: string; children?: React.ReactNode;
@@ -106,7 +115,7 @@ export function CoverArt({ seed, files, items, theme, picture, src = media, clas
   src?: (file: string) => string;
 }) {
   const cover = useCover(seed, picture ? [picture, ...files] : files, theme);
-  const shown: CoverItem[] = (items ?? files.map(file => ({ file }))).slice(0, 4);
+  const shown: CoverItem[] = (items ?? files.map(file => ({ file }))).slice(0, 3);
   const pics = shown.filter(i => i.file || i.video);
   const none = !shown.length && !picture;
   const vacant = none && empty !== undefined;
@@ -118,7 +127,7 @@ export function CoverArt({ seed, files, items, theme, picture, src = media, clas
           : it.file
           ? <img key={it.file + i} className={`p${i}`} data-file={it.file} src={src(it.file)} alt="" loading="lazy" decoding="async" draggable={false} />
           : <span key={'w' + i} className={`p${i} cc-word k-${it.kind ?? 'note'}`}><span>{it.text}</span></span>)}</span>
-        : empty !== undefined ? <span className="cc-empty"><Mark size={26} mood="sleepy" />{empty ? <span className="cc-empty-label">{empty}</span> : null}</span>
+        : empty !== undefined ? <span className="cc-empty"><span className="cc-empty-mark"><Mark size={24} mood="sleepy" /></span>{empty ? <span className="cc-empty-label">{empty}</span> : null}</span>
         : say ? <span className="cc-say" aria-hidden>{say}</span> : null}
       {children}
     </span>

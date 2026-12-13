@@ -1,6 +1,7 @@
 import { RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 import { blend, tabNext } from '../core/chrome';
 import { call } from './api';
+import { nativeHaptic } from './native-bridge';
 
 // What a sheet, a page over the window, or a menu owes the keyboard: focus
 // goes in when it opens, Tab stays inside, Escape closes only the topmost
@@ -120,10 +121,29 @@ export function useLeave(ref: RefObject<HTMLElement | null>, ms = 120) {
   }, []);
 }
 
+function parseBgAlpha(bg: string): ((scale: number) => string) | null {
+  const m = bg.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i);
+  if (m) {
+    const a = m[4] ? (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4])) : 1;
+    return scale => `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${(a * Math.max(0, Math.min(1, scale))).toFixed(4)})`;
+  }
+  const s = bg.match(/^color\(([^/]+?)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i);
+  if (s) {
+    const a = s[2] ? (s[2].endsWith('%') ? parseFloat(s[2]) / 100 : parseFloat(s[2])) : 1;
+    return scale => `color(${s[1].trim()} / ${(a * Math.max(0, Math.min(1, scale))).toFixed(4)})`;
+  }
+  return null;
+}
+
+const SHEET_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+const UPWARD_DAMP = 0.18;
+
 /**
- * Finger-tracking drag-to-dismiss for mobile bottom sheets and popovers (<= 640px).
- * Dragging downward from the top handle/header area tracks the finger with `translate`,
- * dismissing past 80px or on a fast downward flick, and snapping smoothly back otherwise.
+ * Native-grade finger-tracking drag-to-dismiss for mobile bottom sheets and popovers (<= 640px).
+ * Tracks the pointer 1:1 downward (`transition: none`), applies gentle rubber-band resistance
+ * upward (`dy < 0` damped by 0.18), fades the scrim backdrop proportionally, and performs a
+ * velocity-scaled smooth slide-down dismiss (`translateY(100%)` with `cubic-bezier(0.32, 0.72, 0, 1)`)
+ * with subtle haptic feedback before invoking `onClose`.
  */
 export function useSheetDrag(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   const closeRef = useRef(onClose);
@@ -131,36 +151,105 @@ export function useSheetDrag(ref: RefObject<HTMLElement | null>, onClose: () => 
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof matchMedia !== 'function') return;
-    let drag: { id: number; startX: number; startY: number; lastY: number; lastT: number; vy: number; active: boolean } | null = null;
+    interface DragState {
+      id: number;
+      startX: number;
+      startY: number;
+      lastY: number;
+      lastT: number;
+      vy: number;
+      height: number;
+      inHandle: boolean;
+      active: boolean;
+      scrim: HTMLElement | null;
+      scrimContainsEl: boolean;
+      bgForAlpha: ((scale: number) => string) | null;
+    }
+    let drag: DragState | null = null;
     let resetTimer = 0;
+    let dismissTimer = 0;
+    let dismissing = false;
 
-    const clearInline = () => {
+    const findScrim = (): HTMLElement | null => {
+      const ancestor = el.closest<HTMLElement>('.scrim, .ps-scrim');
+      if (ancestor && ancestor !== el) return ancestor;
+      if (el.classList.contains('pop')) return document.querySelector<HTMLElement>('.pop-scrim');
+      return null;
+    };
+
+    const clearScrim = (scrim: HTMLElement | null) => {
+      if (!scrim) return;
+      scrim.style.transition = '';
+      scrim.style.opacity = '';
+      scrim.style.backgroundColor = '';
+    };
+
+    const applyScrim = (d: DragState, scale: number, transitionCss: string) => {
+      if (!d.scrim) return;
+      const clamped = Math.max(0, Math.min(1, scale));
+      if (d.scrimContainsEl) {
+        if (d.bgForAlpha) {
+          d.scrim.style.transition = transitionCss ? `background-color ${transitionCss}` : 'none';
+          d.scrim.style.backgroundColor = d.bgForAlpha(clamped);
+        }
+      } else {
+        d.scrim.style.transition = transitionCss ? `opacity ${transitionCss}` : 'none';
+        d.scrim.style.opacity = clamped.toFixed(4);
+      }
+    };
+
+    const clearInline = (scrim?: HTMLElement | null) => {
       clearTimeout(resetTimer);
+      clearTimeout(dismissTimer);
       el.style.transition = '';
+      el.style.transform = '';
       el.style.translate = '';
+      el.style.willChange = '';
+      if (scrim) clearScrim(scrim);
     };
 
     const onDown = (e: PointerEvent) => {
-      if (!matchMedia('(max-width: 640px)').matches) return;
+      if (dismissing || !matchMedia('(max-width: 640px)').matches) return;
       if (e.button !== 0) return;
       const t = e.target as HTMLElement | null;
       if (!t || t.closest('input, textarea, select')) return;
       const rect = el.getBoundingClientRect();
-      const inHandle = !!t.closest('.nc-grab, .nc-head, header') || (e.clientY - rect.top <= 56);
-      if (!inHandle) return;
+      const inHandle = !!t.closest('.sheet-grab, .nc-grab, .nc-head, .ps-handle, .you-head, header') || (e.clientY - rect.top <= 64);
+      const scroller = t.closest<HTMLElement>('.sheet-body, .nc-body, .addto-list');
+      const atTop = (!scroller || scroller.scrollTop <= 0) && el.scrollTop <= 0;
+      const canDragSheet = inHandle || (atTop && (el.classList.contains('add-sheet') || el.classList.contains('you-menu') || el.classList.contains('ps-sheet')));
+      if (!canDragSheet) return;
       clearTimeout(resetTimer);
-      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, lastY: e.clientY, lastT: performance.now(), vy: 0, active: false };
+      const scrim = findScrim();
+      const scrimContainsEl = !!scrim && scrim.contains(el);
+      const bgForAlpha = scrim && scrimContainsEl ? parseBgAlpha(getComputedStyle(scrim).backgroundColor) : null;
+      drag = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastY: e.clientY,
+        lastT: performance.now(),
+        vy: 0,
+        height: Math.max(200, rect.height),
+        inHandle,
+        active: false,
+        scrim,
+        scrimContainsEl,
+        bgForAlpha,
+      };
     };
 
     const onMove = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      if (!drag || e.pointerId !== drag.id || dismissing) return;
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
       if (!drag.active) {
-        if (dy > 8 && dy > Math.abs(dx) * 1.2) {
+        if ((dy > 6 && dy > Math.abs(dx) * 1.15) || (drag.inHandle && dy < -6 && Math.abs(dy) > Math.abs(dx) * 1.15)) {
           drag.active = true;
           try { el.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
           el.style.transition = 'none';
-        } else if (Math.abs(dx) > 10 || dy < -8) {
+          el.style.willChange = 'transform';
+        } else if (Math.abs(dx) > 10 || (!drag.inHandle && dy < -8)) {
           drag = null;
           return;
         } else {
@@ -168,12 +257,22 @@ export function useSheetDrag(ref: RefObject<HTMLElement | null>, onClose: () => 
         }
       }
       e.preventDefault();
-      const now = performance.now(), dt = Math.max(1, now - drag.lastT);
-      drag.vy = (e.clientY - drag.lastY) / dt;
+      const now = performance.now();
+      const dt = Math.max(1, now - drag.lastT);
+      const instVy = (e.clientY - drag.lastY) / dt;
+      drag.vy = drag.vy * 0.35 + instVy * 0.65;
       drag.lastY = e.clientY;
       drag.lastT = now;
-      const offset = Math.max(0, dy);
-      el.style.translate = `0px ${offset}px`;
+
+      const offset = dy >= 0 ? dy : dy * UPWARD_DAMP;
+      el.style.transform = `translateY(${offset}px)`;
+      const progress = Math.max(0, Math.min(1, offset / drag.height));
+      applyScrim(drag, 1 - progress, '');
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!drag || dismissing) return;
+      if (drag.active || drag.inHandle) e.preventDefault();
     };
 
     const finish = (e: PointerEvent, cancelled: boolean) => {
@@ -184,15 +283,53 @@ export function useSheetDrag(ref: RefObject<HTMLElement | null>, onClose: () => 
       const stopClick = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
       el.addEventListener('click', stopClick, { capture: true, once: true });
       setTimeout(() => el.removeEventListener('click', stopClick, true), 60);
-      const offset = Math.max(0, e.clientY - was.startY);
-      if (!cancelled && (offset > 80 || (offset > 24 && was.vy > 0.55))) {
-        closeRef.current();
+
+      const dy = e.clientY - was.startY;
+      const offset = dy >= 0 ? dy : dy * UPWARD_DAMP;
+      const shouldDismiss = !cancelled && (offset > Math.min(110, was.height * 0.28) || (offset > 24 && was.vy > 0.45));
+
+      if (shouldDismiss) {
+        dismissing = true;
+        nativeHaptic('light');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          clearInline(was.scrim);
+          closeRef.current();
+          return;
+        }
+        const remaining = Math.max(40, was.height - offset);
+        const ms = Math.round(Math.max(150, Math.min(280, was.vy > 0.3 ? remaining / Math.max(was.vy, 0.9) : 230)));
+        const curve = `${ms}ms ${SHEET_EASE}`;
+        el.style.transition = `transform ${curve}`;
+        el.style.transform = 'translateY(100%)';
+        applyScrim(was, 0, curve);
+        let closed = false;
+        const complete = () => {
+          if (closed) return;
+          closed = true;
+          clearTimeout(dismissTimer);
+          el.removeEventListener('transitionend', complete);
+          clearScrim(was.scrim);
+          closeRef.current();
+        };
+        el.addEventListener('transitionend', complete, { once: true });
+        dismissTimer = window.setTimeout(complete, ms + 40);
       } else {
-        el.style.transition = 'translate var(--t-quick) var(--ease)';
-        el.style.translate = '0px 0px';
-        const done = () => { el.removeEventListener('transitionend', done); clearInline(); };
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          clearInline(was.scrim);
+          return;
+        }
+        const curve = `260ms ${SHEET_EASE}`;
+        el.style.transition = `transform ${curve}`;
+        el.style.transform = 'translateY(0px)';
+        applyScrim(was, 1, curve);
+        const done = () => {
+          el.removeEventListener('transitionend', done);
+          clearInline(was.scrim);
+        };
         el.addEventListener('transitionend', done, { once: true });
-        resetTimer = window.setTimeout(done, 240);
+        resetTimer = window.setTimeout(done, 300);
       }
     };
 
@@ -203,13 +340,16 @@ export function useSheetDrag(ref: RefObject<HTMLElement | null>, onClose: () => 
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointercancel', onCancel);
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
     return () => {
       clearTimeout(resetTimer);
+      clearTimeout(dismissTimer);
       el.removeEventListener('pointerdown', onDown);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onCancel);
-      clearInline();
+      el.removeEventListener('touchmove', onTouchMove);
+      clearInline(drag?.scrim ?? findScrim());
     };
   }, []);
 }

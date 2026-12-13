@@ -1,12 +1,16 @@
 title: Get Ghast
-description: Use Ghast in your browser right now. Free forever locally with 10 GB synced on iPhone, Android, Mac, Windows, and Linux, or get the desktop apps[[released: from GitHub releases. ||  when desktop installers ship.]]
+description: Start in your browser right now, install on iPhone or Android as a web app, add the browser clipper, or follow desktop preview builds for Mac, Windows, and Linux.
 path: /download/
 ---
 <section class="page-hero">
-  <p class="br-kicker">Web, extension &amp; desktop</p>
+  <p class="br-kicker">Web app, extension &amp; desktop preview</p>
   <h1>get ghast.</h1>
   {{browser_lead}}
-  <figure class="object app-pic">{{shot:room|Ghast running in the browser: a visual collection of uncropped photography and prints with Grid, Board, and Timeline views, colour search, and the floating dock.}}</figure>
+  <figure class="object app-pic dl-app-desktop">{{shot:room|Ghast running in the browser: a visual collection of uncropped photography and prints with Grid, Board, and Timeline views, colour search, and the floating dock.}}</figure>
+  <figure class="dl-app-mobile">
+    <div class="dl-app-mobile-bar"><b>Ghast</b><span>Web app &middot; PWA</span></div>
+    {{shot:room|Ghast mobile web app preview: uncropped visual collections ready to install on your home screen.}}
+  </figure>
 </section>
 
 {{phone_browser}}
@@ -22,9 +26,9 @@ path: /download/
         <div class="dl-ext-meta">
           <span class="br-num">Chrome &middot; Arc &middot; Brave &middot; Firefox</span>
           <h3>Ghast Web Clipper</h3>
-          <p>A lightweight unpacked archive (<code>ghast-extension.zip</code>) that saves directly to your synced Ghast account with no tracking.</p>
+          <p>A lightweight unpacked archive (<code>ghast-extension.zip</code>) that saves directly to your synced Ghast account with zero tracking.</p>
         </div>
-        <a class="pill big" href="/downloads/ghast-extension.zip" download="ghast-extension.zip">Get extension (.zip)</a>
+        <a class="pill go big" href="/downloads/ghast-extension.zip" download="ghast-extension.zip">Get extension (.zip)</a>
       </div>
       <details class="log-more">
         <summary>How to install</summary>
@@ -35,37 +39,49 @@ path: /download/
 
   <section class="br-sec" id="desktop" aria-labelledby="desk-h">
     <header class="br-head">
-      <h2 id="desk-h">Desktop apps</h2>
-      <p class="br-sub">Everything works in your browser today. The optional desktop apps add global double-tap screen capture, plain local folders, and file watching.</p>
-      <p class="fine dl-ver" data-release="{{repo}}">v{{version}}[[released:  &middot; <a href="https://github.com/{{repo}}/releases">releases page</a> || <span data-unreleased> &middot; follow desktop builds in the <a href="/changelog/">changelog</a></span><span data-when-released hidden> &middot; <a href="/changelog/">changelog</a></span>]]</p>
-      <p class="fine dl-ver" data-unreleased[[released:  hidden || ]]>Ghast runs in your browser today; the standalone desktop build (v{{version}}) has not been released yet.</p>
+      <h2 id="desk-h">Desktop apps (preview)</h2>
+      <p class="br-sub">Everything works in your browser and mobile web app today. Native desktop builds add global double-tap screen capture, plain local folders, and file watching.</p>
+      <p class="fine dl-ver" data-release="{{repo}}">v{{version}}[[released:  &middot; <a href="https://github.com/{{repo}}/releases">GitHub releases</a> || <span data-unreleased> &middot; desktop installers coming soon on <a href="https://github.com/{{repo}}/releases">GitHub releases</a> &middot; <a href="/changelog/">changelog</a></span><span data-when-released hidden> &middot; <a href="/changelog/">changelog</a></span>]]</p>
+      <p class="fine dl-ver" data-unreleased[[released:  hidden || ]]>Ghast runs in your browser today; standalone desktop installers (v{{version}}) have not been released yet.</p>
     </header>
     <div class="gets dl-gets">
       <div class="get" data-os="mac">
-        <span class="here">This computer</span>
-        <h2>Mac</h2>
-        <p>A disk image for Apple silicon and Intel. Asks for Screen Recording and Accessibility to capture on a double tap.</p>
-        <div class="btns">
-          {{asset:Apple silicon|-mac-arm64\.dmg$}}
-          {{asset:Intel|-mac-x64\.dmg$}}
+        <div class="dl-card-top">
+          <span class="here">This computer</span>
+          <span class="dl-status" data-unreleased[[released:  hidden || ]]>Preview &middot; Coming soon</span>
         </div>
+        <h2>Mac</h2>
+        <p>Signed disk images for Apple silicon and Intel with global double-tap screen capture and plain local archive folders.</p>
+        <div class="dl-specs">
+          {{asset:Apple silicon (.dmg)|-mac-arm64\.dmg$}}
+          {{asset:Intel (.dmg)|-mac-x64\.dmg$}}
+        </div>
+        <a class="dl-gh-link" href="https://github.com/{{repo}}/releases" data-unreleased[[released:  hidden || ]]>Follow Mac builds on GitHub <span aria-hidden="true">&rarr;</span></a>
       </div>
       <div class="get" data-os="win">
-        <span class="here">This computer</span>
-        <h2>Windows</h2>
-        <p>A one-click installer for 64-bit Windows. Installs for your user alone and asks for no extra permissions.</p>
-        <div class="btns">
-          {{asset:Windows installer|-win-x64\.exe$}}
+        <div class="dl-card-top">
+          <span class="here">This computer</span>
+          <span class="dl-status" data-unreleased[[released:  hidden || ]]>Preview &middot; Coming soon</span>
         </div>
+        <h2>Windows</h2>
+        <p>One-click 64-bit Windows installer that installs for your user alone with zero elevated permissions required.</p>
+        <div class="dl-specs">
+          {{asset:64-bit installer (.exe)|-win-x64\.exe$}}
+        </div>
+        <a class="dl-gh-link" href="https://github.com/{{repo}}/releases" data-unreleased[[released:  hidden || ]]>Follow Windows builds on GitHub <span aria-hidden="true">&rarr;</span></a>
       </div>
       <div class="get" data-os="linux">
-        <span class="here">This computer</span>
-        <h2>Linux</h2>
-        <p>For 64-bit Intel and AMD. The AppImage runs as it is and stays current; the .deb installs on Debian and Ubuntu.</p>
-        <div class="btns">
-          {{asset:AppImage|-linux-x86_64\.AppImage$}}
-          {{asset:.deb|-linux-amd64\.deb$}}
+        <div class="dl-card-top">
+          <span class="here">This computer</span>
+          <span class="dl-status" data-unreleased[[released:  hidden || ]]>Preview &middot; Coming soon</span>
         </div>
+        <h2>Linux</h2>
+        <p>For 64-bit Intel and AMD. Portable AppImage that stays current alongside a native .deb package for Debian and Ubuntu.</p>
+        <div class="dl-specs">
+          {{asset:AppImage|-linux-x86_64\.AppImage$}}
+          {{asset:.deb package|-linux-amd64\.deb$}}
+        </div>
+        <a class="dl-gh-link" href="https://github.com/{{repo}}/releases" data-unreleased[[released:  hidden || ]]>Follow Linux builds on GitHub <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
   </section>
@@ -90,23 +106,22 @@ path: /download/
   <section class="br-sec" aria-labelledby="notes-h">
     <header class="br-head">
       <h2 id="notes-h">System &amp; setup notes</h2>
-      <p class="br-sub">First launch, OS permissions, local archive paths, and updates, tucked away until you need them.</p>
+      <p class="br-sub">Home screen install, OS permissions, local archive paths, and updates, tucked away until you need them.</p>
     </header>
     <div class="dl-notes">
       <details class="log-more dl-note">
-        <summary>First launch (Gatekeeper &amp; SmartScreen)</summary>
+        <summary>Installing on iPhone &amp; Android (PWA)</summary>
         <div class="dl-note-body">
-          <p>Early desktop builds may not be signed with a developer certificate. Each release notes whether it is; if not, your OS asks once:</p>
+          <p>Ghast works as a full-screen app on your phone without an app store download:</p>
           <ul>
-            <li><strong>Mac:</strong> open Ghast, dismiss the warning, then open System Settings &rarr; Privacy &amp; Security and choose Open Anyway.</li>
-            <li><strong>Windows:</strong> if SmartScreen warns about an unrecognised app, choose More info &rarr; Run anyway.</li>
-            <li><strong>Linux:</strong> make the AppImage executable (<code>chmod +x</code>) and run it, or install the <code>.deb</code> via your package manager.</li>
+            <li><strong>iPhone &amp; iPad (Safari):</strong> open Ghast in Safari, tap Share, then choose <strong>Add to Home Screen</strong>.</li>
+            <li><strong>Android (Chrome):</strong> open Ghast in Chrome, tap the menu, and choose <strong>Install app</strong>.</li>
           </ul>
         </div>
       </details>
 
       <details class="log-more dl-note">
-        <summary>Desktop permissions</summary>
+        <summary>Desktop permissions (preview builds)</summary>
         <div class="dl-note-body">
           <ul>
             <li><strong>Mac:</strong> Screen Recording to capture, Accessibility to notice the double tap, and Automation to read your browser&rsquo;s current URL.</li>
@@ -117,15 +132,15 @@ path: /download/
       </details>
 
       <details class="log-more dl-note">
-        <summary>Where your archive lives</summary>
+        <summary>Where your local archive lives</summary>
         <div class="dl-note-body">
           <p>On desktop, your library lives in a plain folder: <code>~/Library/Application Support/Ghast/Archive</code> (Mac), <code>%APPDATA%\Ghast\Archive</code> (Windows), or <code>~/.config/Ghast/Archive</code> (Linux).</p>
-          <p>Deleting the app leaves your folder intact, and you can export to static HTML, plain folders, Markdown, or JSON in one click anytime. Sign in to sync 10 GB free across web, phone, and desktop ($0.05/GB/mo at cost, zero ads, no Shop tabs, never trained on for AI).</p>
+          <p>Deleting the app leaves your folder intact, and you can export to static HTML, plain folders, Markdown, or JSON in one click anytime.</p>
         </div>
       </details>
 
       <details class="log-more dl-note">
-        <summary>Updates &amp; previous releases</summary>
+        <summary>Updates &amp; release history</summary>
         <div class="dl-note-body">
           <p>The browser app is always current. Desktop builds check quietly for newer versions once released (sending nothing about you, with a switch in Settings to disable).</p>
           <p>Every build and release note lives in the <a href="/changelog/">changelog</a>.</p>

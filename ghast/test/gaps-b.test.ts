@@ -15,8 +15,8 @@ const e = (id: string, o: Partial<Entry> = {}): Entry => ({ id, kind: 'screensho
 describe('who can see it, in one sentence', () => {
   it('says the reach and the teams together, the same words everywhere', () => {
     expect(whoCanSee('room', 'private')).toBe('Only you can see this room.');
-    expect(whoCanSee('project', 'private', ['Studio North'])).toBe('You and Studio North can see this project.');
-    expect(whoCanSee('project', 'private', ['A', 'B', 'C'])).toBe('You and A, B and C can see this project.');
+    expect(whoCanSee('project', 'private', ['Studio North'])).toBe('You and Studio North can see this collection.');
+    expect(whoCanSee('project', 'private', ['A', 'B', 'C'])).toBe('You and A, B and C can see this collection.');
     expect(whoCanSee('standards', 'link')).toBe('Anyone with the link can open these standards.');
     expect(whoCanSee('room', 'link', ['Studio North'])).toBe('Studio North, and anyone with the link, can open this room.');
     expect(whoCanSee('standards', 'public', ['Studio North'])).toBe('Anyone can find these standards.');
@@ -100,7 +100,7 @@ describe('search, as a page of results', () => {
     expect(pal).toMatch(/type: 'find'/);
     // A block named exactly what was typed keeps Enter; otherwise Enter on words opens the results.
     expect(pal).toMatch(/named = top\?\.type === 'cmd' && top\.hit\.item\.title\.trim\(\)\.toLowerCase\(\) === q\.toLowerCase\(\)/);
-    expect(pal).toMatch(/const lead = all && found\[0\]\?\.label === 'Blocks' && !named;/);
+    expect(pal).toMatch(/const lead = all && found\[0\]\?\.label === 'Items' && !named;/);
     expect(pal).toMatch(/else if \(e\.key === 'Escape'\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); onClose\(\); \}/);
     expect(pal).not.toMatch(/onKeyDown=\{key\} \/>\s*<kbd>/);
     expect(app).toMatch(/onFind=\{q => openFind\(q, null\)\}/);

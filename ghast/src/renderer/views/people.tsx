@@ -3,7 +3,7 @@ import { Room } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
 import { AppState, call, onWeb, picture } from '../api';
 import { layered } from '../dialog';
-import { ContextMenu, Empty, Icon, I, MenuItem, Skeleton } from '../parts';
+import { ContextMenu, Empty, Icon, I, Mark, MenuItem, Skeleton } from '../parts';
 import { CoverArt } from '../cover';
 import { ConnectedLines, Profile } from './profile';
 import { ReportSheet } from './sheets';
@@ -118,36 +118,45 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
     </Empty>
   );
   const me = state.account;
+  const inFeed = where.at === 'explore' || where.at === 'following';
   const bar = (
     <div className="people-bar">
       {!phoneNewcomer && <div className="seg people-seg">
         <button className={where.at === 'explore' ? 'on' : ''} onClick={() => go({ at: 'explore' })}>Explore</button>
         <button className={where.at === 'following' ? 'on' : ''} onClick={() => go({ at: 'following' })}>Following</button>
       </div>}
-      {offline ? <span className="people-state"><i className="off" />Offline</span>
-        : me ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{host(me.url)}</span>}</button>
-        : <span className="people-state"><i />Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>}
+      {offline ? <span className="people-state">Offline</span>
+        : !me ? <span className="people-state">Browsing as guest<button className="link" onClick={onAccount}>Sign in</button></span>
+        : !inFeed ? <button className="people-state" onClick={() => go({ at: 'me' })} title="Your page"><i className="on" />@{me.handle}{!onWeb && <span>{host(me.url)}</span>}</button>
+        : null}
     </div>
   );
-  if (offline) return <>{bar}<Empty title="Offline">
+  const wrapFeed = (body: React.ReactNode) => inFeed ? <div className="disc-wrap follow-wrap">{bar}{body}</div> : <>{bar}{body}</>;
+  if (offline) return wrapFeed(<Empty title="Offline">
     <p className="quiet">Your library works offline. Shared gardens return when connected.</p>
     <button className="btn" onClick={() => setTick(tick + 1)}>Try again</button>
-  </Empty></>;
-  if ((ended || state.sessionEnded) && !signedIn) return <>{bar}<Empty title="Session ended">
+  </Empty>);
+  if ((ended || state.sessionEnded) && !signedIn) return wrapFeed(<Empty title="Session ended">
     <p className="quiet">Sign in again to sync. Nothing was lost.</p>
     <button className="btn primary" onClick={onAccount}>Sign in</button><button className="btn" onClick={() => { setEnded(false); call('sessionSeen'); go({ at: 'explore' }); }}>Browse Explore</button>
-  </Empty></>;
-  if (where.at === 'following' && !signedIn) return <>{bar}<Empty title="Sign in to follow people"><p className="quiet">Follow people to see their published gardens here.</p><button className="btn primary" onClick={onAccount}>Sign in</button></Empty></>;
-  if (error) return <>{bar}{
+  </Empty>);
+  if (where.at === 'following' && !signedIn) return wrapFeed(
+    <div className="follow-empty">
+      <span className="follow-empty-mark" aria-hidden="true"><Mark size={26} mood="curious" /></span>
+      <h2>Sign in to follow people</h2>
+      <p>Follow people to see their published gardens here.</p>
+      <button type="button" className="btn primary follow-cta" onClick={onAccount}>Sign in</button>
+    </div>
+  );
+  if (error) return wrapFeed(
     code === 'missing' ? <Empty title={where.at === 'person' ? 'Nobody by that name' : where.at === 'block' ? 'Item no longer public' : 'Collection no longer public'}><p className="quiet">It may have been made private, renamed, or removed.</p><button className="btn" onClick={() => go(where.at === 'block' ? { at: 'room', handle: where.handle, slug: where.slug } : where.at === 'room' ? { at: 'person', handle: where.handle } : { at: 'explore' })}>{where.at === 'block' ? 'Back to collection' : where.at === 'room' ? `See @${where.handle}` : 'Back to Explore'}</button></Empty>
     : <Empty title={code === 'unreachable' ? `Couldn’t reach ${host(base)}` : 'Could not load'}><p className="quiet">{error}{code === 'unreachable' ? ' Your local library is unaffected.' : ''}</p><button className="btn" onClick={() => setTick(tick + 1)}>Try again</button></Empty>
-  }</>;
-  if (loading || !data) return <>{bar}<Skeleton kind="covers" n={6} label={`Fetching from ${host(base)}`} /></>;
+  );
+  if (loading || !data) return wrapFeed(<Skeleton kind="covers" n={6} label={`Fetching from ${host(base)}`} />);
 
   if (where.at === 'explore' || where.at === 'following') {
     const list: RRoom[] = data.rooms ?? [];
-    return <>
-      {bar}
+    return wrapFeed(<>
       {lines}
       {where.at === 'following' && (data.people ?? []).length > 0 && <div className="line-chips people-chips">{data.people.map((p: any) => <button key={p.handle} className="chip" onClick={() => go({ at: 'person', handle: p.handle })}>{p.name}<span>@{p.handle}</span></button>)}</div>}
       {list.length ? (where.at === 'following' ? (
@@ -160,11 +169,19 @@ export function People({ state, where, go, rooms, onAccount, onOpen, onSettings,
           ))}
         </section>
       ) : <section className="chans">{list.map(r => <Chan key={r.handle + r.slug} r={r} owner go={go} />)}</section>)
-        : <Empty title={where.at === 'following' ? 'Not following anyone yet' : 'No public gardens yet'}>
-            <p className="quiet">{where.at === 'following' ? 'People you follow appear here.' : 'Publish any collection to share it here.'}</p>
-            {where.at === 'following' && <button className="btn" onClick={() => go({ at: 'explore' })}>Explore gardens</button>}
-          </Empty>}
-    </>;
+        : where.at === 'following' ? (
+          <div className="follow-empty">
+            <span className="follow-empty-mark" aria-hidden="true"><Mark size={26} mood="curious" /></span>
+            <h2>Not following anyone yet</h2>
+            <p>People you follow appear here as they publish gardens.</p>
+            <button type="button" className="btn primary follow-cta" onClick={() => go({ at: 'explore' })}>Browse Explore</button>
+          </div>
+        ) : (
+          <Empty title="No public gardens yet">
+            <p className="quiet">Publish any collection to share it here.</p>
+          </Empty>
+        )}
+    </>);
   }
 
   if (where.at === 'person') return <>{lines}<Profile key={data.handle} p={data} mine={false} state={state} rooms={rooms} go={go} onAccount={onAccount} onOpen={onOpen} onSettings={onSettings} toast={toast} again={() => setTick(t => t + 1)} /></>;

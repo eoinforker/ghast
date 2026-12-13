@@ -81,8 +81,6 @@ export function BlockList({ list, view, showWhys = false, threadSize, onOpen, on
   );
 }
 
-import { media } from '../api';
-
 /**
  * A project's front page, set out like a channel: what it is, where it
  * comes from, what it connects to, then every block in a natural masonry grid.
@@ -95,7 +93,8 @@ export function Blocks({ meta, entries, allEntries, threads, saved, view, showWh
   /** In a browser: nothing of the person's anywhere yet, and the way to open the example. */
   fresh?: boolean; onExample?: () => void;
 }) {
-  const board = useMemo(() => reconcileBoard(saved, entries), [saved, entries]);
+  const safeSaved = useMemo(() => (saved ? { ...saved, groups: saved.groups ?? [] } : undefined), [saved]);
+  const board = useMemo(() => reconcileBoard(safeSaved, entries), [safeSaved, entries]);
   const list = useMemo(() => applyView(entries, view, query, board), [entries, view, query, board]);
   const threadSize = useMemo(() => { const m = new Map<string, number>(); for (const t of threads) m.set(t.entries[t.entries.length - 1].id, t.entries.length); return m; }, [threads]);
   // When the first things arrive in an empty project, the page starts again from its cover.
@@ -120,24 +119,13 @@ export function Blocks({ meta, entries, allEntries, threads, saved, view, showWh
   );
 }
 
-import { startersFor } from '../../core/starters';
-
 /** An empty project: pure blank studio with four clean ways to add and drag-and-drop. */
-export function Start({ project, allEntries = [], onSources, onAdd, onPhoto, onImport, phone, fresh, onExample }: {
+export function Start({ project, onSources, onAdd, onPhoto, onImport, phone, fresh, onExample }: {
   project: string; allEntries?: Entry[]; onSources: () => void; onAdd: (what: 'note' | 'link') => void; onPhoto?: () => void; onImport?: () => void; phone?: boolean; gesture: string;
   fresh?: boolean; onExample?: () => void;
 }) {
-  const drift = useMemo(() => {
-    const pics = allEntries.filter(e => e.imageFile).slice(0, 4).map(e => ({ id: e.id, src: media(e.imageFile!) }));
-    return pics.length ? pics : startersFor(null).slice(0, 4).map(s => ({ id: s.id, src: s.src }));
-  }, [allEntries]);
   return (
     <section className="channel starter-empty" aria-label={`Start ${project}`}>
-      {drift.length > 0 && (
-        <div className="drift-bg" aria-hidden>
-          {drift.map(e => <img key={e.id} src={e.src} alt="" loading="lazy" />)}
-        </div>
-      )}
       <div className="starter-fg">
         <p className="starter-lead">Drop photos, looping clips, links, or notes. Arrange them on a Board or share as a live garden.</p>
         <div className="blocks starter-grid">

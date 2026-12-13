@@ -7,7 +7,8 @@ import { Entry, ProjectMeta, RoomKind, ThemeBoard, byTime, displayTitle, isAutom
 import { ROOM_KINDS, Room, addRoom, kindOf, roomEntries, roomFace } from '../../core/rooms';
 import { Connected } from '../../core/rewards';
 import { AppState, call, fmtDay, media, onWeb, picture } from '../api';
-import { useLayer, useScrim } from '../dialog';
+import { useLayer, useScrim, useSheetDrag } from '../dialog';
+import { nativeHaptic } from '../native-bridge';
 import { ColorLoupeIcon, Empty, Icon, I, Pop, Skeleton, press } from '../parts';
 import { ImageQuery, extractImageSignature } from '../colours';
 import { CoverArt, coverItems } from '../cover';
@@ -104,7 +105,7 @@ export function Home({ state, where, go, onAccount, onSettings, exploreInit, fra
     }
     const m = new Map<string, Entry[]>();
     for (const [proj, list] of byProj) {
-      m.set(proj, orderProjectEntries(list, state.themes[proj]).slice(0, 4));
+      m.set(proj, orderProjectEntries(list, state.themes[proj]));
     }
     return m;
   }, [entries, state.themes]);
@@ -222,7 +223,7 @@ export function Home({ state, where, go, onAccount, onSettings, exploreInit, fra
         onDragEnd={clearChanDrag}
       >
         <button className={`chan-card cover-card ${isEx ? 'ex' : ''}`} data-drop={`project:${s.name}`} onClick={() => !isRenaming && onProject(s.name)}>
-          <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty="" />
+          <CoverArt seed={s.name} files={(recent.get(s.name) ?? []).filter(e => e.imageFile).slice(0, 3).map(e => e.imageFile!)} items={coverItems(recent.get(s.name) ?? [])} theme={looks.get(s.name)} picture={covers.get(s.name)} empty="" />
           <span className="cc-body">
             {isRenaming ? (
               <input
@@ -571,11 +572,6 @@ const exploreHost = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/
 const isLocalHost = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url);
 const countWords = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const hapticTap = (ms = 10) => {
-  try {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
-  } catch { /* ignore unsupported haptic engines */ }
-};
 /** Progressive-enhancement View Transition helper honoring prefers-reduced-motion. */
 function startTransitionView(cb: () => void): void {
   const doc = typeof document !== 'undefined'
@@ -771,7 +767,8 @@ function DiscoverTile({ item, base, isSaving, isSaved, aiBlurred = false, onReve
           onClick={e => { e.stopPropagation(); onSave(item); }}
           aria-label={isSaved ? `Kept ${item.title}` : `Keep ${item.title} in your Ghast`}
         >
-          {isSaved ? '✓ Kept' : '+ Keep'}
+          <span className="disc-save-ico" aria-hidden="true">{isSaved ? '✓' : '+'}</span>
+          <span className="disc-save-txt">{isSaved ? 'Kept' : 'Keep'}</span>
         </button>
       )}
     </article>
@@ -802,6 +799,7 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useLayer(sheetRef, () => closeRef.current());
+  useSheetDrag(sheetRef, () => closeRef.current());
   useScrim(.46);
 
   const mediaSrc = resolveDiscoverUrl(item.mediaUrl || item.thumbUrl, base);
@@ -844,6 +842,9 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
     ? { background: `color-mix(in srgb, ${tone} 14%, var(--raised))` }
     : undefined;
   const sourceText = item.sourceLabel || (item.garden ? `@${item.garden}` : item.source);
+  const gardenNorm = (item.garden ?? '').trim().toLowerCase();
+  const srcNorm = sourceText.trim().replace(/^@/, '').toLowerCase();
+  const showSource = Boolean(sourceText) && (!gardenNorm || srcNorm !== gardenNorm);
   const visibleMore = aiFilter === 'hide' ? moreItems.filter(x => !isAiGeneratedItem(x)) : moreItems;
 
   const modal = (
@@ -861,15 +862,25 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
         aria-label={item.title}
       >
         <header className="disc-detail-bar">
-          <button type="button" className="disc-detail-back" onClick={onBack}>
-            <Icon d={I.back} size={14} />
-            <span>{canGoBack ? 'Back' : 'Back to Explore'}</span>
-          </button>
-          <div className="disc-detail-bar-right">
-            <button type="button" className="disc-detail-close" onClick={onClose} aria-label="Close detail">
-              <Icon d={I.close} size={14} />
+          {canGoBack ? (
+            <button type="button" className="disc-detail-back" onClick={onBack}>
+              <Icon d={I.back} size={14} />
+              <span>Back</span>
             </button>
-          </div>
+          ) : (
+            <button type="button" className="disc-detail-back" onClick={onClose} aria-label="Close detail">
+              <Icon d={I.back} size={14} />
+              <span>Explore</span>
+            </button>
+          )}
+          <span className="nc-grab disc-detail-grab" aria-hidden="true" />
+          {canGoBack && (
+            <div className="disc-detail-bar-right">
+              <button type="button" className="disc-detail-close" onClick={onClose} aria-label="Close detail">
+                <Icon d={I.close} size={14} />
+              </button>
+            </div>
+          )}
         </header>
 
         <div className="disc-detail-split">
@@ -911,7 +922,7 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
                     @{item.garden}
                   </button>
                 )}
-                {item.sourceUrl ? (
+                {showSource && (item.sourceUrl ? (
                   <a
                     className="disc-detail-src-link"
                     href={item.sourceUrl}
@@ -923,7 +934,7 @@ function DiscoverDetail({ item, canGoBack, base, savingIds, savedIds, aiFilter, 
                   </a>
                 ) : (
                   <span className="disc-detail-src-plain">{sourceText}</span>
-                )}
+                ))}
               </div>
             </div>
 
@@ -1377,8 +1388,8 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
     const posterSrc = resolveDiscoverUrl(item.posterUrl || item.thumbUrl, base);
     const palette = Array.isArray(item.palette) ? item.palette.filter(h => HEX6.test(h)).slice(0, 6) : [];
 
-    // 0ms optimistic ✓ Kept flip + subtle touch haptic before any network round-trip.
-    hapticTap(10);
+    // 0ms optimistic ✓ Kept flip + subtle native haptic before any network round-trip.
+    nativeHaptic('success');
     setSavedIds(prev => new Set(prev).add(item.id));
     setSavingIds(prev => new Set(prev).add(item.id));
     toast(`Kept in ${into}`);
@@ -1615,27 +1626,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
       {bar}
       <ConnectedLines list={connected} go={go} />
 
-      {/* 1. Cosmos-caliber Top Topic Bar */}
-      <nav className="disc-topics" aria-label="Explore topics">
-        {DISCOVER_TOPICS.map(t => {
-          const on = t.kind === 'featured'
-            ? (!garden && !similar)
-            : garden === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              className={`disc-topic${on ? ' on' : ''}`}
-              aria-pressed={on}
-              onClick={() => selectTopic(t)}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* 2. Centered Rounded Search Pill with Embedded Image Search, 4-Swatch Colour Loupe + Compact Source Switcher */}
+      {/* 1. Centered Rounded Search Pill with Embedded Image Search, 4-Swatch Colour Loupe + Compact Source Switcher */}
       <div className="disc-search-stage">
         <div className="disc-search-shell" ref={colorWrapRef}>
           <div
@@ -1755,7 +1746,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
                       title={swatch.name}
                       aria-label={swatch.name}
                       aria-pressed={selected}
-                      onClick={() => { setCustomColor(swatch.hex); pickColor(swatch.hex); }}
+                      onClick={() => { nativeHaptic('selection'); setCustomColor(swatch.hex); pickColor(swatch.hex); }}
                     />
                   );
                 })}
@@ -1772,6 +1763,7 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
                   type="button"
                   className="disc-color-apply"
                   onClick={() => {
+                    nativeHaptic('light');
                     const hex = customColor.toLowerCase();
                     setSimilar(null);
                     setImgMatch(null);
@@ -1821,6 +1813,26 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
           </div>
         ) : (discBusy && discDone ? <span className="disc-status" role="status">Updating…</span> : null)}
       </div>
+
+      {/* 2. Cosmos-caliber Horizontal Topic Bar */}
+      <nav className="disc-topics" aria-label="Explore topics">
+        {DISCOVER_TOPICS.map(t => {
+          const on = t.kind === 'featured'
+            ? (!garden && !similar)
+            : garden === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className={`disc-topic${on ? ' on' : ''}`}
+              aria-pressed={on}
+              onClick={() => selectTopic(t)}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </nav>
 
       {/* Active Colour Bar & Filter Context Strip */}
       {((color && !imgMatch) || similar || activeGarden) && (
@@ -1908,8 +1920,11 @@ function ExploreView({ state, go, onAccount, onProject, toast, inbox, exploreIni
                     })}
                   </span>
                   <span className="disc-triptych-body">
-                    <b>{g.title}</b>
-                    <span>@{g.handle}{g.count > 0 ? ` · ${countWords(g.count, 'item')}` : ''}</span>
+                    <span className="disc-triptych-top">
+                      <b>{g.title}</b>
+                      {g.count > 0 && <span className="disc-triptych-count">{countWords(g.count, 'item')}</span>}
+                    </span>
+                    {g.note && <span className="disc-triptych-note">{g.note}</span>}
                   </span>
                 </button>
               );

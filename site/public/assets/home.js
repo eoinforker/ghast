@@ -12,10 +12,20 @@
     if (!hero || !note) return;
     var over = false, pinned = false;
     var place = function () {
-      var h = hero.getBoundingClientRect(), r = w.getBoundingClientRect(), half = note.offsetWidth / 2, vw = root.clientWidth;
+      var h = (note.offsetParent || hero).getBoundingClientRect(), r = w.getBoundingClientRect(), h1 = w.closest('h1').getBoundingClientRect();
+      var nw = note.offsetWidth, half = nw / 2, vw = root.clientWidth;
+      var beside = vw >= 1120 && (vw - r.right - 36) >= nw;
+      note.classList.toggle('beside', beside);
+      if (beside) {
+        note.classList.remove('below');
+        var bx = Math.min(vw - 24 - nw, r.right + 28) - h.left;
+        note.style.setProperty('--nx', bx.toFixed(1) + 'px');
+        note.style.setProperty('--ny', (r.top + r.height * 0.54 - h.top).toFixed(1) + 'px');
+        return;
+      }
       var x = Math.max(16 + half, Math.min(vw - 16 - half, r.left + r.width / 2)) - h.left;
       var bar = doc.querySelector('.bar'), top = bar ? bar.getBoundingClientRect().bottom : 0;
-      var below = r.top + r.height * 0.08 - note.offsetHeight - 12 < top + 8, h1 = w.closest('h1').getBoundingClientRect();
+      var below = r.top + r.height * 0.08 - note.offsetHeight - 12 < top + 8;
       note.classList.toggle('below', below);
       note.style.setProperty('--nx', x.toFixed(1) + 'px');
       note.style.setProperty('--ny', ((below ? h1.bottom : r.top + r.height * 0.08) - h.top).toFixed(1) + 'px');
@@ -403,7 +413,7 @@
     var lastTs = 0;
     var rafId = 0;
     var active = false;
-    var topIdx = 2; // Chrome leads the first stack, then advances calmly every cycle.
+    var topIdx = 0; // Cosmos leads the first stack, then advances calmly every cycle.
     var lastCycle = 0;
     var fadeTimer = 0;
     var currentLabelIdx = 0;
@@ -632,26 +642,6 @@
 
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener('close', function () { if (lastTrigger) lastTrigger.focus(); });
-  });
-
-  // Section 5: Full-Bleed Cinema Moment switcher.
-  $$('[data-exhibit]').forEach(function (sec) {
-    var picks = $$('[data-ex-pick]', sec);
-    var bgs = $$('[data-ex-bg]', sec);
-    var show = function (btn) {
-      var id = btn.getAttribute('data-ex-pick');
-      picks.forEach(function (p) {
-        var on = p === btn;
-        p.classList.toggle('is-on', on);
-        p.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      bgs.forEach(function (bg) { bg.classList.toggle('is-on', bg.getAttribute('data-ex-bg') === id); });
-    };
-    picks.forEach(function (btn) {
-      btn.addEventListener('click', function () { show(btn); });
-      btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(btn); });
-      btn.addEventListener('focus', function () { show(btn); });
-    });
   });
 
   var calm = win.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');

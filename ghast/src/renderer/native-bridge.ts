@@ -6,7 +6,7 @@
  * `<meta name="theme-color">`) when running in a browser or Electron.
  */
 
-export type HapticStyle = 'light' | 'medium' | 'success';
+export type HapticStyle = 'light' | 'medium' | 'success' | 'selection';
 
 interface CapacitorListenerHandle {
   remove(): Promise<void> | void;
@@ -15,11 +15,30 @@ interface CapacitorListenerHandle {
 interface CapacitorHapticsPlugin {
   impact?(options: { style: 'HEAVY' | 'MEDIUM' | 'LIGHT' }): Promise<void>;
   notification?(options: { type: 'SUCCESS' | 'WARNING' | 'ERROR' }): Promise<void>;
+  selectionStart?(): Promise<void>;
+  selectionChanged?(): Promise<void>;
+  selectionEnd?(): Promise<void>;
 }
 
 interface CapacitorStatusBarPlugin {
   setStyle?(options: { style: 'DARK' | 'LIGHT' | 'DEFAULT' }): Promise<void>;
   setBackgroundColor?(options: { color: string }): Promise<void>;
+}
+
+interface CapacitorKeyboardPlugin {
+  addListener?(
+    eventName: 'keyboardWillShow' | 'keyboardDidShow',
+    listenerFunc: (info: { keyboardHeight?: number }) => void,
+  ): Promise<CapacitorListenerHandle> | CapacitorListenerHandle;
+  addListener?(
+    eventName: 'keyboardWillHide' | 'keyboardDidHide',
+    listenerFunc: () => void,
+  ): Promise<CapacitorListenerHandle> | CapacitorListenerHandle;
+  setStyle?(options: { style: 'DARK' | 'LIGHT' | 'DEFAULT' }): Promise<void>;
+}
+
+interface CapacitorSplashScreenPlugin {
+  hide?(options?: { fadeOutDuration?: number }): Promise<void>;
 }
 
 interface CapacitorSharePlugin {
@@ -46,12 +65,18 @@ interface CapacitorAppPlugin {
     eventName: 'appUrlOpen',
     listenerFunc: (event: { url?: string }) => void,
   ): Promise<CapacitorListenerHandle> | CapacitorListenerHandle;
+  addListener?(
+    eventName: 'backButton',
+    listenerFunc: (event: { canGoBack?: boolean }) => void,
+  ): Promise<CapacitorListenerHandle> | CapacitorListenerHandle;
   getLaunchUrl?(): Promise<{ url?: string } | undefined>;
+  minimizeApp?(): Promise<void>;
 }
 
 interface CapacitorGhastPlugin {
   chrome?(options: { dark: boolean; color?: string }): Promise<void>;
   tick?(): Promise<void>;
+  leave?(): Promise<void>;
 }
 
 interface CapacitorGlobal {
@@ -60,12 +85,22 @@ interface CapacitorGlobal {
   Plugins?: {
     Haptics?: CapacitorHapticsPlugin;
     StatusBar?: CapacitorStatusBarPlugin;
+    Keyboard?: CapacitorKeyboardPlugin;
+    SplashScreen?: CapacitorSplashScreenPlugin;
     Share?: CapacitorSharePlugin;
     Filesystem?: CapacitorFilesystemPlugin;
     App?: CapacitorAppPlugin;
     Ghast?: CapacitorGhastPlugin;
   };
 }
+
+const OVERLAY_SELECTOR =
+  '.scrim, .pop, .pal-scrim, .quick, .settings, .focus, .disc-detail-scrim, .disc-detail-sheet, [role="dialog"][aria-modal="true"]';
+const OVERLAY_CLOSE_SELECTOR =
+  'button[aria-label="Close"], button[aria-label^="Close "], .f-close, .nc-x, .disc-detail-close';
+
+let splashHidden = false;
+let autoShellCleanup: (() => void) | null = null;
 
 function getCapacitor(): CapacitorGlobal | undefined {
   if (typeof window === 'undefined') return undefined;
@@ -91,6 +126,16 @@ export function nativeHaptic(style: HapticStyle = 'light'): void {
   if (isNativeMobile()) {
     const haptics = cap?.Plugins?.Haptics;
     if (haptics) {
+      if (style === 'selection') {
+        if (typeof haptics.selectionChanged === 'function') {
+          void Promise.resolve(haptics.selectionChanged()).catch(() => {});
+          return;
+        }
+        if (typeof haptics.impact === 'function') {
+          void Promise.resolve(haptics.impact({ style: 'LIGHT' })).catch(() => {});
+          return;
+        }
+      }
       if (style === 'success' && typeof haptics.notification === 'function') {
         void Promise.resolve(haptics.notification({ type: 'SUCCESS' })).catch(() => {});
         return;
@@ -109,7 +154,8 @@ export function nativeHaptic(style: HapticStyle = 'light'): void {
 
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      const pattern = style === 'success' ? [12, 36, 18] : style === 'medium' ? 20 : 10;
+      const pattern =
+        style === 'success' ? [12, 36, 18] : style === 'medium' ? 20 : style === 'selection' ? 6 : 10;
       navigator.vibrate(pattern);
     }
   } catch {
@@ -128,9 +174,34 @@ function normalizeHex(input: string, fallback: string): string {
 }
 
 /**
- * Keeps the browser `<meta name="theme-color">` and native Capacitor StatusBar
- * synchronized with Ghast's active paper/obsidian surface (`Light`, `Dark`,
- * `Dusk`, `Dawn`, or custom themes).
+ * Hides the native Capacitor SplashScreen cleanly after the first browser paint.
+ * Safe no-op on web or when `@capacitor/splash-screen` is absent; never throws.
+ */
+export function hideNativeSplash(): void {
+  if (splashHidden || !isNativeMobile()) return;
+  const splash = getCapacitor()?.Plugins?.SplashScreen;
+  if (!splash || typeof splash.hide !== 'function') return;
+  splashHidden = true;
+
+  const finish = () => {
+    try {
+      void Promise.resolve(splash.hide?.({ fadeOutDuration: 220 })).catch(() => {});
+    } catch {
+      // Ignore native bridge errors during splash dismissal.
+    }
+  };
+
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => requestAnimationFrame(finish));
+  } else {
+    setTimeout(finish, 0);
+  }
+}
+
+/**
+ * Keeps the browser `<meta name="theme-color">`, native Capacitor StatusBar,
+ * and native Keyboard appearance synchronized with Ghast's active paper/obsidian
+ * surface (`Light`, `Dark`, `Dusk`, `Dawn`, or custom themes).
  */
 export function syncNativeStatusBar(dark: boolean, bgHex: string): void {
   const hex = normalizeHex(bgHex, dark ? '#0d0d0d' : '#ffffff');
@@ -159,6 +230,7 @@ export function syncNativeStatusBar(dark: boolean, bgHex: string): void {
   }
 
   if (!isNativeMobile()) return;
+  hideNativeSplash();
   const plugins = getCapacitor()?.Plugins;
   const statusBar = plugins?.StatusBar;
   if (statusBar) {
@@ -171,9 +243,162 @@ export function syncNativeStatusBar(dark: boolean, bgHex: string): void {
       void Promise.resolve(statusBar.setBackgroundColor({ color: hex })).catch(() => {});
     }
   }
+  const keyboard = plugins?.Keyboard;
+  if (keyboard && typeof keyboard.setStyle === 'function') {
+    try {
+      void Promise.resolve(keyboard.setStyle({ style: dark ? 'DARK' : 'LIGHT' })).catch(() => {});
+    } catch {
+      // Keyboard appearance sync is optional (iOS only).
+    }
+  }
   if (typeof plugins?.Ghast?.chrome === 'function') {
     void Promise.resolve(plugins.Ghast.chrome({ dark, color: hex })).catch(() => {});
   }
+}
+
+/**
+ * Listens for `@capacitor/keyboard` show/hide events and toggles the `kbd-open`
+ * class on `document.documentElement` so floating bottom chrome stays clear of
+ * the software keyboard. Gracefully no-ops on web or when the plugin is absent.
+ */
+export function installNativeKeyboardListener(): () => void {
+  if (!isNativeMobile() || typeof document === 'undefined') return () => {};
+  const keyboard = getCapacitor()?.Plugins?.Keyboard;
+  if (!keyboard || typeof keyboard.addListener !== 'function') return () => {};
+
+  let disposed = false;
+  const setOpen = (open: boolean) => {
+    if (disposed || typeof document === 'undefined') return;
+    try {
+      document.documentElement.classList.toggle('kbd-open', open);
+    } catch {
+      // Ignore DOM errors in detached contexts.
+    }
+  };
+
+  let showHandle: Promise<CapacitorListenerHandle | undefined> | null = null;
+  let hideHandle: Promise<CapacitorListenerHandle | undefined> | null = null;
+
+  try {
+    showHandle = Promise.resolve(
+      keyboard.addListener('keyboardWillShow', () => setOpen(true)),
+    ).catch(() => undefined);
+    hideHandle = Promise.resolve(
+      keyboard.addListener('keyboardWillHide', () => setOpen(false)),
+    ).catch(() => undefined);
+  } catch {
+    return () => {};
+  }
+
+  return () => {
+    disposed = true;
+    try {
+      document.documentElement.classList.remove('kbd-open');
+    } catch {
+      // Ignore cleanup errors.
+    }
+    if (showHandle) {
+      void showHandle.then(handle => handle?.remove?.()).catch(() => {});
+    }
+    if (hideHandle) {
+      void hideHandle.then(handle => handle?.remove?.()).catch(() => {});
+    }
+  };
+}
+
+function findTopOverlay(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
+  const matches = Array.from(document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR));
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const el = matches[i];
+    if (el.hidden || el.getAttribute('aria-hidden') === 'true') continue;
+    return el;
+  }
+  return null;
+}
+
+/**
+ * Listens for Android hardware / gesture back via `@capacitor/app` (`backButton`),
+ * closing open modals, sheets, menus, or Focus before navigating back to Library
+ * or minimizing the app. Gracefully no-ops on web or when the plugin is absent.
+ */
+export function installNativeBackButtonListener(): () => void {
+  if (!isNativeMobile() || typeof document === 'undefined') return () => {};
+  const plugins = getCapacitor()?.Plugins;
+  const appPlugin = plugins?.App;
+  if (!appPlugin || typeof appPlugin.addListener !== 'function') return () => {};
+
+  let disposed = false;
+  let handlePromise: Promise<CapacitorListenerHandle | undefined> | null = null;
+
+  const onBack = () => {
+    if (disposed || typeof document === 'undefined') return;
+    try {
+      if (document.querySelector('.ps-scrim')) {
+        document.dispatchEvent(new CustomEvent('ghast-phone-close'));
+        return;
+      }
+
+      const over = findTopOverlay();
+      if (over) {
+        const active = document.activeElement;
+        const target =
+          active instanceof HTMLElement && active !== document.body && over.contains(active)
+            ? active
+            : over;
+        target.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+        // Fallback: if the overlay did not dismiss via Escape, click its active close control.
+        const fallbackClose = () => {
+          if (disposed || !over.isConnected || over.hidden) return;
+          const closeBtn = over.querySelector<HTMLElement>(OVERLAY_CLOSE_SELECTOR);
+          if (closeBtn) closeBtn.click();
+        };
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(fallbackClose);
+        } else {
+          setTimeout(fallbackClose, 0);
+        }
+        return;
+      }
+
+      const backCrumb = document.querySelector<HTMLElement>('.crumb-back');
+      if (backCrumb && !backCrumb.hidden) {
+        backCrumb.click();
+        return;
+      }
+
+      const libTab = document.querySelector<HTMLButtonElement>('.dock .tile.lib');
+      if (libTab && !libTab.classList.contains('on')) {
+        libTab.click();
+        return;
+      }
+
+      if (typeof appPlugin.minimizeApp === 'function') {
+        void Promise.resolve(appPlugin.minimizeApp()).catch(() => {});
+      } else if (typeof plugins?.Ghast?.leave === 'function') {
+        void Promise.resolve(plugins.Ghast.leave()).catch(() => {});
+      }
+    } catch {
+      // Never allow native back handling errors to crash the WebView.
+    }
+  };
+
+  try {
+    handlePromise = Promise.resolve(
+      appPlugin.addListener('backButton', onBack),
+    ).catch(() => undefined);
+  } catch {
+    return () => {};
+  }
+
+  return () => {
+    disposed = true;
+    if (handlePromise) {
+      void handlePromise.then(handle => handle?.remove?.()).catch(() => {});
+    }
+  };
 }
 
 function sanitizeFilename(name: string): string {
@@ -334,8 +559,11 @@ export function installNativeShareListener(onShareUrl: (url: string) => void): (
     window.addEventListener('ghast:share-url', onWindowEvent);
   }
 
+  const stopShell = ensureNativeShellReady();
+
   return () => {
     disposed = true;
+    stopShell?.();
     if (typeof window !== 'undefined') {
       window.removeEventListener('ghast:share-url', onWindowEvent);
     }
@@ -343,4 +571,42 @@ export function installNativeShareListener(onShareUrl: (url: string) => void): (
       void handlePromise.then(handle => handle?.remove?.()).catch(() => {});
     }
   };
+}
+
+/**
+ * Installs Capacitor native shell listeners (`@capacitor/keyboard` visibility
+ * class toggling, `@capacitor/app` Android back-button overlay dismissal, and
+ * first-paint `@capacitor/splash-screen` hide). Idempotent and safe on web.
+ */
+export function installNativeShellListeners(): () => void {
+  if (!isNativeMobile()) return () => {};
+  hideNativeSplash();
+  const stopKeyboard = installNativeKeyboardListener();
+  // When legacy custom Android `Plugins.Ghast` is active, `phone.tsx` handles its `back` event;
+  // otherwise `@capacitor/app` owns hardware/gesture back.
+  const hasLegacyBack = Boolean(getCapacitor()?.Plugins?.Ghast);
+  const stopBack = hasLegacyBack ? () => {} : installNativeBackButtonListener();
+
+  return () => {
+    stopKeyboard();
+    stopBack();
+  };
+}
+
+function ensureNativeShellReady(): (() => void) | null {
+  if (!isNativeMobile() || typeof document === 'undefined') return null;
+  if (autoShellCleanup) {
+    hideNativeSplash();
+    return null;
+  }
+  const stop = installNativeShellListeners();
+  autoShellCleanup = () => {
+    autoShellCleanup = null;
+    stop();
+  };
+  return autoShellCleanup;
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && isNativeMobile()) {
+  ensureNativeShellReady();
 }

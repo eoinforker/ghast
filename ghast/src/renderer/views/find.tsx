@@ -5,13 +5,20 @@ import {
   applySearchSuggestion, findEntries, hsvToRgb, parseHex, parseSearchQuery,
   resolveActiveColors, rgbToHex, rgbToHsv, suggestSearchItems,
 } from '../../core/find';
-import { Entry, isImageFile } from '../../core/types';
+import { Entry, displayTitle, isImageFile, isVideoFile } from '../../core/types';
 import { layered } from '../dialog';
+import { nativeHaptic } from '../native-bridge';
 import { Block, ColorLoupeIcon, Icon, I, Mark } from '../parts';
 import { ImageQuery, extractImageSignature, useColours } from '../colours';
 import './find.css';
 
 export interface FindState { q: string; scope: string | null; color?: string; imageQuery?: ImageQuery | null; seq: number }
+
+const colorLabelOf = (hex: string): string => {
+  const norm = hex.trim().toLowerCase();
+  const match = FIND_COLORS.find(c => c.hex.toLowerCase() === norm);
+  return match ? match.name : hex.toUpperCase();
+};
 
 const FIND_PROMPTS: readonly string[] = [
   "Try 'warm evening light'",
@@ -200,24 +207,26 @@ function ColorPickerPopover({
         />
       </div>
 
-      <div className="find-hue-wrap">
+      <div
+        className="find-hue-wrap"
+        onPointerDown={e => {
+          hueDragRef.current = true;
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
+          pickHue(e.clientX);
+        }}
+        onPointerMove={e => {
+          if (!hueDragRef.current) return;
+          pickHue(e.clientX);
+        }}
+        onPointerUp={() => { hueDragRef.current = false; }}
+        onPointerCancel={() => { hueDragRef.current = false; }}
+      >
         <canvas
           ref={hueCanvasRef}
           className="find-hue"
           width={HUE_W}
           height={HUE_H}
           aria-label="Hue slider"
-          onPointerDown={e => {
-            hueDragRef.current = true;
-            try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
-            pickHue(e.clientX);
-          }}
-          onPointerMove={e => {
-            if (!hueDragRef.current) return;
-            pickHue(e.clientX);
-          }}
-          onPointerUp={() => { hueDragRef.current = false; }}
-          onPointerCancel={() => { hueDragRef.current = false; }}
         />
         <span
           className="find-hue-thumb"
@@ -240,6 +249,7 @@ function ColorPickerPopover({
             onKeyDown={e => {
               if (e.key === 'Enter') {
                 e.preventDefault();
+                nativeHaptic('light');
                 onAddColor(draftHex, true);
               } else if (e.key === 'Escape') {
                 e.preventDefault();
@@ -255,14 +265,14 @@ function ColorPickerPopover({
           disabled={atLimit}
           title={atLimit ? `Up to ${MAX_FIND_COLORS} colours` : 'Add colour and pick another'}
           aria-label="Add colour to palette"
-          onClick={() => onAddColor(draftHex, false)}
+          onClick={() => { nativeHaptic('light'); onAddColor(draftHex, false); }}
         >
           <Icon d={I.plus} size={13} />
         </button>
         <button
           type="button"
           className="find-color-apply"
-          onClick={() => onAddColor(draftHex, true)}
+          onClick={() => { nativeHaptic('light'); onAddColor(draftHex, true); }}
         >
           {alreadySelected ? 'Done' : 'Add'}
         </button>
@@ -281,6 +291,7 @@ function ColorPickerPopover({
               aria-label={`Toggle ${sw.name}`}
               aria-pressed={on}
               onClick={() => {
+                nativeHaptic('selection');
                 const rgb = parseHex(sw.hex);
                 if (rgb) {
                   const [h, s, v] = rgbToHsv(rgb[0], rgb[1], rgb[2]);
@@ -929,19 +940,22 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
                   <Icon d={I.close} size={11} />
                 </button>
               )}
-              {visibleColorChips.map(hex => (
-                <button
-                  key={hex}
-                  type="button"
-                  className="find-scope-chip find-color-chip"
-                  onClick={() => removeColor(hex)}
-                  aria-label={`Remove ${hex.toUpperCase()} colour filter`}
-                >
-                  <i className="find-color-dot" style={{ background: hex }} />
-                  <span>{hex.toUpperCase()}</span>
-                  <Icon d={I.close} size={11} />
-                </button>
-              ))}
+              {visibleColorChips.map(hex => {
+                const label = colorLabelOf(hex);
+                return (
+                  <button
+                    key={hex}
+                    type="button"
+                    className="find-scope-chip find-color-chip"
+                    onClick={() => removeColor(hex)}
+                    aria-label={`Remove ${label} colour filter`}
+                  >
+                    <i className="find-color-dot" style={{ background: hex }} />
+                    <span>{label}</span>
+                    <Icon d={I.close} size={11} />
+                  </button>
+                );
+              })}
               {(chipCount >= 2 || !!imgQuery) && (
                 <button
                   type="button"
@@ -1048,10 +1062,23 @@ export function FindView({ find, entries, blocked, baseUrl = '', onOpen, onMenu,
             </section>
           )}
           {shown.length ? <div className="blocks find-grid">
-            {shown.map(x => <div key={x.e.id} className="find-cell" onContextMenu={ev => { ev.preventDefault(); onMenu(x.e.id, ev); }}>
-              <Block entry={x.e} why highlight={dq} onClick={() => onOpen(x.e.id)} />
-              <span className="find-why">{[where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ')}</span>
-            </div>)}
+            {shown.map(x => {
+              const isVisual = isImageFile(x.e.imageFile) || isVideoFile(x.e.mediaFile);
+              const meta = [where(x), f.project ? '' : x.e.project].filter(Boolean).join(' · ');
+              return (
+                <div key={x.e.id} className="find-cell" onContextMenu={ev => { ev.preventDefault(); onMenu(x.e.id, ev); }}>
+                  <Block entry={x.e} pure={isVisual} why={!isVisual} highlight={dq} onClick={() => onOpen(x.e.id)} />
+                  {isVisual ? (
+                    <div className="find-cap">
+                      <span className="find-cap-t">{displayTitle(x.e)}</span>
+                      {meta && <span className="find-why">{meta}</span>}
+                    </div>
+                  ) : (
+                    <span className="find-why">{meta}</span>
+                  )}
+                </div>
+              );
+            })}
           </div> : (() => {
             const searching = Boolean(q.trim() || activeFilter || f.project);
             const msg = allActiveColors.length > 0 && readingColours

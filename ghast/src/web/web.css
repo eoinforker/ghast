@@ -152,14 +152,14 @@ a.btn { text-decoration: none; }
   .app.web .fab-wrap { right: 14px; bottom: calc(var(--bar) + 14px); } .app.web .fab { width: 52px; height: 52px; }
 
   /* Menus share the same edge-to-edge bottom-sheet geometry on phones. */
-  .app.web .pop.switcher, .app.web .pop.me-menu { left: 0; right: 0; bottom: 0; z-index: 42; width: 100%; max-width: 100%; max-height: 82dvh; overflow-y: auto; border-radius: var(--r-float) var(--r-float) 0 0; padding: 8px 12px max(16px, env(safe-area-inset-bottom)); background: var(--float); box-shadow: var(--sh-3); --from: 50% 100%; }
+  .app.web .pop.switcher, .app.web .pop.me-menu { left: 0; right: 0; bottom: 0; z-index: 42; width: 100%; max-width: 100%; max-height: 82dvh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 8px 12px max(16px, env(safe-area-inset-bottom)); background: var(--float); box-shadow: var(--sh-3); --from: 50% 100%; }
   .app.web .pop.switcher::before, .app.web .pop.me-menu::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); margin: 0 auto 10px; flex: none; }
   .app.web .pop.switcher .pop-row, .app.web .pop.switcher .side-item, .app.web .pop.me-menu .pop-row { min-height: 52px; }
   .app.web .pop.view-menu { left: 8px; right: 8px; top: 54px; width: auto; }
   .app.web .pop.add { width: min(300px, calc(100vw - 28px)); } .app.web .pop.compose { width: calc(100vw - 28px); }
   .app.web .pop .on-computer { max-width: none; }
   .app.web .pop-row, .app.web .side-item { min-height: 44px; }
-  .app.web .toast { bottom: calc(var(--bar) + 14px); max-width: calc(100vw - 96px); }
+  .app.web .toast { top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: auto; left: 50%; right: auto; translate: -50% 0; max-width: calc(100vw - 24px); }
   .app.web .selbar, .app.web .askbar { left: 8px; right: 8px; bottom: calc(var(--bar) + 8px); transform: none; translate: none; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
   .app.web .content .map-tools { left: 10px; right: 76px; translate: none; bottom: calc(var(--bar) + 16px); overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
   .app.web .map-tools button, .app.web .map-tools > * { flex: none; }
@@ -191,7 +191,7 @@ a.btn { text-decoration: none; }
   .settings .set-main { padding-top: 10px; } .settings .set-main h1 { margin-bottom: 22px; } .settings .set-kept { display: none; }
   .settings .set-main .set-row, .sheet .set-row { flex-wrap: wrap; gap: 10px 16px; } .settings .set-main .set-row > div:first-child { flex: 1 1 200px; }
   .set-row .ctl { flex-wrap: wrap; }
-  .scrim { padding: 0; align-items: end; } .sheet, .sheet.wide, .sheet.ctx-sheet { width: 100%; max-height: 92dvh; border-radius: var(--r-float) var(--r-float) 0 0; padding-bottom: 0; }
+  .scrim { padding: 0; align-items: end; } .sheet, .sheet.wide, .sheet.ctx-sheet { width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; padding-bottom: 0; }
   .sheet .sheet-grab { display: block; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); margin: 8px auto 0; flex: none; }
   .sheet .sheet-body { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   .sheet .sheet-body:has(.acct .row:last-child), .sheet .sheet-body:has(.sh-ask .row:last-child) { padding-bottom: 0; }
@@ -205,12 +205,13 @@ a.btn { text-decoration: none; }
 @media (max-width: 640px) { .app.web .chan-card { padding: 11px; } .app.web .chan-card b { font-size: 14px; overflow-wrap: break-word; } .settings .set-main .on-computer { margin-bottom: 16px; } }
 /* Between a phone and a desk the zoom tools don't fit between the dock and the add button: they sit above them. */
 @media (min-width: 641px) and (max-width: 900px) { .app.web .content .map-tools { left: 50%; bottom: 96px; } }
+html.kbd-open .dock, html.kbd-open .dock-wrap { display: none; }
 
 /* The Android app's share sheet (phone.tsx): what was shared, one line for why, which project, Save. A bottom sheet
    with a handle (MOBILE-REFERENCE), floating, so it may rise its few pixels as it fades in; it leaves by fading. */
 .ps-scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, #0c0d10 46%, transparent); animation: fade-in var(--t-gentle) var(--ease); }
 .ps-scrim.leaving { animation: fade-out var(--t-quick) var(--ease-exit) forwards; pointer-events: none; }
-.ps-sheet { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; display: grid; gap: 14px; padding: 8px 16px max(16px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); border-radius: var(--r-float) var(--r-float) 0 0; box-shadow: var(--sh-3); animation: rise-in var(--t-gentle) var(--ease); }
+.ps-sheet { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; display: grid; gap: 14px; padding: 8px 16px max(16px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); border-radius: 22px 22px 0 0; box-shadow: var(--sh-3); animation: rise-in var(--t-gentle) var(--ease); }
 .ps-handle { justify-self: center; width: 36px; height: 4px; border-radius: 999px; background: var(--edge); margin-bottom: 2px; }
 /* The things themselves, at their own shapes; captures keep square corners. Several scroll sideways. */
 .ps-things { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; align-items: flex-start; }

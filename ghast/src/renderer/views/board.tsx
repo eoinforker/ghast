@@ -87,7 +87,7 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
     const el = stage.current; if (!el) return;
     const read = () => {
       const top = el.getBoundingClientRect().top + (el.closest('.content')?.scrollTop ?? 0);
-      setTall(Math.max(phone ? 360 : 420, Math.round(innerHeight - top - (phone ? 92 : 104))));
+      setTall(Math.max(phone ? 380 : 500, Math.round(innerHeight - top - (phone ? 84 : 28))));
       setWide(el.clientWidth);
     };
     read();
@@ -497,21 +497,23 @@ export function Board({ project, entries, saved, onOpen, onMenu, did, toast, pho
       )}
       {/* One small bar, floating: the tools and the zoom, and for a text block its sizes. */}
       <div className="board-bar" role="toolbar" aria-label="Board">
-        <button type="button" className={tool === 'select' ? 'on' : ''} aria-pressed={tool === 'select'} onClick={() => setTool('select')} title="Select (V) · Shift+drag to marquee"><Icon d="M4 2.5 12.5 8 8.3 9 6 13.5Z" size={15} /><span>Select</span></button>
-        <button type="button" className={tool === 'text' ? 'on' : ''} aria-pressed={tool === 'text'} onClick={() => setTool(tool === 'text' ? 'select' : 'text')} title="Text (T): click where it goes"><Icon d="M3 3.5h10M8 3.5v9.5M6 13h4" size={15} /><span>Text</span></button>
-        <button type="button" className={tool === 'frame' ? 'on' : ''} aria-pressed={tool === 'frame'} onClick={() => setTool(tool === 'frame' ? 'select' : 'frame')} title="Frame (F): draw it around things"><Icon d="M2.5 4.5h11v9h-11ZM2.5 2.5h5" size={15} /><span>Frame</span></button>
-        <i className="sep" aria-hidden />
-        <button type="button" onClick={tidy} disabled={!hasRefs} title="Tidy references into columns"><Icon d="M2.5 2.5h4.5v5h-4.5ZM9 2.5h4.5v3.5h-4.5ZM2.5 9.5h4.5v4h-4.5ZM9 8h4.5v5.5h-4.5Z" size={14} /><span>Tidy</span></button>
-        <button type="button" onClick={exportBoardPng} disabled={!items.length || exporting} title="Export board as PNG" aria-label="Export board as PNG"><Icon d={I.download} size={14} /><span>{exporting ? 'Exporting…' : 'Export'}</span></button>
-        <i className="sep" aria-hidden />
-        {oneText ? <span className="b-sizes" role="radiogroup" aria-label="Text size">{TEXT_SIZES.map(t => <button type="button" key={t.id} role="radio" aria-checked={oneText.size === t.id} className={oneText.size === t.id ? 'on' : ''} title={t.name} onClick={() => setSize(oneText, t.id)}>{t.name[0]}</button>)}</span>
-          : <span className="b-zoom" role="group" aria-label="Zoom">
-            <button type="button" onClick={() => zoomBy(0.8)} aria-label="Zoom out" title="Zoom out (-)"><Icon d="M3.5 8h9" size={14} /></button>
-            <button type="button" className="b-pct" onClick={() => fit()} title="Reset view (0)" aria-label={`Zoom ${Math.round((view.k || 1) * 100)}%. Reset view`}>{Math.round((view.k || 1) * 100)}%</button>
-            <button type="button" onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in (+)"><Icon d="M3.5 8h9M8 3.5v9" size={14} /></button>
-          </span>}
-        {hiddenRefs.length > 0 && <><i className="sep" aria-hidden /><button type="button" className={offOpen ? 'on' : ''} aria-expanded={offOpen} onClick={() => setOffOpen(v => !v)} title="Items taken off the board"><Icon d={I.plus} size={13} /><span>Off ({hiddenRefs.length})</span></button></>}
-        {selected.length > 0 && !phone && <><i className="sep" aria-hidden /><button type="button" onClick={() => takeOff([...sel])} title="Take off the board (Delete)" aria-label="Take off the board"><Icon d={I.close} size={13} /></button></>}
+        <div className="board-bar-scroll">
+          <button type="button" className={tool === 'select' ? 'on' : ''} aria-pressed={tool === 'select'} onClick={() => setTool('select')} title="Select (V) · Shift+drag to marquee"><Icon d="M4 2.5 12.5 8 8.3 9 6 13.5Z" size={15} /><span>Select</span></button>
+          <button type="button" className={tool === 'text' ? 'on' : ''} aria-pressed={tool === 'text'} onClick={() => setTool(tool === 'text' ? 'select' : 'text')} title="Text (T): click where it goes"><Icon d="M3 3.5h10M8 3.5v9.5M6 13h4" size={15} /><span>Text</span></button>
+          <button type="button" className={tool === 'frame' ? 'on' : ''} aria-pressed={tool === 'frame'} onClick={() => setTool(tool === 'frame' ? 'select' : 'frame')} title="Frame (F): draw it around things"><Icon d="M2.5 4.5h11v9h-11ZM2.5 2.5h5" size={15} /><span>Frame</span></button>
+          <i className="sep" aria-hidden />
+          <button type="button" onClick={tidy} disabled={!hasRefs} title="Tidy references into columns"><Icon d="M2.5 2.5h4.5v5h-4.5ZM9 2.5h4.5v3.5h-4.5ZM2.5 9.5h4.5v4h-4.5ZM9 8h4.5v5.5h-4.5Z" size={14} /><span>Tidy</span></button>
+          <button type="button" onClick={exportBoardPng} disabled={!items.length || exporting} title="Export board as PNG" aria-label="Export board as PNG"><Icon d={I.download} size={14} /><span>{exporting ? 'Exporting…' : 'Export'}</span></button>
+          <i className="sep" aria-hidden />
+          {oneText ? <span className="b-sizes" role="radiogroup" aria-label="Text size">{TEXT_SIZES.map(t => <button type="button" key={t.id} role="radio" aria-checked={oneText.size === t.id} className={oneText.size === t.id ? 'on' : ''} title={t.name} onClick={() => setSize(oneText, t.id)}>{t.name[0]}</button>)}</span>
+            : <span className="b-zoom" role="group" aria-label="Zoom">
+              <button type="button" onClick={() => zoomBy(0.8)} aria-label="Zoom out" title="Zoom out (-)"><Icon d="M3.5 8h9" size={14} /></button>
+              <button type="button" className="b-pct" onClick={() => fit()} title="Reset view (0)" aria-label={`Zoom ${Math.round((view.k || 1) * 100)}%. Reset view`}>{Math.round((view.k || 1) * 100)}%</button>
+              <button type="button" onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in (+)"><Icon d="M3.5 8h9M8 3.5v9" size={14} /></button>
+            </span>}
+          {hiddenRefs.length > 0 && <><i className="sep" aria-hidden /><button type="button" className={offOpen ? 'on' : ''} aria-expanded={offOpen} onClick={() => setOffOpen(v => !v)} title="Items taken off the board"><Icon d={I.plus} size={13} /><span>Off ({hiddenRefs.length})</span></button></>}
+          {selected.length > 0 && !phone && <><i className="sep" aria-hidden /><button type="button" onClick={() => takeOff([...sel])} title="Take off the board (Delete)" aria-label="Take off the board"><Icon d={I.close} size={13} /></button></>}
+        </div>
       </div>
     </div>
   );
@@ -632,18 +634,17 @@ function drawRefCard(ctx: CanvasRenderingContext2D, it: BoardItem, e: Entry, the
   ctx.clip();
   ctx.textBaseline = 'top';
 
-  const title = displayTitle(e);
-  if (title && cy < bottom) {
+  const { heading, body } = refCardParts(e);
+  if (heading && cy < bottom) {
     ctx.font = `500 15px ${theme.display}`;
     ctx.fillStyle = theme.ink;
-    cy = drawWrappedText(ctx, title, it.x + padX, cy, innerW, bottom - cy, 19.5);
+    cy = drawWrappedText(ctx, heading, it.x + padX, cy, innerW, bottom - cy, 19.5);
   }
-  const words = (e.kind === 'link' ? e.link?.replace(/^https?:\/\/(www\.)?/, '') : e.body)?.slice(0, 280);
-  if (words && cy + 8 < bottom) {
-    cy += 8;
-    ctx.font = `400 13px ${theme.sans}`;
-    ctx.fillStyle = theme.ink2;
-    cy = drawWrappedText(ctx, words, it.x + padX, cy, innerW, bottom - cy, 18.85);
+  if (body && cy + (heading ? 8 : 0) < bottom) {
+    if (heading) cy += 8;
+    ctx.font = heading ? `400 13px ${theme.sans}` : `400 14px ${theme.sans}`;
+    ctx.fillStyle = heading ? theme.ink2 : theme.ink;
+    cy = drawWrappedText(ctx, body, it.x + padX, cy, innerW, bottom - cy, 19.5);
   }
   if (e.rationale?.trim() && cy + 8 < bottom) {
     cy += 8;
@@ -744,6 +745,19 @@ function loadBoardImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+function refCardParts(e: Entry): { heading: string; body: string } {
+  const rawTitle = e.title.trim();
+  const rawWords = (e.kind === 'link' ? e.link?.replace(/^https?:\/\/(www\.)?/, '') : e.body)?.trim() ?? '';
+  if (!rawTitle && e.kind !== 'link' && rawWords) {
+    return { heading: '', body: rawWords.slice(0, 280) };
+  }
+  const heading = displayTitle(e).trim();
+  const normHead = heading.replace(/…$/, '').trim().toLowerCase();
+  const normWords = rawWords.toLowerCase();
+  const dup = !rawWords || (!!normHead && (normWords === normHead || normWords === heading.toLowerCase() || (!rawTitle && normWords.startsWith(normHead))));
+  return { heading, body: dup ? '' : rawWords.slice(0, 280) };
+}
+
 /** A reference on the board: its live video, its picture, or its words on a quiet card. */
 function RefFace({ e }: { e: Entry }) {
   if (isVideoFile(e.mediaFile)) {
@@ -757,7 +771,13 @@ function RefFace({ e }: { e: Entry }) {
     );
   }
   if (e.imageFile) return <img src={media(e.imageFile)} alt="" draggable={false} decoding="async" />;
-  const words = (e.kind === 'link' ? e.link?.replace(/^https?:\/\/(www\.)?/, '') : e.body)?.slice(0, 280);
-  return <div className="b-card"><b>{displayTitle(e)}</b>{words && <span>{words}</span>}{e.rationale?.trim() && <p className="b-why">{e.rationale.trim().slice(0, 200)}</p>}</div>;
+  const { heading, body } = refCardParts(e);
+  return (
+    <div className="b-card">
+      {heading && <b>{heading}</b>}
+      {body && <span className={heading ? undefined : 'b-card-body'}>{body}</span>}
+      {e.rationale?.trim() && <p className="b-why">{e.rationale.trim().slice(0, 200)}</p>}
+    </div>
+  );
 }
 

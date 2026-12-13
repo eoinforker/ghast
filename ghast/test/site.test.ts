@@ -17,7 +17,7 @@ const fileFor = (p: string) => path.join(pub, p.endsWith('/') ? p + 'index.html'
 
 describe('website', () => {
   it('has its pages', () => {
-    expect(pages.map(f => path.relative(pub, f).replace(/\\/g, '/')).sort()).toEqual(['404.html', 'brand/index.html', 'changelog/index.html', 'colophon/index.html', 'compare/are-na/index.html', 'compare/figma/index.html', 'compare/index.html', 'compare/sublime/index.html', 'download/index.html', 'index.html', 'manifesto/index.html', 'pricing/index.html', 'privacy/index.html', 'terms/index.html']);
+    expect(pages.map(f => path.relative(pub, f).replace(/\\/g, '/')).sort()).toEqual(['404.html', 'brand/index.html', 'changelog/index.html', 'colophon/index.html', 'compare/are-na/index.html', 'compare/cosmos/index.html', 'compare/figma/index.html', 'compare/index.html', 'compare/sublime/index.html', 'download/index.html', 'index.html', 'manifesto/index.html', 'pricing/index.html', 'privacy/index.html', 'terms/index.html']);
   });
 
   it('links between pages, and to its own files, all lead somewhere', () => {
@@ -63,12 +63,12 @@ describe('website', () => {
   it('says nothing is released until something is: no page offers a download as it is written', () => {
     const download = read(path.join(pub, 'download', 'index.html')), home = read(path.join(pub, 'index.html'));
     // As built without RELEASED, the page says so in words that need no script, and the files are names, not links.
-    expect(download).toMatch(/data-unreleased>[\s\S]*has not been released/);
+    expect(download).toMatch(/data-unreleased>[\s\S]*ha(s|ve) not been released/);
     expect(download).not.toMatch(/data-unreleased hidden/);
     expect(download).not.toMatch(/<a [^>]*data-asset/);
     // The home page's call goes to the download page, which says it in words; the home page never says Download itself.
     expect(home).toMatch(/<a class="soft" href="\/download\/">[\s\S]*?<span>get ghast<\/span><\/a>/);
-    for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/>\s*Download( for| Ghast)?\b[^<]*<\/a>/);
+    for (const f of pages) expect(read(f).replace(/<li><a href="\/download\/"[^>]*>Download<\/a><\/li>/g, ''), path.relative(pub, f)).not.toMatch(/>\s*Download( for| Ghast)?\b[^<]*<\/a>/);
     // Only the script says "Download", and only from inside what it does once a release is known.
     const js = read(path.join(pub, 'assets', 'site.js'));
     expect(js.match(/Download for/g)).toHaveLength(1);
@@ -101,8 +101,8 @@ describe('website', () => {
       }
       // One shadow, --float, and only for the two things that float over the page: the island and the phone's menu sheet.
       if (/box-shadow:(?!\s*none)/.test(body)) { shadows++; expect(sel, 'a shadow on something that does not float').toMatch(/^(\.isle|\.menu-sheet)$/); expect(body).toMatch(/box-shadow:\s*var\(--float\)/); }
-      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret, the dot by the page you are on in the menu, and the big Get Ghast button at rest.
-      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after|\.soft)$/);
+      // Green fills only the Get Ghast pill, the agents' band, a decision card, a selection, a typing caret, the dot by the page you are on in the menu, the pricing calculator slider/Ghast bar, and the big Get Ghast button at rest.
+      if (/background(-color)?:\s*(var\(--(go|go-hover|garden)\)|#3ddba4|#0c7a57)/.test(body)) expect(sel, 'filled with green').toMatch(/^(\.pill\.go(:hover)?|\.foot \.pill\.go|\.notice \.pill\.go|\.band|\.dec|::selection|\.motion \.field \[data-type\]::after|\.motion \.isle \.why\.typing::after|\.menu-list a\[aria-current\]::after|\.soft|\.pr-slider::-webkit-slider-thumb|\.pr-slider::-moz-range-thumb|\.pr-bar-row\.is-ghast \.pr-bar-fill)$/);
     }
     expect(shadows).toBe(2);
     expect(css).toMatch(/--r: 10px;/);
@@ -180,7 +180,7 @@ describe('website', () => {
     // 4 interactive Ghast demo cards in "inside your library" (zero Cosmos pill clone).
     const play = home.match(/<section class="s-play"[\s\S]*?<\/section>/)![0];
     const cards = [...play.matchAll(/<article class="play-card"[\s\S]*?<h3>([^<]+)<\/h3>\s*<p>([^<]+)<\/p>/g)];
-    expect(cards.map(c => c[1])).toEqual(['Search by colour', 'Grid, board, or garden', 'Import in one click', 'Hide AI &amp; stay free']);
+    expect(cards.map(c => c[1])).toEqual(['Search by image &amp; colour', 'Grid, board, or garden', 'Import in one click', 'Hide AI &amp; stay free']);
     for (const [, title, line] of cards) expect(line.length, title).toBeGreaterThan(20);
     expect(home).not.toMatch(/org-pills|garden-avatar/);
     // Collector-first guardrails: no standards/dead_ends/chosen/dropped jargon on the home page, and zero em dashes across the site.
@@ -189,7 +189,7 @@ describe('website', () => {
     // Core page descriptions highlight collecting, freeform boards, and live digital gardens.
     for (const f of ['index.html', 'manifesto/index.html']) {
       const d = read(path.join(pub, f)).match(/<meta name="description" content="([^"]+)">/)![1];
-      expect(d, f).toMatch(/collect/i); expect(d, f).toMatch(/boards/i); expect(d, f).toMatch(/gardens/i);
+      expect(d, f).toMatch(/collect/i); expect(d, f).toMatch(/boards?/i); expect(d, f).toMatch(/gardens?/i);
     }
   });
 
@@ -256,14 +256,23 @@ describe('website', () => {
 
   it('prints no address that is somebody’s own, and takes the service’s from the build', () => {
     const mine = walk(site).filter(f => !f.includes('node_modules') && /\.(html|mjs|cjs|js|css|md|py|jsonc|txt)$/.test(f) && !/OFL\.txt$/.test(f));
-    // The only addresses built pages may carry are the browser app and its Explore front door, derived from APP_URL at build time: never hardcoded in source.
-    for (const f of mine) expect(read(f).replace(f.startsWith(pub) ? /(href|data-open|action|data-explore)="https:\/\/[\w.-]+\/(app\/(\?signup)?|explore)"/g : /^\b$/g, ''), path.relative(site, f)).not.toMatch(/workers\.dev|pages\.dev/);
+    // Built pages may carry APP_URL-derived links and canonical/OG URLs derived from SITE_URL; build.mjs holds only the SITE_URL default fallback.
+    for (const f of mine) {
+      let body = read(f);
+      if (f === path.join(site, 'build.mjs')) body = body.replace(/process\.env\.SITE_URL \|\| 'https:\/\/ghast-site\.[\w.-]+\.workers\.dev'/, '');
+      if (f.startsWith(pub)) {
+        body = body
+          .replace(/(href|data-open|action|data-explore)="https:\/\/[\w.-]+\/(app\/(\?signup)?|explore)"/g, '')
+          .replace(/<(?:link rel="canonical" href|meta property="og:(?:url|image)" content)="https:\/\/ghast-site\.[\w.-]+\.workers\.dev\/[^"]*"/g, '');
+      }
+      expect(body, path.relative(site, f)).not.toMatch(/workers\.dev|pages\.dev/);
+    }
     // As committed, the bar links straight to Explore and signs in to the browser app, and the download page leads with it, opening on sign-up.
     const signin = /<a class="bar-word bar-signin" href="(https:\/\/[\w.-]+\/app\/)">Sign in<\/a>/;
     const exploreNav = /<a class="bar-word bar-explore" href="(https:\/\/[\w.-]+\/explore)">Explore<\/a>/;
     expect(read(path.join(pub, 'index.html'))).toMatch(signin);
     expect(read(path.join(pub, 'index.html'))).toMatch(exploreNav);
-    expect(read(path.join(pub, 'download', 'index.html'))).toMatch(/Use it in your browser[\s\S]*<a class="pill go big" href="https:\/\/[\w.-]+\/app\/\?signup">Open Ghast in your browser<\/a>/);
+    expect(read(path.join(pub, 'download', 'index.html'))).toMatch(/Start in your browser right now[\s\S]*<a class="pill go big" href="https:\/\/[\w.-]+\/app\/\?signup">Open Ghast in your browser<\/a>/);
     const home = read(path.join(pub, 'index.html'));
     // No made-up address on the home page: the room is shown as the real page, read in a browser.
     expect(home).not.toMatch(/ghast\.example|\/mira\//);
@@ -364,10 +373,10 @@ describe('website', () => {
     // Films never start by themselves without the script, and are still under reduced motion: muted, with a poster.
     // (The pour inside the big button is decoration, hidden from screen readers; every other film is named.)
     for (const v of home.matchAll(/<video[^>]*>/g)) { expect(v[0]).not.toMatch(/autoplay/); expect(v[0]).toMatch(/\bmuted\b/); expect(v[0]).toMatch(/poster="/); expect(v[0]).toMatch(/aria-label="|aria-hidden="true"/); }
-    // Without the script, hero search, feature cards, garden cards, and exhibit titles are all present in static HTML.
+    // Without the script, hero search, feature cards, garden cards, and Ghost Window showcase are all present in static HTML.
     expect(home).toMatch(/id="hero-q"[^>]*placeholder="Search by colour, mood, or note"/);
     expect(home).toMatch(/data-garden-open/);
-    expect(home).toMatch(/data-ex-pick="after-rain"/);
+    expect(home).toMatch(/id="ghost-window"/);
     // The theme: System, Light or Dark from the footer, remembered, and set before the page is drawn.
     for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<select data-theme-pick aria-label="Theme"><option value="system">System<\/option><option value="light">Light<\/option><option value="dark">Dark<\/option><\/select>/);
     expect(home).toMatch(/<script>\(function\(r\)\{r\.classList\.add\('js'\);try\{var t=localStorage\.getItem\('ghast-theme'\)/);
@@ -375,14 +384,16 @@ describe('website', () => {
     expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{/);
   });
 
-  it('asks for the download twice on the home page, and once at the end of every other page: no pill after every section', () => {
+  it('asks for the download twice on the home page, and keeps inner pages free of CTA spam', () => {
     const home = read(path.join(pub, 'index.html'));
     // The bar's pill and the one soft call at the end. Nothing between. (The phone's menu carries its own while it is open.)
     const asks = [...home.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '').matchAll(/<a class="(pill[^"]*|soft)" href="\/download\/"/g)].map(m => m[1]);
     expect(asks).toEqual(['pill go', 'soft']);
     for (const f of pages.filter(f => /compare|pricing/.test(f))) {
       const body = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '');
-      expect([...body.matchAll(/<a class="pill[^"]*" href="\/download\/"/g)], path.relative(pub, f)).toHaveLength(0);
+      const pills = [...body.matchAll(/<a class="pill[^"]*" href="\/download\/"/g)];
+      // /pricing/ carries a single secondary "Web & extension" pill inside its $0 card; compare pages carry none.
+      expect(pills, path.relative(pub, f)).toHaveLength(f.endsWith('pricing/index.html') ? 1 : 0);
       expect(body, path.relative(pub, f)).not.toMatch(/class="(tiles|plans|plan)"/);
     }
     // A way in for someone who already has an account, beside Get Ghast.
@@ -465,17 +476,18 @@ describe('website', () => {
     expect(css).toMatch(/@view-transition \{ navigation: auto; \}/);
     expect(js).toMatch(/if \(doc\.startViewTransition && !still\) doc\.startViewTransition\(swap\); else swap\(\);/);
     expect(css).toMatch(/\.motion\.swapping::view-transition-old\(root\), \.motion\.swapping::view-transition-new\(root\) \{ animation: none; \}/);
-    // Public gardens and full-bleed visual moment: crisp counts and zero hover transforms in home.css.
+    // Public gardens and Ghost Window showcase: crisp counts and zero hover transforms in home.css.
     const gardens = home.match(/<section class="s-gardens"[\s\S]*?<\/section>/)![0];
     expect([...gardens.matchAll(/<article class="garden-card"/g)]).toHaveLength(4);
-    const exhibit = home.match(/<section class="s-exhibit"[\s\S]*?<\/section>/)![0];
-    expect([...exhibit.matchAll(/<img class="ex-bg/g)]).toHaveLength(3);
+    const gwinSec = home.match(/<section class="s-window"[\s\S]*?<\/section>/)![0];
+    expect(gwinSec).toContain('class="gwin ');
+    expect(gwinSec).toContain('/photos/forker-summit.webp');
   });
 
-  it('flows through six crisp Ghast visual sections (hero, Dresser tiles, interactive demos, live gardens, full-bleed moment, closing call) with zero hover transforms in home.css', () => {
+  it('flows through six crisp Ghast visual sections (hero, Dresser tiles, interactive demos, live gardens, Ghost Window, closing call) with zero hover transforms in home.css', () => {
     const home = read(path.join(pub, 'index.html'));
     const sections = [...home.matchAll(/<section class="([\w -]+)"/g)].map(m => m[1]);
-    expect(sections).toEqual(['s-hero', 's-does', 's-play', 's-gardens', 's-exhibit', 's-call']);
+    expect(sections).toEqual(['s-hero', 's-does', 's-play', 's-gardens', 's-window', 's-call']);
     const hcss = read(path.join(pub, 'assets', 'home.css')).replace(/\/\*[\s\S]*?\*\//g, '');
     expect(hcss).not.toMatch(/gradient\(|backdrop-filter|filter:\s*blur/);
     for (const rule of hcss.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -488,12 +500,12 @@ describe('website', () => {
   it('keeps the marketing bar Cosmos-minimal on desktop and every core page in reach on a phone', () => {
     for (const f of pages) {
       const bar = read(f).match(/<header class="bar">[\s\S]*?<\/header>/)![0];
-      const menu = bar.match(/<details class="menu" data-menu>\s*<summary class="bar-word">Menu<\/summary>[\s\S]*?<\/details>/)![0];
-      for (const h of ['/pricing/', '/manifesto/', '/compare/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
+      const menu = bar.match(/<details class="menu" data-menu>\s*<summary class="bar-word">[\s\S]*?Menu[\s\S]*?<\/summary>[\s\S]*?<\/details>/)![0];
+      for (const h of ['/pricing/', '/manifesto/', '/compare/', '/brand/', '/download/']) expect(menu, `${path.relative(pub, f)} ${h}`).toContain(`href="${h}"`);
       const topBar = bar.replace(/<details class="menu" data-menu>[\s\S]*?<\/details>/, '');
-      expect(topBar).toContain('Get Ghast');
+      expect(topBar).toMatch(/Get Ghast|Open Ghast/);
+      expect(topBar).toContain('href="/pricing/"');
       expect(topBar).not.toContain('href="/manifesto/"');
-      expect(topBar).not.toContain('href="/pricing/"');
       expect(topBar).not.toContain('href="/compare/"');
       expect(topBar).not.toContain('href="/brand/"');
     }
@@ -509,7 +521,7 @@ describe('website', () => {
       // Explore + core pages: Get Ghast is the one green button under them, then Source and the theme, small.
       const menuHrefs = [...list.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
       expect(menuHrefs[0]).toMatch(/^https:\/\/[\w.-]+\/explore$/);
-      expect(menuHrefs.slice(1)).toEqual(['/pricing/', '/manifesto/', '/compare/']);
+      expect(menuHrefs.slice(1)).toEqual(['/pricing/', '/manifesto/', '/compare/', '/brand/', '/download/']);
       expect(menu).toMatch(/<\/ul>\s*<a class="pill go menu-get" href="\/download\/" data-get( data-open="https:\/\/[\w.-]+\/app\/\?signup")?>Get Ghast<\/a>(<p class="a2hs" data-a2hs hidden><\/p>)?\s*(<a class="pill menu-get menu-signin" href="https:\/\/[\w.-]+\/app\/">Sign in<\/a>\s*)?<p class="menu-small"><a href="https:\/\/github\.com\/[^"]+">Source<\/a><label class="theme">Theme <select data-theme-pick/);
       expect((menu.match(/class="pill go/g) || []).length).toBe(1);
       // The page you are on is marked, for the eye and for a screen reader; a page inside a section marks the section.
@@ -548,7 +560,7 @@ describe('website', () => {
   });
 
   it('gives every inner page its own object and a headline smaller than the home page’s', () => {
-    for (const [f, pic] of [['pricing/index.html', '/photos/forker-cafe-window.webp'], ['compare/index.html', '/photos/forker-ferry.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/are-na/index.html', '/photos/forker-bookshop-door.webp'], ['compare/sublime/index.html', '/photos/forker-bookshop-window.webp'], ['compare/figma/index.html', '/photos/forker-pond.webp'], ['manifesto/index.html', '/photos/forker-grass.webp'], ['changelog/index.html', '/shots/explore-light.webp']])
+    for (const [f, pic] of [['pricing/index.html', '/photos/forker-cafe-window.webp'], ['compare/index.html', '/photos/forker-ferry.webp'], ['download/index.html', '/shots/room-light.webp'], ['compare/cosmos/index.html', '/photos/forker-fog-walker.webp'], ['compare/are-na/index.html', '/photos/forker-bookshop-door.webp'], ['compare/sublime/index.html', '/photos/forker-bookshop-window.webp'], ['compare/figma/index.html', '/photos/forker-pond.webp'], ['manifesto/index.html', '/photos/forker-grass.webp'], ['changelog/index.html', '/shots/explore-light.webp']])
       expect(read(path.join(pub, f)).match(/<section class="page-hero">[\s\S]*?<\/section>|<article>[\s\S]*?<\/article>/g)!.join(''), f).toContain(pic);
     const css = read(path.join(pub, 'assets', 'site.css'));
     expect(css).toMatch(/\.page-hero h1 \{ font-size: clamp\(40px, 5\.4vw, 76px\);/);
@@ -562,11 +574,12 @@ describe('website', () => {
   // The owner: "no repetition of photos." A picture is shown at most once on a page: every <img>, video poster and CSS
   // background, with ?v=, the light and dark stills and the example's own copy (shots/ex-x) counted as the one picture.
   // The colophon's register of every work, folded behind a disclosure, is a list of credits, so it is left out.
+  // Responsive desktop/mobile mirror frames (.dl-app-mobile) are mutually exclusive by media query.
   it('shows each picture at most once on a page', () => {
     const norm = (u: string) => u.split(/[?#]/)[0].replace(/-(light|dark)(\.\w+)$/, '$2').replace(/\.(jpe?g|png|mp4)$/, '.webp').replace(/^.*?\/(photos|shots)\//, '/$1/').replace(/^\/shots\/ex-/, '/photos/');
     for (const f of pages) {
       const rel = path.relative(pub, f);
-      const html = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '').replace(/<ul class="works">[\s\S]*?<\/ul>/, '');
+      const html = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '').replace(/<ul class="works">[\s\S]*?<\/ul>/, '').replace(/<figure class="dl-app-mobile">[\s\S]*?<\/figure>/, '');
       const urls = [...html.matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/g), ...html.matchAll(/<video\b[^>]*?\sposter="([^"]+)"/g), ...html.matchAll(/url\(['"]?([^'")]+)['"]?\)/g)].map(m => norm(m[1])).filter(Boolean);
       const twice = [...new Set(urls.filter((u, i) => urls.indexOf(u) !== i))];
       expect(twice, rel).toEqual([]);

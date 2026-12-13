@@ -47,6 +47,19 @@
 .round:active { background: var(--press-solid); transition-duration: var(--t-instant); }
 .btn.primary:active:not(:disabled), .fab:active, .capture:active, .round.on:active, .chip.on:active { background: var(--press-ink); transition-duration: var(--t-instant); }
 .selbar button:active, .askbar button:active, .toast button:active { background: rgba(255, 255, 255, .22); transition-duration: var(--t-instant); }
+/* Tactile press feedback on floating pills, the + add orb, and primary pill actions. */
+.dock .tile, .round.add, .fab, .btn.primary, .gate .btn.gate-go, .fr-btn, .ps-save, .filter-btn, .ts-pill, .pf-acts .btn, .f-mb-btn, .f-mb-add {
+  transition: transform var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
+}
+.dock .tile:active, .round.add:active, .fab:active, .btn.primary:active:not(:disabled), .gate .btn.gate-go:active:not(:disabled), .fr-btn:active:not(:disabled), .ps-save:active:not(:disabled), .filter-btn:active, .ts-pill:active, .pf-acts .btn:active:not(:disabled), .f-mb-btn:active, .f-mb-add:active {
+  transform: scale(0.97);
+  transition-duration: var(--t-instant);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock .tile:active, .round.add:active, .fab:active, .btn.primary:active:not(:disabled), .gate .btn.gate-go:active:not(:disabled), .fr-btn:active:not(:disabled), .ps-save:active:not(:disabled), .filter-btn:active, .ts-pill:active, .pf-acts .btn:active:not(:disabled), .f-mb-btn:active, .f-mb-add:active {
+    transform: none;
+  }
+}
 /* A capture under the finger: its edge darkens, as under the pointer, and it dims a little, at once. */
 @media (hover: none) {
   .block:active .b-pic > :is(img, video, .b-words), .thumb:active .pic, .chan-card.cover-card:active .cc-art { box-shadow: 0 0 0 1px var(--ink3); opacity: .86; transition-duration: var(--t-instant); }

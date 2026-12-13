@@ -738,7 +738,7 @@ function AccountRows({ host, handle, mine, mail, reload, toast }: { host: string
     </Row>}
     <Row label="Password" hint="Signs out other devices"><button type="button" className="sc-pill-btn" onClick={() => setSheet('password')}>Change…</button></Row>
     <Row label="Sign out">
-      <button type="button" className="sc-pill-btn quiet" onClick={async () => { const r = await call('signOutEverywhere'); toast(r?.error ?? 'Signed out everywhere'); }}>Everywhere</button>
+      <button type="button" className="sc-pill-btn" onClick={async () => { const r = await call('signOutEverywhere'); toast(r?.error ?? 'Signed out of all devices'); }}>All devices</button>
       <button type="button" className="sc-pill-btn" onClick={async () => { await call('signOut'); toast('Signed out'); }}>Sign out</button>
     </Row>
     <Row label="Close account" hint={`Permanently delete @${handle} and synced data`}><button type="button" className="sc-pill-btn danger" onClick={() => setSheet('delete')}>Delete…</button></Row>

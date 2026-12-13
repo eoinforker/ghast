@@ -87,26 +87,28 @@
 .find-sv-wrap { position: relative; width: 100%; height: 150px; border-radius: var(--r-float); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
 .find-sv { display: block; width: 100%; height: 150px; cursor: crosshair; touch-action: none; }
 .find-sv-reticle { position: absolute; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #111111; }
-.find-hue-wrap { position: relative; width: 100%; height: 14px; border-radius: 999px; }
-.find-hue { display: block; width: 100%; height: 14px; border-radius: 999px; cursor: ew-resize; touch-action: none; box-shadow: inset 0 0 0 1px var(--line); }
-.find-hue-thumb { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #111111; }
+.find-hue-wrap { position: relative; display: flex; align-items: center; width: 100%; height: 36px; border-radius: 999px; cursor: ew-resize; touch-action: none; }
+.find-hue { display: block; width: 100%; height: 14px; border-radius: 999px; pointer-events: none; box-shadow: inset 0 0 0 1px var(--line); }
+.find-hue-thumb { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #111111; }
 
 .find-color-actions { display: flex; align-items: center; gap: 8px; }
-.find-hex-pill { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
+.find-hex-pill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 11px; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; }
 .find-hex-pill:focus-within { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
-.find-hex-input { width: 70px; padding: 0; border: 0; background: none; outline: none; font: 500 13px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
-.find-color-plus { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); cursor: pointer; flex: none; transition: background-color var(--t-quick) var(--ease); }
+.find-hex-input { width: 88px; min-width: 88px; padding: 0; border: 0; background: none; outline: none; font: 500 13px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+.find-color-plus { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); cursor: pointer; flex: none; transition: background-color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .find-color-plus:hover:not(:disabled) { background: var(--fill2); } }
 .find-color-plus:disabled { opacity: .4; cursor: default; }
-.find-color-apply { margin-left: auto; height: 32px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 13px/1 var(--sans); cursor: pointer; flex: none; transition: opacity var(--t-quick) var(--ease); }
+.find-color-apply { margin-left: auto; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font: 500 13px/1 var(--sans); cursor: pointer; flex: none; transition: opacity var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .find-color-apply:hover { opacity: .86; } }
 .find-color-apply:active { opacity: .76; transition-duration: var(--t-instant); }
 
 .find-pop-swatches { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px; }
-.find-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; flex: none; cursor: pointer; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow var(--t-quick) var(--ease); }
+.find-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; flex: none; cursor: pointer; box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow var(--t-quick) var(--ease), transform var(--t-quick) var(--ease); }
+.find-swatch::before { content: ""; position: absolute; inset: -4px; }
 @media (hover: hover) and (pointer: fine) {
   .find-swatch:hover:not(.on) { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3px var(--edge); }
 }
+.find-swatch:active { transform: scale(.93); transition-duration: var(--t-instant); }
 .find-swatch.on { box-shadow: inset 0 0 0 1px var(--edge), 0 0 0 2px var(--float), 0 0 0 3.5px var(--ink); }
 
 .find-pop-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 12px/1.2 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
@@ -128,15 +130,21 @@
 .find-opt.on { color: var(--ink); font-weight: 500; background: var(--fill); }
 .find-opt:disabled { opacity: .4; cursor: default; }
 
-.find-grid { min-width: 0; }
-.find-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* True CSS multi-column masonry matching Library Everything so landscape + portrait items pack with zero vertical voids. */
+.app .blocks.find-grid,
+.blocks.find-grid { display: block; column-width: 224px; column-gap: 24px; min-width: 0; }
+.find-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; break-inside: avoid; margin-bottom: 24px; }
 .find-cell .block, .find-cell .blk { margin: 0; }
 .find-cell .block:not(.small) .b-pic { position: relative; aspect-ratio: auto; height: auto; display: block; border-radius: var(--r); overflow: hidden; }
 .find-cell .block:not(.small) .b-pic > img,
-.find-cell .block:not(.small) .b-pic > video { width: 100%; height: auto; max-height: 380px; object-fit: cover; display: block; }
-.find-cell .block figcaption { height: auto; padding-top: 8px; }
-.find-cell .block figcaption .t { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.3; }
-.find-cell .block figcaption .w { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; line-height: 1.3; margin-top: 2px; }
+.find-cell .block:not(.small) .b-pic > video { width: 100%; height: auto; max-height: 460px; object-fit: cover; display: block; }
+.find-cell .block:not(.small) .b-words,
+.find-cell .block:not(.small) .b-linkcard { height: auto; min-height: 112px; }
+.find-cell .block figcaption { display: flex; flex-direction: column; gap: 2px; height: auto; padding-top: 7px; }
+.find-cell .block figcaption .t { order: 1; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font: 500 12.5px/1.3 var(--sans); color: var(--ink2); }
+.find-cell .block figcaption .why { order: 2; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font: 400 12px/1.3 var(--sans); color: var(--ink3); }
+.find-cap { display: flex; flex-direction: column; gap: 1px; padding-top: 7px; min-width: 0; }
+.find-cap-t { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font: 500 12.5px/1.3 var(--sans); color: var(--ink2); }
 .find-why { display: block; margin-top: 1px; font: 400 11.5px/1.3 var(--sans); color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .find-why:empty { display: none; }
 .find-main-col { display: grid; gap: 20px; min-width: 0; align-content: start; }
@@ -166,7 +174,7 @@
   .find-head { padding: 0 0 14px; gap: 12px; }
   .find-title-row h1 { font-size: clamp(22px, 6vw, 26px); line-height: 1.08; }
   .find-bar { max-width: none; }
-  .find-q { height: 48px; flex-wrap: nowrap; gap: 4px; padding: 0 6px 0 14px; }
+  .find-q { height: 48px; flex-wrap: nowrap; gap: 4px; padding: 0 4px 0 14px; }
   .find-q > input { font-size: 16px; }
   .find-color-pop, .find-suggest { left: 0; right: 0; width: 100%; max-width: 100%; }
   .find-suggest { padding: 10px; }
@@ -179,13 +187,14 @@
   .find-filters::-webkit-scrollbar { display: none; }
   .find-filters > div { display: flex; gap: 6px; flex: none; align-items: center; }
   .find-filters h4 { display: none; }
-  .find-opt { width: auto; height: 34px; margin: 0; padding: 0 13px; align-items: center; border-radius: 999px; background: var(--fill); white-space: nowrap; font-size: 13px; }
+  .find-opt { width: auto; height: 38px; margin: 0; padding: 0 14px; align-items: center; border-radius: 999px; background: var(--fill); white-space: nowrap; font-size: 13.5px; }
   .find-opt.find-opt-all { display: none; }
   .find-opt.on { background: var(--ink); color: var(--paper); }
   .find-opt.on em { color: color-mix(in srgb, var(--paper) 72%, transparent); }
   .find-active-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 10px calc(-1 * var(--gutter)) 0; padding: 0 var(--gutter); }
   .find-active-chips::-webkit-scrollbar { display: none; }
   /* True 2-column masonry on phones so portrait & landscape photos pack naturally without dead whitespace. */
+  .app .blocks.find-grid,
   .blocks.find-grid { display: block; columns: 2; column-gap: 12px; }
   .find-cell { break-inside: avoid; margin-bottom: 14px; }
   .find-cell .block { gap: 0; }
@@ -194,5 +203,25 @@
   .find-cell .block .b-pic > video { width: 100%; height: auto; display: block; }
   .find-cell .block figcaption { padding-top: 7px; }
   .find-cell .block figcaption .t { font-size: 12.5px; color: var(--ink2); }
-  .find-cell .block figcaption .w { font-size: 11.5px; color: var(--ink3); }
+  .find-cell .block figcaption .why { font-size: 11.5px; color: var(--ink3); }
+}
+
+@media (max-width: 640px) {
+  .find-q { height: 50px; padding: 0 4px 0 14px; }
+  .find-q-clear { width: 38px; height: 38px; }
+  .find-q .find-img-btn,
+  .find-q .find-color-pill { width: 42px; height: 42px; }
+  .find-opt { height: 40px; padding: 0 15px; }
+  .find-scope-chip,
+  .find-clear-pill { height: 38px; padding: 0 13px; font-size: 13px; }
+  .find-color-pop { padding: 14px; gap: 12px; }
+  .find-hue-wrap { height: 44px; }
+  .find-hue-thumb { width: 18px; height: 18px; }
+  .find-hex-pill { height: 42px; padding: 0 12px; }
+  .find-hex-input { width: 96px; min-width: 96px; }
+  .find-color-plus { width: 42px; height: 42px; }
+  .find-color-apply { height: 42px; padding: 0 18px; font-size: 14px; }
+  .find-pop-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; justify-items: center; padding-top: 4px; }
+  .find-swatch { width: 38px; height: 38px; }
+  .find-pop-clear { min-height: 38px; padding: 0 8px; display: inline-flex; align-items: center; font-size: 13px; }
 }

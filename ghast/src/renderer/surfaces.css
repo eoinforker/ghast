@@ -101,7 +101,7 @@
 .toast.leaving { animation: fade-out var(--t-quick) var(--ease-exit) forwards; pointer-events: none; }
 .app .toast > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .app .toast:focus > span { white-space: normal; }
-@media (max-width: 640px) { .app.web .toast, .app.web:has(.askbar) .toast { top: auto; } }
+@media (max-width: 640px) { .app.web .toast, .app.web:has(.askbar) .toast { top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: auto; } }
 
 /* The export studio: the panel's words in the interface's face (the shape names are words, not data); its title in the
    display face; the size of what is made stays as figures. */
@@ -136,9 +136,9 @@
   .door, .chan-card, .crumb button, .deck-chips .chip, .deck-about, .pal-row { transition: background var(--t-quick) var(--ease); }
 }
 /* A row that scrolls sideways fades at the edge with more beyond it, so a word at the edge reads as more to come. */
-[data-more="r"] { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
-[data-more="l"] { mask-image: linear-gradient(90deg, transparent, #000 40px); }
-[data-more="lr"] { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+[data-more="r"] { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+[data-more="l"] { mask-image: linear-gradient(90deg, transparent, #000 40px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); }
+[data-more="lr"] { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 
 /* ——— A phone's bar ——— */
 @media (max-width: 640px) {
@@ -146,9 +146,9 @@
   .app.web .topbar .tools .jump { display: none; }
   /* The views scroll, whole words with a fade at the edge; the fade is drawn only where there is more. */
   .app.web .topbar .tabs { mask-image: none; }
-  .app.web .topbar .tabs[data-more="r"] { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
-  .app.web .topbar .tabs[data-more="l"] { mask-image: linear-gradient(90deg, transparent, #000 40px); }
-  .app.web .topbar .tabs[data-more="lr"] { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+  .app.web .topbar .tabs[data-more="r"] { mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  .app.web .topbar .tabs[data-more="l"] { mask-image: linear-gradient(90deg, transparent, #000 40px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); }
+  .app.web .topbar .tabs[data-more="lr"] { mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
   /* The project's facts wrap as words do: nothing is cut. */
   .app.web .deck-chips { flex-wrap: wrap; overflow: visible; margin: 4px 0 0; padding: 0; gap: 2px 16px; }
   .app.web .deck-chips .chip { white-space: normal; height: auto; min-height: 32px; text-align: left; }
@@ -197,9 +197,9 @@ img[data-wait][data-tiny] { background-image: var(--tiny); }
 /* One with an action can also be closed: a quiet X after the action. */
 .toast.act .toast-x { background: none; padding: 5px; color: rgba(255, 255, 255, .6); } .toast.act .toast-x svg { display: block; }
 @media (hover: hover) and (pointer: fine) { .toast.act .toast-x:hover { background: rgba(255, 255, 255, .14); color: #fff; } }
-/* On a phone the toast sits at the foot over the bar, in the row of the add button and clear of it. */
+/* On a phone the toast sits at the top safe-area so it never collides with bottom sheets or the board bar. */
 @media (max-width: 640px) {
-  .app.web .toast, .app.web:has(.askbar) .toast, .app.web:has(.selbar) .toast { left: 12px; right: 84px; translate: none; bottom: calc(var(--bar) + 20px); max-width: none; width: auto; }
+  .app.web .toast, .app.web:has(.askbar) .toast, .app.web:has(.selbar) .toast { top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: auto; left: 50%; right: auto; translate: -50% 0; max-width: calc(100vw - 24px); width: auto; }
 }
 
 /* The why on a block's page keeps itself as it is typed; a quiet word under it says when it has. */

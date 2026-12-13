@@ -5,6 +5,7 @@ import { Room } from '../core/rooms';
 import { Box, Dir, boxOf, click, hits, range, reorder, slot, step } from '../core/select';
 import { Entry, KIND_LABEL, displayTitle, isVideoFile } from '../core/types';
 import { call, fmtDay, media } from './api';
+import { Icon, I } from './parts';
 import { cellOf, cells, orderNow, rectsNow, reveal, selection, useCursor } from './selection';
 
 /** What the grid needs from the app. Read through a ref, so it is always the latest. */
@@ -56,6 +57,7 @@ export function useGrid(opts: React.RefObject<GridOpts | null>) {
   const live = useRef<{ cancel(): void } | null>(null);
 
   const down = (e: React.PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     const o = opts.current, at = e.target as HTMLElement;
     if (!o || e.button !== 0 || live.current) return;
     const content = at.closest<HTMLElement>('.content');
@@ -440,9 +442,9 @@ function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen, onNote,
         <button type="button" className="quick-nav next" disabled={!onNext} onClick={() => onNext?.()} aria-label="Next reference" title="Next (→)">›</button>
       </div>
       <div className="quick-keys">
-        <button type="button" onClick={onClose}><kbd>Space</kbd> Close</button>
-        <button type="button" disabled={!onPrev} onClick={() => onPrev?.()}><kbd>←</kbd> Prev</button>
-        <button type="button" disabled={!onNext} onClick={() => onNext?.()}><kbd>→</kbd> Next</button>
+        <button type="button" title="Close (Space or Esc)" onClick={onClose}>Close</button>
+        <button type="button" disabled={!onPrev} title="Previous (←)" onClick={() => onPrev?.()}>Prev</button>
+        <button type="button" disabled={!onNext} title="Next (→)" onClick={() => onNext?.()}>Next</button>
         <button
           type="button"
           className={entry.favorite ? 'fav-on' : undefined}
@@ -450,14 +452,11 @@ function QuickLook({ entry, pos, total, onPrev, onNext, onClose, onOpen, onNote,
           title={entry.favorite ? 'Remove favourite (F)' : 'Favourite (F)'}
           onClick={onFav}
         >
-          <kbd>F</kbd>
-          <svg className="quick-star" width="13" height="13" viewBox="0 0 16 16" fill={entry.favorite ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6Z" />
-          </svg>
+          <Icon d={I.star} size={13} fill={entry.favorite ? 'currentColor' : 'none'} />
           {entry.favorite ? 'Favourited' : 'Favourite'}
         </button>
-        <button type="button" title="Add or edit note (N)" onClick={onNote}><kbd>N</kbd> Note</button>
-        <button type="button" className="on" onClick={onOpen}><kbd>Enter</kbd> Open</button>
+        <button type="button" title="Add or edit note (N)" onClick={onNote}>Note</button>
+        <button type="button" className="on" title="Open in Focus (Enter)" onClick={onOpen}>Open</button>
       </div>
     </div>
   );

@@ -30,36 +30,41 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 /* ——— Covers: the latest captures, the work itself ——— */
 
 .cc-art { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: var(--r-float); overflow: hidden; color: var(--cover-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
-.cc-stack { position: absolute; inset: 0; display: grid; gap: 2px; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.cc-stack img, .cc-stack video { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top; background: var(--card); display: block; }
-.n1 > .cc-stack img, .n1 > .cc-stack video { grid-area: 1 / 1 / 3 / 3; }
-.n2 > .cc-stack img, .n2 > .cc-stack video { grid-row: 1 / 3; }
-.n3 > .cc-stack .p0 { grid-row: 1 / 3; }
+.cc-stack { position: absolute; inset: 0; display: grid; gap: 2px; grid-template-columns: 3fr 2fr; grid-template-rows: 1fr 1fr; }
+.cc-stack img, .cc-stack video { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center; background: var(--raised); display: block; }
+.n1 > .cc-stack { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.n1 > .cc-stack img, .n1 > .cc-stack video { grid-area: 1 / 1 / 2 / 2; }
+.n2 > .cc-stack { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+.n2 > .cc-stack img, .n2 > .cc-stack video { grid-row: 1; }
+.n3 > .cc-stack .p0, .n4 > .cc-stack .p0 { grid-row: 1 / 3; }
+.n4 > .cc-stack .p3 { display: none; }
 .cc-art .chan-cover { position: absolute; inset: 0; z-index: 0; aspect-ratio: auto; outline: 0; }
 .cc-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-/* On a shelf a cover is crisp and full-bleed (Cosmos / Are.na): a rounded 4:3 editorial frame holding the latest
-   four captures edge-to-edge with a 2px seam, or a calm paper tile when empty. */
-:root .chan-card.cover-card .cc-art.cc-art:not(.has-picture):not(.room-art) { background: var(--card-2) !important; box-shadow: 0 0 0 1px var(--line) !important; border-radius: var(--r-float); overflow: hidden; transition: box-shadow var(--t-quick) var(--ease); }
-.chan-card.cover-card .cc-art:not(.has-picture) .cc-stack { inset: 0; gap: 2px; background: var(--card-2); }
-.chan-card.cover-card .cc-stack > * { place-self: stretch; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; object-position: center; background: var(--card); box-shadow: none; }
-.n1 > .cc-stack > * { grid-area: 1 / 1 / 3 / 3; } .n2 > .cc-stack > * { grid-row: 1 / 3; } .n3 > .cc-stack > .p0 { grid-row: 1 / 3; }
+/* On a shelf a cover is crisp and full-bleed (matching Public & In-App Explore): a rounded 4:3 editorial 60/40
+   3-slice triptych holding visual captures first with a 2px seam, or a serene luminous paper tile when empty. */
+:root .chan-card.cover-card .cc-art.cc-art:not(.has-picture):not(.room-art) { background: var(--paper) !important; box-shadow: 0 0 0 1px var(--line) !important; border-radius: var(--r-float); overflow: hidden; transition: box-shadow var(--t-quick) var(--ease); }
+.chan-card.cover-card .cc-art:not(.has-picture) .cc-stack { inset: 0; gap: 2px; background: var(--paper); }
+.chan-card.cover-card .cc-stack > * { place-self: stretch; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; object-position: center; background: var(--raised); box-shadow: none; }
+.n1 > .cc-stack > * { grid-area: 1 / 1 / 2 / 2; } .n2 > .cc-stack > * { grid-row: 1; } .n3 > .cc-stack > .p0, .n4 > .cc-stack > .p0 { grid-row: 1 / 3; }
 .chan-card.cover-card .cc-stack > .cc-word { place-self: stretch; display: block; padding: 11px 12px; border-radius: 0; background: var(--card); overflow: hidden; font: 400 11.5px/1.45 var(--sans); color: var(--ink2); text-align: left; }
 /* Words that run past the card fade out at its foot rather than stop mid-line. */
 .chan-card.cover-card .cc-word > span { display: block; height: 100%; overflow: hidden; overflow-wrap: break-word; hyphens: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); mask-image: linear-gradient(#000 calc(100% - 1.6em), transparent); }
 .chan-card.cover-card .cc-word.k-decision { background: var(--decision); color: #fff; }
-/* Nothing in it yet: a quiet stone gallery surface with the monochrome mark and a calm label. */
+/* Nothing in it yet: a serene luminous paper-tinted cover with a softly cradled ghost mark (never a harsh flat slab). */
 :root .cc-art.vacant,
-:root .chan-card.cover-card .cc-art.vacant { position: relative; display: grid; place-items: center; padding: 18px; border: 0; border-radius: var(--r-float); background: var(--raised) !important; box-shadow: inset 0 0 0 1px var(--line) !important; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+:root .chan-card.cover-card .cc-art.vacant { position: relative; display: grid; place-items: center; padding: 18px; border: 0; border-radius: var(--r-float); background: linear-gradient(155deg, var(--card) 0%, color-mix(in srgb, var(--raised) 76%, var(--card)) 100%) !important; box-shadow: inset 0 0 0 1px var(--line) !important; transition: box-shadow var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
 .cc-empty { display: grid; justify-items: center; gap: 10px; font: 400 12.5px/1.35 var(--sans); color: var(--ink3); letter-spacing: -.005em; text-align: center; transition: color var(--t-quick) var(--ease); }
-.cc-empty .mark { color: var(--ink3); opacity: .55; transition: opacity var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.cc-empty-mark { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
+.cc-empty .mark { color: var(--ink3); opacity: .68; transition: opacity var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 /* The edge answers the pointer, and nothing else does (pick 5). */
 @media (hover: hover) and (pointer: fine) {
   :root .chan-card.cover-card:hover .cc-art.cc-art:not(.room-art) { box-shadow: 0 0 0 1px var(--ink3) !important; }
   :root .chan-card.cover-card:hover .cc-art.vacant { box-shadow: inset 0 0 0 1px var(--ink3) !important; }
   .chan-card.cover-card:hover .cc-art.has-picture { box-shadow: inset 0 0 0 1px var(--ink3); }
   .chan-card.cover-card:hover .cc-empty { color: var(--ink2); }
-  .chan-card.cover-card:hover .cc-empty .mark { opacity: .78; color: var(--ink2); }
+  .chan-card.cover-card:hover .cc-empty-mark { background: var(--fill2); box-shadow: inset 0 0 0 1px var(--edge); }
+  .chan-card.cover-card:hover .cc-empty .mark { opacity: .88; color: var(--ink2); }
 }
 .cc-art .cc-say, .chan-card.cover-card .cc-art span.cc-say { position: absolute; left: 16px; right: 16px; bottom: 14px; font: 500 24px/1.06 var(--display); letter-spacing: -.025em; color: var(--cover-ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 /* A cover with no picture and no colour the person chose is the quiet mat, its name in ink, with a hairline. */
@@ -82,11 +87,17 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .chan-card.cover-card .cc-body em { display: block; font: 400 12.5px/1.4 var(--sans); font-style: normal; color: var(--ink2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chan-card.cover-card span.cc-note { font: 400 12.5px/1.4 var(--sans); color: var(--ink2); margin-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* Direct collection actions on each Library card (Rename, Share, Delete) */
-.chan-more { position: absolute; top: 8px; right: 8px; z-index: 4; width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; background: var(--card); color: var(--ink); box-shadow: var(--sh-3); opacity: 0; transition: opacity var(--t-quick) var(--ease); }
+.chan-more { position: absolute; top: 8px; right: 8px; z-index: 4; width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--ink); box-shadow: var(--sh-3); opacity: 0; transition: opacity var(--t-quick) var(--ease), background var(--t-quick) var(--ease); }
+.chan-more::before { content: ""; position: absolute; inset: -4px; }
 .chan-more:focus-visible, .chan-more.on, .chan.menu-open .chan-more { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .chan:hover .chan-more { opacity: 1; } }
-@media (hover: none), (pointer: coarse) { .chan-more { opacity: .92; } }
-.chan-pop { position: absolute; top: 42px; right: 8px; z-index: 25; min-width: 184px; max-width: 248px; padding: 6px; display: grid; gap: 2px; }
+.chan-pop { position: absolute; top: 44px; right: 8px; z-index: 25; min-width: 184px; max-width: 248px; padding: 6px; display: grid; gap: 2px; }
+@media (hover: none), (pointer: coarse), (max-width: 640px) {
+  .chan:has(.chan-more) .cc-body { padding-right: 40px; }
+  .chan-more { top: auto; bottom: 4px; right: 0; width: 36px; height: 36px; background: color-mix(in srgb, var(--fill) 88%, transparent); color: var(--ink2); box-shadow: none; opacity: 1; }
+  .chan-more:active, .chan-more.on { background: var(--fill2); color: var(--ink); }
+  .chan-pop { top: auto; bottom: 44px; right: 0; }
+}
 .chan-pop .pop-row { text-align: left; }
 .chan-pop .pop-row.danger { color: var(--danger); }
 .chan-confirm { padding: 8px 10px; display: grid; gap: 10px; }

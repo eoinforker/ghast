@@ -18,7 +18,7 @@ import { Keys } from './keys';
 import { cellOf, cells, selection, useSelection } from './selection';
 import { FindState, FindView, ViewfinderIcon, pickImageFile } from './views/find';
 import { ImageQuery, extractImageSignature } from './colours';
-import { Blocks, DEFAULT_VIEW, ViewOptions } from './views/blocks';
+import { Blocks, DEFAULT_VIEW, ViewOptions, applyView } from './views/blocks';
 import { ExploreInit, Home, LibView, OpenArchiveWork, PROJECTS_ORDER_KEY } from './views/home';
 import { Where } from './views/people';
 import { routeLink, updateRow } from '../core/update';
@@ -623,8 +623,26 @@ export function App({ initialRoute }: { initialRoute: string }) {
   roomsNow.current = rooms;
   const saveRooms = (next: Room[]) => call('saveThemes', ROOMS_KEY, { groups: next, touched: true });
   const names = state.projects.filter(p => !p.archived).map(p => p.name);
-  const focusList = focused ? (focused.project === current && view === 'project' ? entries.filter(e => !isAutomatic(e) || e.id === focused.id) : state.entries.filter(e => e.project === focused.project).sort(byTime)) : [];
   const focusEntries = focused ? (focused.project === current ? entries : state.entries.filter(e => e.project === focused.project).sort(byTime)) : [];
+  const safeBoardFor = (proj: string | null | undefined): ThemeBoard | undefined => {
+    const raw = proj ? state.themes[proj] : undefined;
+    if (!raw) return undefined;
+    if (raw.order?.length && !raw.groups?.length) return { ...raw, groups: [{ id: 'unsorted', title: 'Unsorted', ids: raw.order }] };
+    return raw.groups ? raw : { ...raw, groups: [] };
+  };
+  const focusList = (() => {
+    if (!focused) return [];
+    if (view === 'home' && lib === 'blocks' && !found) {
+      const all = applyView(state.entries, opts, query);
+      return all.some(e => e.id === focused.id) ? all : [focused, ...all];
+    }
+    if (focused.project === current && view === 'project') {
+      const list = applyView(entries, viewWithColor, query, reconcileBoard(safeBoardFor(current), entries));
+      return list.some(e => e.id === focused.id) ? list : [focused, ...list];
+    }
+    const list = applyView(focusEntries, DEFAULT_VIEW, '', reconcileBoard(safeBoardFor(focused.project), focusEntries));
+    return list.some(e => e.id === focused.id) ? list : [focused, ...list];
+  })();
   const focusThread = focused ? threadOf(focused.project === current ? threads : findThreads(focusEntries), focused.id) : null;
   // Where the app in front can't be known (Wayland, no X11 tool), quiet and remind can't run: what is in effect is Off, and that is what is said.
   const canFront = state.front?.ok !== false;
@@ -994,8 +1012,8 @@ export function App({ initialRoute }: { initialRoute: string }) {
   // Collections by when something last went into them: the chips a saved thing can be moved to in one tap.
   const recentNames = (() => { const at = new Map<string, string>(); for (const e of state.entries) if (!e.example && (at.get(e.project) ?? '') < e.createdAt) at.set(e.project, e.createdAt); return names.filter(n => !state.projects.find(p => p.name === n)?.example).sort((x, y) => (at.get(y) ?? '').localeCompare(at.get(x) ?? '')).slice(0, 6); })();
   const toLibrary = () => openLibrary('projects');
-  // The grid's filter is there wherever the grid is.
-  const gridShown = !found && ((view === 'project' && tab === 'blocks') || (view === 'home' && lib === 'blocks'));
+  // The grid's filter is there wherever the grid has items.
+  const gridShown = !found && ((view === 'project' && tab === 'blocks' && entries.length > 0) || (view === 'home' && lib === 'blocks' && state.entries.length > 0));
   const shownCount = view === 'project' && (tab === 'blocks' || tab === 'board') ? applyFilter(entries, viewWithColor, { board: state.themes[current ?? ''], only: viewWithColor.only?.ids }).length : 0;
   const libFacts = (() => {
     const mineE = state.entries.filter(e => !e.example), all = mineE.length ? mineE : state.entries;
@@ -1082,8 +1100,9 @@ export function App({ initialRoute }: { initialRoute: string }) {
     if (made) { selection.clear(); toast(`Combined ${picCount} frames into one sequence`); setFocus(made.id); }
   };
 
-  const isExplore = !found && view === 'home' && (lib === 'shared' || lib === 'people') && where.at === 'explore';
+  const isExplore = !found && view === 'home' && (lib === 'shared' || lib === 'people') && (where.at === 'explore' || where.at === 'following');
   const showCenterSearch = !found && !isExplore && !phone;
+  const hideDesktopDock = !phone && !found && view === 'project' && tab === 'board';
 
   return (
     <div className={`app ${state.platform} ${state.fullscreen ? 'fs' : ''}`} onContextMenu={blockMenu} onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDropping(true); } }} onDragLeave={e => { if (e.currentTarget === e.target) setDropping(false); }} onDrop={onDrop}>
@@ -1149,7 +1168,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
             >
               <label className="topbar-search-field">
                 <Icon d={I.search} size={15} />
-                <input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything   /" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); e.currentTarget.blur(); openFind(query.trim(), null); } }} />
+                <input ref={search} value={query} aria-label="Search everything" aria-keyshortcuts="/" placeholder="Search everything" onChange={e => onSearch(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); if (query) { setQuery(''); setFound(null); } else e.currentTarget.blur(); } else if (e.key === 'Enter' && query.trim()) { e.preventDefault(); e.currentTarget.blur(); openFind(query.trim(), null); } }} />
               </label>
               {query && <button type="button" className="icon" onClick={() => { setQuery(''); setFound(null); search.current?.focus(); }} aria-label="Clear the search" title="Clear"><Icon d={I.close} size={11} /></button>}
               <button
@@ -1239,7 +1258,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
               onShare={() => setSheet('share')}
             />
             {projectTabs}
-            {tab === 'blocks' && <Blocks meta={meta} entries={entries} allEntries={state.entries} threads={threads} saved={state.themes[current]?.order?.length && !state.themes[current]?.groups?.length ? { ...state.themes[current], groups: [{ id: 'unsorted', title: 'Unsorted', ids: state.themes[current].order! }] } : state.themes[current]} view={viewWithColor} showWhys={showWhys} query={query} onOpen={openEntry} onQuickAdd={id => setAddToIds([id])} onMenu={openMenu}
+            {tab === 'blocks' && <Blocks meta={meta} entries={entries} allEntries={state.entries} threads={threads} saved={safeBoardFor(current)} view={viewWithColor} showWhys={showWhys} query={query} onOpen={openEntry} onQuickAdd={id => setAddToIds([id])} onMenu={openMenu}
               onThemes={() => setTab('board')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'board' && <Board project={current} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} saved={state.themes[current]} onOpen={openEntry} onMenu={openMenu} did={did} toast={toast} phone={phone} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
@@ -1254,22 +1273,22 @@ export function App({ initialRoute }: { initialRoute: string }) {
       {phone ? (
       <nav className="dock bar" aria-label="Places">
         <div className="dock-pill">
-          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={21} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
-          <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog"><Icon d={I.search} size={20} /><span>Search</span></button>
-          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={EXPLORE_ICON} size={20} /><span>Explore</span></button>
-          <button className={`tile me ${here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
+          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} aria-current={here === 'library' ? 'page' : undefined} onClick={() => { nativeHaptic('light'); toLibrary(); }}><Ghost size={21} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
+          <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={() => { nativeHaptic('light'); toSearch(); }} aria-haspopup="dialog"><Icon d={I.search} size={20} /><span>Search</span></button>
+          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} aria-current={here === 'shared' ? 'page' : undefined} onClick={() => { nativeHaptic('light'); toShared(); }}><Icon d={EXPLORE_ICON} size={20} /><span>Explore</span></button>
+          <button className={`tile me ${here === 'you' ? 'on' : ''}`} onClick={() => { nativeHaptic('light'); setPop(pop === 'me' ? null : 'me'); }} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={22} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
         </div>
-        <button className={`round add fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={22} /></button>
+        <button className={`round add fab ${adding ? 'on' : ''}`} onClick={() => { nativeHaptic('light'); setPop(adding ? null : 'add'); }} aria-label="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={22} /></button>
       </nav>
       ) : (
-      <div className="dock-wrap">
+      <div className={`dock-wrap${hideDesktopDock ? ' board-away' : ''}`} aria-hidden={hideDesktopDock || undefined}>
         <nav className="dock" aria-label="Places">
-          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring data-drop={inbox ? `project:${inbox}` : undefined} aria-current={here === 'library' ? 'page' : undefined} onClick={toLibrary}><Ghost size={18} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
-          <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={toSearch} aria-haspopup="dialog" title="Search everything (/ or Ctrl K)"><Icon d={I.search} size={18} /><span>Search</span></button>
-          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} data-spring aria-current={here === 'shared' ? 'page' : undefined} onClick={toShared}><Icon d={EXPLORE_ICON} size={18} /><span>Explore</span></button>
-          <button className={`tile me ${pop === 'me' || pop === 'teams' || teamOpen || here === 'you' ? 'on' : ''}`} onClick={() => setPop(pop === 'me' ? null : 'me')} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
+          <button className={`tile lib ${here === 'library' ? 'on' : ''}`} data-spring data-drop={inbox ? `project:${inbox}` : undefined} aria-current={here === 'library' ? 'page' : undefined} onClick={() => { nativeHaptic('light'); toLibrary(); }}><Ghost size={18} mood={dockHappy ? 'happy' : 'idle'} /><span>Library</span></button>
+          <button className={`tile find ${here === 'search' ? 'on' : ''}`} aria-current={here === 'search' ? 'page' : undefined} onClick={() => { nativeHaptic('light'); toSearch(); }} aria-haspopup="dialog" title="Search everything (/ or Ctrl K)"><Icon d={I.search} size={18} /><span>Search</span></button>
+          <button className={`tile shared ${here === 'shared' ? 'on' : ''}`} data-spring aria-current={here === 'shared' ? 'page' : undefined} onClick={() => { nativeHaptic('light'); toShared(); }}><Icon d={EXPLORE_ICON} size={18} /><span>Explore</span></button>
+          <button className={`tile me ${pop === 'me' || pop === 'teams' || teamOpen || here === 'you' ? 'on' : ''}`} onClick={() => { nativeHaptic('light'); setPop(pop === 'me' ? null : 'me'); }} aria-label="You: your page, theme, account and settings" aria-haspopup="dialog" aria-expanded={pop === 'me'}><Avatar handle={state.account?.handle ?? ''} kept={0} size={18} picture={state.settings.profile?.picture} preset={state.settings.profile?.avatarPreset} name={state.settings.profile?.name ?? state.account?.name} /><span>You</span></button>
         </nav>
-        <button className={`fab ${adding ? 'on' : ''}`} onClick={() => setPop(adding ? null : 'add')} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={20} /></button>
+        <button className={`fab ${adding ? 'on' : ''}`} onClick={() => { nativeHaptic('light'); setPop(adding ? null : 'add'); }} aria-label="Add" title="Add" aria-haspopup="dialog" aria-expanded={adding}><Icon d={I.plus} size={20} /></button>
         {activity && (
           <div className={`activity-pill ${activity.error ? 'err' : ''}`} role="status">
             <span>{activity.error ?? activity.label}</span>
@@ -1415,7 +1434,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
 
       {!focused && <SelBar phone={onPhone} current={current} entries={state.entries} projects={names} rooms={rooms} room={openRoom} toast={toast} onMove={moveIDs} onAddTo={ids => setAddToIds(ids)} onCombine={combineIDs} onConnect={connectIDs} onTakeOut={disconnectIDs} onDelete={removeIDs} />}
 
-      {focused && <Focus entry={focused} list={focusList} thread={focusThread} all={state.entries} board={reconcileBoard(state.themes[focused.project], focusEntries)} projects={names} rooms={rooms} saveRooms={saveRooms}
+      {focused && <Focus entry={focused} list={focusList} thread={focusThread} all={state.entries} board={reconcileBoard(safeBoardFor(focused.project), focusEntries)} projects={names} rooms={rooms} saveRooms={saveRooms}
         onRoom={id => { setRoom(id); setLib('rooms'); setView('home'); setFocus(null); }}
         onClose={() => setFocus(null)} onGo={setFocus} toast={toast} did={did}
         meta={state.projects.find(p => p.name === focused.project)} frame={state.settings.frame} frameFirst={frameFirst} whyFirst={whyFirst}

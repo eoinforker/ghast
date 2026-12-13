@@ -246,11 +246,12 @@ export function suggestBoard(entries: Entry[]): ThemeBoard {
 
 /** Keeps the designer's arrangement and files anything new where it's suggested to go. */
 export function reconcileBoard(board: ThemeBoard | undefined, entries: Entry[]): ThemeBoard {
-  if (!board || !board.groups.length) return suggestBoard(entries);
+  const savedGroups = Array.isArray(board?.groups) ? board.groups : [];
+  if (!board || !savedGroups.length) return suggestBoard(entries);
   const live = new Map(entries.map(e => [e.id, e]));
   const placed = new Set<string>();
-  const groups = board.groups.map(g => {
-    const ids = g.ids.filter(id => live.has(id) && !placed.has(id));
+  const groups = savedGroups.map(g => {
+    const ids = (g.ids ?? []).filter(id => live.has(id) && !placed.has(id));
     ids.forEach(id => placed.add(id));
     return { ...g, ids };
   });
@@ -265,7 +266,7 @@ export function reconcileBoard(board: ThemeBoard | undefined, entries: Entry[]):
 }
 
 export function moveCard(board: ThemeBoard, id: string, toGroup: string, before?: string): ThemeBoard {
-  const groups = board.groups.map(g => ({ ...g, ids: g.ids.filter(x => x !== id) }));
+  const groups = (board.groups ?? []).map(g => ({ ...g, ids: (g.ids ?? []).filter(x => x !== id) }));
   const g = groups.find(g => g.id === toGroup);
   if (!g) return board;
   const at = before ? g.ids.indexOf(before) : -1;
