@@ -155,7 +155,7 @@ export function Home({ state, where, go, onAccount, onSettings, exploreInit, fra
   }, [yours, inboxStat, savedProjectOrder]);
   const restNames = rest.map(s => s.name);
   const clearChanDrag = () => { draggedChan.current = null; setDraggingChan(null); setDropChan(null); };
-  // Every project is a cover: full-bleed collage of its latest four captures, crisp Diatype title, and effortless direct actions.
+  // Every project is a cover: full-bleed collage of its latest four captures, crisp Inter title, and effortless direct actions.
   const chan = (s: typeof stats[number], first = false) => {
     const isEx = examples.has(s.name);
     const isRenaming = renaming?.name === s.name;

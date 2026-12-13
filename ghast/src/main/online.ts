@@ -336,7 +336,7 @@ export class Online {
     const typed = typeof more.link === 'string' ? more.link.trim() : '', link = links ? (links[0] ?? '') : cleanLink(typed);
     if (!links && typed && !link) throw trouble('That link doesn’t read as a web address. It looks like example.com.', 'refused');
     const pinned = Array.isArray(more.pinned) ? [...new Set(more.pinned.map(s => String(s ?? '').trim()).filter(s => /^[\w-]{1,60}$/.test(s)))].slice(0, 8) : undefined;
-    const font = more.font !== undefined ? (validProfileFont(more.font) ? more.font : 'diatype') : undefined;
+    const font = more.font !== undefined ? (validProfileFont(more.font) ? more.font : 'inter') : undefined;
     const picture = more.picture !== undefined ? (more.picture === '' ? '' : validProfilePicture(more.picture) ? more.picture : undefined) : undefined;
     const banner = more.banner !== undefined ? (more.banner === '' ? '' : validProfileBanner(more.banner) ? more.banner : undefined) : undefined;
     // The switches are kept first: what is sent is read from them, so the page never says more than they allow.

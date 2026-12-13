@@ -830,7 +830,7 @@ describe('service: the public pages', () => {
 
   it('the files the Worker bundles are where it looks for them', () => {
     const found = readAssets(path.join(__dirname, '..', '..', 'site', 'public'));
-    expect(Object.keys(found).sort()).toEqual(['/favicon.svg', '/fonts/allo-variable.woff2', '/fonts/gramercy-fine-italic.woff2', '/fonts/gramercy-fine.woff2', '/fonts/paper-mono.woff2', '/og.png']);
+    expect(Object.keys(found).sort()).toEqual(['/favicon.svg', '/fonts/allo-variable.woff2', '/fonts/inter-variable.woff2', '/fonts/newsreader-italic-variable.woff2', '/fonts/newsreader-variable.woff2', '/fonts/paper-mono.woff2', '/og.png']);
     const worker = fs.readFileSync(path.join(__dirname, '..', 'service', 'src', 'worker.ts'), 'utf8');
     for (const p of Object.keys(found)) { expect(worker).toContain(`site/public${p}'`); expect(worker).toContain(`'${p}':`); }
     for (const m of migrations) expect(worker).toContain(`migrations/${m.id}.sql`);

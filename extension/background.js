@@ -1,11 +1,11 @@
-// Ghast MV3 Service Worker — right-click saving for images, quotes, links, and pages,
-// plus shared private sync blob upload for the toolbar popup.
+// Ghast MV3 Service Worker: right-click saving for images, quotes, links, and pages,
+// keyboard quick-save, and shared private sync blob upload for the toolbar popup.
 
 const DEFAULT_HOST = 'https://ghast.eoinfr7.workers.dev';
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB limit
 const BLOB_CHUNK = 8 * 1024 * 1024;       // 8 MB chunk size (matches service/src/sync.ts CHUNK)
-const BADGE_EMERALD = '#0c7a57';
-const BADGE_ERR = '#c2410c';
+const BADGE_EMERALD = '#0D7A56';
+const BADGE_ERR = '#B93815';
 
 let badgeTimer = null;
 
@@ -497,3 +497,39 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   return false;
 });
+
+if (chrome.commands && chrome.commands.onCommand) {
+  chrome.commands.onCommand.addListener(async command => {
+    if (command !== 'quick-save-page') return;
+    const prefs = await getPrefs();
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const pageUrl = tab?.url || '';
+    if (!/^https?:\/\//i.test(pageUrl)) return;
+    const pageTitle = cleanText(tab?.title || '', 300);
+    if (!prefs.token) {
+      openShareFallback(prefs.host, { url: pageUrl, title: pageTitle });
+      return;
+    }
+    try {
+      const label = pageTitle || pageUrl.replace(/^https?:\/\//i, '');
+      const fields = {
+        kind: 'link',
+        project: prefs.project,
+        createdAt: isoNow(),
+        title: pageTitle || pageUrl,
+        label,
+        body: '',
+        rationale: '',
+        alternatives: '',
+        link: pageUrl,
+        tags: [],
+        origin: 'manual',
+      };
+      await pushEntry({ ...prefs, fields });
+      flashBadge('✓', BADGE_EMERALD, 2200);
+    } catch {
+      flashBadge('!', BADGE_ERR, 1600);
+      openShareFallback(prefs.host, { url: pageUrl, title: pageTitle });
+    }
+  });
+}

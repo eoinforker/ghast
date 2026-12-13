@@ -23,7 +23,7 @@ import { standardsPage } from './standards';
 import { Standards, cleanStandards } from '../../src/core/standards';
 import { contentHashes, receiptOut, signerFrom, verifyReceipt, whyText } from '../../src/core/attest';
 import { ProcessBlock, cleanBlockProcess, cleanProjectProcess, trailOf } from '../../src/core/process';
-import { GrowthStage, ProfileFont, validProfileBanner, validProfileFont, validProfilePicture, validStage } from '../../src/core/types';
+import { GrowthStage, ProfileFont, normalizeProfileFont, validProfileBanner, validProfileFont, validProfilePicture, validStage } from '../../src/core/types';
 import { Canvas, cleanCanvas, shareableCanvas } from '../../src/core/board';
 import { arenaProxy } from './arena';
 import { embedRelay } from './embed';
@@ -593,7 +593,7 @@ export function createApp(env: Env, opts: Options = {}) {
     const links = Array.isArray(rawLinks) ? rawLinks.map(x => webLink(x)).filter(Boolean).slice(0, 5) : [];
     const rawPinned = u.pinned ? parsed(u.pinned) : null;
     const pinned = Array.isArray(rawPinned) ? rawPinned.map(x => clip(x, 60)).filter(Boolean).slice(0, 8) : [];
-    const font: ProfileFont | undefined = validProfileFont(u.font) ? u.font : undefined;
+    const font: ProfileFont | undefined = u.font ? normalizeProfileFont(u.font) : undefined;
     const picture = typeof u.picture === 'string' && HASH.test(u.picture) ? u.picture : undefined;
     const banner = typeof u.banner === 'string' && HASH.test(u.banner) ? u.banner : undefined;
     return { handle: u.handle, name: u.name, bio: u.bio, place: u.place ?? '', link: u.link ?? '', ...(links.length ? { links } : {}), ...(pinned.length ? { pinned } : {}), joined: u.created_at, ...(own ? { followers: n.followers, following: n.following } : {}), followed, rooms: list.rooms, roomCount: n.rooms, next: list.next,
@@ -1174,8 +1174,8 @@ export function createApp(env: Env, opts: Options = {}) {
             await run('UPDATE users SET pinned = ? WHERE id = ?', list.length ? JSON.stringify(list) : '', user.id);
           }
           if ('font' in p) {
-            const f = validProfileFont(p.font) ? p.font : 'diatype';
-            await run('UPDATE users SET font = ? WHERE id = ?', f === 'diatype' ? '' : f, user.id);
+            const f = normalizeProfileFont(p.font);
+            await run('UPDATE users SET font = ? WHERE id = ?', f === 'inter' ? '' : f, user.id);
           }
           if ('picture' in p) {
             const picHash = await storeProfileImage(user, p.picture, 'picture');

@@ -49,7 +49,7 @@ function renderCollections(selected) {
     ordered.push(selected);
   }
   const select = $('project-select');
-  select.innerHTML = '';
+  select.replaceChildren();
   for (const name of ordered) {
     const opt = document.createElement('option');
     opt.value = name;
@@ -354,7 +354,7 @@ async function keep() {
       if (resp?.ok && resp.uploaded) {
         uploaded = resp.uploaded;
       } else if (resp?.status === 401) {
-        throw new Error('Session expired — please sign in again.');
+        throw new Error('Session expired. Please sign in again.');
       }
       // If remote image fetch failed (hotlink/format), gracefully fall back to saving the link.
     }
@@ -414,7 +414,7 @@ async function keep() {
       ? `Kept in ${project}, with its why.`
       : `Kept in ${project}.`;
     $('why').value = '';
-    chrome.runtime.sendMessage({ type: 'flash-badge', text: '✓', color: '#0c7a57', ms: 2200 }).catch(() => {});
+    chrome.runtime.sendMessage({ type: 'flash-badge', text: '✓', color: '#0D7A56', ms: 2200 }).catch(() => {});
   } catch (e) {
     $('status').className = 'status err';
     $('status').textContent = e.message || 'Could not save.';
@@ -433,5 +433,10 @@ $('why').addEventListener('keydown', e => {
 $('hover-save-toggle')?.addEventListener('change', async e => {
   await chrome.storage.local.set({ hoverSave: !!e.target.checked });
 });
+
+const shortcutKbd = $('shortcut-kbd');
+if (shortcutKbd && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '')) {
+  shortcutKbd.textContent = 'Ctrl+Shift+S';
+}
 
 init();

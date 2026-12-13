@@ -16,10 +16,11 @@ import m0009 from '../migrations/0009_standards.sql';
 import m0010 from '../migrations/0010_board.sql';
 // The website's own fonts, icon and preview card (site/public), bundled as bytes so the public pages can use them
 // from this address: their Content-Security-Policy allows nothing from anywhere else.
+import inter from '../../../site/public/fonts/inter-variable.woff2';
 import allo from '../../../site/public/fonts/allo-variable.woff2';
 import paperMono from '../../../site/public/fonts/paper-mono.woff2';
-import gramercy from '../../../site/public/fonts/gramercy-fine.woff2';
-import gramercyItalic from '../../../site/public/fonts/gramercy-fine-italic.woff2';
+import newsreader from '../../../site/public/fonts/newsreader-variable.woff2';
+import newsreaderItalic from '../../../site/public/fonts/newsreader-italic-variable.woff2';
 import card from '../../../site/public/og.png';
 import icon from '../../../site/public/favicon.svg';
 
@@ -27,7 +28,7 @@ import icon from '../../../site/public/favicon.svg';
 const MIGRATIONS: Migration[] = [{ id: '0001_init', sql: m0001 }, { id: '0002_hardening', sql: m0002 }, { id: '0003_gone', sql: m0003 }, { id: '0004_sync', sql: m0004 }, { id: '0005_profiles', sql: m0005 }, { id: '0006_memory', sql: m0006 }, { id: '0007_process', sql: m0007 }, { id: '0008_teams', sql: m0008 }, { id: '0009_standards', sql: m0009 }, { id: '0010_board', sql: m0010 }];
 const font = (body: ArrayBuffer): Asset => ({ body, type: 'font/woff2' });
 const ASSETS: Record<string, Asset> = {
-  '/fonts/allo-variable.woff2': font(allo), '/fonts/paper-mono.woff2': font(paperMono), '/fonts/gramercy-fine.woff2': font(gramercy), '/fonts/gramercy-fine-italic.woff2': font(gramercyItalic),
+  '/fonts/inter-variable.woff2': font(inter), '/fonts/allo-variable.woff2': font(allo), '/fonts/paper-mono.woff2': font(paperMono), '/fonts/newsreader-variable.woff2': font(newsreader), '/fonts/newsreader-italic-variable.woff2': font(newsreaderItalic),
   '/og.png': { body: card, type: 'image/png' }, '/favicon.svg': { body: icon, type: 'image/svg+xml' },
 };
 

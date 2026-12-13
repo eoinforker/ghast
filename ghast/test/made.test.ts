@@ -145,20 +145,18 @@ describe('Brand v6: made by people', () => {
     expect([...new Set(defined)].sort()).toEqual(['src/renderer/cover.css', 'src/renderer/look.css', 'src/web/web.css']);
   });
 
-  it('sets Allo for display and interface, ABC Gramercy Fine for statements and your words, and Paper Mono for metadata and machine data, with licences beside them', () => {
-    // Only these files are ever asked for, and every one ships beside its licence or trial note.
+  it('sets Inter for display, Allo for the interface, Newsreader for statements and your words, and Paper Mono for metadata and machine data, with SIL OFL licences beside them', () => {
+    // Only these files are ever asked for, and every one ships beside its SIL OFL licence (zero trial fonts).
     const files = new Set(app.flatMap(f => [...read(f).matchAll(/url\("fonts\/([^"]+)"\)/g)].map(m => m[1])));
-    for (const f of files) expect(f, 'a face of the system').toMatch(/^(diatype-(regular|medium)|allo-variable|paper-mono|gramercy-fine(-italic)?)\.woff2$/);
-    expect([...files]).toContain('diatype-medium.woff2');
+    for (const f of files) expect(f, 'a face of the system').toMatch(/^(inter-variable|allo-variable|paper-mono|newsreader(-italic)?-variable)\.woff2$/);
+    expect([...files]).toContain('inter-variable.woff2');
     expect([...files]).toContain('allo-variable.woff2');
-    expect([...files]).toContain('gramercy-fine.woff2');
-    expect([...files]).toContain('gramercy-fine-italic.woff2');
+    expect([...files]).toContain('newsreader-variable.woff2');
+    expect([...files]).toContain('newsreader-italic-variable.woff2');
     expect([...files]).toContain('paper-mono.woff2');
     const shipped = fs.readdirSync(path.join(root, 'assets', 'fonts'));
-    for (const lic of ['Allo-OFL.txt', 'PaperMono-OFL.txt']) { expect(shipped).toContain(lic); expect(read(path.join(root, 'assets', 'fonts', lic))).toMatch(/SIL Open Font License, Version 1\.1/); }
-    expect(shipped).toContain('ABCGramercy-TRIAL-NOTE.txt');
-    // The old book serif is gone from the app.
-    for (const f of [...app, ...code]) expect(read(f), rel(f)).not.toMatch(/Newsreader|serif-500|serif-400-italic|"Ghast Serif"/);
+    for (const lic of ['Inter-OFL.txt', 'Allo-OFL.txt', 'Newsreader-OFL.txt', 'PaperMono-OFL.txt']) { expect(shipped).toContain(lic); expect(read(path.join(root, 'assets', 'fonts', lic))).toMatch(/SIL Open Font License, Version 1\.1/); }
+    expect(shipped.filter(f => /diatype|gramercy|TRIAL/i.test(f))).toEqual([]);
     // Every face is named through the system's tokens, never by hand in a rule.
     const found: string[] = [];
     for (const f of app) for (const d of declarations(read(f))) {
@@ -204,10 +202,10 @@ describe('Brand v6: made by people', () => {
   });
 
   // The public pages are the app, read-only: the same system, held as strictly.
-  it('draws the public pages in the same system: Allo, ABC Gramercy Fine, Paper Mono, two radii, one shadow, and the old book serif gone', () => {
+  it('draws the public pages in the same system: Inter, Allo, Newsreader, Paper Mono, two radii, one shadow, and zero trial fonts', () => {
     const src = pages.map(read).join('\n');
-    expect(src).not.toMatch(/Newsreader|newsreader/);
-    expect(src).toMatch(/allo-variable\.woff2/); expect(src).toMatch(/gramercy-fine-italic\.woff2/); expect(src).toMatch(/gramercy-fine\.woff2/); expect(src).toMatch(/paper-mono\.woff2/);
+    expect(src).not.toMatch(/\b(diatype|gramercy)\b|diatype-|gramercy-fine/i);
+    expect(src).toMatch(/inter-variable\.woff2/); expect(src).toMatch(/allo-variable\.woff2/); expect(src).toMatch(/newsreader-italic-variable\.woff2/); expect(src).toMatch(/newsreader-variable\.woff2/); expect(src).toMatch(/paper-mono\.woff2/);
     expect(src).toMatch(/--r:10px/);
     const radii = [...src.matchAll(/(?<![-\w])border-radius\s*:\s*([^;}"]+)/g)].map(m => m[1].trim()).filter(v => !v.split(/\s+/).every(t => ['0', 'var(--r)', '999px', '50%', '10px', 'inherit'].includes(t.replace(/!important$/, ''))));
     expect(radii).toEqual([]);

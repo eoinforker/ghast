@@ -1,4 +1,4 @@
-// Ghast Hover-Save Content Script — quiet, Shadow DOM-isolated "+ Keep" pill on hovered images.
+// Ghast Hover-Save Content Script: quiet, Shadow DOM-isolated "+ Keep" pill on hovered images.
 (() => {
   if (window.__ghastHoverSaveLoaded) return;
   window.__ghastHoverSaveLoaded = true;
@@ -19,6 +19,8 @@
   const MIN_NATURAL_W = 200;
   const MIN_NATURAL_H = 150;
   const HIDE_DELAY_MS = 180;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const GHOST_PATH = 'M24 62C24 32 40 14 60 14s36 18 36 48v38c0 6-6 7-10 2l-6-7c-2-2.5-6-2.5-8 0l-6 7c-3 3.5-9 3.5-12 0l-6-7c-2-2.5-6-2.5-8 0l-6 7c-4 5-10 4-10-2ZM46 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20ZM74 44a8 10 0 1 0 0 20 8 10 0 1 0 0-20Z';
 
   let enabled = true;
   let activeImg = null;
@@ -94,6 +96,18 @@
     return null;
   }
 
+  function createGhostIcon() {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '8 4 104 108');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('fill', 'currentColor');
+    path.setAttribute('fill-rule', 'evenodd');
+    path.setAttribute('d', GHOST_PATH);
+    svg.appendChild(path);
+    return svg;
+  }
+
   function ensurePill() {
     if (hostEl && btnEl) return;
     hostEl = document.createElement('ghast-hover-save');
@@ -109,15 +123,15 @@
         align-items: center;
         gap: 6px;
         height: 30px;
-        padding: 0 12px;
+        padding: 0 12px 0 10px;
         border: 0;
         border-radius: 999px;
-        background: rgba(17, 17, 17, 0.88);
-        color: #ffffff;
+        background: rgba(18, 18, 18, 0.9);
+        color: #FBFBF9;
         font: 500 12.5px/1 -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", system-ui, sans-serif;
         letter-spacing: -0.01em;
         cursor: pointer;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.14);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(251, 251, 249, 0.14);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
         transition: background-color 140ms ease, color 140ms ease, transform 120ms ease, opacity 140ms ease;
@@ -125,20 +139,29 @@
         white-space: nowrap;
       }
       .ghast-pill:hover {
-        background: #111111;
+        background: #121212;
       }
       .ghast-pill:active {
         transform: scale(0.96);
       }
       .ghast-pill.saved {
-        background: #0c7a57;
-        color: #ffffff;
+        background: #0D7A56;
+        color: #FBFBF9;
         cursor: default;
-        box-shadow: 0 6px 20px rgba(12, 122, 87, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.16);
+        padding: 0 12px;
+        box-shadow: 0 6px 20px rgba(13, 122, 86, 0.32), 0 0 0 1px rgba(251, 251, 249, 0.16);
+      }
+      @media (prefers-color-scheme: dark) {
+        .ghast-pill.saved {
+          background: #34C58A;
+          color: #071B13;
+          box-shadow: 0 6px 20px rgba(52, 197, 138, 0.28), 0 0 0 1px rgba(7, 27, 19, 0.18);
+        }
       }
       .ghast-pill.error {
-        background: #b93815;
-        color: #ffffff;
+        background: #B93815;
+        color: #FBFBF9;
+        padding: 0 12px;
       }
       .ghast-pill svg {
         display: block;
@@ -178,13 +201,13 @@
     btnEl.classList.toggle('error', !!errMsg);
     btnEl.disabled = isSaved;
     if (isSaved) {
-      btnEl.textContent = '✓ Kept';
+      btnEl.replaceChildren(document.createTextNode('✓ Kept'));
       btnEl.setAttribute('aria-label', 'Kept in Ghast');
     } else if (errMsg) {
-      btnEl.textContent = errMsg;
+      btnEl.replaceChildren(document.createTextNode(errMsg));
       btnEl.setAttribute('aria-label', 'Retry saving image to Ghast');
     } else {
-      btnEl.textContent = '+ Keep';
+      btnEl.replaceChildren(createGhostIcon(), document.createTextNode('+ Keep'));
       btnEl.setAttribute('aria-label', 'Save image to Ghast');
     }
   }

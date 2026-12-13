@@ -295,9 +295,9 @@ input::placeholder, textarea::placeholder { font-family: var(--sans); font-style
 .pf-facts > div { padding: 12px 0 0; border-radius: 0; background: none; box-shadow: none; }
 .pf-facts dd { font: 500 21px/1.12 var(--display); letter-spacing: -.015em; }
 
-/* ——— Headlines: Ghast's big words in ABC Diatype ——— */
+/* Headlines: Ghast's big words in Inter */
 
-.ch-head h3, .evo-stage h2, .q-ask h2, .tell-main h2, .cheer h2, .ob-step h1, .sk-section h3, .home h3, .p-title, .settings h1, .set-main h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.022em; }
+.ch-head h3, .evo-stage h2, .q-ask h2, .tell-main h2, .cheer h2, .ob-step h1, .sk-section h3, .home h3, .p-title, .settings h1, .set-main h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.028em; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; font-optical-sizing: auto; }
 .ob-step h1 { letter-spacing: -.026em; line-height: 1.06; }
 
 /* Look back. */

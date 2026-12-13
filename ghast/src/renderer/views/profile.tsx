@@ -107,7 +107,7 @@ export function Profile({ p, mine, state, rooms, go, onAccount, onOpen, onSettin
   const resolvedFont = (): ProfileFont => {
     if (p?.font && validProfileFont(p.font)) return p.font;
     if (mine && shown.font && validProfileFont(shown.font)) return shown.font;
-    return 'diatype';
+    return 'inter';
   };
   const resolvedPicSrc = () => {
     if (mine && prof?.picture && validProfilePicture(prof.picture)) return prof.picture;

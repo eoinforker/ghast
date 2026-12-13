@@ -3,46 +3,85 @@ description: Start in your browser right now, install on iPhone or Android as a 
 path: /download/
 ---
 <section class="page-hero">
-  <p class="br-kicker">Web app, extension &amp; desktop preview</p>
+  <p class="br-kicker">Web app, Android APK, browser extensions &amp; desktop preview</p>
   <h1>get ghast.</h1>
   {{browser_lead}}
   <figure class="object app-pic dl-app-desktop">{{shot:room|Ghast running in the browser: a visual collection of uncropped photography and prints with Grid, Board, and Timeline views, colour search, and the floating dock.}}</figure>
   <figure class="dl-app-mobile">
-    <div class="dl-app-mobile-bar"><b>Ghast</b><span>Web app &middot; PWA</span></div>
-    {{shot:room|Ghast mobile web app preview: uncropped visual collections ready to install on your home screen.}}
+    <div class="dl-app-mobile-bar"><b>Ghast</b><span>Android APK &middot; Web app</span></div>
+    {{shot:room|Ghast mobile preview: uncropped visual collections ready on Android or your home screen.}}
   </figure>
 </section>
 
 {{phone_browser}}
 
 <div class="br-wrap">
+  <section class="br-sec" id="mobile" aria-labelledby="mob-h">
+    <header class="br-head">
+      <h2 id="mob-h">Mobile apps</h2>
+      <p class="br-sub">Capture and browse on the go. Install the native Android APK today with direct Share to Ghast from any app, or add Ghast to your iPhone home screen in Safari.</p>
+    </header>
+    <div class="dl-grid-2">
+      <article class="dl-card dl-card-live">
+        <div class="dl-card-top">
+          <span class="br-num">Android 8+ &middot; Direct APK</span>
+          <span class="dl-status">Available today</span>
+        </div>
+        <h3>Android app (APK)</h3>
+        <p>Install directly on Android 8+ for full-screen visual collections, offline reading, and native Share to Ghast from Chrome, Instagram, Photos, or any app.</p>
+        <div class="dl-actions">
+          <a class="pill go big" href="/downloads/ghast-android.apk" download="ghast-android.apk">Download Android APK</a>
+        </div>
+        <details class="log-more">
+          <summary>How to install the APK</summary>
+          <p>Tap <code>ghast-android.apk</code> after downloading, allow installs from your browser when prompted, and open Ghast. Any image or link shared from another app now saves straight into your library.</p>
+        </details>
+      </article>
+
+      <article class="dl-card">
+        <div class="dl-card-top">
+          <span class="br-num">iPhone &amp; iPad</span>
+          <span class="dl-status">TestFlight soon</span>
+        </div>
+        <h3>iOS (TestFlight soon &middot; use Safari Add to Home Screen today)</h3>
+        <p>A native TestFlight build is on the way. Today, open Ghast in Safari, tap Share, and choose <strong>Add to Home Screen</strong> for the full-screen app experience with zero App Store wait.</p>
+        <div class="dl-actions">
+          {{ios_cta}}
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section class="br-sec" id="extension" aria-labelledby="ext-h">
     <header class="br-head">
-      <h2 id="ext-h">Browser extension</h2>
-      <p class="br-sub">Right-click any image, quote, or link on the web, or save a whole page in one click straight into your collections.</p>
+      <h2 id="ext-h">Browser extensions</h2>
+      <p class="br-sub">Right-click any image, quote, or link on the web, or save a whole page in one click straight into your synced collections with zero tracking.</p>
     </header>
     <div class="dl-ext">
       <div class="dl-ext-row">
         <div class="dl-ext-meta">
-          <span class="br-num">Chrome &middot; Arc &middot; Brave &middot; Firefox</span>
+          <span class="br-num">Chrome &middot; Arc &middot; Brave &middot; Edge &middot; Firefox</span>
           <h3>Ghast Web Clipper</h3>
-          <p>A lightweight unpacked archive (<code>ghast-extension.zip</code>) that saves directly to your synced Ghast account with zero tracking.</p>
+          <p>Lightweight unpacked archives tailored for Chromium browsers (<code>ghast-extension.zip</code>) and Firefox (<code>ghast-extension-firefox.zip</code>).</p>
         </div>
-        <a class="pill go big" href="/downloads/ghast-extension.zip" download="ghast-extension.zip">Get extension (.zip)</a>
+        <div class="dl-actions">
+          <a class="pill go big" href="/downloads/ghast-extension.zip" download="ghast-extension.zip">Chrome, Arc, Brave &amp; Edge (.zip)</a>
+          <a class="pill big pr-sec-btn" href="/downloads/ghast-extension-firefox.zip" download="ghast-extension-firefox.zip">Firefox (.zip)</a>
+        </div>
       </div>
       <details class="log-more">
         <summary>How to install</summary>
-        <p>Unzip <code>ghast-extension.zip</code>, open <code>chrome://extensions</code> (or <code>about:debugging</code> in Firefox), enable Developer mode, and choose <strong>Load unpacked</strong>.</p>
+        <p><strong>Chrome, Arc, Brave &amp; Edge:</strong> unzip <code>ghast-extension.zip</code>, open <code>chrome://extensions</code>, enable Developer mode, and choose <strong>Load unpacked</strong>. <strong>Firefox:</strong> unzip <code>ghast-extension-firefox.zip</code>, open <code>about:debugging#/runtime/this-firefox</code>, and select <code>manifest.json</code> via <strong>Load Temporary Add-on</strong>.</p>
       </details>
     </div>
   </section>
 
   <section class="br-sec" id="desktop" aria-labelledby="desk-h">
     <header class="br-head">
-      <h2 id="desk-h">Desktop apps (preview)</h2>
-      <p class="br-sub">Everything works in your browser and mobile web app today. Native desktop builds add global double-tap screen capture, plain local folders, and file watching.</p>
+      <h2 id="desk-h">Mac, Windows &amp; Linux desktop (preview)</h2>
+      <p class="br-sub">Everything works in your browser and Android app today. Native desktop builds add global double-tap screen capture, plain local folders, and file watching.</p>
       <p class="fine dl-ver" data-release="{{repo}}">v{{version}}[[released:  &middot; <a href="https://github.com/{{repo}}/releases">GitHub releases</a> || <span data-unreleased> &middot; desktop installers coming soon on <a href="https://github.com/{{repo}}/releases">GitHub releases</a> &middot; <a href="/changelog/">changelog</a></span><span data-when-released hidden> &middot; <a href="/changelog/">changelog</a></span>]]</p>
-      <p class="fine dl-ver" data-unreleased[[released:  hidden || ]]>Ghast runs in your browser today; standalone desktop installers (v{{version}}) have not been released yet.</p>
+      <p class="fine dl-ver" data-unreleased[[released:  hidden || ]]>Ghast runs in your browser and on Android today; standalone desktop installers (v{{version}}) have not been released yet.</p>
     </header>
     <div class="gets dl-gets">
       <div class="get" data-os="mac">

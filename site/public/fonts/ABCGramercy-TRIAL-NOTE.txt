@@ -1,4 +1,0 @@
-ABC Gramercy Fine (gramercy-fine.woff2, gramercy-fine-italic.woff2)
-Foundry: Dinamo (abcdinamo.com)
-Status: Trial build for evaluation and staging in Ghast.
-Replace with licensed commercial webfonts from Dinamo before public commercial release.

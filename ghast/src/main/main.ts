@@ -1150,7 +1150,7 @@ function standardsOut(scope: string | null, format: 'md' | 'html' | 'json' | 'cs
   if (format === 'html') {
     // The page's own faces travel with it, so it reads as it does in Ghast wherever it is opened or printed.
     fs.mkdirSync(fonts, { recursive: true });
-    for (const f of ['allo-variable.woff2', 'gramercy-fine.woff2', 'gramercy-fine-italic.woff2', 'paper-mono.woff2', 'Allo-OFL.txt', 'PaperMono-OFL.txt', 'ABCGramercy-TRIAL-NOTE.txt'])
+    for (const f of ['inter-variable.woff2', 'allo-variable.woff2', 'newsreader-variable.woff2', 'newsreader-italic-variable.woff2', 'paper-mono.woff2', 'Inter-OFL.txt', 'Allo-OFL.txt', 'Newsreader-OFL.txt', 'PaperMono-OFL.txt'])
       try { fs.copyFileSync(path.join(dist, 'fonts', f), path.join(fonts, f)); } catch { /* the page falls back to the system's faces */ }
   }
   const file = path.join(folder, format === 'html' ? 'index.html' : `${safe(scope ?? 'My')} standards.md`);

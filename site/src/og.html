@@ -3,6 +3,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/allo-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <style>
   :root {
@@ -47,6 +49,8 @@
     color: var(--ink);
     font: 500 28px/1 var(--say);
     letter-spacing: -.034em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-optical-sizing: auto;
   }
   .og-brand svg {
     width: 32px;
@@ -62,6 +66,8 @@
     margin: 0;
     font: 500 84px/.94 var(--say);
     letter-spacing: -.042em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-optical-sizing: auto;
     color: var(--ink);
   }
   .og-hl {

@@ -2,7 +2,7 @@
    Plain's formatting with Ghast's character: high contrast, near-square edges, Are.na's density and rhythm, the work
    first. One grid, one caption, one hover, one fade, on one strict spacing scale. Four themes, as Are.na has them:
    Light, Dark, Dusk, Dawn (core/look.ts holds the same values for the contrast test). One interface face, the site's
-   Allo; Allo light for what Ghast says large; ABC Gramercy Fine for a person's words; Paper Mono for metadata. docs/TASTE.md, docs/RESET.md. */
+   Allo; Inter for what Ghast says large; Newsreader for statements and a person's words; Paper Mono for metadata. docs/TASTE.md, docs/RESET.md. */
 
 :root {
   /* The scale. Every gap, margin and padding below is one of these. */
@@ -177,7 +177,7 @@ hr { display: none; }
 .block.pure:not(.small) .b-veil { position: absolute; left: 0; right: 0; bottom: 0; padding: 7px 10px; background: rgba(17, 17, 17, .82); color: #fff; opacity: 0; pointer-events: none; transition: opacity var(--t-quick) var(--ease); }
 .block.pure:not(.small) .b-veil-t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12.5px/1.35 var(--display); letter-spacing: -.008em; color: #fff; }
 @media (hover: hover) and (pointer: fine) { .block.pure:not(.small):hover .b-veil { opacity: 1; } }
-/* One caption everywhere: crisp ABC Diatype for the why, then quiet sans metadata. */
+/* One caption everywhere: crisp Inter for the why, then quiet sans metadata. */
 .block:not(.small) figcaption { display: block; height: var(--cap); padding-top: var(--s3); overflow: hidden; text-align: left; }
 .block:not(.small) figcaption .why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0 0 3px; font: 400 13.5px/1.38 var(--display); letter-spacing: -.01em; color: var(--ink); }
 .block:not(.small) figcaption .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/1.35 var(--sans); color: var(--ink3); }

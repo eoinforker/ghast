@@ -1094,7 +1094,7 @@ const api: Record<string, Handler> = {
     };
     const links = Array.isArray(more?.links) ? more.links.map(x => normUrl(String(x ?? ''))).filter(Boolean).slice(0, 5) : undefined;
     const link = more?.link !== undefined ? normUrl(String(more.link ?? '')) : links ? (links[0] ?? '') : undefined;
-    const font = more?.font !== undefined ? (validProfileFont(more.font) ? more.font : 'diatype') : undefined;
+    const font = more?.font !== undefined ? (validProfileFont(more.font) ? more.font : 'inter') : undefined;
     const picture = more?.picture !== undefined ? (more.picture === '' ? '' : validProfilePicture(more.picture) ? more.picture : undefined) : undefined;
     const banner = more?.banner !== undefined ? (more.banner === '' ? '' : validProfileBanner(more.banner) ? more.banner : undefined) : undefined;
     const r = await req<{ name: string; bio: string }>('PATCH', '/api/me', {

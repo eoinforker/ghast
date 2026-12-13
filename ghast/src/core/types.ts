@@ -387,15 +387,21 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Typeface voice for a person's profile and public page. */
-export type ProfileFont = 'diatype' | 'allo' | 'gramercy' | 'mono';
+export type ProfileFont = 'inter' | 'allo' | 'newsreader' | 'mono';
 export const PROFILE_FONTS: readonly { id: ProfileFont; name: string; note: string }[] = [
-  { id: 'diatype', name: 'Diatype', note: 'Swiss grotesk' },
+  { id: 'inter', name: 'Inter', note: 'Swiss grotesk' },
   { id: 'allo', name: 'Allo', note: 'Humanist sans' },
-  { id: 'gramercy', name: 'Gramercy', note: 'Editorial serif' },
+  { id: 'newsreader', name: 'Newsreader', note: 'Editorial serif' },
   { id: 'mono', name: 'Mono', note: 'Archival mono' },
 ];
 export const validProfileFont = (v: unknown): v is ProfileFont =>
-  v === 'diatype' || v === 'allo' || v === 'gramercy' || v === 'mono';
+  v === 'inter' || v === 'allo' || v === 'newsreader' || v === 'mono';
+/** Maps legacy stored profile font ids cleanly onto the SIL OFL faces. */
+export const normalizeProfileFont = (v: unknown): ProfileFont => {
+  if (validProfileFont(v)) return v;
+  if (v === 'gramercy') return 'newsreader';
+  return 'inter';
+};
 
 /** A capture's soft small picture: only a JPEG data address, only small. Anything else is not drawn and not kept. */
 export const validTiny = (s: unknown): s is string => typeof s === 'string' && s.length <= 6000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);

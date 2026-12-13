@@ -56,16 +56,16 @@
 .pf-who .avatar-photo { object-fit: cover; object-position: center; border-radius: 50%; background: var(--raised); }
 
 .pf-head[data-font="allo"] { --display: var(--sans); }
-.pf-head[data-font="gramercy"] { --display: var(--argue); }
+.pf-head[data-font="newsreader"] { --display: var(--argue); }
 .pf-head[data-font="mono"] { --display: var(--mono); }
 .pf-head[data-font="allo"] .pf-id h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; }
-.pf-head[data-font="gramercy"] .pf-id h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.02em; }
+.pf-head[data-font="newsreader"] .pf-id h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.02em; }
 .pf-head[data-font="mono"] .pf-id h2 { font-family: var(--display); font-weight: 500; letter-spacing: -.025em; }
 .pf-head[data-font="allo"] .pf-words .g-note { font-family: var(--display); font-style: normal; font-size: 15.5px; line-height: 1.45; }
 .pf-head[data-font="mono"] .pf-words .g-note { font-family: var(--display); font-style: normal; font-size: 14px; line-height: 1.5; }
 .pf-head[data-font="mono"] .pf-handle { font-family: var(--display); font-size: 13px; }
 .pf-head[data-font="allo"] .me-edit input:not(.plain):not(.pf-file-in),
-.pf-head[data-font="gramercy"] .me-edit input:not(.plain):not(.pf-file-in),
+.pf-head[data-font="newsreader"] .me-edit input:not(.plain):not(.pf-file-in),
 .pf-head[data-font="mono"] .me-edit input:not(.plain):not(.pf-file-in) { font-family: var(--display); }
 .pf-head[data-font="allo"] .me-edit textarea,
 .pf-head[data-font="mono"] .me-edit textarea { font-family: var(--display); font-style: normal; font-size: 15px; }
@@ -100,15 +100,15 @@
 
 .pf-font-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .pf-font-opt { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 76px; padding: 10px 12px; border-radius: var(--r); background: var(--paper); box-shadow: inset 0 0 0 1px var(--edge); text-align: left; transition: background var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease); }
-.pf-font-opt[data-font="diatype"] { --display: "Ghast Display", system-ui, sans-serif; }
+.pf-font-opt[data-font="inter"] { --display: "Ghast Display", system-ui, sans-serif; }
 .pf-font-opt[data-font="allo"] { --display: var(--sans); }
-.pf-font-opt[data-font="gramercy"] { --display: var(--argue); }
+.pf-font-opt[data-font="newsreader"] { --display: var(--argue); }
 .pf-font-opt[data-font="mono"] { --display: var(--mono); }
 @media (hover: hover) and (pointer: fine) { .pf-font-opt:hover { background: var(--fill); box-shadow: inset 0 0 0 1px var(--ink2); } }
 .pf-font-opt:active { background: var(--fill2); transition-duration: var(--t-instant); }
 .pf-font-opt.on { background: var(--fill); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .pf-font-aa { font: 500 22px/1.1 var(--display); letter-spacing: -.03em; color: var(--ink); }
-.pf-font-opt[data-font="gramercy"] .pf-font-aa { font-weight: 400; letter-spacing: -.02em; }
+.pf-font-opt[data-font="newsreader"] .pf-font-aa { font-weight: 400; letter-spacing: -.02em; }
 .pf-font-opt strong { font: 500 13px/1.25 var(--display); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-font-opt small { font: 400 11.5px/1.25 var(--sans); color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

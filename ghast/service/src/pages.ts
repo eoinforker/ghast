@@ -94,9 +94,9 @@ export function monogramAvatarSVG(name: string, handle: string, size = 112): str
 export const FONTS = `
 @font-face{font-family:"Allo";src:url("/fonts/allo-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Paper Mono";src:url("/fonts/paper-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
-@font-face{font-family:"Ghast Display";src:url("/fonts/allo-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Ghast Words";src:url("/fonts/gramercy-fine-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
-@font-face{font-family:"Ghast Argue";src:url("/fonts/gramercy-fine.woff2") format("woff2");font-weight:400;font-display:swap}`;
+@font-face{font-family:"Ghast Display";src:url("/fonts/inter-variable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Ghast Words";src:url("/fonts/newsreader-italic-variable.woff2") format("woff2");font-style:italic;font-weight:200 800;font-display:swap}
+@font-face{font-family:"Ghast Argue";src:url("/fonts/newsreader-variable.woff2") format("woff2");font-weight:200 800;font-display:swap}`;
 
 // The app's system (ghast/docs/BRAND.md, "The system"), read-only: the same paper, ink, one flat accent, serene type,
 // hairlines rather than boxes, two radii (--r and round) and one shadow for what floats. A visitor sees what the
@@ -109,7 +109,7 @@ const CSS = `
 --sh-3:0 0 0 1px var(--line),0 18px 40px -18px rgba(0,0,0,.3);--t-instant:0ms;--t-quick:120ms;--t-gentle:200ms;--t-draw:1.4s;--hold-draw:200ms;--ease:cubic-bezier(.2,.8,.2,1);--ease-swap:cubic-bezier(.4,0,.2,1);--ease-exit:cubic-bezier(.4,0,1,1);--ease-draw:cubic-bezier(.6,0,.3,1);--r:10px;--gutter:clamp(16px,2.6vw,40px);--inset:clamp(8px,.9vw,14px);--page:1480px}
 @media(prefers-color-scheme:dark){:root{--paper:#0f0f0e;--raised:#161615;--card:#181817;--mat:#141413;--ink:#ededea;--ink2:color-mix(in srgb,var(--ink) 74%,transparent);--ink3:color-mix(in srgb,var(--ink) 60%,transparent);--line:color-mix(in srgb,var(--ink) 11%,transparent);--edge:color-mix(in srgb,var(--ink) 20%,transparent);--accent:#34c58a;--on-accent:#06140d;--g-deep:#4fd39b;--decision:#0b5a40;--bad:#ff7b72}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;max-width:100%;overflow-x:clip}
-body{margin:0;max-width:100%;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+body{margin:0;max-width:100%;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);font-feature-settings:"cv02","cv03","cv04","cv11";font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
 h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}a{color:inherit;text-decoration:none}img,svg{display:block}
 em,i{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}::selection{background:var(--mark);color:var(--mark-ink)}
 :focus-visible{outline:2px solid var(--g-deep);outline-offset:3px;border-radius:var(--r)}
@@ -234,12 +234,12 @@ main{max-width:var(--page);margin:0 auto;padding:clamp(36px,6.5vh,72px) clamp(16
 .share-url{display:block;padding:11px 12px;border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font:400 13px/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere;user-select:all}
 .share-links{display:flex;flex-wrap:wrap;gap:8px}
 .share-links .pill{height:34px;padding:0 13px;font-size:13px}
-[data-font="diatype"] .pf h1{font-family:var(--display);font-weight:600;letter-spacing:-.045em}
+[data-font="inter"] .pf h1{font-family:var(--display);font-weight:600;letter-spacing:-.045em}
 [data-font="allo"] .pf h1{font-family:var(--sans);font-weight:500;letter-spacing:-.03em}
 [data-font="allo"] .words{font-family:var(--sans);font-style:normal;font-size:clamp(18px,1.7vw,22px);line-height:1.42}
 [data-font="allo"] .shelves-head h2,[data-font="allo"] .cover-card b,[data-font="allo"] .garden-group h2{font-family:var(--sans);font-weight:500}
-[data-font="gramercy"] .pf h1{font-family:var(--argue);font-weight:400;letter-spacing:-.025em}
-[data-font="gramercy"] .shelves-head h2,[data-font="gramercy"] .cover-card b,[data-font="gramercy"] .garden-group h2{font-family:var(--argue);font-weight:400}
+[data-font="newsreader"] .pf h1{font-family:var(--argue);font-weight:400;letter-spacing:-.025em}
+[data-font="newsreader"] .shelves-head h2,[data-font="newsreader"] .cover-card b,[data-font="newsreader"] .garden-group h2{font-family:var(--argue);font-weight:400}
 [data-font="mono"] .pf h1{font-family:var(--mono);font-weight:500;letter-spacing:-.035em}
 [data-font="mono"] .pf .handle{font-family:var(--mono);font-size:13px;letter-spacing:-.01em}
 [data-font="mono"] .words{font-family:var(--mono);font-style:normal;font-size:clamp(15.5px,1.45vw,18px);line-height:1.5;letter-spacing:-.01em}
@@ -1988,7 +1988,7 @@ export function profilePage(s: Site, p: Profile, paged = false, kept?: KeptBlock
     : garden
       ? gardenMarkup
       : otherRooms.length ? `<div class="chans">${otherRooms.map((r, i) => chan(r, false, preview, i < 6)).join('\n')}</div>${older(p.next, preview)}` : pinnedRooms.length ? older(p.next, preview) : empty('No public collections yet.');
-  const font: ProfileFont = p.font ?? 'diatype';
+  const font: ProfileFont = p.font ?? 'inter';
   const picHash = p.picture && /^[a-f0-9]{64}$/.test(p.picture) ? p.picture : '';
   const banHash = p.banner && /^[a-f0-9]{64}$/.test(p.banner) ? p.banner : '';
   const avatar = picHash

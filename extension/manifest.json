@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Ghast — Keep what you love, and why",
-  "version": "1.2.0",
-  "description": "Hover any image or right-click any image, quote, or link anywhere on the web to save it straight into your private Ghast collections.",
+  "name": "Ghast: Keep what you love",
+  "version": "1.3.0",
+  "description": "Hover any image or right-click any image, quote, or link to save it straight into your private Ghast collections.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -38,6 +38,18 @@
       "32": "icons/icon32.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "MacCtrl+Shift+S"
+      },
+      "description": "Open Ghast clipper for the current page"
+    },
+    "quick-save-page": {
+      "description": "Save current page directly to your last-used collection"
     }
   },
   "browser_specific_settings": {

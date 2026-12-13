@@ -199,7 +199,7 @@ public class GhastPlugin extends Plugin {
     @PluginMethod
     public void chrome(PluginCall call) {
         boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
-        int color = dark ? Color.parseColor("#131418") : Color.parseColor("#FCFBF9");
+        int color = dark ? Color.parseColor("#121212") : Color.parseColor("#FBFBF9");
         String given = call.getString("color", "");
         if (given != null && given.matches("^#[0-9a-fA-F]{6}$")) color = Color.parseColor(given);
         final int paint = color;

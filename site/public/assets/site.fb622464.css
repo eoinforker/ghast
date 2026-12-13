@@ -1,8 +1,8 @@
 /* Ghast, the website, after Brand v6: made by people (ghast/docs/BRAND.md), set in the
    system chosen in site/lab/home.html. The page follows one reference's structure
    section for section (site/REFERENCE.md), in Ghast's own words, pictures, type and colour.
-   - ABC Diatype says things, crisp and close: the hero and display headings. Allo carries
-     calm body and interface reading. ABC Gramercy Fine argues them: the statements, upright;
+   - Inter says things, crisp and close: the hero and display headings. Allo carries
+     calm body and interface reading. Newsreader argues them: the statements, upright;
      its italic is only ever a person's own words (a why). Paper Mono only for machine data.
    - Crisp editorial white by day, architectural black ink; pure dark charcoal by night.
      Malachite green is the one accent, always flat.
@@ -11,21 +11,20 @@
    - Motion is quiet (ghast/docs/MOTION.md): fades and colour, short, never a spring, a lift
      or a lean. It is tied to the reader, and only under html.motion, which site.js sets when
      nobody asked for less. Without the script everything is there. */
-@font-face { font-family: "ABC Diatype"; src: url("/fonts/diatype-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "ABC Diatype"; src: url("/fonts/diatype-medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Allo"; src: url("/fonts/allo-variable.woff2") format("woff2"); font-weight: 300 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Paper Mono"; src: url("/fonts/paper-mono.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
-@font-face { font-family: "ABC Gramercy Fine"; src: url("/fonts/gramercy-fine.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "ABC Gramercy Fine"; src: url("/fonts/gramercy-fine-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-variable.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic-variable.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
 
 :root {
   color-scheme: light;
   --sans: "Allo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Paper Mono", ui-monospace, "SF Mono", Consolas, monospace;
-  /* Says things: crisp editorial grotesque for hero and display headings. */
-  --say: "ABC Diatype", "Allo", system-ui, sans-serif;
+  /* Says things: crisp Swiss neo-grotesk for hero and display headings. */
+  --say: "Inter", "Allo", system-ui, sans-serif;
   /* Argues them, upright; its italic is a person's own words. */
-  --argue: "ABC Gramercy Fine", "Iowan Old Style", Georgia, serif;
+  --argue: "Newsreader", "Iowan Old Style", Georgia, serif;
   /* Brand v6 Core Surfaces: Warm Paper (#FBFBF9), Stone (#F2F1ED), Studio Ink (#121212). */
   --paper: #fbfbf9;
   --bg: #fbfbf9;
@@ -89,7 +88,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 72px; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.5 var(--sans); letter-spacing: -.011em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.5 var(--sans); letter-spacing: -.011em; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img, video, svg { display: block; max-width: 100%; }
 img { height: auto; }
 /* A link in running text is set apart by weight and ink, never underlined; pointed at, it turns green; pressed, a
@@ -108,13 +107,13 @@ code { font-family: var(--mono); font-size: .88em; }
 .skip:focus { transform: none; }
 .label { color: var(--ink-3); font-size: 14px; }
 /* The two faces. */
-.hero h1, .page-hero h1, .feat-say h2, .f-agents h2, .turn p, .std-name, .soft, .lost h1, .cmp h2, .get h2, .prose h2, .log h2 { font-family: var(--say); font-optical-sizing: auto; }
+.hero h1, .page-hero h1, .feat-say h2, .f-agents h2, .turn p, .std-name, .soft, .lost h1, .cmp h2, .get h2, .prose h2, .log h2 { font-family: var(--say); font-optical-sizing: auto; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
 .state, .serif { font-family: var(--argue); font-weight: 400; letter-spacing: -.01em; font-optical-sizing: auto; }
 .why { display: block; font: italic 400 16.5px/1.38 var(--argue); letter-spacing: 0; color: var(--ink-2); font-optical-sizing: auto; }
 
 /* The bar: the mark and the name in pure ink, calm navigation words, one green pill. */
 .bar { view-transition-name: site-bar; position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; padding: 0 clamp(16px, 2.2vw, 28px); background: var(--bg); }
-.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font: 500 20px/1 var(--say); letter-spacing: -.03em; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font: 500 20px/1 var(--say); letter-spacing: -.032em; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; font-optical-sizing: auto; }
 .brand .mark { flex: none; color: currentColor; }
 @media (hover: hover) and (pointer: fine) { .brand:hover { color: var(--ink); } .brand:hover .mark { color: var(--go); } }
 .brand:active .mark { color: var(--go-press); }
@@ -713,7 +712,7 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .br-wrap { max-width: 1120px; margin: 0 auto; padding: clamp(24px, 3.8vh, 42px) clamp(20px, 3vw, 40px) 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(44px, 6.4vh, 72px); }
 .br-sec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
 .br-head { display: grid; gap: 8px; }
-.br-head h2 { font: 500 clamp(28px, 3vw, 42px)/1.02 var(--say); letter-spacing: -.036em; color: var(--ink); }
+.br-head h2 { font: 500 clamp(28px, 3vw, 42px)/1.02 var(--say); letter-spacing: -.036em; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; font-optical-sizing: auto; color: var(--ink); }
 .br-sub { max-width: 36em; margin-top: 0; color: var(--ink-3); font-size: clamp(15.5px, 1.25vw, 17.5px); line-height: 1.45; letter-spacing: -.012em; }
 .br-plate { margin: 0; padding: clamp(16px, 2.6vw, 32px); border-radius: var(--r); background: var(--fill); color: var(--ink); }
 .br-blueprint { width: 100%; height: auto; display: block; }
@@ -747,9 +746,10 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .br-types { display: grid; gap: 16px; }
 .br-type { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 48px); align-items: start; padding: clamp(24px, 3vw, 36px); border-radius: var(--r); background: var(--fill); }
 .br-type-aa { font-size: clamp(64px, 7vw, 96px); line-height: .9; letter-spacing: -.04em; color: var(--ink); }
-.br-f-say { font-family: var(--say); font-weight: 400; }
+.br-f-say { font-family: var(--say); font-weight: 400; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; font-optical-sizing: auto; }
 .br-f-sans { font-family: var(--sans); font-weight: 400; }
-.br-f-argue { font-family: var(--argue); font-weight: 400; }
+.br-f-argue { font-family: var(--argue); font-weight: 400; font-optical-sizing: auto; }
+.br-f-mono { font-family: var(--mono); font-weight: 400; }
 .br-type-body { display: grid; gap: 12px; min-width: 0; }
 .br-type-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 .br-type-meta h3 { font: 500 20px/1.2 var(--say); letter-spacing: -.024em; color: var(--ink); }
@@ -895,7 +895,17 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .mf-close { display: grid; gap: 12px; text-align: center; padding-top: 8px; }
 .mf-close-sub { max-width: 30em; margin: 0 auto; color: var(--ink-2); font: 400 clamp(22px, 2.2vw, 30px)/1.3 var(--argue); letter-spacing: -.014em; text-wrap: balance; }
 
-/* Download 3-surface layout, honest desktop preview cards, & mobile showcase crop. */
+/* Download launch surfaces: Web/PWA, Android APK, iOS Safari/TestFlight, Chrome & Firefox extensions, and desktop preview. */
+.dl-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dl-card { padding: clamp(24px, 3vw, 32px); border-radius: var(--r); background: var(--fill); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dl-card.dl-card-live { background: var(--tint); }
+.dl-card h3 { font: 500 22px/1.18 var(--say); letter-spacing: -.026em; color: var(--ink); }
+.dl-card p { color: var(--ink-2); font-size: 15.5px; line-height: 1.48; }
+.dl-card .log-more { margin-top: 4px; }
+.dl-card .log-more summary { background: var(--card); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .dl-card .log-more summary:hover { background: var(--fill-2); } }
+.dl-card .log-more p { margin-top: 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.52; }
+.dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 4px; }
 .dl-ext { padding: clamp(24px, 3vw, 34px); border-radius: var(--r); background: var(--fill); display: grid; gap: 18px; min-width: 0; }
 .dl-ext-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; min-width: 0; }
 .dl-ext-meta { display: grid; gap: 6px; max-width: 38em; min-width: 0; }
@@ -907,7 +917,7 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .dl-ext .log-more p { margin-top: 12px; color: var(--ink-2); font-size: 14.5px; line-height: 1.52; max-width: 46em; }
 .dl-ver { margin-top: 10px; }
 .dl-gets { margin: 0; padding: 0; max-width: none; }
-.dl-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dl-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .dl-status { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--card); color: var(--ink-3); font: 500 12px/1 var(--mono); }
 .dl-specs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
 .dl-specs .chip { height: 26px; padding: 0 10px; background: transparent; color: var(--ink-3); font: 400 12.5px/1 var(--mono); }
@@ -977,7 +987,7 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
   .bar-pills .pill { padding: 0 13px; font-size: 13.5px; }
 }
 @media (max-width: 780px) {
-  .pr-grid, .cmp-pairs, .dl-notes, .cl-notes, .co-blocks, .doc-grid { grid-template-columns: minmax(0, 1fr); }
+  .pr-grid, .cmp-pairs, .dl-grid-2, .dl-notes, .cl-notes, .co-blocks, .doc-grid { grid-template-columns: minmax(0, 1fr); }
   .pr-bar-row { grid-template-columns: minmax(0, 1fr) auto; }
   .pr-bar-track { grid-column: 1 / -1; order: 3; }
   .cmp-scroll-hint { display: inline-flex; }

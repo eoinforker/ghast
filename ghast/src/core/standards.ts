@@ -388,14 +388,14 @@ const strip = (s: Standards) => {
 /** The standards as one printable/PDF-ready guidelines page: the same look as in the app, light or dark as the reader's system is. */
 export function standardsHTML(s: Standards, o: PageLinks & { fonts?: string } = {}): string {
   const f = o.fonts;
-  const faces = f ? `@font-face{font-family:"Std Display";src:url("${f}allo-variable.woff2") format("woff2");font-weight:100 900}
-@font-face{font-family:"Std Words";src:url("${f}gramercy-fine-italic.woff2") format("woff2");font-style:italic}
-@font-face{font-family:"Std Argue";src:url("${f}gramercy-fine.woff2") format("woff2")}
+  const faces = f ? `@font-face{font-family:"Std Display";src:url("${f}inter-variable.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"Std Words";src:url("${f}newsreader-italic-variable.woff2") format("woff2");font-style:italic;font-weight:200 800}
+@font-face{font-family:"Std Argue";src:url("${f}newsreader-variable.woff2") format("woff2");font-weight:200 800}
 @font-face{font-family:"Std Sans";src:url("${f}allo-variable.woff2") format("woff2");font-weight:100 900}
 @font-face{font-family:"Std Mono";src:url("${f}paper-mono.woff2") format("woff2");font-weight:100 800}` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; font-src 'self' file:; style-src 'unsafe-inline'"><title>${esc(titleOf(s))}: Brand Guidelines</title><style>${faces}
 :root{color-scheme:light dark;--paper:#fbfbf9;--raised:#f4f4f1;--ink:#121212;--ink2:color-mix(in srgb,var(--ink) 70%,transparent);--ink3:color-mix(in srgb,var(--ink) 63%,transparent);--line:color-mix(in srgb,var(--ink) 9%,transparent);--edge:color-mix(in srgb,var(--ink) 16%,transparent);--accent:#0c7a57;--g-deep:#0c7a57;--danger:#b83b2a;--mark:#ffe270;--mark-ink:#3d3000;--r:10px;
---display:"Std Display","Allo",system-ui,sans-serif;--argue:"Std Argue","ABC Gramercy Fine",Georgia,serif;--serif:"Std Words","ABC Gramercy Fine",Georgia,serif;--sans:"Std Sans","Allo",system-ui,sans-serif;--mono:"Std Mono","Paper Mono",ui-monospace,Menlo,monospace}
+--display:"Std Display","Inter",system-ui,sans-serif;--argue:"Std Argue","Newsreader",Georgia,serif;--serif:"Std Words","Newsreader",Georgia,serif;--sans:"Std Sans","Allo",system-ui,sans-serif;--mono:"Std Mono","Paper Mono",ui-monospace,Menlo,monospace}
 @media(prefers-color-scheme:dark){:root{--paper:#0f0f0e;--raised:#161615;--ink:#ededea;--ink3:color-mix(in srgb,var(--ink) 56%,transparent);--accent:#34c58a;--g-deep:#4fd39b;--danger:#e57363}}
 @media print{:root{--paper:#fff;--raised:#f5f5f2;--ink:#121212}}
 html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}

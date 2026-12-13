@@ -68,7 +68,7 @@ describe('website', () => {
     expect(download).not.toMatch(/<a [^>]*data-asset/);
     // The home page's call goes to the download page, which says it in words; the home page never says Download itself.
     expect(home).toMatch(/<a class="soft" href="\/download\/">[\s\S]*?<span>get ghast<\/span><\/a>/);
-    for (const f of pages) expect(read(f).replace(/<li><a href="\/download\/"[^>]*>Download<\/a><\/li>/g, ''), path.relative(pub, f)).not.toMatch(/>\s*Download( for| Ghast)?\b[^<]*<\/a>/);
+    for (const f of pages) expect(read(f).replace(/<li><a href="\/download\/"[^>]*>Download<\/a><\/li>/g, '').replace(/<a [^>]*href="\/downloads\/ghast-android\.apk"[^>]*>Download Android APK<\/a>/g, ''), path.relative(pub, f)).not.toMatch(/>\s*Download( for| Ghast)?\b[^<]*<\/a>/);
     // Only the script says "Download", and only from inside what it does once a release is known.
     const js = read(path.join(pub, 'assets', 'site.js'));
     expect(js.match(/Download for/g)).toHaveLength(1);
@@ -293,7 +293,7 @@ describe('website', () => {
     expect(read(path.join(pub, 'index.html'))).toBe(home);
   });
 
-  it('sets what Ghast says in ABC Diatype, the interface in Allo, and what it argues in ABC Gramercy Fine, keeps that serif’s italic for a person’s own words, and ships every face with its notice', () => {
+  it('sets what Ghast says in Inter, the interface in Allo, and what it argues in Newsreader, keeps that serif’s italic for a person’s own words, and ships every face with its SIL OFL licence', () => {
     const css = read(path.join(pub, 'assets', 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '');
     for (const rule of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const sel = rule[1].trim(), body = rule[2];
@@ -304,35 +304,31 @@ describe('website', () => {
       if (/var\(--(say|argue)\)/.test(body) && sel !== '.why') expect(body, sel).not.toMatch(/italic|oblique/);
     }
     for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/<h[1-3][^>]*>[^<]*<(i|em)\b/);
-    // Headlines are ABC Diatype; UI/body is Allo; statements are ABC Gramercy Fine, upright; metadata is Paper Mono.
-    expect(css).toMatch(/--say: "ABC Diatype"/);
+    // Headlines are Inter; UI/body is Allo; statements are Newsreader, upright; metadata is Paper Mono.
+    expect(css).toMatch(/--say: "Inter"/);
     expect(css).toMatch(/--sans: "Allo"/);
-    expect(css).toMatch(/--argue: "ABC Gramercy Fine"/);
+    expect(css).toMatch(/--argue: "Newsreader"/);
     expect(css).toMatch(/--mono: "Paper Mono"/);
-    // The condensed display serif is gone, from the styles, the pages and the fonts served.
-    for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/Instrument Serif|instrument-serif/);
-    expect(css).not.toMatch(/Instrument|instrument-serif/);
-    expect(fs.readdirSync(path.join(pub, 'fonts')).filter(f => /instrument/i.test(f))).toEqual([]);
+    // Zero trial fonts or legacy condensed serif remain in styles, pages, or fonts directory.
+    for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/Instrument Serif|instrument-serif|ABC Diatype|ABC Gramercy|diatype-|gramercy-fine/i);
+    expect(css).not.toMatch(/Instrument|instrument-serif|ABC Diatype|ABC Gramercy|diatype-|gramercy-fine/i);
+    const fontFiles = fs.readdirSync(path.join(pub, 'fonts'));
+    expect(fontFiles.filter(f => /instrument|diatype|gramercy|TRIAL/i.test(f))).toEqual([]);
     expect(css).toMatch(/\.hero h1, \.page-hero h1[^{]*\{ font-family: var\(--say\)/);
     expect(css).toMatch(/\.mani \.say \{[^}]*var\(--argue\)/);
-    // Each face is served from the site, with its licence/notice beside it.
+    // Each face is served from the site, with its SIL OFL 1.1 licence beside it.
     const fonts = path.join(pub, 'fonts');
     for (const m of css.matchAll(/url\("\/fonts\/([\w-]+\.woff2)"\)/g)) expect(fs.existsSync(path.join(fonts, m[1])), m[1]).toBe(true);
-    for (const face of ['diatype-regular', 'diatype-medium', 'allo-variable', 'gramercy-fine', 'gramercy-fine-italic', 'paper-mono']) expect(css).toContain(`/fonts/${face}.woff2`);
-    for (const [file, name] of [['Allo-OFL.txt', 'Josh Puckett'], ['PaperMono-OFL.txt', 'Paper-Mono']]) {
+    for (const face of ['inter-variable', 'allo-variable', 'newsreader-variable', 'newsreader-italic-variable', 'paper-mono']) expect(css).toContain(`/fonts/${face}.woff2`);
+    for (const [file, name] of [['Inter-OFL.txt', 'Inter'], ['Allo-OFL.txt', 'Josh Puckett'], ['Newsreader-OFL.txt', 'Newsreader'], ['PaperMono-OFL.txt', 'Paper-Mono']]) {
       const ofl = read(path.join(fonts, file));
       expect(ofl, file).toContain('SIL Open Font License, Version 1.1');
       expect(ofl, file).toContain(name);
     }
-    expect(fs.existsSync(path.join(fonts, 'ABCDiatype-TRIAL-NOTE.txt'))).toBe(true);
-    expect(fs.existsSync(path.join(fonts, 'ABCGramercy-TRIAL-NOTE.txt'))).toBe(true);
-    // Newsreader stays in public/fonts only because the service's public pages (ghast/service) bundle it from here; the site never asks for it.
-    expect(css).not.toMatch(/newsreader/i);
-    for (const f of pages) expect(read(f), path.relative(pub, f)).not.toMatch(/newsreader[\w-]*\.woff2/i);
     // The colophon and the footer say which faces and why.
     const colophon = read(path.join(pub, 'colophon', 'index.html'));
-    expect(colophon).toMatch(/<h2 id="type">Type<\/h2>[\s\S]*ABC Diatype[\s\S]*says things[\s\S]*Allo[\s\S]*ABC Gramercy Fine[\s\S]*argues/);
-    for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in ABC Diatype for what Ghast says, Allo for the interface, and ABC Gramercy Fine for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
+    expect(colophon).toMatch(/<h2 id="type">Type<\/h2>[\s\S]*Inter[\s\S]*says things[\s\S]*Allo[\s\S]*Newsreader[\s\S]*argues/);
+    for (const f of pages) expect(read(f), path.relative(pub, f)).toMatch(/<p class="foot-set">Set in Inter for what Ghast says, Allo for the interface, and Newsreader for what it argues and for the words you write\. <a href="\/colophon\/#type">/);
   });
 
   it('uses only real credited photographs and guest works on the home page, with no numbered labels or raw hex codes', () => {
