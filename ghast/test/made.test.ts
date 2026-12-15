@@ -120,7 +120,7 @@ describe('Brand v6: made by people', () => {
   const app = sheets;
   it('has near-square radii (--r, --r-float) and round; a capture keeps its square corners', () => {
     const defs = app.flatMap(f => [...strip(read(f)).matchAll(/--r(-[a-z]+)?\s*:\s*([^;}]+)/g)].map(m => `${rel(f)} --r${m[1] ?? ''}: ${m[2].trim()}`));
-    expect(defs).toEqual(['src/renderer/look.css --r: 2px', 'src/renderer/look.css --r-float: 6px', 'src/renderer/styles.css --r: 10px']);
+    expect(defs).toEqual(['src/renderer/look.css --r: 8px', 'src/renderer/look.css --r-float: 14px', 'src/renderer/styles.css --r: 10px']);
     const found: string[] = [];
     for (const f of app) for (const d of declarations(read(f))) {
       if (!/^border(-(top|bottom)-(left|right))?-radius$/.test(d.prop)) continue;
@@ -182,6 +182,9 @@ describe('Brand v6: made by people', () => {
       '.mem-host', '.b-words.k-link p', '.b-words.b-linkcard .lc-path', '.block:not(.small) .b-linkcard .lc-domain, .block:not(.small) .b-linkcard .lc-path', '.app .pop-row em.mono', '.thumb .words.k-link p', '.sheet input.join-link, .join-link', '.sh-url', // an address
       '.fault-said',                                                  // an error, as the machine said it
       '.head-meta', '.app .content > .tabs .tabs-count', '.block:not(.small) figcaption .t', // quiet archival plate metadata
+      '.sc-card .set-row .path',                                      // a file path, in the settings card
+      '.quick-copied',                                                // the colour just copied, as a hex
+      '.disc-color-hex', '.collab-words-link',                        // a colour's hex, an address
     ]);
     const found: string[] = [];
     for (const f of app) for (const d of declarations(read(f))) {

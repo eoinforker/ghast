@@ -84,7 +84,7 @@ describe('waiting', () => {
 
 describe('toasts', () => {
   it('clear when the screen changes, keep what the change itself said, and can be closed when they carry an action', () => {
-    expect(app).toMatch(/useEffect\(\(\) => \{ toastIs\.clear\(\); \}, \[view, tab, lib, room, project, !!focus, settings/);
+    expect(app).toMatch(/useEffect\(\(\) => \{ toastIs\.clear\(\); \}, \[view, tab, lib, room, project, collabId, !!focus, settings/);
     const parts = read('src/renderer/parts.tsx');
     expect(parts).toMatch(/const clear = \(now = false\) => \{ if \(!now && Date\.now\(\) - at\.current < TOAST_OWN_MS\) return;/);
     expect(app).toMatch(/\{toastAct && <button className="toast-x" onClick=\{\(\) => toastIs\.clear\(true\)\} aria-label="Close"/);

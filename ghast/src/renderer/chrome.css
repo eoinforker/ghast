@@ -25,7 +25,7 @@
 [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
 /* A block reached by Tab is where the keyboard is, and says so the way the arrows do: the green ring on its picture. */
 .block:focus-visible, .thumb:focus-visible { outline: none; }
-.lane:focus-visible, .cluster header:focus-visible { border-radius: var(--r); }
+.lane:focus-visible, .cluster header:focus-visible { border-radius:var(--r); }
 .pop-row:focus-visible, .side-item:focus-visible, .pal-row:focus-visible { outline-offset: -2px; }
 .tabs button:focus-visible, .jump:focus-visible, .round:focus-visible, .fab:focus-visible, .dock .tile:focus-visible { outline-offset: 3px; }
 .seg button:focus-visible, .zoom-track button:focus-visible { outline-offset: 1px; }
@@ -52,13 +52,10 @@
   transition: transform var(--t-quick) var(--ease), background var(--t-quick) var(--ease), color var(--t-quick) var(--ease), box-shadow var(--t-quick) var(--ease);
 }
 .dock .tile:active, .round.add:active, .fab:active, .btn.primary:active:not(:disabled), .gate .btn.gate-go:active:not(:disabled), .fr-btn:active:not(:disabled), .ps-save:active:not(:disabled), .filter-btn:active, .ts-pill:active, .pf-acts .btn:active:not(:disabled), .f-mb-btn:active, .f-mb-add:active {
-  transform: scale(0.97);
-  transition-duration: var(--t-instant);
-}
+  transition-duration: var(--t-instant); background: var(--fill2);}
 @media (prefers-reduced-motion: reduce) {
   .dock .tile:active, .round.add:active, .fab:active, .btn.primary:active:not(:disabled), .gate .btn.gate-go:active:not(:disabled), .fr-btn:active:not(:disabled), .ps-save:active:not(:disabled), .filter-btn:active, .ts-pill:active, .pf-acts .btn:active:not(:disabled), .f-mb-btn:active, .f-mb-add:active {
-    transform: none;
-  }
+    transform: none; background: var(--fill2);}
 }
 /* A capture under the finger: its edge darkens, as under the pointer, and it dims a little, at once. */
 @media (hover: none) {
@@ -71,7 +68,7 @@ button:disabled { opacity: .45; } .btn.primary:disabled { opacity: .38; }
 
 /* A menu keeps its words in one column whether or not a row has a picture beside it. */
 .pop.menu .ic { width: 14px; height: 14px; flex: none; display: grid; place-items: center; }
-.pop.menu .pop-row.on .ic:empty::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.pop.menu .pop-row.on .ic:empty::before { content: ""; width: 6px; height: 6px; border-radius:50%; background: var(--ink); }
 
 /* The bars at the foot of the window. In a narrow window the dock and the add button leave no room between them,
    so a bar goes above the dock instead of across it. */

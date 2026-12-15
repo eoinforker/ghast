@@ -13,7 +13,7 @@
    right. The project's colour is only the frame those prints sit in; it is never a field behind the words. A head is at
    most about 240px tall on a desk, so the first prints are in the first screen. */
 
-.crumb.cover-band:not(.slim):not(.plain) { --pics-w: min(38%, 420px); background: none !important; --cover-ink: var(--ink) !important; color: var(--ink); border-radius: 0; margin: 0 64px 26px; padding: 18px 0 22px; border-bottom: 0; overflow: visible; }
+.crumb.cover-band:not(.slim):not(.plain) { --pics-w: min(38%, 420px); background: none !important; --cover-ink: var(--ink) !important; color: var(--ink); border-radius:0; margin: 0 64px 26px; padding: 18px 0 22px; border-bottom: 0; overflow: visible; }
 .crumb.cover-band:not(.compact):not(.slim):not(.plain) { min-height: 214px; align-content: end; gap: 10px; }
 .crumb.cover-band:not(.compact):not(.slim):not(.plain) h1 { position: static; gap: 10px; }
 .crumb.cover-band:not(.slim):not(.plain) .trail { color: var(--ink3); }
@@ -23,7 +23,7 @@
 .crumb.cover-band:not(.slim):not(.plain) .sub { color: var(--ink3); font: 400 13px var(--sans); font-feature-settings: "tnum"; }
 .crumb.cover-band:not(.slim):not(.plain) .ex-tag { align-self: center; margin-top: 0; color: var(--ink3); text-decoration: none; box-shadow: none; font: 400 14px var(--sans); letter-spacing: 0; }
 /* The latest prints on the right, edge to edge with a 2px seam and a hairline: no mat, no colour of their own. */
-.crumb.cover-band:not(.slim):not(.plain) .band-pics { top: 0; bottom: 22px; right: 0; width: var(--pics-w); padding: 0; gap: 2px; border-radius: 0; background: none; }
+.crumb.cover-band:not(.slim):not(.plain) .band-pics { top: 0; bottom: 22px; right: 0; width: var(--pics-w); padding: 0; gap: 2px; border-radius:0; background: none; }
 .crumb.cover-band:not(.slim):not(.plain) .band-pics img { box-shadow: 0 0 0 1px var(--line); }
 .crumb.cover-band:not(.slim):not(.plain):has(.band-pics) h1, .crumb.cover-band:not(.slim):not(.plain):has(.band-pics) .sub { max-width: calc(100% - var(--pics-w) - 32px); }
 .crumb.cover-band:not(.slim):not(.plain):has(.band-pics) .band-look { left: auto; right: calc(var(--pics-w) + 12px); top: 0; translate: none; }
@@ -44,11 +44,11 @@
 .deck-facts { font: 400 13px/1.4 var(--sans); color: var(--ink3); }
 .deck-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 6px; }
 /* Facts as a row of words, not buttons: a theme is its name and its count, the rest grey words; what can be done is in one menu at the end. */
-.deck-chips .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 2px; border-radius: var(--r); background: none; color: var(--ink); font: 400 13.5px var(--sans); box-shadow: none; white-space: nowrap; max-width: 100%; transform: none; }
+.deck-chips .chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 2px; border-radius:var(--r); background: none; color: var(--ink); font: 400 13.5px var(--sans); box-shadow: none; white-space: nowrap; max-width: 100%; transform: none; }
 @media (hover: hover) and (pointer: fine) { .deck-chips .chip:hover { background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; } }
-.deck-chips .chip i { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: none; }
+.deck-chips .chip i { width: 9px; height: 9px; border-radius:50%; flex: none; box-shadow: none; }
 .deck-chips .chip em { font: 400 13px var(--sans); font-style: normal; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; max-width: 160px; font-feature-settings: "tnum"; }
-.deck-chips .chip svg { width: 14px; height: 14px; padding: 0; border-radius: 0; background: none; color: var(--ink3); flex: none; }
+.deck-chips .chip svg { width: 14px; height: 14px; padding: 0; border-radius:0; background: none; color: var(--ink3); flex: none; }
 .deck-chips .chip:not(.theme-chip) { color: var(--ink3); } @media (hover: hover) and (pointer: fine) { .deck-chips .chip:not(.theme-chip):hover { color: var(--ink); } }
 .deck-chips .chip.quiet-chip { color: var(--ink3); padding: 0 2px; }
 
@@ -58,8 +58,8 @@
    top along a row whatever the kind. A card of words fills its cell. Shadow is only for what floats. */
 
 .blocks:not(.mood) { gap: 36px 24px; align-items: start; }
-.block:not(.small) .b-pic { aspect-ratio: 4 / 3; place-items: end start; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.block:not(.small) .b-pic img, .block:not(.small) .b-pic video { border-radius: 0; }
+.block:not(.small) .b-pic { aspect-ratio: 4 / 3; place-items: end start; padding: 0; border-radius:0; background: none; box-shadow: none; }
+.block:not(.small) .b-pic img, .block:not(.small) .b-pic video { border-radius:0; }
 /* The edge is the one thing that answers the pointer (pick 5): the hairline darkens, on the picture or card itself,
    in one duration. No lift, lean or zoom. */
 .b-pic > :is(img, video, .b-words), .thumb .pic > :is(img, video, .words) { box-shadow: 0 0 0 1px var(--line); transition: box-shadow var(--t-quick) var(--ease); }
@@ -69,7 +69,7 @@
 .block.arrived, .thumb.arrived { animation: fade-in var(--t-gentle) var(--ease); }
 /* A why, the first time it lands under its capture, settles from the quiet grey into ink, as if just written. */
 .block.arrived figcaption .why, .block figcaption .why.settling { animation: ink-settle var(--t-settle) var(--ease-swap) var(--hold-settle) backwards; }
-.block.card:not(.small) .b-pic > .b-words { border-radius: var(--r); }
+.block.card:not(.small) .b-pic > .b-words { border-radius:var(--r); }
 .block:not(.small) .b-words { padding: 16px 18px; }
 .block:not(.small) figcaption { padding-top: 10px; }
 .block:not(.small) .b-marks { left: 8px; bottom: 8px; }
@@ -77,12 +77,12 @@
    keyboard is: the deep green line on the picture itself. Neither fights the picture, light or dark. */
 .block.cur:not(.small) .b-pic > :is(img, video, .b-words) { outline: 0; box-shadow: 0 0 0 2px var(--g-deep); }
 .block.sel:not(.small) .b-pic > :is(img, video, .b-words) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.block.sel:not(.small) .b-pic::before { content: "\2713"; position: absolute; z-index: 4; left: 8px; top: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font: 600 12px/1 var(--sans); box-shadow: 0 0 0 2px var(--paper); pointer-events: none; }
+.block.sel:not(.small) .b-pic::before { content: "\2713"; position: absolute; z-index: 4; left: 8px; top: 8px; width: 22px; height: 22px; border-radius:50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font: 600 12px/1 var(--sans); box-shadow: 0 0 0 2px var(--paper); pointer-events: none; }
 .block.sel:not(.small) .b-marks { left: 8px; }
 .thumb.sel .pic > :is(img, video, .words) { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* The moodboard is where the ragged masonry belongs: no mat, the pictures at their own shapes, still square-cornered. */
 .blocks.mood .block:not(.small) .b-pic { aspect-ratio: auto; display: block; padding: 0; background: none; }
-.blocks.mood .block:not(.small) .b-pic img { width: 100%; border-radius: 0; }
+.blocks.mood .block:not(.small) .b-pic img { width: 100%; border-radius:0; }
 .blocks.mood .block.card:not(.small) .b-words { min-height: 150px; }
 .b-words.k-decision p { font: 400 24px/1.1 var(--argue); letter-spacing: -.005em; }
 /* A long decision is cut off at the foot of its card by the same fade as words, in its own green, never mid-line at the edge. */
@@ -92,7 +92,7 @@
 /* ——— Chrome ——— */
 
 .tools .jump { display: none; }
-.tools .search { position: relative; min-width: 280px; height: 36px; border-radius: 999px; }
+.tools .search { position: relative; min-width: 280px; height: 36px; border-radius:999px; }
 .tools .search kbd.ask-k { margin-left: auto; cursor: pointer; flex: none; }
 .dock .tile:focus-visible { outline: 2px solid var(--g-deep); outline-offset: 2px; }
 /* An empty project has a shorter cover. */
@@ -101,8 +101,8 @@
 
 /* ——— A block's page: the thing itself, large, on the paper ——— */
 
-.focus-stage .zoomer img, .focus-stage > img { padding: 0; background: none; border-radius: 0; outline: 0; box-shadow: 0 0 0 1px var(--line); }
-.focus-words { max-width: 760px; width: 100%; max-height: 100%; overflow: auto; padding: 40px 44px 44px; border-radius: var(--r); background: var(--card); box-shadow: var(--sh-1); display: grid; gap: 16px; align-content: start; position: relative; }
+.focus-stage .zoomer img, .focus-stage > img { padding: 0; background: none; border-radius:0; outline: 0; box-shadow: 0 0 0 1px var(--line); }
+.focus-words { max-width: 760px; width: 100%; max-height: 100%; overflow: auto; padding: 40px 44px 44px; border-radius:var(--r); background: var(--card); box-shadow: var(--sh-1); display: grid; gap: 16px; align-content: start; position: relative; }
 .focus-words .fw-k { font: 500 13px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink3); }
 .focus-words p { font: 400 18px/1.6 var(--sans); color: var(--ink); }
 .focus-words.fw-decision { background: var(--decision); color: #fff; min-height: 50%; align-content: end; padding: 48px 52px 52px; box-shadow: none; }
@@ -119,12 +119,12 @@
   .focus-words.fw-link { background: #161c27; } .focus-words.fw-link .fw-k { color: #8ab4ff; }
 }
 .f-actions { position: relative; display: flex; gap: 8px; margin-top: 24px; align-items: center; flex-wrap: nowrap; }
-.f-actions > button.primary { flex: 1; justify-content: center; height: 40px; border-radius: var(--r); font: 500 14px var(--sans); border: 0; background: var(--ink); color: var(--paper); box-shadow: none; }
+.f-actions > button.primary { flex: 1; justify-content: center; height: 40px; border-radius:var(--r); font: 500 14px var(--sans); border: 0; background: var(--ink); color: var(--paper); box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .f-actions > button.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--paper)); color: var(--paper); } }
-.f-actions > button.f-more { width: 40px; height: 40px; flex: none; justify-content: center; padding: 0; border-radius: var(--r); background: none; box-shadow: inset 0 0 0 1px var(--edge); }
+.f-actions > button.f-more { width: 40px; height: 40px; flex: none; justify-content: center; padding: 0; border-radius:var(--r); background: none; box-shadow: inset 0 0 0 1px var(--edge); }
 .f-actions > button.f-more.on { background: var(--fill); } @media (hover: hover) and (pointer: fine) { .f-actions > button.f-more:hover { background: var(--fill); } }
 .pop.f-menu { position: fixed; right: 0; bottom: 48px; width: 240px; z-index: 65; --from: 100% 100%; display: grid; gap: 1px; padding: 6px; }
-.pop.f-menu .pop-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; background: none; box-shadow: none; border-radius: var(--r); font: 500 13px var(--sans); color: var(--ink); text-align: left; }
+.pop.f-menu .pop-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; background: none; box-shadow: none; border-radius:var(--r); font: 500 13px var(--sans); color: var(--ink); text-align: left; }
 @media (hover: hover) and (pointer: fine) { .pop.f-menu .pop-row:hover { background: var(--fill); } }
 .pop.f-menu .pop-row span { flex: 1; } .pop.f-menu .pop-row svg { color: var(--ink2); }
 .pop.f-menu .pop-row.danger, .pop.f-menu .pop-row.danger svg { color: var(--danger); margin: 0; }
@@ -153,25 +153,25 @@
 /* Like a project's head: the room's name large on the paper, its note in the person's italic under it, and its
    pictures on the right, edge to edge, no mat. The name leads in every state: the words are never clipped by
    the pictures, whatever their size. */
-.room-cover { position: relative; border-radius: 0; overflow: visible; }
-.room-cover .room-art { aspect-ratio: auto; border-radius: 0; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 200px; height: 232px; overflow: visible; background: none !important; --cover-ink: var(--ink) !important; color: var(--ink); }
+.room-cover { position: relative; border-radius:0; overflow: visible; }
+.room-cover .room-art { aspect-ratio: auto; border-radius:0; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 200px; height: 232px; overflow: visible; background: none !important; --cover-ink: var(--ink) !important; color: var(--ink); }
 .room-cover .room-art:has(.cc-stack) { grid-template-columns: minmax(0, 1fr) min(38%, 420px); column-gap: 32px; }
-.room-cover .room-art .cc-stack { position: relative; inset: auto; grid-column: 2; grid-row: 1; min-height: 0; margin-bottom: 22px; padding: 0; gap: 2px; border-radius: 0; background: none; }
+.room-cover .room-art .cc-stack { position: relative; inset: auto; grid-column: 2; grid-row: 1; min-height: 0; margin-bottom: 22px; padding: 0; gap: 2px; border-radius:0; background: none; }
 .room-cover .room-art .cc-stack img { box-shadow: 0 0 0 1px var(--line); }
 .room-words { grid-column: 1; grid-row: 1; display: grid; align-content: end; gap: 8px; padding: 0 0 22px; color: var(--ink); min-width: 0; min-height: 0; }
 .room-words .room-trail { justify-self: start; display: flex; gap: 6px; color: var(--ink3); font-size: 13px; } .room-words .room-trail i { font-style: normal; }
 .room-words .link { justify-self: start; color: var(--ink3); font-size: 13px; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .room-words .link:hover { color: var(--ink); } }
-.room .room-words .p-title { font: 700 clamp(48px, 5vw, 76px)/.96 var(--display); letter-spacing: -.045em; color: var(--ink); background: none; padding: 0; border: 0; outline: none; border-radius: var(--r); width: 100%; }
+.room .room-words .p-title { font: 700 clamp(48px, 5vw, 76px)/.96 var(--display); letter-spacing: -.045em; color: var(--ink); background: none; padding: 0; border: 0; outline: none; border-radius:var(--r); width: 100%; }
 .room .room-words .p-title:focus-visible { box-shadow: 0 0 0 2px var(--g-deep); }
 .room .room-words .g-note { font: italic 22px/1.3 var(--serif); color: var(--ink2); background: none; border: 0; padding: 0; resize: none; outline: none; max-width: 60ch; overflow: hidden; field-sizing: content; }
 .room .room-words .g-note::placeholder { color: var(--ink3); font-size: 16px; }
 .room-cover .pub-pill, .room-cover:has(.room-words .link) .pub-pill, .room-cover:not(:has(.cc-stack)) .pub-pill { position: static; display: inline-flex; margin: 0 0 14px; color: var(--ink3); max-width: 100%; }
 .pub-pill { display: inline-flex; align-items: center; gap: 7px; padding: 0; background: none; font: 400 12.5px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pub-pill .live { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.pub-pill .live { width: 7px; height: 7px; border-radius:50%; background: currentColor; flex: none; }
 .room .row.room-acts { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
 .room .row.room-acts .room-count { margin: 0 0 0 auto; }
-.room-acts .btn { height: 34px; padding: 0 13px; border-radius: var(--r); display: inline-flex; align-items: center; gap: 7px; }
+.room-acts .btn { height: 34px; padding: 0 13px; border-radius:var(--r); display: inline-flex; align-items: center; gap: 7px; }
 .room-acts .btn.primary.share-btn { background: var(--ink); color: var(--paper); border: 0; box-shadow: none; font-weight: 500; }
 .room-acts .btn.glass { background: none; box-shadow: inset 0 0 0 1px var(--edge); border: 0; color: var(--ink); }
 .room-acts .btn.glass em { font: 400 12px var(--sans); font-style: normal; color: var(--ink3); }
@@ -219,13 +219,13 @@
      button is its own circle beside it, on the thumb's side. */
   .app.web { --bar: calc(72px + env(safe-area-inset-bottom, 0px)); }
   .app.web .dock, body:not(.carrying) .app.web .dock.away:not(:focus-within):not(:hover) {
-    left: 12px; right: 78px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 62px; padding: 6px; border-radius: 999px; box-shadow: var(--sh-3);
+    left: 12px; right: 78px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 62px; padding: 6px; border-radius:999px; box-shadow: var(--sh-3);
   }
   /* Four places, each as wide as the others, each with its name under its picture; the one open in a pale pill. */
-  .app.web .dock .tile, .app.web .dock .round { flex: 1 1 0; padding-left: 4px; padding-right: 4px; border-radius: 999px; }
+  .app.web .dock .tile, .app.web .dock .round { flex: 1 1 0; padding-left: 4px; padding-right: 4px; border-radius:999px; }
   .app.web .dock.bar { gap: 2px; }
   .app.web .dock.bar .round, .app.web .dock.bar .tile { height: 50px; align-content: center; }
-  .app.web .dock.bar .round.me .avatar { width: 22px; height: 22px; border-radius: 50%; }
+  .app.web .dock.bar .round.me .avatar { width: 22px; height: 22px; border-radius:50%; }
   .app.web .dock.bar .round em { right: calc(50% - 24px); top: 3px; }
   .app.web .fab-wrap { left: auto; right: 12px; translate: none; bottom: calc(env(safe-area-inset-bottom, 0px) + 15px); justify-items: end; }
   .app.web .fab { width: 52px; height: 52px; box-shadow: var(--sh-3); }
@@ -234,7 +234,7 @@
   .app.web:has(.fab-wrap .pop) .fab { opacity: 0; pointer-events: none; }
   .app.web .pop-scrim { background: color-mix(in srgb, #000 22%, transparent); animation: fade-in var(--t-gentle) var(--ease); z-index: 30; }
   .app.web .fab-wrap .pop.add .pop-row { min-height: 48px; font-size: 15px; gap: 14px; padding-left: 14px; }
-  .app.web .fab-wrap .pop.add::before, .app.web .fab-wrap .pop.compose::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 999px; background: var(--edge); }
+  .app.web .fab-wrap .pop.add::before, .app.web .fab-wrap .pop.compose::before { content: ""; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius:999px; background: var(--edge); }
   .app.web .channel, .app.web .home, .app.web .timeline { padding-bottom: calc(var(--bar) + 24px); }
   .app.web .focus-words { padding: 24px 22px 26px; }
   .app.web .focus-words.fw-decision { padding: 28px 24px; min-height: 38vh; } .app.web .focus-words.fw-decision p { font-size: 32px; }

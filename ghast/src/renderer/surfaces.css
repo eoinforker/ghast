@@ -6,8 +6,8 @@
 .focus-nav .pos { font: 400 12.5px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink3); }
 .focus-side .f-why { font: italic 400 23px/1.3 var(--serif); color: var(--ink); }
 .focus-side .meta { margin-top: 18px; }
-.f-connect { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin-top: 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.f-connect .btn.f-link { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0; background: none; box-shadow: none; border-radius: 0; font: 500 14px var(--sans); color: var(--g-deep); }
+.f-connect { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin-top: 16px; padding: 0; border: 0; border-radius:0; background: none; box-shadow: none; }
+.f-connect .btn.f-link { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0; background: none; box-shadow: none; border-radius:0; font: 500 14px var(--sans); color: var(--g-deep); }
 .f-connect .btn.f-link.on { background: none; text-decoration: underline; text-underline-offset: 4px; } @media (hover: hover) and (pointer: fine) { .f-connect .btn.f-link:hover { background: none; text-decoration: underline; text-underline-offset: 4px; } }
 .f-connect .btn.f-link svg { transition: color var(--t-quick) var(--ease); }
 .f-connect .btn.f-link.quiet { color: var(--ink2); font-weight: 400; }
@@ -15,15 +15,15 @@
 .f-head em { font: 400 12.5px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink3); }
 /* Connections are ruled rows: the name, its count and its kind in grey. */
 .f-conns { display: grid; gap: 0; padding-top: 0; }
-.f-conns button { display: flex; align-items: baseline; gap: 8px; padding: 11px 0; border-radius: 0; background: none; box-shadow: none; font-size: 14px; }
+.f-conns button { display: flex; align-items: baseline; gap: 8px; padding: 11px 0; border-radius:0; background: none; box-shadow: none; font-size: 14px; }
 @media (hover: hover) and (pointer: fine) { .f-conns button:hover { background: none; box-shadow: none; } } @media (hover: hover) and (pointer: fine) { .f-conns button:hover span { text-decoration: underline; text-underline-offset: 3px; } }
 .f-conns em { font: 400 12.5px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink3); }
 .f-conns i { font: 400 12.5px var(--sans); font-style: normal; color: var(--ink3); }
 /* The one action is a plain button, not a slab that outweighs the why. */
 .f-actions { margin-top: 22px; }
-.f-actions > button.primary { flex: none; justify-content: center; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--fill2); color: var(--ink); font: 500 13.5px var(--sans); }
+.f-actions > button.primary { flex: none; justify-content: center; height: 38px; padding: 0 16px; border-radius:999px; background: var(--fill2); color: var(--ink); font: 500 13.5px var(--sans); }
 @media (hover: hover) and (pointer: fine) { .f-actions > button.primary:hover { background: var(--edge); color: var(--ink); } }
-.f-actions > button.f-more { width: 38px; height: 38px; border-radius: 999px; box-shadow: none; background: none; } .f-actions > button.f-more.on { background: var(--fill2); } @media (hover: hover) and (pointer: fine) { .f-actions > button.f-more:hover { background: var(--fill2); } }
+.f-actions > button.f-more { width: 38px; height: 38px; border-radius:999px; box-shadow: none; background: none; } .f-actions > button.f-more.on { background: var(--fill2); } @media (hover: hover) and (pointer: fine) { .f-actions > button.f-more:hover { background: var(--fill2); } }
 .f-actions .pop.f-menu { left: 0; right: auto; }
 
 /* Menus: one column of icons, short groups between hairlines, keys said in grey at the right rather than drawn as caps. */
@@ -33,7 +33,7 @@
 .pop .pop-row kbd { padding: 0; border: 0; background: none; font: 400 12px var(--sans); color: var(--ink3); }
 .pop .pop-row em { font: 400 12px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink3); }
 .pop.menu .pop-row.on:not(.radio):not(.check) { background: none; font-weight: 400; }
-.pop.menu .pop-row.on:not(.radio):not(.check)::after { content: ""; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--accent); flex: none; }
+.pop.menu .pop-row.on:not(.radio):not(.check)::after { content: ""; width: 7px; height: 7px; margin-left: auto; border-radius:50%; background: var(--accent); flex: none; }
 @media (hover: hover) and (pointer: fine) { .pop.menu .pop-row.on:not(.radio):not(.check):hover { background: var(--fill2); } }
 .pop hr { margin: 4px 4px; width: auto; }
 
@@ -41,7 +41,7 @@
 .pal-t b { font-weight: 400; } .pal-t strong { font-weight: 650; color: var(--ink); }
 .pal-row em { font: 400 12.5px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink3); }
 .pal-row > kbd, .pal-field kbd { padding: 0; border: 0; background: none; font: 400 12px var(--sans); color: var(--ink3); }
-.pal-thumb { border-radius: 0; background: var(--card-2, var(--fill)); }
+.pal-thumb { border-radius:0; background: var(--card-2, var(--fill)); }
 .pal-foot { font: 400 12px var(--sans); }
 .pal-foot kbd { font: 400 11px var(--sans); }
 .pal-none b { font: 600 16px/1.25 var(--display); letter-spacing: -.01em; }
@@ -65,7 +65,7 @@
 .room .share-pop .share-who { display: flex; align-items: center; gap: 9px; font: 650 17px/1.2 var(--display); letter-spacing: -.015em; color: var(--ink); }
 .share-who svg { color: var(--ink2); flex: none; }
 .share-means { margin: -2px 0 6px 24px; font-size: 12.5px; line-height: 1.45; }
-.share-pop .pub-line { padding: 10px 0; background: none; border-radius: 0; gap: 6px 14px; }
+.share-pop .pub-line { padding: 10px 0; background: none; border-radius:0; gap: 6px 14px; }
 .share-pop .pub-line .live { box-shadow: none; }
 .share-pop .pub-line .link { color: var(--g-deep); font-weight: 500; }
 .share-pop > .quiet.small:last-child { margin-top: 2px; }
@@ -76,13 +76,13 @@
 .team-page .tp-role { font: 500 12px var(--sans); }
 .team-page .tp-sso { font: 400 12.5px var(--sans); }
 .team-page .space-word { font: 400 12.5px var(--sans); box-shadow: 0 0 0 1px var(--line); }
-.team-page .space-blocks img { border-radius: 0; }
+.team-page .space-blocks img { border-radius:0; }
 .team-page .ti-made, .team-page .join-peek { box-shadow: 0 0 0 1px var(--line); background: none; }
 .team-page .dir-chip { box-shadow: inset 0 0 0 1px var(--line); background: none; }
 
 /* The keys: one sheet, two columns of rows, the keys in grey words at the right. */
 .keys-scrim { display: grid; place-items: center; padding: 24px; }
-.keys { width: min(760px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 26px 30px 30px; border-radius: var(--r); background: var(--paper); box-shadow: var(--sh-3); outline: none; animation: grow-in var(--t-quick) var(--ease); }
+.keys { width: min(760px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 26px 30px 30px; border-radius:var(--r); background: var(--paper); box-shadow: var(--sh-3); outline: none; animation: grow-in var(--t-quick) var(--ease); }
 .keys h2 { font: 700 28px/1 var(--display); letter-spacing: -.035em; margin-bottom: 20px; }
 .keys-cols { columns: 2 300px; column-gap: 36px; }
 .keys section { break-inside: avoid; margin-bottom: 22px; }
@@ -118,7 +118,7 @@
 }
 
 .pal-kinds { display: flex; gap: 4px; padding: 8px 12px; overflow-x: auto; scrollbar-width: none; flex: none; }
-.pal-kinds button { flex: none; height: 28px; padding: 0 11px; border-radius: 999px; font: 500 12.5px var(--sans); color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
+.pal-kinds button { flex: none; height: 28px; padding: 0 11px; border-radius:999px; font: 500 12.5px var(--sans); color: var(--ink2); transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .pal-kinds button:hover { background: var(--fill); color: var(--ink); } } .pal-kinds button.on { background: var(--fill2); color: var(--ink); }
 .focus-top { background: var(--paper); }
 
@@ -172,14 +172,14 @@ img[data-wait] { background-color: var(--fill); background-size: cover; backgrou
 .skeleton.sk-rows .sk-item { grid-template-columns: 44px 1fr; grid-template-rows: auto auto; gap: 6px 12px; align-items: center; } .skeleton.sk-rows .sk-pic { width: 44px; height: 44px; grid-row: span 2; }
 .skeleton .sk-line { height: 11px; width: 72%; } .skeleton .sk-line.short { width: 44%; }
 .sk-app { display: grid; grid-template-rows: auto auto 1fr; place-items: stretch; align-content: start; padding: 14px 64px 0; gap: 0; overflow: hidden; }
-.sk-app .sk-bar { display: flex; gap: 8px; height: 36px; margin-bottom: 64px; } .sk-app .sk-bar i { width: 84px; height: 30px; border-radius: 999px; background: var(--fill); }
+.sk-app .sk-bar { display: flex; gap: 8px; height: 36px; margin-bottom: 64px; } .sk-app .sk-bar i { width: 84px; height: 30px; border-radius:999px; background: var(--fill); }
 .sk-app .sk-head { display: grid; gap: 14px; margin-bottom: 44px; } .sk-app .sk-head i { width: min(420px, 70%); height: 52px; background: var(--fill); } .sk-app .sk-head i.short { width: min(220px, 40%); height: 14px; }
-.sk-app .sk-dock { position: fixed; left: 20px; bottom: 20px; display: flex; gap: 6px; padding: 7px; border-radius: var(--r); background: var(--raised); } .sk-app .sk-dock i { width: 62px; height: 46px; border-radius: var(--r); background: var(--fill); }
+.sk-app .sk-dock { position: fixed; left: 20px; bottom: 20px; display: flex; gap: 6px; padding: 7px; border-radius:var(--r); background: var(--raised); } .sk-app .sk-dock i { width: 62px; height: 46px; border-radius:var(--r); background: var(--fill); }
 @media (max-width: 640px) {
   .sk-app { padding: 12px 16px 0; } .sk-app .sk-bar { margin-bottom: 28px; } .sk-app .sk-bar i { width: 72px; }
   .sk-app .sk-head i { height: 40px; }
   .skeleton.sk-grid, .skeleton.sk-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
-  .sk-app .sk-dock { left: 0; right: 0; bottom: 0; border-radius: 0; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); } .sk-app .sk-dock i { width: 22%; height: 50px; }
+  .sk-app .sk-dock { left: 0; right: 0; bottom: 0; border-radius:0; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); } .sk-app .sk-dock i { width: 22%; height: 50px; }
 }
 img[data-wait][data-tiny] { background-image: var(--tiny); }
 

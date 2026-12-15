@@ -117,7 +117,7 @@ describe('the merely correct screens, raised', () => {
 
   it('Settings chooses how much Ghast does the way the sharing sheet chooses a reach, and on a phone is rows that open pages', () => {
     const css = read('src/renderer/settings.css'), sheets = read('src/renderer/views/sheets.tsx');
-    expect(css).toMatch(/\.set-main \.modes button\.on i \{ background: none; box-shadow: inset 0 0 0 5px var\(--accent\); \}/);
+    expect(css).toMatch(/\.modes button\.on i \{ background: var\(--ink\); box-shadow: inset 0 0 0 1\.5px var\(--ink\), inset 0 0 0 4px var\(--paper\); \}/);
     expect(read('src/renderer/views/share.css')).toMatch(/\.sh-opt\.on \.sh-dot \{ box-shadow: inset 0 0 0 5px var\(--accent\); \}/);
     expect(sheets).toMatch(/matchMedia\('\(max-width: 600px\)'\)/);
     expect(css).toMatch(/\.settings\.phone-sub \.set-main > h1, \.settings\.phone-sub \.set-main > section:not\(\.shown\) \{ display: none; \}/);

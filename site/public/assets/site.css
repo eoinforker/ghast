@@ -1040,7 +1040,7 @@ mark, .gap { padding: 1px 6px; border-radius: var(--r); background: #fff3c2; col
 .gwin-eyes.is-arcs .gw-open { opacity: 0; }
 .gwin-eyes.is-arcs .gw-arcs { opacity: 1; }
 .gwin-eyes ellipse { transform-box: fill-box; transform-origin: center; }
-.motion .gwin-eyes:not(.is-arcs) ellipse { animation: blink 7s infinite; }
+.motion .gwin-eyes:not(.is-arcs) ellipse { animation: blink var(--t-blink) infinite; }
 .motion .gwin:nth-child(2n) .gwin-eyes ellipse { animation-delay: -2.6s; }
 @media (hover: hover) and (pointer: fine) {
   .gwin-hover:hover .gwin-eyes:not(.is-arcs) .gw-open { opacity: 0; }

@@ -144,9 +144,9 @@ describe('service: the profile', () => {
     const explore = (await call('GET', '/')).data as string;
     expect(explore).toContain('Public collections and digital gardens. Everything else stays private.');
     expect(explore).toContain('Collected with Ghast. Free forever, private until published.');
-    expect(explore).toContain('<span class="kind-tag">Garden</span>');
+    expect(explore).toContain('class="cover-card"');
     expect(explore).not.toContain('<span class="kind-tag">Standards</span>');
-    expect(explore).toContain(`<video src="/files/${vidHash}" muted loop playsinline autoplay`);
+    expect(explore).toMatch(new RegExp(`<video src="/files/${vidHash}(#t=0\\.001)?"[^>]*muted loop playsinline autoplay`));
 
     // Profile page: no redundant .prints thumbnail strip in header, Share pill present, inline collection count on Collections tab
     const prof = (await call('GET', '/mira')).data as string;
@@ -171,13 +171,13 @@ describe('service: the profile', () => {
 
     const motionRoom = (await call('GET', '/mira/motion')).data as string;
     expect(motionRoom).not.toContain('<span class="label">Notes</span>');
-    expect(motionRoom).toContain(`<video src="/files/${vidHash}" muted loop playsinline autoplay`);
+    expect(motionRoom).toMatch(new RegExp(`<video src="/files/${vidHash}(#t=0\\.001)?"[^>]*muted loop playsinline autoplay`));
 
     // Item detail page: Open source ↗ CTA and video player controls
     const detail = (await call('GET', '/mira/motion/v1')).data as string;
     expect(detail).toContain('>Open source ↗</a>');
     expect(detail).not.toContain('Open the real thing');
-    expect(detail).toContain(`<video src="/files/${vidHash}" muted loop playsinline autoplay controls`);
+    expect(detail).toMatch(new RegExp(`<video src="/files/${vidHash}(#t=0\\.001)?"[^>]*muted loop playsinline autoplay controls`));
   });
 });
 

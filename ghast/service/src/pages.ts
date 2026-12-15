@@ -441,7 +441,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .prov-list{display:grid;gap:6px}
 .prov-pill{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:background-color var(--t-quick) var(--ease),box-shadow var(--t-quick) var(--ease);min-width:0}
 @media(hover:hover) and (pointer:fine){.prov-pill:hover{background:var(--pill-hover);box-shadow:inset 0 0 0 1px var(--edge)}}
-.prov-thumb,.prov-swatch{flex:none;width:36px;height:36px;border-radius:7px;overflow:hidden}
+.prov-thumb,.prov-swatch{flex:none;width:36px;height:36px;border-radius:var(--r);overflow:hidden}
 .prov-thumb{object-fit:cover;object-position:center;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
 .prov-swatch{display:grid;place-items:center;background:var(--prov-c,var(--pill));color:var(--paper);font:600 13px/1 var(--display);letter-spacing:-.02em}
 .prov-meta{display:grid;gap:2px;min-width:0;flex:1}
@@ -450,7 +450,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g-deep);outline-
 .prov-meta i{font:italic 400 13px/1.3 var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .join-shell{max-width:740px;margin:clamp(12px,3vh,36px) auto 0}
-.join-card{display:grid;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.join-card{display:grid;border-radius:var(--r);background:var(--card);box-shadow:0 0 0 1px var(--line);overflow:hidden}
 .join-art{padding:clamp(14px,2.2vw,22px) clamp(14px,2.2vw,22px) 0}
 .join-art .art{aspect-ratio:16/9}
 .join-art .art.n0{display:grid;place-items:center;grid-template-columns:1fr;grid-template-rows:1fr;background:var(--raised)}
@@ -554,8 +554,7 @@ export function page(s: Site, h: Head, inner: string): string {
     const base = `/${enc(st.handle)}`, q = st.preview ? '?site=1' : '';
     return `<header class="nav nav-site">
   <a class="brand site-brand" href="${base}${q}">${esc(st.name)}</a>
-  <nav class="links" aria-label="Ghast">
-    <a href="/explore">Explore</a>${s.app ? `
+  <nav class="links" aria-label="Ghast">${s.app ? `
     <a href="/app/${h.open ? `#${esc(h.open)}` : ''}">Open Ghast</a>` : ''}
   </nav>
 </header>`;
@@ -826,7 +825,7 @@ const EXPLORE_CSS = `
 .ex-pub-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
 .ex-pub-card{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:var(--r);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease)}
 @media(hover:hover) and (pointer:fine){.ex-pub-card:hover{box-shadow:inset 0 0 0 1px var(--ink2)}}
-.ex-pub-thumb{width:52px;height:52px;border-radius:7px;overflow:hidden;flex:none;background:var(--pill);display:grid;place-items:center;color:var(--ink3)}
+.ex-pub-thumb{width:52px;height:52px;border-radius:var(--r);overflow:hidden;flex:none;background:var(--pill);display:grid;place-items:center;color:var(--ink3)}
 .ex-pub-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ex-pub-thumb img[hidden],.ex-tslice img[hidden],.ex-person-av img[hidden]{display:none}
 .ex-arena-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
@@ -845,7 +844,7 @@ const EXPLORE_CSS = `
 .ex-masonry{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;align-items:start;margin-top:26px;transition:opacity var(--t-quick) var(--ease)}
 .ex-masonry.busy{opacity:.58;pointer-events:none}
 .ex-col{display:flex;flex-direction:column;gap:24px;min-width:0}
-.ex-skel{border-radius:3px;width:100%;background:linear-gradient(100deg,var(--raised) 28%,color-mix(in srgb,var(--ink) 7%,var(--raised)) 50%,var(--raised) 72%);background-size:220% 100%;animation:ex-shimmer 1.35s linear infinite;box-shadow:inset 0 0 0 1px var(--line)}
+.ex-skel{border-radius:var(--r);width:100%;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
 @media(prefers-reduced-motion:reduce){.ex-progress::after,.ex-skel{animation:none}}
 .ex-card{--r:3px;position:relative;display:block;border-radius:var(--r);overflow:hidden;background:var(--raised);cursor:pointer;min-width:0}
 .ex-card[hidden]{display:none!important}
@@ -917,7 +916,7 @@ const EXPLORE_CSS = `
 .ex-keep{height:36px;padding:0 12px;font-size:12.5px;top:8px;right:8px}
 }
 @media(hover:none),(pointer:coarse){
-.ex-keep{top:8px;right:8px;width:36px;height:36px;padding:0;gap:0;border-radius:50%;background:rgba(15,15,14,.56);color:#fff;font-size:19px;opacity:.9;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ex-keep{top:8px;right:8px;width:36px;height:36px;padding:0;gap:0;border-radius:50%;background:rgba(15,15,14,.56);color:#fff;font-size:19px;opacity:.9}
 .ex-keep::after{content:"";position:absolute;inset:-4px}
 .ex-keep-txt{display:none}
 }
