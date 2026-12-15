@@ -29,6 +29,11 @@ Capture images, video, notes, voice notes, or rich links in one tap, with an opt
 
 Everything lives as plain files on your own computer. There are no feeds, no follower counts, no likes, and no ads. An optional account adds private sync across devices and lets you publish rooms or a standalone personal garden on the web. Open source under the MIT licence.
 
+**Why people switch:** the library on your own disk has no limit and costs nothing; 10 GB syncs
+free, and storage beyond that is billed at cost with the price shown first. Every capture can carry
+one line about why, and those lines become your own standards. Nothing is held back for a paid plan,
+and nothing is counted on your page.
+
 ## What you get
 
 | Surface | What it does |
@@ -42,17 +47,29 @@ Everything lives as plain files on your own computer. There are no feeds, no fol
 | **Design memory (MCP)** | Connect Claude Code, Cursor, or any MCP client to your standards and cited captures — local or over HTTPS, with revocable tokens and a read log. |
 | **Import & own** | Bring in public Are.na channels or any local folder (preserving original dates). Export plain files or a standalone HTML garden anytime. |
 
+## Against what people use now
+
+| | Are.na | Cosmos | Pinterest | Ghast |
+|---|---|---|---|---|
+| The model | Channels of blocks | Clusters of images | Boards and a feed | Collections, each capture with its why |
+| The reason kept | Caption | None | None | One line, per capture, distilled into standards |
+| Where it lives | Their server | Their server | Their server | Plain files on your disk, synced if you want |
+| Publishing | Channel page, RSS | Cluster page | Profile | Room, garden, standards page, RSS/JSON, embed, static export |
+| For your tools | Public API | GraphQL | None | MCP, with tokens you can revoke and a read log |
+| What it costs | Free / paid | Free / subscription | Ads | Free; storage beyond 10 GB at cost |
+
 ## Themes and surfaces
 
 Four distinct paper stocks — **Light** (gallery white & emerald), **Dark** (obsidian & mint), **Dusk** (twilight slate & warm amber), and **Dawn** (archival linen & terracotta) — plus **System** and restrained custom paper/accent tuning locked to WCAG AA contrast.
 
 | | |
 |---|---|
-| ![Dark](ghast/docs/dark.png) | ![Dusk](ghast/docs/dusk.png) |
-| ![Dawn](ghast/docs/dawn.png) | ![Standards](ghast/docs/standards.png) |
-| ![Onboarding](ghast/docs/onboarding-you.png) | ![What do you make](ghast/docs/onboarding-make.png) |
-| ![The gate](ghast/docs/gate-light.png) | ![Explore](ghast/docs/explore-light.png) |
-| ![Web gate with live themes](ghast/docs/signin.png) | ![Streamlined settings](ghast/docs/settings.png) |
+| ![Explore, light](ghast/docs/explore-light.png) | ![Explore, dark](ghast/docs/explore-dark.png) |
+| ![Explore on a phone](ghast/docs/explore-phone.png) | ![The gate](ghast/docs/gate-light.png) |
+| ![A project in the light paper](ghast/docs/project.png) | ![Dark](ghast/docs/dark.png) |
+| ![Dusk](ghast/docs/dusk.png) | ![Dawn](ghast/docs/dawn.png) |
+| ![Standards](ghast/docs/standards.png) | ![Onboarding](ghast/docs/onboarding-you.png) |
+| ![What do you make](ghast/docs/onboarding-make.png) | ![Streamlined settings](ghast/docs/settings.png) |
 
 ## Personal garden
 
@@ -83,6 +100,12 @@ Available for macOS, Windows, Linux, the web, and Android (including native shar
 | [`docs/`](docs) | Field research and design notes. |
 
 The craft and architecture rules live with the app: [`ghast/docs/TASTE.md`](ghast/docs/TASTE.md), [`BRAND.md`](ghast/docs/BRAND.md), [`MOTION.md`](ghast/docs/MOTION.md), and [`ARCHITECTURE.md`](ghast/docs/ARCHITECTURE.md).
+
+The market work sits beside them: [`MARKET.md`](ghast/docs/MARKET.md) (the proposition, the
+comparison, what makes it memorable), [`COMPETITIVE.md`](ghast/docs/COMPETITIVE.md) (what the
+shipped Are.na, Cosmos and Pinterest apps can do and how we answer it), [`SURFACES.md`](ghast/docs/SURFACES.md)
+(every screen, motion and asset, judged against the best reference), and
+[`COMPARISON.md`](ghast/docs/COMPARISON.md) (the same screens side by side).
 
 ### Run it
 
