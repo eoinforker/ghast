@@ -1,7 +1,7 @@
 <div align="center">
   <img src="ghast/assets/icon-256.png" alt="The Ghast mark: a quiet white ghost silhouette on a deep ink tile" width="72" height="72" />
   <h1>ghast</h1>
-  <p><strong>Keep why you made it that way.</strong></p>
+  <p><strong>Keep why you designed it that way.</strong></p>
   <p>Save the work, notes, and references you care about with one line about why.<br />Over time those lines add up to your own standards, a personal digital garden, and a design memory your agents can read.</p>
   <p>
     <a href="#what-it-is">What it is</a> &middot;
