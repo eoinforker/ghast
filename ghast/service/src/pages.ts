@@ -791,7 +791,7 @@ const EXPLORE_CSS = `
 .ex-loupe-hex{font:400 12.5px/1 var(--mono);color:var(--ink2);flex:1}
 .ex-loupe-apply{height:30px;padding:0 12px;border:0;border-radius:999px;background:var(--pill);color:var(--ink);font:500 12.5px/1 var(--sans);cursor:pointer;transition:background-color var(--t-quick) var(--ease)}
 @media(hover:hover) and (pointer:fine){.ex-loupe-apply:hover{background:var(--pill-hover)}}
-.ex-topics{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0}
+.ex-topics{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 0;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
 .ex-topics::-webkit-scrollbar{display:none}
 .ex-topic{flex:none;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:var(--ink2);font:500 14.5px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:background-color var(--t-quick) var(--ease-swap),color var(--t-quick) var(--ease-swap)}
 .ex-topic[aria-pressed="true"]{background:var(--ink);color:var(--paper)}

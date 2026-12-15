@@ -33,9 +33,11 @@ Everything lives as plain files on your own computer. There are no feeds, no fol
 
 | Surface | What it does |
 |---|---|
-| **Blocks & whys** | Save pictures, video, notes, files, or click-to-play links (YouTube, Vimeo, Figma, Spotify, articles, and more) in one tap. Write a why in the moment or during a quiet weekly look-back. |
+| **Blocks & whys** | Save pictures, video, notes, files, or click-to-play links (YouTube, Vimeo, Figma, Spotify, articles, and more) in one tap, or hand a link in from outside with `ghast://save?url=…&why=…`. Write a why in the moment or during a quiet weekly look-back. |
 | **Standards** | Automatically distilled from your own captures and reasons — per project and across your whole library. No questionnaire, no template. |
 | **Digital garden** | Grow notes across `Seed`, `Growing`, and `Evergreen` stages with `[[Title]]` bidirectional links, a gallery Index, and an architectural studio Map. |
+| **Notes on published work** | A signed-in person leaves one line under a published collection, with their handle, and no counts. Plain forms, no scripts. |
+| **Slides** | Any collection as one capture at a time, at its own shape, the why under it, arrows to move. |
 | **Standalone personal site** | Turn your public profile into your own quiet site (`Name · Rooms · Garden · Feed`) with readable essay pages, drop-in room embeds, and one-click static `garden.html` export. |
 | **Design memory (MCP)** | Connect Claude Code, Cursor, or any MCP client to your standards and cited captures — local or over HTTPS, with revocable tokens and a read log. |
 | **Import & own** | Bring in public Are.na channels or any local folder (preserving original dates). Export plain files or a standalone HTML garden anytime. |
@@ -49,6 +51,7 @@ Four distinct paper stocks — **Light** (gallery white & emerald), **Dark** (ob
 | ![Dark](ghast/docs/dark.png) | ![Dusk](ghast/docs/dusk.png) |
 | ![Dawn](ghast/docs/dawn.png) | ![Standards](ghast/docs/standards.png) |
 | ![Onboarding](ghast/docs/onboarding-you.png) | ![What do you make](ghast/docs/onboarding-make.png) |
+| ![The gate](ghast/docs/gate-light.png) | ![Explore](ghast/docs/explore-light.png) |
 | ![Web gate with live themes](ghast/docs/signin.png) | ![Streamlined settings](ghast/docs/settings.png) |
 
 ## Personal garden
