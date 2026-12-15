@@ -157,7 +157,7 @@ describe('Published Board as a public garden', () => {
     const migrations = readMigrations(path.join(__dirname, '..', 'service', 'migrations'));
     const db = sqliteDB(':memory:', '');
     expect(await migrate(db, migrations.filter(m => m.id < '0010'))).toContain('0009_standards');
-    expect(await migrate(db, migrations)).toEqual(['0010_board']);
+    expect(await migrate(db, migrations)).toEqual(['0010_board', '0011_critique']);
     const cols = (await db.prepare('PRAGMA table_info(rooms)').all<{ name: string }>()).results.map(c => c.name);
     expect(cols).toContain('board');
   });

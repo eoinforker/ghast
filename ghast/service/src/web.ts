@@ -205,6 +205,13 @@ export function withWeb(inner: (req: Request) => Promise<Response>, o: WebOption
       if (r.status === 401) return go(`/app/?then=${encodeURIComponent(to)}`, { 'set-cookie': dropCookie });
       return r.ok ? go(`${to.split('?')[0]}?kept=1`) : no(r.status, r.error);
     }
+    if (what === 'critique') {
+      const handle = f.get('handle') ?? '', slug = f.get('slug') ?? '';
+      if (!/^[\w-]{1,40}$/.test(handle) || !/^[\w-]{1,60}$/.test(slug)) return no(400, 'That room can’t be noted.');
+      const { res, data } = await call(req, token, 'POST', '/api/critique', { handle, slug, body: (f.get('body') ?? '').slice(0, 600) });
+      if (res.status === 401) return go(`/app/?then=${encodeURIComponent(to)}`, { 'set-cookie': dropCookie });
+      return res.ok ? go(`${to.split('#')[0]}#notes`) : no(res.status, data.error ?? 'That note couldn’t be added.');
+    }
     if (what === 'join') {
       if (!/^gcol_[\w-]{43}$/.test(joinTok)) return no(400, 'That invite link is not valid.');
       const { res, data } = await call(req, token, 'POST', `/api/join/${joinTok}`, {});

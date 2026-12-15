@@ -25,7 +25,7 @@ import { cancelArena, importArena } from './arena';
 import { Sync } from './sync';
 import { Updates } from './update';
 import { aiOf, keeping, sealStored, sealed } from './vault';
-import { linkInArgs, linkRoute, parseLink, updateRow } from '../core/update';
+import { SaveLink, linkInArgs, linkRoute, parseLink, parseSaveLink, updateRow } from '../core/update';
 import { cleanAppearance, cleanCustomTheme, schemeOf, themeFor } from '../core/look';
 import { groupFolder } from '../core/folders';
 import { enrichLink } from './embed';
@@ -84,11 +84,23 @@ let lastLook = 0;
 
 if (!testing && !app.requestSingleInstanceLock()) app.quit();
 // Windows and Linux hand a ghast:// link to a second launch; macOS sends open-url, sometimes before Ghast is ready.
-app.on('second-instance', (_e, argv) => { const link = linkInArgs(argv); showMain(link ? linkRoute(link) : undefined); });
+app.on('second-instance', (_e, argv) => {
+  const handed = argv.find(a => typeof a === 'string' && /^ghast:\/\//i.test(a));
+  if (!handed || !openLink(handed)) showMain();
+});
+/** A save handed over before the archive was ready waits here, not on the screen. */
+let pendingSave: SaveLink | undefined;
 let pendingRoute: string | undefined = (l => l ? linkRoute(l) : undefined)(linkInArgs(process.argv));
 app.on('open-url', (e, url) => { e.preventDefault(); openLink(url); });
 /** A public room or person, opened from outside. Anything that isn't exactly that is ignored. */
 function openLink(url: string) {
+  // ghast://save?url=… keeps a link from outside: the extension, a Shortcut or another app.
+  const save = parseSaveLink(url);
+  if (save) {
+    if (app.isReady() && archive && capture) { showMain(); capture.saveFromLink(save.url, save.why).catch(() => {}); }
+    else pendingSave = save;
+    return true;
+  }
   const link = parseLink(url);
   if (!link) return false;
   if (app.isReady() && archive) showMain(linkRoute(link)); else pendingRoute = linkRoute(link);
@@ -178,6 +190,7 @@ app.whenReady().then(() => {
   island.preload = preload;
   island.target = () => ({ file: rendererFile, hash: 'island' });
   capture = new Capture(archive, front, island);
+  if (pendingSave) { const p = pendingSave; pendingSave = undefined; capture.saveFromLink(p.url, p.why).catch(() => {}); }
   capture.preload = preload;
   capture.onRendererURL = hash => ({ file: rendererFile, hash });
   sources = new Sources(archive, front, capture, island);

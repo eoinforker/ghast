@@ -12,6 +12,7 @@ import { Canvas, bounds as boardBounds, pxOf } from '../../src/core/board';
 import type { GrowthStage, ProfileFont } from '../../src/core/types';
 import type { BlockView, GardenBlock, GardenRef, KeptBlock, Profile, PublicBlock, PublicRoom } from './app';
 import type { DiscoveryItem, DiscoveryResponse, ProvenanceGarden, StaffGardenMeta } from './discover';
+import type { Critique } from './critique';
 import { WORK_CSS, workSection } from './process';
 
 export type { ProvenanceGarden };
@@ -533,6 +534,19 @@ main{padding:20px 14px 0}
 .lb-main{padding:14px 14px 32px;gap:16px}}
 @media(pointer:coarse){.lb-nav .pill.round{width:44px;height:44px}}
 /* These pages only fade and change colour, in the tokens above; nothing travels, so reduced motion has nothing to stop. */
+.notes{margin-top:clamp(40px,6vw,72px);max-width:46em}
+.notes h2{font:600 15px/1.2 var(--sans);color:var(--ink);margin-bottom:12px}
+.notes-list{display:grid;gap:16px}
+.notes-list li{display:grid;gap:3px}
+.notes-list li p{font:400 15px/1.5 var(--sans);color:var(--ink2);overflow-wrap:anywhere}
+.notes-list li small{font:400 12.5px/1.3 var(--sans);color:var(--ink3)}
+.notes-empty{font:400 14px/1.4 var(--sans);color:var(--ink3)}
+.notes-form{display:grid;gap:8px;margin-top:18px;max-width:34em}
+.notes-form textarea{width:100%;padding:10px 12px;border:0;border-radius:var(--r);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font:400 14.5px/1.4 var(--sans);color:var(--ink);resize:vertical}
+.notes-form textarea:focus{outline:none;box-shadow:inset 0 0 0 1px var(--ink3)}
+.notes-form .pill{justify-self:start}
+.notes-signin{font:400 14px/1.4 var(--sans);color:var(--ink3)}
+.notes-signin a{color:var(--ink);font-weight:500;text-decoration:none}
 @media print{.nav,.foot-main,.step,.turn,.pub-dock,.pb-bar,.lb,.lb-open,.blk-keep,.why-veil,.share-pop{display:none}}
 `;
 
@@ -2232,6 +2246,7 @@ export function roomPage(
   kept = false,
   provenance?: Record<string, ProvenanceGarden[]>,
   collaborators?: CollabMember[],
+  critiques: Critique[] = [],
 ): string {
   const path = roomPath(r), list = r.blocks ?? [], cover = list.find(b => b.file && !b.mediaType?.startsWith('video/'));
   const isSite = !!s.standalone, preview = !!s.sitePreview;
@@ -2289,13 +2304,22 @@ export function roomPage(
     : cover
       ? { src: `/files/${cover.file}`, w: cover.w, h: cover.h, alt: cover.title || r.title }
       : { src: `${path}/og.png`, w: 1200, h: 630, alt: r.title };
+  const notesMarkup = `<section class="notes" id="notes" aria-label="Notes on ${esc(r.title)}">
+<h2>Notes</h2>
+${critiques.length
+    ? `<ul class="notes-list">${critiques.map(c => `<li><p>${esc(c.body)}</p><small><a href="${link(`/${enc(c.handle)}`)}">@${esc(c.handle)}</a> · ${esc(day(c.at))}</small></li>`).join('')}</ul>`
+    : '<p class="notes-empty">No notes yet.</p>'}
+${s.me
+    ? `<form class="notes-form" method="post" action="/web/critique"><input type="hidden" name="csrf" value="${esc(s.me.csrf)}"><input type="hidden" name="handle" value="${esc(r.handle)}"><input type="hidden" name="slug" value="${esc(r.slug)}"><input type="hidden" name="back" value="${esc(path)}"><label class="label" for="note-body">Add a note</label><textarea id="note-body" name="body" maxlength="600" rows="2" placeholder="One line on this work"></textarea><button class="pill ink">Add note</button></form>`
+    : `<p class="notes-signin"><a href="/app/?then=${encodeURIComponent(path)}">Sign in</a> to add a note.</p>`}
+</section>`;
   return page(s, { title: isSite ? `${r.title} · ${r.name}` : `${r.title} · ${r.name} · Ghast`, desc: r.note || `${count(r.count, 'item')} curated by ${r.name} on Ghast.`, path, feed: { base: `${path}/feed`, title: `${r.title} · ${r.name}` },
     image: ogImage,
     foot: `<li><a href="/report${path}" rel="nofollow">Report</a></li>`, open: `room/${r.handle}/${r.slug}`,
     standalone: isSite ? { handle: r.handle, name: r.name, preview, here: 'rooms' } : undefined },
     `<div class="top top-room">${hero(r, `<span class="by"><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> · ${r.what === 'project' ? 'garden' : 'collection'}${collabChip}</span><h1>${esc(r.title)}</h1>`, [])}${r.note ? `<p class="words">${esc(r.note)}</p>` : ''}
 <div class="pub-bar"><div class="facts"><div><span class="label">By</span><b><a href="${link(`/${enc(r.handle)}`)}">${esc(r.name)}</a> <small>@${esc(r.handle)}</small></b></div>${collabOthers.length ? `<div><span class="label">Collectors</span><b>${collabOthers.length + 1}</b></div>` : ''}<div><span class="label">Items</span><b>${r.count}</b></div>${whyCount ? `<div><span class="label">Notes</span><b>${whyCount}</b></div>` : ''}<div><span class="label">Updated</span><b>${esc(day(r.updatedAt))}</b></div></div><div class="pf-acts">${viewSwitch}${shareRoomBtn}</div></div>${keptNotice}</div>
-${body}${dock}${lightboxes}${shareRoomModal}`);
+${body}${notesMarkup}${dock}${lightboxes}${shareRoomModal}`);
 }
 
 /**

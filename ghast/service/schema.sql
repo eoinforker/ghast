@@ -127,5 +127,9 @@ CREATE TABLE IF NOT EXISTS team_sso_links (
   PRIMARY KEY (team_id, user_id)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS team_sso_subject ON team_sso_links (team_id, subject);
+CREATE TABLE IF NOT EXISTS critiques (
+  id TEXT PRIMARY KEY, room_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS critiques_room ON critiques (room_id, at DESC);
 CREATE TABLE IF NOT EXISTS _migrations (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL);
-INSERT OR IGNORE INTO _migrations (id, applied_at) VALUES ('0001_init', 'schema.sql'), ('0002_hardening', 'schema.sql'), ('0003_gone', 'schema.sql'), ('0004_sync', 'schema.sql'), ('0005_profiles', 'schema.sql'), ('0006_memory', 'schema.sql'), ('0007_process', 'schema.sql'), ('0008_teams', 'schema.sql'), ('0009_standards', 'schema.sql'), ('0010_board', 'schema.sql');
+INSERT OR IGNORE INTO _migrations (id, applied_at) VALUES ('0001_init', 'schema.sql'), ('0002_hardening', 'schema.sql'), ('0003_gone', 'schema.sql'), ('0004_sync', 'schema.sql'), ('0005_profiles', 'schema.sql'), ('0006_memory', 'schema.sql'), ('0007_process', 'schema.sql'), ('0008_teams', 'schema.sql'), ('0009_standards', 'schema.sql'), ('0010_board', 'schema.sql'), ('0011_critique', 'schema.sql');

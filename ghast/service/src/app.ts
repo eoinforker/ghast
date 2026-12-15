@@ -16,6 +16,7 @@ import { createMemory } from './memory';
 import { createTeams } from './teams';
 import { createCollab } from './collab';
 import { createProvenance } from './provenance';
+import { Critique, cleanCritique } from './critique';
 import { BILLING, PLANS, teamLimits } from '../../src/core/plans';
 import { createAttest, receiptOf as receiptOfRow } from './attest';
 import { Process, ProcessMarks, VerifyView, WorkItem, badgeSVG, embedPage, processJSON, processPage, verifyPage, workItem } from './process';
@@ -150,6 +151,8 @@ export const RATES = {
   teamUser: [3000, 3600], teamInvite: [60, 3600], teamJoin: [60, 3600],
   // Are.na, passed through for the web app's import (arena.ts): its pages and pictures, per account and per caller.
   arenaUser: [3000, 3600], arenaIP: [6000, 3600],
+  // Notes on public rooms: a person's own budget, so a conversation can't be flooded.
+  critiqueUser: [60, 3600],
   // A pasted link read as the thing itself (embed.ts), per account and per caller.
   embedUser: [600, 3600], embedIP: [1200, 3600],
   // Collaborative collections and cross-garden provenance.
@@ -656,6 +659,10 @@ export function createApp(env: Env, opts: Options = {}) {
   async function roomWithId(handle: string, slug: string, page?: Page): Promise<{ room: PublicRoom; rid: string } | null> {
     const { rooms: [r], ids: [rid] } = await roomsOf(['u.handle = ?', 'r.slug = ?'], [handle, slug], { limit: 1 });
     return r ? { room: await withBlocks(r, rid, page), rid } : null;
+  }
+  /** The notes on a room, newest first, with who said them. */
+  async function critiquesFor(rid: string): Promise<Critique[]> {
+    return many<Critique>('SELECT c.id, c.body, c.at, u.handle, u.name FROM critiques c JOIN users u ON u.id = c.user_id WHERE c.room_id = ? ORDER BY c.at DESC LIMIT 60', rid);
   }
   /** A room and its blocks: all of them, or with a page, that many after the cursor. */
   async function room(handle: string, slug: string, page?: Page): Promise<PublicRoom | null> {
@@ -1185,6 +1192,23 @@ export function createApp(env: Env, opts: Options = {}) {
       await db.batch([db.prepare('UPDATE users SET pass = ? WHERE id = ?').bind(await hashPassword(password(p.password)), user.id), db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id), memory.revokeAll(user.id, iso()), teams.revokeAll(user.id, iso())]);
       return json(await session(user));
     }
+    // A note on someone's public room: one line, from a signed-in person, kept apart from the work.
+    if (a === 'critique' && m === 'POST' && !b) {
+      const user = await need(req), p = await body(req);
+      const handle = clip(p.handle, 40).trim().toLowerCase(), slug = clip(p.slug, 60).trim().toLowerCase();
+      const found = /^[\w-]{1,40}$/.test(handle) && /^[\w-]{1,60}$/.test(slug) ? await roomWithId(handle, slug) : null;
+      if (!found) return fail(404, 'That room isn’t public.');
+      const said = cleanCritique(p.body);
+      if (!said) fail(400, 'Write one line first.');
+      await hit(req, 'critiqueUser', user.id);
+      await run('INSERT INTO critiques (id, room_id, user_id, body, at) VALUES (?, ?, ?, ?, ?)', id(), found.rid, user.id, said, iso());
+      return json({ ok: true, body: said });
+    }
+    if (a === 'critique' && m === 'GET' && b && c && !d) {
+      const found = await roomWithId(clip(b, 40).trim().toLowerCase(), clip(c, 60).trim().toLowerCase());
+      if (!found) return fail(404, 'That room isn’t public.');
+      return json({ critiques: await critiquesFor(found.rid) }, 200, { 'cache-control': CACHE.page });
+    }
     if ((a === 'me' || (a === 'profile' && (m === 'GET' || m === 'PATCH' || m === 'PUT'))) && !b) {
       const user = await need(req);
       if (m === 'PATCH' || m === 'PUT') {
@@ -1544,13 +1568,14 @@ export function createApp(env: Env, opts: Options = {}) {
       const found = await roomWithId(parts[0], parts[1]);
       if (found?.room.what === 'standards') { const doc = await standardsByAddress(parts[0], parts[1]); if (doc) return html(standardsPage(s, found.room, doc)); }
       if (!found) return missing(parts[0], parts[1]);
-      const [owner, collaborators, provMap] = await Promise.all([
+      const [owner, collaborators, provMap, critiques] = await Promise.all([
         sitePreview ? Promise.resolve(null) : one<User>('SELECT * FROM users WHERE handle = ?', found.room.handle),
         collab.collaboratorsForRoom(found.rid),
         provenance.forRoom(found.rid, found.room.handle, found.room.slug, found.room.blocks ?? []),
+        critiquesFor(found.rid),
       ]);
       const vm = url.searchParams.get('view');
-      return html(roomPage(siteFor(mine, !!owner?.site_mode), found.room, vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined, url.searchParams.has('kept'), provMap, collaborators), 200, !!me);
+      return html(roomPage(siteFor(mine, !!owner?.site_mode), found.room, vm === 'grid' ? 'grid' : vm === 'board' ? 'board' : undefined, url.searchParams.has('kept'), provMap, collaborators, critiques), 200, !!me);
     }
     if (parts.length === 3 && parts[2] === 'og.png') {
       const found = await roomWithId(parts[0], parts[1]);

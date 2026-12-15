@@ -87,6 +87,29 @@ export function parseLink(raw: string): Link | null {
   return slug !== undefined && SLUG.test(slug) ? { at: 'room', handle, slug } : null;
 }
 
+/** A link handed to Ghast by another app: its address, and the why that came with it. */
+export interface SaveLink { url: string; why?: string }
+
+/**
+ * Reads ghast://save?url=<http(s) address>&why=<one line>. The browser
+ * extension, a Shortcut or any other app can keep a link without opening
+ * Ghast first. Only a web address is kept, so a link can never smuggle a
+ * file: or javascript: scheme into the archive.
+ */
+export function parseSaveLink(raw: string): SaveLink | null {
+  if (typeof raw !== 'string' || raw.length > 2000) return null;
+  if (!/^ghast:\/\/save\?/i.test(raw.trim())) return null;
+  let link: URL;
+  try { link = new URL(raw.trim()); } catch { return null; }
+  const url = (link.searchParams.get('url') ?? '').trim();
+  if (!url || url.length > 1500) return null;
+  let at: URL;
+  try { at = new URL(url); } catch { return null; }
+  if (at.protocol !== 'http:' && at.protocol !== 'https:') return null;
+  const why = (link.searchParams.get('why') ?? '').trim().slice(0, 280);
+  return why ? { url, why } : { url };
+}
+
 /** A link as the route the window understands, and back. */
 export const linkRoute = (l: Link) => l.at === 'room' ? `room/${l.handle}/${l.slug}` : `person/${l.handle}`;
 export const routeLink = (route: string): Link | null => /^(room|person)\//.test(route) ? parseLink(`ghast://${route}`) : null;

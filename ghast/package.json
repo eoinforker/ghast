@@ -1,7 +1,7 @@
 {
   "name": "ghast",
   "productName": "Ghast",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Local-first archive, digital garden, and design memory for what you make and collect.",
   "main": "dist/main.js",
   "desktopName": "ghast.desktop",

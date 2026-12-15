@@ -38,6 +38,7 @@ import { inviteToken } from '../core/teams';
 import { CollabJoinSheet, CollabView, collabInviteToken } from './views/collab';
 import { Board } from './views/board';
 import { Timeline } from './views/timeline';
+import { Slides } from './views/slides';
 import { LibHead, MoreIcon, ProjectHead } from './views/head';
 import { YouMenu } from './views/you';
 import { SORTS, TYPES, applyFilter, filterLabel, typeCounts } from '../core/filter';
@@ -46,10 +47,10 @@ import { APPEARANCES, applyLook, themeFor } from '../core/look';
 import { projectWhys } from '../core/why';
 import { installNativeShareListener, nativeHaptic, syncNativeStatusBar } from './native-bridge';
 
-type Tab = 'blocks' | 'board' | 'timeline';
+type Tab = 'blocks' | 'board' | 'timeline' | 'slides';
 /** Every collection has three primary views: Grid, Board, and Timeline. */
-const TABS: { id: Tab; name: string }[] = [{ id: 'blocks', name: 'Grid' }, { id: 'board', name: 'Board' }, { id: 'timeline', name: 'Timeline' }];
-const VIEWS: Tab[] = ['blocks', 'board', 'timeline'];
+const TABS: { id: Tab; name: string }[] = [{ id: 'blocks', name: 'Grid' }, { id: 'board', name: 'Board' }, { id: 'timeline', name: 'Timeline' }, { id: 'slides', name: 'Slides' }];
+const VIEWS: Tab[] = ['blocks', 'board', 'timeline', 'slides'];
 /** Legacy tab aliases that fold cleanly back into Grid or Board. */
 const WAS: Record<string, Tab> = { themes: 'board', references: 'blocks', items: 'blocks', grid: 'blocks' };
 const tabOf = (v: string): Tab => (VIEWS as string[]).includes(v) ? v as Tab : WAS[v] ?? 'blocks';
@@ -1292,6 +1293,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
               onThemes={() => setTab('board')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'board' && <Board project={current} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} saved={state.themes[current]} onOpen={openEntry} onMenu={openMenu} did={did} toast={toast} phone={phone} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
+            {tab === 'slides' && <Slides entries={entries} onOpen={openEntry} />}
           </div>
         )}
       </main>

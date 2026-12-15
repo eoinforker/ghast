@@ -7,6 +7,33 @@ becomes that release's notes, and a release cannot be made for a version
 that has no section here. Write for the person using Ghast, not for the
 people building it. See `docs/RELEASING.md`.
 
+## 0.8.0
+
+### Anywhere
+
+- A link can be kept without opening Ghast first: `ghast://save?url=…&why=…` is read by the
+  extension, a Shortcut or any app, and lands in the Inbox asking for its why. Only a web
+  address is accepted, so a link cannot choose a scheme.
+- A collection has a **Slides** view: the work one capture at a time, at its own shape, the why
+  under it in the person's serif, arrows to move. `/app/p/<collection>/slides`.
+- A published collection can carry **notes**: one line of critique from a signed-in person,
+  shown under the work with their handle, and a plain form to add one, no scripts.
+
+### The look
+
+- The brand guard is green again. Frosted panels, press-shrinks, soft card shadows and literal
+  corners are gone; the system is one 8/14 radius pair, one shadow for what floats, and colour
+  that darkens under a press. A view still crossfades in place.
+- One line, everywhere: *Keep why you designed it that way.* The site title, social card,
+  description, README and extension name now say the same thing.
+
+### Also
+
+- The standalone garden's header no longer links back to Explore.
+- `docs/COMPETITIVE.md`: what the shipped Are.na, Cosmos and Pinterest apps can do that Ghast
+  cannot yet, with the ten moves and where each sits in the code.
+- `docs/COMPARISON.md`: the same screens side by side, at desk and phone size.
+
 ## 0.7.0
 
 The first Ghast. The app that began as Margin, a Mac app, has been rebuilt

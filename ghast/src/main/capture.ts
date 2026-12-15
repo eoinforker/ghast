@@ -177,6 +177,19 @@ export class Capture {
     if (!figma) this.previewPage(e.id, url).catch(() => {});
   }
 
+  /** A link handed in by ghast://save, from the extension, a Shortcut or another app. */
+  async saveFromLink(url: string, why?: string) {
+    const front: Front = { app: 'Link', title: '', url, at: Date.now() };
+    const e = this.base('link', front, 'manual');
+    e.link = url;
+    try { e.label = new URL(url).hostname.replace(/^www\./, ''); } catch { /* keep the address */ }
+    if (why) e.rationale = why;
+    this.archive.add(e);
+    this.afterCapture(e);
+    this.previewPage(e.id, url).catch(() => {});
+    return e;
+  }
+
   /** Loads the page out of sight and keeps a picture of it and its title. */
   async previewPage(id: string, url: string) {
     const win = new BrowserWindow({ show: false, width: 1280, height: 800, webPreferences: { sandbox: true, partition: 'ghast-preview', backgroundThrottling: false } });

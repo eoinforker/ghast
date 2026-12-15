@@ -1,0 +1,51 @@
+/* Slides: a project one capture at a time. The work at its own shape on the paper, the why
+   under it in the person's serif, the count quiet. Nothing moves but the crossfade. */
+.slides {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s4);
+  padding: var(--s5) var(--s6) var(--s4);
+  min-height: 0;
+  height: 100%;
+}
+.slide {
+  margin: 0;
+  display: grid;
+  gap: var(--s4);
+  justify-items: center;
+  align-content: center;
+  min-height: 0;
+  animation: fade-in var(--t-gentle) var(--ease);
+}
+.slide-work { display: grid; place-items: center; max-width: 100%; min-height: 0; cursor: zoom-in; }
+.slide-work img,
+.slide-work video { max-width: 100%; max-height: calc(100vh - 260px); width: auto; height: auto; border-radius: 0; }
+.slide-words {
+  max-width: 34em;
+  padding: var(--s5);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: italic 400 clamp(19px, 2vw, 25px)/1.45 var(--serif);
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.slide figcaption { display: grid; gap: 4px; max-width: 46em; text-align: center; }
+.slide figcaption b { font: 500 13.5px/1.3 var(--sans); color: var(--ink); }
+.slide figcaption em { font: italic 400 clamp(17px, 1.7vw, 21px)/1.4 var(--serif); color: var(--ink2); }
+.slide-nav { display: flex; align-items: center; justify-content: center; gap: var(--s3); }
+.slide-step {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+  transition: background var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+.slide-step:disabled { color: var(--ink3); }
+@media (hover: hover) and (pointer: fine) { .slide-step:not(:disabled):hover { background: var(--fill2); } }
+.slide-count { font: 400 12.5px/1 var(--sans); color: var(--ink3); font-variant-numeric: tabular-nums; }
+.slides-empty { display: grid; place-content: center; padding: var(--s6); color: var(--ink2); }
+@media (max-width: 620px) {
+  .slides { padding: var(--s4) var(--s3) var(--s3); }
+  .slide-work img, .slide-work video { max-height: calc(100vh - 320px); }
+}
