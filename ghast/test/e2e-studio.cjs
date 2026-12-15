@@ -43,7 +43,7 @@ async function until(what, fn, ms = 8000) {
   await win.waitForSelector('.app');
   await win.waitForSelector('.fr'); await win.keyboard.press('Escape');
   await win.waitForSelector('.topbar');
-  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
+  await win.locator('.topbar .proj-switch').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await win.locator('.channel .block:has(img)').nth(2).click(); await win.waitForSelector('.zoomer img');
   const before = await call('state');
   const words = await win.locator('.f-why').inputValue();
@@ -187,7 +187,7 @@ async function until(what, fn, ms = 8000) {
   step('keep beside the original');
 
   // The library leads the project's row with its cover; removing it puts the row back.
-  await win.keyboard.press('Escape'); await win.locator('.dock .lib').click();
+  await win.keyboard.press('Escape'); await win.locator('.dock .tile.lib').click();
   await win.waitForSelector('.chan .chan-cover img');
   assert.equal(await win.locator('.chan .chan-cover').count(), 1);
   await pic('studio-library');

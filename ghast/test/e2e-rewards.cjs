@@ -45,17 +45,17 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
     const state = () => call('state');
     const pic = async n => { if (shots) { await sleep(500); await win.screenshot({ path: path.join(shots, n + '.png') }); await win.emulateMedia({ colorScheme: 'dark' }); await sleep(250); await win.screenshot({ path: path.join(shots, n + '-dark.png') }); await win.emulateMedia({ colorScheme: null }); } };
     const tab = async t => {
-      if (t === 'Rooms') { if (await win.locator('.dock-wrap.away').count()) await win.mouse.move(120, 880); return win.locator('.dock .rooms').click(); }
+      if (t === 'Rooms') { if (await win.locator('.dock-wrap.away').count()) await win.mouse.move(120, 880); return win.locator('.dock .tile.shared').click(); }
       if (!(await win.locator('.tabs').count())) {
         if (await win.locator('.crumbs button').count()) await win.locator('.crumbs button').first().click();
-        else { if (await win.locator('.dock-wrap.away').count()) await win.mouse.move(120, 880); await win.locator('.dock .lib').click(); }
+        else { if (await win.locator('.dock-wrap.away').count()) await win.mouse.move(120, 880); await win.locator('.dock .tile.lib').click(); }
       }
       const d = win.locator('.tabs button', { hasText: t });
       if (await d.count()) return d.first().click();
       await win.locator('.tabs .views-more').click();
       await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
     };
-    const myPage = async () => { await win.locator('.dock .me').click(); await win.locator('.me-menu .you-who').click(); await win.waitForSelector('.pf-facts'); };
+    const myPage = async () => { await win.locator('.dock .tile.me').click(); await win.locator('.me-menu .you-who').click(); await win.waitForSelector('.pf-facts'); };
     const fact = async k => (await win.locator('.pf-facts > div', { hasText: k }).locator('dd').innerText()).trim();
 
     // MARK: A page of one's own, before anything is kept and with no account.
@@ -96,14 +96,14 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
     // The me menu says so, quietly, until the page has been seen. Nothing else in the window does.
     assert.equal(await win.locator('.toast').count(), 0, 'no toast is raised for a keepsake');
-    await win.locator('.dock .me').click();
+    await win.locator('.dock .tile.me').click();
     assert.match(await win.locator('.me-menu .you-who').innerText(), /New on (the|your) shelf/); await pic('rw-me-menu');
     await win.locator('.me-menu .you-who').click(); await win.waitForSelector('.shelf li');
     assert.deepEqual((await win.locator('.shelf li b').allInnerTexts()).sort(), ['First turning point', 'First why', 'First year']);
     assert.equal(await win.locator('.shelf li').count(), 3, 'only what has happened stands on the shelf');
     assert.equal(await fact('Blocks kept'), '7'); assert.equal(await fact('Whys written'), '5'); assert.equal(await fact('Rooms open'), '0');
     const weeks = Number(await fact('Weeks tended')); assert.ok(weeks >= 4 && weeks <= 7, 'weeks in which anything was kept: ' + weeks);
-    await win.locator('.dock .me').click(); assert.doesNotMatch(await win.locator('.me-menu .you-who').innerText(), /shelf/i); await win.keyboard.press('Escape');
+    await win.locator('.dock .tile.me').click(); assert.doesNotMatch(await win.locator('.me-menu .you-who').innerText(), /shelf/i); await win.keyboard.press('Escape');
     // Weeks tended never goes down: a block from a week of its own is deleted, and the figure stays.
     await until('the weeks are remembered', async () => (await state()).settings.tended === weeks);
     await call('remove', ['B1']); await sleep(700);
@@ -137,7 +137,7 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
     step('six keepsakes, each once, each with its date and its block');
 
     // MARK: A year ago today, in Missing reasons and nowhere else.
-    await win.locator('.dock .lib').click(); await win.locator('.chan-card', { hasText: 'Brand' }).first().click();
+    await win.locator('.dock .tile.lib').click(); await win.locator('.chan-card', { hasText: 'Brand' }).first().click();
     const badge = await win.locator('.dock em').count();
     await win.locator('.tabs button', { hasText: 'Timeline' }).click();
     await win.locator('.tl-filters button', { hasText: 'Missing reasons' }).click();
@@ -154,7 +154,7 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
     step('a year ago today is a card in Missing reasons that can be put away');
 
     // MARK: Monthly recap: a letter for each month that has ended, framed and exported.
-    await win.locator('.dock .lib').click(); await win.locator('.lib-foot button', { hasText: 'Monthly recap' }).click(); await win.waitForSelector('.season-row');
+    await win.locator('.dock .tile.lib').click(); await win.locator('.lib-foot button', { hasText: 'Monthly recap' }).click(); await win.waitForSelector('.season-row');
     const month = lastMonth.toLocaleDateString('en', { month: 'long', year: 'numeric' });
     const titles = await win.locator('.season-row b').allInnerTexts();
     assert.ok(titles.includes(month), `${month} has a letter: ${titles.join(', ')}`);

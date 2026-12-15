@@ -66,7 +66,7 @@ const step = s => console.log('ok  ' + s);
     };
 
     // 1. Signed in, the private copy goes up, and the service writes a signed line for every picture and why it sees.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
     await win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
     const f = win.locator('.acct input');
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
@@ -102,7 +102,7 @@ const step = s => console.log('ok  ' + s);
     assert.deepEqual(proc.trail.directions.map(d => [d.name, d.state]), [['three tiers', 'abandoned'], ['usage slider', 'merged']]);
     assert.equal(Object.keys(proc.marks).length, 7, 'every shared block is marked');
     await call('saveSettings', {});
-    await win.locator('.dock .me').click(); await win.locator('.me-menu .you-who').click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.me-menu .you-who').click();
     await win.waitForSelector('.pf-work');
     assert.match(await win.locator('.pf-work').innerText(), /Pricing[\s\S]*7 verified by Ghast/);
     await win.locator('.pf-work').scrollIntoViewIfNeeded();

@@ -239,7 +239,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     step('an agent here lists directions, reads the decision log, and is warned off the dead end');
 
     // 11. Signed in, the private copy carries it all; the same log on a phone, light and dark.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
     await win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
     const f = win.locator('.acct input');
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');

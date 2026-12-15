@@ -211,7 +211,7 @@ const PASSWORD = 'correct horse battery';
 
     // The dock steps aside while a page is read downwards; the pointer coming for it brings it back.
     await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
-    await mira.page.locator('.dock .rooms').click();
+    await mira.page.locator('.dock .tile.shared').click();
     // A new account has no rooms yet: the page offers a few to start from, and one is taken.
     await mira.page.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click();
     await mira.page.waitForSelector('.room > header .p-title');
@@ -244,7 +244,7 @@ const PASSWORD = 'correct horse battery';
     await until('says it is offline, quietly', async () => (await mira.state()).sync?.state === 'offline');
     await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
     // How sync stands, and storage to come, are said in Settings (the You menu keeps to the few things it has).
-    await mira.page.locator('.dock .me').click(); await mira.page.locator('.pop.me-menu .pop-row', { hasText: 'Settings' }).click(); await mira.page.waitForSelector('.settings');
+    await mira.page.locator('.dock .tile.me').click(); await mira.page.locator('.pop.me-menu .pop-row', { hasText: 'Settings' }).click(); await mira.page.waitForSelector('.settings');
     await mira.page.locator('.set-nav button', { hasText: 'Archive' }).click();
     await until('says it is offline in words', async () => /Sync status[\s\S]*Offline, will catch up/.test(await mira.page.locator('.settings').innerText()));
     await mira.page.locator('.set-nav button', { hasText: 'General' }).click();
@@ -265,7 +265,7 @@ const PASSWORD = 'correct horse battery';
     // MARK: Sign out, sign in
 
     await mira.page.mouse.move(120, 860); await mira.page.mouse.move(130, 870);
-    await mira.page.locator('.dock .me').click();
+    await mira.page.locator('.dock .tile.me').click();
     await mira.page.locator('.pop.me-menu .pop-row', { hasText: 'Sign out' }).click();
     await mira.page.waitForSelector('.gate'); if (await mira.page.locator('.gate .gate-switch', { hasText: 'I have an account' }).count()) await mira.page.locator('.gate .gate-switch', { hasText: 'I have an account' }).click();
     assert.deepEqual(await mira.ctx.cookies(), [], 'the cookie is gone');
@@ -346,7 +346,7 @@ const PASSWORD = 'correct horse battery';
     assert.equal(kept.title, 'Brand hero'); assert.equal(kept.project, 'Inbox'); assert.equal(kept.rationale, '', 'the why stays its owner’s');
     assert.match(kept.body, /@mira: “The gradient is the only place/);
     await noor.page.mouse.move(120, 860); await noor.page.mouse.move(130, 870);
-    await noor.page.locator('.dock .proj').click(); await noor.page.locator('.side-list .side-item', { hasText: 'Inbox' }).click();
+    await noor.page.locator('.topbar .proj-switch').click(); await noor.page.locator('.side-list .side-item', { hasText: 'Inbox' }).click();
     await until('its picture is drawn from the keeper’s own private copy', () => noor.page.evaluate(() => { const i = document.querySelector('.channel .block img'); return !!i && i.complete && i.naturalWidth > 10 && i.src.includes('/api/sync/file/'); }));
     await noor.pic('web-kept');
     step('from the public page, signed in on the web: Follow and Keep work with no script, and Open in Ghast opens the room');

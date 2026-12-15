@@ -143,7 +143,7 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     // 4. Signed in: the private copy goes up, and a token is made for a cloud agent.
     await win.locator('.sheet header .icon').click(); await until('sheet closed', async () => !(await win.locator('.sheet').count()));
     await win.locator('.memory .focus-top .round').click();
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
     await win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
     const f = win.locator('.acct input');
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');

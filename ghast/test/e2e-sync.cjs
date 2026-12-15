@@ -48,7 +48,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       line: async () => { const s = (await c.state()).sync; return s ? s.state : 'none'; },
       settled: () => until(`${name} is up to date`, async () => (await c.state()).sync?.state === 'idle'),
       pic: async n => { if (shots) { await sleep(500); await win.screenshot({ path: path.join(shots, `${n}.png`) }); } },
-      menu: async () => { await win.locator('.dock .me').click(); await win.waitForSelector('.pop.me-menu'); return win.locator('.pop.me-menu'); },
+      menu: async () => { await win.locator('.dock .tile.me').click(); await win.waitForSelector('.pop.me-menu'); return win.locator('.pop.me-menu'); },
     };
     return c;
   };
@@ -195,7 +195,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     // A project kept on this computer only never leaves it.
     await a.call('createProject', 'Client under NDA');
     await a.call('saveSettings', { currentProject: 'Client under NDA' });
-    { await a.win.locator('.dock .proj').click(); await a.win.locator('.side-list .side-item', { hasText: 'Client under NDA' }).click();
+    { await a.win.locator('.topbar .proj-switch').click(); await a.win.locator('.side-list .side-item', { hasText: 'Client under NDA' }).click();
       await a.win.locator('.topbar .tools .more').click(); await a.win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click(); await a.win.waitForSelector('.sheet');
       const sw = a.win.locator('.sheet .toggle[aria-label="Keep on this computer only"]');
       assert.equal(await sw.getAttribute('aria-checked'), 'false', 'off unless asked for');
@@ -238,7 +238,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     step('settings that should travel do, and keys never');
 
     // Sharing: a room by link. The link opens as a read-only page; nothing about it is public.
-    await a.win.locator('.dock .rooms').click();
+    await a.win.locator('.dock .tile.shared').click();
     await a.win.locator('.chan-card.room-card', { hasText: 'Brand guidelines' }).click();
     await a.win.locator('.room .share-btn').click(); await a.win.locator('.sh-reach .sh-opt').nth(1).click(); await a.win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog
     await a.win.waitForSelector('.sh-link');
@@ -269,7 +269,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 
     // A project, shared by link from its sheet.
     await a.call('saveSettings', { currentProject: 'Brand' });
-    { await a.win.locator('.dock .proj').click(); await a.win.locator('.side-list .side-item', { hasText: 'Brand' }).click();
+    { await a.win.locator('.topbar .proj-switch').click(); await a.win.locator('.side-list .side-item', { hasText: 'Brand' }).click();
       await a.win.locator('.topbar .tools .more').click(); await a.win.locator('.project-menu .pop-row', { hasText: 'Sources and settings' }).click(); await a.win.waitForSelector('.sheet');
       await a.win.locator('.sheet .btn', { hasText: 'Share…' }).click();
       await a.win.locator('.sh-reach .sh-opt').nth(1).click(); await a.win.locator('.sh-ask .sh-go').click(); // asked in the sheet, not a browser dialog

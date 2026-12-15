@@ -34,14 +34,14 @@ async function launch(data, env = {}) {
   const pic = async n => { if (shots) { await sleep(450); await win.screenshot({ path: path.join(shots, n + '.png') }); } };
   const crumb = async () => (await win.locator('.head-name').innerText()).replace(/\s+/g, ' ');
   const tab = async t => {
-    if (t === 'Rooms') return win.locator('.dock .rooms').click();
-    if (!(await win.locator('.tabs').count())) await win.locator('.dock .lib').click();
+    if (t === 'Rooms') return win.locator('.dock .tile.shared').click();
+    if (!(await win.locator('.tabs').count())) await win.locator('.dock .tile.lib').click();
     const d = win.locator('.tabs button', { hasText: t });
     if (await d.count()) return d.first().click();
     await win.locator('.tabs .views-more').click();
     await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
   };
-  const project = async name => { await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: name }).click(); await until('in ' + name, async () => (await crumb()).toLowerCase().includes(name.toLowerCase())); };
+  const project = async name => { await win.locator('.topbar .proj-switch').click(); await win.locator('.side-list .side-item', { hasText: name }).click(); await until('in ' + name, async () => (await crumb()).toLowerCase().includes(name.toLowerCase())); };
   return { app, win, call, state: () => call('state'), pic, crumb, tab, project, toast: () => win.locator('.toast span').first().innerText().catch(() => '') };
 }
 
@@ -63,7 +63,7 @@ async function launch(data, env = {}) {
     for (const [p, why] of [['Mine', 'She said the name should be shorter, and asked about contrast.'], ['Mine', 'He asked for the name again and said the contrast was fine.'], ['Other', 'They said it should have a name. Contrast is still too low.'], ['Other', 'Asked what the name said about us.']]) {
       await call('createProject', p); await call('addNote', p, { kind: 'note', title: `A note in ${p}`, body: 'Kept.', rationale: why });
     }
-    await win.locator('.dock .lib').click(); await tab('Projects');
+    await win.locator('.dock .tile.lib').click(); await tab('Projects');
     assert.equal(await win.locator('.home .chan-info').count(), 0, 'no boxes of figures on the shelf');
     const info = (await win.locator('.lib-head').innerText()).replace(/\s+/g, ' ');
     // As many as there are tiles of one's own under it (an empty Inbox is one), and none of the examples.
@@ -218,7 +218,7 @@ async function launch(data, env = {}) {
 
     // The dock floats on a strip of its own at the foot of the window: the page scrolls above it, so it never covers a
     // card or a caption, at the top of a page, part way down, or at the end. It is always there, and always in the Tab order.
-    await win.locator('.dock .lib').click(); await tab('Everything'); await win.waitForSelector('.home .block');
+    await win.locator('.dock .tile.lib').click(); await tab('Everything'); await win.waitForSelector('.home .block');
     const clear = () => win.evaluate(() => { const d = document.querySelector('.dock-wrap').getBoundingClientRect(), c = document.querySelector('.content').getBoundingClientRect(); return c.bottom <= d.top + 1; });
     assert.ok(await clear(), 'the page ends above the dock');
     await win.mouse.move(700, 400); await win.mouse.wheel(0, 500); await sleep(300);
@@ -241,7 +241,7 @@ async function launch(data, env = {}) {
     step('the dock has its own strip: nothing is ever under it, and every page ends clear of it');
 
     // The examples go in one action, and come back with Undo.
-    await win.locator('.dock .lib').click(); await tab('Projects'); await win.locator('.content').evaluate(el => el.scrollTo(0, 0));
+    await win.locator('.dock .tile.lib').click(); await tab('Projects'); await win.locator('.content').evaluate(el => el.scrollTo(0, 0));
     await win.locator('.ex-band .btn', { hasText: 'Remove the examples' }).click();
     s = await until('the examples are gone', async () => { const st = await state(); return st.entries.some(e => e.example) ? null : st; });
     assert.equal(s.entries.length, 4, 'the person’s own blocks are all still here'); assert.deepEqual(s.projects.map(p => p.name).sort(), ['Inbox', 'Mine', 'Other']);
@@ -288,7 +288,7 @@ async function launch(data, env = {}) {
     assert.doesNotMatch(disk, /figd_typed_long_ago|AIza-typed-long-ago/, 'keys left as typed are sealed the first time they are read'); assert.match(JSON.parse(disk).ai.key, /^enc:/); assert.equal(JSON.parse(disk).ai.provider, 'gemini');
     assert.deepEqual(s.front, { ok: false, why: 'wayland' });
     // Quiet is not offered as if it worked: YouMenu stays calm, and Settings -> Capture says why.
-    await win.locator('.dock .me').click(); await win.waitForSelector('.me-menu');
+    await win.locator('.dock .tile.me').click(); await win.waitForSelector('.me-menu');
     assert.equal(await win.locator('.me-menu [role=radiogroup][aria-label=Documenting]').count(), 0);
     await win.locator('.me-menu .pop-row', { hasText: 'Settings' }).click(); await win.waitForSelector('.settings .set-cant');
     assert.match(await win.locator('.set-cant').innerText(), /Wayland[\s\S]*which window is in front[\s\S]*Capturing by hand/);

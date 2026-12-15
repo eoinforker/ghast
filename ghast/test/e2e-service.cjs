@@ -29,15 +29,15 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     await until('first run gone', async () => !(await win.locator('.fr').count()));
     const pic = async n => { if (shots) { await sleep(500); await win.screenshot({ path: path.join(shots, n + '.png') }); } };
     const tab = async t => {
-      if (t === 'Rooms') return win.locator('.dock .rooms').click();
-      if (!(await win.locator('.tabs').count())) await win.locator('.dock .lib').click();
+      if (t === 'Rooms') return win.locator('.dock .tile.shared').click();
+      if (!(await win.locator('.tabs').count())) await win.locator('.dock .tile.lib').click();
       const d = win.locator('.tabs button', { hasText: t });
       if (await d.count()) return d.first().click();
       await win.locator('.tabs .views-more').click();
       await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
     };
     const signUp = async (name, handle) => {
-      await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+      await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
       await win.waitForSelector('.sheet .acct');
       assert.equal(await win.evaluate(() => document.activeElement?.closest('label')?.firstChild.textContent.trim()), 'Handle or email', 'the keyboard starts in the first field, which is not a service address');
       await win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
@@ -57,7 +57,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     };
 
     // Mira makes a room and puts three blocks in it.
-    await win.locator('.dock .lib').click(); await tab('Rooms');
+    await win.locator('.dock .tile.lib').click(); await tab('Rooms');
     await win.locator('.start .tiles button', { hasText: 'Brand guidelines' }).click();
     await tab('Everything');
     for (const n of [3, 5, 8]) { await win.locator('.home .block').nth(n).click(); await win.locator('.f-connect .btn').first().click(); await win.locator('.pop.connect .pop-row.check', { hasText: 'Brand guidelines' }).click(); await win.keyboard.press('Escape'); await win.keyboard.press('Escape'); }
@@ -78,9 +78,9 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     if (shots) { const b = await require('playwright').chromium.launch().catch(() => null); if (b) { const p = await b.newPage({ viewport: { width: 1360, height: 860 } }); await p.goto(base + '/mira/brand-guidelines'); await sleep(600); await p.screenshot({ path: path.join(shots, 'svc-web-room.png') }); await p.goto(base + '/mira'); await sleep(400); await p.screenshot({ path: path.join(shots, 'svc-web-profile.png') }); await b.close(); } }
 
     // Jon signs up on the same computer, finds her room, follows, and keeps a block.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign out' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign out' }).click();
     await signUp('Jon Bell', 'jon');
-    await win.locator('.dock .lib').click(); await tab('People');
+    await win.locator('.dock .tile.lib').click(); await tab('People');
     await win.locator('.people .chan-card', { hasText: 'Brand guidelines' }).click();
     await until('remote room shows blocks', async () => (await win.locator('.people .block').count()) === 3); await pic('svc-room');
     // A block opens as a page of its own: the picture large, the owner's why marked as theirs, the room it sits in.
@@ -127,7 +127,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     assert.equal(view.rooms.length, 1); assert.equal(view.rooms[0].handle, 'jon');
 
     // Signed out: Explore still works and says so; Following asks for an account and nothing else does.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign out' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign out' }).click();
     await tab('People'); await win.waitForSelector('.people .chan-card');
     assert.match(await win.locator('.people-state').innerText(), /without an account/);
     await pic('svc-signed-out');
@@ -135,7 +135,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     await win.waitForSelector('.empty'); assert.match(await win.locator('.empty').innerText(), /Sign in to follow people/); step('signed out: looking still works, following asks for an account');
 
     // Mira comes back, sees who follows her, and changes what her page says.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
     // A forgotten password is only offered where it can work: this service has no way to send email, and the sheet says so.
     await win.locator('.acct-forgot').click(); await win.waitForSelector('.sheet[aria-label="Forgotten password"]');
     assert.match(await win.locator('.sheet .set-note').innerText(), /no way to send email/); await pic('svc-forgot');
@@ -188,7 +188,7 @@ async function until(what, fn, ms = 10000) { const end = Date.now() + ms; for (;
     assert.equal(await win.evaluate(() => window.ghast.call('openPath', '/')), undefined, 'only Ghast’s own folders are opened'); step('what a window may not ask for');
 
     // Jon looks after his account from Settings: the address, the password, and in the end deleting it.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: /Sign in/ }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: /Sign in/ }).click();
     { const f = win.locator('.acct input'); await f.nth(0).fill('jon'); await f.nth(1).fill('correct horse battery'); await win.locator('.acct .btn.primary').click(); await until('jon signed in', async () => !(await win.locator('.sheet').count())); }
     await win.keyboard.press('Control+,'); await win.waitForSelector('.settings'); await win.locator('.set-nav button', { hasText: 'General' }).click();
     // Account upkeep now sits under General, beside the profile and theme.

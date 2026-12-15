@@ -73,7 +73,7 @@ const step = s => console.log('ok  ' + s);
     step('Teams in Shared: just you, free forever, and a team needs an account');
 
     // 2. Mira signs up; her private copy catches up.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
     await win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
     const f = win.locator('.acct input');
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');

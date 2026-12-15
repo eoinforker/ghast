@@ -159,7 +159,7 @@ function stdio(root, archive, messages) {
     step('an agent on this computer reads them with get_standards, as corrected');
 
     // 6. The library's standards.
-    await win.locator('.dock .lib').click();
+    await win.locator('.dock .tile.lib').click();
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
     await until('library standards', async () => (await win.locator('.standards .std-head h1').textContent()) === 'Every project');
     assert.ok(await win.locator('.std-p').count() > 3);
@@ -168,13 +168,13 @@ function stdio(root, archive, messages) {
     await pic('standards-library', false);
 
     // 7. Published as a room page, through the account.
-    await win.locator('.dock .me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
+    await win.locator('.dock .tile.me').click(); await win.locator('.pop-row', { hasText: 'Sign in to sync and share' }).click();
     await win.locator('.sheet .seg button', { hasText: 'Create an account' }).click();
     const f = win.locator('.acct input');
     await f.nth(0).fill('Mira'); await f.nth(1).fill('mira'); await f.nth(2).fill('mira@example.com'); await f.nth(3).fill('correct horse battery');
     await win.locator('.acct .btn.primary').click();
     await until('signed in', async () => !(await win.locator('.sheet').count()));
-    await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Ghast' }).click();
+    await win.locator('.topbar .proj-switch').click(); await win.locator('.side-list .side-item', { hasText: 'Ghast' }).click();
     await win.locator('.tabs button', { hasText: 'Standards' }).click();
     await win.locator('.std-publish').click();
     await win.waitForSelector('.sheet .sh-reach');

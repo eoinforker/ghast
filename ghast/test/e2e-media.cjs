@@ -244,7 +244,7 @@ async function until(what, fn, ms = 10000) {
   await win.keyboard.press('Escape');
 
   // MARK: The map: undo, redo, Delete, and a question
-  await win.locator('.dock .proj').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
+  await win.locator('.topbar .proj-switch').click(); await win.locator('.side-list .side-item', { hasText: 'Glasshouse' }).click();
   await win.locator('.tabs .views-more').click(); await win.locator('.views-menu .pop-row', { hasText: /Themes|Map/ }).first().click();
   await win.waitForSelector('.map .pin');
   const board = async () => (await state()).themes.Glasshouse;
