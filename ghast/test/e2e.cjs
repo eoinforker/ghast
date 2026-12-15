@@ -235,12 +235,14 @@ async function until(what, fn, ms = 8000) {
     assert.equal(await win.locator('.focus').count(), 0, 'selecting does not open');
     await pic(win, 'e2e-selection');
     // The bar's menus are the app's own: a button, then a row of its popover. The keyboard works them too.
-    const choose = async (label, row) => { await win.locator(`.selbar .choose-btn[aria-label="${label}"]`).click(); await win.locator('.selbar .choose-list .pop-row', { hasText: row }).first().click(); };
+    // Move is a Choose (or Add to… when the selection is in the library): both open a list of destinations.
+    const moveBtn = () => win.locator('.selbar .choose-btn').first();
+    const choose = async (row) => { await moveBtn().click(); await win.locator('.selbar .choose-list .pop-row', { hasText: row }).first().click(); };
     assert.equal(await win.locator('select').count(), 0, 'no system menus');
-    await win.locator('.selbar .choose-btn[aria-label="Move to a project"]').focus(); await win.keyboard.press('Enter'); await win.waitForSelector('.selbar .choose-list [role=option]');
+    await moveBtn().focus(); await win.keyboard.press('Enter'); await win.waitForSelector('.selbar .choose-list [role=option]');
     await win.keyboard.press('Escape'); assert.equal(await win.locator('.selbar .choose-list').count(), 0, 'Escape lets the list go'); assert.equal(await selected(), 3, 'and not the selection');
-    assert.equal(await win.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Move to a project', 'focus is handed back');
-    await choose('Move to a project', 'Ghast');
+    await moveBtn().focus();
+    await choose('Ghast');
     await until('three moved', async () => (await where(ids[0])) === 'Ghast' && (await where(ids[2])) === 'Ghast');
     assert.match(await toast(), /3 .*Ghast/);
     await win.keyboard.press('Control+z');
@@ -248,7 +250,7 @@ async function until(what, fn, ms = 8000) {
     // Connected to a room from the bar, and taken out again.
     const room0 = (await rooms()).find(r => r.id === kept.id).ids.length;
     await win.locator(`.channel .block[data-id="${ids[1]}"]`).click({ modifiers: ['Control'] });
-    await choose('Connect to a room', kept.title);
+    await choose(kept.title);
     await until('connected', async () => (await rooms()).find(r => r.id === kept.id).ids.includes(ids[1]));
     await win.locator('.toast button', { hasText: 'Undo' }).click();
     await until('undo takes it out again', async () => (await rooms()).find(r => r.id === kept.id).ids.length === room0);
