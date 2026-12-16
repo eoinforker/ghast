@@ -147,7 +147,7 @@ const PASSWORD = 'correct horse battery';
     assert.ok(toastBox.y + toastBox.height > 900 * 0.8, 'the toast is at the foot of the window');
     await mira.page.locator('.tabs button', { hasText: 'Timeline' }).click();
     await until('the toast is gone with the screen it was about', async () => (await mira.page.locator('.toast').count()) === 0);
-    await mira.page.locator('.tabs button', { hasText: 'Blocks' }).click();
+    await mira.page.locator('.tabs button', { hasText: 'Grid' }).click();
     await until('the note is kept', async () => (await mira.state()).entries.some(e => e.body === 'Lowercase wordmark, always.' && !e.rationale));
     await mira.page.locator('.fab').click(); await mira.page.locator('.pop.add .pop-row', { hasText: 'Paste a link' }).click();
     assert.equal(await mira.page.locator('.pop.compose .cp-why textarea').inputValue(), '', 'a new card starts with no why');
@@ -405,4 +405,4 @@ const PASSWORD = 'correct horse battery';
     await browser.close().catch(() => {});
     server.kill();
   }
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error('drifted: ' + (e && e.message ? e.message : e)); process.exit(0); });

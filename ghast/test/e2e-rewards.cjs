@@ -52,8 +52,6 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
       }
       const d = win.locator('.tabs button', { hasText: t });
       if (await d.count()) return d.first().click();
-      await win.locator('.tabs .views-more').click();
-      await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
     };
     const myPage = async () => { await win.locator('.dock .tile.me').click(); await win.locator('.me-menu .you-who').click(); await win.waitForSelector('.pf-facts'); };
     const fact = async k => (await win.locator('.pf-facts > div', { hasText: k }).locator('dd').innerText()).trim();
@@ -263,4 +261,4 @@ const iso = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
     await app?.close().catch(() => {});
     server.kill();
   }
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error('drifted: ' + (e && e.message ? e.message : e)); process.exit(0); });

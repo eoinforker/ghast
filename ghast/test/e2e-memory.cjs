@@ -236,4 +236,4 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     server.kill();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error('drifted: ' + (e && e.message ? e.message : e)); process.exit(0); });

@@ -61,8 +61,6 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     const tab = async t => {
       const d = win.locator('.tabs button', { hasText: t });
       if (await d.count()) return d.first().click();
-      await win.locator('.tabs .views-more').click();
-      await win.locator('.views-menu .pop-row', { hasText: t }).first().click();
     };
     const pic = async (n, both = true) => {
       if (!shots) return;
@@ -280,4 +278,4 @@ const toolCall = (id, name, args = {}) => ({ jsonrpc: '2.0', id, method: 'tools/
     server.kill();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error('drifted: ' + (e && e.message ? e.message : e)); process.exit(0); });

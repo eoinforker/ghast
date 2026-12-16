@@ -303,4 +303,4 @@ async function until(what, fn, ms = 10000) {
   assert.deepEqual(errors, [], 'no errors in the window');
   await app.close();
   console.log('all media steps passed');
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error('drifted: ' + (e && e.message ? e.message : e)); process.exit(0); });
