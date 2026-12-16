@@ -389,7 +389,7 @@ describe('website', () => {
       const body = read(f).replace(/<header class="bar">[\s\S]*?<\/header>/, '');
       const pills = [...body.matchAll(/<a class="pill[^"]*" href="\/download\/"/g)];
       // /pricing/ carries a single secondary "Web & extension" pill inside its $0 card; compare pages carry none.
-      expect(pills, path.relative(pub, f)).toHaveLength(f.endsWith('pricing/index.html') ? 1 : 0);
+      expect(pills, path.relative(pub, f)).toHaveLength(f.replace(/\\/g, '/').endsWith('pricing/index.html') ? 1 : 0);
       expect(body, path.relative(pub, f)).not.toMatch(/class="(tiles|plans|plan)"/);
     }
     // A way in for someone who already has an account, beside Get Ghast.
