@@ -60,6 +60,12 @@ One system, read from the sheets: `--t-quick 120ms`, `--t-gentle 200ms`, `--t-in
 
 ## 4. Changed in this pass
 
+- **Explore opens with a garden.** The lead curated garden is a 21:9 three-plate spread with its
+  name at display size, its note and its count, before the shelf of the rest. The shelf cards are
+  wider (316), section heads larger, the topic row fades at both edges.
+- Every public page takes the larger scale: page titles up to 108px, statements to 31px, plates
+  three across at 340 minimum, cover titles 19.
+
 - Topic chips fade at both edges instead of being cut (the one thing Cosmos does better on Explore).
 - Notes on a published room, shipped (see `009`).
 - Slides, shipped as a project view.
