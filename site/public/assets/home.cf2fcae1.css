@@ -59,31 +59,37 @@ body.s-home {
    ========================================================================== */
 .s-hero {
   position: relative;
-  padding: clamp(14px, 2.4vh, 28px) clamp(16px, 3vw, 40px) clamp(32px, 4.8vh, 52px);
+  padding: clamp(10px, 1.8vh, 22px) clamp(10px, 2vw, 28px) clamp(26px, 3.6vh, 44px);
   text-align: center;
 }
 .hero-stage {
   position: relative;
-  max-width: 1140px;
+  width: 100%;
+  max-width: 1400px;
+  min-height: clamp(520px, 40vw + 120px, 700px);
   margin: 0 auto;
   display: grid;
   justify-items: center;
-  gap: clamp(16px, 2.2vh, 24px);
+  align-content: start;
+  gap: clamp(14px, 2vh, 20px);
 }
 .hero-head {
   position: relative;
   z-index: 3;
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: clamp(10px, 1.5vh, 16px);
+  max-width: 100%;
+  margin-top: clamp(6px, 2.2vh, 26px);
+  padding: 0 12px;
 }
 .s-hero h1 {
   position: relative;
   z-index: 3;
   margin: 0;
   color: var(--ink);
-  font: 400 clamp(40px, 5.4vw, 84px)/.94 var(--say);
-  letter-spacing: -.038em;
+  font: 400 clamp(44px, 6.9vw, 100px)/.92 var(--say);
+  letter-spacing: -.045em;
   font-optical-sizing: auto;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
@@ -95,6 +101,47 @@ body.s-home {
   letter-spacing: -.014em;
   text-wrap: balance;
 }
+
+/* Full-bleed field of real saved works: every piece a credited photograph, guest work, print, or NASA plate. */
+.hero-field {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - min(50vw, 740px));
+  width: min(100vw, 1480px);
+  pointer-events: none;
+}
+.hf {
+  position: absolute;
+  margin: 0;
+}
+.hf img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  background: var(--panel);
+  box-shadow: 0 14px 32px -22px var(--shadow);
+}
+.hf-milanesa { top: 0%; left: 1.4%; width: clamp(70px, 8.8vw, 126px); }
+.hf-amor { top: 11%; left: 6.7%; width: clamp(42px, 5.4vw, 76px); }
+.hf-lautrec { top: 26%; left: 1.5%; width: clamp(50px, 6.2vw, 88px); }
+.hf-harris { top: 43%; left: 6.7%; width: clamp(42px, 5.4vw, 76px); }
+.hf-women { top: 58%; left: 1.8%; width: clamp(50px, 6.2vw, 88px); }
+.hf-ohr { top: 72%; left: 6.5%; width: clamp(42px, 5.4vw, 76px); }
+.hf-tv { top: 85%; left: 1.5%; width: clamp(70px, 8.8vw, 126px); }
+.hf-stefanie { top: 0%; right: 1.4%; width: clamp(70px, 8.8vw, 126px); }
+.hf-vibemusic { top: 11%; right: 6.9%; width: clamp(42px, 5.4vw, 76px); }
+.hf-malevich { top: 25%; right: 1.4%; width: clamp(50px, 6.2vw, 88px); }
+.hf-shark { top: 41%; right: 6.8%; width: clamp(42px, 5.4vw, 76px); }
+.hf-eu { top: 56%; right: 1.7%; width: clamp(50px, 6.2vw, 88px); }
+.hf-thc { top: 68%; right: 1.4%; width: clamp(70px, 8.8vw, 126px); }
+.hf-olla { top: 82%; right: 2.5%; width: clamp(66px, 7.8vw, 112px); }
+.s-hero.is-filtering .hero-field { opacity: .16; }
+.motion .hero-field { transition: opacity var(--t-gentle) var(--ease); }
 .mark-why {
   position: relative;
   display: inline-block;
@@ -186,7 +233,7 @@ body.s-home {
 .hero-trio {
   position: relative;
   z-index: 2;
-  width: 100%;
+  width: min(100%, clamp(560px, 76vw, 1100px));
   display: grid;
   grid-template-columns: 26fr 46fr 26fr;
   gap: clamp(14px, 1.8vw, 24px);
@@ -1381,9 +1428,20 @@ html:has(.sheet[open]) { overflow: hidden; }
 
 @media (max-width: 700px) {
   .s-hero { padding: 12px 16px 28px; }
-  .hero-stage { gap: 14px; }
+  .hero-stage { gap: 14px; min-height: 0; }
+  .hero-head { margin-top: 84px; }
   .s-hero h1 { font-size: clamp(32px, 9.6vw, 48px); line-height: .98; }
   .hero-sub { font-size: 15px; max-width: 24em; }
+
+  .hero-field { top: 0; bottom: auto; left: 0; width: 100%; height: 72px; }
+  .hf { display: none; }
+  .hf-milanesa, .hf-lautrec, .hf-harris, .hf-women, .hf-olla, .hf-stefanie { display: block; }
+  .hf-milanesa { top: 4px; left: 0; width: 54px; }
+  .hf-lautrec { top: 0; left: 18%; width: 40px; }
+  .hf-harris { top: 12px; left: 34%; width: 40px; }
+  .hf-women { top: 2px; left: 50%; width: 48px; }
+  .hf-olla { top: 14px; left: 66%; width: 56px; }
+  .hf-stefanie { top: 4px; right: 0; width: 66px; }
 
   .hero-trio {
     grid-template-columns: repeat(2, minmax(0, 1fr));
