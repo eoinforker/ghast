@@ -61,11 +61,21 @@ describe('website', () => {
   });
 
   it('says nothing is released until something is: no page offers a download as it is written', () => {
-    const download = read(path.join(pub, 'download', 'index.html')), home = read(path.join(pub, 'index.html'));
-    // As built without RELEASED, the page says so in words that need no script, and the files are names, not links.
-    expect(download).toMatch(/data-unreleased>[\s\S]*ha(s|ve) not been released/);
-    expect(download).not.toMatch(/data-unreleased hidden/);
-    expect(download).not.toMatch(/<a [^>]*data-asset/);
+    const home = read(path.join(pub, 'index.html'));
+    // Built without RELEASED, the page says so in words that need no script, and the files are names, not links.
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'ghast-unreleased-'));
+    const { RELEASED: _released, ...env } = process.env;
+    execFileSync(process.execPath, [path.join(site, 'build.mjs')], { env: { ...env, OUT: out }, stdio: 'ignore' });
+    const unreleased = read(path.join(out, 'download', 'index.html'));
+    expect(unreleased).toMatch(/data-unreleased>[\s\S]*ha(s|ve) not been released/);
+    expect(unreleased).not.toMatch(/data-unreleased hidden/);
+    expect(unreleased).not.toMatch(/<a [^>]*data-asset/);
+    // As committed, 0.8.0 is published: the site is built with RELEASED, the waiting words are hidden, and each file
+    // is a button to the releases page until the script points it at the file itself.
+    const download = read(path.join(pub, 'download', 'index.html'));
+    expect(download).toMatch(/<html lang="en" data-released>/);
+    expect(download).toMatch(/data-unreleased hidden>[\s\S]*ha(s|ve) not been released/);
+    expect([...download.matchAll(/<a class="pill big" href="https:\/\/github\.com\/[^"]+\/releases" data-asset=/g)]).toHaveLength(5);
     // The home page's call goes to the download page, which says it in words; the home page never says Download itself.
     expect(home).toMatch(/<a class="soft" href="\/download\/">[\s\S]*?<span>get ghast<\/span><\/a>/);
     for (const f of pages) expect(read(f).replace(/<li><a href="\/download\/"[^>]*>Download<\/a><\/li>/g, '').replace(/<a [^>]*href="\/downloads\/ghast-android\.apk"[^>]*>Download Android APK<\/a>/g, ''), path.relative(pub, f)).not.toMatch(/>\s*Download( for| Ghast)?\b[^<]*<\/a>/);

@@ -238,8 +238,11 @@ Rerun it after `covers.cjs`, or when memory.ts or the example changes.
 It is a folder of static files. With Workers static assets:
 
     cd site
-    SITE_URL=https://your.domain APP_URL=https://your-service/app/ node build.mjs   # canonical + absolute og:image, Sign in
+    SITE_URL=https://your.domain APP_URL=https://your-service/app/ RELEASED=1 node build.mjs   # canonical + absolute og:image, Sign in, downloads
     npx wrangler deploy                           # reads wrangler.jsonc
+
+`RELEASED=1` once a GitHub release with Ghast's files is published (0.8.0 is);
+leave it off and the download page says nothing has been released yet.
 
 `wrangler.jsonc` serves `public/`, answers unknown addresses with
 `404.html`, and has no Worker script. `public/_headers` sets caching and a
