@@ -289,7 +289,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'f') { e.preventDefault(); setFocus(null); setFound(null); setTimeout(() => search.current?.focus(), 30); }
       if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); setPop(null); setMenu(null); setSettings(true); return; }
       if (layered()) return; // a menu or popover is open: its keys are its own
-      if (!typing && !focus && !e.metaKey && !e.ctrlKey && !e.altKey && e.key >= '1' && e.key <= '3') { setCollabId(null); setFound(null); setView('project'); setTab((['blocks', 'board', 'timeline'] as Tab[])[Number(e.key) - 1]); }
+      if (!typing && !focus && !e.metaKey && !e.ctrlKey && !e.altKey && e.key >= '1' && e.key <= '4') { setCollabId(null); setFound(null); setView('project'); setTab((['blocks', 'board', 'timeline', 'slides'] as Tab[])[Number(e.key) - 1]); }
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
       // / goes to search, as on the web: the field in the bar, or Search itself where there is no field.
       if (e.key === '/' && !focus && !found) { e.preventDefault(); if (search.current && search.current.offsetParent) search.current.focus(); else openPalette(); return; }
@@ -1048,7 +1048,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
   })();
   const LIB_NAME: Partial<Record<LibView, string>> = { projects: 'Library', blocks: 'Everything', recap: 'Monthly recap', shared: 'Explore', rooms: 'Explore', people: 'Explore' };
   const libTitle = LIB_NAME[lib] ?? 'Library';
-  const libHead = <LibHead title={lib === 'blocks' || lib === 'recap' ? 'Library' : libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : undefined} />;
+  const libHead = <LibHead title={lib === 'blocks' || lib === 'recap' ? 'Library' : libTitle} facts={lib === 'blocks' ? everything : lib === 'projects' ? libFacts : undefined} query={query} onQuery={setQuery} onFind={q => openFind(q, null)} />;
   const goLib = (id: LibView) => { setCollabId(null); setFound(null); setLib(id); setRoom(null); };
   const goTab = (id: Tab) => { setCollabId(null); setTab(id); setFound(null); };
   const projectTabs = (
@@ -1293,7 +1293,7 @@ export function App({ initialRoute }: { initialRoute: string }) {
               onThemes={() => setTab('board')} toast={toast} onSources={() => setSheet('project')} onAdd={compose} onPhoto={() => onPhone ? call('phonePhotos', false) : bring('photos')} onImport={() => setPop('sources')} phone={phone || onPhone} gesture={state.gesture} fresh={web && !state.entries.some(e => !e.example)} onExample={web ? openExample : undefined} />}
             {tab === 'board' && <Board project={current} entries={entries.filter(e => !isAutomatic(e) || e.favorite)} saved={state.themes[current]} onOpen={openEntry} onMenu={openMenu} did={did} toast={toast} phone={phone} />}
             {tab === 'timeline' && <Timeline entries={entries} zoom={zoom} setZoom={setZoom} query={query} onOpen={openEntry} gesture={state.gesture} />}
-            {tab === 'slides' && <Slides entries={entries} onOpen={openEntry} />}
+            {tab === 'slides' && <Slides entries={entries} project={current ?? undefined} onOpen={openEntry} onExit={() => goTab('blocks')} />}
           </div>
         )}
       </main>

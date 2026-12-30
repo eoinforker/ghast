@@ -47,6 +47,10 @@ export interface StaffGardenMeta {
   palette: [string, string, string];
   tags: string[];
   defaultQuery: string;
+  /** Who keeps this curated garden. */
+  owner: string;
+  /** When the garden was last tended, as an ISO date. */
+  updatedAt: string;
   count: number;
   covers: StaffGardenCover[];
 }
@@ -187,6 +191,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#e4964c', '#1f2b38', '#f2e7d5'],
     tags: ['light', 'shadow', 'dusk', 'mist', 'glow', 'atmosphere', 'photography', 'twilight', 'golden', 'night'],
     defaultQuery: 'moonlight twilight rain window',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
   {
     handle: 'architecture',
@@ -195,6 +201,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#8c7d6d', '#3a4654', '#ded6c9'],
     tags: ['architecture', 'facade', 'ornament', 'elevation', 'stone', 'ironwork', 'concrete', 'courtyard', 'pavilion', 'spatial'],
     defaultQuery: 'architectural facade elevation ornament',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
   {
     handle: 'film',
@@ -203,6 +211,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#3d5c6c', '#c8834b', '#1b222a'],
     tags: ['film', 'video', 'loop', 'motion', 'water', 'clouds', 'cinema', 'still', 'camera', '16mm'],
     defaultQuery: 'waves clouds rain stream',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
   {
     handle: 'print',
@@ -211,6 +221,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#2c4a6b', '#d95436', '#e8d7b5'],
     tags: ['print', 'woodblock', 'poster', 'lithograph', 'ink', 'paper', 'editorial', 'design', 'book', 'risograph'],
     defaultQuery: 'woodblock poster lithograph print',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
   {
     handle: 'interiors',
@@ -219,6 +231,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#c9a56b', '#4d6a5c', '#e6dfd1'],
     tags: ['interiors', 'room', 'chair', 'furniture', 'window', 'textile', 'studio', 'wood', 'lighting', 'minimal'],
     defaultQuery: 'interior room chair stained glass',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
   {
     handle: 'objects',
@@ -227,6 +241,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#9e4e34', '#2c6b64', '#d7cbb9'],
     tags: ['objects', 'ceramic', 'vessel', 'metalwork', 'craft', 'stoneware', 'industrial', 'product', 'pottery', 'tool'],
     defaultQuery: 'ceramic vessel tea bowl stoneware',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
   {
     handle: 'nature',
@@ -235,6 +251,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#3c6b53', '#527894', '#d98a5b'],
     tags: ['nature', 'botanical', 'water', 'mountain', 'flora', 'landscape', 'coast', 'forest', 'garden', 'moss'],
     defaultQuery: 'botanical water lilies landscape flower',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
   {
     handle: 'type',
@@ -243,6 +261,8 @@ export const STAFF_GARDENS: readonly Omit<StaffGardenMeta, 'count' | 'covers'>[]
     palette: ['#1e1d1b', '#c9382a', '#efe8da'],
     tags: ['type', 'typography', 'specimen', 'alphabet', 'lettering', 'grid', 'serif', 'sans', 'wordmark', 'design'],
     defaultQuery: 'typography specimen alphabet lettering',
+    owner: 'Ghast',
+    updatedAt: '2026-12-01',
   },
 ] as const;
 
@@ -3412,6 +3432,8 @@ export function createDiscover(d: DiscoverDeps) {
         palette: [...g.palette] as [string, string, string],
         tags: [...g.tags],
         defaultQuery: g.defaultQuery,
+        owner: g.owner,
+        updatedAt: g.updatedAt,
         count: (builtInCounts.get(g.handle) ?? 0) + (dbCounts.get(g.handle) ?? 0),
         covers,
       };

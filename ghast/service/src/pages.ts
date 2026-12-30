@@ -711,7 +711,8 @@ const chan = (r: PublicRoom, withOwner: boolean, preview = false, eager = false)
   const note = r.note?.trim() ? `<span class="body-note">${esc(cut(r.note, 96))}</span>` : '';
   const covers = selectCoverFiles(r.covers, r.coverTypes, 3);
   const n = covers.length;
-  return `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art shelf-cover n${n}" ${coverAttr(coverFor(r))} aria-hidden="true">${n ? prints(covers, r.coverTypes, undefined, eager) : `<span class="empty-mark">${mark(34)}</span>`}</span><span class="body"><span class="body-top"><b>${esc(r.title)}</b><span class="body-meta">${count(r.count, 'item')}</span></span>${withOwner ? `<span class="body-sub">${esc(r.name)}</span>` : ''}${note}</span></a>`;
+  const byline = [r.name, r.updatedAt ? `Updated ${day(r.updatedAt)}` : ''].filter(Boolean).join(' · ');
+  return `<a class="cover-card" href="${withSiteQ(roomPath(r), preview)}"><span class="art shelf-cover n${n}" ${coverAttr(coverFor(r))} aria-hidden="true">${n ? prints(covers, r.coverTypes, undefined, eager) : `<span class="empty-mark">${mark(34)}</span>`}</span><span class="body"><span class="body-top"><b>${esc(r.title)}</b><span class="body-meta">${count(r.count, 'item')}</span></span>${withOwner ? `<span class="body-sub">${esc(byline)}</span>` : ''}${note}</span></a>`;
 };
 export const empty = (text: string) => `<div class="none"><p>${text}</p></div>`;
 // Lists come a page at a time; the link carries the marker for the next one.
@@ -824,6 +825,7 @@ const EXPLORE_CSS = `
 .ex-fbody{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 16px;padding-top:16px}
 .ex-fbody b{font:650 clamp(24px,3vw,40px)/1.02 var(--display);letter-spacing:-.038em;color:var(--ink)}
 .ex-fnote{grid-column:1;font:400 clamp(14px,1.25vw,17px)/1.45 var(--sans);color:var(--ink2);max-width:44em;text-wrap:pretty}
+.ex-fby{grid-column:1;font:400 12.5px/1.4 var(--sans);color:var(--ink3);font-variant-numeric:tabular-nums}
 .ex-fmeta{grid-column:2;grid-row:1;font:400 13px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3);white-space:nowrap}
 .ex-garden-card{flex:none;width:316px;display:flex;flex-direction:column;gap:10px;border:0;background:transparent;padding:0;text-align:left;cursor:pointer;color:inherit;scroll-snap-align:start}
 .ex-triptych{position:relative;display:grid;grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:4/3;border-radius:var(--r);overflow:hidden;background:var(--paper)}
@@ -837,6 +839,7 @@ const EXPLORE_CSS = `
 .ex-gtop b{font:550 15.5px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink)}
 .ex-gtop span{font:400 12.5px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink3);white-space:nowrap}
 .ex-gnote{font:400 13px/1.38 var(--sans);color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex-gby{font:400 12px/1.35 var(--sans);color:var(--ink3);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-people-stack{display:grid;gap:14px}
 .ex-people-row{display:flex;flex-wrap:wrap;gap:10px}
 .ex-person-pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-quick) var(--ease),background-color var(--t-quick) var(--ease)}
@@ -958,7 +961,8 @@ function renderStaffGardenFeature(g: StaffGardenMeta): string {
     const img = c?.thumbUrl ? `<img src="${esc(c.thumbUrl)}" alt="${esc(c.title || g.title)}" loading="eager" decoding="async">` : '';
     return `<span class="ex-fplate s${idx}"${mat}>${img}</span>`;
   }).join('');
-  return `<button type="button" class="ex-feature-card" data-garden-card="${esc(g.handle)}"><span class="ex-fart">${plates}</span><span class="ex-fbody"><b>${esc(g.title)}</b><span class="ex-fnote">${esc(g.note)}</span><span class="ex-fmeta">${count(g.count, 'item')}</span></span></button>`;
+  const byline = [g.owner, g.updatedAt ? `Updated ${day(g.updatedAt)}` : ''].filter(Boolean).join(' · ');
+  return `<button type="button" class="ex-feature-card" data-garden-card="${esc(g.handle)}"><span class="ex-fart">${plates}</span><span class="ex-fbody"><b>${esc(g.title)}</b><span class="ex-fnote">${esc(g.note)}</span><span class="ex-fby">${esc(byline)}</span><span class="ex-fmeta">${count(g.count, 'item')}</span></span></button>`;
 }
 
 function renderStaffGardenCard(g: StaffGardenMeta): string {
@@ -970,7 +974,8 @@ function renderStaffGardenCard(g: StaffGardenMeta): string {
     const img = c?.thumbUrl ? `<img src="${esc(c.thumbUrl)}" alt="${esc(c.title || g.title)}" loading="lazy" decoding="async">` : '';
     return `<span class="ex-tslice s${idx}"${mat}>${img}</span>`;
   }).join('');
-  return `<button type="button" class="ex-garden-card" data-garden-card="${esc(g.handle)}"><span class="ex-triptych">${slices}</span><span class="ex-gbody"><span class="ex-gtop"><b>${esc(g.title)}</b><span>${count(g.count, 'item')}</span></span><span class="ex-gnote">${esc(g.note)}</span></span></button>`;
+  const byline = [g.owner, g.updatedAt ? `Updated ${day(g.updatedAt)}` : ''].filter(Boolean).join(' · ');
+  return `<button type="button" class="ex-garden-card" data-garden-card="${esc(g.handle)}"><span class="ex-triptych">${slices}</span><span class="ex-gbody"><span class="ex-gtop"><b>${esc(g.title)}</b><span>${count(g.count, 'item')}</span></span><span class="ex-gnote">${esc(g.note)}</span><span class="ex-gby">${esc(byline)}</span></span></button>`;
 }
 
 function renderDiscoverCardSSR(s: Site, item: DiscoveryItem): string {

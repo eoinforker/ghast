@@ -19,6 +19,9 @@
 @media (hover: hover) and (pointer: fine) { .f-conns button:hover { background: none; box-shadow: none; } } @media (hover: hover) and (pointer: fine) { .f-conns button:hover span { text-decoration: underline; text-underline-offset: 3px; } }
 .f-conns em { font: 400 12.5px var(--sans); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink3); }
 .f-conns i { font: 400 12.5px var(--sans); font-style: normal; color: var(--ink3); }
+.f-conns button > span, .f-conns button > em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-conns button > i { flex: none; margin-left: auto; }
+.f-conn-rows .quiet { margin: 0; padding: 10px 0; }
 /* The one action is a plain button, not a slab that outweighs the why. */
 .f-actions { margin-top: 22px; }
 .f-actions > button.primary { flex: none; justify-content: center; height: 38px; padding: 0 16px; border-radius:999px; background: var(--fill2); color: var(--ink); font: 500 13.5px var(--sans); }

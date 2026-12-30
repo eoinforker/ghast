@@ -13,7 +13,7 @@ export function Keys({ mac, web, onClose }: { mac: boolean; web: boolean; onClos
     ['Anywhere', [
       ['Go to or do', `${m}K`], ['Search this collection', `${m}F`], ['Settings', `${m},`],
       ['The library', 'G then L'], ['The collection', 'G then P'], ['Explore', 'G then R'],
-      ['A view of the collection', '1 to 3'], ['Undo, and do again', `${m}Z, ${mac ? '⇧⌘Z' : 'Ctrl Y'}`],
+      ['A view of the collection', '1 to 4'], ['Undo, and do again', `${m}Z, ${mac ? '⇧⌘Z' : 'Ctrl Y'}`],
       ...(web ? [] : [['Keep what is on the screen', mac ? 'Tap ⌘ twice' : 'Tap Ctrl twice'] as [string, string]]),
       ['These keys', '?'],
     ]],
@@ -23,6 +23,9 @@ export function Keys({ mac, web, onClose }: { mac: boolean; web: boolean; onClos
     ]],
     ['On an item’s page', [
       ['The one before, the one after', '← →'], ['Frame for sharing', 'E'], ...(web ? [] : [['Crop', 'C'] as [string, string]]), ['Back', 'Esc'],
+    ]],
+    ['In Slides', [
+      ['The slide before, the slide after', '← →'], ['Speaker notes', 'N'], ['Back to the grid', 'Esc'],
     ]],
   ];
   return (

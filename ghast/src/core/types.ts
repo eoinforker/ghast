@@ -104,6 +104,8 @@ export interface Entry {
   status?: EntryStatus;
   /** Explicit cross-links to other blocks (by entry ID) across any project, shown bidirectionally with [[mentions]]. */
   links?: string[];
+  /** Speaker notes for Slides. Private to the person's archive: never published with a room or a static garden. */
+  notes?: string;
   /** When the why was first kept with it. The why itself is still only ever the person's. */
   keptAt?: string;
   /** This decision chose (merged) or let go (abandoned) a direction. */

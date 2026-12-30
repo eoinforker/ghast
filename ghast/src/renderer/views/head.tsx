@@ -88,14 +88,49 @@ export function ProjectHead({ meta, entries, activeColor, filteredCount, onAbout
   );
 }
 
-/** The library's head: the word, large, and one quiet line of what is in it. */
-export function LibHead({ title, facts, children }: { title: string; facts?: string; children?: React.ReactNode }) {
+/** The library's head: the word, large, one quiet line of what is in it, and the search field. */
+export function LibHead({ title, facts, query = '', onQuery, onFind, children }: {
+  title: string;
+  facts?: string;
+  query?: string;
+  onQuery?: (v: string) => void;
+  onFind?: (q: string) => void;
+  children?: React.ReactNode;
+}) {
   return (
     <header className="head lib-head">
       <div className="head-main">
         <div className="head-row">
           <h1 className="head-name"><span>{title}</span></h1>
           {facts && <p className="head-meta">{facts}</p>}
+          {onQuery && (
+            <form
+              className="lib-search"
+              role="search"
+              onSubmit={e => {
+                e.preventDefault();
+                const q = query.trim();
+                if (q) onFind?.(q);
+              }}
+            >
+              <Icon d={I.search} size={15} />
+              <input
+                type="text"
+                value={query}
+                aria-label="Search the library"
+                placeholder="Search the library"
+                onChange={e => onQuery(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Escape') { e.stopPropagation(); if (query) onQuery(''); else e.currentTarget.blur(); }
+                }}
+              />
+              {query && (
+                <button type="button" className="icon" onClick={() => onQuery('')} aria-label="Clear the search" title="Clear">
+                  <Icon d={I.close} size={11} />
+                </button>
+              )}
+            </form>
+          )}
         </div>
       </div>
       {children}

@@ -1228,7 +1228,7 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
             );
             return <>
               <div className="f-conns-head">
-                <h3 className="f-head">Collections <em>{1 + mine.length + cited.length + refs.length}</em></h3>
+                <h3 className="f-head">Collections <em>{1 + mine.length}</em></h3>
               </div>
               <div className="f-conns f-coll-list">
                 {collCard('p:' + entry.project, entry.project, `${inProject} ${inProject === 1 ? 'item' : 'items'}`, projThumbs, () => onProject(entry.project))}
@@ -1237,8 +1237,26 @@ export function Focus({ entry, list, thread, all, rooms, saveRooms, onRoom, onCl
                   const rThumbs = all.filter(o => idSet.has(o.id) && o.imageFile).map(o => o.imageFile!).slice(0, 4);
                   return collCard('r:' + r.id, r.title, `${r.ids.length} ${r.ids.length === 1 ? 'item' : 'items'} · Shared`, rThumbs, () => onRoom(r.id));
                 })}
-                {refs.map(r => collCard('m:' + r.id, displayTitle(r), `Mentioned · ${r.project}`, r.imageFile ? [r.imageFile] : [], () => onGo(r.id)))}
-                {cited.map(c => collCard('c:' + c.id, displayTitle(c), `Cited by · ${c.project}`, c.imageFile ? [c.imageFile] : [], () => onGo(c.id)))}
+              </div>
+              <div className="f-conns-head">
+                <h3 className="f-head">Connections <em>{refs.length + cited.length}</em></h3>
+              </div>
+              <div className="f-conns f-conn-rows">
+                {refs.map(r => (
+                  <button key={'m:' + r.id} type="button" onClick={() => onGo(r.id)}>
+                    <span>{displayTitle(r)}</span>
+                    <em>{r.project}</em>
+                    <i>Mentioned</i>
+                  </button>
+                ))}
+                {cited.map(c => (
+                  <button key={'c:' + c.id} type="button" onClick={() => onGo(c.id)}>
+                    <span>{displayTitle(c)}</span>
+                    <em>{c.project}</em>
+                    <i>Cited by</i>
+                  </button>
+                ))}
+                {!refs.length && !cited.length && <p className="quiet small">No mentions or citations yet.</p>}
               </div>
             </>;
           })()}
